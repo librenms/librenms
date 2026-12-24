@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Models\AlertTransport;
@@ -139,6 +141,82 @@ final class AlertTransportControllerTest extends TestCase
             'bcc' => null,
             'attach-graph' => 'on',
         ], $transport->transport_config);
+    }
+
+    #[TestWith(['role', '', 'admin'])]
+    #[TestWith(['role', 'old@example.com', 'admin'])]
+    #[TestWith(['owners', '', ''])]
+    #[TestWith(['sysContact', '', ''])]
+    public function testStoreDropsEmailForOtherContactTypes(string $contact, string $email, string $role): void
+    {
+        $this->actingAs($this->admin())
+            ->postJson(route('alert-transports.store'), [
+                'name' => 'Contact Mail',
+                'type' => 'mail',
+                'is_default' => false,
+                'config' => [
+                    'mail-contact' => $contact,
+                    'email' => $email,
+                    'role' => $role,
+                    'bcc' => false,
+                    'attach-graph' => true,
+                ],
+            ])
+            ->assertCreated();
+
+        $transport = AlertTransport::where('transport_name', 'Contact Mail')->sole();
+        $this->assertSame($contact, $transport->transport_config['mail-contact']);
+        $this->assertSame($role ?: null, $transport->transport_config['role']);
+        $this->assertNull($transport->transport_config['email']);
+    }
+
+    #[TestWith(['pagerduty', ['region' => 'EU', 'service_key' => 'key', 'custom-url' => '']])]
+    #[TestWith(['telegram', ['telegram-chat-id' => '1', 'message-thread-id' => '', 'telegram-token' => 'token', 'telegram-format' => '']])]
+    public function testStoreAllowsBlankOptionalFields(string $type, array $config): void
+    {
+        $this->actingAs($this->admin())
+            ->postJson(route('alert-transports.store'), ['name' => 'Blank Optional', 'type' => $type, 'config' => $config])
+            ->assertCreated();
+
+        $this->assertDatabaseHas('alert_transports', ['transport_name' => 'Blank Optional', 'transport_type' => $type]);
+    }
+
+    public function testStoreRequiresCustomUrlForCustomPagerdutyRegion(): void
+    {
+        $this->actingAs($this->admin())
+            ->postJson(route('alert-transports.store'), [
+                'name' => 'Custom PagerDuty',
+                'type' => 'pagerduty',
+                'config' => ['region' => 'CUSTOM', 'service_key' => 'key', 'custom-url' => ''],
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('custom-url');
+    }
+
+    #[TestWith(['pagerduty', 'region'])]
+    #[TestWith(['api', 'api-method'])]
+    #[TestWith(['messagebirdvoice', 'messagebird-voice'])]
+    public function testStoreRequiresSelectWithoutDefault(string $type, string $field): void
+    {
+        $this->actingAs($this->admin())
+            ->postJson(route('alert-transports.store'), ['name' => 'Blank Select', 'type' => $type, 'config' => [$field => '']])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors($field);
+    }
+
+    public function testStoreRequiresEmailForEmailContact(): void
+    {
+        $this->actingAs($this->admin())
+            ->postJson(route('alert-transports.store'), [
+                'name' => 'Missing Email',
+                'type' => 'mail',
+                'config' => ['mail-contact' => 'email', 'email' => '', 'role' => ''],
+            ])
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors('email')
+            ->assertJsonMissingValidationErrors('role');
+
+        $this->assertDatabaseMissing('alert_transports', ['transport_name' => 'Missing Email']);
     }
 
     #[TestWith([null])]

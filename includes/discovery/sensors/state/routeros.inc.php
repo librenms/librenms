@@ -141,7 +141,7 @@ $unpolledPorts = $vrrpPorts->whereNull('ifPhysAddress');
 if ($unpolledPorts->isNotEmpty()) {
     $macs = [];
     foreach ($unpolledPorts->chunk(30) as $chunk) {
-        $macs += SnmpQuery::get($chunk->map(fn ($port) => 'IF-MIB::ifPhysAddress.' . $port->ifIndex)->values()->all())->values();
+        $macs += SnmpQuery::get($chunk->map(fn ($port): string => 'IF-MIB::ifPhysAddress.' . $port->ifIndex)->values()->all())->values();
     }
     foreach ($unpolledPorts as $port) {
         $port->ifPhysAddress = Mac::parse($macs["IF-MIB::ifPhysAddress[$port->ifIndex]"] ?? null)->hex() ?: null;

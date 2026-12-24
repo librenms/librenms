@@ -1,4 +1,6 @@
 modules:
+    os:
+        sysDescr_regex: '/^Ubiquiti UniFi (?<hardware>UCG-\S+)\s+(?<version>\d\S*)/'
     mempools:
         data:
             -

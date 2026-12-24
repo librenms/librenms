@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * This program is free software: you can redistribute it and/or modify it
  * under the terms of the GNU General Public License as published by the
@@ -19,6 +21,7 @@ namespace LibreNMS\Applications;
 class PowerdnsDnsdist extends ApplicationDefinition
 {
     public const string TYPE = 'powerdns-dnsdist';
+    protected const ?string DOCS = 'PowerDNS-dnsdist';
     protected const ?string NAME = 'PowerDNS dnsdist';
 
     protected const ?array OVERVIEW = [

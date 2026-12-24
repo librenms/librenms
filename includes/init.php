@@ -47,7 +47,6 @@ require_once $install_dir . '/includes/dbFacile.php';
 require_once $install_dir . '/includes/snmp.inc.php';
 require_once $install_dir . '/includes/services.inc.php';
 require_once $install_dir . '/includes/functions.php';
-require_once $install_dir . '/includes/rewrites.php';
 require_once $install_dir . '/includes/html/functions.inc.php';
 
 // Boot Laravel, standalone v1 plugin web scripts set $init_modules = ['web', 'auth']
@@ -58,7 +57,7 @@ if (in_array('web', $init_modules ?? [])) {
 }
 Debug::set($debug ?? false); // override laravel configured settings (hides legacy errors too)
 
-\LibreNMS\DB\Eloquent::setStrictMode(false); // disable strict mode for legacy code...
+LibreNMS\DB\Eloquent::setStrictMode(false); // disable strict mode for legacy code...
 
 if (is_numeric(LibrenmsConfig::get('php_memory_limit')) && LibrenmsConfig::get('php_memory_limit') > 128) {
     ini_set('memory_limit', LibrenmsConfig::get('php_memory_limit') . 'M');

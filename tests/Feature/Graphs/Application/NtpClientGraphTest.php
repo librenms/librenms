@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Graphs\Application;
 
 use App\Data\Graphing\GraphParameters;

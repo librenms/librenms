@@ -1,4 +1,7 @@
 os: procurve
+nvd:
+    vendor: hpe
+    product: arubaos-switch
 text: 'HP ProCurve'
 type: network
 icon: hpe

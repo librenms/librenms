@@ -54,6 +54,17 @@ class Rewrite
         return trim(str_replace('PowerSupply', 'PSU ', preg_replace(['/^temperatures /', '/^voltages /'], '', $descr)));
     }
 
+    /**
+     * Shorten processor descriptions for display by removing vendor and trademark noise
+     * such as "GenuineIntel:", "Intel(R)", "(TM)" and a standalone "CPU".
+     */
+    public static function processorDescr(?string $descr): string
+    {
+        $descr = str_ireplace(['GenuineIntel:', 'AuthenticAMD:', 'Intel(R)', '(R)', '(TM)'], '', (string) $descr);
+
+        return trim(preg_replace(['/\bCPU\b/', '/\s+/'], ['', ' '], $descr));
+    }
+
     public static function ipmiSensorName(?string $hardware, string $sensor): string
     {
         $names = [
@@ -111,7 +122,7 @@ class Rewrite
         return $rewrite_iftype[$type] ?? $type;
     }
 
-    public static function normalizeIfName($name)
+    public static function normalizeIfName($name): string|array
     {
         $rewrite_ifname = [
             'ether' => 'Ether',
@@ -171,8 +182,6 @@ class Rewrite
      * Make Cisco hardware human readable
      *
      * @param  Device  $device
-     * @param  bool  $short
-     * @return string
      */
     public static function ciscoHardware(&$device, bool $short = false): string
     {
@@ -427,7 +436,6 @@ class Rewrite
      * If given input is an IPv6 address, wrap it in [] for use in applications that require it
      *
      * @param  string  $ip
-     * @return string|null
      */
     public static function addIpv6Brackets($ip): ?string
     {

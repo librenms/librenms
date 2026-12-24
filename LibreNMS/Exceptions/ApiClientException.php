@@ -34,7 +34,7 @@ class ApiClientException extends \Exception
      */
     public function __construct($message = '', private $output = [])
     {
-        parent::__construct($message, 0, null);
+        parent::__construct($message);
     }
 
     public function getOutput(): array

@@ -30,7 +30,7 @@ class Color
 {
     public static function toner(string $descr, int $percent): array
     {
-        $color = self::percentage(100 - $percent, null);
+        $color = self::percentage(100 - $percent);
 
         if (str_ends_with($descr, 'C')
             || stripos($descr, 'cyan') !== false) {
@@ -67,7 +67,6 @@ class Color
     /**
      * Get colors for a percentage bar based on current percentage
      *
-     * @param  int|float  $percentage
      * @param  int|float  $component_perc_warn
      * @return string[]
      */

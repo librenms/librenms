@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Applications;
 
 use App\Models\Application;
@@ -7,6 +9,7 @@ use App\Models\Application;
 class LinuxSoftnetStat extends ApplicationDefinition
 {
     public const string TYPE = 'linux_softnet_stat';
+    protected const ?string DOCS = 'Linux Softnet Stat';
 
     protected const array GRAPHS = [
         'packets' => 'Packets Per Second',

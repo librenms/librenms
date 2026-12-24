@@ -27,7 +27,6 @@
 namespace LibreNMS\OS;
 
 use App\Models\Device;
-use Illuminate\Support\Collection;
 use LibreNMS\OS\Traits\ServerHardware;
 
 class Windows extends \LibreNMS\OS
@@ -93,7 +92,7 @@ class Windows extends \LibreNMS\OS
             '10586' => '10 (1511)',
             '10240' => '10 version 1507 (NT 10.0)',
             '9600' => '8.1 (NT 6.3)',
-            '9200' => $version == '6.3' ? '8.1 (NT 6.3)' : '8 (NT 6.2)',
+            '9200' => $version === '6.3' ? '8.1 (NT 6.3)' : '8 (NT 6.2)',
             '7601' => '7 SP1 (NT 6.1)',
             '7600' => '7 (NT 6.1)',
             '6002' => 'Vista SP2 (NT 6.0)',
@@ -154,10 +153,5 @@ class Windows extends \LibreNMS\OS
         ];
 
         return $builds[$build] ?? null;
-    }
-
-    protected function discoverOsSensors(): Collection
-    {
-        return parent::discoverOsSensors()->merge($this->discoverServerHardwareSensors());
     }
 }

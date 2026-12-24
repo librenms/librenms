@@ -31,7 +31,7 @@ use Illuminate\Support\Facades\Validator;
 
 class PortController extends Controller
 {
-    public function update(\Illuminate\Http\Request $request, Port $port)
+    public function update(\Illuminate\Http\Request $request, Port $port): \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
     {
         $this->authorize('update', $port);
 

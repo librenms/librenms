@@ -31,6 +31,7 @@ use App\Models\Sensor;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use LibreNMS\Discovery\DiscoversSensors;
 use LibreNMS\Enum\SensorType;
 use LibreNMS\Exceptions\SnmpConnectionException;
 use LibreNMS\Util\Rewrite;
@@ -47,6 +48,7 @@ trait EntitySensorMib
      *
      * @throws SnmpConnectionException when the device did not answer
      */
+    #[DiscoversSensors('entity-sensor', SensorType::Current, SensorType::Dbm, SensorType::Fanspeed, SensorType::Frequency, SensorType::Humidity, SensorType::Power, SensorType::Temperature, SensorType::Voltage)]
     public function discoverEntitySensors(): Collection
     {
         $sensors = new Collection;
@@ -75,7 +77,7 @@ trait EntitySensorMib
             }
 
             $class = $this->entitySensorClass($entry, $entities[$index]['entPhysicalName'] ?? '');
-            if ($class === null || ! is_numeric($index) || ! is_numeric($entry['entPhySensorValue'] ?? null)) {
+            if (! $class instanceof SensorType || ! is_numeric($index) || ! is_numeric($entry['entPhySensorValue'] ?? null)) {
                 continue;
             }
 
@@ -113,7 +115,7 @@ trait EntitySensorMib
                 'rrd_type' => 'GAUGE',
             ]), $entry);
 
-            if ($sensor !== null) {
+            if ($sensor instanceof Sensor) {
                 $sensor->sensor_descr = trim((string) $sensor->sensor_descr);
                 $sensors->push($sensor);
             }

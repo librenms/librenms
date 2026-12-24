@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
 * This program is free software: you can redistribute it and/or modify
 * it under the terms of the GNU General Public License as published by
@@ -25,6 +27,7 @@ namespace LibreNMS\Applications;
 class Sdfsinfo extends ApplicationDefinition
 {
     public const string TYPE = 'sdfsinfo';
+    protected const ?string DOCS = 'SDFS info';
     protected const ?string NAME = 'SDFS info';
 
     protected const array GRAPHS = [

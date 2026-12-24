@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * Copyright (C) 2015 Daniel Preussker <f0o@devilcode.org>
  * This program is free software: you can redistribute it and/or modify
@@ -30,6 +32,7 @@ namespace LibreNMS\Applications;
 class Tinydns extends ApplicationDefinition
 {
     public const string TYPE = 'tinydns';
+    protected const ?string DOCS = 'TinyDNS aka djbdns';
 
     protected const array GRAPHS = [
         'queries' => 'Queries',

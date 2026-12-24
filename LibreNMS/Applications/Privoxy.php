@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Applications;
 
 use App\Models\Application;
@@ -7,6 +9,7 @@ use App\Models\Application;
 class Privoxy extends ApplicationDefinition
 {
     public const string TYPE = 'privoxy';
+    protected const ?string DOCS = 'Privoxy';
 
     protected const ?array OVERVIEW = [
         'client_requests',

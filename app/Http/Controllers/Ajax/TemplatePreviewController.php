@@ -66,7 +66,7 @@ class TemplatePreviewController extends Controller
     {
         // failures are cached too, a lookup that hits the DNS timeout should only be slow once
         $ip = Cache::remember('template-preview-ip:' . strtolower($hostname), 300,
-            fn () => array_first(app(Dns::class)->getAddresses($hostname)) ?? '');
+            fn (): mixed => array_first(app(Dns::class)->getAddresses($hostname)) ?? '');
 
         return $ip === '' ? null : $ip;
     }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\Graphs\Rrd;
 
 use App\Data\Graphing\DataSeries;
@@ -17,7 +19,7 @@ use Mockery;
 /**
  * Percentiles of GraphOptions and rolling averages of SeriesStyle drawn by RrdSeriesDefinition
  */
-class RrdSeriesStatsTest extends TestCase
+final class RrdSeriesStatsTest extends TestCase
 {
     private const int EIGHT_DAYS = 691200;
 
@@ -27,11 +29,11 @@ class RrdSeriesStatsTest extends TestCase
     {
         parent::setUp();
         $this->metric = new MetricIdentity('test-metric', ['hostname' => 'localhost']);
-        LibrenmsConfig::shouldReceive('get')->byDefault()->andReturn(null);
+        LibrenmsConfig::shouldReceive('get')->byDefault()->andReturnUsing(fn ($key, $default = null) => $default);
         LibrenmsConfig::shouldReceive('has')->byDefault()->andReturn(true);
         // the fourth color of the palette is 000003, so the tests show which color each line takes
         LibrenmsConfig::shouldReceive('get')->with(Mockery::pattern('/^graph_colours\./'))->byDefault()
-            ->andReturn(array_map(fn (int $index) => sprintf('%06d', $index), range(0, 9)));
+            ->andReturn(array_map(fn (int $index): string => sprintf('%06d', $index), range(0, 9)));
     }
 
     public function test_percentiles_are_legend_columns_and_dashed_lines(): void
@@ -171,7 +173,8 @@ class RrdSeriesStatsTest extends TestCase
     {
         $rrdFiles = Mockery::mock(RrdFileResolver::class);
         $rrdFiles->shouldReceive('pathFor')->andReturn('host/test.rrd');
-        $params = new GraphParameters(['from' => 1000000, 'to' => 1000000 + $range, 'height' => $height]);
+        // wide enough for every legend column
+        $params = new GraphParameters(['from' => 1000000, 'to' => 1000000 + $range, 'height' => $height, 'width' => 1000]);
 
         return new RrdSeriesDefinition($series, new GraphOptions(legendTitle: $legendTitle, percentiles: $percentiles), $rrdFiles)->build($params);
     }

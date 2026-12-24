@@ -20,5 +20,7 @@ discovery:
             - VOSS
             - XA1440
             - XA1480
-good_if:
-    - 'Virtual Services Platform'
+ports:
+    include:
+        ifDescr:
+            - 'Virtual Services Platform'

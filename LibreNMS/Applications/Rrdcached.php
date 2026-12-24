@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * rrdcached.inc.php
  *
@@ -29,6 +31,7 @@ namespace LibreNMS\Applications;
 class Rrdcached extends ApplicationDefinition
 {
     public const string TYPE = 'rrdcached';
+    protected const ?string DOCS = 'RRDCached';
     protected const ?string NAME = 'RRDCached';
 
     protected const array GRAPHS = [
