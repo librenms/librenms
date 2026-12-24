@@ -38,34 +38,22 @@ use SnmpQuery;
 
 class NokiaIsam extends Generic implements Ipv4AddressDiscovery
 {
-    /** The NT board serves its ports in the ihub context, or with an SHUB in the shub context. Some ISAMs have neither. */
-    private const array HUB_CONTEXTS = ['ihub', 'shub'];
-
     protected function discoverPortData(): array
     {
         $rows = parent::discoverPortData();
-        // Check once at discovery so polling only asks the context that has the ports.
-        $found = false;
-        foreach (self::HUB_CONTEXTS as $context) {
-            $hubRows = [];
-            if (! $found) {
-                try {
-                    $hubRows = $this->discoverIfMib($context);
-                } catch (DataSourceUnavailable|SnmpException $e) {
-                    $this->throwUnlessMissingContext($e);
-                }
+        // The NT board has its ports in the ihub or the shub context, some ISAMs have neither.
+        // Record which one so polling only asks that context.
+        $hub = '';
+        foreach (['ihub', 'shub'] as $context) {
+            $hubRows = $this->readHub(fn (): array => $this->discoverIfMib($context));
+            if ($hubRows !== []) {
+                $hub = $context;
+                $rows = array_replace_recursive($rows, $hubRows);
+                break;
             }
-            if ($hubRows === []) {
-                if ($this->getDevice()->getAttrib("ports_if_mib_{$context}_interfaces") !== '0') {
-                    $this->getDevice()->setAttrib("ports_if_mib_{$context}_interfaces", '0');
-                }
-
-                continue;
-            }
-            $found = true;
-            foreach ($hubRows as $index => $hubRow) {
-                $rows[$index] = $hubRow + ($rows[$index] ?? []);
-            }
+        }
+        if ($this->getDevice()->getAttrib('ports_hub_context') !== $hub) {
+            $this->getDevice()->setAttrib('ports_hub_context', $hub);
         }
 
         return $this->addCustomerAliases($rows);
@@ -74,22 +62,16 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery
     protected function pollPortData(Collection $ports): array
     {
         $rows = parent::pollPortData($ports);
-        foreach (self::HUB_CONTEXTS as $context) {
-            $interfaces = $this->getDevice()->getAttrib("ports_if_mib_{$context}_interfaces");
-            if ($interfaces === '0') {
-                continue;
-            }
-            $hubRows = [];
-            try {
-                $hubRows = $this->pollIfMib($ports, $context);
-            } catch (DataSourceUnavailable|SnmpException $e) {
-                $this->throwUnlessMissingContext($e);
-            }
-            foreach ($hubRows as $index => $hubRow) {
-                $rows[$index] = $hubRow + ($rows[$index] ?? []);
-            }
-            // Before the first discovery nothing is recorded, so try the shub when the ihub gives nothing.
-            if ($hubRows !== [] || $interfaces !== null) {
+        $hub = $this->getDevice()->getAttrib('ports_hub_context');
+        $contexts = match ($hub) {
+            null => ['ihub', 'shub'], // not discovered yet
+            '' => [],
+            default => [$hub],
+        };
+        foreach ($contexts as $context) {
+            $hubRows = $this->readHub(fn (): array => $this->pollIfMib($ports, $context));
+            if ($hubRows !== []) {
+                $rows = array_replace_recursive($rows, $hubRows);
                 break;
             }
         }
@@ -100,12 +82,20 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery
     }
 
     /**
-     * A context the ISAM does not have times out on SNMPv2c, SNMPv3 rejects it.
-     * Rethrow other errors, so they do not retire the hub ports.
+     * @param  callable(): array<int, array<string, mixed>>  $read
+     * @return array<int, array<string, mixed>>
      */
-    private function throwUnlessMissingContext(DataSourceUnavailable|SnmpException $e): void
+    private function readHub(callable $read): array
     {
-        if ($e instanceof SnmpException && ! str_contains($e->getMessage(), 'Bad context specified')) {
+        try {
+            return $read();
+        } catch (DataSourceUnavailable) {
+            return []; // SNMPv2c times out for a context the ISAM does not have
+        } catch (SnmpException $e) {
+            if (str_contains($e->getMessage(), 'Bad context specified')) {
+                return []; // SNMPv3 rejects it
+            }
+
             throw $e;
         }
     }

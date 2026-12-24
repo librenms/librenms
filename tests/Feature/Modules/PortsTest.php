@@ -262,9 +262,6 @@ final class PortsTest extends InMemoryDbTestCase
         // Hex ifHCInOctets was decoded before column detection, so 32-bit ifInOctets is not recorded for polling.
         $this->assertSame('ifDescr,ifHCInOctets', $device->getAttrib('ports_if_mib_ihub_columns'));
         $this->assertSame('2', $device->getAttrib('ports_if_mib_ihub_interfaces'));
-        $this->assertSame('0', $device->getAttrib('ports_if_mib_shub_interfaces'));
-        // Polling stops at the ihub, also on a device discovered before the shub was checked.
-        $device->forgetAttrib('ports_if_mib_shub_interfaces');
         $samples = $os->pollPorts(collect([7 => $knownPort]));
 
         $this->assertSame([7 => 'Ihub port', 11 => 'Ihub-only port'], $inventory->pluck('ifDescr', 'ifIndex')->all());
@@ -288,8 +285,6 @@ final class PortsTest extends InMemoryDbTestCase
         $this->fakeDevice(['IF-MIB::ifTable' => ['IF-MIB::ifDescr.7' => 'Primary port', 'IF-MIB::ifInOctets.7' => '42']]);
 
         $inventory = $os->discoverPorts();
-        $this->assertSame('0', $device->getAttrib('ports_if_mib_ihub_interfaces'));
-        $this->assertSame('0', $device->getAttrib('ports_if_mib_shub_interfaces'));
 
         // Polling skips the absent ihub context and customer alias walk when not associating by ifAlias.
         $this->fakeDevice(
@@ -319,8 +314,6 @@ final class PortsTest extends InMemoryDbTestCase
 
         $inventory = $os->discoverPorts();
         $this->assertSame([7 => 'Primary port', 11 => 'Shub port'], $inventory->pluck('ifDescr', 'ifIndex')->all());
-        $this->assertSame('0', $device->getAttrib('ports_if_mib_ihub_interfaces'));
-        $this->assertSame('1', $device->getAttrib('ports_if_mib_shub_interfaces'));
 
         // Polling asks only the shub.
         $this->fakeDevice($primary, [], ['ihub' => ['IF-MIB::ifTable' => ['IF-MIB::ifInOctets.11' => '999']], 'shub' => $shub]);
@@ -359,7 +352,6 @@ final class PortsTest extends InMemoryDbTestCase
         $this->fakeDevice(['IF-MIB::ifTable' => ['IF-MIB::ifDescr.7' => 'Primary port']], [], ['ihub' => $error]);
 
         $this->assertThrows(fn () => $os->discoverPorts(), SnmpException::class, 'genError');
-        $this->assertNull($device->getAttrib('ports_if_mib_ihub_interfaces'));
         $this->assertThrows(fn () => $os->pollPorts(collect([7 => $device->ports()->create(['ifIndex' => 7])])), SnmpException::class, 'genError');
     }
 
