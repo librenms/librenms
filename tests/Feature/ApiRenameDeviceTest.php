@@ -109,9 +109,11 @@ final class ApiRenameDeviceTest extends DBTestCase
         $headers = $this->adminHeaders();
 
         $this->json('PATCH', "/api/v0/devices/$hostname", ['field' => 'hostname', 'data' => '../../etc/shadow'], $headers)
-            ->assertStatus(500);
+            ->assertStatus(400)
+            ->assertJsonPath('status', 'error');
         $this->json('PATCH', "/api/v0/devices/$hostname", ['field' => ['hostname'], 'data' => ['../../etc/shadow']], $headers)
-            ->assertStatus(500);
+            ->assertStatus(400)
+            ->assertJsonPath('status', 'error');
 
         $this->assertSame($hostname, $device->refresh()->hostname);
     }

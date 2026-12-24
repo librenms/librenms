@@ -2647,7 +2647,7 @@ function update_device(Request $request): JsonResponse
     $data = (array) $data;
     $multiple = is_array($data['field'] ?? null);
     if (! $multiple) {
-        $data = array_map(fn ($value) => [$value], $data);
+        $data = array_map(fn ($value): array => [$value], $data);
     }
 
     // Check aliases as their destination column so distinct also catches location/location_id.
