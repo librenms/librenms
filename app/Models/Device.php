@@ -19,6 +19,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Database\Query\JoinClause;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 use LibreNMS\Cache\DeviceMaintenanceCache;
 use LibreNMS\Enum\DeviceStatus;
@@ -43,7 +45,8 @@ use LibreNMS\Util\Url;
 #[ObservedBy([DeviceObserver::class])]
 class Device extends BaseModel
 {
-    use HasFactory, Filterable;
+    use HasFactory;
+    use Filterable;
 
     public $timestamps = false;
     protected $primaryKey = 'device_id';
@@ -96,6 +99,7 @@ class Device extends BaseModel
         'groups.id',
         'serviceTemplates.id',
         'secrets.secret_id',
+        'cves.cve_id',
         'search',
         'state',
     ];
@@ -121,7 +125,7 @@ class Device extends BaseModel
 
     // ---- Helper Functions ----
 
-    public static function findByHostname(string $hostname): ?Device
+    public static function findByHostname(string $hostname): ?self
     {
         return static::where('hostname', $hostname)->first();
     }
@@ -142,7 +146,7 @@ class Device extends BaseModel
     /**
      * Find the device with this address, preferring a device that owns it over one that has it on a port.
      */
-    public static function findByIp(?string $ip): ?Device
+    public static function findByIp(?string $ip): ?self
     {
         if ($ip === null) {
             return null;
@@ -184,7 +188,7 @@ class Device extends BaseModel
     public function getVrfContexts(): array
     {
         return $this->vrfs
-            ->filter(fn (Vrf $vrf) => $vrf->isContextWalked())
+            ->filter(fn (Vrf $vrf): bool => $vrf->isContextWalked())
             ->pluck('context_name')
             ->prepend('')
             ->unique()
@@ -201,7 +205,7 @@ class Device extends BaseModel
     public function getSkippedVrfContexts(): array
     {
         return $this->vrfs
-            ->filter(fn (Vrf $vrf) => $vrf->context_name !== null && ! $vrf->isDefault() && ! $vrf->isContextWalked())
+            ->filter(fn (Vrf $vrf): bool => $vrf->context_name !== null && ! $vrf->isDefault() && ! $vrf->isContextWalked())
             ->pluck('context_name')
             ->diff($this->getVrfContexts())
             ->unique()
@@ -240,7 +244,8 @@ class Device extends BaseModel
 
         if (! Str::contains($display, $this->hostname)) {
             return (string) $this->hostname;
-        } elseif (! Str::contains($display, $this->sysName)) {
+        }
+        if (! Str::contains($display, $this->sysName)) {
             return (string) $this->sysName;
         }
 
@@ -298,7 +303,6 @@ class Device extends BaseModel
      * Length is always overridden by shorthost_target_length.
      *
      * @param  int  $length  length to shorten to, will not break up words so may be longer
-     * @return string
      */
     public function shortDisplayName(int $length = 12): string
     {
@@ -338,7 +342,7 @@ class Device extends BaseModel
     {
         $deviceOutage = $this->getCurrentOutage();
 
-        if ($deviceOutage) {
+        if ($deviceOutage instanceof DeviceOutage) {
             return Carbon::createFromTimestamp((int) $deviceOutage->going_down);
         }
 
@@ -352,10 +356,7 @@ class Device extends BaseModel
         return Time::formatInterval($time, $short);
     }
 
-    /**
-     * @return string
-     */
-    public function logo()
+    public function logo(): string
     {
         $base_name = pathinfo($this->icon, PATHINFO_FILENAME);
         $options = [
@@ -419,7 +420,7 @@ class Device extends BaseModel
      *
      * Only checks on root nodes (where max_depth is 1 or 0)
      */
-    public function validateStandalone()
+    public function validateStandalone(): void
     {
         if ($this->max_depth === 0 && $this->children()->count() > 0) {
             $this->max_depth = 1; // has children
@@ -437,12 +438,12 @@ class Device extends BaseModel
 
     public function getAttrib($name, $default = null): mixed
     {
-        return $this->attribs->pluck('attrib_value', 'attrib_type')->get($name, $default);
+        return $this->attribs->first(fn ($attrib): bool => $attrib->attrib_type === $name)->attrib_value ?? $default;
     }
 
     public function setAttrib($name, $value): bool
     {
-        $attrib = $this->attribs->first(fn ($item) => $item->attrib_type === $name);
+        $attrib = $this->attribs->first(fn ($item): bool => $item->attrib_type === $name);
 
         if (! $attrib) {
             $attrib = new DeviceAttrib(['attrib_type' => $name]);
@@ -456,7 +457,7 @@ class Device extends BaseModel
 
     public function forgetAttrib($name)
     {
-        $attrib = $this->attribs->first(fn ($attrib) => $attrib->attrib_type === $name);
+        $attrib = $this->attribs->first(fn ($attrib): bool => $attrib->attrib_type === $name);
 
         if ($attrib !== null) {
             $deleted = (bool) $attrib->delete();
@@ -483,8 +484,8 @@ class Device extends BaseModel
         $deviceSetting = $this->getAttrib('selected_ports');
 
         return new ModuleStatus(
-            (bool) LibrenmsConfig::get('polling.selected_ports', false),
-            LibrenmsConfig::has("os.$this->os.polling.selected_ports") ? (bool) LibrenmsConfig::get("os.$this->os.polling.selected_ports") : null,
+            (bool) LibrenmsConfig::get('ports.selected_polling', false),
+            LibrenmsConfig::has("os.$this->os.ports.selected_polling") ? (bool) LibrenmsConfig::get("os.$this->os.ports.selected_polling") : null,
             $deviceSetting === null ? null : $deviceSetting === 'true',
         );
     }
@@ -572,6 +573,42 @@ class Device extends BaseModel
             'down' => $q->where('status', 0)->where('disabled', 0),
             default => $q,
         });
+    }
+
+    /**
+     * Filter devices by related CVE id. The cves table and the device_cve pivot
+     * both carry a cve_id column, so the generic relation filter's unqualified
+     * column is ambiguous; qualify it to the cves table here.
+     *
+     * @param  Builder<Device>  $query
+     * @param  array<string, mixed>  $config
+     */
+    public function filterCvesCveId(Builder $query, mixed $value, array $config): void
+    {
+        if (Gate::denies('vulnerability.view')) {
+            return;
+        }
+
+        $not = $config['not'] ?? false;
+
+        // "is empty" / "is not empty" constrain the relationship's existence, not a
+        // column: a device with no CVEs, or with any CVE, respectively.
+        if ($config['null'] ?? false) {
+            $not ? $query->whereHas('cves') : $query->whereDoesntHave('cves');
+
+            return;
+        }
+
+        // Apply the comparison inside the relationship with a positive operator,
+        // then negate (when required) at the relationship level so "not equals"
+        // means "has no such CVE", not "has some other CVE".
+        $callback = function (Builder $q) use ($value, $config): void {
+            $positive = $config;
+            $positive['not'] = false;
+            $this->applyQueryLogic($q, 'cves.cve_id', $value, $positive);
+        };
+
+        $not ? $query->whereDoesntHave('cves', $callback) : $query->whereHas('cves', $callback);
     }
 
     public function filterSearch(Builder $query, mixed $value, array $config): void
@@ -676,13 +713,26 @@ class Device extends BaseModel
             });
     }
 
-    public function scopeHasAccess($query, User $user)
+    public function scopeHasAccess($query, User $user): Builder
     {
         return $this->hasDeviceAccess($query, $user);
     }
 
+    /**
+     * Devices the user can reach, without the device.view check: for items that belong to devices.
+     *
+     * @param  Builder<Device>  $query
+     * @return Builder<Device>
+     */
+    protected function scopeReachableBy(Builder $query, User $user): Builder
+    {
+        return static::whereDeviceReachable($query, $user, 'devices.device_id');
+    }
+
     public function scopeInDeviceGroup($query, $deviceGroup)
     {
+        $deviceGroup = $deviceGroup instanceof Collection ? $deviceGroup->all() : $deviceGroup;
+
         return $query->whereIn(
             $query->qualifyColumn('device_id'), function ($query) use ($deviceGroup): void {
                 $query->select('device_id')
@@ -694,6 +744,8 @@ class Device extends BaseModel
 
     public function scopeNotInDeviceGroup($query, $deviceGroup)
     {
+        $deviceGroup = $deviceGroup instanceof Collection ? $deviceGroup->all() : $deviceGroup;
+
         return $query->whereNotIn(
             $query->qualifyColumn('device_id'), function ($query) use ($deviceGroup): void {
                 $query->select('device_id')
@@ -729,17 +781,23 @@ class Device extends BaseModel
     {
         if (empty($deviceSpec)) {
             return $query;
-        } elseif ($deviceSpec == 'all') {
+        }
+        if ($deviceSpec === 'all') {
             return $query;
-        } elseif ($deviceSpec == 'new') {
+        }
+        if ($deviceSpec === 'new') {
             return $query->whereNull('last_discovered');
-        } elseif ($deviceSpec == 'even') {
+        }
+        if ($deviceSpec === 'even') {
             return $query->whereRaw('device_id % 2 = 0');
-        } elseif ($deviceSpec == 'odd') {
+        }
+        if ($deviceSpec === 'odd') {
             return $query->whereRaw('device_id % 2 = 1');
-        } elseif (is_numeric($deviceSpec)) {
+        }
+        if (is_numeric($deviceSpec)) {
             return $query->where('device_id', $deviceSpec);
-        } elseif (str_contains($deviceSpec, '*')) {
+        }
+        if (str_contains($deviceSpec, '*')) {
             return $query->where('hostname', 'like', str_replace('*', '%', $deviceSpec));
         }
 
@@ -828,6 +886,16 @@ class Device extends BaseModel
     }
 
     /**
+     * @return BelongsToMany<Cve, $this>
+     */
+    public function cves(): BelongsToMany
+    {
+        return $this->belongsToMany(Cve::class, 'device_cve', 'device_id', 'cve_id')
+            ->withPivot('matched_version')
+            ->withTimestamps();
+    }
+
+    /**
      * @return HasMany<BgpPeer, $this>
      */
     public function bgppeers(): HasMany
@@ -866,6 +934,14 @@ class Device extends BaseModel
     public function components(): HasMany
     {
         return $this->hasMany(Component::class, 'device_id');
+    }
+
+    /**
+     * @return HasMany<Customoid, $this>
+     */
+    public function customoids(): HasMany
+    {
+        return $this->hasMany(Customoid::class, 'device_id');
     }
 
     /**
@@ -998,9 +1074,9 @@ class Device extends BaseModel
     }
 
     /**
-     * @return \Illuminate\Support\Collection<int, Link>
+     * @return Collection<int, Link>
      */
-    public function allLinks(): \Illuminate\Support\Collection
+    public function allLinks(): Collection
     {
         return $this->links->merge($this->remoteLinks);
     }
@@ -1166,6 +1242,12 @@ class Device extends BaseModel
     public function ports(): HasMany
     {
         return $this->hasMany(Port::class, 'device_id', 'device_id');
+    }
+
+    /** @return HasManyThrough<PortPoe, Port, $this> */
+    public function portsPoe(): HasManyThrough
+    {
+        return $this->hasManyThrough(PortPoe::class, Port::class, 'device_id', 'port_id');
     }
 
     /**

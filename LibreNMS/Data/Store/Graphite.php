@@ -48,8 +48,8 @@ class Graphite extends BaseDatastore
             if (self::isEnabled() && $host && $port) {
                 $this->connection = $socketFactory->createClient("$host:$port");
             }
-        } catch (\Exception $e) {
-            d_echo($e->getMessage());
+        } catch (\Exception $exception) {
+            d_echo($exception->getMessage());
         }
 
         if ($this->connection) {
@@ -84,12 +84,12 @@ class Graphite extends BaseDatastore
 
         $timestamp = Carbon::now()->timestamp;
 
-        if ($measurement == 'ports') {
+        if ($measurement === 'ports') {
             $measurement = 'ports|' . $tags['ifName'];
         }
 
         $identity = $meta['metric'] ?? null;
-        $hostname = $identity instanceof MetricIdentity ? $identity->owner : $this->getDevice($meta)->hostname;
+        $hostname = $identity instanceof MetricIdentity ? $identity->group() : $this->getDevice($meta)->hostname;
 
         // metrics will be built as prefix.hostname.measurement.field value timestamp
         // metric fields can not contain . as this is used by graphite as a field separator
@@ -97,7 +97,7 @@ class Graphite extends BaseDatastore
         $measurement = preg_replace(['/\./', '/\//'], '_', $measurement);
         $measurement = preg_replace('/\|/', '.', (string) $measurement);
 
-        $measurement_name = preg_replace('/\./', '_', $identity instanceof MetricIdentity ? array_values($identity->tags) : ($meta['rrd_name'] ?? '')); // FIXME don't use rrd_name
+        $measurement_name = preg_replace('/\./', '_', $identity instanceof MetricIdentity ? array_values($identity->tagsInGroup()) : ($meta['rrd_name'] ?? '')); // FIXME don't use rrd_name
         $ms_name = is_array($measurement_name) ? implode('.', $measurement_name) : $measurement_name;
         // remove the port-id tags from the metric
         if (preg_match('/^port-id\d+/', (string) $ms_name)) {
@@ -115,11 +115,10 @@ class Graphite extends BaseDatastore
     }
 
     /**
-     * @param  string  $metric
      * @param  mixed  $value
      * @param  mixed  $timestamp
      */
-    private function writeData($metric, $value, $timestamp)
+    private function writeData(string $metric, $value, $timestamp): void
     {
         try {
             $stat = Measurement::start('write');
@@ -132,8 +131,8 @@ class Graphite extends BaseDatastore
             $this->connection->write("$line\n");
 
             $this->recordStatistic($stat->end());
-        } catch (\Socket\Raw\Exception $e) {
-            Log::error('Graphite write error: ' . $e->getMessage());
+        } catch (\Socket\Raw\Exception $exception) {
+            Log::error('Graphite write error: ' . $exception->getMessage());
         }
     }
 }

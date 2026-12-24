@@ -1,7 +1,9 @@
 os: sslvis
 text: 'Blue Coat SSL Visibility'
 type: network
-ifname: true
+ports:
+    label:
+        source: ifName
 icon: bluecoat
 mib_dir: bluecoat
 over:

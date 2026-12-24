@@ -90,13 +90,16 @@ final class ProxmoxApiPollingMethod extends PollingMethod
         return ProxmoxApiDataSource::class;
     }
 
-    public function dataSource(PollingMethodConfig $config, ProbeResult $result): ProxmoxApiDataSource
+    public function dataSource(Device $device, PollingMethodConfig $config, ProbeResult $result): ProxmoxApiDataSource
     {
         assert($config instanceof ProxmoxApiConfig);
 
         return new ProxmoxApiDataSource($config, (string) $result->stat('cluster_id'));
     }
 
+    /**
+     * @return SecretType[]
+     */
     public function secretTypes(): array
     {
         return [SecretType::ProxmoxApi];

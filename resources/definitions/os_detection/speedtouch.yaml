@@ -1,6 +1,8 @@
 os: speedtouch
 text: 'Thomson Speedtouch'
-ifname: true
+ports:
+    label:
+        source: ifName
 type: network
 over:
     - { graph: device_bits, text: Traffic }

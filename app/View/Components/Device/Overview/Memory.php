@@ -12,16 +12,18 @@ use LibreNMS\Util\Number;
 class Memory extends Component
 {
     /**
-     * @var array<int, array{mempool: \App\Models\Mempool, total: string, used: string, free: string, percent: float, shadow: ?float, leftText: string, rightText: string}>
+     * @var array<int, array{mempool: Mempool, total: string, used: string, free: string, percent: float, shadow: ?float, leftText: string, rightText: string}>
      */
     public array $mempools;
 
     public function __construct(public Device $device)
     {
         $this->mempools = $device->mempools->map(function (Mempool $mempool) use ($device): array {
-            $total = Number::formatBi($mempool->mempool_total);
-            $used = Number::formatBi($mempool->mempool_used);
-            $free = Number::formatBi($mempool->mempool_free);
+            $isPercent = $mempool->mempool_total == 100;
+            $suffix = $isPercent ? '%' : 'B';
+            $total = Number::formatBi($mempool->mempool_total, suffix: $suffix);
+            $used = Number::formatBi($mempool->mempool_used, suffix: $suffix);
+            $free = Number::formatBi($mempool->mempool_free, suffix: $suffix);
             $percent = (float) $mempool->mempool_perc;
             $shadow = null;
 
@@ -31,12 +33,9 @@ class Memory extends Component
                 $shadow = Number::calculatePercent($mempool->mempool_used + $buffers + $cached, $mempool->mempool_total, 0);
             }
 
-            // percent-only pools (device reports no size) are stored with a total of 100
-            $percentOnly = $mempool->mempool_total == 100 && $mempool->mempool_precision == 1;
-
             [$leftText, $rightText] = match (true) {
-                $percentOnly => ["$percent%", ''],
-                in_array($mempool->mempool_class, ['system', 'virtual', 'swap']) => ["$used / $total ($percent%)", $free],
+                $isPercent => ["$percent%", ''],
+                in_array($mempool->mempool_class, ['system', 'virtual', 'swap'], true) => ["$used / $total ($percent%)", $free],
                 default => ["$used ($percent%)", ''],
             };
 

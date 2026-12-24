@@ -28,6 +28,7 @@ namespace LibreNMS\OS;
 
 use App\Models\Device;
 use App\Models\Location;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\Device\WirelessSensor;
 use LibreNMS\Enum\WirelessSensorType;
@@ -35,6 +36,8 @@ use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessApCountDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessClientsDiscovery;
 use LibreNMS\Interfaces\Polling\OSPolling;
+use LibreNMS\Interfaces\Polling\Sensors\WirelessApCountPolling;
+use LibreNMS\Interfaces\Polling\Sensors\WirelessClientsPolling;
 use LibreNMS\OS;
 use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\Util\Bgp;
@@ -43,8 +46,10 @@ use SnmpQuery;
 
 class Fortigate extends OS implements
     OSPolling,
+    WirelessApCountDiscovery,
+    WirelessApCountPolling,
     WirelessClientsDiscovery,
-    WirelessApCountDiscovery
+    WirelessClientsPolling
 {
     public function discoverOS(Device $device): void
     {
@@ -69,7 +74,7 @@ class Fortigate extends OS implements
      */
     protected function bgp4MibPeerAddress(array $parts): ?IP
     {
-        return Bgp::shiftIp($parts, count($parts) == 5 ? 1 : 0);
+        return Bgp::shiftIp($parts, count($parts) === 5 ? 1 : 0);
     }
 
     public function pollOS(DataStorageInterface $datastore): void
@@ -103,22 +108,126 @@ class Fortigate extends OS implements
         }
     }
 
-    public function discoverWirelessClients()
+    /**
+     * @return array<int, WirelessSensor>
+     */
+    public function discoverWirelessClients(): array
     {
-        $oid = '.1.3.6.1.4.1.12356.101.14.2.7.0';
-
         return [
-            new WirelessSensor(WirelessSensorType::Clients, $this->getDeviceId(), $oid, 'fortigate', 1, 'Clients: Total'),
+            new WirelessSensor(
+                WirelessSensorType::Clients,
+                $this->getDeviceId(),
+                '.1.3.6.1.4.1.12356.101.14.2.7.0',
+                'fortigate',
+                1,
+                'Clients: Total',
+                $this->countWirelessClients()
+            ),
         ];
     }
 
-    public function discoverWirelessApCount()
+    /**
+     * @param  array<int, \App\Models\WirelessSensor>  $sensors
+     * @return array<int, int>
+     */
+    public function pollWirelessClients(array $sensors): array
     {
-        $oid = '.1.3.6.1.4.1.12356.101.14.2.5.0';
+        return $this->fillSensors($sensors, $this->countWirelessClients());
+    }
 
+    /**
+     * @return array<int, WirelessSensor>
+     */
+    public function discoverWirelessApCount(): array
+    {
         return [
-            new WirelessSensor(WirelessSensorType::ApCount, $this->getDeviceId(), $oid, 'fortigate', 1, 'Connected APs'),
+            new WirelessSensor(
+                WirelessSensorType::ApCount,
+                $this->getDeviceId(),
+                '.1.3.6.1.4.1.12356.101.14.2.5.0',
+                'fortigate',
+                1,
+                'Connected APs',
+                $this->countConnectedAps()
+            ),
         ];
+    }
+
+    /**
+     * @param  array<int, \App\Models\WirelessSensor>  $sensors
+     * @return array<int, int>
+     */
+    public function pollWirelessApCount(array $sensors): array
+    {
+        return $this->fillSensors($sensors, $this->countConnectedAps());
+    }
+
+    private function countConnectedAps(): ?int
+    {
+        $scalar = $this->wirelessScalar('FORTINET-FORTIGATE-MIB::fgWcInfoWtpSessions.0');
+        $response = SnmpQuery::enumStrings()->walk('FORTINET-FORTIGATE-MIB::fgWcWtpSessionConnectionState');
+
+        if ($response->hasConnectionError()) {
+            return $scalar;
+        }
+
+        $states = $response->values();
+        $sessions = empty($states)
+            ? $this->wtpStationCounts()
+            : array_filter($states, fn ($state): bool => $state !== 'offLine');
+
+        if (empty($states) && empty($sessions)) {
+            return $scalar;
+        }
+
+        return max(count($sessions), (int) $scalar);
+    }
+
+    private function countWirelessClients(): ?int
+    {
+        $scalar = $this->wirelessScalar('FORTINET-FORTIGATE-MIB::fgWcInfoStationCount.0');
+        $stations = $this->wtpStationCounts();
+
+        if ($stations === []) {
+            return $scalar;
+        }
+
+        return max((int) array_sum($stations), (int) $scalar);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function wtpStationCounts(): array
+    {
+        $response = SnmpQuery::walk('FORTINET-FORTIGATE-MIB::fgWcWtpSessionWtpStationCount');
+
+        return $response->hasConnectionError() ? [] : $response->values();
+    }
+
+    private function wirelessScalar(string $oid): ?int
+    {
+        $value = SnmpQuery::get($oid)->value();
+
+        return is_numeric($value) ? (int) $value : null;
+    }
+
+    /**
+     * @param  array<int, \App\Models\WirelessSensor>  $sensors
+     * @return array<int, int>
+     */
+    private function fillSensors(array $sensors, ?int $value): array
+    {
+        if ($value === null) {
+            return [];
+        }
+
+        $data = [];
+        foreach ($sensors as $sensor) {
+            $data[$sensor->sensor_id] = $value;
+        }
+
+        return $data;
     }
 
     public function fetchLocation(): Location
@@ -137,5 +246,23 @@ class Fortigate extends OS implements
         }
 
         return $location;
+    }
+
+    /**
+     * License expiration dates are converted to days left, the cluster state is the number of cluster members
+     */
+    public function pollSensors(EloquentCollection $sensors): array
+    {
+        $values = parent::pollSensors($sensors);
+
+        foreach ($sensors->where('sensor_class', 'count') as $sensor) {
+            if (preg_match('/fgLicContractExpiry\.\d+/', (string) $sensor->sensor_index) && isset($values[$sensor->sensor_id])) {
+                $values[$sensor->sensor_id] = round((strtotime((string) $values[$sensor->sensor_id]) - time()) / 86400);
+            } elseif ($sensor->sensor_type === 'clusterState') {
+                $values[$sensor->sensor_id] = count(SnmpQuery::walk('FORTINET-FORTIGATE-MIB::fgHaStatsIndex')->table(1));
+            }
+        }
+
+        return $values;
     }
 }

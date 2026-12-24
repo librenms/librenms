@@ -98,7 +98,7 @@ class AlertFault extends DeviceRelatedModel
     public static function filterFieldDefinitions(?int $deviceId = null): array
     {
         return [
-            ...self::alertFilterFields($deviceId),
+            ...self::alertFilterFields('ajax.select.alert-rule', $deviceId),
             [
                 'key' => 'unreachable',
                 'label' => __('Unreachable'),
@@ -126,6 +126,9 @@ class AlertFault extends DeviceRelatedModel
         ];
     }
 
+    /**
+     * @param  array<string, mixed>  $config
+     */
     public function filterUnreachable(Builder $query, mixed $value, array $config): void
     {
         $this->scopeUnreachable($query, (bool) $value xor ($config['not'] ?? false));
@@ -162,7 +165,17 @@ class AlertFault extends DeviceRelatedModel
      */
     public function scopeOpen($query): Builder
     {
-        return $query->where('open', 1);
+        return $query->where('alert_faults.open', 1);
+    }
+
+    /**
+     * @param  Builder<AlertFault>  $query
+     * @return Builder<AlertFault>
+     */
+    protected function scopeOnEnabledDevicesAndRules(Builder $query): Builder
+    {
+        return $query->whereHas('device', fn (Builder $device) => $device->where('disabled', 0))
+            ->whereHas('rule', fn (Builder $rule) => $rule->enabled());
     }
 
     /**

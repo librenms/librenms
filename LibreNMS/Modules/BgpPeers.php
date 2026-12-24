@@ -40,7 +40,7 @@ use LibreNMS\Data\Store\Rrd;
 use LibreNMS\DB\SyncsModels;
 use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Enum\Severity;
-use LibreNMS\Exceptions\SnmpException;
+use LibreNMS\Exceptions\SnmpConnectionException;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Discovery\BgpAddressFamilyDiscovery;
 use LibreNMS\Interfaces\Module;
@@ -77,6 +77,9 @@ class BgpPeers implements Module
         return ['ports', 'vrf', 'ipv4-addresses', 'ipv6-addresses'];
     }
 
+    /**
+     * @return PollingMethodType[]
+     */
     public function pollingMethods(Device $device): array
     {
         return [PollingMethodType::Snmp];
@@ -88,8 +91,8 @@ class BgpPeers implements Module
 
         try {
             [$peers, $addressFamilies] = $this->fetch($os);
-        } catch (SnmpException $e) {
-            Log::warning('Device did not answer, BGP sessions were not updated: ' . $e->getMessage());
+        } catch (SnmpConnectionException $snmpConnectionException) {
+            Log::warning('Device did not answer, BGP sessions were not updated: ' . $snmpConnectionException->getMessage());
 
             return;
         }
@@ -118,7 +121,7 @@ class BgpPeers implements Module
         }
 
         if (LibrenmsConfig::get('autodiscovery.bgp')) {
-            $synced->filter(fn (BgpPeer $peer) => $peer->wasRecentlyCreated && IP::isValid($peer->bgpPeerIdentifier))->each(function (BgpPeer $peer) use ($device): void {
+            $synced->filter(fn (BgpPeer $peer): bool => $peer->wasRecentlyCreated && IP::isValid($peer->bgpPeerIdentifier))->each(function (BgpPeer $peer) use ($device): void {
                 app(AutoDiscoverDevice::class)->execute(gethostbyaddr($peer->bgpPeerIdentifier) ?: $peer->bgpPeerIdentifier, $device, 'BGP');
             });
         }
@@ -135,8 +138,8 @@ class BgpPeers implements Module
 
         try {
             [$polledPeers, $polledFamilies] = $this->fetch($os, $device->bgpPeersCbgp()->exists());
-        } catch (SnmpException $e) {
-            Log::warning('Device did not answer, BGP sessions were not polled: ' . $e->getMessage());
+        } catch (SnmpConnectionException $snmpConnectionException) {
+            Log::warning('Device did not answer, BGP sessions were not polled: ' . $snmpConnectionException->getMessage());
 
             return;
         }
@@ -239,7 +242,7 @@ class BgpPeers implements Module
      *
      * @return array{0: Collection<int, BgpPeer>, 1: Collection<int, BgpPeerCbgp>}
      *
-     * @throws SnmpException
+     * @throws SnmpConnectionException
      */
     private function fetch(OS $os, bool $addressFamilies = true): array
     {
@@ -252,10 +255,10 @@ class BgpPeers implements Module
             return [$peers, new Collection];
         }
 
-        $sessions = $peers->map(fn (BgpPeer $peer) => "$peer->bgpPeerIdentifier|$peer->context_name")->flip();
+        $sessions = $peers->map(fn (BgpPeer $peer): string => "$peer->bgpPeerIdentifier|$peer->context_name")->flip();
         $families = $os->discoverBgpAddressFamilies($peers)
             ->filter(fn (BgpPeerCbgp $family) => $sessions->has("$family->bgpPeerIdentifier|$family->context_name"))
-            ->unique(fn (BgpPeerCbgp $family) => $family->getCompositeKey())
+            ->unique(fn (BgpPeerCbgp $family): string => $family->getCompositeKey())
             ->values();
 
         return [$peers, $families];
@@ -273,7 +276,7 @@ class BgpPeers implements Module
 
     private function logStateChange(BgpPeer $peer, Device $device): void
     {
-        if (! $peer->bgpPeerFsmEstablishedTime || ! ($peer->isDirty('bgpPeerState') || $peer->bgpPeerFsmEstablishedTime < $peer->getOriginal('bgpPeerFsmEstablishedTime'))) {
+        if (! $peer->bgpPeerFsmEstablishedTime || (! $peer->isDirty('bgpPeerState') && $peer->bgpPeerFsmEstablishedTime >= $peer->getOriginal('bgpPeerFsmEstablishedTime'))) {
             return;
         }
 

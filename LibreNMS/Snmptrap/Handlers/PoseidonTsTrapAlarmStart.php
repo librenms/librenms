@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * PoseidonTsTrapAlarmStart.php
  *
@@ -36,12 +38,8 @@ class PoseidonTsTrapAlarmStart implements SnmptrapHandler
     /**
      * Handle snmptrap.
      * Data is pre-parsed and delivered as a Trap.
-     *
-     * @param  Device  $device
-     * @param  Trap  $trap
-     * @return void
      */
-    public function handle(Device $device, Trap $trap)
+    public function handle(Device $device, Trap $trap): void
     {
         $oid = $trap->findOid('POSEIDON-MIB::tsAlarmId');
         $id = substr($oid, strlen($oid) + 1);

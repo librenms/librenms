@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * IpmiSecretDefinition.php
  *
@@ -32,6 +34,8 @@ class IpmiSecretDefinition extends SecretDefinition
 {
     /**
      * @inheritDoc
+     *
+     * @return array<string, FieldDefinition>
      */
     public function fields(): array
     {

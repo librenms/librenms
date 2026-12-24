@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Facades\LibrenmsConfig;
@@ -12,7 +14,9 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Lang;
 use Illuminate\Testing\TestResponse;
 use LibreNMS\Enum\PollingMethodType;
+use LibreNMS\Enum\ProcessType;
 use LibreNMS\Tests\TestCase;
+use LibreNMS\Util\ModuleList;
 use Spatie\Permission\Models\Role;
 
 final class EditModulesControllerTest extends TestCase
@@ -105,6 +109,29 @@ final class EditModulesControllerTest extends TestCase
         $this->assertArrayNotHasKey('mempools', $modules, 'mempools does not use the proxmox-api method');
     }
 
+    public function testUnixAgentMethodEnablesTheUnixAgentModule(): void
+    {
+        LibrenmsConfig::set('poller_modules.unix-agent', false);
+        $device = $this->deviceWithMethods([], PollingMethodType::Snmp, PollingMethodType::UnixAgent);
+
+        $modules = $this->modulesFrom($this->actingAs($this->admin())->get(route('device.edit.modules', $device)));
+        $this->assertTrue($modules['unix-agent']['polling']['method']);
+        $this->assertTrue($modules['mempools']['polling']['method']);
+        $this->assertNull($modules['storage']['polling']['method'], 'snmp does not enable modules');
+
+        $this->assertTrue((new ModuleList)->moduleStatus(ProcessType::Poller, 'unix-agent', $device)->isEnabled());
+    }
+
+    public function testIpmiMethodEnablesTheSensorsModule(): void
+    {
+        $device = $this->deviceWithMethods([], PollingMethodType::Icmp, PollingMethodType::Ipmi);
+
+        $modules = $this->modulesFrom($this->actingAs($this->admin())->get(route('device.edit.modules', $device)));
+        $this->assertTrue($modules['sensors']['discovery']['method']);
+        $this->assertTrue($modules['sensors']['polling']['method']);
+        $this->assertArrayNotHasKey('storage', $modules);
+    }
+
     public function testAllModulesHaveFriendlyNames(): void
     {
         foreach (['poller_modules', 'discovery_modules'] as $configKey) {
@@ -171,10 +198,10 @@ final class EditModulesControllerTest extends TestCase
         $modules = $this->modulesFrom($response);
         $this->assertArrayHasKey('unix-agent', $modules);
         $this->assertArrayHasKey('mempools', $modules);
+        $this->assertArrayHasKey('sensors', $modules);
         $this->assertArrayNotHasKey('availability', $modules); // the agent is not checked for availability
         $this->assertArrayNotHasKey('storage', $modules);
         $this->assertArrayNotHasKey('ports', $modules);
-        $this->assertArrayNotHasKey('ipmi', $modules);
     }
 
     public function testAvailabilityIsShownForMethodsThatAffectAvailability(): void
@@ -194,17 +221,17 @@ final class EditModulesControllerTest extends TestCase
         $response = $this->actingAs($this->admin())->get(route('device.edit.modules', $device))->assertOk();
 
         $modules = $this->modulesFrom($response);
-        $this->assertSame(['availability', 'mempools'], array_keys($modules));
+        $this->assertSame(['availability', 'mempools', 'mtu'], array_keys($modules));
         $this->assertTrue($modules['mempools']['has_data']);
     }
 
-    public function testIcmpOnlyDeviceShowsAvailabilityModule(): void
+    public function testIcmpOnlyDeviceShowsIcmpModules(): void
     {
         $device = $this->deviceWithMethods([], PollingMethodType::Icmp);
 
         $response = $this->actingAs($this->admin())->get(route('device.edit.modules', $device))->assertOk();
 
-        $this->assertSame(['availability'], array_keys($this->modulesFrom($response)));
+        $this->assertSame(['availability', 'mtu'], array_keys($this->modulesFrom($response)));
     }
 
     public function testModulesPageExplainsWhenNoModulesCanRun(): void
@@ -217,7 +244,7 @@ final class EditModulesControllerTest extends TestCase
             ->assertSee('No modules can run with the polling methods enabled on this device.');
 
         $this->assertSame([], $this->modulesFrom($response));
-        $this->assertArrayHasKey('modules', (new EditTabs($device))->tabs);
+        $this->assertArrayHasKey('modules', new EditTabs($device)->tabs);
     }
 
     public function testUserCannotViewModulesPage(): void

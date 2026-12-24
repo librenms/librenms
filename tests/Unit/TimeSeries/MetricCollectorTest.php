@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\TimeSeries;
 
 use App\Data\TimeSeries\MetricCollector;
@@ -34,7 +36,7 @@ final class MetricCollectorTest extends TestCase
         {
             public function metricIdentity(string $measurement): MetricIdentity
             {
-                return new MetricIdentity('host.example.com', $measurement);
+                return new MetricIdentity($measurement, ['hostname' => 'host.example.com']);
             }
         };
     }

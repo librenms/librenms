@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * IpmiConnectionFailed.php
  *
@@ -26,6 +28,6 @@
 
 namespace LibreNMS\Exceptions;
 
-class IpmiConnectionFailed extends \Exception
+class IpmiConnectionFailed extends DataSourceUnavailable
 {
 }
