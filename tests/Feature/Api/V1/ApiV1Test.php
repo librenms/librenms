@@ -1,17 +1,25 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Api\V1;
 
 use App\Facades\LibrenmsConfig;
 use App\Http\Middleware\EnforceJsonApi;
 use App\Http\Middleware\FormatJsonApiError;
 use App\Models\Device;
+use App\Models\DeviceGroup;
+use App\Models\IsisAdjacency;
+use App\Models\Location;
 use App\Models\Port;
 use App\Models\User;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Events\DiagnosingHealth;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Route;
 use Illuminate\Testing\TestResponse;
 use Illuminate\Validation\ValidationException;
 use JsonSchema\Validator;
@@ -76,6 +84,16 @@ final class ApiV1Test extends DBTestCase
             'uptime' => 3600,
             'last_polled_timetaken' => 0.25,
         ]))->create(['ifSpeed' => 1000000000, 'ifVlan' => '12', 'poll_time' => now()->timestamp]);
+        $adjacency = IsisAdjacency::factory()->create([
+            'device_id' => $port->device_id,
+            'port_id' => $port->port_id,
+            'ifIndex' => $port->ifIndex,
+        ]);
+        $location = Location::factory()->create(['lat' => 51.5, 'lng' => -0.125]);
+        $port->device->update(['location_id' => $location->id]);
+        $unlocated = Device::factory()->create(['location_id' => null]);
+        $group = DeviceGroup::factory()->create();
+        $group->devices()->attach($port->device_id);
         $token = User::factory()->admin()->create()->createToken('openapi')->plainTextToken;
         $headers = ['Authorization' => 'Bearer ' . $token];
 
@@ -85,15 +103,78 @@ final class ApiV1Test extends DBTestCase
             ['/system', $this->getJson('/api/v1/system', $headers)->assertOk()],
             ['/devices', $this->getJson('/api/v1/devices?page[size]=0', $headers)->assertBadRequest()],
             ['/devices', $this->getJson('/api/v1/devices?page[size]=2', $headers)->assertOk()],
-            ['/devices/{device}', $this->getJson("/api/v1/devices/$port->device_id", $headers)->assertOk()],
             ['/devices/{device}/ports', $this->getJson("/api/v1/devices/$port->device_id/ports", $headers)->assertOk()],
+            ['/devices/{device}/groups', $this->getJson("/api/v1/devices/$port->device_id/groups", $headers)->assertOk()],
             ['/ports', $this->getJson('/api/v1/ports?include=device&fields[ports]=name,device', $headers)->assertOk()],
-            ['/ports/{port}', $this->getJson("/api/v1/ports/$port->port_id", $headers)->assertOk()],
             ['/ports/{port}/device', $this->getJson("/api/v1/ports/$port->port_id/device", $headers)->assertOk()],
+            ['/devices', $this->getJson('/api/v1/devices?include=location', $headers)->assertOk()],
+            ['/devices/{device}/location', $this->getJson("/api/v1/devices/$port->device_id/location", $headers)->assertOk()],
+            ['/devices/{device}/location', $this->getJson("/api/v1/devices/$unlocated->device_id/location", $headers)->assertOk()],
+            ['/device-groups', $this->getJson('/api/v1/device-groups', $headers)->assertOk()],
+            ['/device-groups/{deviceGroup}/devices', $this->getJson("/api/v1/device-groups/$group->id/devices", $headers)->assertOk()],
+            ['/locations', $this->getJson('/api/v1/locations', $headers)->assertOk()],
+            ['/locations/{location}/devices', $this->getJson("/api/v1/locations/$location->id/devices", $headers)->assertOk()],
         ];
 
         foreach ($responses as [$path, $response]) {
             $this->assertMatchesOpenApiResponse($specification, $path, $response);
+        }
+
+        $resources = [
+            ['Device', '/devices/{device}', "/devices/$port->device_id"],
+            ['Port', '/ports/{port}', "/ports/$port->port_id"],
+            ['IsisAdjacency', '/routing/isis-adjacencies/{isisAdjacency}', "/routing/isis-adjacencies/$adjacency->id"],
+            ['DeviceGroup', '/device-groups/{deviceGroup}', "/device-groups/$group->id"],
+            ['Location', '/locations/{location}', "/locations/$location->id"],
+        ];
+        foreach ($resources as [$schema, $path, $uri]) {
+            $response = $this->getJson('/api/v1' . $uri, $headers)->assertOk();
+            $this->assertMatchesOpenApiResponse($specification, $path, $response);
+            $this->assertEqualsCanonicalizing(
+                array_keys(get_object_vars($specification->components->schemas->{$schema}->properties->attributes->properties)),
+                array_keys($response->json('data.attributes')),
+                "Documented attributes for $schema"
+            );
+        }
+    }
+
+    /**
+     * Relationship routes come from the resources, the specification test covers their paths.
+     */
+    public function testRelationshipsMatchTheirRoutesAndModels(): void
+    {
+        $request = Request::create('/');
+        $relationships = 0;
+
+        foreach (Route::getRoutes()->getRoutes() as $route) {
+            if (! $route->named('api.v1.*') || ! isset($route->defaults['relationship'])) {
+                continue;
+            }
+
+            $resource = $route->defaults['resource'];
+            $relationship = $resource::relationship($route->defaults['relationship']);
+            $parent = new $resource::$model;
+            $relation = $parent->{$relationship->name}();
+            $description = $resource . ' ' . $relationship->name;
+            $relationships++;
+
+            $this->assertSame('api.v1.' . new $resource($parent)->toType($request) . ".$relationship->name", $route->getName(), "Route name of $description");
+            $this->assertInstanceOf($relationship->resource::$model, $relation->getRelated(), "Related model of $description");
+            $this->assertSame($relationship->toMany, ! $relation instanceof BelongsTo && ! $relation instanceof HasOne, "Cardinality of $description");
+        }
+
+        $this->assertGreaterThan(0, $relationships);
+    }
+
+    public function testEveryResourceSetsItsModel(): void
+    {
+        foreach (glob(app_path('Http/Resources/Api/V1/*Resource.php')) as $file) {
+            $resource = 'App\\Http\\Resources\\Api\\V1\\' . basename($file, '.php');
+            if (new \ReflectionClass($resource)->isAbstract()) {
+                continue;
+            }
+
+            $this->assertTrue(isset($resource::$model), "$resource sets \$model");
         }
     }
 
@@ -120,7 +201,7 @@ final class ApiV1Test extends DBTestCase
 
     public function testUnhealthyIsGenericServiceUnavailable(): void
     {
-        Event::listen(DiagnosingHealth::class, fn () => throw new \RuntimeException('database password is wrong'));
+        Event::listen(DiagnosingHealth::class, fn (): never => throw new \RuntimeException('database password is wrong'));
 
         $this->getJson('/api/v1/health')
             ->assertStatus(503)
@@ -252,7 +333,7 @@ final class ApiV1Test extends DBTestCase
 
     public function testRequestBodiesMustBeJsonApi(): void
     {
-        $send = fn (string $contentType) => (new EnforceJsonApi)->handle(
+        $send = fn (string $contentType): int => (new EnforceJsonApi)->handle(
             Request::create('/api/v1/test', 'POST', server: ['CONTENT_TYPE' => $contentType], content: '{"data":{}}'),
             fn () => response()->noContent(),
         )->getStatusCode();
@@ -311,7 +392,7 @@ final class ApiV1Test extends DBTestCase
         $this->assertSame([['status' => '405', 'title' => 'Method Not Allowed', 'detail' => 'Not here.']], $this->errors($rendered));
         $this->assertSame('GET, HEAD', $rendered->headers->get('Allow'));
 
-        $thrown = $middleware->handle($request, fn () => throw new HttpException(405, 'Not here.', null, ['Allow' => 'GET']));
+        $thrown = $middleware->handle($request, fn (): never => throw new HttpException(405, 'Not here.', null, ['Allow' => 'GET']));
         $this->assertSame([['status' => '405', 'title' => 'Method Not Allowed', 'detail' => 'Not here.']], $this->errors($thrown));
         $this->assertSame('GET', $thrown->headers->get('Allow'));
     }

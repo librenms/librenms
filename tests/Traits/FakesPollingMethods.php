@@ -134,7 +134,7 @@ trait FakesPollingMethods
 
             public function pollMempools(EloquentCollection $mempools): EloquentCollection
             {
-                return $mempools->each(fn (Mempool $mempool) => $mempool->fillUsage(60, 100));
+                return $mempools->each(fn (Mempool $mempool): Mempool => $mempool->fillUsage(60, 100));
             }
         };
     }

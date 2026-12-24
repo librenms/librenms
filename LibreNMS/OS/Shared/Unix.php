@@ -30,6 +30,7 @@ use App\Models\Device;
 use Illuminate\Support\Str;
 use LibreNMS\Interfaces\Discovery\MempoolsDiscovery;
 use LibreNMS\OS\Traits\NetSnmpSensors;
+use LibreNMS\OS\Traits\SafHpiSensors;
 use LibreNMS\OS\Traits\ServerHardware;
 use LibreNMS\OS\Traits\YamlOSDiscovery;
 use SnmpQuery;
@@ -37,6 +38,7 @@ use SnmpQuery;
 class Unix extends \LibreNMS\OS implements MempoolsDiscovery
 {
     use NetSnmpSensors;
+    use SafHpiSensors;
     use ServerHardware;
     use YamlOSDiscovery {
         YamlOSDiscovery::discoverOS as discoverYamlOS;

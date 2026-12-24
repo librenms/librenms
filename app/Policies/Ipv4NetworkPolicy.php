@@ -32,15 +32,16 @@ class Ipv4NetworkPolicy
     }
 
     /**
-     * Determine whether the user can view the model.
+     * Determine whether the user can view the model: the same rule as the list, Ipv4Network::scopeHasAccess().
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
      */
-    public function view(User $user, Ipv4Network $ipv4Network): bool
+    public function view(User $user, ?Ipv4Network $ipv4Network = null): bool
     {
-        if ($this->hasGlobalPermission($user, 'viewAll')) {
-            return true;
+        if (! $ipv4Network instanceof Ipv4Network) {
+            return $this->viewAll($user) || $this->hasGlobalPermission($user, 'view', true);
         }
 
-        return $this->hasGlobalPermission($user, 'view', true)
-            && $ipv4Network->connectedPorts()->hasAccess($user)->exists();
+        return Ipv4Network::query()->hasAccess($user)->whereKey($ipv4Network->getKey())->exists();
     }
 }

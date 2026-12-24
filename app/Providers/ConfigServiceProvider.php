@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Providers;
 
 use App\ConfigRepository;
@@ -13,12 +15,10 @@ class ConfigServiceProvider extends ServiceProvider
 {
     /**
      * Register services.
-     *
-     * @return void
      */
     public function register(): void
     {
-        $this->app->singleton('librenms-config', fn () => new ConfigRepository);
+        $this->app->singleton('librenms-config', fn (): ConfigRepository => new ConfigRepository);
 
         // if we skipped loading the DB the first time config was called, load it when it is available
         $this->callAfterResolving('db', function (): void {

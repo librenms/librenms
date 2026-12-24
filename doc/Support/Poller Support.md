@@ -54,6 +54,7 @@ the web interface at Device -> Edit -> Modules.
     lnms config:set poller_modules.ucd-mib true
     lnms config:set poller_modules.ipSystemStats true
     lnms config:set poller_modules.ports true
+    lnms config:set poller_modules.ports-poe true
     lnms config:set poller_modules.ports-ethernet-stats false
     lnms config:set poller_modules.nac false
     lnms config:set poller_modules.bgp-peers true
@@ -80,6 +81,7 @@ the web interface at Device -> Edit -> Modules.
     lnms config:set poller_modules.entity-state false
     lnms config:set poller_modules.applications true
     lnms config:set poller_modules.availability true
+    lnms config:set poller_modules.mtu true
     lnms config:set poller_modules.stp true
     lnms config:set poller_modules.vminfo false
     lnms config:set poller_modules.ntp true
@@ -139,6 +141,8 @@ ports that the configuration options ignore.
 
 `xdsl`: this module collects more metrics for xdsl interfaces.
 
+`ports-poe`: Power over Ethernet readings and status for each port.
+
 `ports-ethernet-stats`: Ethernet statistics of each port (EtherLike-MIB), such as FCS errors and collisions.
 
 `nac`: Network Access Control (NAC) support, also called 802.1X.
@@ -182,6 +186,8 @@ ports that the configuration options ignore.
 `applications`: device application support.
 
 `availability`: device availability calculation.
+
+`mtu`: tests that packets of `mtu_options.bytes` reach the device.
 
 ## Running
 

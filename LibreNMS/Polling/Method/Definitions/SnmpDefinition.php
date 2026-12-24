@@ -23,6 +23,9 @@ final class SnmpDefinition extends PollingMethodDefinition
         return new self(forDeviceAddForm: true);
     }
 
+    /**
+     * @return array<string, FieldDefinition>
+     */
     public function fields(): array
     {
         $version = FieldDefinition::make('version', 'select');
