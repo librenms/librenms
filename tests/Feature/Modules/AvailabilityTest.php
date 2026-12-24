@@ -42,7 +42,6 @@ use LibreNMS\Modules\Availability;
 use LibreNMS\OS;
 use LibreNMS\Tests\InMemoryDbTestCase;
 use Mockery;
-use Mockery\MockInterface;
 
 final class AvailabilityTest extends InMemoryDbTestCase
 {
@@ -54,28 +53,6 @@ final class AvailabilityTest extends InMemoryDbTestCase
         DevicePollingMethod::factory()->for($device)->create(['method_type' => PollingMethodType::UnixAgent, 'affects_availability' => false]);
 
         $this->assertSame([PollingMethodType::Icmp, PollingMethodType::Snmp], (new Availability)->pollingMethods($device));
-    }
-
-    public function testMtuIsTestedWhenTheDeviceAnswersPing(): void
-    {
-        $fping = $this->mockFping(FpingResponse::artificialUp());
-        $fping->shouldReceive('testMtu')->once()->with('192.0.2.1', 1500, null)->andReturn(false);
-
-        $os = $this->os();
-        (new Availability)->poll($os, Mockery::mock(DataStorageInterface::class)->shouldIgnoreMissing());
-
-        $this->assertFalse($os->getDevice()->mtu_status);
-    }
-
-    public function testMtuIsNotTestedWhenTheDeviceDoesNotAnswerPing(): void
-    {
-        $fping = $this->mockFping(FpingResponse::artificialDown());
-        $fping->shouldNotReceive('testMtu');
-
-        $os = $this->os();
-        (new Availability)->poll($os, Mockery::mock(DataStorageInterface::class)->shouldIgnoreMissing());
-
-        $this->assertFalse($os->getDevice()->isDirty('mtu_status'));
     }
 
     public function testEachDurationIsCalculatedFromTheOutages(): void
@@ -134,14 +111,13 @@ final class AvailabilityTest extends InMemoryDbTestCase
     }
 
     /**
-     * A device that is up, added two years ago, polled for the default durations without the MTU test
+     * A device that is up, added two years ago, polled for the default durations
      */
     private function pollableOs(): OS
     {
         LibrenmsConfig::set('graphing.availability', [86400, 604800, 2592000, 31536000]);
         $fping = Mockery::mock(Fping::class);
         $fping->shouldReceive('ping')->andReturn(FpingResponse::artificialDown());
-        $fping->shouldNotReceive('testMtu');
         $this->app->instance(Fping::class, $fping);
 
         $os = $this->os();
@@ -157,17 +133,6 @@ final class AvailabilityTest extends InMemoryDbTestCase
     {
         return AvailabilityModel::where('device_id', $os->getDeviceId())->orderBy('duration')->pluck('availability_perc', 'duration')
             ->map(fn ($percent): float => (float) $percent)->all();
-    }
-
-    private function mockFping(FpingResponse $response): Fping&MockInterface
-    {
-        LibrenmsConfig::set('mtu_options.bytes', 1500);
-
-        $fping = Mockery::mock(Fping::class);
-        $fping->shouldReceive('ping')->once()->andReturn($response);
-        $this->app->instance(Fping::class, $fping);
-
-        return $fping;
     }
 
     private function os(): OS

@@ -33,8 +33,6 @@ use LibreNMS\Exceptions\InvalidIpException;
 class IPv6 extends IP
 {
     /**
-     * IPv6 constructor.
-     *
      * @param  string  $ipv6
      *
      * @throws InvalidIpException
@@ -91,8 +89,6 @@ class IPv6 extends IP
 
     /**
      * Remove extra 0s from this IPv6 address to make it easier to read.
-     *
-     * @return string|false
      */
     public function compressed(): string|false
     {
@@ -227,7 +223,7 @@ class IPv6 extends IP
         // zero pad
         $parts = explode(':', $ip, 8);
 
-        return implode(':', array_map(fn ($section) => Str::padLeft($section, 4, '0'), $parts));
+        return implode(':', array_map(fn (string $section) => Str::padLeft($section, 4, '0'), $parts));
     }
 
     /**

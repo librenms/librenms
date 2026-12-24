@@ -120,7 +120,7 @@ return [
             ],
             'invert_rule_match' => [
                 'description' => 'Invert Rule Match',
-                'help' => 'Alert only if rule doesn\'t match',
+                'help' => "Alert only if rule doesn't match",
             ],
             'recovery_alerts' => [
                 'description' => 'Recovery Alerts',
@@ -805,27 +805,27 @@ return [
         ],
         'ignore_mount' => [
             'description' => 'Mountpoints to be ignored',
-            'help' => 'Don\'t monitor Disc Usage of this Mountpoints',
+            'help' => "Don't monitor Disc Usage of this Mountpoints",
         ],
         'ignore_mount_network' => [
             'description' => 'Ignore Network Mountpoints',
-            'help' => 'Don\'t monitor Disc Usage of Network Mountpoints',
+            'help' => "Don't monitor Disc Usage of Network Mountpoints",
         ],
         'ignore_mount_optical' => [
             'description' => 'Ignore Optical Drives',
-            'help' => 'Don\'t monitor Disc Usage of optical Drives',
+            'help' => "Don't monitor Disc Usage of optical Drives",
         ],
         'ignore_mount_removable' => [
             'description' => 'Ignore Removable Drives',
-            'help' => 'Don\'t monitor Disc Usage of removable Devices',
+            'help' => "Don't monitor Disc Usage of removable Devices",
         ],
         'ignore_mount_regexp' => [
             'description' => 'Mountpoints matching Regex to be ignored',
-            'help' => 'Don\'t monitor Disc Usage of Mountpoints which are matching at least one of this Regular Expressions',
+            'help' => "Don't monitor Disc Usage of Mountpoints which are matching at least one of this Regular Expressions",
         ],
         'ignore_mount_string' => [
             'description' => 'Mountpoints containing String to be ignored',
-            'help' => 'Don\'t monitor Disc Usage of Mountpoints which contains at least one of this Strings',
+            'help' => "Don't monitor Disc Usage of Mountpoints which contains at least one of this Strings",
         ],
         'influxdb' => [
             'db' => [

@@ -51,10 +51,12 @@ return [
         'line_style_smooth' => 'Smooth',
         'range' => 'Min to max shading',
         'stacking' => 'Stacking',
-        'mirror' => 'Mirror below the axis',
+        'split_axis' => 'Split across zero',
         'stacking_graph' => 'As designed',
         'stacking_stack' => 'Stacked',
-        'stacking_overlay' => 'Overlaid',
+        'stacking_by_direction' => 'By direction',
+        'stacking_combined' => 'Combined',
+        'stacking_unstacked' => 'Unstacked',
         'scale' => 'Scale',
         'scale_zero' => 'From zero',
         'scale_limits' => 'Fixed range',
@@ -244,6 +246,9 @@ return [
             'in_errors' => 'In Errors',
             'no_ports' => 'No Ports',
         ],
+        'poller_perf' => [
+            'time' => 'Poller Time',
+        ],
         'processor' => [
             'load' => 'Load %',
         ],
@@ -275,6 +280,10 @@ return [
             'jitter' => 'Jitter',
             'noise' => 'Noise',
         ],
+    ],
+    'global' => [
+        'device_avg' => 'Device Avg',
+        'poller_module' => 'Poller Time :: :module',
     ],
     'mempool' => [
         'subtitle' => ' :: Memory Pool :: :descr',

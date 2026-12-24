@@ -31,43 +31,41 @@ use App\Services\Nvd\CveMatcher;
 use LibreNMS\Tests\TestCase;
 use Mockery;
 
-class CveMatcherTest extends TestCase
+final class CveMatcherTest extends TestCase
 {
     public function testMatchesVersionInRange(): void
     {
         $result = $this->matcher($this->response(['versionEndExcluding' => '15.2'], 9.8))
-            ->summarize('o', 'cisco', 'ios', '15.1');
+            ->vulnerabilities('o', 'cisco', 'ios', '15.1');
 
-        $this->assertSame(1, $result['cve_count']);
-        $this->assertSame(1, $result['critical_count']);
-        $this->assertSame('CVE-0000-0001', $result['records'][0]['cve_id']);
-        $this->assertSame('critical', $result['records'][0]['severity']);
-        $this->assertSame(9.8, $result['records'][0]['cvss_score']);
+        $this->assertCount(1, $result);
+        $this->assertSame('CVE-0000-0001', $result[0]->cveId);
+        $this->assertSame('critical', $result[0]->severity());
+        $this->assertSame(9.8, $result[0]->cvssScore);
     }
 
     public function testExcludesVersionOutOfRange(): void
     {
         $result = $this->matcher($this->response(['versionEndExcluding' => '15.2'], 9.8))
-            ->summarize('o', 'cisco', 'ios', '15.3');
+            ->vulnerabilities('o', 'cisco', 'ios', '15.3');
 
-        $this->assertSame(0, $result['cve_count']);
-        $this->assertSame([], $result['records']);
+        $this->assertSame([], $result);
     }
 
     public function testStartBoundIsRespected(): void
     {
         $response = $this->response(['versionStartIncluding' => '15.0', 'versionEndExcluding' => '15.5'], 7.5);
 
-        $this->assertSame(1, $this->matcher($response)->summarize('o', 'cisco', 'ios', '15.0')['cve_count']);
-        $this->assertSame(0, $this->matcher($response)->summarize('o', 'cisco', 'ios', '14.9')['cve_count']);
+        $this->assertCount(1, $this->matcher($response)->vulnerabilities('o', 'cisco', 'ios', '15.0'));
+        $this->assertCount(0, $this->matcher($response)->vulnerabilities('o', 'cisco', 'ios', '14.9'));
     }
 
     public function testExactVersionCriteriaOnlyMatchesThatVersion(): void
     {
         $response = $this->response([], 5.0, criteriaVersion: '15.1');
 
-        $this->assertSame(1, $this->matcher($response)->summarize('o', 'cisco', 'ios', '15.1')['cve_count']);
-        $this->assertSame(0, $this->matcher($response)->summarize('o', 'cisco', 'ios', '15.2')['cve_count']);
+        $this->assertCount(1, $this->matcher($response)->vulnerabilities('o', 'cisco', 'ios', '15.1'));
+        $this->assertCount(0, $this->matcher($response)->vulnerabilities('o', 'cisco', 'ios', '15.2'));
     }
 
     public function testConfiguredOsCpesMatchTheirNvdVersionCriteria(): void
@@ -88,9 +86,9 @@ class CveMatcherTest extends TestCase
                 part: $cpe['part'],
                 vendor: $cpe['vendor'],
                 product: $cpe['product'],
-            ))->summarize($cpe['part'], $cpe['vendor'], $cpe['product'], $version);
+            ))->vulnerabilities($cpe['part'], $cpe['vendor'], $cpe['product'], $version);
 
-            $this->assertSame(1, $result['cve_count'], "NVD version criteria did not match {$os} {$version}");
+            $this->assertCount(1, $result, "NVD version criteria did not match {$os} {$version}");
         }
     }
 
@@ -98,9 +96,16 @@ class CveMatcherTest extends TestCase
     {
         // NVD date-bounded entry ("through 2019-08-07") cannot establish a version is vulnerable.
         $result = $this->matcher($this->response(['versionEndIncluding' => '2019-08-07'], 8.1))
-            ->summarize('o', 'cisco', 'ios', '15.1');
+            ->vulnerabilities('o', 'cisco', 'ios', '15.1');
 
-        $this->assertSame(0, $result['cve_count']);
+        $this->assertSame([], $result);
+    }
+
+    public function testNotApplicableVersionWithoutBoundsMatchesNothing(): void
+    {
+        $response = $this->response([], 9.8, criteriaVersion: '-');
+
+        $this->assertSame([], $this->matcher($response)->vulnerabilities('o', 'cisco', 'ios', '15.1'));
     }
 
     public function testWrongProductIsIgnored(): void
@@ -108,7 +113,7 @@ class CveMatcherTest extends TestCase
         // The NVD entry is for nx-os, but we asked about ios.
         $response = $this->response(['versionEndExcluding' => '15.2'], 9.0, product: 'nx-os');
 
-        $this->assertSame(0, $this->matcher($response)->summarize('o', 'cisco', 'ios', '15.1')['cve_count']);
+        $this->assertCount(0, $this->matcher($response)->vulnerabilities('o', 'cisco', 'ios', '15.1'));
     }
 
     public function testWrongPartIsIgnored(): void
@@ -116,7 +121,7 @@ class CveMatcherTest extends TestCase
         // Entry is an application (a), we asked about the operating system (o).
         $response = $this->response(['versionEndExcluding' => '15.2'], 9.0, part: 'a');
 
-        $this->assertSame(0, $this->matcher($response)->summarize('o', 'cisco', 'ios', '15.1')['cve_count']);
+        $this->assertCount(0, $this->matcher($response)->vulnerabilities('o', 'cisco', 'ios', '15.1'));
     }
 
     public function testEmptyVersionMatchesNothingAndSkipsNvd(): void
@@ -126,41 +131,50 @@ class CveMatcherTest extends TestCase
         $matcher = new CveMatcher($nvd);
 
         foreach (['', '   ', null] as $version) {
-            $result = $matcher->summarize('o', 'cisco', 'ios', $version);
-
-            $this->assertSame(0, $result['cve_count']);
-            $this->assertSame(0, $result['critical_count']);
-            $this->assertSame(0, $result['high_count']);
-            $this->assertSame(0, $result['medium_count']);
-            $this->assertSame([], $result['records']);
+            $this->assertSame([], $matcher->vulnerabilities('o', 'cisco', 'ios', $version));
         }
     }
 
     public function testRepeatLookupIsCachedAndQueriesNvdOnce(): void
     {
         $nvd = Mockery::mock(NvdApi::class);
-        // Same product at the same (normalised) version must hit NVD only once.
-        $nvd->shouldReceive('cves')->once()->andReturn($this->response(['versionEndExcluding' => '15.2'], 9.8));
+        $nvd->shouldReceive('cves')->once()->andReturn($this->response(['versionEndExcluding' => '7.6.4'], 9.8, vendor: 'fortinet', product: 'fortios'));
         $matcher = new CveMatcher($nvd);
 
-        $first = $matcher->summarize('o', 'cisco', 'ios', '15.1');
+        $first = $matcher->vulnerabilities('o', 'fortinet', 'fortios', '7.4.13');
         // A build suffix normalises to the same version, so it shares the cache entry.
-        $second = $matcher->summarize('o', 'cisco', 'ios', '15.1(4)M');
+        $second = $matcher->vulnerabilities('o', 'fortinet', 'fortios', 'v7.4.13,build2702,250604 (GA.M)');
 
-        $this->assertSame(1, $first['cve_count']);
+        $this->assertCount(1, $first);
         $this->assertSame($first, $second);
     }
 
-    public function testLookupKeyIgnoresBuildSuffix(): void
+    public function testQueryKeyIgnoresBuildSuffixButNotCiscoRelease(): void
     {
         $this->assertSame(
-            CveMatcher::lookupKey('o', 'cisco', 'ios', '15.1'),
-            CveMatcher::lookupKey('o', 'cisco', 'ios', '15.1(4)M'),
+            CveMatcher::queryKey('o', 'fortinet', 'fortios', '7.4.13'),
+            CveMatcher::queryKey('o', 'fortinet', 'fortios', 'v7.4.13,build2702,250604 (GA.M)'),
         );
         $this->assertNotSame(
-            CveMatcher::lookupKey('o', 'cisco', 'ios', '15.1'),
-            CveMatcher::lookupKey('o', 'cisco', 'ios', '15.2'),
+            CveMatcher::queryKey('o', 'cisco', 'ios', '15.2(4)E10'),
+            CveMatcher::queryKey('o', 'cisco', 'ios', '15.2(7)E2'),
         );
+    }
+
+    public function testQueriesNvdByCpeNameForVulnerableCves(): void
+    {
+        $nvd = Mockery::mock(NvdApi::class);
+        $nvd->shouldReceive('cves')->once()
+            ->with(Mockery::subset(['cpeName' => 'cpe:2.3:o:fortinet:fortios:7.4.13:*:*:*:*:*:*:*', 'isVulnerable' => '']))
+            ->andReturn([]);
+        // Cisco names the release in the CPE version field, parentheses escaped.
+        $nvd->shouldReceive('cves')->once()
+            ->with(Mockery::subset(['cpeName' => 'cpe:2.3:o:cisco:nx-os:7.0\\(3\\)i7\\(8\\):*:*:*:*:*:*:*', 'isVulnerable' => '']))
+            ->andReturn([]);
+        $matcher = new CveMatcher($nvd);
+
+        $this->assertSame([], $matcher->vulnerabilities('o', 'fortinet', 'fortios', 'v7.4.13,build2702,250604 (GA.M)'));
+        $this->assertSame([], $matcher->vulnerabilities('o', 'cisco', 'nx-os', '7.0(3)I7(8)'));
     }
 
     public function testExactUpdateMatchDistinguishesJunosServiceReleases(): void
@@ -170,10 +184,10 @@ class CveMatcherTest extends TestCase
         $response = $this->response([], 9.8, criteriaVersion: '23.4', vendor: 'juniper', product: 'junos', criteriaUpdate: 'r2-s4');
 
         // A device patched to r2-s6 must NOT be flagged for an r2-s4-only CVE.
-        $this->assertSame(0, $this->matcher($response)->summarize('o', 'juniper', 'junos', '23.4R2-S6')['cve_count']);
+        $this->assertCount(0, $this->matcher($response)->vulnerabilities('o', 'juniper', 'junos', '23.4R2-S6'));
         // The device actually on r2-s4 is flagged, and a build spin still matches.
-        $this->assertSame(1, $this->matcher($response)->summarize('o', 'juniper', 'junos', '23.4R2-S4')['cve_count']);
-        $this->assertSame(1, $this->matcher($response)->summarize('o', 'juniper', 'junos', '23.4R2-S4.1')['cve_count']);
+        $this->assertCount(1, $this->matcher($response)->vulnerabilities('o', 'juniper', 'junos', '23.4R2-S4'));
+        $this->assertCount(1, $this->matcher($response)->vulnerabilities('o', 'juniper', 'junos', '23.4R2-S4.1'));
     }
 
     public function testRangeBoundOrdersJunosServiceReleases(): void
@@ -181,10 +195,10 @@ class CveMatcherTest extends TestCase
         // Vulnerable up to (excluding) the fixed service release 23.4R2-S6.
         $response = $this->response(['versionEndExcluding' => '23.4R2-S6'], 7.5, vendor: 'juniper', product: 'junos');
 
-        $this->assertSame(1, $this->matcher($response)->summarize('o', 'juniper', 'junos', '23.4R2-S4')['cve_count']);
+        $this->assertCount(1, $this->matcher($response)->vulnerabilities('o', 'juniper', 'junos', '23.4R2-S4'));
         // The fixed release itself and a later one are not vulnerable.
-        $this->assertSame(0, $this->matcher($response)->summarize('o', 'juniper', 'junos', '23.4R2-S6')['cve_count']);
-        $this->assertSame(0, $this->matcher($response)->summarize('o', 'juniper', 'junos', '23.4R3')['cve_count']);
+        $this->assertCount(0, $this->matcher($response)->vulnerabilities('o', 'juniper', 'junos', '23.4R2-S6'));
+        $this->assertCount(0, $this->matcher($response)->vulnerabilities('o', 'juniper', 'junos', '23.4R3'));
     }
 
     public function testWildcardUpdateMatchesAnyRelease(): void
@@ -192,7 +206,16 @@ class CveMatcherTest extends TestCase
         // An exact version with a wildcard update constrains only the version.
         $response = $this->response([], 9.0, criteriaVersion: '23.4', vendor: 'juniper', product: 'junos', criteriaUpdate: '*');
 
-        $this->assertSame(1, $this->matcher($response)->summarize('o', 'juniper', 'junos', '23.4R2-S6')['cve_count']);
+        $this->assertCount(1, $this->matcher($response)->vulnerabilities('o', 'juniper', 'junos', '23.4R2-S6'));
+    }
+
+    public function testReleaseInVersionFieldMatchesOnlyThatRelease(): void
+    {
+        // NVD sometimes puts the release in the CPE version field ("17.4r2") with no update.
+        $response = $this->response([], 7.5, criteriaVersion: '17.4r2', vendor: 'juniper', product: 'junos', criteriaUpdate: '-');
+
+        $this->assertCount(1, $this->matcher($response)->vulnerabilities('o', 'juniper', 'junos', '17.4R2'));
+        $this->assertCount(0, $this->matcher($response)->vulnerabilities('o', 'juniper', 'junos', '17.4R3'));
     }
 
     public function testEvoSuffixIsTreatedAsRelease(): void
@@ -200,7 +223,7 @@ class CveMatcherTest extends TestCase
         // A Junos Evolved version string ("22.4R1-EVO") resolves to release r1.
         $response = $this->response([], 8.1, criteriaVersion: '22.4', vendor: 'juniper', product: 'junos', criteriaUpdate: 'r1');
 
-        $this->assertSame(1, $this->matcher($response)->summarize('o', 'juniper', 'junos', '22.4R1-EVO')['cve_count']);
+        $this->assertCount(1, $this->matcher($response)->vulnerabilities('o', 'juniper', 'junos', '22.4R1-EVO'));
     }
 
     public function testNxOsExactTrainMatchDistinguishesBuilds(): void
@@ -210,8 +233,8 @@ class CveMatcherTest extends TestCase
         $response = $this->response([], 9.8, criteriaVersion: '7.0\(3\)i7\(8\)', vendor: 'cisco', product: 'nx-os');
 
         // The device on the exact build is flagged; the neighbouring build is not.
-        $this->assertSame(1, $this->matcher($response)->summarize('o', 'cisco', 'nx-os', '7.0(3)I7(8)')['cve_count']);
-        $this->assertSame(0, $this->matcher($response)->summarize('o', 'cisco', 'nx-os', '7.0(3)I7(9)')['cve_count']);
+        $this->assertCount(1, $this->matcher($response)->vulnerabilities('o', 'cisco', 'nx-os', '7.0(3)I7(8)'));
+        $this->assertCount(0, $this->matcher($response)->vulnerabilities('o', 'cisco', 'nx-os', '7.0(3)I7(9)'));
     }
 
     public function testNxOsRangeBoundExcludesTheFixedBuild(): void
@@ -220,48 +243,9 @@ class CveMatcherTest extends TestCase
         $response = $this->response(['versionEndExcluding' => '7.0\(3\)i7\(9\)'], 7.5, vendor: 'cisco', product: 'nx-os');
 
         // An earlier build is flagged; the fixed build and a later one are not.
-        $this->assertSame(1, $this->matcher($response)->summarize('o', 'cisco', 'nx-os', '7.0(3)I7(8)')['cve_count']);
-        $this->assertSame(0, $this->matcher($response)->summarize('o', 'cisco', 'nx-os', '7.0(3)I7(9)')['cve_count']);
-        $this->assertSame(0, $this->matcher($response)->summarize('o', 'cisco', 'nx-os', '7.0(3)I7(10)')['cve_count']);
-    }
-
-    public function testLookupKeySeparatesNxOsBuildsButSharesQuery(): void
-    {
-        // Each NX-OS build is matched separately (own summary cache)...
-        $this->assertNotSame(
-            CveMatcher::lookupKey('o', 'cisco', 'nx-os', '7.0(3)I7(8)'),
-            CveMatcher::lookupKey('o', 'cisco', 'nx-os', '7.0(3)I7(9)'),
-        );
-        // ...but share one NVD query (keyed on major.minor only).
-        $this->assertSame(
-            CveMatcher::queryKey('o', 'cisco', 'nx-os', '7.0(3)I7(8)'),
-            CveMatcher::queryKey('o', 'cisco', 'nx-os', '7.0(3)I7(9)'),
-        );
-    }
-
-    public function testDifferentNxOsBuildsShareOneNvdQuery(): void
-    {
-        $nvd = Mockery::mock(NvdApi::class);
-        // Same major.minor, different builds: one NVD request, filtered per build.
-        $nvd->shouldReceive('cves')->once()->andReturn($this->response([], 9.8, criteriaVersion: '7.0\(3\)i7\(8\)', vendor: 'cisco', product: 'nx-os'));
-        $matcher = new CveMatcher($nvd);
-
-        $this->assertSame(1, $matcher->summarize('o', 'cisco', 'nx-os', '7.0(3)I7(8)')['cve_count']);
-        $this->assertSame(0, $matcher->summarize('o', 'cisco', 'nx-os', '7.0(3)I7(9)')['cve_count']);
-    }
-
-    public function testLookupKeySeparatesServiceReleasesButSharesQuery(): void
-    {
-        // Different service releases are matched separately (own summary cache)...
-        $this->assertNotSame(
-            CveMatcher::lookupKey('o', 'juniper', 'junos', '23.4R2-S4'),
-            CveMatcher::lookupKey('o', 'juniper', 'junos', '23.4R2-S6'),
-        );
-        // ...but share one NVD query (keyed on major.minor only).
-        $this->assertSame(
-            CveMatcher::queryKey('o', 'juniper', 'junos', '23.4R2-S4'),
-            CveMatcher::queryKey('o', 'juniper', 'junos', '23.4R2-S6'),
-        );
+        $this->assertCount(1, $this->matcher($response)->vulnerabilities('o', 'cisco', 'nx-os', '7.0(3)I7(8)'));
+        $this->assertCount(0, $this->matcher($response)->vulnerabilities('o', 'cisco', 'nx-os', '7.0(3)I7(9)'));
+        $this->assertCount(0, $this->matcher($response)->vulnerabilities('o', 'cisco', 'nx-os', '7.0(3)I7(10)'));
     }
 
     public function testDifferentServiceReleasesShareOneNvdQuery(): void
@@ -271,8 +255,8 @@ class CveMatcherTest extends TestCase
         $nvd->shouldReceive('cves')->once()->andReturn($this->response([], 9.8, criteriaVersion: '23.4', vendor: 'juniper', product: 'junos', criteriaUpdate: 'r2-s4'));
         $matcher = new CveMatcher($nvd);
 
-        $this->assertSame(1, $matcher->summarize('o', 'juniper', 'junos', '23.4R2-S4')['cve_count']);
-        $this->assertSame(0, $matcher->summarize('o', 'juniper', 'junos', '23.4R2-S6')['cve_count']);
+        $this->assertCount(1, $matcher->vulnerabilities('o', 'juniper', 'junos', '23.4R2-S4'));
+        $this->assertCount(0, $matcher->vulnerabilities('o', 'juniper', 'junos', '23.4R2-S6'));
     }
 
     public function testPersistsAllApplicableCvesWithoutTruncation(): void
@@ -301,10 +285,9 @@ class CveMatcherTest extends TestCase
         }
 
         $result = $this->matcher(['totalResults' => 250, 'vulnerabilities' => $vulnerabilities])
-            ->summarize('o', 'cisco', 'ios', '15.1');
+            ->vulnerabilities('o', 'cisco', 'ios', '15.1');
 
-        $this->assertSame(250, $result['cve_count']);
-        $this->assertCount(250, $result['records']);
+        $this->assertCount(250, $result);
     }
 
     /**

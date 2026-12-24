@@ -141,7 +141,7 @@ class Mac implements \Stringable
      */
     public function isValid(): bool
     {
-        return ! empty($this->mac);
+        return $this->mac !== [];
     }
 
     /**

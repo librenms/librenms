@@ -31,8 +31,10 @@ $oids = SnmpQuery::cache()->hideMib()->walk('RADLAN-PHY-MIB::rlPhyTestGetResult'
 foreach ($oids as $ifIndex => $data) {
     if (isset($data['rlPhyTestGetResult']['rlPhyTestTableTransceiverSupply'])) {
         $value = $data['rlPhyTestGetResult']['rlPhyTestTableTransceiverSupply'] / $divisor;
-        $low_limit = $low_warn_limit = 3;
-        $high_warn_limit = $high_limit = 4;
+        $low_limit = 3;
+        $low_warn_limit = 3;
+        $high_warn_limit = 4;
+        $high_limit = 4;
         $port = PortCache::getByIfIndex($ifIndex, $device['device_id']);
         $descr = $port?->ifName;
         $oid = '.1.3.6.1.4.1.89.90.1.2.1.3.' . $ifIndex . '.6';

@@ -40,9 +40,9 @@ class MaintenanceDatabaseCleanup extends LnmsCommand
             $this->info("Deleted $deleted_alert_logs orphaned AlertLogs");
 
             return 0;
-        } catch (Exception $e) {
+        } catch (Exception $exception) {
             // Log the error message to the console
-            $this->error("Error: {$e->getMessage()}");
+            $this->error("Error: {$exception->getMessage()}");
 
             return 1;
         }

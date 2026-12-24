@@ -39,8 +39,8 @@ class Scheduler extends BaseValidation
     {
         try {
             $scheduler_working = Cache::has('scheduler_working');
-        } catch (Exception $e) {
-            $validator->fail(trans('validation.validations.poller.CheckLocking.fail', ['message' => $e->getMessage()]));
+        } catch (Exception $exception) {
+            $validator->fail(trans('validation.validations.poller.CheckLocking.fail', ['message' => $exception->getMessage()]));
 
             return;
         }

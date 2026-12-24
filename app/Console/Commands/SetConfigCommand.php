@@ -43,7 +43,7 @@ class SetConfigCommand extends LnmsCommand
         if (preg_match('/^os\.(?<os>[a-z0-9_\-]+)\.(?<setting>.*)$/', $setting, $matches)) {
             $os = $matches['os'];
             try {
-                if (! $force) {
+                if (! $force && ! ($value === null && Eloquent::isConnected() && Config::query()->where('config_name', $setting)->exists())) {
                     $this->validateOsSetting($os, $matches['setting'], $value);
                 }
             } catch (ValidationException $e) {
@@ -92,7 +92,7 @@ class SetConfigCommand extends LnmsCommand
                 return 2;
             }
 
-            array_push($sub_data, $value);
+            $sub_data[] = $value;
             $value = $sub_data;
         }
 

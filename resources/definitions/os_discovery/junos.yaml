@@ -334,6 +334,8 @@ modules:
                     group: Cellular
                     index: 'jnxWirelessWANNetworkInfoCurrentModemStatus.{{ $index }}'
                     state_name: jnxWirelessWANNetworkInfoCurrentModemStatus
+                    skip_values:
+                        - { oid: JUNIPER-WIRELESS-WAN-MIB::jnxWirelessWANFirmwareInfoNumberOfSIM, op: '=', value: 0 }
                     states:
                         - { descr: Unknown, value: 0, generic: 3 }
                         - { descr: Disconnected, value: 1, generic: 2 }
@@ -347,6 +349,8 @@ modules:
                     group: Cellular
                     index: 'jnxWirelessWANNetworkInfoCurrentServiceStatus.{{ $index }}'
                     state_name: jnxWirelessWANNetworkInfoCurrentServiceStatus
+                    skip_values:
+                        - { oid: JUNIPER-WIRELESS-WAN-MIB::jnxWirelessWANFirmwareInfoNumberOfSIM, op: '=', value: 0 }
                     states:
                         - { descr: Unknown, value: 0, generic: 3 }
                         - { descr: Normal, value: 1, generic: 0 }
