@@ -4,7 +4,9 @@ type: network
 icon: cts
 group: cts
 mib_dir: cts
-ifname: true
+ports:
+    label:
+        source: ifName
 snmp_bulk: false
 over:
     - { graph: device_bits, text: 'Device Traffic' }

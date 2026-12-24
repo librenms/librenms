@@ -15,7 +15,7 @@ use App\Models\Port;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use LibreNMS\Tests\TestCase;
 
-class PacketGraphsTest extends TestCase
+final class PacketGraphsTest extends TestCase
 {
     use RefreshDatabase;
 

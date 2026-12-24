@@ -122,6 +122,13 @@ return [
             ],
         ],
         'configuration' => [
+            'CheckDeprecatedOsDefinitions' => [
+                'fail' => 'Local OS definition YAML files use removed port settings that are no longer read.',
+                'list' => 'Files',
+                'fix' => 'Update these OS definition files to use the ports.* settings (https://docs.librenms.org/Developing/os/Settings/#ignoring-interfaces):',
+                'replace' => 'Replace :old with :new',
+                'remove' => 'Remove :old (no longer used)',
+            ],
             'CheckDeprecatedScripts' => [
                 'warn' => 'Deprecated scripts are scheduled to run. These scripts will be removed in the next release.',
                 'list' => 'Entries',
@@ -142,6 +149,12 @@ return [
                 'mail_operations' => 'In Alerts > Operations, add those transports to the operations your alert rules use.',
                 'mail_remove' => 'Remove the old settings:',
                 'mail_unused' => 'Remove the old email alerting settings. They are not sending any emails:',
+                'remove_config_php' => 'Remove :setting from config.php',
+            ],
+            'CheckRemovedSettings' => [
+                'warn' => 'Removed settings are configured. Their values were migrated, so these old settings are unused and should be removed.',
+                'list' => 'Settings',
+                'step' => 'Remove :old. :new has already replaced it:',
                 'remove_config_php' => 'Remove :setting from config.php',
             ],
         ],

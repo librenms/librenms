@@ -21,7 +21,7 @@ use LibreNMS\Exceptions\NoGraphData;
 use LibreNMS\Tests\TestCase;
 use Mockery;
 
-class RrdSeriesDefinitionTest extends TestCase
+final class RrdSeriesDefinitionTest extends TestCase
 {
     private MetricIdentity $metric;
     private RrdFileResolver&Mockery\MockInterface $rrdFiles;
@@ -263,6 +263,26 @@ class RrdSeriesDefinitionTest extends TestCase
         $this->assertSame(array_unique($definition), $definition);
     }
 
+    public function test_hidden_series_are_only_read_for_sums_and_averages(): void
+    {
+        $hidden = new SeriesStyle(hidden: true, invert: true);
+
+        $definition = $this->build([
+            'a' => new DataSeries($this->metric, 'a', 'A hidden series with a long label', 'seconds', style: $hidden),
+            'b' => new DataSeries($this->metric, 'b', 'B hidden', style: $hidden),
+            'total' => new SeriesSum(['a', 'b'], 'Total', style: new SeriesStyle(stacked: true)),
+            'average' => new SeriesSum(['a', 'b'], 'Average', average: true),
+        ], params: ['from' => 100, 'to' => 200, 'previous' => 'yes']);
+
+        $this->assertContains('DEF:ds0=host/test.rrd:a:AVERAGE', $definition);
+        $this->assertContains('CDEF:ds2=ds0,ds1,ADDNAN', $definition);
+        $this->assertContains('CDEF:ds3=ds0,ds1,2,AVG', $definition);
+        $this->assertContains('CDEF:ds2prev=ds0prev,ds1prev,ADDNAN', $definition);
+        $this->assertSame(['AREA:ds2#FF0000:Total            ', 'LINE1.25:ds3#FF0000:Average          '],
+            array_values(preg_grep('/^(AREA|LINE1.25|HRULE):(?!previous)/', $definition)), 'hidden series are not drawn, widen the legend or add an axis');
+        $this->assertEmpty(preg_grep('/hidden|^GPRINT:ds[01]/', $definition));
+    }
+
     public function test_traffic_summarizes_the_selected_series_and_the_previous_period_of_sums(): void
     {
         $definition = $this->build([
@@ -307,7 +327,8 @@ class RrdSeriesDefinitionTest extends TestCase
         $this->assertContains('LINE:8#00000000', $definition);
         $this->assertContains('LINE:52#00000000', $definition);
         $this->assertContains('LINE1.5:50#FF0000:high\\l:dashes', $definition, 'the last shown threshold ends the legend line');
-        $this->assertEmpty(preg_grep('/far|500/', $definition));
+        $this->assertContains('COMMENT:far\\l', $definition, 'a hidden threshold is only in the legend');
+        $this->assertEmpty(preg_grep('/500/', $definition));
     }
 
     public function test_inverted_and_mirrored_thresholds_are_drawn_below_the_axis_with_inverted_series(): void

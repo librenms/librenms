@@ -4,7 +4,7 @@
  * CveMatcher.php
  *
  * Resolves the CVEs that apply to a single CPE vendor:product at a given
- * version, using NVD's version-accurate virtualMatchString query and then
+ * version, using NVD's cpeName query, which evaluates version ranges, and then
  * filtering the returned configurations in code. NVD tracks vulnerability at
  * release level and expresses applicability as exact versions or as version
  * ranges (versionStart/EndIncluding/Excluding), so we must compare the
@@ -53,14 +53,24 @@ class CveMatcher
 
     public function __construct(private readonly NvdApi $nvd) {}
 
-    /**
-     * The key one NVD request is made under. NVD keeps the service release in
-     * the CPE update field, not the query, so every release of a version shares
-     * one request.
-     */
+    /** The key one NVD request is made under. */
     public static function queryKey(string $part, string $vendor, string $product, ?string $version): string
     {
-        return implode(':', [$part, $vendor, $product, Release::parse((string) $version)->version]);
+        return implode(':', [$part, $vendor, $product, self::cpeVersion((string) $version)]);
+    }
+
+    /**
+     * The CPE version field NVD is queried with. Cisco names each release in it,
+     * escaped: 15.2(4)E10 is 15.2\(4\)e10. Other vendors keep the release in the
+     * update field, so every release of a version shares one request.
+     */
+    private static function cpeVersion(string $version): string
+    {
+        if (preg_match('/\d+(?:\.\d+)*\(\w+\)[\w().]*/', $version, $matches) === 1) {
+            return addcslashes(strtolower($matches[0]), '()');
+        }
+
+        return Release::parse($version)->version;
     }
 
     /**
@@ -80,7 +90,7 @@ class CveMatcher
         }
 
         $vulnerabilities = $this->responses[self::queryKey($part, $vendor, $product, $version)]
-            ??= $this->fetch($part, $cpe, $installed->version);
+            ??= $this->fetch($part, $cpe, $installed->version, self::cpeVersion((string) $version));
 
         $affecting = array_values(array_filter($vulnerabilities, fn (Vulnerability $vulnerability): bool => $vulnerability->affects($installed)));
 
@@ -91,15 +101,17 @@ class CveMatcher
     }
 
     /**
-     * Fetch the CVEs NVD lists for a version. Responses run to tens of MB, so
-     * only the fields used are kept, and exact cpeMatches only for this version.
+     * Fetch the CVEs NVD lists as vulnerable for a version. Responses run to
+     * tens of MB, so only the fields used are kept, and exact cpeMatches only
+     * for this version.
      *
      * @return list<Vulnerability>
      */
-    private function fetch(string $part, string $cpe, string $version): array
+    private function fetch(string $part, string $cpe, string $version, string $cpeVersion): array
     {
         $response = $this->nvd->cves([
-            'virtualMatchString' => sprintf('cpe:2.3:%s:%s:%s:*:*:*:*:*:*:*', $part, $cpe, $version),
+            'cpeName' => sprintf('cpe:2.3:%s:%s:%s:*:*:*:*:*:*:*', $part, $cpe, $cpeVersion),
+            'isVulnerable' => '',
             'resultsPerPage' => self::FETCH_LIMIT,
         ]);
 

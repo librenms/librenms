@@ -7,7 +7,7 @@ namespace LibreNMS\Tests\Unit\Data\Graphing;
 use App\Data\Graphing\GraphViewOptions;
 use LibreNMS\Tests\TestCase;
 
-class GraphViewOptionsTest extends TestCase
+final class GraphViewOptionsTest extends TestCase
 {
     public function test_no_preference_is_the_defaults(): void
     {

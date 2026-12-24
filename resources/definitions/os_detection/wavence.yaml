@@ -3,8 +3,10 @@ text: 'Nokia Wavence'
 type: wireless
 icon: nokia
 mib_dir: nokia/wavence
-bad_ifXEntry:
-    - Wavence-SA
+ports:
+    ifXTable:
+        broken_hardware:
+            - Wavence-SA
 over:
     - { graph: device_bits, text: 'Device Traffic' }
     - { graph: device_dbm, text: 'Radio Levels' }

@@ -32,6 +32,7 @@ use Illuminate\Support\Arr;
 use LibreNMS\DB\Eloquent;
 use LibreNMS\Interfaces\Validation;
 use LibreNMS\ValidationResult;
+use Throwable;
 
 class CheckDeprecatedSettings implements Validation
 {
@@ -275,9 +276,12 @@ class CheckDeprecatedSettings implements Validation
     {
         if ($this->configPhp === null) {
             $config = [];
-            $file = base_path('config.php');
+            $file = LibrenmsConfig::get('install_dir', base_path()) . '/config.php';
             if (is_file($file)) {
-                @include $file;
+                try {
+                    @include $file;
+                } catch (Throwable) {
+                }
             }
             $this->configPhp = $config;
         }

@@ -10,7 +10,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use LibreNMS\Tests\TestCase;
 
-class PortsSearchTest extends TestCase
+final class PortsSearchTest extends TestCase
 {
     use RefreshDatabase;
 

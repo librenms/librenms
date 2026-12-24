@@ -26,7 +26,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use LibreNMS\Tests\TestCase;
 use Spatie\Permission\Models\Role;
 
-class GlobalRoutingTest extends TestCase
+final class GlobalRoutingTest extends TestCase
 {
     use DatabaseTransactions;
 
