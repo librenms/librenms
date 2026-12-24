@@ -38,7 +38,7 @@ final readonly class RrdPath implements \Stringable
     /**
      * Easy way to start a new instance
      */
-    public static function make(string $hostname, string $filename = ''): RrdPath
+    public static function make(string $hostname, string $filename = ''): self
     {
         return self::fromParts(trim($hostname, '[]'), $filename);
     }
@@ -46,11 +46,11 @@ final readonly class RrdPath implements \Stringable
     /**
      * Sanitize each path component and join them, skipping empty components
      */
-    private static function fromParts(string ...$parts): RrdPath
+    private static function fromParts(string ...$parts): self
     {
         $parts = array_filter($parts, fn (string $part): bool => $part !== '');
 
-        return new RrdPath(implode(DIRECTORY_SEPARATOR, array_map(Rrd::safeName(...), $parts)));
+        return new self(implode(DIRECTORY_SEPARATOR, array_map(Rrd::safeName(...), $parts)));
     }
 
     public function relativePath(): string
