@@ -115,7 +115,7 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery
 
         if (! in_array('ihub', $this->getDevice()->getVrfContexts(), true)) {
             try {
-                $ips = $ips->merge($this->discoverIpMibIpv4ContextAddresses('ihub')->filter());
+                $ips = $ips->merge($this->discoverIpMibIpv4Addresses('ihub'));
             } catch (DataSourceUnavailable $dataSourceUnavailable) {
                 // not every NT has the ihub context
                 Log::debug('SNMP context ihub did not answer: ' . $dataSourceUnavailable->getMessage());

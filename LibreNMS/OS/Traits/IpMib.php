@@ -7,8 +7,8 @@ use App\Models\Ipv4Address;
 use App\Models\Ipv6Address;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
-use LibreNMS\Exceptions\DataSourceUnavailable;
 use LibreNMS\Exceptions\InvalidIpException;
+use LibreNMS\Exceptions\SnmpConnectionException;
 use LibreNMS\Util\IP;
 use LibreNMS\Util\IPv4;
 use LibreNMS\Util\IPv6;
@@ -18,100 +18,62 @@ trait IpMib
 {
     public function discoverIpv4Addresses(): Collection
     {
-        $device = $this->getDevice();
-        $ips = new Collection;
-        foreach ($device->getVrfContexts() as $context_name) {
-            try {
-                $ips = $ips->merge($this->discoverIpMibIpv4ContextAddresses($context_name));
-            } catch (DataSourceUnavailable $dataSourceUnavailable) {
-                if ($context_name === '') {
-                    throw $dataSourceUnavailable;
-                }
-
-                Log::warning("SNMP context $context_name did not answer, its IPv4 addresses were not updated: " . $dataSourceUnavailable->getMessage());
-                $ips = $ips->merge($device->ipv4->whereStrict('context_name', $context_name)
-                    ->map(fn (Ipv4Address $ip): Ipv4Address => new Ipv4Address($ip->only(['port_id', 'ipv4_address', 'ipv4_prefixlen', 'context_name']))));
-            }
-        }
-
-        return $ips->filter();
+        return collect($this->getDevice()->getVrfContexts())
+            ->flatMap(fn (string $context): Collection => $this->discoverIpMibIpv4Addresses($context));
     }
 
     /**
-     * @return Collection<int, Ipv4Address|null>
+     * @return Collection<int, Ipv4Address>
      *
-     * @throws DataSourceUnavailable when the context did not answer
+     * @throws SnmpConnectionException
      */
-    protected function discoverIpMibIpv4ContextAddresses(string $context_name): Collection
+    protected function discoverIpMibIpv4Addresses(string $context_name): Collection
     {
         $device = $this->getDevice();
 
-        return SnmpQuery::context($context_name)->allowUnordered()->hideMib()->enumStrings()->walk(
-            ['IP-MIB::ipAdEntAddr', 'IP-MIB::ipAdEntIfIndex', 'IP-MIB::ipAdEntNetMask'])
-            ->throwIfConnectionError()
-            ->mapTable(function ($data, $ipAddr = '') use ($context_name, $device): ?Ipv4Address {
-                //on some devices, ipAddr is broken, so use ipAdEntAddr as primary
-                $entAddr = $data['ipAdEntAddr'] ?? '';
-                $addr = (preg_match('/(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/', (string) $entAddr, $tmp)) ? $entAddr : $ipAddr;
+        return SnmpQuery::context($context_name)->allowUnordered()->walk([
+            'IP-MIB::ipAdEntAddr',
+            'IP-MIB::ipAdEntIfIndex',
+            'IP-MIB::ipAdEntNetMask',
+        ])->throwIfConnectionError()->mapTable(function (array $data, int|string $ipAddr = '') use ($context_name, $device): ?Ipv4Address {
+            // on some devices, the index is broken, so prefer ipAdEntAddr
+            $addr = $data['IP-MIB::ipAdEntAddr'] ?? '';
+            if (! IPv4::isValid($addr)) {
+                $addr = $ipAddr;
+            }
 
-                if (! IPv4::isValid($addr)) {
-                    return null;
-                }
+            if (! IPv4::isValid($addr)) {
+                return null;
+            }
 
-                return new Ipv4Address([
-                    'port_id' => PortCache::getIdFromIfIndex($data['ipAdEntIfIndex'] ?? 0, $device),
-                    'ipv4_address' => $addr,
-                    'ipv4_prefixlen' => $data['ipAdEntNetMask'] ?? '',
-                    'context_name' => $context_name,
-                ]);
-            });
+            return new Ipv4Address([
+                'port_id' => PortCache::getIdFromIfIndex($data['IP-MIB::ipAdEntIfIndex'] ?? 0, $device),
+                'ipv4_address' => $addr,
+                'ipv4_prefixlen' => $data['IP-MIB::ipAdEntNetMask'] ?? '',
+                'context_name' => $context_name,
+            ]);
+        })->filter();
     }
 
     public function discoverIpv6Addresses(): Collection
     {
-        $silentContexts = [];
-        $ips = $this->discoverIpMibIpv6Addresses($silentContexts);
-        if ($ips->isEmpty()) {
-            $ips = $this->discoverIpv6MibAddresses();
-        }
+        $ips = collect($this->getDevice()->getVrfContexts())
+            ->flatMap(fn (string $context): Collection => $this->discoverIpMibIpv6Addresses($context));
 
-        return $ips->merge($this->getDevice()->ipv6->whereInStrict('context_name', $silentContexts)
-            ->map(fn (Ipv6Address $ip): Ipv6Address => new Ipv6Address($ip->only(['port_id', 'ipv6_address', 'ipv6_compressed', 'ipv6_prefixlen', 'ipv6_origin', 'context_name']))));
+        return $ips->isNotEmpty() ? $ips : $this->discoverIpv6MibAddresses();
     }
 
     /**
-     * @param  string[]  $silentContexts  filled with the VRF contexts that did not answer
+     * @return Collection<int, Ipv6Address>
+     *
+     * @throws SnmpConnectionException
      */
-    private function discoverIpMibIpv6Addresses(array &$silentContexts): Collection
+    private function discoverIpMibIpv6Addresses(string $context_name): Collection
     {
         $device = $this->getDevice();
-        $ips = new Collection;
-        foreach ($device->getVrfContexts() as $context_name) {
-            try {
-                $ips = $ips->merge($this->discoverIpMibIpv6ContextAddresses($context_name));
-            } catch (DataSourceUnavailable $dataSourceUnavailable) {
-                if ($context_name === '') {
-                    throw $dataSourceUnavailable;
-                }
-
-                Log::warning("SNMP context $context_name did not answer, its IPv6 addresses were not updated: " . $dataSourceUnavailable->getMessage());
-                $silentContexts[] = $context_name;
-            }
-        }
-
-        return $ips->filter();
-    }
-
-    /**
-     * @throws DataSourceUnavailable when a walk of the context did not answer
-     */
-    private function discoverIpMibIpv6ContextAddresses(string $context_name): Collection
-    {
-        $device = $this->getDevice();
-        $response = SnmpQuery::context($context_name)->enumStrings()->walk(['IP-MIB::ipAddressTable'])->throwIfConnectionError();
         $prefixOrigins = null; // only walked if a row needs it
 
-        return $response->mapTable(function ($data, $ipAddressAddrType, $ipAddressAddr = '') use ($context_name, $device, &$prefixOrigins): ?Ipv6Address {
+        return SnmpQuery::context($context_name)->enumStrings()->walk('IP-MIB::ipAddressTable')->throwIfConnectionError()->mapTable(function ($data, $ipAddressAddrType, $ipAddressAddr = '') use ($context_name, $device, &$prefixOrigins): ?Ipv6Address {
             if (! in_array($ipAddressAddrType, ['ipv6', 'ipv6z'])) {
                 return null;
             }
@@ -134,14 +96,18 @@ trait IpMib
 
                 return null;
             }
-        });
+        })->filter();
     }
 
     /**
-     * Discover addresses from the legacy IPv6-MIB. It has no context, so they belong to the default context.
+     * Discover addresses from the legacy IPv6-MIB, only read in the default context.
      *
      * Some agents add a length subidentifier to the fixed-length IPv6 address index.
      * Some FS switches return an ASCII IPv6 address with its CIDR prefix.
+     *
+     * @return Collection<int, Ipv6Address>
+     *
+     * @throws SnmpConnectionException
      */
     private function discoverIpv6MibAddresses(): Collection
     {

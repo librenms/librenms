@@ -33,7 +33,7 @@ use App\Observers\ModuleModelObserver;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\DB\SyncsModels;
 use LibreNMS\Enum\PollingMethodType;
-use LibreNMS\Exceptions\DataSourceUnavailable;
+use LibreNMS\Exceptions\SnmpConnectionException;
 use LibreNMS\Exceptions\InvalidIpException;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Module;
@@ -77,8 +77,8 @@ class Ipv4Addresses implements Module
     {
         try {
             $ips = $os->discoverIpv4Addresses();
-        } catch (DataSourceUnavailable $dataSourceUnavailable) {
-            Log::warning('Device did not answer, IPv4 addresses were not updated: ' . $dataSourceUnavailable->getMessage());
+        } catch (SnmpConnectionException $snmpConnectionException) {
+            Log::warning('Device did not answer, IPv4 addresses were not updated: ' . $snmpConnectionException->getMessage());
 
             return;
         }

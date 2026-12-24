@@ -9,7 +9,7 @@ use App\Observers\ModuleModelObserver;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\DB\SyncsModels;
 use LibreNMS\Enum\PollingMethodType;
-use LibreNMS\Exceptions\DataSourceUnavailable;
+use LibreNMS\Exceptions\SnmpConnectionException;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Module;
 use LibreNMS\OS;
@@ -52,8 +52,8 @@ class Ipv6Addresses implements Module
     {
         try {
             $ips = $os->discoverIpv6Addresses();
-        } catch (DataSourceUnavailable $dataSourceUnavailable) {
-            Log::warning('Device did not answer, IPv6 addresses were not updated: ' . $dataSourceUnavailable->getMessage());
+        } catch (SnmpConnectionException $snmpConnectionException) {
+            Log::warning('Device did not answer, IPv6 addresses were not updated: ' . $snmpConnectionException->getMessage());
 
             return;
         }
