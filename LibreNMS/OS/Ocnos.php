@@ -109,6 +109,9 @@ class Ocnos extends OS implements EntityPhysicalDiscovery, TransceiverDiscovery
         return $inventory;
     }
 
+    /**
+     * @param  array<string, mixed>  $stack
+     */
     private function describeChassis(array $stack): string
     {
         $description = $stack['IPI-CMM-CHASSIS-MIB::cmmStackUnitModelName'] ?? '';
@@ -137,6 +140,9 @@ class Ocnos extends OS implements EntityPhysicalDiscovery, TransceiverDiscovery
         return $description;
     }
 
+    /**
+     * @param  array<string, mixed>  $transceiver
+     */
     private function describeTransceiver(array $transceiver): string
     {
         $description = $transceiver['IPI-CMM-CHASSIS-MIB::cmmTransType'] ?? '';
@@ -195,7 +201,7 @@ class Ocnos extends OS implements EntityPhysicalDiscovery, TransceiverDiscovery
 
     public function discoverTransceivers(): Collection
     {
-        return SnmpQuery::enumStrings()->walk('IPI-CMM-CHASSIS-MIB::cmmTransEEPROMTable')->mapTable(function ($data, $cmmStackUnitIndex, $cmmTransIndex) {
+        return SnmpQuery::enumStrings()->walk('IPI-CMM-CHASSIS-MIB::cmmTransEEPROMTable')->mapTable(function ($data, $cmmStackUnitIndex, $cmmTransIndex): Transceiver {
             $distance = 0;
             if (! empty($data['IPI-CMM-CHASSIS-MIB::cmmTransLengthMtrs']) && $data['IPI-CMM-CHASSIS-MIB::cmmTransLengthMtrs'] !== '-100002') {
                 $distance = (int) $data['IPI-CMM-CHASSIS-MIB::cmmTransLengthMtrs'];
@@ -262,7 +268,7 @@ class Ocnos extends OS implements EntityPhysicalDiscovery, TransceiverDiscovery
             // check for xe ports in ifTable
             $this->portBreakoutEnabled = $this->getDevice()->ports()->exists()
                 ? $this->getDevice()->ports()->where('ifName', 'LIKE', 'xe%')->exists() // ports module has run
-                : str_contains((string) SnmpQuery::cache()->walk('IF-MIB::ifName')->raw, 'xe'); // no ports in db
+                : collect(SnmpQuery::cache()->walk('IF-MIB::ifName')->values())->contains(fn ($name): bool => str_starts_with($name, 'xe')); // no ports in db
         }
 
         return $this->portBreakoutEnabled;

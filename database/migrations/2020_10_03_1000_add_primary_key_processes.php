@@ -14,13 +14,11 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
         if (! Schema::hasColumn('processes', 'id')) {
-            Schema::table('processes', function (Blueprint $table) {
+            Schema::table('processes', function (Blueprint $table): void {
                 $table->id()->first();
             });
         }
@@ -28,8 +26,6 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

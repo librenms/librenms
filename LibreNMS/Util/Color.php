@@ -26,21 +26,51 @@
 
 namespace LibreNMS\Util;
 
-use App\Models\BgpPeer;
-use App\Models\Device;
-use App\Models\Port;
-use LibreNMS\Enum\IfOperStatus;
-
 class Color
 {
+    public static function toner(string $descr, int $percent): array
+    {
+        $color = self::percentage(100 - $percent);
+
+        if (str_ends_with($descr, 'C')
+            || stripos($descr, 'cyan') !== false) {
+            $color['left'] = '55D6D3';
+            $color['right'] = '33B4B1';
+        }
+
+        if (str_ends_with($descr, 'M')
+            || stripos($descr, 'magenta') !== false) {
+            $color['left'] = 'F24AC8';
+            $color['right'] = 'D028A6';
+        }
+
+        if (str_ends_with($descr, 'Y')
+            || stripos($descr, 'yellow') !== false
+            || stripos($descr, 'giallo') !== false
+            || stripos($descr, 'gul') !== false
+        ) {
+            $color['left'] = 'FFF200';
+            $color['right'] = 'DDD000';
+        }
+
+        if (str_ends_with($descr, 'K')
+            || stripos($descr, 'black') !== false
+            || stripos($descr, 'nero') !== false
+        ) {
+            $color['left'] = '000000';
+            $color['right'] = '222222';
+        }
+
+        return $color;
+    }
+
     /**
      * Get colors for a percentage bar based on current percentage
      *
-     * @param  int|float  $percentage
      * @param  int|float  $component_perc_warn
      * @return string[]
      */
-    public static function percentage($percentage, $component_perc_warn = null): array
+    public static function percentage(int|float $percentage, int|float|null $component_perc_warn = null, string $prefix = ''): array
     {
         $perc_warn = 75;
 
@@ -50,40 +80,40 @@ class Color
 
         if ($percentage > $perc_warn) {
             return [
-                'left' => 'c4323f',
-                'right' => 'c96a73',
-                'middle' => 'c75862',
+                'left' => $prefix . 'c4323f',
+                'right' => $prefix . 'c96a73',
+                'middle' => $prefix . 'c75862',
             ];
         }
 
         if ($percentage > 75) {
             return [
-                'left' => 'bf5d5b',
-                'right' => 'eaeaea',
-                'middle' => 'c97e7d',
+                'left' => $prefix . 'bf5d5b',
+                'right' => $prefix . 'eaeaea',
+                'middle' => $prefix . 'c97e7d',
             ];
         }
 
         if ($percentage > 50) {
             return [
-                'left' => 'bf875b',
-                'right' => 'eaeaea',
-                'middle' => 'cca07e',
+                'left' => $prefix . 'bf875b',
+                'right' => $prefix . 'eaeaea',
+                'middle' => $prefix . 'cca07e',
             ];
         }
 
         if ($percentage > 25) {
             return [
-                'left' => '5b93bf',
-                'right' => 'eaeaea',
-                'middle' => '7da8c9',
+                'left' => $prefix . '5b93bf',
+                'right' => $prefix . 'eaeaea',
+                'middle' => $prefix . '7da8c9',
             ];
         }
 
         return [
-            'left' => '9abf5b',
-            'right' => 'eaeaea',
-            'middle' => 'afcc7c',
+            'left' => $prefix . '9abf5b',
+            'right' => $prefix . 'eaeaea',
+            'middle' => $prefix . 'afcc7c',
         ];
     }
 
@@ -94,69 +124,5 @@ class Color
         $b = max(0, 255 - (5 * ($percent + 25)));
 
         return sprintf('#%02x%02x%02x', $r, $b, $b);
-    }
-
-    /**
-     * Get highlight color based on device status
-     */
-    public static function forDeviceStatus(Device $device): string
-    {
-        if ($device->disabled) {
-            return '#808080';
-        }
-
-        if ($device->ignore) {
-            return '#000000';
-        }
-
-        return $device->status ? '#008000' : '#ff0000';
-    }
-
-    /**
-     * Get highlight color based on Port status
-     */
-    public static function forPortStatus(Port $port): string
-    {
-        // Ignored ports
-        if ($port->ignore) {
-            return '#000000';
-        }
-
-        // Shutdown ports
-        if ($port->ifAdminStatus == IfOperStatus::Down) {
-            return '#808080';
-        }
-
-        // Down Ports
-        if ($port->ifOperStatus != IfOperStatus::Up) {
-            return '#ff0000';
-        }
-
-        // Errored ports
-        if ($port->ifInErrors_delta > 0 || $port->ifOutErrors_delta > 0) {
-            return '#ffa500';
-        }
-
-        // Up ports
-        return '#008000';
-    }
-
-    /**
-     * Get highlight color based on BgpPeer status
-     */
-    public static function forBgpPeerStatus(BgpPeer $peer): string
-    {
-        // Session inactive
-        if ($peer->bgpPeerAdminStatus !== 'start') {
-            return '#000000';
-        }
-
-        // Session active but errored
-        if ($peer->bgpPeerState !== 'established') {
-            return '#ffa500';
-        }
-
-        // Session Up
-        return '#008000';
     }
 }

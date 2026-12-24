@@ -12,6 +12,19 @@ enum AlertLogState: int
     case Changed = 5;
     case Recovered = 6;
 
+    public function label(): string
+    {
+        return match ($this) {
+            self::Clear => __('Ok (recovered)'),
+            self::Active => __('Alert'),
+            self::Acknowledged => __('Acknowledged'),
+            self::Worse => __('Worse'),
+            self::Better => __('Better'),
+            self::Changed => __('Changed'),
+            self::Recovered => __('Recovered'),
+        };
+    }
+
     public function isActive(): bool
     {
         return match ($this) {

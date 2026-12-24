@@ -21,11 +21,11 @@
             <div class="tab-content">
                 @foreach($data['smokeping_tabs'] as $direction)
                     <div class="tab-pane fade in @if($loop->first) active @endif" id="{{ $direction }}">
-                        <x-graph-row :type="'device_smokeping_' . $direction . '_all_avg'" title="Average" :device="$device" columns="responsive"></x-graph-row>
+                        <x-graph-row :type="'device_smokeping_' . $direction . '_all_avg'" title="Average" :device="$device" columns="responsive" legend="yes"></x-graph-row>
                     </div>
-                    <div class="row"><x-graph-row :type="'device_smokeping_' . $direction . '_all'" title="Aggregate" :device="$device" columns="responsive"></x-graph-row>
+                    <div class="row"><x-graph-row :type="'device_smokeping_' . $direction . '_all'" title="Aggregate" :device="$device" columns="responsive" legend="yes"></x-graph-row>
                         @foreach($data['smokeping']->otherGraphs($direction) as $info)
-                            <x-graph-row :type="$info['graph']" :device="$info['device']" columns="responsive">
+                            <x-graph-row :type="$info['graph']['type']" :device="$info['graph']['device']" columns="responsive" legend="yes">
                                 <x-slot name="title"><x-device-link device="$info['device']" /></x-slot>
                             </x-graph-row>
                         @endforeach
@@ -35,7 +35,7 @@
         </x-panel>
     @endif
     <x-panel title="{{ __('ICMP Performance') }}">
-        <x-graph-row type="device_icmp_perf" :device="$device" columns="responsive"></x-graph-row>
+        <x-graph-row type="device_icmp_perf" :device="$device" columns="responsive" legend="yes"></x-graph-row>
     </x-panel>
 </x-device.page>
 @endsection

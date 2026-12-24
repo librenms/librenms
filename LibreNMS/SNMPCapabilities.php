@@ -26,8 +26,8 @@
 
 namespace LibreNMS;
 
-use App\Facades\LibrenmsConfig;
 use Illuminate\Support\Str;
+use LibreNMS\Util\Binaries;
 use Symfony\Component\Process\Process;
 
 class SNMPCapabilities
@@ -69,6 +69,9 @@ class SNMPCapabilities
         return array_keys(array_filter(self::cryptoAlgoritms()));
     }
 
+    /**
+     * @return array<string, bool>
+     */
     public static function authAlgorithms(): array
     {
         $sha2 = self::supportsSHA2();
@@ -83,6 +86,9 @@ class SNMPCapabilities
         ];
     }
 
+    /**
+     * @return array<string, bool>
+     */
     public static function cryptoAlgoritms(): array
     {
         $aes256 = self::supportsAES256();
@@ -98,7 +104,7 @@ class SNMPCapabilities
 
     private static function detectCapabilities(): void
     {
-        $process = new Process([LibrenmsConfig::get('snmpget', 'snmpget'), '--help']);
+        $process = new Process([resolve(Binaries::class)->path('snmpget'), '--help']);
         $process->run();
 
         self::$sha2 = Str::contains($process->getErrorOutput(), 'SHA-512');

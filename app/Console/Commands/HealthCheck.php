@@ -34,9 +34,9 @@ class HealthCheck extends Command
         //check redis
         $redisResult = (new CheckRedis)->validate();
         $redisStatus = $redisResult->getStatus();
-        if ($redisStatus == ValidationResult::WARNING) {
+        if ($redisStatus === ValidationResult::WARNING) {
             $this->warn($redisResult->getMessage());
-        } elseif ($redisStatus == ValidationResult::FAILURE) {
+        } elseif ($redisStatus === ValidationResult::FAILURE) {
             $this->error($redisResult->getMessage());
 
             return 1;
@@ -47,7 +47,7 @@ class HealthCheck extends Command
         // check database
         $dbResult = (new CheckDatabaseConnected)->validate();
         $dbStatus = $dbResult->getStatus();
-        if ($dbStatus == ValidationResult::FAILURE) {
+        if ($dbStatus === ValidationResult::FAILURE) {
             $this->error($dbResult->getMessage() . ($dbResult->getList()[0] ?? ''));
 
             return 1;

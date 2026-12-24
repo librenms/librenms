@@ -1,64 +1,8 @@
 window.maps = {};
 
-function override_config(event, state, tmp_this) {
-    event.preventDefault();
-    var $this = tmp_this;
-    var attrib = $this.data('attrib');
-    var device_id = $this.data('device_id');
-    $.ajax({
-        type: 'POST',
-        url: 'ajax_form.php',
-        data: { type: 'override-config', device_id: device_id, attrib: attrib, state: state },
-        dataType: 'json',
-        success: function(data) {
-            if (data.status == 'ok') {
-                toastr.success(data.message);
-            }
-            else {
-                toastr.error(data.message);
-            }
-        },
-        error: function() {
-            toastr.error('Could not set this override');
-        }
-    });
-}
-
 var oldH;
 var oldW;
 $(document).ready(function() {
-    // Device override ajax calls
-    $("[name='override_config']").bootstrapSwitch('offColor','danger');
-    $('input[name="override_config"]').on('switchChange.bootstrapSwitch',  function(event, state) {
-        override_config(event,state,$(this));
-    });
-
-    // Device override for text inputs
-    $(document).on('blur', 'input[name="override_config_text"]', function(event) {
-        event.preventDefault();
-        var $this = $(this);
-        var attrib = $this.data('attrib');
-        var device_id = $this.data('device_id');
-        var value = $this.val();
-        $.ajax({
-            type: 'POST',
-            url: 'ajax_form.php',
-            data: { type: 'override-config', device_id: device_id, attrib: attrib, state: value },
-            dataType: 'json',
-            success: function(data) {
-                if (data.status == 'ok') {
-                    toastr.success(data.message);
-                }
-                else {
-                    toastr.error(data.message);
-                }
-            },
-            error: function() {
-                toastr.error('Could not set this override');
-            }
-        });
-    });
-
     oldW=$(window).width();
     oldH=$(window).height();
 });
@@ -87,7 +31,7 @@ function submitCustomRange(frmdata) {
 
 function updateTimezone(tz, staticTz)
 {
-    $.post(ajax_url + '/set_timezone',
+    $.post(timezoneUrl,
         {
             timezone: tz,
             static: staticTz
@@ -103,7 +47,7 @@ function updateTimezone(tz, staticTz)
 
 function updateResolution(refresh)
 {
-    $.post(ajax_url + '/set_resolution',
+    $.post(resolutionUrl,
         {
             width: $(window).width(),
             height:$(window).height()
@@ -181,26 +125,6 @@ $(document).on("click", '.collapse-neighbors', function(event)
     continued.toggle();
 });
 
-$(document).ready(function() {
-    var lines = 'on';
-    $("#linenumbers").button().on("click", function() {
-        if (lines == 'on') {
-            $($('.config').find('ol').get().reverse()).each(function(){
-                $(this).replaceWith($('<ul>'+$(this).html()+'</ul>'))
-                lines = 'off';
-                $('#linenumbers').val('Show line numbers');
-            });
-        }
-        else {
-            $($('.config').find('ul').get().reverse()).each(function(){
-                $(this).replaceWith($('<ol>'+$(this).html()+'</ol>'));
-                lines = 'on';
-                $('#linenumbers').val('Hide line numbers');
-            });
-        }
-    });
-});
-
 // Fix select2 search focus bug
 $(document).on('select2:open', (e) => {
     const selectId = e.target.id
@@ -210,27 +134,6 @@ $(document).on('select2:open', (e) => {
     })
 })
 
-function refresh_oxidized_node(device_hostname){
-    $.ajax({
-        type: 'POST',
-        url: 'ajax_form.php',
-        data: {
-            type: "refresh-oxidized-node",
-            device_hostname: device_hostname
-        },
-        success: function (data) {
-            if(data['status'] == 'ok') {
-                toastr.success(data['message']);
-            } else {
-                toastr.error(data['message']);
-            }
-        },
-        error:function(){
-            toastr.error('An error occured while queuing refresh for an oxidized node (hostname: ' + device_hostname + ')');
-        }
-    });
-}
-
 $(document).ready(function () {
     setInterval(function () {
         $('.bootgrid-table').each(function() {
@@ -239,115 +142,75 @@ $(document).ready(function () {
     }, 300000);
 });
 
-// Add export button to bootgrid tables
-$(document).on('initialized.rs.jquery.bootgrid', function (e, b) {
-    var grid = $(e.target);
-    var tableId = grid.attr('id');
-
-    if ($('#' + tableId + '-export-button').length === 0) {
-        var ajaxUrl = grid.data('url');
-        var params = grid.data('params');
-
-        if (ajaxUrl) {
-            var exportUrl = ajaxUrl + '/export' + (params ? '?' + params : '');
-            var actionsContainer = null;
-
-            var panel = grid.closest('div.panel');
-            if (panel.length) {
-                actionsContainer = panel.find('div.actions');
-            }
-
-            if (actionsContainer && actionsContainer.length) {
-                var exportButton = $(
-                    '<div id="' + tableId + '-export-button" class="btn-group mr-2 bootgrid-export-button">' +
-                    '<button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">' +
-                    '<i class="fa fa-download"></i> <span class="caret"></span>' +
-                    '</button>' +
-                    '<ul class="dropdown-menu">' +
-                    '<li><a href="' + exportUrl + '" class="export-link" data-grid-id="' + tableId + '" data-export-type="visible"><i class="fa-solid fa-fw fa-file-csv"></i> Export page</a></li>' +
-                    '<li><a href="' + exportUrl + '" class="export-link" data-grid-id="' + tableId + '" data-export-type="all"><i class="fa-solid fa-fw fa-file-csv"></i> Export all results</a></li>' +
-                    '</ul>' +
-                    '</div>'
-                );
-
-                actionsContainer.prepend(exportButton);
-
-                // onclick event for export button
-                // to handle filtering and sorting
-                exportButton.find('.export-link').on('click', function(e) {
-                    e.preventDefault();
-
-                    var gridId = $(this).data('grid-id');
-                    var exportType = $(this).data('export-type');
-                    var grid = $('#' + gridId);
-                    var currentUrl = $(this).attr('href');
-                    var urlParams = [];
-
-                    var searchPhrase = $('.search-field').val();
-                    if (searchPhrase) {
-                        urlParams.push('searchPhrase=' + encodeURIComponent(searchPhrase));
-                    }
-
-                    const currentParams = new URLSearchParams(window.location.search);
-                    currentParams.forEach((value, key) => {
-                        if (key.startsWith("filter[")) {
-                            urlParams.push(encodeURIComponent(key) + "=" + encodeURIComponent(value));
-                        }
-                    });
-
-                    // Only include pagination for visible records export
-                    if (exportType === 'visible') {
-                        var currentPage = grid.bootgrid('getCurrentPage');
-                        var rowCount = grid.bootgrid('getRowCount');
-                        urlParams.push('current=' + currentPage);
-                        urlParams.push('rowCount=' + rowCount);
-                    }
-
-                    // get all filters from the header
-                    var headerContainer = $('.' + gridId + '-headers-table-menu');
-                    if (headerContainer.length) {
-                        headerContainer.find('input[name]').each(function() {
-                            var field = $(this);
-                            var name = field.attr('name');
-                            var value = field.val();
-                            if (name === '_token') {
-                                return;
-                            }
-
-                            if (value !== null && value !== '' && value !== '1') {
-                                urlParams.push(name + '=' + encodeURIComponent(value));
-                            }
-                        });
-
-                        headerContainer.find('select[name]').each(function() {
-                            var select = $(this);
-                            var name = select.attr('name');
-                            var selectedOption = select.find(':selected');
-                            if (selectedOption.length) {
-                                urlParams.push(name + '=' + encodeURIComponent(selectedOption.val()));
-                            }
-                        });
-                    }
-
-                    var sorting = grid.bootgrid('getSortDictionary');
-                    if (sorting && Object.keys(sorting).length > 0) {
-                        for (var sortKey in sorting) {
-                            if (sorting.hasOwnProperty(sortKey)) {
-                                urlParams.push('sort[' + sortKey + ']=' + sorting[sortKey]);
-                            }
-                        }
-                    }
-
-                    if (urlParams.length > 0) {
-                        currentUrl += (currentUrl.indexOf('?') > -1 ? '&' : '?') + urlParams.join('&');
-                    }
-
-                    window.open(currentUrl, '_blank');
-                });
-            }
-        }
+function bootgridWithExport(grid, options) {
+    const exportUrl = grid.data('export-url');
+    if (!exportUrl) {
+        return grid.bootgrid(options);
     }
-});
+
+    const gridId = grid.attr('id');
+    const exportButton = $(
+        '<div class="btn-group mr-2 bootgrid-export-button">' +
+        '<button type="button" class="btn btn-default dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" disabled>' +
+        '<i class="fa fa-download"></i> <span class="caret"></span>' +
+        '</button>' +
+        '<ul class="dropdown-menu">' +
+        '<li><a class="export-link" data-export-type="visible"><i class="fa-solid fa-fw fa-file-csv"></i> Export page</a></li>' +
+        '<li><a class="export-link" data-export-type="all"><i class="fa-solid fa-fw fa-file-csv"></i> Export all results</a></li>' +
+        '</ul>' +
+        '</div>'
+    ).attr('id', gridId + '-export-button');
+
+    let requestParams;
+    let responseParams;
+    let exportParams;
+
+    grid.on('loaded.rs.jquery.bootgrid', function () {
+        // Bootgrid also fires loaded after a failed request, without a response snapshot.
+        exportParams = responseParams;
+        responseParams = undefined;
+        exportButton.children('button').prop('disabled', !exportParams);
+    });
+
+    grid.bootgrid({
+        ...options,
+        requestHandler(request) {
+            const params = options.requestHandler ? options.requestHandler.call(this, request) : request;
+            requestParams = new URLSearchParams($.param(params));
+            requestParams.delete('_token');
+            return params;
+        },
+        responseHandler(response) {
+            const result = options.responseHandler ? options.responseHandler.call(this, response) : response;
+            responseParams = requestParams;
+            responseParams.set('current', result.current);
+            return result;
+        },
+    });
+
+    exportButton.find('.export-link').attr('href', exportUrl).on('click', function (event) {
+        event.preventDefault();
+        if (!exportParams) {
+            return;
+        }
+
+        const params = new URLSearchParams(exportParams);
+        if ($(this).data('export-type') === 'all') {
+            params.delete('current');
+            params.delete('rowCount');
+        }
+
+        const url = new URL(exportUrl, window.location.href);
+        if (params.size) {
+            url.search += (url.search ? '&' : '') + params.toString();
+        }
+        window.open(url.href, '_blank');
+    });
+
+    $(document.getElementById(gridId + '-header')).find('.actions').prepend(exportButton);
+
+    return grid;
+}
 
 var jsFilesAdded = [];
 var jsLoadingFiles = {};
@@ -371,6 +234,25 @@ function loadjs(filename, func){
     } else {
         func();
     }
+}
+
+function build_tile_url(url) {
+    url ||= '{s}.tile.openstreetmap.org';
+
+    // protocol
+    if (!/^([a-z][a-z0-9+.-]*:)?\/\//i.test(url)) {
+        url = '//' + url;
+    }
+
+    // check for templates
+    if (url.includes('{z}') && url.includes('{x}') && url.includes('{y}')) {
+        return url;
+    }
+
+    // separate path and suffix
+    const path = url.split(/[?#]/)[0];
+
+    return path.replace(/\/+$/, '') + '/{z}/{x}/{y}.png' + url.slice(path.length);
 }
 
 function init_map(id, config = {}) {
@@ -491,8 +373,7 @@ function init_map(id, config = {}) {
         }
     } else {
         leaflet.setMaxZoom(20);
-        const tile_url = config.tile_url ? config.tile_url : '{s}.tile.openstreetmap.org';
-        L.tileLayer('//' + tile_url + '/{z}/{x}/{y}.png', {
+        L.tileLayer(build_tile_url(config.tile_url), {
             maxZoom: 19,
             attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
         }).addTo(leaflet);
@@ -582,41 +463,115 @@ function init_map_marker(leaflet, latlng) {
     return marker;
 }
 
-function setCustomMapBackground(id, type, data) {
-    let image = '';
-    let color = '';
-
-    if(type === 'image') {
-        image = `url(${data.image_url})`;
-    } else if(type === 'color') {
-        color = data.color;
+function setCustomMapBackground(id, type, data, network) {
+    var container = document.getElementById(id);
+    if (!container) {
+        return;
     }
+
+    if (network) {
+        container._visNetwork = network;
+    }
+    var currentNetwork = container._visNetwork || (id === 'custom-map' && typeof window.network !== 'undefined' ? window.network : null);
+
+    container._customMapBg = container._customMapBg || {};
+    container._customMapBg.type = type;
+    container._customMapBg.data = data;
+    container._customMapBg.imageLoaded = false;
+    container._customMapBg.image = null;
+
     $(`#${id} .vis-network canvas`)
-        .css('background-image', image)
-        .css('background-size', 'cover')
-        .css('background-color', color);
+        .css('background-image', '')
+        .css('background-color', '');
 
     const mapBackgroundId = `${id}-bg-geo-map`;
-    if (type === 'map') {
-        $(`#${id}-bg-geo-map`).show();
-        let config = data;
+    const altMapBackgroundId = `custom-map-bg-geo-map-${id.replace('custom-map-', '')}`;
+    const mapBgElem = document.getElementById(mapBackgroundId) || document.getElementById(altMapBackgroundId);
+
+    if (type === 'image' && data && data.image_url) {
+        let img = new Image();
+        img.onload = function () {
+            if (container._customMapBg && container._customMapBg.type === 'image' && container._customMapBg.image === img) {
+                container._customMapBg.imageLoaded = true;
+                if (container._visNetwork) {
+                    container._visNetwork.redraw();
+                } else if (id === 'custom-map' && typeof window.network !== 'undefined') {
+                    window.network.redraw();
+                }
+            }
+        };
+        img.src = data.image_url;
+        container._customMapBg.image = img;
+        if (img.complete && img.naturalWidth !== 0) {
+            container._customMapBg.imageLoaded = true;
+        }
+    }
+
+    if (type === 'map' && mapBgElem) {
+        $(mapBgElem).show();
+        let config = data || {};
         config['readonly'] = true;
-        init_map(mapBackgroundId, config)
+        init_map(mapBgElem.id, config)
             .setView(L.latLng(data.lat, data.lng), data.zoom);
     } else {
-        // destroy the map if it exists
-        destroy_map(mapBackgroundId)
+        if (mapBgElem) {
+            destroy_map(mapBgElem.id);
+            $(mapBgElem).hide();
+            mapBgElem.style.transform = 'none';
+        }
     }
+
+    if (currentNetwork) {
+        attachCustomMapBackgroundHooks(container, currentNetwork, id);
+        currentNetwork.redraw();
+    }
+}
+
+function attachCustomMapBackgroundHooks(container, network, id) {
+    if (!network || network._customMapBgHookAttached) {
+        return;
+    }
+    network._customMapBgHookAttached = true;
+
+    network.on('beforeDrawing', function (ctx) {
+        var bg = container._customMapBg;
+        if (!bg) {
+            return;
+        }
+
+        var visDiv = $(container).children('.vis-network')[0];
+        var clientW = visDiv ? $(visDiv).width() : $(container).width();
+        var clientH = visDiv ? $(visDiv).height() : $(container).height();
+        var mapWidth = container._mapWidth || clientW;
+        var mapHeight = container._mapHeight || clientH;
+
+        if (bg.type === 'color' && bg.data && bg.data.color) {
+            ctx.fillStyle = bg.data.color;
+            ctx.fillRect(0, 0, mapWidth, mapHeight);
+        } else if (bg.type === 'image' && bg.imageLoaded && bg.image) {
+            ctx.drawImage(bg.image, 0, 0, mapWidth, mapHeight);
+        }
+
+        if (bg.type === 'map') {
+            var bgGeoMap = document.getElementById(`${id}-bg-geo-map`);
+            if (bgGeoMap && bgGeoMap.style.zIndex !== '3') {
+                var topLeft = network.canvasToDOM({x: 0, y: 0});
+                var scale = network.getScale();
+                bgGeoMap.style.transformOrigin = '0 0';
+                bgGeoMap.style.transform = 'translate(' + topLeft.x + 'px, ' + topLeft.y + 'px) scale(' + scale + ')';
+            }
+        }
+    });
 }
 
 function update_location(id, latlng, callback) {
     $.ajax({
         method: 'PATCH',
-        url: ajax_url + '/location/' + id,
+        url: route('location.update', {location: id}),
         data: {lat: latlng.lat, lng: latlng.lng}
     }).done(function () {
         toastr.success('Location updated');
-        typeof callback === 'function' && callback(true);
+        callback?.(true);
     }).fail(function (e) {
         var msg = 'Failed to update location: ' + e.statusText;
         var data = e.responseJSON;
@@ -634,8 +589,7 @@ function update_location(id, latlng, callback) {
         }
 
         toastr.error(msg);
-        typeof callback === 'function' && callback(false);
-
+        callback?.(false);
     });
 }
 
@@ -677,7 +631,7 @@ function init_select2(selector, type, data, selected, placeholder, config) {
         allowClear: true,
         containerCssClass: ":all:",
         ajax: {
-            url: ajax_url + '/select/' + type,
+            url: route('ajax.select.' + type),
             delay: 150,
             data: data_function,
             error: function (jqXHR) {
@@ -761,7 +715,7 @@ function applySiteStyle(newStyle) {
 
     if (window.siteStyle !== newStyle) {
         window.siteStyle = newStyle;
-        $.post(ajax_url + '/set_style', { style: newStyle });
+        $.post(siteStyleUrl, { style: newStyle });
         document.querySelectorAll('img.graph-image').forEach(img => {
             img.src = img.src.replace(/&style=\w+/g, '') + '&style=' + newStyle;
         });

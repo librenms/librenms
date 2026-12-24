@@ -29,7 +29,7 @@ from multiprocessing import Pool
 from os import path, chdir
 from socket import gethostbyname, gethostbyaddr, herror, gaierror
 from subprocess import check_output, CalledProcessError
-from sys import stdout
+from sys import stdout, stderr
 from time import time
 
 Result = namedtuple("Result", ["ip", "hostname", "outcome", "output"])
@@ -78,10 +78,11 @@ def get_outcome_symbol(outcome):
         Outcome.UNPINGABLE: ".",
         Outcome.KNOWN: "*",
         Outcome.FAILED: "-",
+        Outcome.EXCLUDED: "x",
         Outcome.TERMINATED: "",
         Outcome.NODNS: "~",
         Outcome.ERROR: "E",
-    }[outcome]
+    }.get(outcome, "?")
 
 
 def handle_result(data):
@@ -166,6 +167,11 @@ def scan_host(scan_ip, args):
 
 
 if __name__ == "__main__":
+    print(
+        "snmp-scan.py is deprecated and will be removed, use lnms scan:network instead",
+        file=stderr,
+    )
+
     ###################
     # Parse arguments #
     ###################
@@ -322,7 +328,7 @@ Example: 192.168.0.1/32 will be treated as a single host address""",
 
     if args.legend and not VERBOSE_LEVEL:
         print(
-            "Legend:\n+  Added device\n*  Known device\n-  Failed to add device\n.  Ping failed\n~  Skipped due to no Reverse DNS\nE  Error when checking\n"
+            "Legend:\n+  Added device\n*  Known device\n-  Failed to add device\n.  Ping failed\nx  Excluded device\n~  Skipped due to no Reverse DNS\nE  Error when checking\n"
         )
 
     print("Scanning IPs:")

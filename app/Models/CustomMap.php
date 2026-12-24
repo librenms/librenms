@@ -31,7 +31,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
-use Illuminate\Support\Facades\Gate;
 
 class CustomMap extends BaseModel
 {
@@ -64,7 +63,7 @@ class CustomMap extends BaseModel
     ];
 
     /**
-     * @return array{options: 'array', legend_colours: 'array', newnodeconfig: 'array', newedgeconfig: 'array', background_data: 'array'}
+     * @return array<string, string>
      */
     protected function casts(): array
     {
@@ -86,24 +85,46 @@ class CustomMap extends BaseModel
         $config['engine'] = \App\Facades\LibrenmsConfig::get('geoloc.engine');
         $config['api_key'] = \App\Facades\LibrenmsConfig::get('geoloc.api_key');
         $config['tile_url'] = \App\Facades\LibrenmsConfig::get('leaflet.tile_url');
-        $config['image_url'] = route('maps.custom.background', ['map' => $this->custom_map_id]) . '?version=' . ($config['version'] ?? 0);
+        $config['image_url'] = route('maps.custom.background', ['map' => $this->custom_map_id, 'version' => $config['version'] ?? 0]);
 
         return $config;
     }
 
-    public function scopeHasAccess(Builder $query, User $user): Builder
+    /**
+     * Get legend config intended to be passed to javascript
+     *
+     * @return array<string, mixed>
+     */
+    public function getLegendConfig(): array
     {
-        if (Gate::allows('viewAll', CustomMap::class)) {
-            return $query;
-        }
-
-        // Only show maps where ALL device nodes are accessible by the user
-        return $query->whereHas('nodes', fn ($q) => $q->whereNotNull('device_id'))
-            ->whereDoesntHave('nodes', fn ($q) => $q->whereNotNull('device_id')->whereNotIn('device_id', \Permissions::devicesForUser($user)));
+        return [
+            'x' => $this->legend_x,
+            'y' => $this->legend_y,
+            'steps' => $this->legend_steps,
+            'hide_invalid' => (bool) $this->legend_hide_invalid,
+            'hide_overspeed' => (bool) $this->legend_hide_overspeed,
+            'font_size' => $this->legend_font_size,
+            'colours' => $this->legend_colours,
+        ];
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\CustomMapNode, $this>
+     * Maps where every device on the map is one the user can reach, see applyAccessRule().
+     * A map shows all of its devices, so all of them must be reachable.
+     *
+     * @param  Builder<CustomMap>  $query
+     * @return Builder<CustomMap>
+     */
+    protected function scopeHasAccess(Builder $query, User $user): Builder
+    {
+        return $this->applyAccessRule($query, $user, fn (Builder $query): Builder => $query
+            ->unless(\Permissions::canAccessAllDevices($user), fn (Builder $query): Builder => $query
+                ->whereDoesntHave('nodes', fn (Builder $nodes): Builder => $nodes->whereNotNull('device_id')
+                    ->whereIntegerNotInRaw('device_id', \Permissions::devicesForUser($user)))));
+    }
+
+    /**
+     * @return HasMany<CustomMapNode, $this>
      */
     public function nodes(): HasMany
     {
@@ -111,7 +132,7 @@ class CustomMap extends BaseModel
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\CustomMapEdge, $this>
+     * @return HasMany<CustomMapEdge, $this>
      */
     public function edges(): HasMany
     {
@@ -119,7 +140,7 @@ class CustomMap extends BaseModel
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasOne<\App\Models\CustomMapBackground, $this>
+     * @return HasOne<CustomMapBackground, $this>
      */
     public function background(): HasOne
     {

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * EntityPhysicalDiscovery.php
  *
@@ -27,19 +29,16 @@
 namespace LibreNMS\Interfaces\Discovery;
 
 use Illuminate\Support\Collection;
+use LibreNMS\Exceptions\SnmpConnectionException;
 
 interface EntityPhysicalDiscovery
 {
     /**
-     * Discover a Collection of EntPhysical models.
+     * Discover the inventory of the device, entries that are not returned are removed.
      *
-     * An empty Collection means the device has no entities, and existing rows will be
-     * pruned. Throw instead if the data could not be collected, so the caller can tell
-     * the two apart.
+     * @return Collection<\App\Models\EntPhysical>
      *
-     * @return \Illuminate\Support\Collection<\App\Models\EntPhysical>
-     *
-     * @throws \LibreNMS\Exceptions\EntityPhysicalCollectionException if the data could not be collected
+     * @throws SnmpConnectionException when the device did not answer, the discovered inventory is kept
      */
     public function discoverEntityPhysical(): Collection;
 }

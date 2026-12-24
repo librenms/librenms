@@ -43,8 +43,6 @@ abstract class LnmsCommand extends Command
 
     /**
      * Create a new command instance.
-     *
-     * @return void
      */
     public function __construct()
     {
@@ -63,11 +61,7 @@ abstract class LnmsCommand extends Command
      * Adds an argument. If $description is null, translate commands.command-name.arguments.name
      * If you want the description to be empty, just set an empty string
      *
-     * @param  string  $name
-     * @param  int|null  $mode
-     * @param  string  $description
      * @param  mixed|null  $default
-     * @param  array|\Closure  $suggestedValues
      * @return $this
      *
      * @throws InvalidArgumentException When argument mode is not valid
@@ -88,12 +82,7 @@ abstract class LnmsCommand extends Command
      * Adds an option. If $description is null, translate commands.command-name.arguments.name
      * If you want the description to be empty, just set an empty string
      *
-     * @param  string  $name
-     * @param  array|string|null  $shortcut
-     * @param  int|null  $mode
-     * @param  string  $description
      * @param  mixed|null  $default
-     * @param  array|\Closure  $suggestedValues
      * @return $this
      *
      * @throws InvalidArgumentException If option mode is invalid or incompatible
@@ -125,6 +114,8 @@ abstract class LnmsCommand extends Command
     /**
      * Validate the input of this command.  Uses Laravel input validation
      * merging the arguments and options together to check.
+     *
+     * @param  array<string, mixed>  $messages
      */
     protected function validate(array $rules, array $messages = []): array
     {
@@ -173,6 +164,32 @@ abstract class LnmsCommand extends Command
 
             return null;
         };
+    }
+
+    /**
+     * Parse a comma-separated option into an array of strings.
+     *
+     * @return array<int, string>
+     */
+    protected function commaSeparatedOption(string $name, bool $filterEmpty = true, bool $unique = true): array
+    {
+        $value = $this->option($name);
+        if (! is_string($value) && ! is_array($value)) {
+            return [];
+        }
+
+        $items = is_array($value) ? $value : explode(',', $value);
+        $trimmed = array_map(trim(...), $items);
+
+        if ($filterEmpty) {
+            $trimmed = array_filter($trimmed, fn (string $item): bool => $item !== '');
+        }
+
+        if ($unique) {
+            $trimmed = array_unique($trimmed);
+        }
+
+        return array_values($trimmed);
     }
 
     private function getCallable(string $type, string $name): ?callable

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'all_devices' => 'Todos los dispositivos',
     'attributes' => [
@@ -50,8 +52,6 @@ Sin embargo, la etiqueta de ignorar puede leerse en las reglas de alerta.',
         'ignore_device_status' => 'Ignorar estado del dispositivo',
         'ignore_device_status_title' => 'Etiquetar dispositivo para ignorar el estado. Siempre se mostrará como en línea.',
         'save' => 'Guardar',
-        'size_on_disk' => 'Tamaño en disco',
-        'rrd_files' => 'Archivos RRD',
         'last_polled' => 'Último sondeo',
         'last_discovered' => 'Último descubrimiento',
         'rediscover_error' => 'Ocurrió un error al programar este dispositivo para redescubrimiento',

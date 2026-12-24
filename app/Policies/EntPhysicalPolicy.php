@@ -23,14 +23,24 @@ class EntPhysicalPolicy
             || $this->hasGlobalPermission($user, 'delete');
     }
 
-    public function view(User $user, EntPhysical $entPhysical): bool
+    public function viewAll(User $user): bool
+    {
+        return $this->hasGlobalPermission($user, 'viewAll');
+    }
+
+    /**
+     * Determine whether the user can view the model.
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
+     */
+    public function view(User $user, ?EntPhysical $entPhysical = null): bool
     {
         if ($this->hasGlobalPermission($user, 'viewAll')) {
             return true;
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && Permissions::canAccessDevice($entPhysical->device_id, $user);
+            && (! $entPhysical instanceof EntPhysical || Permissions::canAccessDevice($entPhysical->device_id, $user));
     }
 
     public function purge(User $user): bool

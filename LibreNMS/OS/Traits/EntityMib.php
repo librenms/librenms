@@ -28,25 +28,27 @@ namespace LibreNMS\OS\Traits;
 
 use App\Models\EntPhysical;
 use Illuminate\Support\Collection;
-use LibreNMS\Exceptions\EntityPhysicalCollectionException;
+use LibreNMS\Data\Source\Snmp\SnmpResponse;
+use LibreNMS\Util\StringHelpers;
 
 trait EntityMib
 {
-    public function discoverEntityPhysical(): Collection
+    /**
+     * Walk the entPhysicalTable once per discovery run, the OS module and the entity-physical module share it.
+     */
+    protected function entPhysicalTable(): SnmpResponse
     {
-        $snmpQuery = \SnmpQuery::hideMib()->enumStrings();
+        $snmpQuery = \SnmpQuery::cache()->hideMib()->enumStrings();
         if (isset($this->entityVendorTypeMib)) {
             $snmpQuery = $snmpQuery->mibs([$this->entityVendorTypeMib]);
         }
-        $data = $snmpQuery->walk('ENTITY-MIB::entPhysicalTable');
 
-        if ($data->isTimeout()) {
-            throw new EntityPhysicalCollectionException(
-                $data->getErrorMessage(),
-                count($data->values()),
-                ($this->getDevice()->timeout ?? \LibrenmsConfig::get('snmp.timeout')) == 1,
-            );
-        }
+        return $snmpQuery->walk('ENTITY-MIB::entPhysicalTable');
+    }
+
+    public function discoverEntityPhysical(): Collection
+    {
+        $data = $this->entPhysicalTable()->throwIfConnectionError();
 
         if (! $data->isValid()) {
             return new Collection;
@@ -54,7 +56,11 @@ trait EntityMib
 
         $entPhysicalToIfIndexMap = $this->getIfIndexEntPhysicalMap();
 
-        return $data->mapTable(function ($data, $entityPhysicalIndex) use ($entPhysicalToIfIndexMap) {
+        return $data->mapTable(function ($data, $entityPhysicalIndex) use ($entPhysicalToIfIndexMap): EntPhysical {
+            if (isset($data['entPhysicalDescr'])) {
+                $data['entPhysicalDescr'] = StringHelpers::inferEncoding($data['entPhysicalDescr']);
+            }
+
             $entityPhysical = new EntPhysical($data);
             $entityPhysical->entPhysicalIndex = $entityPhysicalIndex;
             // get ifIndex. also if parent has an ifIndex, set it too
@@ -67,7 +73,7 @@ trait EntityMib
     /**
      * @return array<int, int>
      */
-    protected function getIfIndexEntPhysicalMap(): array
+    public function getIfIndexEntPhysicalMap(): array
     {
         $mapping = \SnmpQuery::cache()->walk('ENTITY-MIB::entAliasMappingIdentifier')->table(2);
         $map = [];
@@ -79,6 +85,20 @@ trait EntityMib
             }
         }
 
+        if ($map === [] && $this->useEntLogicalIndexAsIfIndex()) {
+            $mapping = \SnmpQuery::cache()->walk('ENTITY-MIB::entLPPhysicalIndex')->table();
+            foreach ($mapping['ENTITY-MIB::entLPPhysicalIndex'] ?? [] as $logicalIndex => $physicalEntries) {
+                foreach (array_keys($physicalEntries) as $entityPhysicalIndex) {
+                    $map[(int) $entityPhysicalIndex] = (int) $logicalIndex;
+                }
+            }
+        }
+
         return $map;
+    }
+
+    protected function useEntLogicalIndexAsIfIndex(): bool
+    {
+        return false;
     }
 }

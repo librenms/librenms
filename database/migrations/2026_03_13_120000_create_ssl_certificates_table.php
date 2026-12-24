@@ -8,6 +8,9 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
+    /**
+     * @var string[]
+     */
     private array $permissions = [
         'ssl-certificate.create',
         'ssl-certificate.delete',
@@ -21,7 +24,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('ssl_certificates', function (Blueprint $table) {
+        Schema::create('ssl_certificates', function (Blueprint $table): void {
             $table->id();
             $table->unsignedInteger('device_id')->nullable()->index();
             $table->string('host');
@@ -55,7 +58,7 @@ return new class extends Migration
         });
 
         $now = Carbon::now();
-        $insertData = array_map(fn ($name) => [
+        $insertData = array_map(fn (string $name): array => [
             'name' => $name,
             'guard_name' => 'web',
             'created_at' => $now,

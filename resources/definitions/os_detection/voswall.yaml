@@ -2,6 +2,9 @@ os: voswall
 group: unix
 text: Voswall
 type: firewall
+sensors:
+    sources:
+        lm-sensors: true
 over:
     - { graph: device_bits, text: 'Device Traffic' }
     - { graph: device_processor, text: 'CPU Usage' }
