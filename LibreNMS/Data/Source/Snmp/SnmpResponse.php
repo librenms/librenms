@@ -45,6 +45,7 @@ class SnmpResponse implements \Stringable
      */
     protected array $values = [];
     protected ?string $badString = null;
+    protected bool $missingObject = false; // append() does not keep $badString
     protected ?string $errorMessage = null;
 
     /**
@@ -121,6 +122,20 @@ class SnmpResponse implements \Stringable
     public function hasConnectionError(): bool
     {
         return (bool) preg_match('/Timeout: No Response from|snmp\w+: Timeout|No response from|Unknown user name|Authentication failure|authorizationError/i', $this->stderr);
+    }
+
+    /**
+     * The agent answered that it does not have the requested object
+     */
+    public function isMissingObject(): bool
+    {
+        if ($this->hasConnectionError()) {
+            return false;
+        }
+
+        return $this->missingObject // set by append()
+            || preg_match('/No Such (Instance|Object)/', $this->findBadString() ?? '') === 1 // SNMP v2c and v3
+            || str_contains($this->stderr, '(noSuchName)'); // SNMP v1
     }
 
     /**
@@ -343,6 +358,7 @@ class SnmpResponse implements \Stringable
         );
 
         $newResponse->errorMessage = $this->errorMessage ?: $response->errorMessage;
+        $newResponse->missingObject = $this->isMissingObject() || $response->isMissingObject();
 
         return $newResponse;
     }

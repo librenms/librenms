@@ -530,4 +530,22 @@ HOST-RESOURCES-MIB::hrStorageUsed.36 = 127044934
         $this->expectException(SnmpConnectionException::class);
         new SnmpResponse([], "Timeout: No Response from udp:192.0.2.1:161.\n", 1)->throwIfConnectionError();
     }
+
+    public function testIsMissingObject(): void
+    {
+        $this->assertTrue((new RawSnmpResponse("IF-MIB::ifHCInOctets.5 = No Such Instance currently exists at this OID\n"))->isMissingObject());
+        $this->assertTrue((new SnmpResponse(['IF-MIB::ifHCInOctets.5' => 'No Such Object available on this agent at this OID']))->isMissingObject());
+        $this->assertTrue((new RawSnmpResponse('', "Error in packet\nReason: (noSuchName) There is no such variable name in this MIB.", 2))->isMissingObject());
+
+        // SnmpQuery appends every response to an empty one
+        $missing = new RawSnmpResponse("IF-MIB::ifHCInOctets.5 = No Such Object available on this agent at this OID\n");
+        $this->assertTrue((new SnmpResponse([]))->append($missing)->isMissingObject());
+        $this->assertTrue((new RawSnmpResponse("IF-MIB::ifHCInOctets.4 = 100\n"))->append($missing)->isMissingObject());
+
+        $this->assertFalse((new RawSnmpResponse("IF-MIB::ifHCInOctets.5 = 100\n"))->isMissingObject());
+        $this->assertFalse((new RawSnmpResponse('', 'Timeout: No Response from udp:192.0.2.1:161', 1))->isMissingObject());
+        $this->assertFalse((new RawSnmpResponse('', "Reason: (noSuchName) There is no such variable name in this MIB.\nTimeout: No Response from udp:192.0.2.1:161", 1))->isMissingObject());
+        $this->assertFalse((new RawSnmpResponse('', "Error in packet\nReason: (genError) A general failure occured", 2))->isMissingObject());
+        $this->assertFalse((new RawSnmpResponse)->isMissingObject());
+    }
 }
