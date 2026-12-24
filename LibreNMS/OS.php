@@ -83,6 +83,8 @@ use LibreNMS\OS\Traits\EntitySensorMib;
 use LibreNMS\OS\Traits\HostResources;
 use LibreNMS\OS\Traits\LegacySensorDiscovery;
 use LibreNMS\OS\Traits\LegacySensorPolling;
+use LibreNMS\Interfaces\Polling\PortDataSource;
+use LibreNMS\OS\Traits\IfMib;
 use LibreNMS\OS\Traits\LldpMib;
 use LibreNMS\OS\Traits\LmSensorsMib;
 use LibreNMS\OS\Traits\MefUniEvcMib;
@@ -117,6 +119,7 @@ class OS implements
     FdbTableDiscovery,
     IcmpNetstatsPolling,
     NeighborDiscovery,
+    PortDataSource,
     IpNetstatsPolling,
     IpForwardNetstatsPolling,
     MefDiscovery,
@@ -156,6 +159,7 @@ class OS implements
     use BridgeMib;
     use EntityMib;
     use EntitySensorMib;
+    use IfMib;
     use LldpMib;
     use MefUniEvcMib;
     use MplsVpnMib;
@@ -364,7 +368,7 @@ class OS implements
      *
      * @param-out  array  $device
      */
-    public static function make(array &$device): OS
+    public static function make(array &$device): self
     {
         if (isset($device['os'])) {
             // Populate os_group
@@ -474,13 +478,13 @@ class OS implements
         // find the chassis, it is not always at index 1
         $entities = $response->table(1);
 
-        $chassis = array_filter($entities, fn ($entity): bool => ($entity['entPhysicalClass'] ?? null) === 'chassis');
+        $chassis = array_filter($entities, fn (array $entity): bool => ($entity['entPhysicalClass'] ?? null) === 'chassis');
 
         // prefer a top level chassis, then the lowest index stack member
         // other chassis entries are often line cards in a slot, not the device
         // some agents do not return entPhysicalContainedIn, treat a missing value as top level
-        $candidates = array_filter($chassis, fn ($entity): bool => ! isset($entity['entPhysicalContainedIn']) || $entity['entPhysicalContainedIn'] == 0)
-            ?: array_filter($chassis, fn ($entity): bool => ($entities[$entity['entPhysicalContainedIn'] ?? 0]['entPhysicalClass'] ?? null) === 'stack');
+        $candidates = array_filter($chassis, fn (array $entity): bool => ! isset($entity['entPhysicalContainedIn']) || $entity['entPhysicalContainedIn'] == 0)
+            ?: array_filter($chassis, fn (array $entity): bool => ($entities[$entity['entPhysicalContainedIn'] ?? 0]['entPhysicalClass'] ?? null) === 'stack');
         if (empty($candidates)) {
             return;
         }
@@ -497,7 +501,6 @@ class OS implements
     }
 
     /**
-     * Discover processors.
      * Returns a Collection of Processor models that have been discovered
      *
      * @return Collection<int, \App\Models\Processor>

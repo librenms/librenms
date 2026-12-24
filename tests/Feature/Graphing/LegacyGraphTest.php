@@ -21,7 +21,7 @@ use LibreNMS\Tests\TestCase;
 use LibreNMS\Util\Graph;
 use Mockery;
 
-class LegacyGraphTest extends TestCase
+final class LegacyGraphTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -107,10 +107,10 @@ class LegacyGraphTest extends TestCase
         try {
             $graph->authorize();
             $this->fail('Expected a graph error');
-        } catch (GraphException $e) {
-            $this->assertSame('Graph Error', $e->getMessage());
-            $this->assertNotNull($e->getPrevious());
-            Exceptions::assertReported($e->getPrevious()::class);
+        } catch (GraphException $graphException) {
+            $this->assertSame('Graph Error', $graphException->getMessage());
+            $this->assertNotNull($graphException->getPrevious());
+            Exceptions::assertReported($graphException->getPrevious()::class);
         }
     }
 

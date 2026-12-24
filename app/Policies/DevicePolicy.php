@@ -78,6 +78,16 @@ class DevicePolicy
     }
 
     /**
+     * Determine whether the user can debug the device (capture snmpwalk, polling and discovery output).
+     * Without a device, whether the user can debug the ones they can view.
+     */
+    public function debug(User $user, ?Device $device = null): bool
+    {
+        return $this->hasGlobalPermission($user, 'debug')
+            && $this->view($user, $device);
+    }
+
+    /**
      * Determine whether the user can view configuration backups for the device.
      */
     public function configBackupView(User $user, Device $device): bool

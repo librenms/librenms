@@ -21,7 +21,7 @@ use LibreNMS\Exceptions\UnauthorizedGraph;
 use LibreNMS\Tests\TestCase;
 use Mockery\MockInterface;
 
-class SlaGraphsTest extends TestCase
+final class SlaGraphsTest extends TestCase
 {
     use RefreshDatabase;
 

@@ -73,9 +73,9 @@ abstract class IP implements \IteratorAggregate, \Stringable
             if (strlen($hex) === 32) {
                 return new IPv6(implode(':', str_split($hex, 4)));
             }
-        } catch (InvalidIpException $e) {
+        } catch (InvalidIpException $invalidIpException) {
             if (! $ignore_errors) {
-                throw $e;
+                throw $invalidIpException;
             }
         }
 
@@ -108,7 +108,7 @@ abstract class IP implements \IteratorAggregate, \Stringable
             )
         );
 
-        return IP::fromHexString($hex, $ignore_errors);
+        return self::fromHexString($hex, $ignore_errors);
     }
 
     /**
@@ -204,7 +204,7 @@ abstract class IP implements \IteratorAggregate, \Stringable
     /**
      * Check if this network yields every address the other network yields.
      */
-    public function includes(IP $network): bool
+    public function includes(self $network): bool
     {
         [$first, $last] = $this->range();
         [$otherFirst, $otherLast] = $network->range();
@@ -300,7 +300,7 @@ abstract class IP implements \IteratorAggregate, \Stringable
      *
      * @return string ipv4 or ipv6
      */
-    public function getFamily()
+    public function getFamily(): string
     {
         return $this->host_bits == 32 ? 'ipv4' : 'ipv6';
     }

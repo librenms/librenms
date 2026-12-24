@@ -54,7 +54,7 @@ class FsSwitch extends OS
 
     public static function normalizeTransceiverValuesCurrent($value): float
     {
-        $value = FsSwitch::normalizeTransceiverValues($value);
+        $value = self::normalizeTransceiverValues($value);
         $value *= 0.001; // mA to A
 
         return $value;

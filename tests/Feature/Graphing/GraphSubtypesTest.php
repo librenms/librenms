@@ -10,7 +10,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use LibreNMS\Tests\TestCase;
 use LibreNMS\Util\Graph;
 
-class GraphSubtypesTest extends TestCase
+final class GraphSubtypesTest extends TestCase
 {
     use RefreshDatabase;
 

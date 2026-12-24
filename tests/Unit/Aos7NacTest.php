@@ -18,7 +18,7 @@ use PHPUnit\Framework\Attributes\TestWith;
 /**
  * @phpstan-type NacClient array{unpUsed?: string, unpFromAuthServer?: string, loginTimestamp?: string, expectedLoginTime?: string}
  */
-class Aos7NacTest extends TestCase
+final class Aos7NacTest extends TestCase
 {
     /**
      * @param  NacClient  $client
@@ -163,7 +163,7 @@ class Aos7NacTest extends TestCase
         $device = ['os' => 'aos7', 'device_id' => 1];
         $os = OS::make($device);
         $this->assertInstanceOf(NacPolling::class, $os);
-        $this->expectException(\LibreNMS\Exceptions\SnmpException::class);
+        $this->expectException(\LibreNMS\Exceptions\SnmpConnectionException::class);
         $os->pollNac();
     }
 }

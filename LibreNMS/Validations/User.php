@@ -48,7 +48,7 @@ class User extends BaseValidation
         $lnms_username = \config('librenms.user');
         $lnms_groupname = \config('librenms.group');
 
-        if (! (SystemUser::isRoot() || $username === $lnms_username)) {
+        if (! SystemUser::isRoot() && $username !== $lnms_username) {
             if (App::runningInConsole()) {
                 $validator->fail("You need to run this script as '$lnms_username' or root");
             } elseif (function_exists('posix_getgrnam')) {
@@ -112,13 +112,7 @@ class User extends BaseValidation
                         $ignore_files[] = $smokeping_dir;
                     }
 
-                    $files = array_filter(explode(PHP_EOL, $find_result), function (string $file) use ($ignore_files): bool {
-                        if (Str::startsWith($file, $ignore_files)) {
-                            return false;
-                        }
-
-                        return true;
-                    });
+                    $files = array_filter(explode(PHP_EOL, $find_result), fn (string $file): bool => ! Str::startsWith($file, $ignore_files));
 
                     if (! empty($files)) {
                         $result = ValidationResult::fail(

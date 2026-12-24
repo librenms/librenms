@@ -12,7 +12,7 @@ use App\Models\User;
 use App\Models\UserPref;
 use Illuminate\Support\Facades\DB;
 
-class SearchPageTest extends SearchTestCase
+final class SearchPageTest extends SearchTestCase
 {
     public function testPageRendersFilterBar(): void
     {

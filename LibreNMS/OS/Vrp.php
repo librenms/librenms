@@ -500,20 +500,22 @@ class Vrp extends OS implements
      */
     public function discoverWirelessApCount(): array
     {
-        $sensors = [];
-        $ap_number = snmpwalk_cache_oid($this->getDeviceArray(), 'hwWlanCurJointApNum.0', [], 'HUAWEI-WLAN-GLOBAL-MIB');
+        $apCount = SnmpQuery::get('HUAWEI-WLAN-GLOBAL-MIB::hwWlanCurJointApNum.0')->value();
+        if (! is_numeric($apCount)) {
+            return [];
+        }
 
-        $sensors[] = new WirelessSensor(
-            WirelessSensorType::ApCount,
-            $this->getDeviceId(),
-            '.1.3.6.1.4.1.2011.6.139.12.1.2.1.0',
-            'vrp-ap-count',
-            'ap-count',
-            'AP Count',
-            $ap_number[0]['hwWlanCurJointApNum']
-        );
-
-        return $sensors;
+        return [
+            new WirelessSensor(
+                WirelessSensorType::ApCount,
+                $this->getDeviceId(),
+                '.1.3.6.1.4.1.2011.6.139.12.1.2.1.0',
+                'vrp-ap-count',
+                'ap-count',
+                'AP Count',
+                (int) $apCount
+            ),
+        ];
     }
 
     /**
@@ -652,24 +654,22 @@ class Vrp extends OS implements
             $collected = ['rtt' => $sla->rtt];
 
             // Let's gather some per-type fields.
-            switch ($rtt_type) {
-                case 'icmpAppl':
-                    $icmp = [
-                        //'MinRtt' => $data[$owner][$test]['pingResultsMinRtt'] / $divisor,
-                        //'MaxRtt' => $data[$owner][$test]['pingResultsMaxRtt'] / $divisor,
-                        'ProbeResponses' => $data[$owner][$test]['pingResultsProbeResponses'] ?? null,
-                        'ProbeLoss' => (int) ($data[$owner][$test]['pingResultsSentProbes'] ?? 0) - (int) ($data[$owner][$test]['pingResultsProbeResponses'] ?? 0),
-                    ];
-                    $rrd_name = ['sla', $sla_nr, $rtt_type];
-                    $rrd_def = RrdDefinition::make()
-                        //->addDataset('MinRtt', 'GAUGE', 0, 300000)
-                        //->addDataset('MaxRtt', 'GAUGE', 0, 300000)
-                        ->addDataset('ProbeResponses', 'GAUGE', 0, 300000)
-                        ->addDataset('ProbeLoss', 'GAUGE', 0, 300000);
-                    $tags = ['rrd_name' => $rrd_name, 'rrd_def' => $rrd_def, 'sla_nr' => $sla_nr, 'rtt_type' => $rtt_type];
-                    app('Datastore')->put($device, 'sla', $tags, $icmp);
-                    $collected = array_merge($collected, $icmp);
-                    break;
+            if ($rtt_type == 'icmpAppl') {
+                $icmp = [
+                    //'MinRtt' => $data[$owner][$test]['pingResultsMinRtt'] / $divisor,
+                    //'MaxRtt' => $data[$owner][$test]['pingResultsMaxRtt'] / $divisor,
+                    'ProbeResponses' => $data[$owner][$test]['pingResultsProbeResponses'] ?? null,
+                    'ProbeLoss' => (int) ($data[$owner][$test]['pingResultsSentProbes'] ?? 0) - (int) ($data[$owner][$test]['pingResultsProbeResponses'] ?? 0),
+                ];
+                $rrd_name = ['sla', $sla_nr, $rtt_type];
+                $rrd_def = RrdDefinition::make()
+                    //->addDataset('MinRtt', 'GAUGE', 0, 300000)
+                    //->addDataset('MaxRtt', 'GAUGE', 0, 300000)
+                    ->addDataset('ProbeResponses', 'GAUGE', 0, 300000)
+                    ->addDataset('ProbeLoss', 'GAUGE', 0, 300000);
+                $tags = ['rrd_name' => $rrd_name, 'rrd_def' => $rrd_def, 'sla_nr' => $sla_nr, 'rtt_type' => $rtt_type];
+                app('Datastore')->put($device, 'sla', $tags, $icmp);
+                $collected = array_merge($collected, $icmp);
             }
 
             d_echo('The following datasources were collected for #' . $sla->sla_nr . ":\n");
@@ -702,6 +702,7 @@ class Vrp extends OS implements
         $ports = new Collection;
 
         $maxVlanId = $vlans->max('vlan_vlan');
+        $existingVlanIds = array_flip($vlans->pluck('vlan_vlan')->all());
 
         $portsIndexes = SnmpQuery::walk('HUAWEI-L2IF-MIB::hwL2IfPortIfIndex')->pluck();
 
@@ -718,6 +719,7 @@ class Vrp extends OS implements
         }
 
         foreach ($tagged as $baseport => $vlanArray) {
+            $portId = PortCache::getIdFromIfIndex($portsIndexes[$baseport] ?? 0, $this->getDeviceId()) ?? 0; // ifIndex from device
             foreach (['Low', 'High'] as $hilo) {
                 foreach (['TrunkAllowPass', 'HybridTagged'] as $pType) {
                     $oid = 'HUAWEI-L2IF-MIB::hwL2If' . $pType . 'VlanList' . $hilo;
@@ -725,12 +727,12 @@ class Vrp extends OS implements
                         $vlansOnPort = StringHelpers::bitsToIndices($vlanArray[$oid]);
                         foreach ($vlansOnPort as $vlanIdOnPort) {
                             $vlanIdOnPort = ($hilo === 'High') ? ($vlanIdOnPort + 2047) : ($vlanIdOnPort - 1);
-                            if ($vlans->contains('vlan_vlan', $vlanIdOnPort)) {
+                            if (isset($existingVlanIds[$vlanIdOnPort])) {
                                 $ports->push(new PortVlan([
                                     'vlan' => $vlanIdOnPort,
                                     'baseport' => $baseport,
                                     'untagged' => 0,
-                                    'port_id' => PortCache::getIdFromIfIndex($portsIndexes[$baseport] ?? 0, $this->getDeviceId()) ?? 0, // ifIndex from device
+                                    'port_id' => $portId,
                                 ]));
                             }
                         }

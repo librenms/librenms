@@ -47,6 +47,7 @@ use LibreNMS\Enum\AlertState;
 use LibreNMS\Enum\MaintenanceStatus;
 use LibreNMS\Enum\Severity;
 use PDOException;
+use stdClass;
 
 readonly class AlertRules
 {
@@ -111,14 +112,14 @@ readonly class AlertRules
 
         try {
             $rows = DB::select($sql, [$this->device->device_id]);
-        } catch (PDOException $e) {
-            Log::error('%RError: %n' . $e->getMessage(), ['color' => true]);
-            Eventlog::log("Error in alert rule $rule->name ($rule->id): " . $e->getMessage(), $this->device, 'alert', Severity::Error);
+        } catch (PDOException $pdoException) {
+            Log::error('%RError: %n' . $pdoException->getMessage(), ['color' => true]);
+            Eventlog::log("Error in alert rule $rule->name ($rule->id): " . $pdoException->getMessage(), $this->device, 'alert', Severity::Error);
 
             return;
         }
 
-        $rows = array_map(function ($row): array {
+        $rows = array_map(function (stdClass $row): array {
             $row = (array) $row;
             if (isset($row['ip'])) {
                 $row['ip'] = inet6_ntop($row['ip']);
