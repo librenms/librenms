@@ -99,7 +99,7 @@ if ($device['os'] == 'wavence') {
     require base_path('includes/discovery/ports/wavence.inc.php');
 }
 
-// Infinera Groove has no IF-MIB, its client ports are in per-speed tables
+// Get Infinera Groove client ports, it has no IF-MIB
 if ($device['os'] == 'infinera-groove') {
     require base_path('includes/discovery/ports/infinera-groove.inc.php');
 }
