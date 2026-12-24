@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 $zhone_interface_translations = snmpwalk_cache_oid($device, 'zhonePhysicalIfIndex', [], 'ZHONE-INTERFACE-TRANSLATION-MIB');
 
 $good_ifs = [];

@@ -38,7 +38,7 @@ class CustomMapNode extends BaseModel
     public function linkedMapIsDown(): bool
     {
         return $this->linked_custom_map_id &&
-            CustomMapNode::where('custom_map_id', $this->linked_custom_map_id)
+            self::where('custom_map_id', $this->linked_custom_map_id)
                 ->whereRelation('device', fn ($q) => $q->isDown())->exists();
     }
 
