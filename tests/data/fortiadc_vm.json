@@ -2034,7 +2034,6 @@
         "discovery": {
             "processors": [
                 {
-                    "entPhysicalIndex": 0,
                     "hrDeviceIndex": 0,
                     "processor_oid": ".1.3.6.1.4.1.12356.112.1.4.0",
                     "processor_index": "0",
@@ -2085,6 +2084,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.12356.112.8.5.7.0",
                     "sensor_index": "fadcConcurrentClientConnections.0",
                     "sensor_type": "fortiadc",
+                    "sensor_source": "yaml",
                     "sensor_descr": "Client Connections",
                     "group": "Server Load Balance",
                     "category": null,
@@ -2111,6 +2111,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.12356.112.8.5.8.0",
                     "sensor_index": "fadcConcurrentClientSSLSessions.0",
                     "sensor_type": "fortiadc",
+                    "sensor_source": "yaml",
                     "sensor_descr": "Client SSL Sessions",
                     "group": "Server Load Balance",
                     "category": null,
@@ -2137,6 +2138,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.12356.112.8.1.2.0",
                     "sensor_index": "fadcRSNumber.0",
                     "sensor_type": "fortiadc",
+                    "sensor_source": "yaml",
                     "sensor_descr": "Real Server Pools",
                     "group": "Server Load Balance",
                     "category": null,
@@ -2163,6 +2165,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.12356.112.2.1.1.0",
                     "sensor_index": "fadcVdNumber.0",
                     "sensor_type": "fortiadc",
+                    "sensor_source": "yaml",
                     "sensor_descr": "VDOMs",
                     "group": null,
                     "category": null,
@@ -2189,6 +2192,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.12356.112.8.2.1.0",
                     "sensor_index": "fadcVirtualServerNumber.0",
                     "sensor_type": "fortiadc",
+                    "sensor_source": "yaml",
                     "sensor_descr": "Virtual Servers",
                     "group": "Server Load Balance",
                     "category": null,

@@ -104,7 +104,7 @@ class DeviceController extends TableController
 
         /** @var Builder $query */
         $query = Device::hasAccess($request->user())
-            ->with(['location', 'groups', 'attribs' => fn ($q) => $q->ofType('override_device_http_port')])
+            ->with(['location', 'groups', 'attribs' => fn ($q) => $q->ofType(['override_device_http_port', 'override_device_ssh_port', 'override_device_telnet_port'])])
             ->applyFilters($request->array('filter'))
             ->withCount(['ports', 'sensors', 'wirelessSensors']);
 
@@ -133,11 +133,11 @@ class DeviceController extends TableController
 
     protected function adjustFilterValue(string $field, mixed $value): mixed
     {
-        if ($field == 'location' && ! is_numeric($value)) {
+        if ($field === 'location' && ! is_numeric($value)) {
             return Location::query()->where('location', $value)->value('id');
         }
 
-        if ($field == 'state' && ! is_numeric($value)) {
+        if ($field === 'state' && ! is_numeric($value)) {
             return str_replace(['up', 'down'], ['1', '0'], $value);
         }
 
@@ -187,20 +187,22 @@ class DeviceController extends TableController
     {
         if ($device->disabled == 1) {
             return 'blackbg';
-        } elseif ($device->disable_notify == 1) {
-            return 'blackbg';
-        } elseif ($device->ignore == 1) {
-            return 'label-default';
-        } elseif ($device->status == 0) {
-            return 'label-danger';
-        } else {
-            $warning_time = LibrenmsConfig::get('uptime_warning', 86400);
-            if ($device->uptime < $warning_time && $device->uptime != 0) {
-                return 'label-warning';
-            }
-
-            return 'label-success';
         }
+        if ($device->disable_notify == 1) {
+            return 'blackbg';
+        }
+        if ($device->ignore == 1) {
+            return 'label-default';
+        }
+        if ($device->status == 0) {
+            return 'label-danger';
+        }
+        $warning_time = LibrenmsConfig::get('uptime_warning', 86400);
+        if ($device->uptime < $warning_time && $device->uptime != 0) {
+            return 'label-warning';
+        }
+
+        return 'label-success';
     }
 
     private function getOsText(Device $device): string
@@ -234,14 +236,15 @@ class DeviceController extends TableController
         }
 
         $glue = $this->isDetailed() ? '<br />' : ' ';
-        $metrics_content = implode(count($metrics) == 2 ? $glue : '', $metrics);
+        $metrics_content = implode(count($metrics) === 2 ? $glue : '', $metrics);
 
         return '<div class="device-table-metrics">' . $metrics_content . '</div>';
     }
 
     private function formatMetric(Device $device, int $count, string $tab, string $icon): string
     {
-        $html = '<a href="' . Url::deviceUrl($device, ['tab' => $tab]) . '">';
+        $url = route("device.$tab", ['device' => $device]);
+        $html = '<a href="' . $url . '">';
         $html .= '<span><i title="' . $tab . '" class="fa ' . $icon . ' fa-lg icon-theme"></i> ' . $count;
         $html .= '</span></a> ';
 
@@ -263,7 +266,7 @@ class DeviceController extends TableController
             [
                 [
                     'title' => 'View Device',
-                    'href' => Url::deviceUrl($device),
+                    'href' => route('device.overview', ['device' => $device]),
                     'icon' => 'fa-id-card',
                     'external' => false,
                 ],
@@ -286,14 +289,16 @@ class DeviceController extends TableController
         }
         $row = $this->isDetailed() ? 1 : 0;
 
+        $telnet_port = $device->getAttrib('override_device_telnet_port');
         $actions[$row][] = [
             'title' => 'Telnet to ' . $device->hostname,
-            'href' => 'telnet://' . $device->hostname,
+            'href' => 'telnet://' . $device->hostname . ($telnet_port ? ':' . $telnet_port : ''),
             'icon' => 'fa-terminal',
             'external' => false,
         ];
 
-        $ssh_href = 'ssh://' . $device->hostname;
+        $ssh_port = $device->getAttrib('override_device_ssh_port');
+        $ssh_href = 'ssh://' . $device->hostname . ($ssh_port ? ':' . $ssh_port : '');
         if ($server = LibrenmsConfig::get('gateone.server')) {
             $ssh_href = LibrenmsConfig::get('gateone.use_librenms_user')
                 ? $server . '?ssh=ssh://' . Auth::user()->username . '@' . $device->hostname . '&location=' . $device->hostname
@@ -351,7 +356,6 @@ class DeviceController extends TableController
      * Format a row for CSV export
      *
      * @param  Device  $device
-     * @return array
      */
     protected function formatExportRow(Model $device): array
     {
@@ -366,7 +370,7 @@ class DeviceController extends TableController
 
         return [
             'device_id' => $device->device_id,
-            'hostname' => $device->displayName(),
+            'hostname' => $device->display,
             'ip' => $device->ip,
             'hardware' => Rewrite::ciscoHardware($device),
             'os' => LibrenmsConfig::getOsSetting($device->os, 'text', $device->os),

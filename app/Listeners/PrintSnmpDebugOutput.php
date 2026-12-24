@@ -22,13 +22,13 @@ class PrintSnmpDebugOutput
 
     /** @var array<int, string> */
     private array $commandReplacementPatterns = [
-        '-c\' \'COMMUNITY\'',
-        '-u\' \'USER\'',
-        '-U\' \'USER\'',
-        '-A\' \'PASSWORD\'',
-        '-X\' \'PASSWORD\'',
-        '-P\' \'PASSWORD\'',
-        '-H\' \'HOSTNAME\'',
+        "-c' 'COMMUNITY'",
+        "-u' 'USER'",
+        "-U' 'USER'",
+        "-A' 'PASSWORD'",
+        "-X' 'PASSWORD'",
+        "-P' 'PASSWORD'",
+        "-H' 'HOSTNAME'",
         '\1:HOSTNAME:\3',
     ];
 

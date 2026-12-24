@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * nokia-1830.inc.php
  *

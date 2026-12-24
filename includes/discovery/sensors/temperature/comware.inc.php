@@ -19,6 +19,7 @@ echo 'Comware ';
 
 $entphydata = DeviceCache::getPrimary()->entityPhysical()
     ->whereIn('entPhysicalClass', ['module', 'sensor'])
+    ->where('entPhysicalName', '!=', '')
     ->orderBy('entPhysicalIndex')
     ->get(['entPhysicalIndex', 'entPhysicalClass', 'entPhysicalName'])
     ->toArray();

@@ -4,17 +4,42 @@ namespace LibreNMS\Polling\Method\Definitions;
 
 use App\View\FieldSchema\FieldDefinition;
 use LibreNMS\Enum\PortAssociationMode;
+use LibreNMS\Enum\SecretType;
+use LibreNMS\Polling\Method\Config\SnmpConfig;
 
 final class SnmpDefinition extends PollingMethodDefinition
 {
+    public function __construct(private readonly bool $forDeviceAddForm = false)
+    {
+    }
+
     public function icon(): string
     {
         return 'fa-server';
     }
 
+    public function forDeviceAddForm(): self
+    {
+        return new self(forDeviceAddForm: true);
+    }
+
+    /**
+     * @return array<string, FieldDefinition>
+     */
     public function fields(): array
     {
+        $version = FieldDefinition::make('version', 'select');
+
+        if ($this->forDeviceAddForm) {
+            $versions = array_keys(SnmpConfig::SECRET_TYPE_BY_VERSION);
+            $version->options(array_combine($versions, $versions))->placeholder('Automatic');
+        } else {
+            $version->options(['v2c' => 'v2c', 'v1' => 'v1'])->forSecretTypes(SecretType::SnmpCommunity);
+        }
+
         return [
+            'version' => $version,
+
             'transport' => FieldDefinition::make('transport', 'select')
                 ->options([
                     'udp' => 'UDP',
@@ -49,7 +74,8 @@ final class SnmpDefinition extends PollingMethodDefinition
                     1 => 'Yes',
                     0 => 'No',
                 ])
-                ->cast('bool'),
+                ->cast('bool')
+                ->fixedIf(['version' => 'v1'], 0), // v1 has no GETBULK
 
             'context' => FieldDefinition::make('context', 'text')
                 ->rules(['nullable', 'string', 'max:255']),

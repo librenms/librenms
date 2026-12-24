@@ -33,6 +33,9 @@ class LoginController extends Controller implements HasMiddleware
      */
     protected $redirectTo = AppServiceProvider::HOME;
 
+    /**
+     * @return Middleware[]
+     */
     public static function middleware(): array
     {
         return [

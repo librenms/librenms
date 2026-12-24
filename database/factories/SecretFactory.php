@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Factories;
 
 use App\Models\Secret;
@@ -22,7 +24,7 @@ class SecretFactory extends Factory
     public function definition(): array
     {
         return [
-            'secret_type' => $this->faker->randomElement(SecretType::cases()),
+            'secret_type' => $this->faker->randomElement(SecretType::known()),
             'description' => $this->faker->text(),
             'data' => ['username' => 'username', 'password' => 'password'],
         ];

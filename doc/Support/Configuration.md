@@ -238,34 +238,44 @@ integer in megabytes:
 Most of these settings need no more information. An extension with its
 own documentation page has a link instead of its configuration.
 
-#### traceroute
+#### Program locations
 
-LibreNMS finds traceroute in the `PATH` or the standard bin directories
-of each node. To use another one, set its full path in `.env` on that node:
+LibreNMS finds programs in the `PATH` or the standard bin directories
+of each node. If a program is installed somewhere else or under another
+name, set its full path in `.env` on that node.
 
 ```bash
-TRACEROUTE_PATH=/opt/traceroute/bin/traceroute
+SNMPWALK_PATH=/usr/local/bin/snmpwalk-custom
 ```
 
+| Program       | `.env` variable      |
+|---------------|----------------------|
+| fping         | `FPING_PATH`         |
+| ipmitool      | `IPMITOOL_PATH`      |
+| nfdump        | `NFDUMP_PATH`        |
+| ping          | `PING_PATH`          |
+| rrdtool       | `RRDTOOL_PATH`       |
+| sendmail      | `SENDMAIL_PATH`      |
+| snmpbulkwalk  | `SNMPBULKWALK_PATH`  |
+| snmpget       | `SNMPGET_PATH`       |
+| snmpgetnext   | `SNMPGETNEXT_PATH`   |
+| snmptranslate | `SNMPTRANSLATE_PATH` |
+| snmptrap      | `SNMPTRAP_PATH`      |
+| snmpwalk      | `SNMPWALK_PATH`      |
+| traceroute    | `TRACEROUTE_PATH`    |
+| virsh         | `VIRSH_PATH`         |
+
+Program locations set in the LibreNMS config (`lnms config:set`,
+`config.php` or the web interface) still work, but support for them
+will be removed. `./validate.php` fails for each one that is still
+needed, move them to `.env`.
+
 #### RRDTool
-
-You can configure these options in the web interface:
-
-!!! setting "external/binaries"
-    ```bash
-    lnms config:set rrdtool /usr/bin/rrdtool
-    ```
 
 To record data more often, read [1 Minute
 polling](1-Minute-Polling.md).
 
 #### fping
-
-!!! setting "external/binaries"
-    ```bash
-    lnms config:set fping /usr/bin/fping
-    lnms config:set fping6 fping6
-    ```
 
 !!! setting "poller/ping"
     ```bash
@@ -331,30 +341,11 @@ minutes.**
     lnms config:set icmp_check false
     ```
 
-#### SNMP
+#### Nagios plugins
 
-These settings give the locations of the SNMP programs.
-
-!!! setting "external/binaries"
-    ```bash
-    lnms config:set snmpwalk /usr/bin/snmpwalk
-    lnms config:set snmpget /usr/bin/snmpget
-    lnms config:set snmpbulkwalk /usr/bin/snmpbulkwalk
-    lnms config:set snmpgetnext /usr/bin/snmpgetnext
-    lnms config:set snmptranslate /usr/bin/snmptranslate
-    ```
-
-#### Misc binaries
-!!! setting "external/binaries"
-    ```bash
-    lnms config:set whois /usr/bin/whois
-    lnms config:set ping /bin/ping
-    lnms config:set mtr /usr/bin/mtr
-    lnms config:set nmap /usr/bin/nmap
-    lnms config:set nagios_plugins /usr/lib/nagios/plugins
-    lnms config:set ipmitool /usr/bin/ipmitool
-    lnms config:set virsh /usr/bin/virsh
-    ```
+```bash
+lnms config:set nagios_plugins /usr/lib/nagios/plugins
+```
 
 ## Authentication
 
@@ -645,13 +636,13 @@ screens. One example is the 90 day availability widget of a device.
     lnms config:set availablity.threshold_warning 95
     ```
 
-## Stacked Graphs
+## Split Graph Axis
 
-You can enable stacked graphs in place of the default inverted graphs.
+By default, opposing graph series (such as In/Out traffic or Read/Write I/O) are split above and below the zero axis. You can disable this to overlay both above zero instead.
 
 !!! setting "webui/graph"
     ```bash
-    lnms config:set webui.graph_stacked true
+    lnms config:set graphs.split_axis false
     ```
 
 ## Add host settings
@@ -729,14 +720,23 @@ in Device -> Edit -> Polling -> SNMP.
 > NOTE: `timeout` is the time to wait for an answer. `exec_timeout` is
 > the maximum time for a query.
 
-SNMP credentials (communities and v3 users) are stored encrypted as
-secrets. Manage them in the web interface under Settings (the gear menu)
--> Secrets. Secrets are encrypted with `APP_KEY`, so every poller must
-use the same `APP_KEY`.
+SNMP credentials are stored encrypted as secrets of two types: SNMP
+v1/v2c Community and SNMP v3. Manage them in the web interface
+under Settings (the gear menu) -> Secrets. Secrets are encrypted with
+`APP_KEY`, so every poller must use the same `APP_KEY`.
+
+A v3 secret is always used with SNMP v3. A community is used with v2c,
+or v1 when the SNMP version of the device's SNMP polling method is set
+to v1, so one community secret works for v1 and v2c devices.
+
+When you add a device without setting the SNMP version, a community is
+tried with v2c first, and with v1 after every other credential failed.
+If v1 replies, the device's SNMP version is set to v1.
 
 The default credentials are the secrets that LibreNMS tries, in order,
 when you add a device without credentials. Auto discovery uses them too.
-Select them in the web interface, or give the secret ids:
+If the device's SNMP version is set, only the secrets for that version
+are tried. Select them in the web interface, or give the secret ids:
 
 !!! setting "poller/snmp"
     ```bash
@@ -751,19 +751,44 @@ Select them in the web interface, or give the secret ids:
 
 ## MTU Settings
 
-LibreNMS can test for MTU problems. The test works only on devices with
-pings enabled. The setting below enables the MTU check:
+The `mtu` poller module tests whether packets of a given size reach the
+device with `ping`. It runs only on devices that answer ping. A failed test sets
+`devices.mtu_status` to 0, which the "Device MTU issues" alert rule uses.
+Set the packet size, headers included, to enable the test:
 
 !!! setting "poller/mtu"
     ```bash
     lnms config:set mtu_options.bytes 1500
     ```
 
-To disable the MTU test, set the packet size to null (the default).
+To disable the MTU test, set the packet size to null (the default), or
+disable the `mtu` poller module.
 
-The MTU check does not test whether the packets cross the network
-without fragmentation. It tests two-way communication. The packets can
-still need fragmentation at any point on the path.
+The fragmentation setting chooses how packets that are too large for a
+link on the path are handled:
+
+- System Default: the system setting decides.
+- Allow with PMTU: routers report the path MTU and the poller fragments
+  the packets.
+- Allow: routers on the path may fragment the packets.
+- Not Allowed: packets are never fragmented.
+
+!!! setting "poller/mtu"
+    ```bash
+    lnms config:set mtu_options.fragmentation deny
+    ```
+
+Allow and Allow with PMTU test two-way communication with packets of
+that size, even when fragmentation is needed. They find layer 2 links
+that drop large packets. Not Allowed tests that packets of that size
+cross the whole path without fragmentation.
+
+If Allow with PMTU gives intermittent false alerts, a router on the
+path may rate limit its "fragmentation needed" messages. Use Allow
+instead.
+
+On BSD, `ping` can only set Not Allowed, the other options use the
+system setting.
 
 ## Auto discovery settings
 
@@ -821,7 +846,6 @@ To set the whole array at once:
     lnms config:set email_backend mail
     lnms config:set email_from librenms@yourdomain.local
     lnms config:set email_user `lnms config:get project_id`
-    lnms config:set email_sendmail_path /usr/sbin/sendmail
     lnms config:set email_smtp_host localhost
     lnms config:set email_smtp_port 25
     lnms config:set email_smtp_timeout 10
@@ -833,7 +857,9 @@ To set the whole array at once:
 
 `email_backend` sets the mail transport for the delivery of emails. The
 valid values are `mail`, `sendmail`, and `smtp`. The other options
-support these different transports.
+support these different transports. The `sendmail` transport finds
+sendmail like the other [programs](#program-locations), set
+`SENDMAIL_PATH` in `.env` to use another one.
 
 For security, a TLS connection to the SMTP server validates the
 certificate. To disable this validation, use the option
@@ -863,10 +889,6 @@ Read [Billing](../Extensions/Billing-Module.md).
     lnms config:set enable_pseudowires true # Enable Pseudowires
     ```
 
-```bash
-lnms config:set enable_vrfs true # Enable VRFs
-```
-
 ## Port extensions
 
 Read [Port-Description-Parser](../Extensions/Interface-Description-Parsing.md).
@@ -874,10 +896,11 @@ Read [Port-Description-Parser](../Extensions/Interface-Description-Parsing.md).
 These settings enable and disable the additional port statistics.
 
 ```bash
-lnms config:set enable_ports_etherlike false
 lnms config:set enable_ports_junoseatmvp false
-lnms config:set enable_ports_poe false
 ```
+
+PoE ports are found by the `ports-poe` discovery module and their statistics are collected by the `ports-poe` poller module, see [Discovery Support](Discovery%20Support.md) and [Poller Support](Poller%20Support.md).
+Ethernet statistics are collected by the `ports-ethernet-stats` poller module, see [Poller Support](Poller%20Support.md).
 
 ## Port Group
 
@@ -886,7 +909,7 @@ port group ID. The value 0 means no port group.
 
 !!! setting "discovery/ports"
     ```bash
-    lnms config:set default_port_group 0
+    lnms config:set ports.default_group 0
     ```
 
 ## External integration
@@ -1019,7 +1042,7 @@ The OS specific option is the preferred method. The default options are
 in `resources/definitions/config_definitions.json`. The default OS
 specific definitions are in
 `resources/definitions/os_detection/\_specific_os_.yaml`. These files
-can hold bad_if\* options. Change them only with a pull request,
+can hold `ports.exclude.*` and `ports.include.*` options. Change them only with a pull request,
 because a local change to a definition file blocks the updates.
 
 Examples:
@@ -1028,70 +1051,76 @@ Examples:
 
 !!! setting "discovery/ports"
     ```bash
-    lnms config:set bad_if.+ voip-null
-    lnms config:set bad_iftype.+ voiceEncap
-    lnms config:set bad_if_regexp.+ '/^lo[0-9].*/'    # loopback
+    lnms config:set ports.exclude.ifDescr.+ voip-null
+    lnms config:set ports.exclude.ifType.+ voiceEncap
+    lnms config:set ports.exclude.ifDescr.+ '/^lo[0-9].*/'    # loopback
     ```
 
-#### Override default bad_if values
+#### Override default exclude values
 
 !!! setting "discovery/ports"
     ```bash
-    lnms config:set bad_if '["voip-null", "voiceEncap", "voiceFXO"]'
+    lnms config:set ports.exclude.ifDescr '["voip-null", "virtual-"]'
     ```
 
 #### Create an OS specific array
 
 !!! setting "discovery/ports"
     ```bash
-    lnms config:set os.iosxe.bad_iftype.+ macSecControlledIF
-    lnms config:set os.iosxe.bad_iftype.+ macSecUncontrolledIF
+    lnms config:set os.iosxe.ports.exclude.ifType.+ macSecControlledIF
+    lnms config:set os.iosxe.ports.exclude.ifType.+ macSecUncontrolledIF
     ```
 
-#### Various bad_if\* selection options available
+#### Various `ports.exclude.*` selection options available
 
-`bad_if` matches the ifDescr value.
+Each list is keyed by the IF-MIB column it matches. A value written as
+`/regex/` is a regular expression, any other value matches as a substring.
+Matching ignores case, except for `ifType` and `ifOperStatus`.
 
-`bad_iftype` matches the ifType value.
+`ports.exclude.ifDescr` matches the ifDescr value.
 
-`bad_if_regexp` matches the ifDescr value as a regular expression.
+`ports.exclude.ifType` matches the ifType value.
 
-`bad_ifname_regexp` matches the ifName value as a regular expression.
+`ports.exclude.ifName` matches the ifName value.
 
-`bad_ifalias_regexp` matches the ifAlias value as a regular expression.
+`ports.exclude.ifAlias` matches the ifAlias value.
+
+`ports.exclude.ifOperStatus` matches the ifOperStatus value.
 
 ## Interfaces that must not be ignored
 
 You can also add a port to an allow list. LibreNMS then does not ignore
-that port. You can configure `good_if` globally and for one OS, in the
-same way as `bad_if`.
+that port. You can configure `ports.include.*` (`ifDescr`, `ifName`,
+`ifAlias`, `ifType`, `ifOperStatus`) globally and for one OS. An OS
+include list replaces the global list for that column.
 
-For example, `bad_if_regexp` ignores the `Ethernet` ports. You want the
-`FastEthernet` ports but no other Ethernet ports. Add a `good_if`
+For example, `ports.exclude.ifDescr` ignores the `Ethernet` ports. You want the
+`FastEthernet` ports but no other Ethernet ports. Add a `ports.include.ifDescr`
 option for `FastEthernet`:
 
 !!! setting "discovery/ports"
     ```bash
-    lnms config:set good_if.+ FastEthernet
-    lnms config:set os.ios.good_if.+ FastEthernet
+    lnms config:set ports.include.ifDescr.+ FastEthernet
+    lnms config:set os.ios.ports.include.ifDescr.+ FastEthernet
     ```
 
-`good_if` matches the ifDescr value. A value in `good_if` can also be
-in `bad_if`. LibreNMS then does not ignore that port. For example,
-`bad_if` and `good_if` both hold `FastEthernet`. The ports with this
+`ports.include.ifDescr` matches the ifDescr value. A value in
+`ports.include.ifDescr` can also be in `ports.exclude.ifDescr`. LibreNMS
+then does not ignore that port. For example, `ports.exclude.ifDescr` and
+`ports.include.ifDescr` both hold `FastEthernet`. The ports with this
 ifDescr value are then valid.
 
 ## Interfaces to be rewritten
 
 These options rewrite an interface label automatically.
 
-`rewrite_if` replaces the whole label. `rewrite_if_regexp` replaces
+`ports.label.rewrite` replaces the whole label. `ports.label.rewrite_regexp` replaces
 only the matched text. The match ignores the case.
 
 !!! setting "discovery/ports"
     ```bash
-    lnms config:set rewrite_if '{"cpu": "Management Interface"}'
-    lnms config:set rewrite_if_regexp '{"/cpu /": "Management "}'
+    lnms config:set ports.label.rewrite '{"cpu": "Management Interface"}'
+    lnms config:set ports.label.rewrite_regexp '{"/cpu /": "Management "}'
     ```
 
 ## VLANs to ignore

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Models\Device;
@@ -13,7 +15,7 @@ final class EditDeviceControllerTest extends DBTestCase
 {
     use DatabaseTransactions;
 
-    private const DETAILS = ['sysName' => 'manual', 'hardware' => 'Rack PDU', 'os' => ''];
+    private const array DETAILS = ['sysName' => 'manual', 'hardware' => 'Rack PDU', 'os' => ''];
 
     public function testDetailsCanBeSetWithoutSnmp(): void
     {

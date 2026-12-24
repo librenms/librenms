@@ -70,6 +70,9 @@ class AlertMapController extends WidgetController
         return view('widgets.settings.alert-map', $this->getSettings(true));
     }
 
+    /**
+     * @return array<int, mixed[][]|float[]|int[]>
+     */
     private function getAlerts(): array
     {
         $settings = $this->getSettings();
@@ -123,16 +126,19 @@ class AlertMapController extends WidgetController
         return [$data, $totals];
     }
 
+    /**
+     * @param  mixed[][]  $data
+     */
     private function sort(array &$data, string $order_by): void
     {
         match ($order_by) {
             'severity' => usort($data,
                 // reverse sort as worse severities have higher values
-                fn ($l, $r) => self::alertSeverityValue($r['severity']) <=> self::alertSeverityValue($l['severity']) ?:
+                fn (array $l, array $r): int => self::alertSeverityValue($r['severity']) <=> self::alertSeverityValue($l['severity']) ?:
                 strcasecmp((string) $l['label'], (string) $r['label'])),
-            'label' => usort($data, fn ($l, $r) => strcasecmp((string) $l['label'], (string) $r['label'])),
+            'label' => usort($data, fn (array $l, array $r): int => strcasecmp((string) $l['label'], (string) $r['label'])),
             // device display name (tooltip starts with the display name)
-            default => usort($data, fn ($l, $r) => strcasecmp((string) $l['tooltip'], (string) $r['tooltip']) ?: strcasecmp((string) $l['label'], (string) $r['label'])),
+            default => usort($data, fn (array $l, array $r): int => strcasecmp((string) $l['tooltip'], (string) $r['tooltip']) ?: strcasecmp((string) $l['label'], (string) $r['label'])),
         };
     }
 
@@ -148,9 +154,12 @@ class AlertMapController extends WidgetController
         };
     }
 
+    /**
+     * @param  array<string, mixed>  $alert_severities
+     */
     private function getDeviceTooltip(Device $device, array $alert_severities): string
     {
-        $tooltip = $device->displayName();
+        $tooltip = $device->display;
 
         $tooltip .= sprintf(
             ' - %s: %d / %s: %d / %s: %d',
@@ -169,19 +178,24 @@ class AlertMapController extends WidgetController
     {
         if ($device->disabled) {
             return ['disabled', 'blackbg'];
-        } elseif ($device->ignore) {
+        }
+        if ($device->ignore) {
             return ['ignored-ok', $compact ? 'alert-map-compact-ok' : 'label-success'];
         }
 
-        if ($severity == 'ok') {
+        if ($severity === 'ok') {
             return ['ok', $compact ? 'alert-map-compact-ok' : 'label-success'];
-        } elseif ($severity == 'warning') {
+        }
+        if ($severity === 'warning') {
             return ['warning', $compact ? 'alert-map-compact-warning' : 'label-warning'];
         }
 
         return ['critical', $compact ? 'alert-map-compact-critical' : 'label-danger'];
     }
 
+    /**
+     * @return array<int, non-empty-array<int<0, max>>|string>
+     */
     private function getDeviceAlerts(Device $device): array
     {
         $worst_severity = 'ok';

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * AddScannedHost.php
  *
@@ -41,13 +43,16 @@ use LibreNMS\Util\Dns;
 
 class AddScannedHost implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable;
+    use Dispatchable;
+    use InteractsWithQueue;
+    use Queueable;
 
     public int $tries = 1; // a scan is repeated on its own schedule, don't retry
 
     /**
      * @param  int|null  $snmpSecretId  the secret the host replied to, null to add the host as ping only
      * @param  bool  $pingable  the host replied to ping, it is not pinged again. With SNMP, a host that did not reply is added without ICMP
+     * @param  string|null  $snmpVersion  the SNMP version the host replied to
      */
     public function __construct(
         public string $ip,
@@ -55,12 +60,18 @@ class AddScannedHost implements ShouldQueue
         public bool $pingable,
         public int $pollerGroup = 0,
         public bool $dnsOnly = false,
+        public ?string $snmpVersion = null,
     ) {
     }
 
-    public function displayName(): string
+    /**
+     * Tags shown in Horizon
+     *
+     * @return string[]
+     */
+    public function tags(): array
     {
-        return "AddScannedHost:$this->ip";
+        return ['scan', "ip:$this->ip"];
     }
 
     /**
@@ -83,7 +94,13 @@ class AddScannedHost implements ShouldQueue
             ? [PollingMethodType::Icmp->value => ['active' => true]]
             : [
                 PollingMethodType::Icmp->value => ['active' => $this->pingable],
-                PollingMethodType::Snmp->value => ['active' => true, 'secret_mode' => SecretMode::Existing->value, 'secret_id' => $this->snmpSecretId],
+                PollingMethodType::Snmp->value => [
+                    'active' => true,
+                    'secret_mode' => SecretMode::Existing->value,
+                    'secret_id' => $this->snmpSecretId,
+                    // only v1 is a setting, the scan found it so v2c is not tried again
+                    'settings' => $this->snmpVersion === 'v1' ? ['version' => 'v1'] : [],
+                ],
             ],
         ]);
 

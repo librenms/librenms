@@ -31,6 +31,7 @@ use App\Models\Device;
 use App\Models\DevicePollingMethod;
 use Illuminate\Support\Collection;
 use LibreNMS\Enum\PollingMethodType;
+use LibreNMS\Exceptions\MissingSecretException;
 use LibreNMS\Polling\Method\PollingMethodRegistry;
 
 readonly class ValidateDeviceAndCreate
@@ -53,7 +54,7 @@ readonly class ValidateDeviceAndCreate
      * @throws \LibreNMS\Exceptions\HostExistsException
      * @throws \LibreNMS\Exceptions\HostUnreachableException
      * @throws \LibreNMS\Exceptions\SnmpVersionUnsupportedException
-     * @throws \LibreNMS\Exceptions\MissingSecretException
+     * @throws MissingSecretException
      */
     public function execute(
         Device $device,
@@ -89,13 +90,17 @@ readonly class ValidateDeviceAndCreate
         // after the sysName check, only a sysName that was given or read from the device is checked
         $device->sysName = $device->sysName ?: $device->hostname;
 
-        // methods that were not checked have not found credentials
+        // methods that were not checked have not found credentials, they get the first ones that would be tried
         foreach ($pollingMethods as $deviceMethod) {
-            $this->registry->get($deviceMethod->method_type)->assignDefaultSecret($deviceMethod);
+            $method = $this->registry->get($deviceMethod->method_type);
+            if ($deviceMethod->secret === null && $method->secretTypes() !== []) {
+                $candidate = $method->candidates($device, $deviceMethod)[0] ?? throw new MissingSecretException($deviceMethod->method_type);
+                $method->useCandidate($candidate, $deviceMethod);
+            }
         }
 
         // The OS is detected via SNMP, without it the device is ping only
-        $hasSnmp = $pollingMethods->contains(fn (DevicePollingMethod $m) => $m->method_type === PollingMethodType::Snmp && $m->enabled);
+        $hasSnmp = $pollingMethods->contains(fn (DevicePollingMethod $m): bool => $m->method_type === PollingMethodType::Snmp && $m->enabled);
         if (! $hasSnmp && $device->os === 'generic') {
             $device->os = 'ping';
         }

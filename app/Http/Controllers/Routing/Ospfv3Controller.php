@@ -34,6 +34,7 @@ class Ospfv3Controller extends Controller
     public function __invoke(Request $request): View
     {
         $instances = Ospfv3Instance::hasAccess($request->user())
+            ->where('ospfv3AdminStatus', 'enabled')
             ->with('device')
             ->withCount([
                 'areas',
@@ -47,7 +48,7 @@ class Ospfv3Controller extends Controller
         return view('routing.ospf', [
             'tab' => 'ospfv3',
             'title' => __('OSPFv3'),
-            'instances' => $instances->map(fn (Ospfv3Instance $instance) => [
+            'instances' => $instances->map(fn (Ospfv3Instance $instance): array => [
                 'device' => $instance->device,
                 'router_id' => $instance->router_id,
                 'admin_status' => $instance->ospfv3AdminStatus,
