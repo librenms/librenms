@@ -35,7 +35,7 @@ $renamed_count = 0;
 foreach ($argv as $item) {
     if (is_dir($item)) {
         foreach (scandir($item) as $file) {
-            if ($file != '.' && $file != '..') {
+            if ($file !== '.' && $file !== '..') {
                 $renamed_count += (int) rename_mib_file($item . $file);
             }
         }
@@ -46,7 +46,7 @@ foreach ($argv as $item) {
 
 echo "Renamed $renamed_count files.\n";
 
-function rename_mib_file($file)
+function rename_mib_file($file): bool
 {
     if (! is_file($file)) {
         echo "Not a file: $file\n";
@@ -56,7 +56,7 @@ function rename_mib_file($file)
 
     $mib_name = extract_mib_name($file);
     $filename = basename((string) $file);
-    if ($mib_name != $filename) {
+    if ($mib_name !== $filename) {
         $new_file = dirname((string) $file) . '/' . $mib_name;
         echo "$file -> $new_file\n";
 
@@ -66,7 +66,7 @@ function rename_mib_file($file)
     return false; // name already correct
 }
 
-function extract_mib_name($file)
+function extract_mib_name($file): string
 {
     // extract the mib name (tried regex, but was too complex and I had to read the whole file)
     if ($handle = fopen($file, 'r')) {

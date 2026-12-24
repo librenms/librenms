@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * ifotec.inc.php
  *
@@ -23,11 +25,14 @@
  * @copyright  LibreNMS contributors
  * @author     Cedric MARMONIER
  */
+
+use LibreNMS\Enum\SensorType;
+
 $index = 0;
 foreach ($pre_cache['ifoTemperatureTable'] ?? [] as $ifoSensor) {
     discover_sensor(
         null,
-        'temperature',
+        SensorType::Temperature,
         $device,
         $ifoSensor['ifoTempValue']['oid'],
         $ifoSensor['ifoTempName']['value'], // each sensor id must be unique
@@ -35,11 +40,11 @@ foreach ($pre_cache['ifoTemperatureTable'] ?? [] as $ifoSensor) {
         $ifoSensor['ifoTempDescr']['value'],
         10, // divider
         1, // multiplier
-        $ifoSensor['ifoTempLowThldAlarm']['value'] / 10,
-        $ifoSensor['ifoTempLowThldWarning']['value'] / 10,
-        $ifoSensor['ifoTempHighThldWarning']['value'] / 10,
-        $ifoSensor['ifoTempHighThldAlarm']['value'] / 10,
-        $ifoSensor['ifoTempValue']['value'] / 10
+        (float) $ifoSensor['ifoTempLowThldAlarm']['value'],
+        (float) $ifoSensor['ifoTempLowThldWarning']['value'],
+        (float) $ifoSensor['ifoTempHighThldWarning']['value'],
+        (float) $ifoSensor['ifoTempHighThldAlarm']['value'],
+        (float) $ifoSensor['ifoTempValue']['value']
     );
 
     $index++;

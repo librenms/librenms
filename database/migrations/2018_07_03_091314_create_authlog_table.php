@@ -7,12 +7,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::create('authlog', function (Blueprint $table) {
+        Schema::create('authlog', function (Blueprint $table): void {
             $table->increments('id');
             $table->timestamp('datetime')->useCurrent();
             $table->text('user');
@@ -23,8 +21,6 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

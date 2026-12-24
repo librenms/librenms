@@ -64,8 +64,6 @@ class Junose extends \LibreNMS\OS
             'juniSsx1440' => 'SSX-1440',
         ];
 
-        $hardware = str_replace(array_keys($rewrite_junose_hardware), array_values($rewrite_junose_hardware), $hardware);
-
-        return $hardware;
+        return str_replace(array_keys($rewrite_junose_hardware), array_values($rewrite_junose_hardware), $hardware);
     }
 }

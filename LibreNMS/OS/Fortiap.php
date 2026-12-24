@@ -21,6 +21,7 @@ use LibreNMS\Interfaces\Discovery\Sensors\WirelessFrequencyDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessPowerDiscovery;
 use LibreNMS\Interfaces\Polling\Sensors\WirelessFrequencyPolling;
 use LibreNMS\OS;
+use SnmpQuery;
 
 class Fortiap extends OS implements
     WirelessClientsDiscovery,
@@ -28,17 +29,17 @@ class Fortiap extends OS implements
     WirelessFrequencyPolling,
     WirelessPowerDiscovery
 {
-    public function discoverWirelessClients()
+    public function discoverWirelessClients(): array
     {
         $fapVapStaInfoCounts = snmpwalk_cache_oid($this->getDeviceArray(), 'fapVapStaInfoCount', [], 'FORTINET-FORTIAP-MIB');
         if (empty($fapVapStaInfoCounts)) {
             return [];
         }
-        $fapVapSSIDs = $this->getCacheByIndex('fapVapSSID', 'FORTINET-FORTIAP-MIB');
+        $fapVapSSIDs = SnmpQuery::walk('FORTINET-FORTIAP-MIB::fapVapSSID')->pluck();
 
         $ssids = [];
         foreach ($fapVapStaInfoCounts as $index => $entry) {
-            $ssid = $fapVapSSIDs[$index];
+            $ssid = $fapVapSSIDs[$index] ?? null;
             if (empty($ssid)) {
                 continue;
             }
@@ -71,9 +72,12 @@ class Fortiap extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessFrequency()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessFrequency(): array
     {
-        $fapRadioChannelOper = $this->getCacheByIndex('fapRadioChannelOper', 'FORTINET-FORTIAP-MIB');
+        $fapRadioChannelOper = SnmpQuery::walk('FORTINET-FORTIAP-MIB::fapRadioChannelOper')->pluck();
 
         $sensors = [];
 
@@ -92,14 +96,17 @@ class Fortiap extends OS implements
         return $sensors;
     }
 
-    public function pollWirelessFrequency(array $sensors)
+    public function pollWirelessFrequency(array $sensors): array
     {
         return $this->pollWirelessChannelAsFrequency($sensors);
     }
 
-    public function discoverWirelessPower()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessPower(): array
     {
-        $fapRadioTxPowerOper = $this->getCacheByIndex('fapRadioTxPowerOper', 'FORTINET-FORTIAP-MIB');
+        $fapRadioTxPowerOper = SnmpQuery::walk('FORTINET-FORTIAP-MIB::fapRadioTxPowerOper')->pluck();
 
         $sensors = [];
 

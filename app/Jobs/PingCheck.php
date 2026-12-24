@@ -40,10 +40,14 @@ use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\Data\Source\Icmp\Fping;
 use LibreNMS\Data\Source\Icmp\FpingResponse;
+use LibreNMS\Enum\PollingMethodType;
 
 class PingCheck implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+    use Dispatchable;
+    use InteractsWithQueue;
+    use Queueable;
+    use SerializesModels;
 
     /** @var Collection<string, Device> List of devices keyed by hostname */
     private Collection $devices;
@@ -70,8 +74,6 @@ class PingCheck implements ShouldQueue
 
     /**
      * Execute the job.
-     *
-     * @return void
      */
     public function handle(): void
     {
@@ -110,7 +112,7 @@ class PingCheck implements ShouldQueue
         $ordered_device_list = new Collection;
 
         // start with root nodes (no parents)
-        [$current_tier_devices, $pending_children] = $devices->keyBy('device_id')->partition(fn (Device $d) => $d->parents_count === 0);
+        [$current_tier_devices, $pending_children] = $devices->keyBy('device_id')->partition(fn (Device $d): bool => $d->parents_count === 0);
 
         // recurse down until no children are found
         while ($current_tier_devices->isNotEmpty()) {
@@ -141,8 +143,9 @@ class PingCheck implements ShouldQueue
         }
 
         $query = Device::canPing()
-            ->select(['devices.device_id', 'hostname', 'overwrite_ip', 'snmp_disable', 'status', 'status_reason'])
+            ->select(['devices.device_id', 'hostname', 'overwrite_ip', 'status', 'status_reason'])
             ->with([
+                'pollingMethods',
                 'parents' => function ($q): void {
                     $q->canPing()->select('devices.device_id');
                 },
@@ -183,9 +186,16 @@ class PingCheck implements ShouldQueue
             }
         }
 
-        // mark up only if snmp is not down too
-        $changed = app(SetDeviceAvailability::class)->execute($device, ['icmp' => $response->isAlive()]);
-        $device->save();
+        // update ICMP polling method state
+        $icmpMethod = $device->pollingMethod(PollingMethodType::Icmp);
+        if ($icmpMethod !== null) {
+            $icmpMethod->last_check_successful = $response->isAlive();
+            $icmpMethod->last_check_message = $response->isAlive() ? null : (string) $response;
+            $icmpMethod->save(); // only written when the result changed
+        }
+
+        // mark up only if other availability methods are not down too
+        $changed = app(SetDeviceAvailability::class)->execute($device);
 
         // mark as processed
         $this->processed->put($device->device_id, true);

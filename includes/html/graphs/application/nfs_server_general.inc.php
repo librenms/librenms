@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 $nfs_graph_name = 'server_general';
 $unit_text = '';
 

@@ -4,7 +4,6 @@ namespace App\View\Components\Device\Overview;
 
 use App\Models\Device;
 use App\Models\Sensor;
-use App\Models\Transceiver;
 use Closure;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
@@ -12,17 +11,21 @@ use Illuminate\View\Component;
 
 class Transceivers extends Component
 {
-    /** @var Collection<int, Sensor> */
-    public Collection $transceiverSensors;
+    /** @var Collection<int|string, Collection<int, Sensor>> */
+    public Collection $sensorsByIndex;
 
     public function __construct(public Device $device)
     {
-        $this->transceiverSensors = $device->sensors->where('group', 'transceiver');
+        $this->sensorsByIndex = $device->sensors
+            ->where('group', 'transceiver')
+            ->toBase()
+            ->filter(fn (Sensor $sensor): bool => $this->isDisplayableSensor($sensor))
+            ->groupBy('entPhysicalIndex');
     }
 
-    public function shouldShow(Sensor $sensor, Transceiver $transceiver): bool
+    private function isDisplayableSensor(Sensor $sensor): bool
     {
-        if ($sensor->entPhysicalIndex === null || $sensor->entPhysicalIndex != $transceiver->entity_physical_index) {
+        if ($sensor->entPhysicalIndex === null) {
             return false;
         }
 
