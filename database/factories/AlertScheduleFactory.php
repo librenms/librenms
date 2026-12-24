@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -21,10 +23,8 @@ class AlertScheduleFactory extends Factory
 
     public function recurring()
     {
-        return $this->state(function () {
-            return [
-                'recurring' => 1,
-            ];
-        });
+        return $this->state(fn (): array => [
+            'recurring' => 1,
+        ]);
     }
 }

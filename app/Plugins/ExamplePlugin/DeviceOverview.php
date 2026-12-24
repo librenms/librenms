@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * ExampleSettingsPlugin.php
  *
@@ -54,7 +56,7 @@ class DeviceOverview extends DeviceOverviewHook
         return [
             'title' => 'Example Plugin: Device Notes',
             'device' => $device,
-            'url' => url('device/' . $device->device_id . '/notes'),
+            'url' => route('device.notes', ['device' => $device]),
         ];
     }
 }
