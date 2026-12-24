@@ -24,7 +24,11 @@
 
 namespace LibreNMS\OS;
 
+use App\Models\Sensor;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use LibreNMS\Discovery\DiscoversSensors;
+use LibreNMS\Enum\SensorType;
 use LibreNMS\Exceptions\SnmpConnectionException;
 use LibreNMS\Interfaces\Discovery\DeviceTypeDiscovery;
 use LibreNMS\OS;
@@ -32,42 +36,6 @@ use SnmpQuery;
 
 class Liebert extends OS implements DeviceTypeDiscovery
 {
-    // The same agent card serves UPSes, power distribution and cooling units, and
-    // lgpAgentDeviceId names the registration branch of the device it manages:
-    // lgpAcProducts and lgpAcPACCProducts are the environmental families.
-    private const array COOLING_PRODUCTS = [
-        '.1.3.6.1.4.1.476.1.42.4.3.',
-        '.1.3.6.1.4.1.476.1.42.4.12.',
-    ];
-
-    private const string FLEXIBLE = 'LIEBERT-GP-FLEXIBLE-MIB::lgpFlexibleExtendedTable';
-
-    // The measurements the legacy liebert includes make sensors of: the measurement
-    // columns of the temperature and humidity tables, and the return and supply air scalars.
-    private const array TEMPERATURE_READINGS = [
-        '.1.3.6.1.4.1.476.1.42.3.4.1.3.3.1.50',
-        '.1.3.6.1.4.1.476.1.42.3.4.1.3.3.1.3',
-        '.1.3.6.1.4.1.476.1.42.3.4.1.1.2',
-        '.1.3.6.1.4.1.476.1.42.3.4.1.1.3',
-    ];
-    private const array HUMIDITY_READINGS = [
-        '.1.3.6.1.4.1.476.1.42.3.4.2.2.3.1.50',
-        '.1.3.6.1.4.1.476.1.42.3.4.2.2.3.1.3',
-        '.1.3.6.1.4.1.476.1.42.3.4.2.1.2',
-        '.1.3.6.1.4.1.476.1.42.3.4.2.1.3',
-    ];
-
-    // The capacity readings of the environmental state group, read by the yaml percent sensors.
-    private const array CAPACITY = [
-        'LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvStateCoolingCapacity',
-        'LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvStateFanCapacity',
-        'LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvStateFreeCoolingCapacity',
-        'LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvStateDehumidifyingCapacity',
-        'LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvStateHumidifyingCapacity',
-    ];
-
-    private ?bool $coolingUnit = null;
-
     public function discoverDeviceType(): ?string
     {
         try {
@@ -78,92 +46,133 @@ class Liebert extends OS implements DeviceTypeDiscovery
     }
 
     /**
-     * IS-UNITY cards on firmware 8.x serve no LIEBERT-GP-ENVIRONMENTAL-MIB, everything they measure
-     * is in lgpFlexibleExtendedTable. Only cooling units read it: on UPS and power distribution cards
-     * the same rows repeat what UPS-MIB and LIEBERT-GP-POWER-MIB report, so the table is not walked.
+     * IS-UNITY cards on firmware 8.x serve no LIEBERT-GP-ENVIRONMENTAL-MIB, everything they measure is in the
+     * flexible table. On UPS and power distribution cards it repeats UPS-MIB and LIEBERT-GP-POWER-MIB.
      *
-     * @param  array<string, array{data?: list<array<string, mixed>>}>  $yaml
-     * @return array<string, mixed>
+     * @return Collection<int, Sensor>
      */
-    protected function walkSensorYaml(array $yaml): array
+    #[DiscoversSensors('flexible', SensorType::Current, SensorType::Frequency, SensorType::Humidity, SensorType::Percent, SensorType::Power, SensorType::Pressure, SensorType::Temperature, SensorType::Voltage)]
+    protected function discoverFlexibleSensors(): Collection
     {
+        $sensors = new Collection;
+
         if (! $this->isCoolingUnit()) {
-            return parent::walkSensorYaml(array_map(fn (array $section): array => [
-                'data' => array_filter($section['data'] ?? [], fn (array $item): bool => ($item['oid'] ?? null) !== self::FLEXIBLE),
-            ] + $section, $yaml));
+            return $sensors;
         }
 
-        $walked = parent::walkSensorYaml($yaml);
+        // class and multiplier by lgpFlexibleEntryUnitsOfMeasureEnum
+        $units = [
+            4100 => [SensorType::Voltage, 1],
+            4106 => [SensorType::Current, 1],
+            4115 => [SensorType::Power, 1000], // kW
+            4119 => [SensorType::Frequency, 1],
+            4124 => [SensorType::Percent, 1],
+            4125 => [SensorType::Temperature, 1],
+            4132 => [SensorType::Humidity, 1],
+            4141 => [SensorType::Pressure, 100], // bar
+        ];
+        $environmentalClasses = $this->environmentalClasses();
 
-        // Cards that serve the environmental MIB also repeat its readings in the flexible
-        // table. A flexible row is skipped only where that MIB has a measurement of the same
-        // kind for the legacy includes to discover: a card may serve its state objects or a
-        // setpoint without one.
-        $walked['liebert_env_temperature'] = $this->measures(self::TEMPERATURE_READINGS);
-        $walked['liebert_env_humidity'] = $this->measures(self::HUMIDITY_READINGS);
-        $walked['liebert_env_capacity'] = (int) collect(self::CAPACITY)->contains(fn (string $oid): bool => ! empty($walked[$oid]));
+        $rows = SnmpQuery::numericIndex()->walk([
+            'LIEBERT-GP-FLEXIBLE-MIB::lgpFlexibleExtendedTable',
+            'LIEBERT-GP-FLEXIBLE-MIB::lgpFlexibleEntryDataLabel',
+        ])->throwIfConnectionError()->valuesByIndex();
+        $instances = array_count_values(array_map(fn (string $index): string => Str::beforeLast($index, '.'), array_keys($rows)));
 
-        // Each row carries its own number of decimals, and yaml takes a divisor. The short
-        // label names a row, numbered where one reading has instances: the last part of the
-        // index is the instance.
-        $rows = $walked[self::FLEXIBLE] ?? [];
-        $labels = $walked['LIEBERT-GP-FLEXIBLE-MIB::lgpFlexibleBasicTable'] ?? [];
-        $reading = fn ($index): string => substr((string) $index, 0, strrpos((string) $index, '.'));
-        $instances = array_count_values(array_map($reading, array_keys($rows)));
         foreach ($rows as $index => $row) {
-            $walked['liebert_flexible_divisor'][$index] = 10 ** (int) ($row['LIEBERT-GP-FLEXIBLE-MIB::lgpFlexibleEntryDecimalPosition'] ?? 0);
+            [$class, $multiplier] = $units[$row['LIEBERT-GP-FLEXIBLE-MIB::lgpFlexibleEntryUnitsOfMeasureEnum'] ?? 0] ?? [null, 1];
+            $readOnly = ($row['LIEBERT-GP-FLEXIBLE-MIB::lgpFlexibleEntryAccessibility'] ?? null) == 1; // the others are setpoints
 
-            $descr = $labels[$index]['LIEBERT-GP-FLEXIBLE-MIB::lgpFlexibleEntryDataLabel']
-                ?? $row['LIEBERT-GP-FLEXIBLE-MIB::lgpFlexibleEntryDataDescription'] ?? $index;
-            if ($instances[$reading($index)] > 1) {
-                $descr .= ' ' . substr((string) $index, strlen($reading($index)) + 1);
+            if ($class === null || ! $readOnly || in_array($class, $environmentalClasses, true)) {
+                continue;
             }
-            $walked['liebert_flexible_descr'][$index] = $descr;
+
+            // a row has a signed or an unsigned value, the maximum is a sensor that is not present
+            if (is_numeric($row['LIEBERT-GP-FLEXIBLE-MIB::lgpFlexibleEntryIntegerValue'] ?? null)) {
+                $value = $row['LIEBERT-GP-FLEXIBLE-MIB::lgpFlexibleEntryIntegerValue'];
+                $column = 10;
+                $notPresent = 2147483647;
+            } else {
+                $value = $row['LIEBERT-GP-FLEXIBLE-MIB::lgpFlexibleEntryUnsignedIntegerValue'] ?? null;
+                $column = 20;
+                $notPresent = 4294967295;
+            }
+
+            if (! is_numeric($value) || $value == $notPresent) {
+                continue;
+            }
+
+            $descr = $row['LIEBERT-GP-FLEXIBLE-MIB::lgpFlexibleEntryDataLabel'] ?? $row['LIEBERT-GP-FLEXIBLE-MIB::lgpFlexibleEntryDataDescription'] ?? $index;
+            if ($instances[Str::beforeLast($index, '.')] > 1) {
+                $descr .= ' ' . Str::afterLast($index, '.');
+            }
+            $divisor = 10 ** (int) ($row['LIEBERT-GP-FLEXIBLE-MIB::lgpFlexibleEntryDecimalPosition'] ?? 0);
+
+            $sensors->push(new Sensor([
+                'sensor_class' => $class->value,
+                'sensor_oid' => ".1.3.6.1.4.1.476.1.42.3.9.30.1.$column.$index",
+                'sensor_index' => $index,
+                'sensor_type' => 'liebert',
+                'sensor_descr' => $descr,
+                'sensor_divisor' => $divisor,
+                'sensor_multiplier' => $multiplier,
+                'sensor_current' => $value / $divisor * $multiplier,
+            ]));
         }
 
-        return $walked;
+        return $sensors;
     }
 
     /**
-     * The legacy liebert includes read no yaml data, and walking the whole yaml for them
-     * would walk lgpFlexibleExtendedTable on UPS and power distribution cards too.
+     * The sensor classes the card has readings for in LIEBERT-GP-ENVIRONMENTAL-MIB, the flexible table repeats them.
      *
-     * @return array<string, mixed>
+     * @return list<SensorType>
      */
-    protected function legacySensorPreCache(bool $withYaml = false): array
+    private function environmentalClasses(): array
     {
-        return parent::legacySensorPreCache();
-    }
+        $readings = SnmpQuery::walk([
+            'LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvTemperatureMeasurementTenthsDegC',
+            'LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvTemperatureMeasurementDegC',
+            'LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvReturnAirTemperature',
+            'LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvSupplyAirTemperature',
+            'LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvHumidityMeasurementRelTenths',
+            'LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvHumidityMeasurementRel',
+            'LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvReturnAirHumidity',
+            'LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvSupplyAirHumidity',
+            'LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvStateCoolingCapacity',
+            'LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvStateFanCapacity',
+            'LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvStateFreeCoolingCapacity',
+            'LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvStateDehumidifyingCapacity',
+            'LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvStateHumidifyingCapacity',
+        ])->throwIfConnectionError()->values();
 
-    /**
-     * Whether the agent has a numeric value under any of the columns or scalars.
-     *
-     * @param  list<string>  $readings
-     *
-     * @throws SnmpConnectionException when the device did not answer
-     */
-    private function measures(array $readings): int
-    {
-        foreach ($readings as $reading) {
-            $values = SnmpQuery::numeric()->next($reading)->throwIfConnectionError()->values();
-            $oid = (string) array_key_first($values);
-            if (str_starts_with($oid, "$reading.") && is_numeric($values[$oid])) {
-                return 1;
+        $classes = [];
+        foreach (array_keys(array_filter($readings, is_numeric(...))) as $oid) {
+            if (str_contains($oid, 'Capacity')) {
+                $classes[] = SensorType::Percent;
+            } elseif (str_contains($oid, 'Humidity')) {
+                $classes[] = SensorType::Humidity;
+            } else {
+                $classes[] = SensorType::Temperature;
             }
         }
 
-        return 0;
+        return $classes;
     }
 
     /**
-     * @throws SnmpConnectionException when the device did not answer: an unknown product
-     *                                 is not taken for a card that is not a cooling unit
+     * The same card serves UPS, power distribution and cooling units, lgpAgentDeviceId is the product it manages.
+     *
+     * @throws SnmpConnectionException when the device did not answer, it may still be a cooling unit
      */
     private function isCoolingUnit(): bool
     {
-        return $this->coolingUnit ??= Str::startsWith(
-            SnmpQuery::numeric()->get('LIEBERT-GP-AGENT-MIB::lgpAgentDeviceId.1')->throwIfConnectionError()->value(),
-            self::COOLING_PRODUCTS
+        return Str::startsWith(
+            SnmpQuery::cache()->numeric()->get('LIEBERT-GP-AGENT-MIB::lgpAgentDeviceId.1')->throwIfConnectionError()->value(),
+            [
+                '.1.3.6.1.4.1.476.1.42.4.3.', // lgpAcProducts
+                '.1.3.6.1.4.1.476.1.42.4.12.', // lgpAcPACCProducts
+            ],
         );
     }
 }
