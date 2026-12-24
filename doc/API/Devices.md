@@ -1615,8 +1615,10 @@ Use `display_template` to change the device display name; `display` is generated
 and cannot be updated directly. Use [`rename_device`](#rename_device) to change
 the hostname.
 
-Invalid requests, including protected or unknown fields, missing data and
-duplicate fields, return HTTP 400 with `status: error` and a validation message.
+Malformed requests, protected or unknown fields, duplicate fields and invalid
+device values return HTTP 400 with `status: error` and a validation message.
+For `ip`, `uptime` and `location_id`, use `null` to clear the value. Empty or
+whitespace-only strings are invalid.
 `location` and `location_id` cannot appear together. All requested updates,
 including location creation, succeed or fail together. Successful updates return
 HTTP 200, including when the values have not changed.
@@ -1625,6 +1627,8 @@ The SNMP fields `snmp_disable`, `snmpver`, `port`, `transport`, `timeout`, `retr
 `port_association_mode`, `community`, `authlevel`, `authname`, `authpass`, `authalgo`,
 `cryptopass` and `cryptoalgo` update the device's SNMP polling method. Changed credentials
 update the device's SNMP secret when no other device uses it, otherwise a new secret is created.
+SNMP-specific validation failures, including incomplete credentials, return
+HTTP 422. Insufficient permission to change credentials returns HTTP 403.
 
 Examples:
 

@@ -17,7 +17,7 @@ final class ApiDeviceUpdateTest extends DBTestCase
     use DatabaseTransactions;
 
     private Device $device;
-    /** @var array<string, string> */
+    /** @var array{X-Auth-Token: string} */
     private array $headers;
 
     protected function setUp(): void
@@ -112,7 +112,7 @@ final class ApiDeviceUpdateTest extends DBTestCase
     }
 
     /**
-     * @param  array<string, mixed>  $payload
+     * @param  array{field?: mixed, data?: mixed}  $payload
      */
     #[DataProvider('invalidUpdates')]
     public function testRejectsInvalidRequestsBeforeAnyWrites(array $payload): void
@@ -129,12 +129,12 @@ final class ApiDeviceUpdateTest extends DBTestCase
     }
 
     /**
-     * @return array<string, array{array<string, mixed>}>
+     * @return array<string, array{array{field?: mixed, data?: mixed}}>
      */
     public static function invalidUpdates(): array
     {
         $cases = [];
-        foreach (['this_field_does_not_exist', 'last_polled', 'device_id', 'hostname', 'display'] as $field) {
+        foreach (['this_field_does_not_exist', 'last_polled', 'device_id', 'hostname'] as $field) {
             $cases["single $field"] = [['field' => $field, 'data' => 'xyz']];
         }
         $cases['protected field after location'] = [[
@@ -146,6 +146,17 @@ final class ApiDeviceUpdateTest extends DBTestCase
             'too few values' => [['field' => ['location', 'notes'], 'data' => ['Rejected API location']]],
             'too many values' => [['field' => ['location'], 'data' => ['Rejected API location', 'extra']]],
         ];
+    }
+
+    public function testReadOnlyDisplayReturns400WithTemplateHint(): void
+    {
+        foreach ([['field' => 'display', 'data' => 'new'], ['field' => ['notes', 'display'], 'data' => ['changed', 'new']]] as $payload) {
+            $this->json('PATCH', "/api/v0/devices/{$this->device->device_id}", $payload, $this->headers)
+                ->assertStatus(400)
+                ->assertJsonPath('message', 'The display field is read-only. Use display_template instead.');
+        }
+
+        $this->assertSame('original', $this->device->refresh()->notes);
     }
 
     public function testUpdatesMultipleFieldsIncludingLocation(): void
@@ -160,6 +171,7 @@ final class ApiDeviceUpdateTest extends DBTestCase
 
         $this->device->refresh();
         $this->assertSame('hello', $this->device->notes);
+        $this->assertSame('hello', DeviceCache::get($this->device->device_id)->notes);
         $this->assertSame('production', $this->device->purpose);
         $this->assertSame('API location', $this->device->location->location);
         $this->assertSame(1, (int) $this->device->override_sysLocation);
@@ -202,7 +214,7 @@ final class ApiDeviceUpdateTest extends DBTestCase
         $this->device->save();
         $count = Location::count();
 
-        foreach ([['field' => 'notes', 'data' => null], ['field' => ['purpose', 'location'], 'data' => [null, null]]] as $payload) {
+        foreach ([['field' => 'notes', 'data' => null], ['field' => ['purpose', 'location', 'ip', 'uptime'], 'data' => [null, null, null, null]]] as $payload) {
             $this->json('PATCH', "/api/v0/devices/{$this->device->device_id}", $payload, $this->headers)
                 ->assertStatus(200)->assertJsonPath('status', 'ok');
         }
@@ -210,6 +222,8 @@ final class ApiDeviceUpdateTest extends DBTestCase
         $this->device->refresh();
         $this->assertNull($this->device->notes);
         $this->assertNull($this->device->purpose);
+        $this->assertNull($this->device->ip);
+        $this->assertNull($this->device->uptime);
         $this->assertNull($this->device->location_id);
         $this->assertSame($count, Location::count());
     }
@@ -246,6 +260,7 @@ final class ApiDeviceUpdateTest extends DBTestCase
 
         $this->assertTrue($called);
         $this->assertSame($original, $cached->getRawOriginal());
+        $this->assertSame('original', $cached->notes);
         $this->assertSame($original, $this->device->refresh()->getRawOriginal());
         $this->assertSame($locations, Location::count());
         $this->assertDatabaseMissing('locations', ['location' => 'Rollback API location']);
@@ -271,7 +286,7 @@ final class ApiDeviceUpdateTest extends DBTestCase
     }
 
     /**
-     * @return array<string, array{array<string, mixed>}>
+     * @return array<string, array{array{field?: mixed, data?: mixed}}>
      */
     public static function malformedFields(): array
     {
@@ -298,6 +313,9 @@ final class ApiDeviceUpdateTest extends DBTestCase
             'invalid integer after location' => [['field' => ['location', 'uptime'], 'data' => ['Rejected API location', 'not an integer']]],
             'null not-nullable field' => [['field' => ['location', 'status_reason'], 'data' => ['Rejected API location', null]]],
             'null boolean flag' => [['field' => ['notes', 'disabled'], 'data' => ['changed', null]]],
+            'blank location id' => [['field' => 'location_id', 'data' => '  ']],
+            'empty uptime' => [['field' => 'uptime', 'data' => '']],
+            'blank IP after location' => [['field' => ['location', 'ip'], 'data' => ['Rejected API location', '  ']]],
             'empty poller group' => [['field' => 'poller_group', 'data' => '']],
         ];
     }

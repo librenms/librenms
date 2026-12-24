@@ -2627,6 +2627,10 @@ function create_edit_bill(Request $request)
     return api_success($bill_id, 'bill_id');
 }
 
+/**
+ * Treat location and location_id as one field for duplicate detection.
+ * Legacy text fields also accept numbers and booleans.
+ */
 function update_device(Request $request): JsonResponse
 {
     $hostname = $request->route('hostname');
@@ -2647,23 +2651,26 @@ function update_device(Request $request): JsonResponse
     $data = (array) $data;
     $multiple = is_array($data['field'] ?? null);
     if (! $multiple) {
-        $data = array_map(fn ($value): array => [$value], $data);
+        $data = array_map(fn (mixed $value): array => [$value], $data);
     }
 
-    // Check aliases as their destination column so distinct also catches location/location_id.
     $validation = $data;
-    $validation['field'] = array_map(fn ($field) => $field === 'location' ? 'location_id' : $field, $data['field'] ?? []);
+    $validation['field'] = array_map(fn (mixed $field): mixed => $field === 'location' ? 'location_id' : $field, $data['field'] ?? []);
     $writable = array_diff($device->getFillable(), ['device_id', 'hostname']);
     $validator = Validator::make($validation, [
         'field' => 'required|array|list',
-        'field.*' => ['bail', 'required', 'string', 'distinct:strict', Rule::in([...$writable, ...UpdateLegacySnmpFields::FIELDS])],
+        'field.*' => [
+            'bail', 'required', 'string', 'distinct:strict', 'not_in:display',
+            Rule::in([...$writable, ...UpdateLegacySnmpFields::FIELDS]),
+        ],
         'data' => ['bail', 'present', 'array', 'list', 'size:' . count($validation['field'])],
+    ], [
+        'field.*.not_in' => 'The display field is read-only. Use display_template instead.',
     ]);
     if ($validator->fails()) {
         return api_error(400, $validator->errors()->first());
     }
 
-    // Text columns historically accept numbers and booleans as well as strings.
     $scalar = function (string $attribute, mixed $value, Closure $fail): void {
         if (! is_scalar($value)) {
             $fail('The :attribute must be a scalar value.');
@@ -2672,10 +2679,10 @@ function update_device(Request $request): JsonResponse
     $update = array_combine($data['field'], $data['data']);
     $validator = Validator::make($update, [
         ...array_fill_keys(array_keys($update), ['nullable', $scalar]),
-        'location_id' => 'nullable|integer',
+        'location_id' => [Rule::requiredIf(isset($update['location_id'])), 'nullable', 'integer'],
         'poller_group' => 'sometimes|required|integer',
-        'uptime' => 'nullable|integer',
-        'ip' => 'nullable|ip',
+        'uptime' => [Rule::requiredIf(isset($update['uptime'])), 'nullable', 'integer'],
+        'ip' => [Rule::requiredIf(isset($update['ip'])), 'nullable', 'ip'],
         'type' => [$scalar],
         'status' => [$scalar],
         'status_reason' => [$scalar],
@@ -2688,6 +2695,7 @@ function update_device(Request $request): JsonResponse
         return api_error(400, $validator->errors()->first());
     }
 
+    $device = $device->withoutRelations();
     try {
         DB::transaction(function () use ($request, $device, $update): void {
             if (array_key_exists('location', $update)) {
@@ -2704,9 +2712,9 @@ function update_device(Request $request): JsonResponse
         return api_error(422, $e->validator->messages());
     } catch (AuthorizationException) {
         return api_error(403, 'Insufficient permissions to update SNMP credentials');
-    } finally {
-        $device->refresh();
     }
+
+    DeviceCache::flush();
 
     return api_success_noresult(200, $multiple ? 'Device fields have been updated' : "Device {$data['field'][0]} field has been updated");
 }
