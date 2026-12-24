@@ -1,17 +1,12 @@
 # Every branch is its own scalar (e.g. CMS700::TRMSsens1) served without a .0 instance, so each one is listed.
+# oid is the MIB root so a single walk gets the values, names and phases of all branches.
 # Branches without a name are not wired up, 32767 means no sensor is connected.
 modules:
     sensors:
-        additional_oids:
-            data:
-                -
-                    oid:
-                        - CMS700::BranchNamesens
-                        - CMS700::Phasesens
         current:
             data:
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens1
                     num_oid: '.1.3.6.1.4.1.51055.1.1.1{{ $noindex }}'
                     index: 'TRMSsens.1'
@@ -21,7 +16,7 @@ modules:
                         - { oid: CMS700::BranchNamesens1, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens2
                     num_oid: '.1.3.6.1.4.1.51055.1.1.2{{ $noindex }}'
                     index: 'TRMSsens.2'
@@ -31,7 +26,7 @@ modules:
                         - { oid: CMS700::BranchNamesens2, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens3
                     num_oid: '.1.3.6.1.4.1.51055.1.1.3{{ $noindex }}'
                     index: 'TRMSsens.3'
@@ -41,7 +36,7 @@ modules:
                         - { oid: CMS700::BranchNamesens3, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens4
                     num_oid: '.1.3.6.1.4.1.51055.1.1.4{{ $noindex }}'
                     index: 'TRMSsens.4'
@@ -51,7 +46,7 @@ modules:
                         - { oid: CMS700::BranchNamesens4, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens5
                     num_oid: '.1.3.6.1.4.1.51055.1.1.5{{ $noindex }}'
                     index: 'TRMSsens.5'
@@ -61,7 +56,7 @@ modules:
                         - { oid: CMS700::BranchNamesens5, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens6
                     num_oid: '.1.3.6.1.4.1.51055.1.1.6{{ $noindex }}'
                     index: 'TRMSsens.6'
@@ -71,7 +66,7 @@ modules:
                         - { oid: CMS700::BranchNamesens6, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens7
                     num_oid: '.1.3.6.1.4.1.51055.1.1.7{{ $noindex }}'
                     index: 'TRMSsens.7'
@@ -81,7 +76,7 @@ modules:
                         - { oid: CMS700::BranchNamesens7, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens8
                     num_oid: '.1.3.6.1.4.1.51055.1.1.8{{ $noindex }}'
                     index: 'TRMSsens.8'
@@ -91,7 +86,7 @@ modules:
                         - { oid: CMS700::BranchNamesens8, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens9
                     num_oid: '.1.3.6.1.4.1.51055.1.1.9{{ $noindex }}'
                     index: 'TRMSsens.9'
@@ -101,7 +96,7 @@ modules:
                         - { oid: CMS700::BranchNamesens9, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens10
                     num_oid: '.1.3.6.1.4.1.51055.1.1.10{{ $noindex }}'
                     index: 'TRMSsens.10'
@@ -111,7 +106,7 @@ modules:
                         - { oid: CMS700::BranchNamesens10, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens11
                     num_oid: '.1.3.6.1.4.1.51055.1.1.11{{ $noindex }}'
                     index: 'TRMSsens.11'
@@ -121,7 +116,7 @@ modules:
                         - { oid: CMS700::BranchNamesens11, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens12
                     num_oid: '.1.3.6.1.4.1.51055.1.1.12{{ $noindex }}'
                     index: 'TRMSsens.12'
@@ -131,7 +126,7 @@ modules:
                         - { oid: CMS700::BranchNamesens12, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens13
                     num_oid: '.1.3.6.1.4.1.51055.1.1.13{{ $noindex }}'
                     index: 'TRMSsens.13'
@@ -141,7 +136,7 @@ modules:
                         - { oid: CMS700::BranchNamesens13, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens14
                     num_oid: '.1.3.6.1.4.1.51055.1.1.14{{ $noindex }}'
                     index: 'TRMSsens.14'
@@ -151,7 +146,7 @@ modules:
                         - { oid: CMS700::BranchNamesens14, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens15
                     num_oid: '.1.3.6.1.4.1.51055.1.1.15{{ $noindex }}'
                     index: 'TRMSsens.15'
@@ -161,7 +156,7 @@ modules:
                         - { oid: CMS700::BranchNamesens15, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens16
                     num_oid: '.1.3.6.1.4.1.51055.1.1.16{{ $noindex }}'
                     index: 'TRMSsens.16'
@@ -171,7 +166,7 @@ modules:
                         - { oid: CMS700::BranchNamesens16, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens17
                     num_oid: '.1.3.6.1.4.1.51055.1.1.17{{ $noindex }}'
                     index: 'TRMSsens.17'
@@ -181,7 +176,7 @@ modules:
                         - { oid: CMS700::BranchNamesens17, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens18
                     num_oid: '.1.3.6.1.4.1.51055.1.1.18{{ $noindex }}'
                     index: 'TRMSsens.18'
@@ -191,7 +186,7 @@ modules:
                         - { oid: CMS700::BranchNamesens18, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens19
                     num_oid: '.1.3.6.1.4.1.51055.1.1.19{{ $noindex }}'
                     index: 'TRMSsens.19'
@@ -201,7 +196,7 @@ modules:
                         - { oid: CMS700::BranchNamesens19, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens20
                     num_oid: '.1.3.6.1.4.1.51055.1.1.20{{ $noindex }}'
                     index: 'TRMSsens.20'
@@ -211,7 +206,7 @@ modules:
                         - { oid: CMS700::BranchNamesens20, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens21
                     num_oid: '.1.3.6.1.4.1.51055.1.1.21{{ $noindex }}'
                     index: 'TRMSsens.21'
@@ -221,7 +216,7 @@ modules:
                         - { oid: CMS700::BranchNamesens21, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens22
                     num_oid: '.1.3.6.1.4.1.51055.1.1.22{{ $noindex }}'
                     index: 'TRMSsens.22'
@@ -231,7 +226,7 @@ modules:
                         - { oid: CMS700::BranchNamesens22, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens23
                     num_oid: '.1.3.6.1.4.1.51055.1.1.23{{ $noindex }}'
                     index: 'TRMSsens.23'
@@ -241,7 +236,7 @@ modules:
                         - { oid: CMS700::BranchNamesens23, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens24
                     num_oid: '.1.3.6.1.4.1.51055.1.1.24{{ $noindex }}'
                     index: 'TRMSsens.24'
@@ -251,7 +246,7 @@ modules:
                         - { oid: CMS700::BranchNamesens24, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens25
                     num_oid: '.1.3.6.1.4.1.51055.1.1.25{{ $noindex }}'
                     index: 'TRMSsens.25'
@@ -261,7 +256,7 @@ modules:
                         - { oid: CMS700::BranchNamesens25, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens26
                     num_oid: '.1.3.6.1.4.1.51055.1.1.26{{ $noindex }}'
                     index: 'TRMSsens.26'
@@ -271,7 +266,7 @@ modules:
                         - { oid: CMS700::BranchNamesens26, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens27
                     num_oid: '.1.3.6.1.4.1.51055.1.1.27{{ $noindex }}'
                     index: 'TRMSsens.27'
@@ -281,7 +276,7 @@ modules:
                         - { oid: CMS700::BranchNamesens27, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens28
                     num_oid: '.1.3.6.1.4.1.51055.1.1.28{{ $noindex }}'
                     index: 'TRMSsens.28'
@@ -291,7 +286,7 @@ modules:
                         - { oid: CMS700::BranchNamesens28, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens29
                     num_oid: '.1.3.6.1.4.1.51055.1.1.29{{ $noindex }}'
                     index: 'TRMSsens.29'
@@ -301,7 +296,7 @@ modules:
                         - { oid: CMS700::BranchNamesens29, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens30
                     num_oid: '.1.3.6.1.4.1.51055.1.1.30{{ $noindex }}'
                     index: 'TRMSsens.30'
@@ -311,7 +306,7 @@ modules:
                         - { oid: CMS700::BranchNamesens30, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens31
                     num_oid: '.1.3.6.1.4.1.51055.1.1.31{{ $noindex }}'
                     index: 'TRMSsens.31'
@@ -321,7 +316,7 @@ modules:
                         - { oid: CMS700::BranchNamesens31, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens32
                     num_oid: '.1.3.6.1.4.1.51055.1.1.32{{ $noindex }}'
                     index: 'TRMSsens.32'
@@ -331,7 +326,7 @@ modules:
                         - { oid: CMS700::BranchNamesens32, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens33
                     num_oid: '.1.3.6.1.4.1.51055.1.1.33{{ $noindex }}'
                     index: 'TRMSsens.33'
@@ -341,7 +336,7 @@ modules:
                         - { oid: CMS700::BranchNamesens33, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens34
                     num_oid: '.1.3.6.1.4.1.51055.1.1.34{{ $noindex }}'
                     index: 'TRMSsens.34'
@@ -351,7 +346,7 @@ modules:
                         - { oid: CMS700::BranchNamesens34, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens35
                     num_oid: '.1.3.6.1.4.1.51055.1.1.35{{ $noindex }}'
                     index: 'TRMSsens.35'
@@ -361,7 +356,7 @@ modules:
                         - { oid: CMS700::BranchNamesens35, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens36
                     num_oid: '.1.3.6.1.4.1.51055.1.1.36{{ $noindex }}'
                     index: 'TRMSsens.36'
@@ -371,7 +366,7 @@ modules:
                         - { oid: CMS700::BranchNamesens36, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens37
                     num_oid: '.1.3.6.1.4.1.51055.1.1.37{{ $noindex }}'
                     index: 'TRMSsens.37'
@@ -381,7 +376,7 @@ modules:
                         - { oid: CMS700::BranchNamesens37, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens38
                     num_oid: '.1.3.6.1.4.1.51055.1.1.38{{ $noindex }}'
                     index: 'TRMSsens.38'
@@ -391,7 +386,7 @@ modules:
                         - { oid: CMS700::BranchNamesens38, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens39
                     num_oid: '.1.3.6.1.4.1.51055.1.1.39{{ $noindex }}'
                     index: 'TRMSsens.39'
@@ -401,7 +396,7 @@ modules:
                         - { oid: CMS700::BranchNamesens39, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens40
                     num_oid: '.1.3.6.1.4.1.51055.1.1.40{{ $noindex }}'
                     index: 'TRMSsens.40'
@@ -411,7 +406,7 @@ modules:
                         - { oid: CMS700::BranchNamesens40, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens41
                     num_oid: '.1.3.6.1.4.1.51055.1.1.41{{ $noindex }}'
                     index: 'TRMSsens.41'
@@ -421,7 +416,7 @@ modules:
                         - { oid: CMS700::BranchNamesens41, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens42
                     num_oid: '.1.3.6.1.4.1.51055.1.1.42{{ $noindex }}'
                     index: 'TRMSsens.42'
@@ -431,7 +426,7 @@ modules:
                         - { oid: CMS700::BranchNamesens42, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens43
                     num_oid: '.1.3.6.1.4.1.51055.1.1.43{{ $noindex }}'
                     index: 'TRMSsens.43'
@@ -441,7 +436,7 @@ modules:
                         - { oid: CMS700::BranchNamesens43, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens44
                     num_oid: '.1.3.6.1.4.1.51055.1.1.44{{ $noindex }}'
                     index: 'TRMSsens.44'
@@ -451,7 +446,7 @@ modules:
                         - { oid: CMS700::BranchNamesens44, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens45
                     num_oid: '.1.3.6.1.4.1.51055.1.1.45{{ $noindex }}'
                     index: 'TRMSsens.45'
@@ -461,7 +456,7 @@ modules:
                         - { oid: CMS700::BranchNamesens45, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens46
                     num_oid: '.1.3.6.1.4.1.51055.1.1.46{{ $noindex }}'
                     index: 'TRMSsens.46'
@@ -471,7 +466,7 @@ modules:
                         - { oid: CMS700::BranchNamesens46, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens47
                     num_oid: '.1.3.6.1.4.1.51055.1.1.47{{ $noindex }}'
                     index: 'TRMSsens.47'
@@ -481,7 +476,7 @@ modules:
                         - { oid: CMS700::BranchNamesens47, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens48
                     num_oid: '.1.3.6.1.4.1.51055.1.1.48{{ $noindex }}'
                     index: 'TRMSsens.48'
@@ -491,7 +486,7 @@ modules:
                         - { oid: CMS700::BranchNamesens48, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens49
                     num_oid: '.1.3.6.1.4.1.51055.1.1.49{{ $noindex }}'
                     index: 'TRMSsens.49'
@@ -501,7 +496,7 @@ modules:
                         - { oid: CMS700::BranchNamesens49, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens50
                     num_oid: '.1.3.6.1.4.1.51055.1.1.50{{ $noindex }}'
                     index: 'TRMSsens.50'
@@ -511,7 +506,7 @@ modules:
                         - { oid: CMS700::BranchNamesens50, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens51
                     num_oid: '.1.3.6.1.4.1.51055.1.1.51{{ $noindex }}'
                     index: 'TRMSsens.51'
@@ -521,7 +516,7 @@ modules:
                         - { oid: CMS700::BranchNamesens51, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens52
                     num_oid: '.1.3.6.1.4.1.51055.1.1.52{{ $noindex }}'
                     index: 'TRMSsens.52'
@@ -531,7 +526,7 @@ modules:
                         - { oid: CMS700::BranchNamesens52, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens53
                     num_oid: '.1.3.6.1.4.1.51055.1.1.53{{ $noindex }}'
                     index: 'TRMSsens.53'
@@ -541,7 +536,7 @@ modules:
                         - { oid: CMS700::BranchNamesens53, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens54
                     num_oid: '.1.3.6.1.4.1.51055.1.1.54{{ $noindex }}'
                     index: 'TRMSsens.54'
@@ -551,7 +546,7 @@ modules:
                         - { oid: CMS700::BranchNamesens54, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens55
                     num_oid: '.1.3.6.1.4.1.51055.1.1.55{{ $noindex }}'
                     index: 'TRMSsens.55'
@@ -561,7 +556,7 @@ modules:
                         - { oid: CMS700::BranchNamesens55, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens56
                     num_oid: '.1.3.6.1.4.1.51055.1.1.56{{ $noindex }}'
                     index: 'TRMSsens.56'
@@ -571,7 +566,7 @@ modules:
                         - { oid: CMS700::BranchNamesens56, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens57
                     num_oid: '.1.3.6.1.4.1.51055.1.1.57{{ $noindex }}'
                     index: 'TRMSsens.57'
@@ -581,7 +576,7 @@ modules:
                         - { oid: CMS700::BranchNamesens57, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens58
                     num_oid: '.1.3.6.1.4.1.51055.1.1.58{{ $noindex }}'
                     index: 'TRMSsens.58'
@@ -591,7 +586,7 @@ modules:
                         - { oid: CMS700::BranchNamesens58, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens59
                     num_oid: '.1.3.6.1.4.1.51055.1.1.59{{ $noindex }}'
                     index: 'TRMSsens.59'
@@ -601,7 +596,7 @@ modules:
                         - { oid: CMS700::BranchNamesens59, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens60
                     num_oid: '.1.3.6.1.4.1.51055.1.1.60{{ $noindex }}'
                     index: 'TRMSsens.60'
@@ -611,7 +606,7 @@ modules:
                         - { oid: CMS700::BranchNamesens60, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens61
                     num_oid: '.1.3.6.1.4.1.51055.1.1.61{{ $noindex }}'
                     index: 'TRMSsens.61'
@@ -621,7 +616,7 @@ modules:
                         - { oid: CMS700::BranchNamesens61, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens62
                     num_oid: '.1.3.6.1.4.1.51055.1.1.62{{ $noindex }}'
                     index: 'TRMSsens.62'
@@ -631,7 +626,7 @@ modules:
                         - { oid: CMS700::BranchNamesens62, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens63
                     num_oid: '.1.3.6.1.4.1.51055.1.1.63{{ $noindex }}'
                     index: 'TRMSsens.63'
@@ -641,7 +636,7 @@ modules:
                         - { oid: CMS700::BranchNamesens63, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens64
                     num_oid: '.1.3.6.1.4.1.51055.1.1.64{{ $noindex }}'
                     index: 'TRMSsens.64'
@@ -651,7 +646,7 @@ modules:
                         - { oid: CMS700::BranchNamesens64, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens65
                     num_oid: '.1.3.6.1.4.1.51055.1.1.65{{ $noindex }}'
                     index: 'TRMSsens.65'
@@ -661,7 +656,7 @@ modules:
                         - { oid: CMS700::BranchNamesens65, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens66
                     num_oid: '.1.3.6.1.4.1.51055.1.1.66{{ $noindex }}'
                     index: 'TRMSsens.66'
@@ -671,7 +666,7 @@ modules:
                         - { oid: CMS700::BranchNamesens66, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens67
                     num_oid: '.1.3.6.1.4.1.51055.1.1.67{{ $noindex }}'
                     index: 'TRMSsens.67'
@@ -681,7 +676,7 @@ modules:
                         - { oid: CMS700::BranchNamesens67, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens68
                     num_oid: '.1.3.6.1.4.1.51055.1.1.68{{ $noindex }}'
                     index: 'TRMSsens.68'
@@ -691,7 +686,7 @@ modules:
                         - { oid: CMS700::BranchNamesens68, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens69
                     num_oid: '.1.3.6.1.4.1.51055.1.1.69{{ $noindex }}'
                     index: 'TRMSsens.69'
@@ -701,7 +696,7 @@ modules:
                         - { oid: CMS700::BranchNamesens69, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens70
                     num_oid: '.1.3.6.1.4.1.51055.1.1.70{{ $noindex }}'
                     index: 'TRMSsens.70'
@@ -711,7 +706,7 @@ modules:
                         - { oid: CMS700::BranchNamesens70, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens71
                     num_oid: '.1.3.6.1.4.1.51055.1.1.71{{ $noindex }}'
                     index: 'TRMSsens.71'
@@ -721,7 +716,7 @@ modules:
                         - { oid: CMS700::BranchNamesens71, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens72
                     num_oid: '.1.3.6.1.4.1.51055.1.1.72{{ $noindex }}'
                     index: 'TRMSsens.72'
@@ -731,7 +726,7 @@ modules:
                         - { oid: CMS700::BranchNamesens72, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens73
                     num_oid: '.1.3.6.1.4.1.51055.1.1.73{{ $noindex }}'
                     index: 'TRMSsens.73'
@@ -741,7 +736,7 @@ modules:
                         - { oid: CMS700::BranchNamesens73, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens74
                     num_oid: '.1.3.6.1.4.1.51055.1.1.74{{ $noindex }}'
                     index: 'TRMSsens.74'
@@ -751,7 +746,7 @@ modules:
                         - { oid: CMS700::BranchNamesens74, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens75
                     num_oid: '.1.3.6.1.4.1.51055.1.1.75{{ $noindex }}'
                     index: 'TRMSsens.75'
@@ -761,7 +756,7 @@ modules:
                         - { oid: CMS700::BranchNamesens75, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens76
                     num_oid: '.1.3.6.1.4.1.51055.1.1.76{{ $noindex }}'
                     index: 'TRMSsens.76'
@@ -771,7 +766,7 @@ modules:
                         - { oid: CMS700::BranchNamesens76, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens77
                     num_oid: '.1.3.6.1.4.1.51055.1.1.77{{ $noindex }}'
                     index: 'TRMSsens.77'
@@ -781,7 +776,7 @@ modules:
                         - { oid: CMS700::BranchNamesens77, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens78
                     num_oid: '.1.3.6.1.4.1.51055.1.1.78{{ $noindex }}'
                     index: 'TRMSsens.78'
@@ -791,7 +786,7 @@ modules:
                         - { oid: CMS700::BranchNamesens78, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens79
                     num_oid: '.1.3.6.1.4.1.51055.1.1.79{{ $noindex }}'
                     index: 'TRMSsens.79'
@@ -801,7 +796,7 @@ modules:
                         - { oid: CMS700::BranchNamesens79, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens80
                     num_oid: '.1.3.6.1.4.1.51055.1.1.80{{ $noindex }}'
                     index: 'TRMSsens.80'
@@ -811,7 +806,7 @@ modules:
                         - { oid: CMS700::BranchNamesens80, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens81
                     num_oid: '.1.3.6.1.4.1.51055.1.1.81{{ $noindex }}'
                     index: 'TRMSsens.81'
@@ -821,7 +816,7 @@ modules:
                         - { oid: CMS700::BranchNamesens81, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens82
                     num_oid: '.1.3.6.1.4.1.51055.1.1.82{{ $noindex }}'
                     index: 'TRMSsens.82'
@@ -831,7 +826,7 @@ modules:
                         - { oid: CMS700::BranchNamesens82, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens83
                     num_oid: '.1.3.6.1.4.1.51055.1.1.83{{ $noindex }}'
                     index: 'TRMSsens.83'
@@ -841,7 +836,7 @@ modules:
                         - { oid: CMS700::BranchNamesens83, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens84
                     num_oid: '.1.3.6.1.4.1.51055.1.1.84{{ $noindex }}'
                     index: 'TRMSsens.84'
@@ -851,7 +846,7 @@ modules:
                         - { oid: CMS700::BranchNamesens84, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens85
                     num_oid: '.1.3.6.1.4.1.51055.1.1.85{{ $noindex }}'
                     index: 'TRMSsens.85'
@@ -861,7 +856,7 @@ modules:
                         - { oid: CMS700::BranchNamesens85, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens86
                     num_oid: '.1.3.6.1.4.1.51055.1.1.86{{ $noindex }}'
                     index: 'TRMSsens.86'
@@ -871,7 +866,7 @@ modules:
                         - { oid: CMS700::BranchNamesens86, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens87
                     num_oid: '.1.3.6.1.4.1.51055.1.1.87{{ $noindex }}'
                     index: 'TRMSsens.87'
@@ -881,7 +876,7 @@ modules:
                         - { oid: CMS700::BranchNamesens87, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens88
                     num_oid: '.1.3.6.1.4.1.51055.1.1.88{{ $noindex }}'
                     index: 'TRMSsens.88'
@@ -891,7 +886,7 @@ modules:
                         - { oid: CMS700::BranchNamesens88, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens89
                     num_oid: '.1.3.6.1.4.1.51055.1.1.89{{ $noindex }}'
                     index: 'TRMSsens.89'
@@ -901,7 +896,7 @@ modules:
                         - { oid: CMS700::BranchNamesens89, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens90
                     num_oid: '.1.3.6.1.4.1.51055.1.1.90{{ $noindex }}'
                     index: 'TRMSsens.90'
@@ -911,7 +906,7 @@ modules:
                         - { oid: CMS700::BranchNamesens90, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens91
                     num_oid: '.1.3.6.1.4.1.51055.1.1.91{{ $noindex }}'
                     index: 'TRMSsens.91'
@@ -921,7 +916,7 @@ modules:
                         - { oid: CMS700::BranchNamesens91, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens92
                     num_oid: '.1.3.6.1.4.1.51055.1.1.92{{ $noindex }}'
                     index: 'TRMSsens.92'
@@ -931,7 +926,7 @@ modules:
                         - { oid: CMS700::BranchNamesens92, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens93
                     num_oid: '.1.3.6.1.4.1.51055.1.1.93{{ $noindex }}'
                     index: 'TRMSsens.93'
@@ -941,7 +936,7 @@ modules:
                         - { oid: CMS700::BranchNamesens93, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens94
                     num_oid: '.1.3.6.1.4.1.51055.1.1.94{{ $noindex }}'
                     index: 'TRMSsens.94'
@@ -951,7 +946,7 @@ modules:
                         - { oid: CMS700::BranchNamesens94, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens95
                     num_oid: '.1.3.6.1.4.1.51055.1.1.95{{ $noindex }}'
                     index: 'TRMSsens.95'
@@ -961,7 +956,7 @@ modules:
                         - { oid: CMS700::BranchNamesens95, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens96
                     num_oid: '.1.3.6.1.4.1.51055.1.1.96{{ $noindex }}'
                     index: 'TRMSsens.96'
@@ -971,7 +966,7 @@ modules:
                         - { oid: CMS700::BranchNamesens96, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens97
                     num_oid: '.1.3.6.1.4.1.51055.1.1.97{{ $noindex }}'
                     index: 'TRMSsens.97'
@@ -981,7 +976,7 @@ modules:
                         - { oid: CMS700::BranchNamesens97, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens98
                     num_oid: '.1.3.6.1.4.1.51055.1.1.98{{ $noindex }}'
                     index: 'TRMSsens.98'
@@ -991,7 +986,7 @@ modules:
                         - { oid: CMS700::BranchNamesens98, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens99
                     num_oid: '.1.3.6.1.4.1.51055.1.1.99{{ $noindex }}'
                     index: 'TRMSsens.99'
@@ -1001,7 +996,7 @@ modules:
                         - { oid: CMS700::BranchNamesens99, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens100
                     num_oid: '.1.3.6.1.4.1.51055.1.1.100{{ $noindex }}'
                     index: 'TRMSsens.100'
@@ -1011,7 +1006,7 @@ modules:
                         - { oid: CMS700::BranchNamesens100, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens101
                     num_oid: '.1.3.6.1.4.1.51055.1.1.101{{ $noindex }}'
                     index: 'TRMSsens.101'
@@ -1021,7 +1016,7 @@ modules:
                         - { oid: CMS700::BranchNamesens101, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens102
                     num_oid: '.1.3.6.1.4.1.51055.1.1.102{{ $noindex }}'
                     index: 'TRMSsens.102'
@@ -1031,7 +1026,7 @@ modules:
                         - { oid: CMS700::BranchNamesens102, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens103
                     num_oid: '.1.3.6.1.4.1.51055.1.1.103{{ $noindex }}'
                     index: 'TRMSsens.103'
@@ -1041,7 +1036,7 @@ modules:
                         - { oid: CMS700::BranchNamesens103, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens104
                     num_oid: '.1.3.6.1.4.1.51055.1.1.104{{ $noindex }}'
                     index: 'TRMSsens.104'
@@ -1051,7 +1046,7 @@ modules:
                         - { oid: CMS700::BranchNamesens104, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens105
                     num_oid: '.1.3.6.1.4.1.51055.1.1.105{{ $noindex }}'
                     index: 'TRMSsens.105'
@@ -1061,7 +1056,7 @@ modules:
                         - { oid: CMS700::BranchNamesens105, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens106
                     num_oid: '.1.3.6.1.4.1.51055.1.1.106{{ $noindex }}'
                     index: 'TRMSsens.106'
@@ -1071,7 +1066,7 @@ modules:
                         - { oid: CMS700::BranchNamesens106, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens107
                     num_oid: '.1.3.6.1.4.1.51055.1.1.107{{ $noindex }}'
                     index: 'TRMSsens.107'
@@ -1081,7 +1076,7 @@ modules:
                         - { oid: CMS700::BranchNamesens107, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens108
                     num_oid: '.1.3.6.1.4.1.51055.1.1.108{{ $noindex }}'
                     index: 'TRMSsens.108'
@@ -1091,7 +1086,7 @@ modules:
                         - { oid: CMS700::BranchNamesens108, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens109
                     num_oid: '.1.3.6.1.4.1.51055.1.1.109{{ $noindex }}'
                     index: 'TRMSsens.109'
@@ -1101,7 +1096,7 @@ modules:
                         - { oid: CMS700::BranchNamesens109, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens110
                     num_oid: '.1.3.6.1.4.1.51055.1.1.110{{ $noindex }}'
                     index: 'TRMSsens.110'
@@ -1111,7 +1106,7 @@ modules:
                         - { oid: CMS700::BranchNamesens110, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens111
                     num_oid: '.1.3.6.1.4.1.51055.1.1.111{{ $noindex }}'
                     index: 'TRMSsens.111'
@@ -1121,7 +1116,7 @@ modules:
                         - { oid: CMS700::BranchNamesens111, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens112
                     num_oid: '.1.3.6.1.4.1.51055.1.1.112{{ $noindex }}'
                     index: 'TRMSsens.112'
@@ -1131,7 +1126,7 @@ modules:
                         - { oid: CMS700::BranchNamesens112, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens113
                     num_oid: '.1.3.6.1.4.1.51055.1.1.113{{ $noindex }}'
                     index: 'TRMSsens.113'
@@ -1141,7 +1136,7 @@ modules:
                         - { oid: CMS700::BranchNamesens113, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens114
                     num_oid: '.1.3.6.1.4.1.51055.1.1.114{{ $noindex }}'
                     index: 'TRMSsens.114'
@@ -1151,7 +1146,7 @@ modules:
                         - { oid: CMS700::BranchNamesens114, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens115
                     num_oid: '.1.3.6.1.4.1.51055.1.1.115{{ $noindex }}'
                     index: 'TRMSsens.115'
@@ -1161,7 +1156,7 @@ modules:
                         - { oid: CMS700::BranchNamesens115, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens116
                     num_oid: '.1.3.6.1.4.1.51055.1.1.116{{ $noindex }}'
                     index: 'TRMSsens.116'
@@ -1171,7 +1166,7 @@ modules:
                         - { oid: CMS700::BranchNamesens116, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens117
                     num_oid: '.1.3.6.1.4.1.51055.1.1.117{{ $noindex }}'
                     index: 'TRMSsens.117'
@@ -1181,7 +1176,7 @@ modules:
                         - { oid: CMS700::BranchNamesens117, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens118
                     num_oid: '.1.3.6.1.4.1.51055.1.1.118{{ $noindex }}'
                     index: 'TRMSsens.118'
@@ -1191,7 +1186,7 @@ modules:
                         - { oid: CMS700::BranchNamesens118, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens119
                     num_oid: '.1.3.6.1.4.1.51055.1.1.119{{ $noindex }}'
                     index: 'TRMSsens.119'
@@ -1201,7 +1196,7 @@ modules:
                         - { oid: CMS700::BranchNamesens119, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens120
                     num_oid: '.1.3.6.1.4.1.51055.1.1.120{{ $noindex }}'
                     index: 'TRMSsens.120'
@@ -1211,7 +1206,7 @@ modules:
                         - { oid: CMS700::BranchNamesens120, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens121
                     num_oid: '.1.3.6.1.4.1.51055.1.1.121{{ $noindex }}'
                     index: 'TRMSsens.121'
@@ -1221,7 +1216,7 @@ modules:
                         - { oid: CMS700::BranchNamesens121, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens122
                     num_oid: '.1.3.6.1.4.1.51055.1.1.122{{ $noindex }}'
                     index: 'TRMSsens.122'
@@ -1231,7 +1226,7 @@ modules:
                         - { oid: CMS700::BranchNamesens122, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens123
                     num_oid: '.1.3.6.1.4.1.51055.1.1.123{{ $noindex }}'
                     index: 'TRMSsens.123'
@@ -1241,7 +1236,7 @@ modules:
                         - { oid: CMS700::BranchNamesens123, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens124
                     num_oid: '.1.3.6.1.4.1.51055.1.1.124{{ $noindex }}'
                     index: 'TRMSsens.124'
@@ -1251,7 +1246,7 @@ modules:
                         - { oid: CMS700::BranchNamesens124, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens125
                     num_oid: '.1.3.6.1.4.1.51055.1.1.125{{ $noindex }}'
                     index: 'TRMSsens.125'
@@ -1261,7 +1256,7 @@ modules:
                         - { oid: CMS700::BranchNamesens125, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens126
                     num_oid: '.1.3.6.1.4.1.51055.1.1.126{{ $noindex }}'
                     index: 'TRMSsens.126'
@@ -1271,7 +1266,7 @@ modules:
                         - { oid: CMS700::BranchNamesens126, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens127
                     num_oid: '.1.3.6.1.4.1.51055.1.1.127{{ $noindex }}'
                     index: 'TRMSsens.127'
@@ -1281,7 +1276,7 @@ modules:
                         - { oid: CMS700::BranchNamesens127, op: '==', value: '' }
                         - 32767
                 -
-                    oid: CMS700::TRMSsens
+                    oid: CMS700::cms700
                     value: CMS700::TRMSsens128
                     num_oid: '.1.3.6.1.4.1.51055.1.1.128{{ $noindex }}'
                     index: 'TRMSsens.128'
@@ -1293,21 +1288,21 @@ modules:
         voltage:
             data:
                 -
-                    oid: CMS700::uL
+                    oid: CMS700::cms700
                     value: CMS700::uL1
                     num_oid: '.1.3.6.1.4.1.51055.1.29.1{{ $noindex }}'
                     index: 'uL.1'
                     descr: 'Phase Voltage L1'
                     divisor: 100
                 -
-                    oid: CMS700::uL
+                    oid: CMS700::cms700
                     value: CMS700::uL2
                     num_oid: '.1.3.6.1.4.1.51055.1.29.2{{ $noindex }}'
                     index: 'uL.2'
                     descr: 'Phase Voltage L2'
                     divisor: 100
                 -
-                    oid: CMS700::uL
+                    oid: CMS700::cms700
                     value: CMS700::uL3
                     num_oid: '.1.3.6.1.4.1.51055.1.29.3{{ $noindex }}'
                     index: 'uL.3'
@@ -1316,21 +1311,21 @@ modules:
         percent:
             data:
                 -
-                    oid: CMS700::thdUL
+                    oid: CMS700::cms700
                     value: CMS700::thdUL1
                     num_oid: '.1.3.6.1.4.1.51055.1.43.1{{ $noindex }}'
                     index: 'thdUL.1'
                     descr: 'Voltage THD L1'
                     divisor: 100
                 -
-                    oid: CMS700::thdUL
+                    oid: CMS700::cms700
                     value: CMS700::thdUL2
                     num_oid: '.1.3.6.1.4.1.51055.1.43.2{{ $noindex }}'
                     index: 'thdUL.2'
                     descr: 'Voltage THD L2'
                     divisor: 100
                 -
-                    oid: CMS700::thdUL
+                    oid: CMS700::cms700
                     value: CMS700::thdUL3
                     num_oid: '.1.3.6.1.4.1.51055.1.43.3{{ $noindex }}'
                     index: 'thdUL.3'

@@ -1,17 +1,12 @@
 # Every branch is its own scalar (e.g. INSITE::tRMSsens1) served without a .0 instance, so each one is listed.
+# oid is the MIB root so a single walk gets the values, names and phases of all branches.
 # Branches without a name are not wired up, 32767 means no sensor is connected.
 modules:
     sensors:
-        additional_oids:
-            data:
-                -
-                    oid:
-                        - INSITE::branchNamesens
-                        - INSITE::phasesens
         current:
             data:
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens1
                     num_oid: '.1.3.6.1.4.1.51055.1.1.1{{ $noindex }}'
                     index: 'tRMSsens.1'
@@ -21,7 +16,7 @@ modules:
                         - { oid: INSITE::branchNamesens1, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens2
                     num_oid: '.1.3.6.1.4.1.51055.1.1.2{{ $noindex }}'
                     index: 'tRMSsens.2'
@@ -31,7 +26,7 @@ modules:
                         - { oid: INSITE::branchNamesens2, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens3
                     num_oid: '.1.3.6.1.4.1.51055.1.1.3{{ $noindex }}'
                     index: 'tRMSsens.3'
@@ -41,7 +36,7 @@ modules:
                         - { oid: INSITE::branchNamesens3, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens4
                     num_oid: '.1.3.6.1.4.1.51055.1.1.4{{ $noindex }}'
                     index: 'tRMSsens.4'
@@ -51,7 +46,7 @@ modules:
                         - { oid: INSITE::branchNamesens4, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens5
                     num_oid: '.1.3.6.1.4.1.51055.1.1.5{{ $noindex }}'
                     index: 'tRMSsens.5'
@@ -61,7 +56,7 @@ modules:
                         - { oid: INSITE::branchNamesens5, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens6
                     num_oid: '.1.3.6.1.4.1.51055.1.1.6{{ $noindex }}'
                     index: 'tRMSsens.6'
@@ -71,7 +66,7 @@ modules:
                         - { oid: INSITE::branchNamesens6, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens7
                     num_oid: '.1.3.6.1.4.1.51055.1.1.7{{ $noindex }}'
                     index: 'tRMSsens.7'
@@ -81,7 +76,7 @@ modules:
                         - { oid: INSITE::branchNamesens7, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens8
                     num_oid: '.1.3.6.1.4.1.51055.1.1.8{{ $noindex }}'
                     index: 'tRMSsens.8'
@@ -91,7 +86,7 @@ modules:
                         - { oid: INSITE::branchNamesens8, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens9
                     num_oid: '.1.3.6.1.4.1.51055.1.1.9{{ $noindex }}'
                     index: 'tRMSsens.9'
@@ -101,7 +96,7 @@ modules:
                         - { oid: INSITE::branchNamesens9, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens10
                     num_oid: '.1.3.6.1.4.1.51055.1.1.10{{ $noindex }}'
                     index: 'tRMSsens.10'
@@ -111,7 +106,7 @@ modules:
                         - { oid: INSITE::branchNamesens10, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens11
                     num_oid: '.1.3.6.1.4.1.51055.1.1.11{{ $noindex }}'
                     index: 'tRMSsens.11'
@@ -121,7 +116,7 @@ modules:
                         - { oid: INSITE::branchNamesens11, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens12
                     num_oid: '.1.3.6.1.4.1.51055.1.1.12{{ $noindex }}'
                     index: 'tRMSsens.12'
@@ -131,7 +126,7 @@ modules:
                         - { oid: INSITE::branchNamesens12, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens13
                     num_oid: '.1.3.6.1.4.1.51055.1.1.13{{ $noindex }}'
                     index: 'tRMSsens.13'
@@ -141,7 +136,7 @@ modules:
                         - { oid: INSITE::branchNamesens13, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens14
                     num_oid: '.1.3.6.1.4.1.51055.1.1.14{{ $noindex }}'
                     index: 'tRMSsens.14'
@@ -151,7 +146,7 @@ modules:
                         - { oid: INSITE::branchNamesens14, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens15
                     num_oid: '.1.3.6.1.4.1.51055.1.1.15{{ $noindex }}'
                     index: 'tRMSsens.15'
@@ -161,7 +156,7 @@ modules:
                         - { oid: INSITE::branchNamesens15, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens16
                     num_oid: '.1.3.6.1.4.1.51055.1.1.16{{ $noindex }}'
                     index: 'tRMSsens.16'
@@ -171,7 +166,7 @@ modules:
                         - { oid: INSITE::branchNamesens16, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens17
                     num_oid: '.1.3.6.1.4.1.51055.1.1.17{{ $noindex }}'
                     index: 'tRMSsens.17'
@@ -181,7 +176,7 @@ modules:
                         - { oid: INSITE::branchNamesens17, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens18
                     num_oid: '.1.3.6.1.4.1.51055.1.1.18{{ $noindex }}'
                     index: 'tRMSsens.18'
@@ -191,7 +186,7 @@ modules:
                         - { oid: INSITE::branchNamesens18, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens19
                     num_oid: '.1.3.6.1.4.1.51055.1.1.19{{ $noindex }}'
                     index: 'tRMSsens.19'
@@ -201,7 +196,7 @@ modules:
                         - { oid: INSITE::branchNamesens19, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens20
                     num_oid: '.1.3.6.1.4.1.51055.1.1.20{{ $noindex }}'
                     index: 'tRMSsens.20'
@@ -211,7 +206,7 @@ modules:
                         - { oid: INSITE::branchNamesens20, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens21
                     num_oid: '.1.3.6.1.4.1.51055.1.1.21{{ $noindex }}'
                     index: 'tRMSsens.21'
@@ -221,7 +216,7 @@ modules:
                         - { oid: INSITE::branchNamesens21, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens22
                     num_oid: '.1.3.6.1.4.1.51055.1.1.22{{ $noindex }}'
                     index: 'tRMSsens.22'
@@ -231,7 +226,7 @@ modules:
                         - { oid: INSITE::branchNamesens22, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens23
                     num_oid: '.1.3.6.1.4.1.51055.1.1.23{{ $noindex }}'
                     index: 'tRMSsens.23'
@@ -241,7 +236,7 @@ modules:
                         - { oid: INSITE::branchNamesens23, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens24
                     num_oid: '.1.3.6.1.4.1.51055.1.1.24{{ $noindex }}'
                     index: 'tRMSsens.24'
@@ -251,7 +246,7 @@ modules:
                         - { oid: INSITE::branchNamesens24, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens25
                     num_oid: '.1.3.6.1.4.1.51055.1.1.25{{ $noindex }}'
                     index: 'tRMSsens.25'
@@ -261,7 +256,7 @@ modules:
                         - { oid: INSITE::branchNamesens25, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens26
                     num_oid: '.1.3.6.1.4.1.51055.1.1.26{{ $noindex }}'
                     index: 'tRMSsens.26'
@@ -271,7 +266,7 @@ modules:
                         - { oid: INSITE::branchNamesens26, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens27
                     num_oid: '.1.3.6.1.4.1.51055.1.1.27{{ $noindex }}'
                     index: 'tRMSsens.27'
@@ -281,7 +276,7 @@ modules:
                         - { oid: INSITE::branchNamesens27, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens28
                     num_oid: '.1.3.6.1.4.1.51055.1.1.28{{ $noindex }}'
                     index: 'tRMSsens.28'
@@ -291,7 +286,7 @@ modules:
                         - { oid: INSITE::branchNamesens28, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens29
                     num_oid: '.1.3.6.1.4.1.51055.1.1.29{{ $noindex }}'
                     index: 'tRMSsens.29'
@@ -301,7 +296,7 @@ modules:
                         - { oid: INSITE::branchNamesens29, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens30
                     num_oid: '.1.3.6.1.4.1.51055.1.1.30{{ $noindex }}'
                     index: 'tRMSsens.30'
@@ -311,7 +306,7 @@ modules:
                         - { oid: INSITE::branchNamesens30, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens31
                     num_oid: '.1.3.6.1.4.1.51055.1.1.31{{ $noindex }}'
                     index: 'tRMSsens.31'
@@ -321,7 +316,7 @@ modules:
                         - { oid: INSITE::branchNamesens31, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens32
                     num_oid: '.1.3.6.1.4.1.51055.1.1.32{{ $noindex }}'
                     index: 'tRMSsens.32'
@@ -331,7 +326,7 @@ modules:
                         - { oid: INSITE::branchNamesens32, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens33
                     num_oid: '.1.3.6.1.4.1.51055.1.1.33{{ $noindex }}'
                     index: 'tRMSsens.33'
@@ -341,7 +336,7 @@ modules:
                         - { oid: INSITE::branchNamesens33, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens34
                     num_oid: '.1.3.6.1.4.1.51055.1.1.34{{ $noindex }}'
                     index: 'tRMSsens.34'
@@ -351,7 +346,7 @@ modules:
                         - { oid: INSITE::branchNamesens34, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens35
                     num_oid: '.1.3.6.1.4.1.51055.1.1.35{{ $noindex }}'
                     index: 'tRMSsens.35'
@@ -361,7 +356,7 @@ modules:
                         - { oid: INSITE::branchNamesens35, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens36
                     num_oid: '.1.3.6.1.4.1.51055.1.1.36{{ $noindex }}'
                     index: 'tRMSsens.36'
@@ -371,7 +366,7 @@ modules:
                         - { oid: INSITE::branchNamesens36, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens37
                     num_oid: '.1.3.6.1.4.1.51055.1.1.37{{ $noindex }}'
                     index: 'tRMSsens.37'
@@ -381,7 +376,7 @@ modules:
                         - { oid: INSITE::branchNamesens37, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens38
                     num_oid: '.1.3.6.1.4.1.51055.1.1.38{{ $noindex }}'
                     index: 'tRMSsens.38'
@@ -391,7 +386,7 @@ modules:
                         - { oid: INSITE::branchNamesens38, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens39
                     num_oid: '.1.3.6.1.4.1.51055.1.1.39{{ $noindex }}'
                     index: 'tRMSsens.39'
@@ -401,7 +396,7 @@ modules:
                         - { oid: INSITE::branchNamesens39, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens40
                     num_oid: '.1.3.6.1.4.1.51055.1.1.40{{ $noindex }}'
                     index: 'tRMSsens.40'
@@ -411,7 +406,7 @@ modules:
                         - { oid: INSITE::branchNamesens40, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens41
                     num_oid: '.1.3.6.1.4.1.51055.1.1.41{{ $noindex }}'
                     index: 'tRMSsens.41'
@@ -421,7 +416,7 @@ modules:
                         - { oid: INSITE::branchNamesens41, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens42
                     num_oid: '.1.3.6.1.4.1.51055.1.1.42{{ $noindex }}'
                     index: 'tRMSsens.42'
@@ -431,7 +426,7 @@ modules:
                         - { oid: INSITE::branchNamesens42, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens43
                     num_oid: '.1.3.6.1.4.1.51055.1.1.43{{ $noindex }}'
                     index: 'tRMSsens.43'
@@ -441,7 +436,7 @@ modules:
                         - { oid: INSITE::branchNamesens43, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens44
                     num_oid: '.1.3.6.1.4.1.51055.1.1.44{{ $noindex }}'
                     index: 'tRMSsens.44'
@@ -451,7 +446,7 @@ modules:
                         - { oid: INSITE::branchNamesens44, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens45
                     num_oid: '.1.3.6.1.4.1.51055.1.1.45{{ $noindex }}'
                     index: 'tRMSsens.45'
@@ -461,7 +456,7 @@ modules:
                         - { oid: INSITE::branchNamesens45, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens46
                     num_oid: '.1.3.6.1.4.1.51055.1.1.46{{ $noindex }}'
                     index: 'tRMSsens.46'
@@ -471,7 +466,7 @@ modules:
                         - { oid: INSITE::branchNamesens46, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens47
                     num_oid: '.1.3.6.1.4.1.51055.1.1.47{{ $noindex }}'
                     index: 'tRMSsens.47'
@@ -481,7 +476,7 @@ modules:
                         - { oid: INSITE::branchNamesens47, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens48
                     num_oid: '.1.3.6.1.4.1.51055.1.1.48{{ $noindex }}'
                     index: 'tRMSsens.48'
@@ -491,7 +486,7 @@ modules:
                         - { oid: INSITE::branchNamesens48, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens49
                     num_oid: '.1.3.6.1.4.1.51055.1.1.49{{ $noindex }}'
                     index: 'tRMSsens.49'
@@ -501,7 +496,7 @@ modules:
                         - { oid: INSITE::branchNamesens49, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens50
                     num_oid: '.1.3.6.1.4.1.51055.1.1.50{{ $noindex }}'
                     index: 'tRMSsens.50'
@@ -511,7 +506,7 @@ modules:
                         - { oid: INSITE::branchNamesens50, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens51
                     num_oid: '.1.3.6.1.4.1.51055.1.1.51{{ $noindex }}'
                     index: 'tRMSsens.51'
@@ -521,7 +516,7 @@ modules:
                         - { oid: INSITE::branchNamesens51, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens52
                     num_oid: '.1.3.6.1.4.1.51055.1.1.52{{ $noindex }}'
                     index: 'tRMSsens.52'
@@ -531,7 +526,7 @@ modules:
                         - { oid: INSITE::branchNamesens52, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens53
                     num_oid: '.1.3.6.1.4.1.51055.1.1.53{{ $noindex }}'
                     index: 'tRMSsens.53'
@@ -541,7 +536,7 @@ modules:
                         - { oid: INSITE::branchNamesens53, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens54
                     num_oid: '.1.3.6.1.4.1.51055.1.1.54{{ $noindex }}'
                     index: 'tRMSsens.54'
@@ -551,7 +546,7 @@ modules:
                         - { oid: INSITE::branchNamesens54, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens55
                     num_oid: '.1.3.6.1.4.1.51055.1.1.55{{ $noindex }}'
                     index: 'tRMSsens.55'
@@ -561,7 +556,7 @@ modules:
                         - { oid: INSITE::branchNamesens55, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens56
                     num_oid: '.1.3.6.1.4.1.51055.1.1.56{{ $noindex }}'
                     index: 'tRMSsens.56'
@@ -571,7 +566,7 @@ modules:
                         - { oid: INSITE::branchNamesens56, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens57
                     num_oid: '.1.3.6.1.4.1.51055.1.1.57{{ $noindex }}'
                     index: 'tRMSsens.57'
@@ -581,7 +576,7 @@ modules:
                         - { oid: INSITE::branchNamesens57, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens58
                     num_oid: '.1.3.6.1.4.1.51055.1.1.58{{ $noindex }}'
                     index: 'tRMSsens.58'
@@ -591,7 +586,7 @@ modules:
                         - { oid: INSITE::branchNamesens58, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens59
                     num_oid: '.1.3.6.1.4.1.51055.1.1.59{{ $noindex }}'
                     index: 'tRMSsens.59'
@@ -601,7 +596,7 @@ modules:
                         - { oid: INSITE::branchNamesens59, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens60
                     num_oid: '.1.3.6.1.4.1.51055.1.1.60{{ $noindex }}'
                     index: 'tRMSsens.60'
@@ -611,7 +606,7 @@ modules:
                         - { oid: INSITE::branchNamesens60, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens61
                     num_oid: '.1.3.6.1.4.1.51055.1.1.61{{ $noindex }}'
                     index: 'tRMSsens.61'
@@ -621,7 +616,7 @@ modules:
                         - { oid: INSITE::branchNamesens61, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens62
                     num_oid: '.1.3.6.1.4.1.51055.1.1.62{{ $noindex }}'
                     index: 'tRMSsens.62'
@@ -631,7 +626,7 @@ modules:
                         - { oid: INSITE::branchNamesens62, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens63
                     num_oid: '.1.3.6.1.4.1.51055.1.1.63{{ $noindex }}'
                     index: 'tRMSsens.63'
@@ -641,7 +636,7 @@ modules:
                         - { oid: INSITE::branchNamesens63, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens64
                     num_oid: '.1.3.6.1.4.1.51055.1.1.64{{ $noindex }}'
                     index: 'tRMSsens.64'
@@ -651,7 +646,7 @@ modules:
                         - { oid: INSITE::branchNamesens64, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens65
                     num_oid: '.1.3.6.1.4.1.51055.1.1.65{{ $noindex }}'
                     index: 'tRMSsens.65'
@@ -661,7 +656,7 @@ modules:
                         - { oid: INSITE::branchNamesens65, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens66
                     num_oid: '.1.3.6.1.4.1.51055.1.1.66{{ $noindex }}'
                     index: 'tRMSsens.66'
@@ -671,7 +666,7 @@ modules:
                         - { oid: INSITE::branchNamesens66, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens67
                     num_oid: '.1.3.6.1.4.1.51055.1.1.67{{ $noindex }}'
                     index: 'tRMSsens.67'
@@ -681,7 +676,7 @@ modules:
                         - { oid: INSITE::branchNamesens67, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens68
                     num_oid: '.1.3.6.1.4.1.51055.1.1.68{{ $noindex }}'
                     index: 'tRMSsens.68'
@@ -691,7 +686,7 @@ modules:
                         - { oid: INSITE::branchNamesens68, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens69
                     num_oid: '.1.3.6.1.4.1.51055.1.1.69{{ $noindex }}'
                     index: 'tRMSsens.69'
@@ -701,7 +696,7 @@ modules:
                         - { oid: INSITE::branchNamesens69, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens70
                     num_oid: '.1.3.6.1.4.1.51055.1.1.70{{ $noindex }}'
                     index: 'tRMSsens.70'
@@ -711,7 +706,7 @@ modules:
                         - { oid: INSITE::branchNamesens70, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens71
                     num_oid: '.1.3.6.1.4.1.51055.1.1.71{{ $noindex }}'
                     index: 'tRMSsens.71'
@@ -721,7 +716,7 @@ modules:
                         - { oid: INSITE::branchNamesens71, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens72
                     num_oid: '.1.3.6.1.4.1.51055.1.1.72{{ $noindex }}'
                     index: 'tRMSsens.72'
@@ -731,7 +726,7 @@ modules:
                         - { oid: INSITE::branchNamesens72, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens73
                     num_oid: '.1.3.6.1.4.1.51055.1.1.73{{ $noindex }}'
                     index: 'tRMSsens.73'
@@ -741,7 +736,7 @@ modules:
                         - { oid: INSITE::branchNamesens73, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens74
                     num_oid: '.1.3.6.1.4.1.51055.1.1.74{{ $noindex }}'
                     index: 'tRMSsens.74'
@@ -751,7 +746,7 @@ modules:
                         - { oid: INSITE::branchNamesens74, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens75
                     num_oid: '.1.3.6.1.4.1.51055.1.1.75{{ $noindex }}'
                     index: 'tRMSsens.75'
@@ -761,7 +756,7 @@ modules:
                         - { oid: INSITE::branchNamesens75, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens76
                     num_oid: '.1.3.6.1.4.1.51055.1.1.76{{ $noindex }}'
                     index: 'tRMSsens.76'
@@ -771,7 +766,7 @@ modules:
                         - { oid: INSITE::branchNamesens76, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens77
                     num_oid: '.1.3.6.1.4.1.51055.1.1.77{{ $noindex }}'
                     index: 'tRMSsens.77'
@@ -781,7 +776,7 @@ modules:
                         - { oid: INSITE::branchNamesens77, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens78
                     num_oid: '.1.3.6.1.4.1.51055.1.1.78{{ $noindex }}'
                     index: 'tRMSsens.78'
@@ -791,7 +786,7 @@ modules:
                         - { oid: INSITE::branchNamesens78, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens79
                     num_oid: '.1.3.6.1.4.1.51055.1.1.79{{ $noindex }}'
                     index: 'tRMSsens.79'
@@ -801,7 +796,7 @@ modules:
                         - { oid: INSITE::branchNamesens79, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens80
                     num_oid: '.1.3.6.1.4.1.51055.1.1.80{{ $noindex }}'
                     index: 'tRMSsens.80'
@@ -811,7 +806,7 @@ modules:
                         - { oid: INSITE::branchNamesens80, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens81
                     num_oid: '.1.3.6.1.4.1.51055.1.1.81{{ $noindex }}'
                     index: 'tRMSsens.81'
@@ -821,7 +816,7 @@ modules:
                         - { oid: INSITE::branchNamesens81, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens82
                     num_oid: '.1.3.6.1.4.1.51055.1.1.82{{ $noindex }}'
                     index: 'tRMSsens.82'
@@ -831,7 +826,7 @@ modules:
                         - { oid: INSITE::branchNamesens82, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens83
                     num_oid: '.1.3.6.1.4.1.51055.1.1.83{{ $noindex }}'
                     index: 'tRMSsens.83'
@@ -841,7 +836,7 @@ modules:
                         - { oid: INSITE::branchNamesens83, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens84
                     num_oid: '.1.3.6.1.4.1.51055.1.1.84{{ $noindex }}'
                     index: 'tRMSsens.84'
@@ -851,7 +846,7 @@ modules:
                         - { oid: INSITE::branchNamesens84, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens85
                     num_oid: '.1.3.6.1.4.1.51055.1.1.85{{ $noindex }}'
                     index: 'tRMSsens.85'
@@ -861,7 +856,7 @@ modules:
                         - { oid: INSITE::branchNamesens85, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens86
                     num_oid: '.1.3.6.1.4.1.51055.1.1.86{{ $noindex }}'
                     index: 'tRMSsens.86'
@@ -871,7 +866,7 @@ modules:
                         - { oid: INSITE::branchNamesens86, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens87
                     num_oid: '.1.3.6.1.4.1.51055.1.1.87{{ $noindex }}'
                     index: 'tRMSsens.87'
@@ -881,7 +876,7 @@ modules:
                         - { oid: INSITE::branchNamesens87, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens88
                     num_oid: '.1.3.6.1.4.1.51055.1.1.88{{ $noindex }}'
                     index: 'tRMSsens.88'
@@ -891,7 +886,7 @@ modules:
                         - { oid: INSITE::branchNamesens88, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens89
                     num_oid: '.1.3.6.1.4.1.51055.1.1.89{{ $noindex }}'
                     index: 'tRMSsens.89'
@@ -901,7 +896,7 @@ modules:
                         - { oid: INSITE::branchNamesens89, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens90
                     num_oid: '.1.3.6.1.4.1.51055.1.1.90{{ $noindex }}'
                     index: 'tRMSsens.90'
@@ -911,7 +906,7 @@ modules:
                         - { oid: INSITE::branchNamesens90, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens91
                     num_oid: '.1.3.6.1.4.1.51055.1.1.91{{ $noindex }}'
                     index: 'tRMSsens.91'
@@ -921,7 +916,7 @@ modules:
                         - { oid: INSITE::branchNamesens91, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens92
                     num_oid: '.1.3.6.1.4.1.51055.1.1.92{{ $noindex }}'
                     index: 'tRMSsens.92'
@@ -931,7 +926,7 @@ modules:
                         - { oid: INSITE::branchNamesens92, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens93
                     num_oid: '.1.3.6.1.4.1.51055.1.1.93{{ $noindex }}'
                     index: 'tRMSsens.93'
@@ -941,7 +936,7 @@ modules:
                         - { oid: INSITE::branchNamesens93, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens94
                     num_oid: '.1.3.6.1.4.1.51055.1.1.94{{ $noindex }}'
                     index: 'tRMSsens.94'
@@ -951,7 +946,7 @@ modules:
                         - { oid: INSITE::branchNamesens94, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens95
                     num_oid: '.1.3.6.1.4.1.51055.1.1.95{{ $noindex }}'
                     index: 'tRMSsens.95'
@@ -961,7 +956,7 @@ modules:
                         - { oid: INSITE::branchNamesens95, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::tRMSsens
+                    oid: INSITE::insite
                     value: INSITE::tRMSsens96
                     num_oid: '.1.3.6.1.4.1.51055.1.1.96{{ $noindex }}'
                     index: 'tRMSsens.96'
@@ -973,21 +968,21 @@ modules:
         voltage:
             data:
                 -
-                    oid: INSITE::uL
+                    oid: INSITE::insite
                     value: INSITE::uL1
                     num_oid: '.1.3.6.1.4.1.51055.1.24.1{{ $noindex }}'
                     index: 'uL.1'
                     descr: 'Phase Voltage L1'
                     divisor: 100
                 -
-                    oid: INSITE::uL
+                    oid: INSITE::insite
                     value: INSITE::uL2
                     num_oid: '.1.3.6.1.4.1.51055.1.24.2{{ $noindex }}'
                     index: 'uL.2'
                     descr: 'Phase Voltage L2'
                     divisor: 100
                 -
-                    oid: INSITE::uL
+                    oid: INSITE::insite
                     value: INSITE::uL3
                     num_oid: '.1.3.6.1.4.1.51055.1.24.3{{ $noindex }}'
                     index: 'uL.3'
@@ -996,21 +991,21 @@ modules:
         percent:
             data:
                 -
-                    oid: INSITE::thdUL
+                    oid: INSITE::insite
                     value: INSITE::thdUL1
                     num_oid: '.1.3.6.1.4.1.51055.1.37.1{{ $noindex }}'
                     index: 'thdUL.1'
                     descr: 'Voltage THD L1'
                     divisor: 100
                 -
-                    oid: INSITE::thdUL
+                    oid: INSITE::insite
                     value: INSITE::thdUL2
                     num_oid: '.1.3.6.1.4.1.51055.1.37.2{{ $noindex }}'
                     index: 'thdUL.2'
                     descr: 'Voltage THD L2'
                     divisor: 100
                 -
-                    oid: INSITE::thdUL
+                    oid: INSITE::insite
                     value: INSITE::thdUL3
                     num_oid: '.1.3.6.1.4.1.51055.1.37.3{{ $noindex }}'
                     index: 'thdUL.3'
