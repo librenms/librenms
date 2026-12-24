@@ -3,6 +3,9 @@
 namespace App\Models;
 
 use App\Casts\EncryptedSecret;
+use App\Casts\SecretTypeCast;
+use App\Facades\LibrenmsConfig;
+use App\Models\Traits\HasStoredType;
 use App\Observers\SecretObserver;
 use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Builder;
@@ -18,6 +21,8 @@ class Secret extends BaseModel
     /** @use HasFactory<\Database\Factories\SecretFactory> */
     use HasFactory;
 
+    use HasStoredType;
+
     protected $fillable = [
         'description',
         'secret_type',
@@ -32,16 +37,19 @@ class Secret extends BaseModel
     ];
 
     public $casts = [
-        'secret_type' => SecretType::class,
+        'secret_type' => SecretTypeCast::class,
         'data' => EncryptedSecret::class,
     ];
 
     /**
-     * Resolve an existing Secret by ID and verify its type matches the expected secret type.
+     * Resolve an existing Secret by ID and verify it is one of the expected secret types.
+     *
+     * @param  SecretType[]  $types
+     * @param  string  $errorKey  the validation error key for a secret of another type
      *
      * @throws \Illuminate\Validation\ValidationException
      */
-    public static function resolveForType(int $id, SecretType $type, ?User $user = null): self
+    public static function resolveForTypes(int $id, array $types, ?User $user = null, string $errorKey = 'secret_id'): self
     {
         $query = static::query();
         $user ??= auth()->user();
@@ -51,9 +59,9 @@ class Secret extends BaseModel
 
         $secret = $query->findOrFail($id);
 
-        if ($secret->secret_type !== $type) {
+        if (! in_array($secret->secret_type, $types, true)) {
             throw \Illuminate\Validation\ValidationException::withMessages([
-                'secret_id' => __('poller.credential_type_mismatch'),
+                $errorKey => __('poller.credential_type_mismatch'),
             ]);
         }
 
@@ -65,13 +73,33 @@ class Secret extends BaseModel
      */
     public static function defaultDescription(PollingMethodType $type, string $hostname): string
     {
-        $base = strtoupper($type->value) . ' ' . $hostname;
+        return static::uniqueDescription(strtoupper($type->value) . ' ' . $hostname);
+    }
+
+    /**
+     * The description, numbered when another secret has it.
+     */
+    public static function uniqueDescription(string $base): string
+    {
         $description = $base;
         for ($i = 2; static::where('description', $description)->exists(); $i++) {
             $description = "$base ($i)";
         }
 
         return $description;
+    }
+
+    /**
+     * @return int[]
+     */
+    private static function defaultCredentialIds(): array
+    {
+        return array_map(intval(...), (array) LibrenmsConfig::get('snmp.default_credentials', []));
+    }
+
+    protected function storedTypeColumn(): string
+    {
+        return 'secret_type';
     }
 
     // ---- Query Scopes ----
@@ -82,12 +110,12 @@ class Secret extends BaseModel
      */
     protected function scopeHasAccess(Builder $query, User $user): Builder
     {
-        if (Gate::forUser($user)->allows('viewAll', Secret::class) || Gate::forUser($user)->allows('viewAll', Device::class)) {
+        if (Gate::forUser($user)->allows('viewAll', self::class) || Gate::forUser($user)->allows('viewAll', Device::class)) {
             return $query;
         }
 
         return $query->where(function (Builder $query) use ($user): void {
-            $defaultSecretIds = \App\Facades\LibrenmsConfig::get('snmp.default_credentials', []);
+            $defaultSecretIds = self::defaultCredentialIds();
             $query->whereHas('devices', function (Builder $query) use ($user): void {
                 $query->whereIntegerInRaw('devices.device_id', \Permissions::devicesForUser($user));
             });
@@ -112,5 +140,14 @@ class Secret extends BaseModel
     public function isInUse(): bool
     {
         return $this->devices()->exists();
+    }
+
+    /**
+     * No other device uses this secret, and it is not one of the default credentials.
+     */
+    public function isOnlyUsedBy(Device $device): bool
+    {
+        return ! in_array($this->id, self::defaultCredentialIds(), true)
+            && $this->devices()->where('devices.device_id', '!=', $device->device_id)->doesntExist();
     }
 }

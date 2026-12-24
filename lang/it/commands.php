@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'config:get' => [
         'description' => 'Get configuration value',
@@ -56,8 +58,6 @@ return [
             'file' => 'The file name (only base name) of the snmprec file to update or add to LibreNMS. If file not specified, no device will be added or updated.',
         ],
         'options' => [
-            'multiple' => 'Use community name for hostname instead of snmpsim',
-            'remove' => 'Remove the device after stopping',
         ],
         'added' => 'Device :hostname (:id) added',
         'exit' => 'Ctrl-C to stop',
@@ -155,7 +155,7 @@ return [
         'options' => [
             'probes' => 'Generate probe list - used for splitting the smokeping configuration into multiple files. Conflicts with "--targets"',
             'targets' => 'Generate the target list - used for splitting the smokeping configuration into multiple files. Conflicts with "--probes"',
-            'no-header' => 'Don\'t add the boilerplate comment to the start of the generated file',
+            'no-header' => "Don't add the boilerplate comment to the start of the generated file",
             'no-dns' => 'Skip DNS lookups',
             'single-process' => 'Only use a single process for smokeping',
             'compat' => '[deprecated] Mimic the behaviour of gen_smokeping.php',

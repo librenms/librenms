@@ -101,14 +101,15 @@ class VminfoController extends TableController
     {
         return [
             'vmwVmState' => '<span class="label ' . $model->stateLabel[1] . '">' . $model->stateLabel[0] . '</span>',
-            'vmwVmDisplayName' => is_null($model->parentDevice) ? $model->vmwVmDisplayName : Url::modernDeviceLink($model->parentDevice),
-            'vm_type' => $model->vm_type,
-            'vmwVmGuestOS' => $model->operatingSystem,
+            'vmwVmDisplayName' => is_null($model->parentDevice) ? e($model->vmwVmDisplayName) : Url::modernDeviceLink($model->parentDevice),
+            'vm_type' => e($model->vm_type),
+            'vmwVmGuestOS' => e($model->operatingSystem),
             'vmwVmMemSize' => $model->memoryFormatted,
             'vmwVmCpus' => $model->vmwVmCpus,
             'hostname' => Url::modernDeviceLink($model->device),
             'deviceid' => $model->device_id,
-            'sysname' => $model->device?->sysName,
+            'sysname' => e($model->device?->sysName),
+            'graphs' => '<a href="' . route('device.vm.show', ['device' => $model->device_id, 'vminfo' => $model->id]) . '" title="' . __('Graphs') . '"><i class="fa fa-area-chart fa-lg" aria-hidden="true"></i></a>',
         ];
     }
 

@@ -59,7 +59,7 @@ final readonly class HostProbe
 
         // also wait for ping when SNMP replied, ICMP is only polled for hosts that reply to ping
         $pingable = $this->ping?->result($this->ip);
-        if ($this->ping !== null && $pingable === null) {
+        if ($this->ping instanceof PingBatch && $pingable === null) {
             return null;
         }
 
@@ -69,6 +69,7 @@ final readonly class HostProbe
             return new AddScannedHost(
                 ip: $this->ip,
                 snmpSecretId: $snmpSecretId,
+                snmpVersion: $this->snmp?->version(),
                 pingable: $pingable === true,
                 pollerGroup: $this->options->pollerGroup,
                 dnsOnly: $this->options->dnsOnly,

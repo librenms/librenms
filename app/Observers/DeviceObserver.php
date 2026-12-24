@@ -23,9 +23,6 @@ class DeviceObserver
 
     /**
      * Handle the device "created" event.
-     *
-     * @param  Device  $device
-     * @return void
      */
     public function created(Device $device): void
     {
@@ -35,9 +32,6 @@ class DeviceObserver
 
     /**
      * Handle the device "updated" event.
-     *
-     * @param  Device  $device
-     * @return void
      */
     public function updated(Device $device): void
     {
@@ -95,7 +89,8 @@ class DeviceObserver
                 throw new HostRenameException("Renaming of $old_name failed due to existing RRD folder for $new_name");
             }
 
-            if (rename($old_rrd_dir, $new_rrd_dir)) {
+            // a device without an RRD folder (e.g. disabled, never polled) has nothing to move
+            if (! is_dir($old_rrd_dir) || rename($old_rrd_dir, $new_rrd_dir)) {
                 $device->ip = null;
                 $source = auth()->user()?->username ?: 'console';
                 Eventlog::log("Hostname changed -> $new_name ($source)", $device, 'system', Severity::Notice);
@@ -133,9 +128,6 @@ class DeviceObserver
 
     /**
      * Handle the device "deleting" event.
-     *
-     * @param  Device  $device
-     * @return void
      */
     public function deleting(Device $device): void
     {
@@ -219,7 +211,6 @@ class DeviceObserver
         $device->vlans()->delete();
         $device->vminfo()->delete();
         $device->vrfs()->delete();
-        $device->vrfLites()->delete();
         $device->vServers()->delete();
         $device->wirelessSensors()->delete();
 
@@ -231,38 +222,9 @@ class DeviceObserver
                 }
             });
 
-        // handle device dependency updates
-        $device->children->each->updateMaxDepth($device->device_id);
-    }
-
-    /**
-     * Handle the device "Pivot Attached" event.
-     *
-     * @param  Device  $device
-     * @param  string  $relationName  parents or children
-     * @param  array  $pivotIds  list of pivot ids
-     * @param  array  $pivotIdsAttributes  additional pivot attributes
-     * @return void
-     */
-    public function pivotAttached(Device $device, $relationName, $pivotIds, $pivotIdsAttributes)
-    {
-        if ($relationName == 'parents') {
-            // a parent attached to this device
-
-            // update the parent's max depth incase it used to be standalone
-            Device::whereIntegerInRaw('device_id', $pivotIds)->get()->each->validateStandalone();
-
-            // make sure this device's max depth is updated
-            $device->updateMaxDepth();
-        } elseif ($relationName == 'children') {
-            // a child device attached to this device
-
-            // if this device used to be standalone, we need to udpate max depth
-            $device->validateStandalone();
-
-            // make sure the child's max depth is updated
-            Device::whereIntegerInRaw('device_id', $pivotIds)->get()->each->updateMaxDepth();
-        }
+        // detach with ids so DeviceRelationshipObserver updates the remaining dependency depths
+        $device->children()->detach($device->children()->allRelatedIds());
+        $device->parents()->detach($device->parents()->allRelatedIds());
     }
 
     public static function attributeChangedMessage($attribute, $value, $previous): string

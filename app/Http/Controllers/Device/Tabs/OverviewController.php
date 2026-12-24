@@ -30,9 +30,11 @@ use App\Facades\LibrenmsConfig;
 use App\Facades\Rrd;
 use App\Models\Device;
 use App\Models\Port;
+use App\Models\PortPoe;
 use App\Models\Sensor;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Gate;
 use LibreNMS\Enum\SensorCategory;
 use LibreNMS\Enum\SensorType;
 use LibreNMS\Interfaces\Plugins\Hooks\DeviceOverviewHook;
@@ -68,7 +70,7 @@ class OverviewController implements DeviceTab
     public function data(Device $device, Request $request): array
     {
         $device->load([
-            'applications.metrics',
+            'applications',
             'attribs',
             'groups' => fn ($query) => $query->orderBy('name'),
             'location',
@@ -76,11 +78,19 @@ class OverviewController implements DeviceTab
             'mempools',
             'printerSupplies',
             'processors',
-            'sensors.translations',
+            'sensors',
             'services' => fn ($query) => $query->orderBy('service_type'),
             'storage' => fn ($query) => $query->orderBy('storage_descr'),
             'transceivers.port',
         ]);
+
+        $puppetAgent = $device->applications->firstWhere('app_type', 'puppet-agent');
+        $puppetAgent?->loadMissing('metrics');
+
+        $stateSensors = $device->sensors->where('sensor_class', SensorType::State->value);
+        if ($stateSensors->isNotEmpty()) {
+            $stateSensors->load('translations');
+        }
 
         $device->loadCount([
             'ports as ports_total_count' => fn ($query) => $query->isNotDeleted(),
@@ -89,24 +99,42 @@ class OverviewController implements DeviceTab
             'ports as ports_disabled_count' => fn ($query) => $query->isDisabled(),
         ]);
 
+        $hasPorts = (int) $device->getAttribute('ports_total_count') > 0;
+
+        $activePorts = $hasPorts
+            ? $device->ports()
+                ->where('deleted', '!=', 1)
+                ->where('disabled', 0)
+                ->orderBy('ifName')
+                ->get()
+            : collect();
+
         $eventlogs = $device->eventlogs()->latest('datetime')->limit(10)->get();
-        $eventPorts = Port::query()
-            ->whereIn('port_id', $eventlogs->where('type', 'interface')->pluck('reference'))
-            ->get()
-            ->keyBy('port_id');
+        $eventPortIds = $eventlogs->where('type', 'interface')->pluck('reference')->filter()->unique();
+        $eventPorts = $activePorts->whereIn('port_id', $eventPortIds)->keyBy('port_id');
+        $missingEventPortIds = $eventPortIds->diff($eventPorts->keys());
+        if ($missingEventPortIds->isNotEmpty()) {
+            $eventPorts = $eventPorts->union(
+                Port::query()->whereIn('port_id', $missingEventPortIds)->get()->keyBy('port_id')
+            );
+        }
 
         $syslogs = LibrenmsConfig::get('enable_syslog')
             ? $device->syslogs()->latest('timestamp')->limit(20)->get()
             : collect();
 
-        $activePorts = $device->ports()
-            ->where('deleted', '!=', 1)
-            ->where('disabled', 0)
-            ->orderBy('ifName')
-            ->get();
+        $poeSummary = null;
+        if (Gate::allows('viewAny', Port::class)) {
+            $poeReadings = $hasPorts
+                ? PortPoe::whereIn('port_id', PortPoe::visiblePorts($device, $request->user())->select('port_id'))
+                    ->get(['consumption', 'enabled'])
+                : collect();
+            $poeSummary = PortPoe::summarize($poeReadings);
+        }
 
         return [
             'activePorts' => $activePorts,
+            'poeSummary' => $poeSummary,
             'eventlogs' => $eventlogs,
             'eventPorts' => $eventPorts,
             'graylog' => LibrenmsConfig::get('graylog.server') ? [
@@ -115,9 +143,11 @@ class OverviewController implements DeviceTab
                 'loglevel' => LibrenmsConfig::get('graylog.device-page.loglevel', 7),
             ] : null,
             'pingGraph' => $device->os === 'ping' && Rrd::checkRrdExists(Rrd::name($device->hostname, 'icmp-perf')),
-            'pluginHtml' => Plugins::call('device_overview_container', [$device->toArray()]),
+            'pluginHtml' => Plugins::countHooks('device_overview_container')
+                ? Plugins::call('device_overview_container', [$device->toArray()])
+                : '',
             'pluginViews' => \PluginManager::call(DeviceOverviewHook::class, ['device' => $device]),
-            'puppetAgent' => $device->applications->firstWhere('app_type', 'puppet-agent'),
+            'puppetAgent' => $puppetAgent,
             'sensorPanels' => $this->sensorPanels($device),
             'syslogs' => $syslogs,
         ];
@@ -170,7 +200,7 @@ class OverviewController implements DeviceTab
         ];
 
         [$categorySensors, $classSensors] = $device->sensors
-            ->where('group', '!=', 'transceiver')
+            ->whereNotIn('group', ['transceiver', 'poe'])
             ->partition(fn (Sensor $sensor): bool => $sensor->category !== null);
         $categorySensors = $categorySensors->groupBy(fn (Sensor $sensor): string => $sensor->category->value);
         $classSensors = $classSensors->groupBy('sensor_class');
@@ -182,13 +212,14 @@ class OverviewController implements DeviceTab
 
                 // a panel with a single sensor class links to that class on the health tab, like the class panels
                 $classes = $sensors->pluck('sensor_class')->unique();
-                $healthVars = $classes->count() === 1 ? ['vars' => 'metric=' . $classes->first()] : [];
+                $metric = $classes->count() === 1 ? $classes->first() : null;
+                $groups = $this->groupSensors($device, $sensors);
 
                 return [
-                    'title' => $category->label(),
+                    'title' => $category->label($groups->count()),
                     'icon' => 'fa fa-' . $category->icon(),
-                    'href' => route('device', ['device' => $device->device_id, 'tab' => 'health'] + $healthVars),
-                    'groups' => $this->groupSensors($device, $sensors),
+                    'href' => route('device.health', ['device' => $device->device_id, 'metric' => $metric]),
+                    'groups' => $groups,
                 ];
             });
 
@@ -197,7 +228,7 @@ class OverviewController implements DeviceTab
             ->map(fn (SensorType $sensorClass): array => [
                 'title' => $sensorClass->label(),
                 'icon' => 'fa fa-' . $sensorClass->icon(),
-                'href' => route('device', ['device' => $device->device_id, 'tab' => 'health', 'vars' => 'metric=' . $sensorClass->value]),
+                'href' => route('device.health', ['device' => $device->device_id, 'metric' => $sensorClass->value]),
                 'groups' => $this->groupSensors($device, $classSensors->get($sensorClass->value)),
             ]);
 
@@ -221,7 +252,9 @@ class OverviewController implements DeviceTab
                 $description = $sensor->poller_type === 'ipmi'
                     ? Rewrite::ipmiSensorName($device->hardware, (string) $sensor->sensor_descr)
                     : (string) $sensor->sensor_descr;
-                $description = Rewrite::shortenIfName(substr($description, 0, 48));
+                if ($sensor->sensor_class !== SensorType::State->value) {
+                    $description = Rewrite::shortenIfName($description);
+                }
                 $graphType = $sensor->getGraphType();
 
                 return [

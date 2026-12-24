@@ -41,7 +41,7 @@ use LibreNMS\Util\IP;
 class Processor
 {
     /** How long a sender that resolves to nothing is remembered, in seconds.  0 looks it up every message. */
-    private const MISS_TTL = 60;
+    private const int MISS_TTL = 60;
 
     /** @var array<string, array{int, string, string, ?string}> minimal device info cache */
     private array $deviceInfo = [];
@@ -56,7 +56,7 @@ class Processor
     {
         $entry = $this->parseLogLine($line);
 
-        if ($entry === null) {
+        if (! $entry instanceof Entry) {
             return null;
         }
 
@@ -288,8 +288,8 @@ class Processor
                 'msg' => $entry->msg,
                 'timestamp' => $entry->timestamp,
             ]);
-        } catch (QueryException $e) {
-            Log::error("Failed to store syslog message from $entry->host: " . $e->getMessage());
+        } catch (QueryException $queryException) {
+            Log::error("Failed to store syslog message from $entry->host: " . $queryException->getMessage());
         }
     }
 

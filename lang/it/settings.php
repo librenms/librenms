@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'title' => 'Settings',
     'readonly' => 'Set in config.php, remove from config.php to enable.',
@@ -118,7 +120,7 @@ return [
             ],
             'invert_rule_match' => [
                 'description' => 'Invert Rule Match',
-                'help' => 'Alert only if rule doesn\'t match',
+                'help' => "Alert only if rule doesn't match",
             ],
             'recovery_alerts' => [
                 'description' => 'Recovery Alerts',
@@ -739,6 +741,10 @@ return [
                 'help' => 'Disables the creation of outages and decreasing of availability for devices which are in maintenance mode.',
             ],
         ],
+        'graph_stat_percentile_disable' => [
+            'description' => 'Disable Percentile for stats graphs globally',
+            'help' => 'Disables display of the percentile values and lines for graphs that display those',
+        ],
         'graphs' => [
             'port_speed_zoom' => [
                 'description' => 'Zoom port graphs to port speed',
@@ -799,27 +805,27 @@ return [
         ],
         'ignore_mount' => [
             'description' => 'Mountpoints to be ignored',
-            'help' => 'Don\'t monitor Disc Usage of this Mountpoints',
+            'help' => "Don't monitor Disc Usage of this Mountpoints",
         ],
         'ignore_mount_network' => [
             'description' => 'Ignore Network Mountpoints',
-            'help' => 'Don\'t monitor Disc Usage of Network Mountpoints',
+            'help' => "Don't monitor Disc Usage of Network Mountpoints",
         ],
         'ignore_mount_optical' => [
             'description' => 'Ignore Optical Drives',
-            'help' => 'Don\'t monitor Disc Usage of optical Drives',
+            'help' => "Don't monitor Disc Usage of optical Drives",
         ],
         'ignore_mount_removable' => [
             'description' => 'Ignore Removable Drives',
-            'help' => 'Don\'t monitor Disc Usage of removable Devices',
+            'help' => "Don't monitor Disc Usage of removable Devices",
         ],
         'ignore_mount_regexp' => [
             'description' => 'Mountpoints matching Regex to be ignored',
-            'help' => 'Don\'t monitor Disc Usage of Mountpoints which are matching at least one of this Regular Expressions',
+            'help' => "Don't monitor Disc Usage of Mountpoints which are matching at least one of this Regular Expressions",
         ],
         'ignore_mount_string' => [
             'description' => 'Mountpoints containing String to be ignored',
-            'help' => 'Don\'t monitor Disc Usage of Mountpoints which contains at least one of this Strings',
+            'help' => "Don't monitor Disc Usage of Mountpoints which contains at least one of this Strings",
         ],
         'influxdb' => [
             'db' => [
@@ -1187,7 +1193,7 @@ return [
                 'description' => 'URL',
                 'help' => 'The URL of the Prometheus Push Gateway to send data to',
             ],
-            'Job' => [
+            'job' => [
                 'description' => 'Job',
                 'help' => 'Job label for exported metrics',
             ],
@@ -1515,10 +1521,6 @@ return [
                 'description' => 'Set the minimum graph height',
                 'help' => 'Minimum Graph Height (default: 300)',
             ],
-            'graph_stat_percentile_disable' => [
-                'description' => 'Disable Percentile for stats graphs globally',
-                'help' => 'Disables display of the percentile values and lines for graphs that display those',
-            ],
         ],
         'device_display_default' => [
             'description' => 'Default device display name template',
@@ -1534,21 +1536,23 @@ return [
             'description' => 'Location Map open',
             'help' => 'Location Map is shown by default',
         ],
-        'smokeping.integration' => [
-            'description' => 'Enable',
-            'help' => 'Enable smokeping integration',
-        ],
-        'smokeping.dir' => [
-            'description' => 'Path to rrds',
-            'help' => 'Full path to Smokeping RRDs',
-        ],
-        'smokeping.pings' => [
-            'description' => 'Pings',
-            'help' => 'Number of pings configured in Smokeping',
-        ],
-        'smokeping.url' => [
-            'description' => 'URL to smokeping',
-            'help' => 'Full URL to the smokeping gui',
+        'smokeping' => [
+            'integration' => [
+                'description' => 'Enable',
+                'help' => 'Enable smokeping integration',
+            ],
+            'dir' => [
+                'description' => 'Path to rrds',
+                'help' => 'Full path to Smokeping RRDs',
+            ],
+            'pings' => [
+                'description' => 'Pings',
+                'help' => 'Number of pings configured in Smokeping',
+            ],
+            'url' => [
+                'description' => 'URL to smokeping',
+                'help' => 'Full URL to the smokeping gui',
+            ],
         ],
     ],
     'twofactor' => [

@@ -812,7 +812,7 @@ Output:
         "ports_fdb_id": 10,
         "port_id": 10000,
         "mac_address": "1aaa2bbb3ccc",
-        "vlan_id": 20000,
+        "vlan": 200,
         "device_id": 1,
         "created_at": "2019-01-1 01:01:01",
         "updated_at": "2019-01-1 01:01:01"
@@ -1620,6 +1620,11 @@ duplicate fields, return HTTP 400 with `status: error` and a validation message.
 `location` and `location_id` cannot appear together. All requested updates,
 including location creation, succeed or fail together. Successful updates return
 HTTP 200, including when the values have not changed.
+
+The SNMP fields `snmp_disable`, `snmpver`, `port`, `transport`, `timeout`, `retries`,
+`port_association_mode`, `community`, `authlevel`, `authname`, `authpass`, `authalgo`,
+`cryptopass` and `cryptoalgo` update the device's SNMP polling method. Changed credentials
+update the device's SNMP secret when no other device uses it, otherwise a new secret is created.
 
 Examples:
 
