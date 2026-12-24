@@ -74,7 +74,7 @@ foreach ($query->get(['bill_id', 'bill_name']) as $bill) {
         $out_measurement = Billing::getValue($port->device_id, $port->ifIndex, 'Out');
 
         if ($in_measurement === null || $out_measurement === null) {
-            Log::error("WATCH out! - Wrong counters. Table 'bill_port_counters' not updated");
+            Log::error("Billing: no counters for $port->ifName on $device->hostname (bill $bill_id)");
             continue;
         }
 
@@ -84,20 +84,11 @@ foreach ($query->get(['bill_id', 'bill_name']) as $bill) {
         if ($last_counters !== null) {
             $tmp_period = DB::scalar('SELECT UNIX_TIMESTAMP(CURRENT_TIMESTAMP()) - UNIX_TIMESTAMP(?)', [$last_counters->timestamp]);
 
-            if ($port->ifSpeed > 0 && Billing::calculateBitrate($in_measurement, $last_counters->in_counter, $tmp_period) > $port->ifSpeed) {
-                $port_in_delta = $last_counters->in_delta;
-            } elseif ($in_measurement >= $last_counters->in_counter) {
-                $port_in_delta = ($in_measurement - $last_counters->in_counter);
-            } else {
-                $port_in_delta = $last_counters->in_delta;
-            }
+            $port_in_delta = Billing::calculateDelta($in_measurement, $last_counters->in_counter, $tmp_period, $port->ifSpeed);
+            $port_out_delta = Billing::calculateDelta($out_measurement, $last_counters->out_counter, $tmp_period, $port->ifSpeed);
 
-            if ($port->ifSpeed > 0 && Billing::calculateBitrate($out_measurement, $last_counters->out_counter, $tmp_period) > $port->ifSpeed) {
-                $port_out_delta = $last_counters->out_delta;
-            } elseif ($out_measurement >= $last_counters->out_counter) {
-                $port_out_delta = ($out_measurement - $last_counters->out_counter);
-            } else {
-                $port_out_delta = $last_counters->out_delta;
+            if (($port_in_delta == 0 && $in_measurement != $last_counters->in_counter) || ($port_out_delta == 0 && $out_measurement != $last_counters->out_counter)) {
+                Log::warning("Billing: ignored bad counters for $port->ifName on $device->hostname (bill $bill_id), in $last_counters->in_counter to $in_measurement, out $last_counters->out_counter to $out_measurement");
             }
         } else {
             $port_in_delta = 0;
