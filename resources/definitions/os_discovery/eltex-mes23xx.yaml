@@ -1,6 +1,6 @@
 modules:
     os:
-        features: RADLAN-Physicaldescription-MIB::rlPhdUnitGenParamSoftwareVersion.1
+        version: RADLAN-Physicaldescription-MIB::rlPhdUnitGenParamSoftwareVersion.1
         hardware: RADLAN-Physicaldescription-MIB::rlPhdUnitGenParamModelName.1
         serial: RADLAN-Physicaldescription-MIB::rlPhdUnitGenParamSerialNum.1
     processors:

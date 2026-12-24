@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'alert' => [
         'title' => 'Alerts',
@@ -312,7 +314,8 @@ return [
 
     'ssl-certificate' => [
         'title' => 'SSL Certificates',
-        'view' => ['label' => 'View certificates', 'description' => 'See monitored SSL certificates.'],
+        'viewAll' => ['label' => 'View all certificates', 'description' => 'See every monitored SSL certificate.'],
+        'view' => ['label' => 'View certificates', 'description' => 'See certificates on devices the user can access, and certificates not tied to a device.'],
         'create' => ['label' => 'Add certificates', 'description' => 'Start monitoring an SSL certificate.'],
         'update' => ['label' => 'Edit certificates', 'description' => 'Change monitored SSL certificates.'],
         'delete' => ['label' => 'Delete certificates', 'description' => 'Stop monitoring an SSL certificate.'],
@@ -360,6 +363,11 @@ return [
         'update' => ['label' => 'Edit virtual machines', 'description' => 'Change virtual machine data.'],
     ],
 
+    'vulnerability' => [
+        'title' => 'Vulnerabilities',
+        'view' => ['label' => 'View vulnerabilities', 'description' => 'See known CVEs on the vulnerabilities page and for devices the user can access.'],
+    ],
+
     'wireless-sensor' => [
         'title' => 'Wireless Sensors',
         'viewAll' => ['label' => 'View all wireless sensors', 'description' => 'See wireless sensors on every device.'],
@@ -405,6 +413,7 @@ return [
         'deleted' => 'Role :name deleted successfully',
         'role_name_regex' => 'Role names can only contain lowercase letters and hyphens (-).',
         'risky' => 'Risky',
+        'required_by_update' => 'Required by update or delete',
     ],
     'permissions' => [
         'user_permissons' => ':name Permissions',

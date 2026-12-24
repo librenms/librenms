@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Aos6StackMgrRoleChange.php
  *
@@ -40,12 +42,8 @@ class Aos6StackMgrRoleChange implements SnmptrapHandler
     /**
      * Handle snmptrap.
      * Data is pre-parsed and delivered as a Trap.
-     *
-     * @param  Device  $device
-     * @param  Trap  $trap
-     * @return void
      */
-    public function handle(Device $device, Trap $trap)
+    public function handle(Device $device, Trap $trap): void
     {
         $p_nr = $trap->getOidData($trap->findOid('ALCATEL-IND1-STACK-MANAGER-MIB::alaStackMgrPrimary'));
         $s_nr = $trap->getOidData($trap->findOid('ALCATEL-IND1-STACK-MANAGER-MIB::alaStackMgrSecondary'));

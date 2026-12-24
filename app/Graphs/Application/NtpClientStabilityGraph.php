@@ -8,6 +8,9 @@ use App\Data\Graphing\SeriesStyle;
 
 class NtpClientStabilityGraph extends ApplicationGraph
 {
+    /**
+     * @return DataSeries[]
+     */
     public function getSeries(): array
     {
         return [

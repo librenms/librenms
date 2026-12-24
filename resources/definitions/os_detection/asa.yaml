@@ -1,7 +1,9 @@
 os: asa
 group: cisco
 text: 'Cisco ASA'
-ifname: true
+ports:
+    label:
+        source: ifName
 type: firewall
 icon: cisco
 over:

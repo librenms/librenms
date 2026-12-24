@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * NotiflyTest.php
  *
@@ -49,7 +51,7 @@ final class NotiflyTest extends TestCase
 
         $this->transport()->deliverAlert($alert_data);
 
-        Http::assertSent(fn (Request $request) => $request->url() === 'https://api.notifly.io/v1/events/trigger'
+        Http::assertSent(fn (Request $request): bool => $request->url() === 'https://api.notifly.io/v1/events/trigger'
             && $request->method() === 'POST'
             && $request->header('Authorization') === ['ApiKey test-api-key']
             && $request->data() === [
@@ -80,7 +82,7 @@ final class NotiflyTest extends TestCase
 
         $this->transport()->deliverAlert($alert_data);
 
-        Http::assertSent(fn (Request $request) => $request->data()['payload']['state'] === 'recovered');
+        Http::assertSent(fn (Request $request): bool => $request->data()['payload']['state'] === 'recovered');
     }
 
     public function testWorkflowNotProcessed(): void

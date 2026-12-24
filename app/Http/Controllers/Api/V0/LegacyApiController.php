@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * LegacyApiController.php
  *
@@ -31,11 +33,9 @@ class LegacyApiController
     /**
      * Pass through api functions to api_functions.inc.php
      *
-     * @param  string  $method_name
-     * @param  array  $arguments
      * @return mixed
      */
-    public function __call($method_name, $arguments)
+    public function __call(string $method_name, array $arguments)
     {
         require base_path('/includes/init.php');
         require_once base_path('includes/html/api_functions.inc.php');

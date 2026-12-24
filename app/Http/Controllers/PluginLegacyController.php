@@ -23,7 +23,7 @@ class PluginLegacyController extends Controller
 
     public function __invoke(Request $request, ?Plugin $plugin): \Illuminate\Contracts\View\View
     {
-        if (! empty($plugin)) {
+        if ($plugin instanceof Plugin) {
             $plugin_path = \App\Facades\LibrenmsConfig::get('plugin_dir') . '/' . $plugin->plugin_name . '/' . $plugin->plugin_name . '.inc.php';
 
             if (is_file($plugin_path)) {

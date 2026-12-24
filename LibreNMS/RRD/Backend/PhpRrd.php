@@ -78,7 +78,7 @@ class PhpRrd extends Rrdtool
         $arguments = [...$this->daemon(), ...$arguments, ...$this->noOverwrite($rrd)];
         Log::debug("PHPRRD[%gcreate $rrd " . implode(' ', $arguments) . '%n]', ['color' => true]);
 
-        if (! $this->inRrdDir(fn () => rrd_create($rrd->relativePath(), $arguments))) {
+        if (! $this->inRrdDir(fn (): bool => rrd_create($rrd->relativePath(), $arguments))) {
             throw RrdException::parse(rrd_error());
         }
     }
@@ -156,8 +156,8 @@ class PhpRrd extends Rrdtool
         $graph->setOptions($options);
         try {
             $data = $this->inRrdDir($graph->saveVerbose(...));
-        } catch (\Exception $e) {
-            throw new RrdGraphException($e->getMessage());
+        } catch (\Exception $exception) {
+            throw new RrdGraphException($exception->getMessage());
         } finally {
             if ($timezone) {
                 putenv($savedTz === false ? 'TZ' : "TZ=$savedTz");
@@ -191,7 +191,7 @@ class PhpRrd extends Rrdtool
         }
 
         return array_map(
-            fn (array $values) => array_map(fn (float $value) => is_finite($value) ? $value : null, $values),
+            fn (array $values): array => array_map(fn (float $value): ?float => is_finite($value) ? $value : null, $values),
             array_column($export['data'], 'data', 'legend'),
         );
     }

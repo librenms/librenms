@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Polling\Method\Definitions;
 
 use App\View\FieldSchema\FieldDefinition;
@@ -11,6 +13,9 @@ final class IcmpDefinition extends PollingMethodDefinition
         return 'fa-arrow-right-arrow-left';
     }
 
+    /**
+     * @return FieldDefinition[]
+     */
     public function fields(): array
     {
         return [

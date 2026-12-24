@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * BgpTrapTest.php
  *
@@ -62,7 +64,7 @@ BGP4-MIB::bgpPeerState.$bgppeer->bgpPeerIdentifier established\n",
         );
 
         $bgppeer = $bgppeer->fresh(); // refresh from database
-        $this->assertEquals($bgppeer->bgpPeerState, 'established');
+        $this->assertEquals('established', $bgppeer->bgpPeerState);
     }
 
     public function testBgpDown(): void
@@ -88,7 +90,7 @@ BGP4-MIB::bgpPeerState.$bgppeer->bgpPeerIdentifier idle\n",
         );
 
         $bgppeer = $bgppeer->fresh(); // refresh from database
-        $this->assertEquals($bgppeer->bgpPeerState, 'idle');
+        $this->assertEquals('idle', $bgppeer->bgpPeerState);
     }
 
     public function testBgpUpNotification(): void
@@ -110,7 +112,7 @@ BGP4-MIB::bgpPeerState.$bgppeer->bgpPeerIdentifier idle\n",
         );
 
         $bgppeer = $bgppeer->fresh(); // refresh from database
-        $this->assertEquals($bgppeer->bgpPeerState, 'established');
+        $this->assertEquals('established', $bgppeer->bgpPeerState);
     }
 
     public function testBgpDownNotification(): void
@@ -132,6 +134,6 @@ BGP4-MIB::bgpPeerState.$bgppeer->bgpPeerIdentifier idle\n",
         );
 
         $bgppeer = $bgppeer->fresh(); // refresh from database
-        $this->assertEquals($bgppeer->bgpPeerState, 'idle');
+        $this->assertEquals('idle', $bgppeer->bgpPeerState);
     }
 }

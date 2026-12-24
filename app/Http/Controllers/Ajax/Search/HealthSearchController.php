@@ -24,7 +24,7 @@ class HealthSearchController extends GroupedSearchController
                 ->orWhere('sensor_class', 'like', $like)
                 ->orWhere('sensor_type', 'like', $like))
             ->orderBy('sensor_descr')->limit($limit)->get()
-            ->map(fn (Sensor $sensor) => [
+            ->map(fn (Sensor $sensor): array => [
                 'name' => $sensor->sensor_descr,
                 'subtitle' => implode(' · ', array_filter([$sensor->device?->display, $sensor->classDescr()])),
                 'icon' => 'fa fa-heartbeat',
@@ -39,7 +39,7 @@ class HealthSearchController extends GroupedSearchController
                 ->orWhere('sensor_class', 'like', $like)
                 ->orWhere('sensor_type', 'like', $like))
             ->orderBy('sensor_descr')->limit($limit)->get()
-            ->map(fn (WirelessSensor $sensor) => [
+            ->map(fn (WirelessSensor $sensor): array => [
                 'name' => $sensor->sensor_descr,
                 'subtitle' => implode(' · ', array_filter([$sensor->device?->display, $sensor->sensor_class->value])),
                 'icon' => 'fa fa-wifi',
@@ -53,7 +53,7 @@ class HealthSearchController extends GroupedSearchController
             ->where(fn (Builder $q) => $q->where('storage_descr', 'like', $like)
                 ->orWhere('storage_type', 'like', $like))
             ->orderBy('storage_descr')->limit($limit)->get()
-            ->map(fn (Storage $storage) => [
+            ->map(fn (Storage $storage): array => [
                 'name' => $storage->storage_descr,
                 'subtitle' => implode(' · ', array_filter([$storage->device?->display, $storage->storage_type])),
                 'icon' => 'fa fa-hdd-o',
@@ -68,7 +68,7 @@ class HealthSearchController extends GroupedSearchController
             ->where(fn (Builder $q) => $q->where('mempool_descr', 'like', $like)
                 ->orWhere('mempool_type', 'like', $like))
             ->orderBy('mempool_descr')->limit($limit)->get()
-            ->map(fn (Mempool $mempool) => [
+            ->map(fn (Mempool $mempool): array => [
                 'name' => $mempool->mempool_descr,
                 'subtitle' => implode(' · ', array_filter([$mempool->device?->display, $mempool->mempool_type])),
                 'icon' => 'fa fa-memory',
@@ -83,7 +83,7 @@ class HealthSearchController extends GroupedSearchController
             ->where(fn (Builder $q) => $q->where('processor_descr', 'like', $like)
                 ->orWhere('processor_type', 'like', $like))
             ->orderBy('processor_descr')->limit($limit)->get()
-            ->map(fn (Processor $processor) => [
+            ->map(fn (Processor $processor): array => [
                 'name' => $processor->processor_descr,
                 'subtitle' => implode(' · ', array_filter([$processor->device?->display, $processor->processor_type])),
                 'icon' => 'fa fa-microchip',

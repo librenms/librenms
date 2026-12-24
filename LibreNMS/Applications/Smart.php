@@ -89,7 +89,7 @@ class Smart extends ApplicationDefinition
 
         if ($disk === null) {
             $hasData = $data['has'] ?? [];
-            $graphs = array_intersect_key(self::ATTRIBUTES, array_filter($hasData, fn ($value) => $value === 1));
+            $graphs = array_intersect_key(self::ATTRIBUTES, array_filter($hasData, fn ($value): bool => $value === 1));
             if (isset($graphs['id190']) || isset($graphs['id194'])) {
                 $graphs = ['maxtemp' => 'Max Temp(C), Airflow Temperature or Device'] + $graphs;
             }

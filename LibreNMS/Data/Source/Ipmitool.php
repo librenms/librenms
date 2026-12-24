@@ -26,13 +26,10 @@
 
 namespace LibreNMS\Data\Source;
 
-use App\Facades\DeviceCache;
 use App\Facades\LibrenmsConfig;
-use App\Models\Device;
 use Illuminate\Contracts\Process\ProcessResult;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Process;
-use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Exceptions\IpmiConnectionFailed;
 use LibreNMS\Polling\Method\Config\IpmiConfig;
 use LibreNMS\Util\Binaries;
@@ -40,34 +37,25 @@ use LibreNMS\Util\Binaries;
 class Ipmitool
 {
     private readonly string $binary;
-    private ?string $type;
+    private string $type;
 
     public function __construct(
-        private readonly Device $device,
         private readonly IpmiConfig $method,
     ) {
         $this->binary = resolve(Binaries::class)->path('ipmitool');
         $this->type = $this->method->type;
     }
 
-    public static function init(?Device $device = null, ?IpmiConfig $config = null): ?self
+    /**
+     * The interface type, detected by the first command when the config does not set it.
+     */
+    public function type(): string
     {
-        $device ??= DeviceCache::getPrimary();
-        if ($config === null && ! $device->polling()->isEnabled(PollingMethodType::Ipmi)) {
-            return null;
-        }
-
-        $ipmi = $config ?? $device->polling()->get(PollingMethodType::Ipmi);
-        if (! $ipmi instanceof IpmiConfig || ! $ipmi->hostname) {
-            return null;
-        }
-
-        return new static($device, $ipmi);
+        return $this->type;
     }
 
     /**
      * @param  string[]  $commands
-     * @return string
      *
      * @throws IpmiConnectionFailed
      */
@@ -90,14 +78,6 @@ class Ipmitool
 
                 if ($result->successful()) {
                     $this->type = $ipmi_type;
-
-                    $method = $this->device->pollingMethod(PollingMethodType::Ipmi);
-                    if ($method) {
-                        $settings = $method->settings ?? [];
-                        $settings['type'] = $ipmi_type;
-                        $method->settings = $settings;
-                        $method->save();
-                    }
 
                     return $result->output();
                 }
@@ -145,7 +125,6 @@ class Ipmitool
 
     /**
      * @param  string[]  $args
-     * @param  string|null  $type
      * @return string[]
      */
     private function createCommand(array $args = [], ?string $type = null): array
@@ -194,8 +173,6 @@ class Ipmitool
 
     /**
      * @param  string[]  $commands
-     * @param  string|null  $ipmi_type
-     * @return ProcessResult
      */
     private function runCommand(array $commands, ?string $ipmi_type = null): ProcessResult
     {

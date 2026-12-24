@@ -40,7 +40,7 @@ class AvailabilityMapController extends Controller
     // Availability Map
     public function availabilityMap(Request $request): View
     {
-        if (! (Gate::allows('viewAny', Device::class) || Gate::allows('viewAny', Service::class))) {
+        if (! Gate::allows('viewAny', Device::class) && ! Gate::allows('viewAny', Service::class)) {
             abort(403);
         }
 

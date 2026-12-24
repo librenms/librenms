@@ -29,9 +29,12 @@ use App\Facades\PortCache;
 use App\Models\EntPhysical;
 use App\Models\Ipv6Address;
 use App\Models\PortPoe;
+use App\Models\Sensor;
 use App\Models\Transceiver;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
+use LibreNMS\Discovery\DiscoversSensors;
+use LibreNMS\Enum\SensorType;
 use LibreNMS\Exceptions\InvalidIpException;
 use LibreNMS\Interfaces\Discovery\Ipv6AddressDiscovery;
 use LibreNMS\Interfaces\Discovery\PoeDiscovery;
@@ -51,36 +54,27 @@ class EltexMes23xx extends Radlan implements TransceiverDiscovery, Ipv6AddressDi
         EntityMib::discoverEntityPhysical as discoverBaseEntityPhysical;
     }
 
-    protected function useEntLogicalIndexAsIfIndex(): bool
-    {
-        return false;
-    }
-
     public function discoverEntityPhysical(): Collection
     {
         $inventory = $this->discoverBaseEntityPhysical();
 
-        // add SFPs
+        // add in transceivers
         $trans = SnmpQuery::hideMib()->enumStrings()->cache()->walk('ELTEX-MES-PHYSICAL-DESCRIPTION-MIB::eltPhdTransceiverInfoTable')->table(1);
-        $switchIndex = $inventory->where('entPhysicalDescr', 'switch processor')->value('entPhysicalIndex'); // containedIn
-        $map = array_flip($this->getIfIndexEntPhysicalMap()); // map ifindex -> entphy index
+        $ifIndexToEntIndexMap = array_flip($this->getIfIndexEntPhysicalMap());
 
         foreach ($trans as $ifIndex => $data) {
-            $relPos = $inventory->where('entPhysicalIndex', $map[$ifIndex])->value('entPhysicalParentRelPos');
             $inventory->push(new EntPhysical([
-                'entPhysicalIndex' => $map[$ifIndex],
+                'entPhysicalIndex' => 1000000 + $ifIndex,
                 'entPhysicalDescr' => $data['eltPhdTransceiverInfoType'],
                 'entPhysicalClass' => 'sfp-cage',
                 'entPhysicalName' => strtoupper((string) $data['eltPhdTransceiverInfoConnectorType']),
-                'entPhysicalModelName' => StringHelpers::decodeSnmpHexText($data['eltPhdTransceiverInfoPartNumber'] ?? null),
-                'entPhysicalSerialNum' => $data['eltPhdTransceiverInfoSerialNumber'] ?? null,
-                'entPhysicalMfgName' => StringHelpers::decodeSnmpHexText($data['eltPhdTransceiverInfoVendorName'] ?? null),
-                'entPhysicalHardwareRev' => $data['eltPhdTransceiverInfoVendorRev'],
-                'entPhysicalAlias' => $data['eltPhdTransceiverInfoComplianceCode'],
+                'entPhysicalModelName' => StringHelpers::decodeSnmpHexText($data['eltPhdTransceiverInfoPartNumber']),
+                'entPhysicalSerialNum' => $data['eltPhdTransceiverInfoSerialNumber'],
+                'entPhysicalContainedIn' => $ifIndexToEntIndexMap[$ifIndex] ?? 0,
+                'entPhysicalMfgName' => $data['eltPhdTransceiverInfoVendorName'],
+                'entPhysicalHardwareRev' => StringHelpers::decodeSnmpHexText($data['eltPhdTransceiverInfoVendorRev']),
+                'entPhysicalParentRelPos' => 0,
                 'entPhysicalIsFRU' => 'true',
-                'entPhysicalVendorType' => 'zeroDotZero',
-                'entPhysicalContainedIn' => $switchIndex,
-                'entPhysicalParentRelPos' => $relPos,
                 'ifIndex' => $ifIndex,
             ]));
         }
@@ -90,12 +84,11 @@ class EltexMes23xx extends Radlan implements TransceiverDiscovery, Ipv6AddressDi
 
     public function discoverTransceivers(): Collection
     {
-        $map = array_flip($this->getIfIndexEntPhysicalMap()); // map ifindex -> entphy index
-
         return SnmpQuery::hideMib()->enumStrings()->cache()->walk('ELTEX-MES-PHYSICAL-DESCRIPTION-MIB::eltPhdTransceiverInfoTable')
-            ->mapTable(fn ($data, $ifIndex) => new Transceiver([
+            ->mapTable(fn ($data, $ifIndex): Transceiver => new Transceiver([
                 'port_id' => PortCache::getIdFromIfIndex($ifIndex, $this->getDevice()),
                 'index' => $ifIndex,
+                'type' => $data['eltPhdTransceiverInfoComplianceCode'] ?? null,
                 'connector' => $data['eltPhdTransceiverInfoConnectorType'] ? strtoupper((string) $data['eltPhdTransceiverInfoConnectorType']) : null,
                 'distance' => $data['eltPhdTransceiverInfoTransferDistance'] ?? null,
                 'model' => StringHelpers::decodeSnmpHexText($data['eltPhdTransceiverInfoPartNumber'] ?? null),
@@ -103,9 +96,64 @@ class EltexMes23xx extends Radlan implements TransceiverDiscovery, Ipv6AddressDi
                 'serial' => $data['eltPhdTransceiverInfoSerialNumber'] ?? null,
                 'vendor' => StringHelpers::decodeSnmpHexText($data['eltPhdTransceiverInfoVendorName'] ?? null),
                 'wavelength' => $data['eltPhdTransceiverInfoWaveLength'] ?? null,
-                'type' => $data['eltPhdTransceiverInfoComplianceCode'],
-                'entity_physical_index' => $map[$ifIndex],
+                'entity_physical_index' => 1000000 + $ifIndex, // see discoverEntityPhysical()
             ]));
+    }
+
+    /**
+     * @return Collection<int, Sensor>
+     */
+    #[DiscoversSensors('transceiver', SensorType::Current, SensorType::Dbm, SensorType::State, SensorType::Temperature, SensorType::Voltage)]
+    protected function discoverTransceiverSensors(): Collection
+    {
+        $tests = [
+            'rlPhyTestTableTransceiverTemp' => [SensorType::Temperature, 5, 'SfpTemp', 'rlPhyTestTableTransceiverTemp', 1, 'temperature'],
+            'rlPhyTestTableTransceiverSupply' => [SensorType::Voltage, 6, 'SfpVolt', 'rlPhyTestTableTransceiverSupply', 1000000, 'supply'],
+            'rlPhyTestTableTxBias' => [SensorType::Current, 7, 'SfpTxBias', 'rlPhyTestTableTxBias', 1000000, 'txBias'],
+            'rlPhyTestTableTxOutput' => [SensorType::Dbm, 8, 'SfpTxDbm', 'rlPhyTestTableTxOpticalPower', 1000, 'txOutput'],
+            'rlPhyTestTableRxOpticalPower' => [SensorType::Dbm, 9, 'SfpRxDbm', 'rlPhyTestTableRxOpticalPower', 1000, 'rxOpticalPower'],
+            'rlPhyTestTableLOS' => [SensorType::State, 11, 'SfpLOS', 'rlPhyTestGetTable', 1, ''],
+        ];
+
+        $thresholds = SnmpQuery::walk('ELTEX-MES-PHYSICAL-DESCRIPTION-MIB::eltPhdTransceiverThresholdTable')->throwIfConnectionError()->table(2);
+
+        return SnmpQuery::walk('RADLAN-PHY-MIB::rlPhyTestGetResult')->throwIfConnectionError()
+            ->mapTable(function (array $data, $ifIndex, $test) use ($tests, $thresholds): ?Sensor {
+                if (! isset($tests[$test])) {
+                    return null;
+                }
+
+                [$type, $testId, $name, $sensorType, $divisor, $threshold] = $tests[$test];
+                $limit = function (string $level) use ($thresholds, $ifIndex, $threshold, $divisor): int|float|null {
+                    $value = $thresholds[$ifIndex][$threshold]["ELTEX-MES-PHYSICAL-DESCRIPTION-MIB::eltPhdTransceiverThreshold$level"] ?? null;
+
+                    // 2147483647 is not available
+                    return $value === null || $value == 2147483647 ? null : $value / $divisor;
+                };
+
+                $sensor = new Sensor([
+                    'poller_type' => 'snmp',
+                    'sensor_class' => $type->value,
+                    'sensor_oid' => ".1.3.6.1.4.1.89.90.1.2.1.3.$ifIndex.$testId",
+                    'sensor_index' => $name . $ifIndex,
+                    'sensor_type' => $sensorType,
+                    'sensor_descr' => "$name-" . PortCache::getNameFromIfIndex($ifIndex, $this->getDevice()),
+                    'sensor_divisor' => $divisor,
+                    'sensor_multiplier' => 1,
+                    'sensor_limit_low' => $limit('LowAlarm'),
+                    'sensor_limit_low_warn' => $limit('LowWarning'),
+                    'sensor_limit_warn' => $limit('HighWarning'),
+                    'sensor_limit' => $limit('HighAlarm'),
+                    'sensor_current' => $data['RADLAN-PHY-MIB::rlPhyTestGetResult'] / $divisor,
+                    'entPhysicalIndex' => 1000000 + $ifIndex,
+                    'group' => 'transceiver',
+                ]);
+
+                return $type === SensorType::State ? $sensor->withStates([
+                    ['value' => 0, 'descr' => 'False', 'generic' => 0],
+                    ['value' => 1, 'descr' => 'True', 'generic' => 2],
+                ]) : $sensor;
+            })->filter()->values();
     }
 
     public function discoverIpv6Addresses(): Collection

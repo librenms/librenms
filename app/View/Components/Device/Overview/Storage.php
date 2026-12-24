@@ -13,7 +13,7 @@ use LibreNMS\Util\Number;
 class Storage extends Component
 {
     /**
-     * @var Collection<int, array{drive: \App\Models\Storage, description: string, percent: float, total: string, free: string, used: string}>
+     * @var Collection<int, array{drive: StorageModel, description: string, percent: float, total: string, free: string, used: string}>
      */
     public Collection $drives;
 

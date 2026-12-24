@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * QueryBuilderTest.php
  *
@@ -38,7 +40,7 @@ final class QueryBuilderTest extends TestCase
     public function testHasQueryData(): void
     {
         $this->assertNotEmpty(
-            $this->loadQueryData(),
+            self::loadQueryData(),
             'Could not load query builder test data from ' . self::$data_file
         );
     }
@@ -79,6 +81,9 @@ final class QueryBuilderTest extends TestCase
         $this->assertEquals($query[1], $qbq->getBindings(), 'Fluent bindings do not match');
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public static function loadQueryData(): array
     {
         $data = file_get_contents(self::basePath(self::$data_file));

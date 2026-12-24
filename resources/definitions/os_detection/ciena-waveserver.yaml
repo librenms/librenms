@@ -1,7 +1,9 @@
 os: ciena-waveserver
 text: 'Ciena Waveserver'
 icon: ciena
-ifname: true
+ports:
+    label:
+        source: ifName
 over:
     - { graph: device_bits, text: Traffic }
 type: optical
