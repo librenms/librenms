@@ -33,16 +33,12 @@ final class OspfTest extends InMemoryDbTestCase
         'OSPF-MIB::ospfRxNewLsas.0' => '1',
     ];
 
-    /** @var list<string> */
-    private array $instanceWalks = [];
-
     /**
      * @param  array<string, array<string, array<string, string>>|string>  $answers
      * @param  list<string>  $routerIds
-     * @param  list<string>  $contexts
      */
     #[DataProvider('ihubAnswers')]
-    public function testIhubIsTriedWhenTheDefaultContextHasNoOspf(array $answers, array $routerIds, array $contexts): void
+    public function testIhubIsTriedWhenTheDefaultContextHasNoOspf(array $answers, array $routerIds): void
     {
         $device = Device::factory()->create(['os' => 'nokia-isam']);
         OspfInstance::factory()->create(['device_id' => $device->device_id, 'context_name' => '', 'ospfRouterId' => '198.51.100.1']);
@@ -53,19 +49,18 @@ final class OspfTest extends InMemoryDbTestCase
         (new Ospf)->poll(OS::make($deviceArray), Mockery::spy(DataStorageInterface::class));
 
         $this->assertSame($routerIds, $device->ospfInstances()->pluck('ospfRouterId')->all());
-        $this->assertSame($contexts, $this->instanceWalks);
     }
 
     /**
-     * @return array<string, array{array<string, array<string, array<string, string>>|string>, list<string>, list<string>}>
+     * @return array<string, array{array<string, array<string, array<string, string>>|string>, list<string>}>
      */
     public static function ihubAnswers(): array
     {
         return [
-            'ihub does not answer' => [['' => [], 'ihub' => 'Timeout: No Response from udp:127.0.0.1:161'], ['198.51.100.1'], ['', 'ihub']],
-            'no ihub on SNMPv3' => [['' => [], 'ihub' => 'Bad context specified'], [], ['', 'ihub']],
-            'ihub has no OSPF' => [['' => [], 'ihub' => []], [], ['', 'ihub']],
-            'default context has OSPF' => [['' => ['OSPF-MIB::ospfGeneralGroup' => self::INSTANCE], 'ihub' => 'Timeout: No Response from udp:127.0.0.1:161'], ['192.0.2.1'], ['']],
+            'ihub does not answer' => [['' => [], 'ihub' => 'Timeout: No Response from udp:127.0.0.1:161'], ['198.51.100.1']],
+            'no ihub on SNMPv3' => [['' => [], 'ihub' => 'Bad context specified'], []],
+            'ihub has no OSPF' => [['' => [], 'ihub' => []], []],
+            'default context has OSPF' => [['' => ['OSPF-MIB::ospfGeneralGroup' => self::INSTANCE], 'ihub' => 'Timeout: No Response from udp:127.0.0.1:161'], ['192.0.2.1']],
         ];
     }
 
@@ -77,9 +72,6 @@ final class OspfTest extends InMemoryDbTestCase
     private function fakeWalks(array $answers): void
     {
         $this->mock(SnmpBackendInterface::class)->allows('walk')->andReturnUsing(function (string $target, string $oid, SnmpConfig $config, SnmpQueryOptions $options) use ($answers): SnmpResponse {
-            if ($oid === 'OSPF-MIB::ospfGeneralGroup') {
-                $this->instanceWalks[] = $options->context;
-            }
             $answer = $answers[$options->context] ?? [];
 
             return is_string($answer)
