@@ -30,7 +30,7 @@ final class GraphFactoryTest extends TestCase
 
     public function test_it_falls_back_to_legacy_graphs(): void
     {
-        $this->assertInstanceOf(LegacyGraph::class, (new GraphFactory)->graphFor(new GraphParameters(['type' => 'device_poller_perf'])));
+        $this->assertInstanceOf(LegacyGraph::class, (new GraphFactory)->graphFor(new GraphParameters(['type' => 'device_ucd_load'])));
     }
 
     public function test_it_rejects_unknown_graphs(): void
@@ -84,7 +84,7 @@ final class GraphFactoryTest extends TestCase
         $device = $factory->subtypes('device');
         $this->assertContains('processor', $device);
         $this->assertContains('netstat_ip', $device);
-        $this->assertContains('poller_perf', $device);
+        $this->assertContains('ucd_load', $device);
         $this->assertNotContains('auth', $device);
 
         $bill = $factory->subtypes('bill');

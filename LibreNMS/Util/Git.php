@@ -45,7 +45,7 @@ class Git
         $this->install_dir = realpath(__DIR__ . '/../..');
     }
 
-    public static function make(int $cache = 0): Git
+    public static function make(int $cache = 0): self
     {
         try {
             $git = app()->make('git'); // get the singleton
