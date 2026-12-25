@@ -90,9 +90,8 @@ class Gaia extends \LibreNMS\OS implements OSPolling
     {
         $ips = parent::discoverIpv4Addresses();
 
-        $vsids = SnmpQuery::mibs(['CHECKPOINT-MIB'])->hideMib()
-            ->walk('CHECKPOINT-MIB::svnNetIfVsid')->throwIfConnectionError()->values();
-        if (! self::isVirtualSystem($vsids)) {
+        $vsids = SnmpQuery::walk('CHECKPOINT-MIB::svnNetIfVsid')->throwIfConnectionError()->values();
+        if (collect($vsids)->min() < 1) {
             return $ips;
         }
 
@@ -104,25 +103,16 @@ class Gaia extends \LibreNMS\OS implements OSPolling
     }
 
     /**
-     * @param  array<int|string, mixed>  $vsids
-     */
-    public static function isVirtualSystem(array $vsids): bool
-    {
-        return collect($vsids)->map(fn ($vsid): int => (int) $vsid)->min() >= 1;
-    }
-
-    /**
      * @param  Collection<int, string>  $contextByPortId
      * @return Collection<int, Ipv4Address>
      */
     private function discoverClusterIps(Collection $contextByPortId): Collection
     {
-        return SnmpQuery::mibs(['CHECKPOINT-MIB'])->hideMib()->enumStrings()
-            ->walk('CHECKPOINT-MIB::haClusterIpTable')
+        return SnmpQuery::walk('CHECKPOINT-MIB::haClusterIpTable')
             ->throwIfConnectionError()
             ->mapTable(function ($data) use ($contextByPortId): ?Ipv4Address {
-                $ifName = $data['haClusterIpIfName'] ?? null;
-                $addr = $data['haClusterIpAddr'] ?? null;
+                $ifName = $data['CHECKPOINT-MIB::haClusterIpIfName'] ?? null;
+                $addr = $data['CHECKPOINT-MIB::haClusterIpAddr'] ?? null;
                 if (! $ifName || ! $addr || $addr === '0.0.0.0') {
                     return null;
                 }
@@ -135,7 +125,7 @@ class Gaia extends \LibreNMS\OS implements OSPolling
                 return new Ipv4Address([
                     'port_id' => $port_id,
                     'ipv4_address' => $addr,
-                    'ipv4_prefixlen' => $data['haClusterIpNetMask'] ?? '',
+                    'ipv4_prefixlen' => $data['CHECKPOINT-MIB::haClusterIpNetMask'] ?? '',
                     'context_name' => $contextByPortId->get($port_id, ''),
                 ]);
             })->filter();
