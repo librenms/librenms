@@ -57,8 +57,6 @@ class QueryBuilderFilter implements \JsonSerializable
     private readonly Schema $schema;
 
     /**
-     * QueryBuilderFilter constructor.
-     *
      * @param  string  $type  alert|group
      */
     public function __construct($type = 'alert')

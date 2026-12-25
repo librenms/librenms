@@ -153,9 +153,26 @@ class CveController extends TableController
             'severity' => sprintf('<span class="label %s">%s</span>', $labelClass, htmlspecialchars(ucfirst($model->severity))),
             'cvss_score' => $model->cvss_score !== null ? number_format($model->cvss_score, 1) : '',
             'published_at' => $model->published_at?->format('Y-m-d') ?? '',
-            'device_count' => (int) $model->getAttribute('device_count'),
+            'device_count' => $this->deviceCountLink($model),
             'summary' => htmlspecialchars((string) $model->summary),
         ];
+    }
+
+    /**
+     * The affected-device count, linked to the devices list filtered to this CVE
+     * when there is at least one accessible device. Zero is rendered plain.
+     */
+    private function deviceCountLink(Cve $model): string
+    {
+        $count = (int) $model->getAttribute('device_count');
+
+        if ($count === 0) {
+            return '0';
+        }
+
+        $url = route('devices', ['filter' => ['cves.cve_id' => ['eq' => $model->cve_id]]]);
+
+        return sprintf('<a href="%s">%d</a>', htmlspecialchars($url), $count);
     }
 
     /**

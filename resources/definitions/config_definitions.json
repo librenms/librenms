@@ -5406,6 +5406,19 @@
                 "value": "int|nullable|between:9,65535"
             }
         },
+        "mtu_options.fragmentation": {
+            "default": "default",
+            "group": "poller",
+            "section": "mtu",
+            "order": 2,
+            "type": "select",
+            "options": {
+                "default": "System Default",
+                "pmtu": "Allow with PMTU",
+                "allow": "Allow",
+                "deny": "Not Allowed"
+            }
+        },
         "mydomain": {
             "type": "text",
             "group": "discovery",
@@ -6019,6 +6032,13 @@
             "default": true,
             "type": "boolean"
         },
+        "poller_modules.mtu": {
+            "order": 26,
+            "group": "poller",
+            "section": "poller_modules",
+            "default": true,
+            "type": "boolean"
+        },
         "poller_modules.qos": {
             "order": 350,
             "group": "poller",
@@ -6558,6 +6578,17 @@
             "group": "poller",
             "section": "ports",
             "order": 0
+        },
+        "ports.version": {
+            "default": 1,
+            "group": "discovery",
+            "section": "ports",
+            "order": 0,
+            "type": "select",
+            "options": {
+                "1": "1",
+                "2": "2"
+            }
         },
         "ports_fdb_purge": {
             "default": 10,
