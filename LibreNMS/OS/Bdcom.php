@@ -81,15 +81,15 @@ class Bdcom extends OS implements TransceiverDiscovery
     #[DiscoversSensors('epon-onu', SensorType::Dbm)]
     protected function discoverEponOnuSensors(): Collection
     {
-        $rxPower = collect(SnmpQuery::walk('NMS-EPON-ONU::opModuleRxPower')->throwIfConnectionError()->pluck())
+        $rxPower = collect(SnmpQuery::walk('NMS-EPON-ONU::opModuleRxPower')->throwIfConnectionError()->pluck('NMS-EPON-ONU::opModuleRxPower'))
             ->reject(fn ($value): bool => in_array($value, ['0', '65535', '-65535'])); // no reading
 
         if ($rxPower->isEmpty()) {
             return new Collection;
         }
 
-        $macs = SnmpQuery::walk('NMS-EPON-ONU::onuID')->throwIfConnectionError()->pluck();
-        $names = collect(SnmpQuery::walk('NMS-EPON-LLID-ONU-BIND::llidOnuBindDesc')->throwIfConnectionError()->pluck())
+        $macs = SnmpQuery::walk('NMS-EPON-ONU::onuID')->pluck('NMS-EPON-ONU::onuID');
+        $names = collect(SnmpQuery::numericIndex()->walk('NMS-EPON-LLID-ONU-BIND::llidOnuBindDesc')->pluck('NMS-EPON-LLID-ONU-BIND::llidOnuBindDesc'))
             ->reject(fn ($name): bool => in_array($name, ['', 'N/A']))
             ->mapWithKeys(fn ($name, $index): array => [Str::after($index, '.') => $name]);
 
@@ -98,7 +98,6 @@ class Bdcom extends OS implements TransceiverDiscovery
             $name = $names->get(Mac::parseSnmp($macs[$ifIndex] ?? '')->oid());
 
             return new Sensor([
-                'poller_type' => 'snmp',
                 'sensor_class' => SensorType::Dbm->value,
                 'sensor_oid' => ".1.3.6.1.4.1.3320.101.10.5.1.5.$ifIndex",
                 'sensor_index' => "opModuleRxPower.$ifIndex",
@@ -106,7 +105,6 @@ class Bdcom extends OS implements TransceiverDiscovery
                 'sensor_descr' => $name === null ? "$port ONU RX" : "$port ONU RX - $name",
                 'group' => 'ONU Optical',
                 'sensor_divisor' => 10,
-                'sensor_multiplier' => 1,
                 'sensor_current' => $value / 10,
                 'entPhysicalIndex' => $ifIndex,
                 'entPhysicalIndex_measured' => 'ports',
