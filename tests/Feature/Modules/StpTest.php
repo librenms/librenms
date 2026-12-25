@@ -84,6 +84,22 @@ final class StpTest extends DBTestCase
         $this->assertSame(1, $this->device->stpInstances()->count());
     }
 
+    public function testCiscoVlanWithoutAnswerDoesNotStopOtherVlans(): void
+    {
+        $this->device->update(['os' => 'ios']);
+        Vlan::factory()->for($this->device)->create(['vlan_vlan' => 10]);
+        Vlan::factory()->for($this->device)->create(['vlan_vlan' => 20]);
+        $this->fakeSnmp([
+            '' => new SnmpResponse([]),
+            '10' => $this->timeout(),
+            '20' => new SnmpResponse(['BRIDGE-MIB::dot1dStpProtocolSpecification.0' => '3']),
+        ]);
+
+        new Stp()->discover($this->os());
+
+        $this->assertEquals([20], $this->device->stpInstances()->pluck('vlan')->all());
+    }
+
     public function testDiscoveryRemovesInstancesWhenStpIsGone(): void
     {
         $this->createInstance(null);

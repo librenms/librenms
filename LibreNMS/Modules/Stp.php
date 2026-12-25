@@ -66,8 +66,8 @@ class Stp implements Module
         try {
             $instances = $os->discoverStpInstances();
             $ports = $os->discoverStpPorts($instances);
-        } catch (SnmpConnectionException $snmpConnectionException) {
-            Log::warning('Device did not answer, STP was not updated: ' . $snmpConnectionException->getMessage());
+        } catch (SnmpConnectionException $e) {
+            Log::warning('Device did not answer, keeping the discovered STP data: ' . $e->getMessage());
 
             return;
         }

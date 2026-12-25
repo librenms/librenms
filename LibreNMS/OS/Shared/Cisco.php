@@ -704,9 +704,9 @@ class Cisco extends OS implements
             $vlan = (empty($vlan->vlan_vlan) || $vlan->vlan_vlan == '1') ? null : (string) $vlan->vlan_vlan;
             try {
                 $instance = parent::discoverStpInstances($vlan);
-            } catch (SnmpConnectionException $snmpConnectionException) {
+            } catch (SnmpConnectionException $e) {
                 if ($vlan === null) {
-                    throw $snmpConnectionException;
+                    throw $e;
                 }
 
                 continue; // some devices never answer for certain VLANs
