@@ -3,7 +3,6 @@ modules:
         data:
             -
                 percent_used: GS-UCM63XX-SNMP-MIB::sMemoryUsage
-                type: grandstream-ucm
                 descr: 'System Memory'
     os:
         hardware:
@@ -22,7 +21,6 @@ modules:
         data:
             -
                 percent_used: GS-UCM63XX-SNMP-MIB::sDiskUsage
-                type: Storage
                 descr: 'Data Disk'
     sensors:
         count:
@@ -98,7 +96,8 @@ modules:
                     descr: GS-UCM63XX-SNMP-MIB::sTrunksName
                     group: Trunks
                     state_name: grandstreamUcmTrunkStatus
-                    states: # the status is a string, text that is not listed is polled as 0
+                    # texts of "Trunk Status" in the UCM630x user manual, plus Disabled and Unregistered. Any other text is polled as 0
+                    states:
                         - { value: 0, generic: 3, descr: Unknown }
                         - { value: 1, generic: 0, descr: Registered }
                         - { value: 2, generic: 0, descr: Reachable }
@@ -107,3 +106,7 @@ modules:
                         - { value: 5, generic: 3, descr: Unmonitored }
                         - { value: 6, generic: 2, descr: Unregistered }
                         - { value: 7, generic: 2, descr: Unreachable }
+                        - { value: 8, generic: 0, descr: Busy }
+                        - { value: 9, generic: 2, descr: Unavailable }
+                        - { value: 10, generic: 2, descr: 'Unknown Error' }
+                        - { value: 11, generic: 2, descr: 'Unrecognized Trunk' }

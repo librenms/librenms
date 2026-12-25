@@ -386,6 +386,30 @@
                     "state_descr": "Unreachable",
                     "state_value": 7,
                     "state_generic_value": 2
+                },
+                {
+                    "state_name": "grandstreamUcmTrunkStatus",
+                    "state_descr": "Busy",
+                    "state_value": 8,
+                    "state_generic_value": 0
+                },
+                {
+                    "state_name": "grandstreamUcmTrunkStatus",
+                    "state_descr": "Unavailable",
+                    "state_value": 9,
+                    "state_generic_value": 2
+                },
+                {
+                    "state_name": "grandstreamUcmTrunkStatus",
+                    "state_descr": "Unknown Error",
+                    "state_value": 10,
+                    "state_generic_value": 2
+                },
+                {
+                    "state_name": "grandstreamUcmTrunkStatus",
+                    "state_descr": "Unrecognized Trunk",
+                    "state_value": 11,
+                    "state_generic_value": 2
                 }
             ]
         },
