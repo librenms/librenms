@@ -230,7 +230,7 @@ trait CiscoEntitySensorMib
             $limits['sensor_limit'] = $limits['other'];
         }
 
-        // some devices report the same value for every threshold, a low limit equal to the high limit is not useful
+        // some devices report one value for every threshold, a low limit equal to the high limit always alerts
         foreach (['sensor_limit_low' => 'sensor_limit', 'sensor_limit_low_warn' => 'sensor_limit_warn'] as $low => $high) {
             if (isset($limits[$low], $limits[$high]) && $limits[$low] == $limits[$high]) {
                 $limits[$low] = null; // explicit null, so a reset clears the old limit
