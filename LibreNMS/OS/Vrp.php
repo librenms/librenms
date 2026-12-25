@@ -229,7 +229,7 @@ class Vrp extends OS implements
             'HUAWEI-ENTITY-EXTENT-MIB::hwEntityMemSizeMega',
             'HUAWEI-ENTITY-EXTENT-MIB::hwEntityBomEnDesc',
             'ENTITY-MIB::entPhysicalName',
-        ])->mapTable(function (array $entry, int|string $index): ?Mempool {
+        ])->throwIfConnectionError()->mapTable(function (array $entry, int|string $index): ?Mempool {
             $usage = $entry['HUAWEI-ENTITY-EXTENT-MIB::hwEntityMemUsage'] ?? null;
             $sizeMega = $entry['HUAWEI-ENTITY-EXTENT-MIB::hwEntityMemSizeMega'] ?? null;
             $size = $sizeMega ?: $entry['HUAWEI-ENTITY-EXTENT-MIB::hwEntityMemSize'] ?? null;
