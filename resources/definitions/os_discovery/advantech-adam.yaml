@@ -1,109 +1,37 @@
 modules:
     os:
+        hardware: ADVANTECH-IO-COMMON-MIB::ioModuleIdentify.1
         version: ADVANTECH-IO-COMMON-MIB::firmwareVersion.1
-        hardware:
-            - ADVANTECH-IO-COMMON-MIB::firmwareIdentify.1
-            - ADVANTECH-IO-COMMON-MIB::ioModuleIdentify.1
-        hardware_template: '{{ ADVANTECH-IO-COMMON-MIB::ioModuleIdentify.1 }} {{ ADVANTECH-IO-COMMON-MIB::firmwareIdentify.1 }}'
-
     sensors:
         state:
             data:
                 -
                     oid: ADVANTECH-IO-COMMON-MIB::diTable
-                    value: ADVANTECH-IO-COMMON-MIB::diModeCode
-                    num_oid: '.1.3.6.1.4.1.10297.101.1.5.1.1.10.{{ $index }}'
-                    descr: 'Input {{ $index }} Mode'
-                    group: 'Digital Input'
-                    state_name: diModeCode
-                    states:
-                        - { descr: 'Digital Input',  value: 1, generic: 0 }
-                        - { descr: 'Counter',        value: 2, generic: 0 }
-                        - { descr: 'LowToHighLatch', value: 3, generic: 0 }
-                        - { descr: 'HighToLowLatch', value: 4, generic: 0 }
-                        - { descr: 'Frequency',      value: 5, generic: 0 }
-                -
-                    oid: ADVANTECH-IO-COMMON-MIB::doTable
-                    value: ADVANTECH-IO-COMMON-MIB::doModeCode
-                    num_oid: '.1.3.6.1.4.1.10297.101.1.6.1.1.6.{{ $index }}'
-                    descr: 'Output {{ $index }} Mode'
-                    group: 'Digital Output'
-                    state_name: doModeCode
-                    states:
-                        - { descr: 'Digital Output', value: 1, generic: 0 }
-                        - { descr: 'Pulse Output',   value: 2, generic: 0 }
-                        - { descr: 'LowToHighDelay', value: 3, generic: 0 }
-                        - { descr: 'HighToLowDelay', value: 4, generic: 0 }
-                -
-                    oid: ADVANTECH-IO-COMMON-MIB::counterTable
-                    value: ADVANTECH-IO-COMMON-MIB::counterModeCode
-                    num_oid: '.1.3.6.1.4.1.10297.101.1.7.1.1.9.{{ $index }}'
-                    descr: 'Counter {{ $index }} Mode'
-                    group: 'Counter'
-                    state_name: counterModeCode
-                    states:
-                        - { descr: 'Digital Input',  value: 1, generic: 0 }
-                        - { descr: 'Counter',        value: 2, generic: 0 }
-                        - { descr: 'LowToHighLatch', value: 3, generic: 0 }
-                        - { descr: 'HighToLowLatch', value: 4, generic: 0 }
-                        - { descr: 'Frequency',      value: 5, generic: 0 }
-        count:
-            data:
-                -
-                    oid: ADVANTECH-IO-COMMON-MIB::diTable
                     value: ADVANTECH-IO-COMMON-MIB::diValue
                     num_oid: '.1.3.6.1.4.1.10297.101.1.5.1.1.11.{{ $index }}'
-                    descr: 'Input {{ $index }} Value'
+                    descr: 'DI{{ ADVANTECH-IO-COMMON-MIB::diChannelIndex }}'
                     group: 'Digital Input'
-                    index: 'diValue.{{ $index }}'
-                    skip_values:
+                    state_name: diValue
+                    states:
+                        - { value: 0, descr: 'off', generic: 0 }
+                        - { value: 1, descr: 'on', generic: 0 }
+                    skip_values: # not on/off in counter and frequency mode
                         -
                             oid: ADVANTECH-IO-COMMON-MIB::diModeCode
-                            op: '=='
-                            value: 5
+                            op: 'in_array'
+                            value: [2, 5]
                 -
                     oid: ADVANTECH-IO-COMMON-MIB::doTable
                     value: ADVANTECH-IO-COMMON-MIB::doValue
                     num_oid: '.1.3.6.1.4.1.10297.101.1.6.1.1.11.{{ $index }}'
-                    descr: 'Output {{ $index }} Value'
+                    descr: 'DO{{ ADVANTECH-IO-COMMON-MIB::doChannelIndex }}'
                     group: 'Digital Output'
-                    index: 'doValue.{{ $index }}'
-                -
-                    oid: ADVANTECH-IO-COMMON-MIB::counterTable
-                    value: ADVANTECH-IO-COMMON-MIB::counterValue
-                    num_oid: '.1.3.6.1.4.1.10297.101.1.7.1.1.10.{{ $index }}'
-                    descr: 'Counter {{ $index }} Value'
-                    group: 'Counter'
-                    index: 'counterValue.{{ $index }}'
-                    skip_values:
+                    state_name: doValue
+                    states:
+                        - { value: 0, descr: 'off', generic: 0 }
+                        - { value: 1, descr: 'on', generic: 0 }
+                    skip_values: # the remaining pulses in pulse output mode
                         -
-                            oid: ADVANTECH-IO-COMMON-MIB::counterModeCode
-                            op: '=='
-                            value: 5
-        frequency:
-            data:
-                -
-                    oid: ADVANTECH-IO-COMMON-MIB::diTable
-                    value: ADVANTECH-IO-COMMON-MIB::diValue
-                    num_oid: '.1.3.6.1.4.1.10297.101.1.5.1.1.11.{{ $index }}'
-                    descr: 'Input {{ $index }} Value'
-                    group: 'Digital Input'
-                    index: 'diValue.{{ $index }}'
-                    skip_values:
-                        -
-                            oid: ADVANTECH-IO-COMMON-MIB::diModeCode
-                            op: '!='
-                            value: 5
-                -
-                    oid: ADVANTECH-IO-COMMON-MIB::counterTable
-                    value: ADVANTECH-IO-COMMON-MIB::counterValue
-                    num_oid: '.1.3.6.1.4.1.10297.101.1.7.1.1.10.{{ $index }}'
-                    descr: 'Counter {{ $index }} Value'
-                    group: 'Counter'
-                    index: 'counterValue.{{ $index }}'
-                    divisor: 10
-                    skip_values:
-                        -
-                            oid: ADVANTECH-IO-COMMON-MIB::counterModeCode
-                            op: '!='
-                            value: 5
+                            oid: ADVANTECH-IO-COMMON-MIB::doModeCode
+                            op: '='
+                            value: 2
