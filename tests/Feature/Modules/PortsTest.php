@@ -41,6 +41,7 @@ use LibreNMS\RRD\PortRrd;
 use LibreNMS\Tests\InMemoryDbTestCase;
 use LibreNMS\Util\Module;
 use Mockery;
+use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 final class PortsTest extends InMemoryDbTestCase
@@ -474,8 +475,10 @@ final class PortsTest extends InMemoryDbTestCase
             $this->assertEquals(0, $gone->fresh()->deleted);
         }
 
-        $this->fakeDevice($tables, failingWalks: $loop);
+        $backend = $this->fakeDevice($tables, failingWalks: $loop);
         new Ports()->discover($os);
+        // Only ifAlias of the two ports, not the columns the device does not have.
+        $backend->shouldHaveReceived('get')->twice();
 
         $this->assertDatabaseHas('ports', ['port_id' => $known->port_id, 'ifName' => 'eth1', 'ifAlias' => 'uplink', 'deleted' => 0]);
         $this->assertDatabaseHas('ports', ['device_id' => $device->device_id, 'ifName' => 'eth2', 'deleted' => 0]);
@@ -985,7 +988,7 @@ final class PortsTest extends InMemoryDbTestCase
      * @param  array<string, array<string, array<string, string>>>  $contexts  The tables of other contexts, an unknown context times out
      * @param  array<string, string>  $failingWalks  Like $failing, for walks only
      */
-    private function fakeDevice(array $tables, array $failing = [], array $contexts = [], array $failingWalks = []): void
+    private function fakeDevice(array $tables, array $failing = [], array $contexts = [], array $failingWalks = []): MockInterface
     {
         $respond = function (SnmpQueryOptions $options, array $oids, \Closure $select, array $failing) use ($tables, $contexts): SnmpResponse {
             $context = $options->context === '' ? $tables : $contexts[$options->context] ?? null;
@@ -1006,6 +1009,8 @@ final class PortsTest extends InMemoryDbTestCase
         $backend->allows('get')->andReturnUsing(fn (string $target, array $oids, SnmpConfig $config, SnmpQueryOptions $options): SnmpResponse => $respond(
             $options, $oids, fn (array $context, array $values): array => array_intersect_key($values, array_flip($oids)), $failing,
         ));
+
+        return $backend;
     }
 
     /** Count the queries of a poll that follows a poll of the same interfaces. */
@@ -1075,7 +1080,7 @@ final class PortsTest extends InMemoryDbTestCase
         return array_map(IfMibParser::toSample(...), array_column($rows, null, 'ifIndex'));
     }
 
-    private function os(Device $device, PollingMethodType $method = PollingMethodType::Snmp, ?PortDataSource $source = null): OS&Mockery\MockInterface
+    private function os(Device $device, PollingMethodType $method = PollingMethodType::Snmp, ?PortDataSource $source = null): OS&MockInterface
     {
         if (! $device->polling()->isEnabled($method)) {
             $device->setRelation('pollingMethods', collect([new DevicePollingMethod(['method_type' => $method, 'enabled' => true])]));

@@ -101,13 +101,15 @@ trait IfMib
             return [];
         }
         $excluded = $this->excludedIfXColumns();
-        $ifX = $excluded === [] ? ['ifXTable'] : array_diff(self::IF_X_COLUMNS, $excluded);
-        try {
-            $rawX = $this->walkPortColumns($this->ifMibOids($ifX), $context);
-        } catch (SnmpException) {
-            // Find the broken column, the others can still be walked.
-            $rawX = $this->walkPortColumns($this->ifMibOids(array_values(array_diff(self::IF_X_COLUMNS, $excluded))), $context, array_keys($raw));
+        $rawX = null;
+        if ($excluded === []) {
+            try {
+                $rawX = $this->walkPortColumns(['IF-MIB::ifXTable'], $context);
+            } catch (SnmpException) {
+                // One broken column fails the table walk, the others can still be walked.
+            }
         }
+        $rawX ??= $this->walkPortColumns($this->ifMibOids(array_values(array_diff(self::IF_X_COLUMNS, $excluded))), $context, array_keys($raw));
         $rows = IfMibParser::fromResponse(array_replace_recursive($raw, $rawX));
         // Polling reads the columns an interface reports, a 32-bit counter only where its 64-bit counter is missing or stuck at 0.
         // AirOS stops answering when one request asks for several columns it lacks.
@@ -277,6 +279,7 @@ trait IfMib
     /**
      * Walk each column. After a timeout the rest would likely time out too, so stop at the first one.
      * Some agents repeat an entry forever, a column that fails to walk is read with gets for the given interfaces.
+     * A column the device does not have is an empty walk, not a failed one.
      *
      * @param  list<string>  $columns
      * @param  list<int>  $indexes
