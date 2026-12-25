@@ -1,8 +1,11 @@
 os: exa
 text: Calix EXA
 type: network
-ifname: true
-empty_ifdescr: true
+ports:
+    label:
+        source: ifName
+    exclude:
+        empty_ifDescr: false
 icon: calix
 mib_dir: calix
 over:

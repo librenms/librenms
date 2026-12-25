@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * UpsTrapAlarmEntryRemovedTest.php
  *
@@ -30,8 +32,6 @@ final class UpsTrapAlarmEntryRemovedTest extends SnmpTrapTestCase
     /**
      * Test UpsTrapAlarmEntryRemoved handle for an untranslated OID, as seen from
      * some APC NMC firmware that encodes the trap OID as enterprise.0.specific.
-     *
-     * @return void
      */
     public function testUpsTrapAlarmEntryRemovedUntranslated(): void
     {
@@ -46,7 +46,7 @@ SNMPv2-SMI::snmpModules.18.1.3.0 10.0.0.1
 SNMPv2-SMI::snmpModules.18.1.4.0 public
 SNMPv2-MIB::snmpTrapEnterprise.0 SNMPv2-SMI::mib-2.33.2
 TRAP,
-            'upsAlarmCommunicationsLost: A problem has been encountered in the communications between the agent and the UPS. cleared',
+            'A problem has been encountered in the communications between the agent and the UPS. cleared',
             'Could not handle testUpsTrapAlarmEntryRemovedUntranslated trap',
             [Severity::Ok],
         );

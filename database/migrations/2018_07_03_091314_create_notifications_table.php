@@ -7,8 +7,6 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -16,7 +14,7 @@ return new class extends Migration
             DB::statement("SET TIME_ZONE='+00:00'"); // force UTC for default timestamp value
         }
 
-        Schema::create('notifications', function (Blueprint $table) {
+        Schema::create('notifications', function (Blueprint $table): void {
             $table->increments('notifications_id');
             $table->string('title')->default('');
             $table->text('body');
@@ -29,8 +27,6 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

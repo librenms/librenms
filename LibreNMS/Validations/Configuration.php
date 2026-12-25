@@ -33,25 +33,21 @@ use LibreNMS\Validator;
 
 class Configuration extends BaseValidation
 {
+    protected $directory = 'Configuration';
+    protected $name = 'configuration';
+
     /**
      * Validate this module.
      * To return ValidationResults, call ok, warn, fail, or result methods on the $validator
-     *
-     * @param  Validator  $validator
      */
     public function validate(Validator $validator): void
     {
-        // Test transports
-        if (LibrenmsConfig::get('alerts.email.enable') == true) {
-            $validator->warn('You have the old alerting system enabled - this is to be deprecated on the 1st of June 2015: https://groups.google.com/forum/#!topic/librenms-project/1llxos4m0p4');
-        }
-
         if (config('app.debug')) {
             $validator->warn('Debug enabled.  This is a security risk.');
         }
 
         if (Eloquent::isConnected() && ! \DB::table('devices')->exists()) {
-            $validator->warn('You have no devices.', 'Consider adding a device such as localhost: ' . $validator->getBaseURL() . '/addhost');
+            $validator->warn('You have no devices.', 'Consider adding a device such as localhost: ' . route('device.add'));
         }
 
         if (LibrenmsConfig::has('validation.encryption.test')) {
@@ -65,16 +61,15 @@ class Configuration extends BaseValidation
         } else {
             LibrenmsConfig::persist('validation.encryption.test', \Crypt::encryptString('librenms'));
         }
+
+        parent::validate($validator);
     }
 
-    /**
-     * @param  Validator  $validator
-     */
     private function failKeyChanged(Validator $validator): void
     {
         $validator->fail(
-            'APP_KEY does not match key used to encrypt data. APP_KEY must be the same on all nodes.',
-            'If you rotated APP_KEY, run lnms key:rotate to resolve.'
+            'APP_KEY does not match key used to encrypt secrets in the database. APP_KEY must be identical across all nodes and restored from backups.',
+            'If you rotated APP_KEY, run lnms key:rotate to re-encrypt stored secrets with the new key.'
         );
     }
 }
