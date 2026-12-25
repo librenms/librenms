@@ -21,6 +21,7 @@ modules:
             -
                 percent_used: HUAWEI-STORAGE-HARDWARE-MIB::hwInfoControllerMemoryUsage
                 descr: 'Controller {{ HUAWEI-STORAGE-HARDWARE-MIB::hwInfoControllerLocation }} memory'
+                class: controller # system pools are stacked in the device memory graph
                 warn_percent: 99 # used as cache, nearly full is normal
                 skip_values:
                     - { oid: HUAWEI-STORAGE-HARDWARE-MIB::hwInfoControllerMemoryUsage, op: '=', value: 4294967295 }
