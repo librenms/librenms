@@ -253,7 +253,7 @@ GRAPHQL;
      */
     private function recordUserInfo(array $user, string $type = 'changelog_users'): void
     {
-        $user_count = &$this->$type;
+        $user_count = &$this->{$type};
 
         $user_count[$user['login']] = isset($user_count[$user['login']])
             ? $user_count[$user['login']] + 1

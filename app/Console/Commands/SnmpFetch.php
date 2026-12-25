@@ -174,7 +174,7 @@ abstract class SnmpFetch extends LnmsCommand
             ->enumStrings()
             ->numeric($this->numeric)
             ->device($device)
-            ->$type($this->oids);
+            ->{$type}($this->oids);
     }
 
     protected function printDataLine(string $key, string $data, int $indent, string $color): void

@@ -58,7 +58,7 @@ class TransceiverObserver
         $details = [];
 
         foreach (self::IDENTITY_ATTRIBUTES as $attribute) {
-            $value = trim((string) ($original ? $transceiver->getOriginal($attribute) : $transceiver->$attribute));
+            $value = trim((string) ($original ? $transceiver->getOriginal($attribute) : $transceiver->{$attribute}));
             if ($value !== '') {
                 $details[] = "$attribute: $value";
             }

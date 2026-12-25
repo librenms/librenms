@@ -110,7 +110,7 @@ class WirelessSensor extends SensorModel implements HasSyncProtectedAttributes, 
 
     public function formatValue($field = 'sensor_current'): string
     {
-        $value = $this->$field;
+        $value = $this->{$field};
 
         if ($value === null) {
             return $field == 'sensor_current' ? 'NaN' : '-';

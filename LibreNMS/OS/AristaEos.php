@@ -161,7 +161,7 @@ class AristaEos extends Shared\Arista implements TransceiverDiscovery
         ] as $limit => $oid) {
             $value = $thresholds[$oid] ?? null;
             if (is_numeric($value) && abs($value) != 1000000000) {
-                $sensor->$limit = $dbm ? $limitDbm($value) : $value * $sensor->sensor_multiplier / $sensor->sensor_divisor;
+                $sensor->{$limit} = $dbm ? $limitDbm($value) : $value * $sensor->sensor_multiplier / $sensor->sensor_divisor;
             }
         }
 

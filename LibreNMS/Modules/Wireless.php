@@ -71,7 +71,7 @@ class Wireless implements Module, SupportsSubmodules
             if ($os instanceof $typeInterface) {
                 Log::info("{$type->value}: ");
                 $function = $this->getDiscoveryMethod($type->value);
-                $sensors = $os->$function();
+                $sensors = $os->{$function}();
 
                 // TODO update interfaces and remove this check
                 if (! is_array($sensors)) {
@@ -126,7 +126,7 @@ class Wireless implements Module, SupportsSubmodules
             if ($os instanceof $typeInterface) {
                 Log::info("$type: ");
                 $pollingMethod = $this->getPollingMethod($type);
-                $custom_polled_data = $os->$pollingMethod($type_sensors->all());
+                $custom_polled_data = $os->{$pollingMethod}($type_sensors->all());
                 foreach ($custom_polled_data as $sensor_id => $data) {
                     $sensor = $sensors->get($sensor_id);
                     $sensor->sensor_current = $data;

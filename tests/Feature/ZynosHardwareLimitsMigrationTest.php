@@ -71,7 +71,7 @@ final class ZynosHardwareLimitsMigrationTest extends DBTestCase
 
             $this->assertSame('No', $sensor->sensor_custom);
             foreach (Sensor::LIMITS as $limit) {
-                $this->assertEquals($fresh->$limit, $sensor->$limit, "$class $limit");
+                $this->assertEquals($fresh->{$limit}, $sensor->{$limit}, "$class $limit");
             }
             $this->assertSame(Severity::Ok, $sensor->currentStatus());
 

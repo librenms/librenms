@@ -52,8 +52,8 @@ class Iosxr extends Shared\Cisco implements OSDiscovery
                 ]);
 
                 foreach (Sensor::LIMITS as $limit) {
-                    $value = $sensor->$limit === null ? null : UserFuncHelper::apply('mw_to_dbm', $sensor->$limit * 1000);
-                    $dbm->$limit = $value === null ? null : round($value, 3);
+                    $value = $sensor->{$limit} === null ? null : UserFuncHelper::apply('mw_to_dbm', $sensor->{$limit} * 1000);
+                    $dbm->{$limit} = $value === null ? null : round($value, 3);
                 }
 
                 return $dbm;
