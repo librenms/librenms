@@ -16,7 +16,6 @@ modules:
                 percent_used: SONUS-SYSTEM-MIB::sonusSystemMemoryUtilCurrentStatisticsAverage
                 index: '{{ $index_string }}'
                 descr: '{{ $index_string }} memory'
-                warn_percent: 90
     sensors:
         state:
             data:
@@ -67,38 +66,28 @@ modules:
                         - { value: 3, generic: 2, descr: failed }
                         - { value: 4, generic: 3, descr: unknown }
                 -
-                    oid: SONUS-GEN2-NTP-SERVICES-MIB::sonusNtpPeerStatusTable
-                    value: SONUS-GEN2-NTP-SERVICES-MIB::sonusNtpPeerStatusState
-                    num_oid: '.1.3.6.1.4.1.2879.2.8.7.1.3.1.3.{{ $index }}'
-                    index: 'ntp.{{ $index }}'
-                    descr: '{{ $index_string }} NTP peer'
-                    state_name: sonusNtpPeerState
-                    states:
-                        - { value: 1, generic: 2, descr: outofsync }
-                        - { value: 2, generic: 0, descr: insync }
-                        - { value: 3, generic: 1, descr: reachable }
-                -
                     oid: SONUS-HA-MIB::sonusHighAvailabilityPortStatusTable
                     value: SONUS-HA-MIB::sonusHighAvailabilityPortStatusOosReason
                     num_oid: '.1.3.6.1.4.1.2879.2.8.10.1.1.1.6.{{ $index }}'
-                    index: 'haport.{{ $index_string }}.{{ $index_string:ss }}'
-                    descr: '{{ $index_string }} HA port'
+                    index: 'haport.{{ $index }}'
+                    descr: '{{ $index_string }} HA port {{ $index_string:ss }}'
                     state_name: sonusHaPortOosReason
                     states:
-                        - { value: 1, generic: 0, descr: up }
+                        - { value: 1, generic: 0, descr: na }
                         - { value: 4, generic: 2, descr: noSignal }
                         - { value: 5, generic: 2, descr: noRemoteResponse }
                 -
                     oid: SONUS-ADDRESS-CONTEXT::sonusAddressContextIpInterfaceGroupIpInterfaceStatusTable
                     value: SONUS-ADDRESS-CONTEXT::sonusAddressContextIpInterfaceGroupIpInterfaceStatusOperState
                     num_oid: '.1.3.6.1.4.1.2879.2.10.2.10.1.3.{{ $index }}'
+                    # up to three names of 23 characters, as numbers they do not fit in sensor_index
                     index: 'pktif.{{ $index_string }}.{{ $index_string:ss }}.{{ $index_string:sss }}'
                     descr: 'Packet interface {{ $index_string:sss }}'
                     state_name: sonusPktIfOperState
                     states:
                         - { value: 0, generic: 3, descr: 'null' }
                         - { value: 1, generic: 1, descr: admnEnabled }
-                        - { value: 2, generic: 2, descr: admnDisabled }
+                        - { value: 2, generic: 1, descr: admnDisabled }
                         - { value: 3, generic: 1, descr: remoteCreating }
                         - { value: 4, generic: 1, descr: remoteCreated }
                         - { value: 5, generic: 1, descr: resAllocating }
