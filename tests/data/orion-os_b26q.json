@@ -7,7 +7,7 @@
                     "sysObjectID": ".1.3.6.1.4.1.41970.1.1.10.1.793",
                     "sysDescr": "Orion Beta B26Q Device",
                     "sysContact": "<private>",
-                    "version": "12.4(1)B0101P1S5, Release(09180914)",
+                    "version": "12.4(1)B0101P1S5",
                     "hardware": "Orion Beta B26Q",
                     "features": null,
                     "location": "<private>",
@@ -43,7 +43,7 @@
                     "ifDuplex": null,
                     "ifMtu": null,
                     "ifType": "ethernetCsmacd",
-                    "ifAlias": "--- 010620231501 xxxx_1 trunk ---",
+                    "ifAlias": "Description 1",
                     "ifPhysAddress": null,
                     "ifLastChange": 0,
                     "ifVlan": null,
@@ -143,7 +143,7 @@
                     "ifDuplex": null,
                     "ifMtu": null,
                     "ifType": "ethernetCsmacd",
-                    "ifAlias": "--- 010620231502 xxxx_2 trunk ---",
+                    "ifAlias": "Description 2",
                     "ifPhysAddress": null,
                     "ifLastChange": 0,
                     "ifVlan": null,
@@ -243,7 +243,7 @@
                     "ifDuplex": null,
                     "ifMtu": null,
                     "ifType": "ethernetCsmacd",
-                    "ifAlias": "--- 010620231503 xxxx_3 trunk ---",
+                    "ifAlias": "Description 3",
                     "ifPhysAddress": null,
                     "ifLastChange": 0,
                     "ifVlan": null,
@@ -343,7 +343,7 @@
                     "ifDuplex": null,
                     "ifMtu": null,
                     "ifType": "ethernetCsmacd",
-                    "ifAlias": "--- 010620231504 xxxx_4 trunk ---",
+                    "ifAlias": "Description 4",
                     "ifPhysAddress": null,
                     "ifLastChange": 0,
                     "ifVlan": null,
@@ -443,7 +443,7 @@
                     "ifDuplex": null,
                     "ifMtu": null,
                     "ifType": "ethernetCsmacd",
-                    "ifAlias": "--- 010620231505 xxxx_5 trunk ---",
+                    "ifAlias": "Description 5",
                     "ifPhysAddress": null,
                     "ifLastChange": 0,
                     "ifVlan": null,
@@ -543,7 +543,7 @@
                     "ifDuplex": null,
                     "ifMtu": null,
                     "ifType": "ethernetCsmacd",
-                    "ifAlias": "free",
+                    "ifAlias": "Description 6",
                     "ifPhysAddress": null,
                     "ifLastChange": 0,
                     "ifVlan": null,
@@ -943,7 +943,7 @@
                     "ifDuplex": null,
                     "ifMtu": null,
                     "ifType": "ethernetCsmacd",
-                    "ifAlias": "Rezerv_for_MX204-1",
+                    "ifAlias": "Description 10",
                     "ifPhysAddress": null,
                     "ifLastChange": 0,
                     "ifVlan": null,
@@ -1043,7 +1043,7 @@
                     "ifDuplex": null,
                     "ifMtu": null,
                     "ifType": "ethernetCsmacd",
-                    "ifAlias": "Server_xxxx_1",
+                    "ifAlias": "Description 11",
                     "ifPhysAddress": null,
                     "ifLastChange": 0,
                     "ifVlan": null,
@@ -1143,7 +1143,7 @@
                     "ifDuplex": null,
                     "ifMtu": null,
                     "ifType": "ethernetCsmacd",
-                    "ifAlias": "Server_xxxx_2",
+                    "ifAlias": "Description 12",
                     "ifPhysAddress": null,
                     "ifLastChange": 0,
                     "ifVlan": null,
@@ -1243,7 +1243,7 @@
                     "ifDuplex": null,
                     "ifMtu": null,
                     "ifType": "ethernetCsmacd",
-                    "ifAlias": "Server_xxxx_3",
+                    "ifAlias": "Description 13",
                     "ifPhysAddress": null,
                     "ifLastChange": 0,
                     "ifVlan": null,
@@ -1443,7 +1443,7 @@
                     "ifDuplex": null,
                     "ifMtu": null,
                     "ifType": "ethernetCsmacd",
-                    "ifAlias": "--- 310520231420 xxxx_7 trunk ---",
+                    "ifAlias": "Description 15",
                     "ifPhysAddress": null,
                     "ifLastChange": 0,
                     "ifVlan": null,
@@ -1543,7 +1543,7 @@
                     "ifDuplex": null,
                     "ifMtu": null,
                     "ifType": "ethernetCsmacd",
-                    "ifAlias": "--- 310520231420 xxxx_8 trunk ---",
+                    "ifAlias": "Description 16",
                     "ifPhysAddress": null,
                     "ifLastChange": 0,
                     "ifVlan": null,
@@ -1643,7 +1643,7 @@
                     "ifDuplex": null,
                     "ifMtu": null,
                     "ifType": "ethernetCsmacd",
-                    "ifAlias": "### 202305071211 csw1 tgi1/0/17 trunk ###",
+                    "ifAlias": "Description 17",
                     "ifPhysAddress": null,
                     "ifLastChange": 0,
                     "ifVlan": null,
@@ -1843,7 +1843,7 @@
                     "ifDuplex": null,
                     "ifMtu": null,
                     "ifType": "ethernetCsmacd",
-                    "ifAlias": "### 202307061900 CSW5_Tgi0/19 trunk ###",
+                    "ifAlias": "Description 19",
                     "ifPhysAddress": null,
                     "ifLastChange": 0,
                     "ifVlan": null,
@@ -2043,7 +2043,7 @@
                     "ifDuplex": null,
                     "ifMtu": null,
                     "ifType": "ethernetCsmacd",
-                    "ifAlias": "StorageController1_port1",
+                    "ifAlias": "Description 21",
                     "ifPhysAddress": null,
                     "ifLastChange": 0,
                     "ifVlan": null,
@@ -2143,7 +2143,7 @@
                     "ifDuplex": null,
                     "ifMtu": null,
                     "ifType": "ethernetCsmacd",
-                    "ifAlias": "StorageController2_port1",
+                    "ifAlias": "Description 22",
                     "ifPhysAddress": null,
                     "ifLastChange": 0,
                     "ifVlan": null,
@@ -2243,7 +2243,7 @@
                     "ifDuplex": null,
                     "ifMtu": null,
                     "ifType": "ethernetCsmacd",
-                    "ifAlias": "reservation_mss_5gc",
+                    "ifAlias": "Description 23",
                     "ifPhysAddress": null,
                     "ifLastChange": 0,
                     "ifVlan": null,
@@ -2743,7 +2743,7 @@
                     "ifDuplex": null,
                     "ifMtu": null,
                     "ifType": "ethernetCsmacd",
-                    "ifAlias": "### 300520231312 MANAGEMENT csw4 asw4_Gi_46 ###",
+                    "ifAlias": "Description 8193",
                     "ifPhysAddress": null,
                     "ifLastChange": 0,
                     "ifVlan": null,
@@ -2847,7 +2847,7 @@
                     "ifDuplex": null,
                     "ifMtu": 9000,
                     "ifType": "ethernetCsmacd",
-                    "ifAlias": "--- 010620231501 xxxx_1 trunk ---",
+                    "ifAlias": "Description 1",
                     "ifPhysAddress": "f8f08273089c",
                     "ifLastChange": 916100,
                     "ifVlan": "1",
@@ -2947,7 +2947,7 @@
                     "ifDuplex": null,
                     "ifMtu": 9000,
                     "ifType": "ethernetCsmacd",
-                    "ifAlias": "--- 010620231502 xxxx_2 trunk ---",
+                    "ifAlias": "Description 2",
                     "ifPhysAddress": "f8f08273089c",
                     "ifLastChange": 916700,
                     "ifVlan": "1",
@@ -3047,7 +3047,7 @@
                     "ifDuplex": null,
                     "ifMtu": 9000,
                     "ifType": "ethernetCsmacd",
-                    "ifAlias": "--- 010620231503 xxxx_3 trunk ---",
+                    "ifAlias": "Description 3",
                     "ifPhysAddress": "f8f08273089c",
                     "ifLastChange": 917400,
                     "ifVlan": "1",
@@ -3147,7 +3147,7 @@
                     "ifDuplex": null,
                     "ifMtu": 9000,
                     "ifType": "ethernetCsmacd",
-                    "ifAlias": "--- 010620231504 xxxx_4 trunk ---",
+                    "ifAlias": "Description 4",
                     "ifPhysAddress": "f8f08273089c",
                     "ifLastChange": 917200,
                     "ifVlan": "1",
@@ -3247,7 +3247,7 @@
                     "ifDuplex": null,
                     "ifMtu": 9000,
                     "ifType": "ethernetCsmacd",
-                    "ifAlias": "--- 010620231505 xxxx_5 trunk ---",
+                    "ifAlias": "Description 5",
                     "ifPhysAddress": "f8f08273089c",
                     "ifLastChange": 916600,
                     "ifVlan": "806",
@@ -3347,7 +3347,7 @@
                     "ifDuplex": null,
                     "ifMtu": 9000,
                     "ifType": "ethernetCsmacd",
-                    "ifAlias": "free",
+                    "ifAlias": "Description 6",
                     "ifPhysAddress": "f8f08273089c",
                     "ifLastChange": 6600,
                     "ifVlan": "1",
@@ -3747,7 +3747,7 @@
                     "ifDuplex": null,
                     "ifMtu": 9000,
                     "ifType": "ethernetCsmacd",
-                    "ifAlias": "Rezerv_for_MX204-1",
+                    "ifAlias": "Description 10",
                     "ifPhysAddress": "f8f08273089c",
                     "ifLastChange": 23200,
                     "ifVlan": "1",
@@ -3847,7 +3847,7 @@
                     "ifDuplex": null,
                     "ifMtu": 9000,
                     "ifType": "ethernetCsmacd",
-                    "ifAlias": "Server_xxxx_1",
+                    "ifAlias": "Description 11",
                     "ifPhysAddress": "f8f08273089c",
                     "ifLastChange": 6000,
                     "ifVlan": "1",
@@ -3947,7 +3947,7 @@
                     "ifDuplex": null,
                     "ifMtu": 9000,
                     "ifType": "ethernetCsmacd",
-                    "ifAlias": "Server_xxxx_2",
+                    "ifAlias": "Description 12",
                     "ifPhysAddress": "f8f08273089c",
                     "ifLastChange": 912900,
                     "ifVlan": "806",
@@ -4047,7 +4047,7 @@
                     "ifDuplex": null,
                     "ifMtu": 9000,
                     "ifType": "ethernetCsmacd",
-                    "ifAlias": "Server_xxxx_3",
+                    "ifAlias": "Description 13",
                     "ifPhysAddress": "f8f08273089c",
                     "ifLastChange": 6000,
                     "ifVlan": "1",
@@ -4247,7 +4247,7 @@
                     "ifDuplex": null,
                     "ifMtu": 9000,
                     "ifType": "ethernetCsmacd",
-                    "ifAlias": "--- 310520231420 xxxx_7 trunk ---",
+                    "ifAlias": "Description 15",
                     "ifPhysAddress": "f8f08273089c",
                     "ifLastChange": 6100,
                     "ifVlan": "1",
@@ -4347,7 +4347,7 @@
                     "ifDuplex": null,
                     "ifMtu": 9000,
                     "ifType": "ethernetCsmacd",
-                    "ifAlias": "--- 310520231420 xxxx_8 trunk ---",
+                    "ifAlias": "Description 16",
                     "ifPhysAddress": "f8f08273089c",
                     "ifLastChange": 6100,
                     "ifVlan": "1",
@@ -4447,7 +4447,7 @@
                     "ifDuplex": null,
                     "ifMtu": 9000,
                     "ifType": "ethernetCsmacd",
-                    "ifAlias": "### 202305071211 csw1 tgi1/0/17 trunk ###",
+                    "ifAlias": "Description 17",
                     "ifPhysAddress": "f8f08273089c",
                     "ifLastChange": 6100,
                     "ifVlan": "1",
@@ -4647,7 +4647,7 @@
                     "ifDuplex": null,
                     "ifMtu": 9000,
                     "ifType": "ethernetCsmacd",
-                    "ifAlias": "### 202307061900 CSW5_Tgi0/19 trunk ###",
+                    "ifAlias": "Description 19",
                     "ifPhysAddress": "f8f08273089c",
                     "ifLastChange": 24600,
                     "ifVlan": "1",
@@ -4847,7 +4847,7 @@
                     "ifDuplex": null,
                     "ifMtu": 9000,
                     "ifType": "ethernetCsmacd",
-                    "ifAlias": "StorageController1_port1",
+                    "ifAlias": "Description 21",
                     "ifPhysAddress": "f8f08273089c",
                     "ifLastChange": 849000,
                     "ifVlan": "505",
@@ -4947,7 +4947,7 @@
                     "ifDuplex": null,
                     "ifMtu": 9000,
                     "ifType": "ethernetCsmacd",
-                    "ifAlias": "StorageController2_port1",
+                    "ifAlias": "Description 22",
                     "ifPhysAddress": "f8f08273089c",
                     "ifLastChange": 849500,
                     "ifVlan": "505",
@@ -5047,7 +5047,7 @@
                     "ifDuplex": null,
                     "ifMtu": 9000,
                     "ifType": "ethernetCsmacd",
-                    "ifAlias": "reservation_mss_5gc",
+                    "ifAlias": "Description 23",
                     "ifPhysAddress": "f8f08273089c",
                     "ifLastChange": 6200,
                     "ifVlan": "1",
@@ -5547,7 +5547,7 @@
                     "ifDuplex": null,
                     "ifMtu": 1500,
                     "ifType": "ethernetCsmacd",
-                    "ifAlias": "### 300520231312 MANAGEMENT csw4 asw4_Gi_46 ###",
+                    "ifAlias": "Description 8193",
                     "ifPhysAddress": "f8f08273089e",
                     "ifLastChange": 10600,
                     "ifVlan": null,
@@ -7960,7 +7960,7 @@
                     "sensor_index": "1.0.1",
                     "sensor_type": "orion-os",
                     "sensor_source": "yaml",
-                    "sensor_descr": "Temp 1 air_inlet",
+                    "sensor_descr": "air_inlet",
                     "group": null,
                     "category": null,
                     "sensor_divisor": 1,
@@ -7987,7 +7987,7 @@
                     "sensor_index": "1.0.2",
                     "sensor_type": "orion-os",
                     "sensor_source": "yaml",
-                    "sensor_descr": "Temp 2 board",
+                    "sensor_descr": "board",
                     "group": null,
                     "category": null,
                     "sensor_divisor": 1,
@@ -8014,7 +8014,7 @@
                     "sensor_index": "1.0.3",
                     "sensor_type": "orion-os",
                     "sensor_source": "yaml",
-                    "sensor_descr": "Temp 3 switch",
+                    "sensor_descr": "switch",
                     "group": null,
                     "category": null,
                     "sensor_divisor": 1,
@@ -8124,7 +8124,7 @@
                 {
                     "vlan_vlan": 59,
                     "vlan_domain": 1,
-                    "vlan_name": "---_Hypervisor_Network_---",
+                    "vlan_name": "VLAN0059",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
@@ -8138,42 +8138,42 @@
                 {
                     "vlan_vlan": 63,
                     "vlan_domain": 1,
-                    "vlan_name": "TSUP",
+                    "vlan_name": "VLAN0063",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 67,
                     "vlan_domain": 1,
-                    "vlan_name": "MM_NS_ESU",
+                    "vlan_name": "VLAN0067",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 68,
                     "vlan_domain": 1,
-                    "vlan_name": "APKZI-OUT",
+                    "vlan_name": "VLAN0068",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 69,
                     "vlan_domain": 1,
-                    "vlan_name": "buben",
+                    "vlan_name": "VLAN0069",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 71,
                     "vlan_domain": 1,
-                    "vlan_name": "uplink_pe_vtep",
+                    "vlan_name": "VLAN0071",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 255,
                     "vlan_domain": 1,
-                    "vlan_name": "VL_255_POC-external-clients_255",
+                    "vlan_name": "VLAN0255",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
@@ -8215,441 +8215,441 @@
                 {
                     "vlan_vlan": 505,
                     "vlan_domain": 1,
-                    "vlan_name": "VM-iSCSI",
+                    "vlan_name": "VLAN0505",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 507,
                     "vlan_domain": 1,
-                    "vlan_name": "MM_NS-APKZI_NS-stage1",
+                    "vlan_name": "VLAN0507",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 509,
                     "vlan_domain": 1,
-                    "vlan_name": "vtep0",
+                    "vlan_name": "VLAN0509",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 510,
                     "vlan_domain": 1,
-                    "vlan_name": "vtep1",
+                    "vlan_name": "VLAN0510",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 511,
                     "vlan_domain": 1,
-                    "vlan_name": "vxlan_001_1211",
+                    "vlan_name": "VLAN0511",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 512,
                     "vlan_domain": 1,
-                    "vlan_name": "vxlan_001_1212",
+                    "vlan_name": "VLAN0512",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 513,
                     "vlan_domain": 1,
-                    "vlan_name": "vtep_vkrl_00200",
+                    "vlan_name": "VLAN0513",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 514,
                     "vlan_domain": 1,
-                    "vlan_name": "vtep_vkrl_00201",
+                    "vlan_name": "VLAN0514",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 515,
                     "vlan_domain": 1,
-                    "vlan_name": "vtep_vkrl_00300",
+                    "vlan_name": "VLAN0515",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 521,
                     "vlan_domain": 1,
-                    "vlan_name": "vxlan_001_1221",
+                    "vlan_name": "VLAN0521",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 522,
                     "vlan_domain": 1,
-                    "vlan_name": "vxlan_001_1222",
+                    "vlan_name": "VLAN0522",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 611,
                     "vlan_domain": 1,
-                    "vlan_name": "vxlan_002_1211",
+                    "vlan_name": "VLAN0611",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 612,
                     "vlan_domain": 1,
-                    "vlan_name": "vxlan_002_1212",
+                    "vlan_name": "VLAN0612",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 621,
                     "vlan_domain": 1,
-                    "vlan_name": "vxlan_002_1221",
+                    "vlan_name": "VLAN0621",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 622,
                     "vlan_domain": 1,
-                    "vlan_name": "vxlan_002_1222",
+                    "vlan_name": "VLAN0622",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 626,
                     "vlan_domain": 1,
-                    "vlan_name": "vxlan_069_1231",
+                    "vlan_name": "VLAN0626",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 627,
                     "vlan_domain": 1,
-                    "vlan_name": "vxlan_069_1232",
+                    "vlan_name": "VLAN0627",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 628,
                     "vlan_domain": 1,
-                    "vlan_name": "vxlan_069_1233",
+                    "vlan_name": "VLAN0628",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 629,
                     "vlan_domain": 1,
-                    "vlan_name": "vxlan_069_1234",
+                    "vlan_name": "VLAN0629",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 630,
                     "vlan_domain": 1,
-                    "vlan_name": "vxlan_069_1241",
+                    "vlan_name": "VLAN0630",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 631,
                     "vlan_domain": 1,
-                    "vlan_name": "vxlan_069_1242",
+                    "vlan_name": "VLAN0631",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 632,
                     "vlan_domain": 1,
-                    "vlan_name": "vxlan_069_1243",
+                    "vlan_name": "VLAN0632",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 633,
                     "vlan_domain": 1,
-                    "vlan_name": "vxlan_069_1244",
+                    "vlan_name": "VLAN0633",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 634,
                     "vlan_domain": 1,
-                    "vlan_name": "VL_634_vxlan_079_1231",
+                    "vlan_name": "VLAN0634",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 635,
                     "vlan_domain": 1,
-                    "vlan_name": "VL_635_vxlan_079_1232",
+                    "vlan_name": "VLAN0635",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 636,
                     "vlan_domain": 1,
-                    "vlan_name": "VL_636_vxlan_080_1231",
+                    "vlan_name": "VLAN0636",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 637,
                     "vlan_domain": 1,
-                    "vlan_name": "VL_637_vxlan_080_1232",
+                    "vlan_name": "VLAN0637",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 666,
                     "vlan_domain": 1,
-                    "vlan_name": "ipv6-nd-test",
+                    "vlan_name": "VLAN0666",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 721,
                     "vlan_domain": 1,
-                    "vlan_name": "SCP/5GC_SIG(Nexign_1)",
+                    "vlan_name": "VLAN0721",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 722,
                     "vlan_domain": 1,
-                    "vlan_name": "SCP/5GC_SIG(Nexign_2)",
+                    "vlan_name": "VLAN0722",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 741,
                     "vlan_domain": 1,
-                    "vlan_name": "SCP/5GC_SIG(Nexign_3)",
+                    "vlan_name": "VLAN0741",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 742,
                     "vlan_domain": 1,
-                    "vlan_name": "SCP/5GC_SIG(Nexign_4)",
+                    "vlan_name": "VLAN0742",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 800,
                     "vlan_domain": 1,
-                    "vlan_name": "MGMT_vMSS",
+                    "vlan_name": "VLAN0800",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 802,
                     "vlan_domain": 1,
-                    "vlan_name": "MSS_PMDKS-MKM",
+                    "vlan_name": "VLAN0802",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 803,
                     "vlan_domain": 1,
-                    "vlan_name": "TEST_RIES_IT",
+                    "vlan_name": "VLAN0803",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 804,
                     "vlan_domain": 1,
-                    "vlan_name": "test_migration_mx",
+                    "vlan_name": "VLAN0804",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 805,
                     "vlan_domain": 1,
-                    "vlan_name": "vm_bek",
+                    "vlan_name": "VLAN0805",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 806,
                     "vlan_domain": 1,
-                    "vlan_name": "ries-eveng",
+                    "vlan_name": "VLAN0806",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 810,
                     "vlan_domain": 1,
-                    "vlan_name": "mss_gNB_CU_N2",
+                    "vlan_name": "VLAN0810",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 811,
                     "vlan_domain": 1,
-                    "vlan_name": "mss_gNB_CU_N3",
+                    "vlan_name": "VLAN0811",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 812,
                     "vlan_domain": 1,
-                    "vlan_name": "mss_5GC_N2",
+                    "vlan_name": "VLAN0812",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 813,
                     "vlan_domain": 1,
-                    "vlan_name": "mss_5GC_N3",
+                    "vlan_name": "VLAN0813",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 814,
                     "vlan_domain": 1,
-                    "vlan_name": "mss_5GC_N6",
+                    "vlan_name": "VLAN0814",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 815,
                     "vlan_domain": 1,
-                    "vlan_name": "NMS/HSM_5GC_core(YaCore)",
+                    "vlan_name": "VLAN0815",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 816,
                     "vlan_domain": 1,
-                    "vlan_name": "n2_cm_als",
+                    "vlan_name": "VLAN0816",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 817,
                     "vlan_domain": 1,
-                    "vlan_name": "n3_cm_als",
+                    "vlan_name": "VLAN0817",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 818,
                     "vlan_domain": 1,
-                    "vlan_name": "F2bis(c+u)",
+                    "vlan_name": "VLAN0818",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 819,
                     "vlan_domain": 1,
-                    "vlan_name": "f2bis_u_cm_als",
+                    "vlan_name": "VLAN0819",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 820,
                     "vlan_domain": 1,
-                    "vlan_name": "TEST_PMM1",
+                    "vlan_name": "VLAN0820",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 821,
                     "vlan_domain": 1,
-                    "vlan_name": "TEST_PMM2",
+                    "vlan_name": "VLAN0821",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 822,
                     "vlan_domain": 1,
-                    "vlan_name": "SBI_YaCore",
+                    "vlan_name": "VLAN0822",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 828,
                     "vlan_domain": 1,
-                    "vlan_name": "mss_CmAls2_f2bisU",
+                    "vlan_name": "VLAN0828",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 829,
                     "vlan_domain": 1,
-                    "vlan_name": "mss_CmAls2_f2bisC",
+                    "vlan_name": "VLAN0829",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 897,
                     "vlan_domain": 1,
-                    "vlan_name": "test_mpls",
+                    "vlan_name": "VLAN0897",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 899,
                     "vlan_domain": 1,
-                    "vlan_name": "Test_twamp",
+                    "vlan_name": "VLAN0899",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 913,
                     "vlan_domain": 1,
-                    "vlan_name": "n3_iperf_als_server",
+                    "vlan_name": "VLAN0913",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 916,
                     "vlan_domain": 1,
-                    "vlan_name": "n2_spo_cm_als",
+                    "vlan_name": "VLAN0916",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 917,
                     "vlan_domain": 1,
-                    "vlan_name": "n3_spo_cm_als",
+                    "vlan_name": "VLAN0917",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 918,
                     "vlan_domain": 1,
-                    "vlan_name": "iperf_N6_ALS",
+                    "vlan_name": "VLAN0918",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 1203,
                     "vlan_domain": 1,
-                    "vlan_name": "RCUS_N2",
+                    "vlan_name": "VLAN1203",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 1204,
                     "vlan_domain": 1,
-                    "vlan_name": "RCUS_N3",
+                    "vlan_name": "VLAN1204",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 1205,
                     "vlan_domain": 1,
-                    "vlan_name": "ptp_nexign",
+                    "vlan_name": "VLAN1205",
                     "vlan_type": null,
                     "vlan_state": 1
                 },
                 {
                     "vlan_vlan": 1834,
                     "vlan_domain": 1,
-                    "vlan_name": "VL_1834_MMNS-vrf-net-esu",
+                    "vlan_name": "VLAN1834",
                     "vlan_type": null,
                     "vlan_state": 1
                 }
@@ -8737,5 +8737,22 @@
                 }
             ]
         }
+    },
+    "processors": {
+        "discovery": {
+            "processors": [
+                {
+                    "hrDeviceIndex": 0,
+                    "processor_oid": ".1.3.6.1.4.1.41970.1.1.10.2.36.1.2.1.5.1",
+                    "processor_index": "1",
+                    "processor_type": "orion-os",
+                    "processor_usage": 20,
+                    "processor_descr": "Slot 0: Orion Beta B26Q, Cpu 0",
+                    "processor_precision": 1,
+                    "processor_perc_warn": 75
+                }
+            ]
+        },
+        "poller": "matches discovery"
     }
 }
