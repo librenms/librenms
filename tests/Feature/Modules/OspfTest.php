@@ -6,13 +6,13 @@ namespace LibreNMS\Tests\Feature\Modules;
 
 use App\Facades\DeviceCache;
 use App\Models\Device;
-use App\Models\OspfInstance;
 use LibreNMS\Data\Source\Snmp\SnmpBackendInterface;
 use LibreNMS\Data\Source\Snmp\SnmpQueryOptions;
 use LibreNMS\Data\Source\Snmp\SnmpResponse;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Modules\Ospf;
 use LibreNMS\OS;
+use LibreNMS\OS\NokiaIsam;
 use LibreNMS\Polling\Method\Config\SnmpConfig;
 use LibreNMS\Tests\InMemoryDbTestCase;
 use Mockery;
@@ -20,63 +20,84 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 final class OspfTest extends InMemoryDbTestCase
 {
-    private const array INSTANCE = [
-        'OSPF-MIB::ospfRouterId.0' => '192.0.2.1',
-        'OSPF-MIB::ospfAdminStat.0' => 'enabled',
-        'OSPF-MIB::ospfVersionNumber.0' => 'version2',
-        'OSPF-MIB::ospfAreaBdrRtrStatus.0' => 'false',
-        'OSPF-MIB::ospfASBdrRtrStatus.0' => 'false',
-        'OSPF-MIB::ospfExternLsaCount.0' => '0',
-        'OSPF-MIB::ospfExternLsaCksumSum.0' => '0',
-        'OSPF-MIB::ospfTOSSupport.0' => 'false',
-        'OSPF-MIB::ospfOriginateNewLsas.0' => '1',
-        'OSPF-MIB::ospfRxNewLsas.0' => '1',
+    private const array IHUB = [
+        'IP-MIB::ipAdEntIfIndex' => ['IP-MIB::ipAdEntIfIndex.192.0.2.1' => '1'],
+        'OSPF-MIB::ospfGeneralGroup' => [
+            'OSPF-MIB::ospfRouterId.0' => '192.0.2.1',
+            'OSPF-MIB::ospfAdminStat.0' => 'enabled',
+            'OSPF-MIB::ospfVersionNumber.0' => 'version2',
+            'OSPF-MIB::ospfAreaBdrRtrStatus.0' => 'false',
+            'OSPF-MIB::ospfASBdrRtrStatus.0' => 'false',
+            'OSPF-MIB::ospfExternLsaCount.0' => '0',
+            'OSPF-MIB::ospfExternLsaCksumSum.0' => '0',
+            'OSPF-MIB::ospfTOSSupport.0' => 'false',
+            'OSPF-MIB::ospfOriginateNewLsas.0' => '1',
+            'OSPF-MIB::ospfRxNewLsas.0' => '1',
+        ],
     ];
 
-    /**
-     * @param  array<string, array<string, array<string, string>>|string>  $answers
-     * @param  list<string>  $routerIds
-     */
-    #[DataProvider('ihubAnswers')]
-    public function testIhubIsTriedWhenTheDefaultContextHasNoOspf(array $answers, array $routerIds): void
+    public function testNokiaIsamKeepsOspfWhenTheIhubStopsAnswering(): void
     {
-        $device = Device::factory()->create(['os' => 'nokia-isam']);
-        OspfInstance::factory()->create(['device_id' => $device->device_id, 'context_name' => '', 'ospfRouterId' => '198.51.100.1']);
-        $this->fakeWalks($answers);
+        $os = $this->isam();
+        $this->discoverAndPoll($os, self::IHUB, self::IHUB);
+        $this->assertSame(['192.0.2.1'], $os->getDevice()->ospfInstances()->pluck('ospfRouterId')->all());
 
-        DeviceCache::setPrimary($device->device_id);
-        $deviceArray = DeviceCache::refresh($device->device_id)->toArray();
-        (new Ospf)->poll(OS::make($deviceArray), Mockery::spy(DataStorageInterface::class));
+        $timeout = 'Timeout: No Response from udp:127.0.0.1:161';
+        $this->discoverAndPoll($os, $timeout, $timeout);
+        $this->assertSame(['192.0.2.1'], $os->getDevice()->ospfInstances()->pluck('ospfRouterId')->all());
+    }
 
-        $this->assertSame($routerIds, $device->ospfInstances()->pluck('ospfRouterId')->all());
+    #[DataProvider('missingIhub')]
+    public function testNokiaIsamWithoutIhubIsNotAskedForItWhenPolling(string $error): void
+    {
+        $os = $this->isam();
+
+        $this->discoverAndPoll($os, $error, self::IHUB);
+
+        $this->assertSame(0, $os->getDevice()->ospfInstances()->count());
     }
 
     /**
-     * @return array<string, array{array<string, array<string, array<string, string>>|string>, list<string>}>
+     * @return array<string, array{string}>
      */
-    public static function ihubAnswers(): array
+    public static function missingIhub(): array
     {
         return [
-            'ihub does not answer' => [['' => [], 'ihub' => 'Timeout: No Response from udp:127.0.0.1:161'], ['198.51.100.1']],
-            'no ihub on SNMPv3' => [['' => [], 'ihub' => 'Bad context specified'], []],
-            'ihub has no OSPF' => [['' => [], 'ihub' => []], []],
-            'default context has OSPF' => [['' => ['OSPF-MIB::ospfGeneralGroup' => self::INSTANCE], 'ihub' => 'Timeout: No Response from udp:127.0.0.1:161'], ['192.0.2.1']],
+            'SNMPv2c times out' => ['Timeout: No Response from udp:127.0.0.1:161'],
+            'SNMPv3 rejects the context' => ['Bad context specified'],
         ];
     }
 
-    /**
-     * Answers per context, by walked OID. A context set to an error message fails every walk with it.
-     *
-     * @param  array<string, array<string, array<string, string>>|string>  $answers
-     */
-    private function fakeWalks(array $answers): void
+    private function isam(): NokiaIsam
     {
-        $this->mock(SnmpBackendInterface::class)->allows('walk')->andReturnUsing(function (string $target, string $oid, SnmpConfig $config, SnmpQueryOptions $options) use ($answers): SnmpResponse {
-            $answer = $answers[$options->context] ?? [];
+        $device = Device::factory()->create(['os' => 'nokia-isam']);
+        DeviceCache::setPrimary($device->device_id);
+        $deviceArray = DeviceCache::refresh($device->device_id)->toArray();
+        $os = OS::make($deviceArray);
+        $this->assertInstanceOf(NokiaIsam::class, $os);
 
-            return is_string($answer)
-                ? new SnmpResponse([], $answer, 1)
-                : new SnmpResponse($answer[$oid] ?? []);
+        return $os;
+    }
+
+    /**
+     * The answers of the ihub by walked OID or the error it fails with, the default context has no data.
+     *
+     * @param  array<string, array<string, string>>|string  $discovery
+     * @param  array<string, array<string, string>>|string  $polling
+     */
+    private function discoverAndPoll(NokiaIsam $os, array|string $discovery, array|string $polling): void
+    {
+        $ihub = $discovery;
+        $this->mock(SnmpBackendInterface::class)->allows('walk')->andReturnUsing(function (string $target, string $oid, SnmpConfig $config, SnmpQueryOptions $options) use (&$ihub): SnmpResponse {
+            if ($options->context !== 'ihub') {
+                return new SnmpResponse([]);
+            }
+
+            return is_string($ihub) ? new SnmpResponse([], $ihub, 1) : new SnmpResponse($ihub[$oid] ?? []);
         });
+
+        $os->discoverIpv4Addresses();
+        $ihub = $polling;
+        (new Ospf)->poll($os, Mockery::spy(DataStorageInterface::class));
     }
 }

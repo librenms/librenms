@@ -125,6 +125,10 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery, OspfContext
             if ($context === '') {
                 $response->throwIfConnectionError();
             }
+            if ($context === 'ihub' && ! $response->hasConnectionError()) {
+                // OSPF runs where the IP interfaces are
+                $device->setAttrib('ospf_context', $response->isEmpty() ? '' : 'ihub');
+            }
 
             $ips = $ips->merge($response->mapTable(function (array $data, int|string $ipAddr = '') use ($context, $device): ?Ipv4Address {
                 $addr = (string) ($data['IP-MIB::ipAdEntAddr'] ?? '');
@@ -147,8 +151,8 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery, OspfContext
         return $ips->filter();
     }
 
-    public function getOspfContexts(): array
+    public function getOspfContext(): string
     {
-        return ['', 'ihub'];
+        return $this->getDevice()->getAttrib('ospf_context', '');
     }
 }
