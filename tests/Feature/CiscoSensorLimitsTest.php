@@ -27,8 +27,8 @@ final class CiscoSensorLimitsTest extends InMemoryDbTestCase
 
         new Sensors()->discover($os);
         $sensor = $device->sensors()->sole();
-        $sensor->update(['sensor_limit_low' => 0.131, 'sensor_limit_low_warn' => 0.131, 'sensor_custom' => 'Reset']);
-        $os->getDevice()->unsetRelations();
+        $device->sensors()->update(['sensor_limit_low' => 0.131, 'sensor_limit_low_warn' => 0.131, 'sensor_custom' => 'Reset']);
+        $os->getDevice()->unsetRelation('sensors');
         new Sensors()->discover($os);
 
         $sensor->refresh();
