@@ -8,7 +8,6 @@ use App\Facades\DeviceCache;
 use App\Models\Device;
 use App\Models\DevicePollingMethod;
 use App\Models\Port;
-use App\Models\Sensor;
 use LibreNMS\Data\Source\Snmp\SnmpBackendInterface;
 use LibreNMS\Data\Source\Snmp\SnmpResponse;
 use LibreNMS\Enum\PollingMethodType;
@@ -17,22 +16,41 @@ use LibreNMS\Tests\InMemoryDbTestCase;
 
 final class AristaDomSensorsTest extends InMemoryDbTestCase
 {
-    public function testLaneSensorsAreLinkedToThePortWithoutBreakout(): void
+    public function testLaneSensorsAreLinkedToTheirPort(): void
     {
         $device = Device::factory()->create(['os' => 'arista_eos']);
         DevicePollingMethod::factory()->for($device)->create(['method_type' => PollingMethodType::Snmp]);
         DeviceCache::setPrimary($device->device_id);
-        foreach (['Ethernet1/1' => 1001, 'Ethernet3/1' => 3001, 'Ethernet3/2' => 3002, 'Ethernet25/1' => 25001, 'Ethernet25/3' => 25003] as $ifName => $ifIndex) {
+        $ports = [
+            'Ethernet1/1' => 1001, // 1x 100G
+            'Ethernet2/1' => 2001, 'Ethernet2/2' => 2002, 'Ethernet2/3' => 2003, 'Ethernet2/4' => 2004, // 4x 25G
+            'Ethernet3/1' => 3001, 'Ethernet3/3' => 3003, 'Ethernet3/5' => 3005, 'Ethernet3/7' => 3007, // 4x 100G with 2 lanes each
+            'Ethernet4/48' => 4048, 'Ethernet4/49/1' => 4049, // line card
+        ];
+        foreach ($ports as $ifName => $ifIndex) {
             Port::factory()->for($device)->create(['ifName' => $ifName, 'ifIndex' => $ifIndex]);
         }
 
-        $names = [
-            100301211 => 'DOM TX Bias Sensor for Ethernet1/1',
-            100301221 => 'DOM TX Bias Sensor for Ethernet1/2',
-            100301241 => 'DOM TX Bias Sensor for Ethernet1/4',
-            100303221 => 'DOM TX Bias Sensor for Ethernet3/2',
-            100325221 => 'DOM TX Bias Sensor for Ethernet25/2',
+        $sensors = [
+            'Ethernet1/1' => ['1001', 'DOM TX Bias  For Ethernet1/1'],
+            'Ethernet1/4' => ['1001', 'DOM TX Bias  For Ethernet1/1 lane 4'],
+            'Ethernet2/2' => ['2002', 'DOM TX Bias  For Ethernet2/2'],
+            'Ethernet3/2' => ['3001', 'DOM TX Bias  For Ethernet3/1 lane 2'],
+            'Ethernet3/3' => ['3003', 'DOM TX Bias  For Ethernet3/3'],
+            'Ethernet3/8' => ['3007', 'DOM TX Bias  For Ethernet3/7 lane 8'],
+            'Ethernet4/48' => ['4048', 'DOM TX Bias  For Ethernet4/48'],
+            'Ethernet4/49' => ['4049', 'DOM TX Bias  For Ethernet4/49'],
+            'Ethernet4/49/2' => ['4049', 'DOM TX Bias  For Ethernet4/49/1 lane 2'],
         ];
+        $lanes = ['Ethernet1' => 4, 'Ethernet2' => 4, 'Ethernet3' => 8, 'Ethernet4/48' => 1, 'Ethernet4/49' => 4];
+        $names = [];
+        foreach ($lanes as $transceiver => $count) {
+            for ($lane = 0; $lane < $count; $lane++) {
+                $names[] = "Lane $lane for Xcvr for $transceiver";
+                $names[] = "DOM TX Bias Sensor for $transceiver" . ($count > 1 ? '/' . ($lane + 1) : '');
+            }
+        }
+        $names[] = 'DOM TX Bias Sensor for Ethernet4/49';
         $columns = [
             'ENTITY-MIB::entPhysicalDescr' => $names,
             'ENTITY-MIB::entPhysicalName' => $names,
@@ -54,14 +72,11 @@ final class AristaDomSensorsTest extends InMemoryDbTestCase
         $this->app->instance(SnmpBackendInterface::class, $backend);
 
         $deviceArray = $device->toArray();
-        $sensors = OS::make($deviceArray)->discoverEntitySensors();
+        $discovered = OS::make($deviceArray)->discoverEntitySensors();
 
-        $this->assertSame([
-            '100301211' => ['1001', 'transceiver'],
-            '100301221' => ['1001', 'transceiver'],
-            '100301241' => ['1001', 'transceiver'],
-            '100303221' => ['3002', 'transceiver'],
-            '100325221' => ['100325221', 'SFPs'],
-        ], $sensors->mapWithKeys(fn (Sensor $sensor): array => [$sensor->sensor_index => [(string) $sensor->entPhysicalIndex, $sensor->group]])->all());
+        foreach ($sensors as $name => $expected) {
+            $sensor = $discovered->firstWhere('sensor_index', array_search("DOM TX Bias Sensor for $name", $names, true));
+            $this->assertSame($expected, [$sensor->entPhysicalIndex, $sensor->sensor_descr]);
+        }
     }
 }
