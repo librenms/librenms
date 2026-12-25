@@ -46,7 +46,8 @@ class Ricoh extends Printer
 
     /**
      * The ricohEngCounterType of the counters to discover. The rows of the table differ between models
-     * and a type can be in more than one row, so the type is the index of the sensor.
+     * and a type can be in more than one row, so the type is the index of the sensor. Only the first row
+     * of a type is used, so the row of a sensor does not change.
      */
     private const array COUNTER_TYPES = [
         201, // Copy: Black & White
@@ -91,7 +92,6 @@ class Ricoh extends Printer
                 continue;
             }
 
-            // only the first row of a type is used, so the row of a sensor does not change
             $seen[$type] = true;
             $value = $row['value'] ?? null;
 
