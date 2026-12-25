@@ -148,6 +148,18 @@ class UserFuncHelper
         return Number::cast(explode(',', $this->value_raw)[$channel] ?? '') * $this->sensor['sensor_multiplier'] / $this->sensor['sensor_divisor'];
     }
 
+    /**
+     * Minus infinity is no light when receiving (-60, below any limit) and not measured when transmitting
+     */
+    public function ifotecOpticalPower(): int|float|null
+    {
+        if ($this->value >= -60) {
+            return $this->value;
+        }
+
+        return str_starts_with((string) $this->sensor['sensor_index'], 'ifoSFPrx') ? -60 : null;
+    }
+
     public function hhmmssToMinutes(): int
     {
         [$h, $m, $s] = explode(':', $this->value_raw);
