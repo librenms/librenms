@@ -14,7 +14,6 @@ modules:
                     value: CORIANT-GROOVE-MIB::shelfPowerConsumptionPowerConsumptionCurrent
                     num_oid: '.1.3.6.1.4.1.42229.1.2.2.9.1.1.3.{{ $index }}'
                     descr: 'Shelf {{ $subindex15 }} Power Consumption'
-                    index: 'shelfPowerConsumptionCurrent.{{ $index }}'
 
         temperature:
             data:
@@ -152,5 +151,71 @@ modules:
                     value: CORIANT-GROOVE-MIB::ochOsQFactor
                     num_oid: '.1.3.6.1.4.1.42229.1.2.4.1.19.1.1.25.{{ $index }}'
                     descr: 'och-os-{{ $subindex0 }}/{{ $subindex1 }}/{{ $subindex3 }} Q-factor'
-                    index: 'ochOsQFactor.{{ $index }}'
                     skip_values: -99
+
+        ber:
+            data:
+                -
+                    oid: CORIANT-GROOVE-MIB::bitErrorRatePreFecTable
+                    value: CORIANT-GROOVE-MIB::bitErrorRatePreFecInstant
+                    num_oid: '.1.3.6.1.4.1.42229.1.2.13.1.1.1.1.{{ $index }}'
+                    descr: 'och-os-{{ $subindex0 }}/{{ $subindex1 }}/{{ $subindex3 }} PreFecBer'
+                    group: 'och-os-{{ $subindex0 }}/{{ $subindex1 }}/{{ $subindex3 }}'
+                    index: 'bitErrorRatePreFecInstant.{{ $index }}'
+                    skip_values:
+                        -
+                            oid: CORIANT-GROOVE-MIB::ochOsAdminStatus:0-3
+                            op: exists
+                            value: false
+                        -
+                            oid: CORIANT-GROOVE-MIB::portAdminStatus:0-3
+                            op: not_in_array
+                            value: [1, 3]
+                -
+                    oid: CORIANT-GROOVE-MIB::bitErrorRatePreFecTable
+                    value: CORIANT-GROOVE-MIB::bitErrorRatePreFecInstant
+                    num_oid: '.1.3.6.1.4.1.42229.1.2.13.1.1.1.1.{{ $index }}'
+                    descr: 'port-{{ $subindex0 }}/{{ $subindex1 }}/{{ $subindex3 }} PreFecBer'
+                    group: 'port-{{ $subindex0 }}/{{ $subindex1 }}/{{ $subindex3 }}'
+                    index: 'bitErrorRatePreFecInstant.{{ $index }}'
+                    skip_values:
+                        -
+                            oid: CORIANT-GROOVE-MIB::ochOsAdminStatus:0-3
+                            op: exists
+                            value: true
+                        -
+                            oid: CORIANT-GROOVE-MIB::portAdminStatus:0-3
+                            op: not_in_array
+                            value: [1, 3]
+                -
+                    oid: CORIANT-GROOVE-MIB::bitErrorRatePostFecTable
+                    value: CORIANT-GROOVE-MIB::bitErrorRatePostFecInstant
+                    num_oid: '.1.3.6.1.4.1.42229.1.2.13.2.1.1.1.{{ $index }}'
+                    descr: 'och-os-{{ $subindex0 }}/{{ $subindex1 }}/{{ $subindex3 }} PostFecBer'
+                    group: 'och-os-{{ $subindex0 }}/{{ $subindex1 }}/{{ $subindex3 }}'
+                    index: 'bitErrorRatePostFecInstant.{{ $index }}'
+                    skip_values:
+                        -
+                            oid: CORIANT-GROOVE-MIB::ochOsAdminStatus:0-3
+                            op: exists
+                            value: false
+                        -
+                            oid: CORIANT-GROOVE-MIB::portAdminStatus:0-3
+                            op: not_in_array
+                            value: [1, 3]
+                -
+                    oid: CORIANT-GROOVE-MIB::bitErrorRatePostFecTable
+                    value: CORIANT-GROOVE-MIB::bitErrorRatePostFecInstant
+                    num_oid: '.1.3.6.1.4.1.42229.1.2.13.2.1.1.1.{{ $index }}'
+                    descr: 'port-{{ $subindex0 }}/{{ $subindex1 }}/{{ $subindex3 }} PostFecBer'
+                    group: 'port-{{ $subindex0 }}/{{ $subindex1 }}/{{ $subindex3 }}'
+                    index: 'bitErrorRatePostFecInstant.{{ $index }}'
+                    skip_values:
+                        -
+                            oid: CORIANT-GROOVE-MIB::ochOsAdminStatus:0-3
+                            op: exists
+                            value: true
+                        -
+                            oid: CORIANT-GROOVE-MIB::portAdminStatus:0-3
+                            op: not_in_array
+                            value: [1, 3]

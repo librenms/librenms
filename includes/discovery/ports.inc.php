@@ -5,6 +5,7 @@ use App\Facades\DeviceCache;
 use App\Facades\LibrenmsConfig;
 use App\Models\PortGroup;
 use Illuminate\Support\Facades\Schema;
+use LibreNMS\OS\InfineraGroove;
 use LibreNMS\Ports\PortFilter;
 use LibreNMS\Util\ProgressList;
 
@@ -100,8 +101,8 @@ if ($device['os'] == 'wavence') {
 }
 
 // Get Infinera Groove client ports, it has no IF-MIB
-if ($device['os'] == 'infinera-groove') {
-    require base_path('includes/discovery/ports/infinera-groove.inc.php');
+if ($os instanceof InfineraGroove) {
+    $port_stats = $os->modifyPortData($port_stats);
 }
 
 // End Building SNMP Cache Array

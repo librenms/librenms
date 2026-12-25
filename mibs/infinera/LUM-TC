@@ -9,13 +9,39 @@ IMPORTS
 
 lumTcModule MODULE-IDENTITY
     LAST-UPDATED
-        "201812210000Z" -- Dec 21st 2018
+        "202306300000Z" -- June 30th 2023
     ORGANIZATION
         "Infinera Corporation"
     CONTACT-INFO
         "techsupport@infinera.com"
     DESCRIPTION
         "Common textual conventions."
+    REVISION
+        "202306300000Z" -- June 30th 2023
+    DESCRIPTION
+        "Changes made for release r38.0:
+         - Added Infinera XR supported formats, otuc1i, otuc1ix2, otuc2i, otuc1ix4 and otuc4i.
+         - Added xrStaticClientsGCC to FeatureSet
+         - Added ServiceRole, ModelOption and Subspectrum, XR support in XTM
+         - Added TrxMode textual convention"
+    REVISION
+        "202103310000Z" -- March 31st 2021
+    DESCRIPTION
+        "Changes made for release r36.0:
+         - Added FeatureSet
+         - Added SD-FEC format otuc
+         - Added InetAddressIPv6 textual convention"
+    REVISION
+        "201912300000Z" -- Dec 30th 2019
+    DESCRIPTION
+        "Changes made for release r34.0:
+         - Added signal format for fc32Gb
+         - Added ConnectorType for 3x32Gb"
+    REVISION
+        "201908300000Z" -- Aug 30th 2019
+    DESCRIPTION
+        "Changes made for release r33.1:
+         - Added missing wavelength for otdr filter 1611nm"
     REVISION
         "201812210000Z" -- Dec 21st 2018
     DESCRIPTION
@@ -282,6 +308,7 @@ LambdaFrequency ::= TEXTUAL-CONVENTION
         w1570 (1570),
         w1590 (1590),
         w1610 (1610),
+        w1611 (1611),
         ch871 (18710),
         ch873 (18730),
         ch875 (18750),
@@ -590,6 +617,35 @@ SignalFormat ::= TEXTUAL-CONVENTION
 
         otuj2 - Proprietary 200G+SDFEC, 16QAM used in Acacia AC200
 
+        fc32Gb - 28.05 Gbps signal
+
+        clearChannel32GbFc - 28.05 Gbps signal
+
+        lan400GbE - 400 Gigabit Ethernet LAN signal
+
+        flexO4 - 400G OTN signal
+
+        flexO2 - 200G OTN signal
+
+        openZRplus400 - 400G Open ZR plus signal
+
+        openZRplus200 - 200G Open ZR plus signal
+
+        lan25GbE - 25 Gigabit Ethernet LAN signal
+        otuC2 - 200G SD FEC signal
+
+        otuC4 - 400G SD FEC signal
+
+        otuC1i - Proprietary 100G SD-FEC, QPSK open XR format.
+
+        otuC1ix2 - Proprietary 200G (2x100G clients) SD-FEC, QPSK/16QAM open XR format.
+
+        otuC2i - Proprietary 200G Flex (1x200G clients) SD-FEC, QPSK/16QAM open XR format.
+
+        otuC1ix4 - Proprietary 400G (4x100G clients) SD-FEC, 16QAM open XR format.
+
+        otuC4i - Proprietary 400G Flex (1x400G clients) SD-FEC, 16QAM open XR format.
+
         notApplicable - Board does not used signal format on line. Used in SNMP.
 
 "
@@ -674,8 +730,31 @@ SignalFormat ::= TEXTUAL-CONVENTION
         otu4SdFec (78),
         otuj1 (79),
         otuj2 (80),
+        fc32Gb (81),
+        clearChannel32GbFc (82),
+        lan400GbE (83),
+        flexO4 (84),
+        flexO2 (85),
+        openZRplus400 (86),
+        openZRplus200 (87),
+        lan25GbE (88),
+        otuC2 (89),
+        otuC4 (90),
+        otuC1i (91),
+        otuC2i (92),
+        otuC1ix2 (93),
+        otuC4i   (94),
+        otuC1ix4 (95),
         notApplicable (2147483647)
       }
+
+InterleaverMode ::= TEXTUAL-CONVENTION
+    STATUS current
+    DESCRIPTION
+        "Defines the interleaver mode"
+    SYNTAX INTEGER {
+           xtm (0),
+           nonXtm(1) }
 
 TrxMedia ::= TEXTUAL-CONVENTION
     STATUS current
@@ -774,6 +853,14 @@ EnableDisable ::= TEXTUAL-CONVENTION
                     disabled (1),
                     enabled (2) }
 
+OtherMccp ::= TEXTUAL-CONVENTION
+    STATUS       current
+    DESCRIPTION
+        "Represents a boolean value."
+    SYNTAX      INTEGER {
+                    igmpMldDiscard (1),
+                    igmpMldTransparent (2) }
+
 SyncSourceState ::= TEXTUAL-CONVENTION
     STATUS       current
     DESCRIPTION
@@ -827,6 +914,28 @@ AdminStatusWithNA ::= TEXTUAL-CONVENTION
 
     SYNTAX  INTEGER {
                     down (1),
+                    service (2),
+                    up (3),
+                    notApplicable (2147483647) }
+
+ AdminStatusWithOutDown ::= TEXTUAL-CONVENTION
+    STATUS current
+    DESCRIPTION
+        "The administrative state for an interface.
+
+        service - The board/interface is activated but
+        alarms are suppressed. Intended for use during
+        service or re-configuration. When service is
+        concluded adminStatus should be set to 'up'
+        again.
+
+        up - The interface should be activated when
+        it becomes available. Alarms are not suppressed.
+
+        notApplicable - used to tell that attribute
+        is not used in current configuration."
+
+    SYNTAX  INTEGER {
                     service (2),
                     up (3),
                     notApplicable (2147483647) }
@@ -1620,6 +1729,40 @@ TrxMediaWithNA ::= TEXTUAL-CONVENTION
 	   notAvailable (2147483646),
            notApplicable (2147483647) }
 
+AutoLambdaCapability ::= TEXTUAL-CONVENTION
+    STATUS current
+    DESCRIPTION
+        "Defines the auto lambda capability of the TRX
+
+        none           - Inserted TRX does not support auto lambda
+        notApplicable  - Interface does not support auto lambda or TRX is not inserted
+        dualEndedPeer  - TRX for dual ended peer auto lambda
+        singleEndedTee - TRX for single ended tail-end equipment auto lambda
+        singleEndedHee - TRX for single ended head-end equipment auto lambda"
+    SYNTAX INTEGER {
+           none (0),
+           notApplicable (1),
+           dualEndedPeer (2),
+           singleEndedTee (3),
+           singleEndedHee (4)
+    }
+
+AutoLambdaState ::= TEXTUAL-CONVENTION
+    STATUS current
+    DESCRIPTION
+        "Defines the auto lambda state of the TRX
+
+        none           - Inserted TRX does not support auto lambda
+        notApplicable  - Interface does not support auto lambda or TRX is not inserted
+        searching      - Searching auto lambda state
+        locked         - Locked auto lambda state"
+    SYNTAX INTEGER {
+           none (0),
+           notApplicable (1),
+           searching (2),
+           locked (3)
+    }
+
 FecType ::= TEXTUAL-CONVENTION
     STATUS current
     DESCRIPTION
@@ -1638,6 +1781,10 @@ FecType ::= TEXTUAL-CONVENTION
 
         sdFec    -  Proprietary Soft Decision FEC scheme.
 
+        oFec     -  Open FEC (defined by OpenROADM MSA)
+
+        cFec     -  concatenated FEC (defined by G709.3)
+
         notApplicable (2147483647) is used when fectype is
         not used in current configuration."
 
@@ -1647,6 +1794,8 @@ FecType ::= TEXTUAL-CONVENTION
            g9751I4 (2),
 	       g9751I7 (3),
 	       sdFec (4),
+	       oFec (5),
+	       cFec (6),
            notApplicable (2147483647) }
 
 TruthValueWithNA ::= TEXTUAL-CONVENTION
@@ -2019,10 +2168,16 @@ BerLevelMTOSI ::= TEXTUAL-CONVENTION
          rxBerLevel3 = 1E-15
 
          OSNRMargin1 = 0.5 dB margin with respect to FEC cliff
-         OSNRMargin1 = 1.0 dB margin with respect to FEC cliff
+         OSNRMargin2 = 1.0 dB margin with respect to FEC cliff
+
+         QMargin1 = 0.5 dB Q margin with respect to the FEC threshold
+         QMargin2 = 0.3 dB Q margin with respect to the FEC threshold
 
 "
     SYNTAX INTEGER {
+        qMargin1 (1),
+        qMargin2 (2),
+
         osnrMargin1 (5),
         osnrMargin2 (10),
 
@@ -2100,7 +2255,8 @@ OpticalLayerMappingType ::= TEXTUAL-CONVENTION
            undefined (0),
            fourOpticalLanes (1),
            tenOpticalLanes (2),
-           singleOpticalChannel (3)
+           singleOpticalChannel (3),
+           eightOpticalLanes (4)
     }
 
 PhysicalLayerMappingType ::= TEXTUAL-CONVENTION
@@ -2164,6 +2320,8 @@ TrxRxState ::= TEXTUAL-CONVENTION
         adConverterReady        (5),
         dispersionCompensated   (6),
         ready                   (7),
+        lowPower                (8),
+        waitingForInputSignal   (9),
         notApplicable           (2147483647)
     }
 
@@ -2187,6 +2345,10 @@ TrxTxState ::= TEXTUAL-CONVENTION
         laserReady      (5),
         laserBiasReady  (6),
         ready           (7),
+        lowPower        (8),
+        highPowerUp     (9),
+        txOff           (10),
+        txTurnOn        (11),
         notApplicable   (2147483647)
 
     }
@@ -2287,7 +2449,20 @@ ConnectorType ::= TEXTUAL-CONVENTION
     SYNTAX INTEGER {
         connector4x10Gb    (1),
         connector1x100Gb   (2),
+        connector3x32Gb    (3),
         notApplicable      (2147483647)
+     }
+
+FeatureSet ::= TEXTUAL-CONVENTION
+    STATUS current
+    DESCRIPTION
+        "Feature set"
+
+    SYNTAX INTEGER {
+        staticClientsNoGCCa (0),
+        dynamicClientsGCCa (1),
+        xrStaticClientsGCC (2),
+        notApplicable (2147483647)
      }
 
 Platform ::= TEXTUAL-CONVENTION
@@ -2306,7 +2481,117 @@ Platform ::= TEXTUAL-CONVENTION
         culessTU4          (8),
         pizzaboxFHA1UDC    (9),
         pizzaboxEMXP1UDC   (10),
-        pizzaboxHDEA1600   (11)
+        pizzaboxHDEA1600   (11),
+        pizzaboxEMXP800XH  (12),
+        pizzaboxOA2H       (13)
+    }
+
+XCBandFrequencyRange ::= TEXTUAL-CONVENTION
+    DISPLAY-HINT "d"
+    STATUS      current
+    DESCRIPTION
+        "Extended C band frequency range"
+
+    SYNTAX Unsigned32 (191325000..196125000)
+
+InetAddressIPv6	::= TEXTUAL-CONVENTION
+    DISPLAY-HINT "2x:2x:2x:2x:2x:2x:2x:2x"
+    STATUS current
+    DESCRIPTION
+	"Represents an IPv6 network address:
+
+          Octets   Contents         Encoding
+          1-16     IPv6 address     network-byte order
+
+   The corresponding InetAddressType value is ipv6(2).
+
+   This textual convention SHOULD NOT be used directly in object
+   definitions, as it restricts addresses to a specific format.
+   However, if it is used, it MAY be used either on its own or in
+   conjunction with InetAddressType, as a pair."
+          SYNTAX          OCTET STRING (SIZE (16))
+
+FlexibleCenterFrequencyRangeWithNA ::= TEXTUAL-CONVENTION
+    DISPLAY-HINT "d"
+    STATUS      current
+    DESCRIPTION
+        "Flexible center frequency range.
+        0 signifies an undefined flexible frequency"
+
+    SYNTAX Unsigned32 ( 2147483646 | 2147483647 | 191350000..196100000 | 0 )
+
+MeasurementStatusWithNA ::= TEXTUAL-CONVENTION
+    STATUS current
+    DESCRIPTION
+        "Defines the status of latest measurement.
+
+        success       - The measurement was successful.
+
+        failed        - The measurement failed.
+
+        notApplicable - used to tell that attribute is
+                        not used in current configuration.
+
+        notAvailable  - used to tell that it is not possible
+                        to read attribute at the moment."
+
+    SYNTAX INTEGER {
+           success (1),
+           failed (2),
+           notAvailable (2147483646),
+           notApplicable (2147483647)
+      }
+
+ ModelOption ::= TEXTUAL-CONVENTION
+    STATUS current
+    DESCRIPTION
+        "Services using XR pluggables."
+    SYNTAX INTEGER {
+           p2p (1),
+           p2mp (2)
+    }
+
+ServiceRole ::= TEXTUAL-CONVENTION
+    STATUS current
+    DESCRIPTION
+        "Service role."
+    SYNTAX INTEGER {
+           hub (1),
+           leaf (2)
+    }
+
+NetworkXc ::= TEXTUAL-CONVENTION
+    STATUS current
+    DESCRIPTION
+        "Cross connection port on hub side."
+    SYNTAX INTEGER {
+           hubPortId1 (1),
+           hubPortId2 (2),
+           hubPortId3 (3),
+           hubPortId4 (4),
+           hubPortId5 (5),
+           hubPortId6 (6),
+           hubPortId7 (7),
+           hubPortId8 (8)
+    }
+
+Subspectrum ::= TEXTUAL-CONVENTION
+    STATUS current
+    DESCRIPTION
+        "Subspectrum parts."
+    SYNTAX INTEGER {
+           a (1),
+           b (2),
+           notApplicable (2147483647)
+    }
+
+TrxMode ::= TEXTUAL-CONVENTION
+    STATUS current
+    DESCRIPTION
+        "Trx mode."
+    SYNTAX INTEGER {
+           nonXr (1),
+           xr    (2)
     }
 
 END

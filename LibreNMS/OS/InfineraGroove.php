@@ -62,7 +62,7 @@ class InfineraGroove extends \LibreNMS\OS
     public function modifyPortData(array $rows): array
     {
         foreach (['eth400g' => 400, 'eth100g' => 100, 'eth40g' => 40, 'eth10g' => 10, 'fc16g' => 16, 'fc8g' => 8] as $type => $speed) {
-            $columns = ['ifAlias' => 'AliasName', 'ifAdminStatus' => 'AdminStatus', 'ifOperStatus' => 'OperStatus'];
+            $columns = ['ifAlias' => 'AliasName', 'ifOperStatus' => 'OperStatus'];
             foreach (['In', 'Out'] as $direction) {
                 foreach (['Octets' => 'Octets', 'UcastPkts' => 'Packets', 'MulticastPkts' => 'MulticastPackets', 'BroadcastPkts' => 'BroadcastPackets'] as $field => $suffix) {
                     $columns['ifHC' . $direction . $field] = 'StatisticsEntry' . $direction . $suffix;
@@ -72,13 +72,19 @@ class InfineraGroove extends \LibreNMS\OS
             SnmpQuery::enumStrings()
                 ->walk(["CORIANT-GROOVE-MIB::{$type}Entry", "CORIANT-GROOVE-MIB::{$type}Statistics"])->throwIfFailed()
                 ->mapTable(function (array $values, string ...$indexes) use ($type, $speed, $map, &$rows): void {
-                    if (count($indexes) !== 5 || ! isset($values[$map['ifAdminStatus']])) {
+                    $adminStatus = $values["CORIANT-GROOVE-MIB::{$type}AdminStatus"] ?? null;
+                    if (count($indexes) !== 5 || $adminStatus === null) {
                         return;
                     }
                     $name = (str_starts_with($type, 'eth') ? $speed . 'gbe' : $type) . "-$indexes[0]/$indexes[1]/$indexes[3]";
                     $name .= $speed < 40 ? '.' . $indexes[4] : '';
-                    $rows[(int) vsprintf('%03d%03d%03d%03d%03d', $indexes)] = ['ifName' => $name, 'ifDescr' => $name, 'ifHighSpeed' => $speed * 1000, 'ifType' => 'Ethernet']
-                        + IfMibParser::map($values, $map);
+                    $rows[(int) vsprintf('%03d%03d%03d%03d%03d', $indexes)] = [
+                        'ifName' => $name,
+                        'ifDescr' => $name,
+                        'ifHighSpeed' => $speed * 1000,
+                        'ifType' => 'Ethernet',
+                        'ifAdminStatus' => $adminStatus === 'upNoAlm' ? 'up' : $adminStatus,
+                    ] + IfMibParser::map($values, $map);
                 });
         }
 
