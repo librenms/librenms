@@ -91,10 +91,10 @@ class EltexMes23xx extends Radlan implements TransceiverDiscovery, Ipv6AddressDi
                 'type' => $data['eltPhdTransceiverInfoComplianceCode'] ?? null,
                 'connector' => $data['eltPhdTransceiverInfoConnectorType'] ? strtoupper((string) $data['eltPhdTransceiverInfoConnectorType']) : null,
                 'distance' => $data['eltPhdTransceiverInfoTransferDistance'] ?? null,
-                'model' => StringHelpers::decodeSnmpHexText($data['eltPhdTransceiverInfoPartNumber'] ?? null),
-                'revision' => $data['eltPhdTransceiverInfoVendorRev'] ?? null,
+                'model' => StringHelpers::decodeSnmpHexText($data['eltPhdTransceiverInfoPartNumber'] ?? ''),
+                'revision' => StringHelpers::decodeSnmpHexText($data['eltPhdTransceiverInfoVendorRev'] ?? ''),
                 'serial' => $data['eltPhdTransceiverInfoSerialNumber'] ?? null,
-                'vendor' => StringHelpers::decodeSnmpHexText($data['eltPhdTransceiverInfoVendorName'] ?? null),
+                'vendor' => StringHelpers::decodeSnmpHexText($data['eltPhdTransceiverInfoVendorName'] ?? ''),
                 'wavelength' => $data['eltPhdTransceiverInfoWaveLength'] ?? null,
                 'entity_physical_index' => 1000000 + $ifIndex, // see discoverEntityPhysical()
             ]));
