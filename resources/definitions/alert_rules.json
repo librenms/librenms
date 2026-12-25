@@ -1111,11 +1111,6 @@
   {
     "name": "LAG member dropped from bundle",
     "severity": "warning",
-    "builder": {"condition":"AND","rules":[{"id":"ports_stack.ifStackStatus","field":"ports_stack.ifStackStatus","type":"string","input":"text","operator":"equal","value":"notInService"},{"id":"ports.port_id","field":"ports.port_id","type":"string","input":"text","operator":"equal","value":"`ports_stack.high_port_id`"},{"id":"macros.device_up","field":"macros.device_up","type":"integer","input":"radio","operator":"equal","value":"1"}],"valid":true}
-  },
-  {
-    "name": "LAG member link down",
-    "severity": "warning",
-    "builder": {"condition":"AND","rules":[{"id":"ports_stack.high_port_id","field":"ports_stack.high_port_id","type":"string","input":"text","operator":"equal","value":"`ports.port_id`"},{"id":"ports.ifOperStatus","field":"ports.ifOperStatus","type":"string","input":"text","operator":"equal","value":"down"},{"id":"ports.ifAdminStatus","field":"ports.ifAdminStatus","type":"string","input":"text","operator":"equal","value":"up"},{"id":"macros.device_up","field":"macros.device_up","type":"integer","input":"radio","operator":"equal","value":"1"}],"valid":true}
+    "builder": {"condition":"AND","rules":[{"id":"ports_stack.ifStackStatus","field":"ports_stack.ifStackStatus","type":"string","input":"text","operator":"equal","value":"notInService"},{"id":"ports.port_id","field":"ports.port_id","type":"string","input":"text","operator":"equal","value":"`ports_stack.low_port_id`"},{"id":"ports.ifType","field":"ports.ifType","type":"string","input":"text","operator":"equal","value":"ieee8023adLag"},{"id":"macros.device_up","field":"macros.device_up","type":"integer","input":"radio","operator":"equal","value":"1"}],"valid":true}
   }
 ]

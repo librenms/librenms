@@ -29,7 +29,6 @@ namespace LibreNMS\Modules;
 use App\Facades\PortCache;
 use App\Models\Device;
 use App\Models\Eventlog;
-use App\Models\Port;
 use App\Models\PortStack;
 use App\Observers\ModuleModelObserver;
 use Illuminate\Support\Collection;
@@ -68,7 +67,7 @@ class PortsStack implements Module
      */
     public function discover(OS $os): void
     {
-        $this->update($os, keepDroppedMembers: false);
+        $this->update($os, removeDroppedMembers: true);
     }
 
     /**
@@ -76,12 +75,13 @@ class PortsStack implements Module
      */
     public function poll(OS $os, DataStorageInterface $datastore): void
     {
-        $this->update($os, keepDroppedMembers: true);
+        $this->update($os, removeDroppedMembers: false);
     }
 
-    private function update(OS $os, bool $keepDroppedMembers): void
+    private function update(OS $os, bool $removeDroppedMembers): void
     {
         $device = $os->getDevice();
+        $existing = $device->portsStack;
         $data = \SnmpQuery::enumStrings()->walk('IF-MIB::ifStackStatus');
 
         if ($data->hasConnectionError()) {
@@ -107,11 +107,13 @@ class PortsStack implements Module
                     'ifStackStatus' => $data['IF-MIB::ifStackStatus'],
                 ]);
             });
+        } elseif ($data->exitCode !== 0) {
+            return;
         } else {
             // Fall back to IEEE 802.3ad LAG-MIB; ifStackTable is not implemented on some platforms (e.g. Cisco NX-OS).
             $data = \SnmpQuery::walk('IEEE8023-LAG-MIB::dot3adAggPortSelectedAggID');
-            if (! $data->isValid()) {
-                return;
+            if ($data->exitCode !== 0) {
+                return; // a partial walk looks like dropped members
             }
             $portStacks = $data->mapTable(function ($row, $memberIfIndex) use ($device): ?PortStack {
                 $aggregator = (int) ($row['IEEE8023-LAG-MIB::dot3adAggPortSelectedAggID'] ?? 0);
@@ -129,45 +131,54 @@ class PortsStack implements Module
                     'ifStackStatus' => 'active',
                 ]);
             })->filter();
-            $portStacks = $this->reconcileLagMembers($device, $portStacks, $keepDroppedMembers);
+            if ($portStacks->isEmpty()) {
+                // both tables are empty, only the members of a LAG are known to be dropped
+                $existing = $existing->filter(fn (PortStack $row): bool => PortCache::get($row->low_port_id)?->ifType === 'ieee8023adLag');
+            }
+            $portStacks = $portStacks->merge($this->droppedLagMembers($device, $existing, $portStacks, $removeDroppedMembers));
         }
 
         ModuleModelObserver::observe(PortStack::class);
-        $this->syncModels($device, 'portsStack', $portStacks->filter());
+        $this->syncModels($device, 'portsStack', $portStacks->filter(), $existing);
     }
 
     /**
-     * LAG-MIB drops the row of a member as soon as it leaves its bundle. Polling keeps the
-     * member as notInService so it can be alerted on, the next discovery removes it.
+     * The LAG-MIB has no row for a member that left its bundle. Keep it as notInService so it can be
+     * alerted on, until discovery removes it.
+     *
+     * @param  Collection<int, PortStack>  $existing
+     * @param  Collection<int, PortStack>  $reported
+     * @return Collection<int, PortStack>
      */
-    private function reconcileLagMembers(Device $device, Collection $portStacks, bool $keepDroppedMembers): Collection
+    private function droppedLagMembers(Device $device, Collection $existing, Collection $reported, bool $removeDroppedMembers): Collection
     {
-        $reported = $portStacks->keyBy('high_ifIndex');
+        $dropped = new Collection;
+        $reported = $reported->keyBy('high_ifIndex');
 
-        foreach ($device->portsStack as $existing) {
-            $wasDropped = $existing->ifStackStatus === 'notInService';
+        foreach ($existing as $member) {
+            $wasDropped = $member->ifStackStatus === 'notInService';
 
-            if ($reported->has($existing->high_ifIndex)) {
+            if ($reported->has($member->high_ifIndex)) {
                 if ($wasDropped) {
-                    $this->logMember($device, $reported->get($existing->high_ifIndex), 'rejoined', Severity::Info);
+                    $this->logMember($device, $reported->get($member->high_ifIndex), 'rejoined', Severity::Info);
                 }
-            } elseif ($keepDroppedMembers) {
-                if (! $wasDropped) {
-                    $this->logMember($device, $existing, 'dropped out of', Severity::Warning);
-                }
-                $portStacks->push($existing->replicate()->fill(['ifStackStatus' => 'notInService']));
+            } elseif ($wasDropped && $removeDroppedMembers) {
+                $this->logMember($device, $member, 'was removed from', Severity::Notice);
             } else {
-                $this->logMember($device, $existing, 'was removed from', Severity::Notice);
+                if (! $wasDropped) {
+                    $this->logMember($device, $member, 'dropped out of', Severity::Warning);
+                }
+                $dropped->push($member->replicate()->fill(['ifStackStatus' => 'notInService']));
             }
         }
 
-        return $portStacks;
+        return $dropped;
     }
 
     private function logMember(Device $device, PortStack $portStack, string $event, Severity $severity): void
     {
-        $member = Port::find($portStack->high_port_id)?->getShortLabel() ?? "ifIndex $portStack->high_ifIndex";
-        $aggregator = Port::find($portStack->low_port_id)?->getShortLabel() ?? "ifIndex $portStack->low_ifIndex";
+        $member = PortCache::get($portStack->high_port_id)?->getShortLabel() ?? "ifIndex $portStack->high_ifIndex";
+        $aggregator = PortCache::get($portStack->low_port_id)?->getShortLabel() ?? "ifIndex $portStack->low_ifIndex";
 
         Eventlog::log("LAG member $member $event $aggregator", $device, 'interface', $severity, $portStack->high_port_id);
     }
