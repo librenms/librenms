@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit;
 
 use LibreNMS\Tests\TestCase;
@@ -19,7 +21,7 @@ final class ConfigItemTest extends TestCase
         $this->assertFalse($executableType->checkValue(__FILE__)); // check file
         $this->assertFalse($executableType->checkValue(base_path('LICENSE.txt'))); // check file
 
-        $bad_characters = ['`', ';', '#', '$', '|', '&', '\'', '"', '>', '<', '(', ' '];
+        $bad_characters = ['`', ';', '#', '$', '|', '&', "'", '"', '>', '<', '(', ' '];
         foreach ($bad_characters as $bad) {
             $this->assertFalse($executableType->checkValue(__DIR__ . $bad));
         }

@@ -18,6 +18,9 @@ class IcmpPerfGraph extends DeviceGraph
         return $this->device()->display;
     }
 
+    /**
+     * @return array<string, DataSeries>
+     */
     public function getSeries(): array
     {
         $metric = $this->metric('ping');

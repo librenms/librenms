@@ -13,7 +13,7 @@ class Equallogic extends OS
         return \SnmpQuery::mibDir('equallogic')->walk([
             'EQLVOLUME-MIB::eqliscsiVolumeTable',
             'EQLVOLUME-MIB::eqliscsiVolumeStatusTable',
-        ])->mapTable(fn ($data, $eqliscsiLocalMemberId, $eqliscsiVolumeIndex) => new Storage([
+        ])->mapTable(fn ($data, $eqliscsiLocalMemberId, $eqliscsiVolumeIndex): Storage => new Storage([
             'type' => 'equallogic',
             'storage_type' => $data['EQLVOLUME-MIB::eqliscsiVolumeAdminStatus'] ?? null,
             'storage_descr' => $data['EQLVOLUME-MIB::eqliscsiVolumeName'] ?? "volume $eqliscsiVolumeIndex",

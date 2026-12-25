@@ -141,7 +141,7 @@
                     <div>
                         @foreach($fields as $field)
                             @php($id = 'transport-' . $type . '-' . $field['name'])
-                            <div class="form-group" title="{{ $field['descr'] ?? '' }}">
+                            <div class="form-group" title="{{ $field['descr'] ?? '' }}" x-show="isVisible(@js($field['visible_if'] ?? []))">
                                 <label for="{{ $id }}" class="col-sm-3 control-label">{{ $field['title'] }}</label>
                                 <div class="col-sm-9">
                                     @switch($field['type'])
@@ -227,6 +227,10 @@
                     field.name,
                     field.type === 'checkbox' ? [true, 'on'].includes(field.default) : (field.default ?? ''),
                 ]));
+            },
+
+            isVisible(conditions) {
+                return Object.entries(conditions).every(([name, value]) => this.transport.config[name] === value);
             },
 
             editTransport(id) {

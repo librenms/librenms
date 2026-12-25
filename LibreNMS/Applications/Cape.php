@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Applications;
 
 use App\Models\Application;
@@ -94,7 +96,7 @@ class Cape extends ApplicationDefinition
     protected function buildDevicePage(ApplicationPage $page, Application $application): void
     {
         $files = $this->rrdResources($application, 'pkg___-___');
-        $packages = array_map(fn (string $file) => preg_replace('/^pkg___-___-/', '', $file), $files);
+        $packages = array_map(fn (string $file): ?string => preg_replace('/^pkg___-___-/', '', $file), $files);
         $package = $page->option('package');
 
         $labels = [

@@ -13,7 +13,7 @@
 // which is indexed by ifIndex.
 $descriptions = [];
 foreach (SnmpQuery::walk('.1.3.6.1.4.1.45555.3.2.1.10')->values() as $oid => $descr) {
-    $descriptions[\Illuminate\Support\Str::afterLast($oid, '.')] = $descr;
+    $descriptions[Illuminate\Support\Str::afterLast($oid, '.')] = $descr;
 }
 $stored = array_column($ports, 'ifAlias', 'ifIndex');
 

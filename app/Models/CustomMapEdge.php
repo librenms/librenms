@@ -36,7 +36,18 @@ class CustomMapEdge extends BaseModel
     protected $primaryKey = 'custom_map_edge_id';
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\CustomMap, $this>
+     * @return array{waypoints: 'array', arrow_scale: 'float'}
+     */
+    protected function casts(): array
+    {
+        return [
+            'waypoints' => 'array',
+            'arrow_scale' => 'float',
+        ];
+    }
+
+    /**
+     * @return BelongsTo<CustomMap, $this>
      */
     public function map(): BelongsTo
     {
@@ -44,7 +55,7 @@ class CustomMapEdge extends BaseModel
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Port, $this>
+     * @return BelongsTo<Port, $this>
      */
     public function port(): BelongsTo
     {
@@ -52,15 +63,15 @@ class CustomMapEdge extends BaseModel
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\CustomMapEdge, $this>
+     * @return HasMany<CustomMapEdge, $this>
      */
     public function edges(): HasMany
     {
-        return $this->hasMany(CustomMapEdge::class, 'custom_map_edge_id');
+        return $this->hasMany(self::class, 'custom_map_edge_id');
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\CustomMapNode, $this>
+     * @return BelongsTo<CustomMapNode, $this>
      */
     public function node1(): BelongsTo
     {
@@ -68,7 +79,7 @@ class CustomMapEdge extends BaseModel
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\CustomMapNode, $this>
+     * @return BelongsTo<CustomMapNode, $this>
      */
     public function node2(): BelongsTo
     {

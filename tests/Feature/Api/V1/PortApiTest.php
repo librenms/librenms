@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Api\V1;
 
 use App\Facades\DeviceCache;
@@ -156,6 +158,58 @@ final class PortApiTest extends DBTestCase
         $ids = array_column($this->getJson("/api/v1/devices/$device->device_id/ports?filter[isPollingEnabled]=true&sort=name")->assertOk()->json('data'), 'id');
 
         $this->assertSame([(string) $eth0->port_id, (string) $eth1->port_id], $ids);
+    }
+
+    public function testMacAddressFilterAcceptsAnyNotation(): void
+    {
+        $device = Device::factory()->create();
+        $port = Port::factory()->for($device)->create(['ifPhysAddress' => '000a1fa3cc14']);
+        Port::factory()->for($device)->create(['ifPhysAddress' => '000a1fa3cc15']);
+        Sanctum::actingAs(User::factory()->admin()->create());
+
+        foreach (['00:0a:1f:a3:cc:14', '000a.1fa3.cc14', '000A1FA3CC14'] as $mac) {
+            $ids = array_column($this->getJson("/api/v1/devices/$device->device_id/ports?filter[macAddress]=$mac")->assertOk()->json('data'), 'id');
+            $this->assertSame([(string) $port->port_id], $ids, $mac);
+        }
+
+        $unknown = Port::factory()->for($device)->create(['ifPhysAddress' => null]);
+        $ids = array_column($this->getJson("/api/v1/devices/$device->device_id/ports?filter[macAddress]=")->assertOk()->json('data'), 'id');
+        $this->assertSame([(string) $unknown->port_id], $ids);
+
+        $this->getJson('/api/v1/ports?filter[macAddress][gt]=')->assertStatus(400);
+        $this->getJson('/api/v1/ports?filter[name][gt]=')->assertStatus(400);
+        $this->getJson('/api/v1/ports?filter[name][contains]=')->assertStatus(400);
+        $this->getJson('/api/v1/ports?filter[macAddress]=not-a-mac')
+            ->assertStatus(400)
+            ->assertJsonPath('errors.0.source.parameter', 'filter[macAddress]');
+    }
+
+    public function testExistenceFiltersNeedNoValue(): void
+    {
+        $device = Device::factory()->create();
+        $described = Port::factory()->for($device)->create(['ifAlias' => 'uplink']);
+        $blank = Port::factory()->for($device)->create(['ifAlias' => '']);
+        $missing = Port::factory()->for($device)->create(['ifAlias' => null]);
+        Sanctum::actingAs(User::factory()->admin()->create());
+
+        $list = fn (string $query): array => array_column($this->getJson("/api/v1/devices/$device->device_id/ports?$query")->assertOk()->json('data'), 'id');
+
+        $this->assertEqualsCanonicalizing([(string) $blank->port_id, (string) $missing->port_id], $list('filter[description][is_empty]='));
+        $this->assertSame([(string) $described->port_id], $list('filter[description][is_not_empty]='));
+    }
+
+    public function testInvertedBooleanFilterFollowsTheAttribute(): void
+    {
+        $device = Device::factory()->create();
+        $enabled = Port::factory()->for($device)->create(['disabled' => 0]);
+        $disabled = Port::factory()->for($device)->create(['disabled' => 1]);
+        Sanctum::actingAs(User::factory()->admin()->create());
+
+        $list = fn (string $query): array => array_column($this->getJson("/api/v1/devices/$device->device_id/ports?$query")->assertOk()->json('data'), 'id');
+
+        $this->assertSame([(string) $enabled->port_id], $list('filter[isPollingEnabled]=true'));
+        $this->assertSame([(string) $disabled->port_id], $list('filter[isPollingEnabled][in]=false'));
+        $this->getJson('/api/v1/ports?filter[isPollingEnabled][gt]=true')->assertStatus(400);
     }
 
     /**

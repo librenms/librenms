@@ -26,12 +26,12 @@ $oidsCurrOut = SnmpQuery::hideMib()->walk([
 foreach ($oidsCurrIn as $index => $entry) {
     $oid = '.1.3.6.1.4.1.2468.1.4.2.1.3.1.3.1.3.' . $index;
     $divisor = 1000;
-    $descr = (trim((string) $oidsIn[$index]['inletConfigDesc'], '"') != '' ? trim((string) $oidsIn[$index]['inletConfigDesc'], '"') : "Inlet $index");
+    $descr = (trim((string) $oidsIn[$index]['inletConfigDesc'], '"') !== '' ? trim((string) $oidsIn[$index]['inletConfigDesc'], '"') : "Inlet $index");
     $value = ($entry['inletStatusCurrent'] / $divisor);
     $high_limit = ($entry['inletConfigCurrentHigh'] / 10);
 
     // FIXME: iPoMan 1201 also says it has 2 inlets, at least until firmware 1.06 - wtf?
-    app('sensor-discovery')->discover(new \App\Models\Sensor([
+    app('sensor-discovery')->discover(new App\Models\Sensor([
         'poller_type' => 'snmp',
         'sensor_class' => 'current',
         'sensor_oid' => $oid,
@@ -55,11 +55,11 @@ foreach ($oidsCurrIn as $index => $entry) {
 foreach ($oidsCurrOut as $index => $entry) {
     $oid = '.1.3.6.1.4.1.2468.1.4.2.1.3.2.3.1.3.' . $index;
     $divisor = 1000;
-    $descr = (trim((string) $oidsOut[$index]['outletConfigDesc'], '"') != '' ? trim((string) $oidsOut[$index]['outletConfigDesc'], '"') : "Output $index");
+    $descr = (trim((string) $oidsOut[$index]['outletConfigDesc'], '"') !== '' ? trim((string) $oidsOut[$index]['outletConfigDesc'], '"') : "Output $index");
     $value = ($entry['outletStatusCurrent'] / $divisor);
     $high_limit = ($entry['outletConfigCurrentHigh'] / 10);
 
-    app('sensor-discovery')->discover(new \App\Models\Sensor([
+    app('sensor-discovery')->discover(new App\Models\Sensor([
         'poller_type' => 'snmp',
         'sensor_class' => 'current',
         'sensor_oid' => $oid,
