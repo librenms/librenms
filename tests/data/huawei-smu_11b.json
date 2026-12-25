@@ -1407,13 +1407,25 @@
                 },
                 {
                     "state_name": "hwAcInputOperStatus",
+                    "state_descr": "freqHigh",
+                    "state_value": 6,
+                    "state_generic_value": 1
+                },
+                {
+                    "state_name": "hwAcInputOperStatus",
+                    "state_descr": "freqLow",
+                    "state_value": 7,
+                    "state_generic_value": 1
+                },
+                {
+                    "state_name": "hwAcInputOperStatus",
                     "state_descr": "alarmResume",
                     "state_value": 254,
                     "state_generic_value": 1
                 },
                 {
                     "state_name": "hwAcInputOperStatus",
-                    "state_descr": "other",
+                    "state_descr": "unknown",
                     "state_value": 255,
                     "state_generic_value": 3
                 },
@@ -1433,6 +1445,18 @@
                     "state_name": "hwBattsChargeStatus",
                     "state_descr": "disCharge",
                     "state_value": 3,
+                    "state_generic_value": 2
+                },
+                {
+                    "state_name": "hwBattsChargeStatus",
+                    "state_descr": "hibernating",
+                    "state_value": 4,
+                    "state_generic_value": 0
+                },
+                {
+                    "state_name": "hwBattsChargeStatus",
+                    "state_descr": "offline",
+                    "state_value": 7,
                     "state_generic_value": 2
                 },
                 {
@@ -1497,13 +1521,25 @@
                 },
                 {
                     "state_name": "hwDcOutputOperStatus",
+                    "state_descr": "dcAbsent",
+                    "state_value": 4,
+                    "state_generic_value": 2
+                },
+                {
+                    "state_name": "hwDcOutputOperStatus",
+                    "state_descr": "overload",
+                    "state_value": 5,
+                    "state_generic_value": 2
+                },
+                {
+                    "state_name": "hwDcOutputOperStatus",
                     "state_descr": "alarmResume",
                     "state_value": 254,
                     "state_generic_value": 1
                 },
                 {
                     "state_name": "hwDcOutputOperStatus",
-                    "state_descr": "other",
+                    "state_descr": "unknown",
                     "state_value": 255,
                     "state_generic_value": 3
                 },
@@ -1539,7 +1575,7 @@
                 },
                 {
                     "state_name": "hwEnvTempSensorOperStatus",
-                    "state_descr": "other",
+                    "state_descr": "unknown",
                     "state_value": 255,
                     "state_generic_value": 3
                 },
@@ -1581,13 +1617,37 @@
                 },
                 {
                     "state_name": "hwLvdBranchOperStatus",
+                    "state_descr": "timeOff",
+                    "state_value": 7,
+                    "state_generic_value": 1
+                },
+                {
+                    "state_name": "hwLvdBranchOperStatus",
+                    "state_descr": "capacityOff",
+                    "state_value": 8,
+                    "state_generic_value": 2
+                },
+                {
+                    "state_name": "hwLvdBranchOperStatus",
+                    "state_descr": "forceOff",
+                    "state_value": 9,
+                    "state_generic_value": 1
+                },
+                {
+                    "state_name": "hwLvdBranchOperStatus",
+                    "state_descr": "maintenanceOff",
+                    "state_value": 10,
+                    "state_generic_value": 1
+                },
+                {
+                    "state_name": "hwLvdBranchOperStatus",
                     "state_descr": "alarmResume",
                     "state_value": 254,
                     "state_generic_value": 1
                 },
                 {
                     "state_name": "hwLvdBranchOperStatus",
-                    "state_descr": "other",
+                    "state_descr": "unknown",
                     "state_value": 255,
                     "state_generic_value": 3
                 },
@@ -1623,7 +1683,7 @@
                 },
                 {
                     "state_name": "hwMonitorOperStatus",
-                    "state_descr": "other",
+                    "state_descr": "unknown",
                     "state_value": 255,
                     "state_generic_value": 3
                 },
@@ -1671,13 +1731,25 @@
                 },
                 {
                     "state_name": "hwRectOperStatus",
+                    "state_descr": "acOff",
+                    "state_value": 8,
+                    "state_generic_value": 2
+                },
+                {
+                    "state_name": "hwRectOperStatus",
+                    "state_descr": "rectLost",
+                    "state_value": 9,
+                    "state_generic_value": 2
+                },
+                {
+                    "state_name": "hwRectOperStatus",
                     "state_descr": "alarmResume",
                     "state_value": 254,
                     "state_generic_value": 1
                 },
                 {
                     "state_name": "hwRectOperStatus",
-                    "state_descr": "other",
+                    "state_descr": "unknown",
                     "state_value": 255,
                     "state_generic_value": 3
                 },
