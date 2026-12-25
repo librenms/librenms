@@ -46,7 +46,7 @@ class Equallogic extends OS
             'EQLDISK-MIB::eqlDiskSerialNumber',
         ])->throwIfConnectionError()->valuesByIndex();
 
-        $memberCount = count(array_unique(array_map(fn ($oidIndex) => explode('.', (string) $oidIndex)[1], array_keys($components))));
+        $memberCount = count(array_unique(array_map(fn (int|string $oidIndex): string => explode('.', (string) $oidIndex)[1], array_keys($components))));
 
         foreach ($components as $oidIndex => $row) {
             [$group, $member, $id] = explode('.', (string) $oidIndex);

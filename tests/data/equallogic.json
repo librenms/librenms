@@ -2137,6 +2137,36 @@
                     "state_generic_value": 1
                 },
                 {
+                    "state_name": "eqlDiskStatus",
+                    "state_descr": "unhealthy",
+                    "state_value": 9,
+                    "state_generic_value": 1
+                },
+                {
+                    "state_name": "eqlDiskStatus",
+                    "state_descr": "replacement",
+                    "state_value": 10,
+                    "state_generic_value": 1
+                },
+                {
+                    "state_name": "eqlDiskStatus",
+                    "state_descr": "encrypted",
+                    "state_value": 11,
+                    "state_generic_value": 0
+                },
+                {
+                    "state_name": "eqlDiskStatus",
+                    "state_descr": "notApproved",
+                    "state_value": 12,
+                    "state_generic_value": 1
+                },
+                {
+                    "state_name": "eqlDiskStatus",
+                    "state_descr": "preempt-failed",
+                    "state_value": 13,
+                    "state_generic_value": 2
+                },
+                {
                     "state_name": "eqlMemberHealthStatus",
                     "state_descr": "unknown",
                     "state_value": 0,
