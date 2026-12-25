@@ -1,8 +1,7 @@
 -- Vertiv's BOSS agent MIB for the PDX/PCW/CWA units behind a Vertiv Monitoring
--- Gateway, as Vertiv ships it but for the IMPORTS: theirs takes a nonexistent
--- lgpCpcoPDXs from SNMPv2-SMI, which net-snmp reports on every query, and omits
--- OBJECT-IDENTITY and NOTIFICATION-TYPE. Names carry underscores, so it parses
--- only with -Pu, which LibreNMS passes.
+-- Gateway, with the errors net-snmp reports fixed: lgpAcProducts is imported in
+-- place of a nonexistent lgpCpcoPDXs, OBJECT-IDENTITY and NOTIFICATION-TYPE are
+-- imported and underscores in names are hyphens.
 BOSS-SNMP-AGENT-MIB DEFINITIONS ::= BEGIN
 
 IMPORTS
@@ -4011,7 +4010,7 @@ alCapDeratingCirc2 OBJECT-TYPE
 	DESCRIPTION		"Capacity Derating Circuit 2"
 	::= { lgpCpcoPDX 596 }
 
-alStaticP_OutOfRange OBJECT-TYPE
+alStaticP-OutOfRange OBJECT-TYPE
 	SYNTAX			TruthValue
 	MAX-ACCESS		read-write
 	STATUS			current
@@ -4088,28 +4087,28 @@ cfgStaticPOORnHiLimit OBJECT-TYPE
 	DESCRIPTION		"High Static Pressure Event Limit"
 	::= { lgpCpcoPDX 605 }
 
-serialValves_reqVolFlowRateLS OBJECT-TYPE
+serialValves-reqVolFlowRateLS OBJECT-TYPE
 	SYNTAX			Integer32
 	MAX-ACCESS		read-write
 	STATUS			current
 	DESCRIPTION		"Nominal Vol. Flow Rate"
 	::= { lgpCpcoPDX 606 }
 
-eEVCircuit1_WHExceeded OBJECT-TYPE
+eEVCircuit1-WHExceeded OBJECT-TYPE
 	SYNTAX			TruthValue
 	MAX-ACCESS		read-write
 	STATUS			current
 	DESCRIPTION		"EEV Circuit 1 Working Hours Exceeded"
 	::= { lgpCpcoPDX 607 }
 
-eEVCircuit2_WHExceeded OBJECT-TYPE
+eEVCircuit2-WHExceeded OBJECT-TYPE
 	SYNTAX			TruthValue
 	MAX-ACCESS		read-write
 	STATUS			current
 	DESCRIPTION		"EEV Circuit 2 Working Hours Exceeded"
 	::= { lgpCpcoPDX 608 }
 
-eEV1_WH OBJECT-TYPE
+eEV1-WH OBJECT-TYPE
 	SYNTAX			Unsigned32
 	MAX-ACCESS		read-write
 	STATUS			current
@@ -4123,7 +4122,7 @@ alNoPowerEvt OBJECT-TYPE
 	DESCRIPTION		"No Power"
 	::= { lgpCpcoPDX 61 }
 
-eEV2_WH OBJECT-TYPE
+eEV2-WH OBJECT-TYPE
 	SYNTAX			Unsigned32
 	MAX-ACCESS		read-write
 	STATUS			current
@@ -4138,7 +4137,7 @@ cfgevpStaticPPBr OBJECT-TYPE
 	DESCRIPTION		"Pressure Prop Band"
 	::= { lgpCpcoPDX 611 }
 
-alEP_PropLockout OBJECT-TYPE
+alEP-PropLockout OBJECT-TYPE
 	SYNTAX			TruthValue
 	MAX-ACCESS		read-write
 	STATUS			current
@@ -4256,7 +4255,7 @@ gsCustAnaInsStatusaOutput4 OBJECT-TYPE
 	DESCRIPTION		"Analog Input 4 Value"
 	::= { lgpCpcoPDX 626 }
 
-eP_RT_InfoInPump1InletPressValue OBJECT-TYPE
+eP-RT-InfoInPump1InletPressValue OBJECT-TYPE
 	SYNTAX			Opaque (SIZE (7))
 	UNITS			"Pa"
 	MAX-ACCESS		read-write
@@ -4264,7 +4263,7 @@ eP_RT_InfoInPump1InletPressValue OBJECT-TYPE
 	DESCRIPTION		"Pump 1 Inlet Pressure"
 	::= { lgpCpcoPDX 627 }
 
-eP_RT_InfoInPump2InletPressValue OBJECT-TYPE
+eP-RT-InfoInPump2InletPressValue OBJECT-TYPE
 	SYNTAX			Opaque (SIZE (7))
 	UNITS			"Pa"
 	MAX-ACCESS		read-write
@@ -4295,35 +4294,35 @@ gsCndOutdTempsAct2n1Val OBJECT-TYPE
 	DESCRIPTION		"Circuit 2 Outdoor Temperature"
 	::= { lgpCpcoPDX 630 }
 
-eVD_Circ_Info0EEV_PosPerc OBJECT-TYPE
+eVD-Circ-Info0EEV-PosPerc OBJECT-TYPE
 	SYNTAX			Integer32
 	MAX-ACCESS		read-write
 	STATUS			current
 	DESCRIPTION		"EEV 1 Position"
 	::= { lgpCpcoPDX 631 }
 
-eVD_Circ_Info1EEV_PosPerc OBJECT-TYPE
+eVD-Circ-Info1EEV-PosPerc OBJECT-TYPE
 	SYNTAX			Integer32
 	MAX-ACCESS		read-write
 	STATUS			current
 	DESCRIPTION		"EEV 2 Position"
 	::= { lgpCpcoPDX 632 }
 
-eP_ModeSelectCfgnPbSwBackThr OBJECT-TYPE
+eP-ModeSelectCfgnPbSwBackThr OBJECT-TYPE
 	SYNTAX			Integer32
 	MAX-ACCESS		read-write
 	STATUS			current
 	DESCRIPTION		"P-Band Switchback Thrs"
 	::= { lgpCpcoPDX 633 }
 
-eP_ModeSelectOutsPump1n2Speed OBJECT-TYPE
+eP-ModeSelectOutsPump1n2Speed OBJECT-TYPE
 	SYNTAX			Integer32
 	MAX-ACCESS		read-write
 	STATUS			current
 	DESCRIPTION		"Pump 1 Speed"
 	::= { lgpCpcoPDX 634 }
 
-eP_ModeSelectOutsPump2n2Speed OBJECT-TYPE
+eP-ModeSelectOutsPump2n2Speed OBJECT-TYPE
 	SYNTAX			Integer32
 	MAX-ACCESS		read-write
 	STATUS			current
@@ -4346,7 +4345,7 @@ gsCndRefrTempsAct2n1Val OBJECT-TYPE
 	DESCRIPTION		"Pump 2 Inlet Temperature"
 	::= { lgpCpcoPDX 637 }
 
-eP_RT_InfoInPump1OutletTempValue OBJECT-TYPE
+eP-RT-InfoInPump1OutletTempValue OBJECT-TYPE
 	SYNTAX			Opaque (SIZE (7))
 	UNITS			"°C"
 	MAX-ACCESS		read-write
@@ -4354,7 +4353,7 @@ eP_RT_InfoInPump1OutletTempValue OBJECT-TYPE
 	DESCRIPTION		"Pump 1 Outlet Temperature"
 	::= { lgpCpcoPDX 638 }
 
-eP_RT_InfoInPump2OutletTempValue OBJECT-TYPE
+eP-RT-InfoInPump2OutletTempValue OBJECT-TYPE
 	SYNTAX			Opaque (SIZE (7))
 	UNITS			"°C"
 	MAX-ACCESS		read-write
@@ -4369,21 +4368,21 @@ alOptTempPrb3 OBJECT-TYPE
 	DESCRIPTION		"Optional Probe 3 Failure"
 	::= { lgpCpcoPDX 64 }
 
-eP_ModeSelectOutsPump1fOn OBJECT-TYPE
+eP-ModeSelectOutsPump1fOn OBJECT-TYPE
 	SYNTAX			TruthValue
 	MAX-ACCESS		read-write
 	STATUS			current
 	DESCRIPTION		"Pump 1 State"
 	::= { lgpCpcoPDX 640 }
 
-eP_ModeSelectOutsPump2fOn OBJECT-TYPE
+eP-ModeSelectOutsPump2fOn OBJECT-TYPE
 	SYNTAX			Unsigned32
 	MAX-ACCESS		read-write
 	STATUS			current
 	DESCRIPTION		"Pump 2 State"
 	::= { lgpCpcoPDX 641 }
 
-eP_ModeSelectOutePreModeAct OBJECT-TYPE
+eP-ModeSelectOutePreModeAct OBJECT-TYPE
 	SYNTAX			Unsigned32
 	MAX-ACCESS		read-write
 	STATUS			current
@@ -4569,7 +4568,7 @@ gnFlushRate OBJECT-TYPE
 	DESCRIPTION		"IR Flush Rate"
 	::= { lgpCpcoPDX 664 }
 
-lLAuto_CtrlTemp OBJECT-TYPE
+lLAuto-CtrlTemp OBJECT-TYPE
 	SYNTAX			Opaque (SIZE (7))
 	UNITS			"°C"
 	MAX-ACCESS		read-write
@@ -4585,7 +4584,7 @@ gnCtrlSensVal  OBJECT-TYPE
 	DESCRIPTION		"Fan Control Temperature"
 	::= { lgpCpcoPDX 666 }
 
-CW_RT_InfoOutnSuperSaverReq OBJECT-TYPE
+CW-RT-InfoOutnSuperSaverReq OBJECT-TYPE
 	SYNTAX			Unsigned32
 	MAX-ACCESS		read-write
 	STATUS			current
@@ -4648,28 +4647,28 @@ alLossOfCooling OBJECT-TYPE
 	DESCRIPTION		"Loss of Cooling"
 	::= { lgpCpcoPDX 674 }
 
-cw_nPosFdbk1 OBJECT-TYPE
+cw-nPosFdbk1 OBJECT-TYPE
 	SYNTAX			Unsigned32
 	MAX-ACCESS		read-write
 	STATUS			current
 	DESCRIPTION		"Modbus Valve Feedback Reading 1"
 	::= { lgpCpcoPDX 675 }
 
-cw_nPosFdbk2 OBJECT-TYPE
+cw-nPosFdbk2 OBJECT-TYPE
 	SYNTAX			Unsigned32
 	MAX-ACCESS		read-write
 	STATUS			current
 	DESCRIPTION		"Modbus Valve Feedback Reading 2"
 	::= { lgpCpcoPDX 676 }
 
-cw_nPosFdbk3 OBJECT-TYPE
+cw-nPosFdbk3 OBJECT-TYPE
 	SYNTAX			Unsigned32
 	MAX-ACCESS		read-write
 	STATUS			current
 	DESCRIPTION		"Modbus Valve Feedback Reading 3"
 	::= { lgpCpcoPDX 677 }
 
-cw_nPosFdbk4 OBJECT-TYPE
+cw-nPosFdbk4 OBJECT-TYPE
 	SYNTAX			Unsigned32
 	MAX-ACCESS		read-write
 	STATUS			current
@@ -6181,28 +6180,28 @@ gsCwsCfgsMbValveeDeltaTctrl OBJECT-TYPE
 	DESCRIPTION		"Delta T Manager"
 	::= { lgpCpcoPDX 2151 }
 
-gsCwsCfgsMbValvenDeltaTsetp3_r OBJECT-TYPE
+gsCwsCfgsMbValvenDeltaTsetp3-r OBJECT-TYPE
 	SYNTAX			Opaque (SIZE (7))
 	MAX-ACCESS		read-write
 	STATUS			current
 	DESCRIPTION		"Delta T Setpoint Top"
 	::= { lgpCpcoPDX 2152 }
 
-gsCwsCfgsMbValvenDeltaTsetp2_r OBJECT-TYPE
+gsCwsCfgsMbValvenDeltaTsetp2-r OBJECT-TYPE
 	SYNTAX			Opaque (SIZE (7))
 	MAX-ACCESS		read-write
 	STATUS			current
 	DESCRIPTION		"Delta T Setpoint Bottom"
 	::= { lgpCpcoPDX 2153 }
 
-gsBelimoCoolMbValve1nInletTemp_r OBJECT-TYPE
+gsBelimoCoolMbValve1nInletTemp-r OBJECT-TYPE
 	SYNTAX			Opaque (SIZE (7))
 	MAX-ACCESS		read-write
 	STATUS			current
 	DESCRIPTION		"Inlet Water Temperature Top Valve 1"
 	::= { lgpCpcoPDX 2154 }
 
-gsBelimoCoolMbValve1nOutletTemp_r OBJECT-TYPE
+gsBelimoCoolMbValve1nOutletTemp-r OBJECT-TYPE
 	SYNTAX			Opaque (SIZE (7))
 	MAX-ACCESS		read-write
 	STATUS			current
@@ -6223,7 +6222,7 @@ gsBelimoCoolMbValve1nFlowRateMcH OBJECT-TYPE
 	DESCRIPTION		"Water Flow Rate (m3/h) Top Valve 1"
 	::= { lgpCpcoPDX 2157 }
 
-gsBelimoCoolMbValve1nPower_r OBJECT-TYPE
+gsBelimoCoolMbValve1nPower-r OBJECT-TYPE
 	SYNTAX			Opaque (SIZE (7))
 	MAX-ACCESS		read-write
 	STATUS			current
@@ -6237,14 +6236,14 @@ gsBelimoCoolMbValve1nEnergy OBJECT-TYPE
 	DESCRIPTION		"Cooling Energy Top Valve 1"
 	::= { lgpCpcoPDX 2159 }
 
-gsBelimoCoolMbValve2nInletTemp_r OBJECT-TYPE
+gsBelimoCoolMbValve2nInletTemp-r OBJECT-TYPE
 	SYNTAX			Opaque (SIZE (7))
 	MAX-ACCESS		read-write
 	STATUS			current
 	DESCRIPTION		"Inlet Water Temperature Top Valve 2"
 	::= { lgpCpcoPDX 2160 }
 
-gsBelimoCoolMbValve2nOutletTemp_r OBJECT-TYPE
+gsBelimoCoolMbValve2nOutletTemp-r OBJECT-TYPE
 	SYNTAX			Opaque (SIZE (7))
 	MAX-ACCESS		read-write
 	STATUS			current
@@ -6265,7 +6264,7 @@ gsBelimoCoolMbValve2nFlowRateMcH OBJECT-TYPE
 	DESCRIPTION		"Water Flow Rate (m3/h) Top Valve 2"
 	::= { lgpCpcoPDX 2163 }
 
-gsBelimoCoolMbValve2nPower_r OBJECT-TYPE
+gsBelimoCoolMbValve2nPower-r OBJECT-TYPE
 	SYNTAX			Opaque (SIZE (7))
 	MAX-ACCESS		read-write
 	STATUS			current
@@ -6279,14 +6278,14 @@ gsBelimoCoolMbValve2nEnergy OBJECT-TYPE
 	DESCRIPTION		"Cooling Energy Top Valve 2"
 	::= { lgpCpcoPDX 2165 }
 
-gsBelimoCoolMbValve3nInletTemp_r OBJECT-TYPE
+gsBelimoCoolMbValve3nInletTemp-r OBJECT-TYPE
 	SYNTAX			Opaque (SIZE (7))
 	MAX-ACCESS		read-write
 	STATUS			current
 	DESCRIPTION		"Inlet Water Temperature Bottom Valve 1"
 	::= { lgpCpcoPDX 2166 }
 
-gsBelimoCoolMbValve3nOutletTemp_r OBJECT-TYPE
+gsBelimoCoolMbValve3nOutletTemp-r OBJECT-TYPE
 	SYNTAX			Opaque (SIZE (7))
 	MAX-ACCESS		read-write
 	STATUS			current
@@ -6307,7 +6306,7 @@ gsBelimoCoolMbValve3nFlowRateMcH OBJECT-TYPE
 	DESCRIPTION		"Water Flow Rate (m3/h) Bottom Valve 1"
 	::= { lgpCpcoPDX 2169 }
 
-gsBelimoCoolMbValve3nPower_r OBJECT-TYPE
+gsBelimoCoolMbValve3nPower-r OBJECT-TYPE
 	SYNTAX			Opaque (SIZE (7))
 	MAX-ACCESS		read-write
 	STATUS			current
@@ -6321,14 +6320,14 @@ gsBelimoCoolMbValve3nEnergy OBJECT-TYPE
 	DESCRIPTION		"Cooling Energy Bottom Valve 1"
 	::= { lgpCpcoPDX 2171 }
 
-gsBelimoCoolMbValve4nInletTemp_r OBJECT-TYPE
+gsBelimoCoolMbValve4nInletTemp-r OBJECT-TYPE
 	SYNTAX			Opaque (SIZE (7))
 	MAX-ACCESS		read-write
 	STATUS			current
 	DESCRIPTION		"Inlet Water Temperature Bottom Valve 2"
 	::= { lgpCpcoPDX 2172 }
 
-gsBelimoCoolMbValve4nOutletTemp_r OBJECT-TYPE
+gsBelimoCoolMbValve4nOutletTemp-r OBJECT-TYPE
 	SYNTAX			Opaque (SIZE (7))
 	MAX-ACCESS		read-write
 	STATUS			current
@@ -6349,7 +6348,7 @@ gsBelimoCoolMbValve4nFlowRateMcH OBJECT-TYPE
 	DESCRIPTION		"Water Flow Rate (m3/h) Bottom Valve 2"
 	::= { lgpCpcoPDX 2175 }
 
-gsBelimoCoolMbValve4nPower_r OBJECT-TYPE
+gsBelimoCoolMbValve4nPower-r OBJECT-TYPE
 	SYNTAX			Opaque (SIZE (7))
 	MAX-ACCESS		read-write
 	STATUS			current
