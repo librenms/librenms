@@ -170,6 +170,7 @@ final class GlobalRoutingTest extends TestCase
     {
         $device = Device::factory()->create(['bgpLocalAs' => 65000]);
         Port::factory()->for($device)->create(['ifIndex' => 42, 'ifName' => 'Bundle-Ether1.100', 'ifDescr' => 'Bundle-Ether1.100']);
+        Port::factory()->for($device)->create(['ifIndex' => 42, 'ifName' => 'Removed-Port', 'ifDescr' => 'Removed-Port', 'deleted' => 1]);
 
         // session walked in the snmp context of its vrf, its address families share the context
         $vrfA = Vrf::factory()->for($device)->create(['vrf_name' => 'CUSTOMER-A', 'context_name' => 'ctx-a']);
@@ -207,6 +208,7 @@ final class GlobalRoutingTest extends TestCase
                 ->assertSee('CUSTOMER-B')
                 ->assertSee('198.51.100.2')
                 ->assertSee('Bundle-Ether1.100')
+                ->assertDontSee('Removed-Port')
                 ->assertSee('ipv4.unicast: 120')
                 ->assertSee('/ 100 (120%)')
                 ->assertSee('text-danger')

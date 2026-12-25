@@ -228,7 +228,8 @@ class BgpPeerTable extends Component
             return [];
         }
 
-        return Port::whereIn('device_id', $peers->pluck('device_id')->unique())
+        return Port::isNotDeleted()
+            ->whereIn('device_id', $peers->pluck('device_id')->unique())
             ->whereIn('ifIndex', $peers->pluck('bgpPeerIface')->unique())
             ->with('device')
             ->get()
