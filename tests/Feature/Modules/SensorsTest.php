@@ -54,6 +54,7 @@ use LibreNMS\Interfaces\Data\WriteInterface;
 use LibreNMS\Interfaces\Discovery\SensorsDiscovery;
 use LibreNMS\Modules\Sensors;
 use LibreNMS\OS;
+use LibreNMS\OS\Linux;
 use LibreNMS\Polling\Method\Methods\SnmpPollingMethod;
 use LibreNMS\Polling\Method\Methods\UnixAgentPollingMethod;
 use LibreNMS\RRD\Backend\RrdBackendInterface;
@@ -466,20 +467,24 @@ EOT;
         $this->assertEquals(37, Sensor::where('device_id', $os->getDeviceId())->value('sensor_current'));
     }
 
-    #[TestWith(['4294916296', -51.0], 'negative')]
-    #[TestWith(['23500', 23.5], 'positive')]
-    public function testSignedGauge32SensorValues(string $raw, float $expected): void
+    public function testLmSensorsTemperatureBelowZero(): void
     {
         $os = $this->makeOs([PollingMethodType::Snmp]);
-        $oid = '.1.3.6.1.4.1.2021.13.16.2.1.3.1';
-        Sensor::factory()->create(['device_id' => $os->getDeviceId(), 'poller_type' => 'snmp', 'sensor_class' => 'temperature', 'sensor_oid' => $oid, 'sensor_divisor' => 1000, 'sensor_multiplier' => 1, 'user_func' => 'signedGauge32', 'sensor_current' => 0]);
-        $this->fakeSnmp(fn (array $oids): ?RawSnmpResponse => in_array($oid, $oids) ? new RawSnmpResponse("$oid = $raw", '', 0) : null);
+        $this->assertInstanceOf(Linux::class, $os);
+        $oid = '.1.3.6.1.4.1.2021.13.16.2.1.3.2';
+        $this->fakeSnmp(
+            fn (array $oids): ?RawSnmpResponse => in_array($oid, $oids) ? new RawSnmpResponse("$oid = 4294966609", '', 0) : null,
+            new RawSnmpResponse("LM-SENSORS-MIB::lmTempSensorsDevice[2] = w1_slave_virtual-0:temp1\nLM-SENSORS-MIB::lmTempSensorsValue[2] = 4294967171", '', 0),
+        );
 
+        $sensor = $os->discoverLmSensors()->sole();
+        $this->assertEquals(-0.125, $sensor->sensor_current);
+
+        $os->getDevice()->sensors()->save($sensor);
         $datastore = Mockery::mock(WriteInterface::class);
         $datastore->shouldReceive('write')->once();
         (new Sensors)->poll($os, $datastore);
-
-        $this->assertEquals($expected, Sensor::where('device_id', $os->getDeviceId())->value('sensor_current'));
+        $this->assertEquals(-0.687, $sensor->refresh()->sensor_current);
     }
 
     #[TestWith([false, true, false, 'Receive Power', '1085', '1085'], 'legacy index key')]

@@ -108,12 +108,12 @@ class UserFuncHelper
     }
 
     /**
-     * Net-SNMP reports a negative value of a Gauge32 object, e.g. in LM-SENSORS-MIB, as its 32-bit two's complement
+     * Net-SNMP reports a negative value of a Gauge32 object, e.g. in LM-SENSORS-MIB, as its 32-bit two's complement.
+     * The value already has the divisor and multiplier applied, so they are applied to the 32-bit range too.
      */
     public function signedGauge32(): int|float
     {
-        // the value already has the divisor and multiplier applied, apply them to the 32-bit range too
-        $range = 2 ** 32 * ($this->sensor['sensor_multiplier'] ?: 1) / ($this->sensor['sensor_divisor'] ?: 1);
+        $range = 2 ** 32 * ($this->sensor['sensor_multiplier'] ?? 1) / ($this->sensor['sensor_divisor'] ?? 1);
 
         return $this->value < $range / 2 ? $this->value : round($this->value - $range, 3);
     }
