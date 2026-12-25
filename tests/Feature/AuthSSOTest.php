@@ -34,6 +34,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Str;
 use LibreNMS\Authentication\LegacyAuth;
 use LibreNMS\Tests\DBTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 final class AuthSSOTest extends DBTestCase
 {
@@ -474,6 +475,108 @@ final class AuthSSOTest extends DBTestCase
         // Test group filtering by null regex
         LibrenmsConfig::set('sso.group_filter', null);
         $this->assertSame(10, $a->authSSOParseGroups());
+    }
+
+    public function testRoleSettingsHavePriorityOverLevels(): void
+    {
+        $this->basicConfig();
+        $this->basicEnvironmentEnv();
+        $a = LegacyAuth::reset();
+        LibrenmsConfig::set('sso.static_level', 10);
+        LibrenmsConfig::set('sso.level_attr', 'level');
+        LibrenmsConfig::set('sso.group_level_map', ['ops' => 10]);
+        $_SERVER['level'] = '10';
+        $_SERVER['entitlement'] = 'global-read; user;';
+        $_SERVER['member'] = 'ops';
+
+        foreach (['static', 'attribute', 'map'] as $strategy) {
+            LibrenmsConfig::set('sso.group_strategy', $strategy);
+            $this->assertSame(['admin'], $a->getRoles(''), "$strategy with levels");
+        }
+
+        LibrenmsConfig::set('sso.static_roles', ['user']);
+        LibrenmsConfig::set('sso.roles_attr', 'entitlement');
+        LibrenmsConfig::set('sso.group_role_map', ['ops' => ['roles' => ['csr']]]);
+
+        LibrenmsConfig::set('sso.group_strategy', 'static');
+        $this->assertSame(['user'], $a->getRoles(''));
+        LibrenmsConfig::set('sso.group_strategy', 'attribute');
+        $this->assertSame(['global-read', 'user'], $a->getRoles(''));
+        LibrenmsConfig::set('sso.group_strategy', 'map');
+        $this->assertSame(['user', 'csr'], $a->getRoles(''));
+    }
+
+    public function testUnknownRolesInAttributeAreIgnored(): void
+    {
+        $this->basicConfig();
+        $this->basicEnvironmentEnv();
+        LegacyAuth::reset();
+        LibrenmsConfig::set('sso.group_strategy', 'attribute');
+        LibrenmsConfig::set('sso.roles_attr', 'entitlement');
+        $user = $this->makeUser();
+
+        $_SERVER['entitlement'] = 'urn:mace:example.org:staff;admin';
+        $this->assertTrue(auth()->attempt(['username' => $user]));
+        $this->assertSame(['admin'], User::thisAuth()->firstWhere('username', $user)->getRoleNames()->all());
+
+        $_SERVER['entitlement'] = 'urn:mace:example.org:staff';
+        $this->assertTrue(auth()->attempt(['username' => $user]));
+        $this->assertSame([], User::thisAuth()->firstWhere('username', $user)->getRoleNames()->all());
+    }
+
+    public function testRolesFromGroupMap(): void
+    {
+        $this->basicConfig();
+        $this->basicEnvironmentEnv();
+        $a = LegacyAuth::reset();
+        LibrenmsConfig::set('sso.group_strategy', 'map');
+        LibrenmsConfig::set('sso.group_role_map', [
+            'librenms-admins' => ['roles' => ['admin']],
+            'librenms-readers' => ['roles' => ['global-read', 'user']],
+            'confluence-admins' => ['roles' => ['user']],
+        ]);
+
+        $_SERVER['member'] = 'librenms-admins;librenms-readers;unrelatedgroup;confluence-admins';
+        $this->assertSame(['admin', 'global-read', 'user'], $a->getRoles(''));
+
+        LibrenmsConfig::set('sso.group_filter', '/confluence-(.*)/i');
+        $this->assertSame(['user'], $a->getRoles(''));
+
+        $_SERVER['member'] = 'unrelatedgroup';
+        $this->assertSame([], $a->getRoles(''));
+
+        // the static level still applies until static roles are set
+        LibrenmsConfig::set('sso.static_level', 5);
+        $this->assertSame(['global-read'], $a->getRoles(''));
+    }
+
+    /**
+     * @param  array<string, mixed>  $config
+     */
+    #[DataProvider('invalidRoleConfigProvider')]
+    public function testInvalidRoleConfigIsRejected(string $strategy, array $config): void
+    {
+        $this->basicConfig();
+        $this->basicEnvironmentEnv();
+        $a = LegacyAuth::reset();
+        LibrenmsConfig::set('sso.group_strategy', $strategy);
+        foreach ($config as $setting => $value) {
+            LibrenmsConfig::set($setting, $value);
+        }
+
+        $this->expectException(\LibreNMS\Exceptions\AuthenticationException::class);
+        $a->getRoles('');
+    }
+
+    /**
+     * @return array<string, array{string, array<string, mixed>}>
+     */
+    public static function invalidRoleConfigProvider(): array
+    {
+        return [
+            'roles attribute not sent' => ['attribute', ['sso.roles_attr' => 'entitlement']],
+            'group attribute not configured' => ['map', ['sso.group_role_map' => ['ops' => ['roles' => ['admin']]], 'sso.group_attr' => null]],
+        ];
     }
 
     protected function tearDown(): void

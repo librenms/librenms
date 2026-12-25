@@ -33,6 +33,7 @@ use LibreNMS\Enum\LegacyAuthLevel;
 use LibreNMS\Exceptions\AuthenticationException;
 use LibreNMS\Exceptions\InvalidIpException;
 use LibreNMS\Util\IP;
+use Spatie\Permission\Models\Role;
 
 /**
  * Some functionality in this mechanism is inspired by confluence_http_authenticator (@chauth) and graylog-plugin-auth-sso (@Graylog)
@@ -150,13 +151,16 @@ class SSOAuthorizer extends MysqlAuthorizer
     /**
      * Calculate the privilege level to assign to a user based on the configuration and attributes supplied by the external authenticator.
      * Returns an integer if the permission is found, or raises an AuthenticationException if the configuration is not valid.
-     * Converts the legacy level into a role
+     * Converts the legacy level into a role, the settings for roles have priority over the settings for levels
      *
      * @throws AuthenticationException
      */
     public function getRoles(string $username): array|false
     {
         if (LibrenmsConfig::get('sso.group_strategy') === 'attribute') {
+            if (LibrenmsConfig::get('sso.roles_attr')) {
+                return $this->rolesFromAttribute();
+            }
             if (LibrenmsConfig::get('sso.level_attr')) {
                 if (is_numeric($this->authSSOGetAttr(LibrenmsConfig::get('sso.level_attr')))) {
                     return Arr::wrap(LegacyAuthLevel::tryFrom((int) $this->authSSOGetAttr(LibrenmsConfig::get('sso.level_attr')))?->getName());
@@ -166,12 +170,18 @@ class SSOAuthorizer extends MysqlAuthorizer
             throw new AuthenticationException("group assignment by attribute requested, but 'sso.level_attr' not set in your config");
         }
         if (LibrenmsConfig::get('sso.group_strategy') === 'map') {
+            if (LibrenmsConfig::get('sso.group_role_map')) {
+                return $this->rolesFromGroups();
+            }
             if (LibrenmsConfig::get('sso.group_level_map') && is_array(LibrenmsConfig::get('sso.group_level_map')) && LibrenmsConfig::get('sso.group_delimiter') && LibrenmsConfig::get('sso.group_attr')) {
                 return Arr::wrap(LegacyAuthLevel::tryFrom($this->authSSOParseGroups())?->getName());
             }
             throw new AuthenticationException("group assignment by level map requested, but 'sso.group_level_map', 'sso.group_attr', or 'sso.group_delimiter' are not set in your config");
         }
         if (LibrenmsConfig::get('sso.group_strategy') === 'static') {
+            if (LibrenmsConfig::get('sso.static_roles')) {
+                return LibrenmsConfig::get('sso.static_roles');
+            }
             if (LibrenmsConfig::get('sso.static_level')) {
                 return Arr::wrap(LegacyAuthLevel::tryFrom((int) LibrenmsConfig::get('sso.static_level'))?->getName());
             }
@@ -182,9 +192,74 @@ class SSOAuthorizer extends MysqlAuthorizer
     }
 
     /**
+     * @return string[]
+     *
+     * @throws AuthenticationException
+     */
+    private function rolesFromAttribute(): array
+    {
+        $roles = explode(LibrenmsConfig::get('sso.group_delimiter') ?: ';', $this->authSSOGetAttr(LibrenmsConfig::get('sso.roles_attr')) ?? '');
+        $roles = array_values(array_filter(array_map(trim(...), $roles), fn (string $role): bool => $role !== ''));
+
+        if ($roles === []) {
+            throw new AuthenticationException("role assignment by attribute requested, but httpd is not setting the 'sso.roles_attr' attribute");
+        }
+
+        // identity providers can send values that are not for LibreNMS
+        return array_values(array_intersect($roles, Role::pluck('name')->all()));
+    }
+
+    /**
+     * The roles of all the user's groups, in addition to the static roles
+     *
+     * @return string[]
+     *
+     * @throws AuthenticationException
+     */
+    private function rolesFromGroups(): array
+    {
+        if (! LibrenmsConfig::get('sso.group_attr') || ! LibrenmsConfig::get('sso.group_delimiter')) {
+            throw new AuthenticationException("role assignment by group map requested, but 'sso.group_attr' or 'sso.group_delimiter' are not set in your config");
+        }
+
+        $roles = LibrenmsConfig::get('sso.static_roles')
+            ?: Arr::wrap(LegacyAuthLevel::tryFrom((int) LibrenmsConfig::get('sso.static_level'))?->getName());
+        $group_role_map = LibrenmsConfig::get('sso.group_role_map');
+
+        foreach ($this->getGroups() as $group) {
+            $roles = array_merge($roles, $group_role_map[$group]['roles'] ?? []);
+        }
+
+        return array_values(array_unique($roles));
+    }
+
+    /**
      * Map a user to a permission level based on a table mapping, sso.static_level (default 0) if no matching group is found.
      */
     public function authSSOParseGroups(): int
+    {
+        $level = (int) LibrenmsConfig::get('sso.static_level', 0);
+
+        $config_map = LibrenmsConfig::get('sso.group_level_map');
+
+        // Find the highest level the user is entitled to
+        foreach ($this->getGroups() as $value) {
+            if (isset($config_map[$value])) {
+                $map = $config_map[$value];
+
+                if (is_int($map) && $level < $map) {
+                    $level = $map;
+                }
+            }
+        }
+
+        return $level;
+    }
+
+    /**
+     * @return string[]
+     */
+    private function getGroups(): array
     {
         // Parse a delimited group list
         $groups = explode(LibrenmsConfig::get('sso.group_delimiter', ';'), $this->authSSOGetAttr(LibrenmsConfig::get('sso.group_attr')) ?? '');
@@ -202,21 +277,6 @@ class SSOAuthorizer extends MysqlAuthorizer
             $groups = $valid_groups;
         }
 
-        $level = (int) LibrenmsConfig::get('sso.static_level', 0);
-
-        $config_map = LibrenmsConfig::get('sso.group_level_map');
-
-        // Find the highest level the user is entitled to
-        foreach ($groups as $value) {
-            if (isset($config_map[$value])) {
-                $map = $config_map[$value];
-
-                if (is_int($map) && $level < $map) {
-                    $level = $map;
-                }
-            }
-        }
-
-        return $level;
+        return $groups;
     }
 }

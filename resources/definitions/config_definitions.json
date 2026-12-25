@@ -7302,6 +7302,22 @@
             },
             "order": 6
         },
+        "sso.group_role_map": {
+            "default": {},
+            "type": "group-role-map",
+            "group": "auth",
+            "section": "sso",
+            "options": {
+                "groupPlaceholder": "Group Name"
+            },
+            "validate": {
+                "value": "array",
+                "value.*": "array",
+                "value.*.roles": "array|required",
+                "value.*.roles.*": "string"
+            },
+            "order": 15
+        },
         "sso.group_strategy": {
             "type": "select",
             "options": {
@@ -7335,6 +7351,23 @@
             "group": "auth",
             "section": "sso",
             "order": 10
+        },
+        "sso.roles_attr": {
+            "type": "text",
+            "group": "auth",
+            "section": "sso",
+            "order": 16
+        },
+        "sso.static_roles": {
+            "default": [],
+            "type": "array",
+            "group": "auth",
+            "section": "sso",
+            "validate": {
+                "value": "array",
+                "value.*": "string"
+            },
+            "order": 17
         },
         "sso.static_level":{
             "type": "integer",
