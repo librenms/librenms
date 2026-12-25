@@ -2210,7 +2210,7 @@ function list_oxidized(Request $request)
                 } elseif ($field_type == 'location') {
                     $value = $device->location?->location;
                 } else {
-                    $value = $device->$field_type;
+                    $value = $device->{$field_type};
                 }
 
                 foreach ($fields as $field) {

@@ -37,7 +37,7 @@ return new class extends Migration
 
             $peer = DB::table($table);
             foreach ($scope as $column) {
-                $peer->where($column, $row->$column);
+                $peer->where($column, $row->{$column});
             }
 
             $old = (clone $peer)->where('bgpPeerIdentifier', $row->bgpPeerIdentifier);
