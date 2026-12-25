@@ -24,8 +24,11 @@
  * @author     Maikel de Boer <mdb@tampnet.com>
  */
 
+declare(strict_types=1);
+
 namespace LibreNMS\OS;
 
+use Illuminate\Support\Str;
 use LibreNMS\Device\WirelessSensor;
 use LibreNMS\Enum\WirelessSensorType;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessPowerDiscovery;
@@ -35,9 +38,6 @@ use SnmpQuery;
 
 class XpandIp extends OS implements WirelessPowerDiscovery, WirelessSnrDiscovery
 {
-    /** @var array<int|string, array{name: string, entity: string, value: string|null}>|null */
-    private ?array $measurements = null;
-
     /**
      * @return array<int, WirelessSensor>
      */
@@ -55,79 +55,40 @@ class XpandIp extends OS implements WirelessPowerDiscovery, WirelessSnrDiscovery
      */
     public function discoverWirelessSnr(): array
     {
-        return $this->discoverMeasurements(WirelessSensorType::Snr, [
-            'SNR' => 'SNR',
-        ]);
+        return $this->discoverMeasurements(WirelessSensorType::Snr, ['SNR' => 'SNR']);
     }
 
     /**
-     * @param  array<string, string>  $wanted
+     * No MIB is available for this table, the columns are: 2 entity path, 3 measurement name, 5 value
+     *
+     * @param  array<string, string>  $labels  measurement name => sensor description
      * @return array<int, WirelessSensor>
      */
-    private function discoverMeasurements(WirelessSensorType $type, array $wanted): array
+    private function discoverMeasurements(WirelessSensorType $type, array $labels): array
     {
+        $table = SnmpQuery::cache()->numeric()->walk('.1.3.6.1.4.1.2378.1.1.2.2.2.2.1.1')->throwIfConnectionError();
+        $entities = $table->pluck('.1.3.6.1.4.1.2378.1.1.2.2.2.2.1.1.2');
+        $values = $table->pluck('.1.3.6.1.4.1.2378.1.1.2.2.2.2.1.1.5');
+
         $sensors = [];
-        foreach ($this->measurements() as $index => $measurement) {
-            $label = $wanted[$measurement['name']] ?? null;
-            if ($label === null) {
+        foreach ($table->pluck('.1.3.6.1.4.1.2378.1.1.2.2.2.2.1.1.3') as $index => $name) {
+            if (! isset($labels[$name], $entities[$index], $values[$index])) {
                 continue;
             }
+
+            $slot = Str::between($entities[$index], '/ne/', '/'); // /ne/frame-1/slot-4/xcvr => frame-1/slot-4
 
             $sensors[] = new WirelessSensor(
                 $type,
                 $this->getDeviceId(),
-                '.1.3.6.1.4.1.2378.1.1.2.2.2.2.1.1.5.' . $index,
+                ".1.3.6.1.4.1.2378.1.1.2.2.2.2.1.1.5.$index",
                 'xpand-ip',
-                $this->sensorIndex($measurement['entity'], $measurement['name']),
-                trim($this->entityLabel($measurement['entity']) . ' ' . $label),
-                is_numeric($measurement['value']) ? (float) $measurement['value'] : null
+                $index,
+                "$slot $labels[$name]",
+                $values[$index],
             );
         }
 
         return $sensors;
-    }
-
-    /**
-     * @return array<int|string, array{name: string, entity: string, value: string|null}>
-     */
-    private function measurements(): array
-    {
-        if ($this->measurements === null) {
-            $table = SnmpQuery::numeric()->walk('.1.3.6.1.4.1.2378.1.1.2.2.2.2.1.1')->throwIfConnectionError();
-            $names = $table->pluck('.1.3.6.1.4.1.2378.1.1.2.2.2.2.1.1.3');
-            $entities = $table->pluck('.1.3.6.1.4.1.2378.1.1.2.2.2.2.1.1.2');
-            $values = $table->pluck('.1.3.6.1.4.1.2378.1.1.2.2.2.2.1.1.5');
-
-            $this->measurements = [];
-            foreach ($names as $index => $name) {
-                $this->measurements[$index] = [
-                    'name' => (string) $name,
-                    'entity' => (string) ($entities[$index] ?? ''),
-                    'value' => isset($values[$index]) ? (string) $values[$index] : null,
-                ];
-            }
-        }
-
-        return $this->measurements;
-    }
-
-    private function sensorIndex(string $entity, string $name): string
-    {
-        $path = preg_replace('#^/?ne/#', '', $entity);
-
-        return trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower("$path $name")), '-');
-    }
-
-    private function entityLabel(string $entity): string
-    {
-        if (preg_match('#frame-\d+/slot-\d+#', $entity, $matches)) {
-            return $matches[0];
-        }
-
-        if (preg_match('#slot-\d+#', $entity, $matches)) {
-            return $matches[0];
-        }
-
-        return trim($entity);
     }
 }
