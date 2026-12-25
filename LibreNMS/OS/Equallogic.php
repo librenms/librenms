@@ -28,8 +28,8 @@ class Equallogic extends OS
     }
 
     /**
-     * The group returns the components of all members. The member is only part of the sensor index
-     * when there is more than one, so the sensors of a single member keep their history.
+     * The group returns the components of all members, so the sensor index needs the member when there is more than one.
+     * Sensors that were discovered without it keep their index, else their history is lost.
      *
      * @return Collection<int, Sensor>
      */
@@ -46,24 +46,27 @@ class Equallogic extends OS
             'EQLDISK-MIB::eqlDiskSerialNumber',
         ])->throwIfConnectionError()->valuesByIndex();
 
-        $memberCount = count(array_unique(array_map(fn (int|string $oidIndex): string => explode('.', (string) $oidIndex)[1], array_keys($components))));
+        $indexes = $this->getDevice()->sensors()->pluck('sensor_index', 'sensor_oid');
+        $singleMember = collect($components)->keys()->unique(fn (string $oidIndex): string => explode('.', $oidIndex)[1])->count() === 1;
 
         foreach ($components as $oidIndex => $row) {
             [$group, $member, $id] = explode('.', (string) $oidIndex);
-            $indexPrefix = $memberCount > 1 ? "$member." : '';
             $descrPrefix = isset($memberNames["$group.$member"]) ? $memberNames["$group.$member"] . ' - ' : '';
+            $sensorIndex = fn (string $oid, string|int $singleMemberIndex): string|int => $indexes[$oid]
+                ?? ($singleMember ? $singleMemberIndex : "$member.$id");
 
             foreach (['Temperature' => [SensorType::Temperature, 6], 'Fan' => [SensorType::Fanspeed, 7]] as $kind => [$type, $table]) {
                 $column = "EQLMEMBER-MIB::eqlMemberHealthDetails$kind";
 
                 if (empty($row["{$column}CurrentState"])) {
-                    continue;
+                    continue; // unknown, the slot is not used
                 }
 
+                $oid = ".1.3.6.1.4.1.12740.2.1.$table.1.3.$oidIndex";
                 $sensors->push(new Sensor([
                     'sensor_class' => $type->value,
-                    'sensor_oid' => ".1.3.6.1.4.1.12740.2.1.$table.1.3.$oidIndex",
-                    'sensor_index' => $indexPrefix . (100 + (int) $id),
+                    'sensor_oid' => $oid,
+                    'sensor_index' => $sensorIndex($oid, 100 + (int) $id),
                     'sensor_type' => 'snmp',
                     'sensor_descr' => $descrPrefix . $row["{$column}Name"],
                     'sensor_limit_low' => $row["{$column}LowCriticalThreshold"] ?? null,
@@ -75,10 +78,11 @@ class Equallogic extends OS
             }
 
             if (isset($row['EQLMEMBER-MIB::eqlMemberHealthDetailsPowerSupplyCurrentState'])) {
+                $oid = ".1.3.6.1.4.1.12740.2.1.8.1.3.$oidIndex";
                 $sensors->push(new Sensor([
                     'sensor_class' => 'state',
-                    'sensor_oid' => ".1.3.6.1.4.1.12740.2.1.8.1.3.$oidIndex",
-                    'sensor_index' => $indexPrefix . (100 + (int) $id),
+                    'sensor_oid' => $oid,
+                    'sensor_index' => $sensorIndex($oid, 100 + (int) $id),
                     'sensor_type' => 'eqlMemberPowerSupplyCurrentState',
                     'sensor_descr' => $descrPrefix . ($row['EQLMEMBER-MIB::eqlMemberHealthDetailsPowerSupplyName'] ?? "Power Supply $id"),
                     'sensor_current' => $row['EQLMEMBER-MIB::eqlMemberHealthDetailsPowerSupplyCurrentState'],
@@ -90,10 +94,11 @@ class Equallogic extends OS
             }
 
             if (isset($row['EQLDISK-MIB::eqlDiskStatus'])) {
+                $oid = ".1.3.6.1.4.1.12740.3.1.1.1.8.$oidIndex";
                 $sensors->push(new Sensor([
                     'sensor_class' => 'state',
-                    'sensor_oid' => ".1.3.6.1.4.1.12740.3.1.1.1.8.$oidIndex",
-                    'sensor_index' => "eqlDiskStatus.$indexPrefix$id",
+                    'sensor_oid' => $oid,
+                    'sensor_index' => $sensorIndex($oid, "eqlDiskStatus.$id"),
                     'sensor_type' => 'eqlDiskStatus',
                     'sensor_descr' => "{$descrPrefix}Disk $id - " . trim((string) ($row['EQLDISK-MIB::eqlDiskSerialNumber'] ?? '')),
                     'sensor_current' => $row['EQLDISK-MIB::eqlDiskStatus'],
@@ -108,7 +113,7 @@ class Equallogic extends OS
                     ['value' => 8, 'generic' => 1, 'descr' => 'unsupported-version'],
                     ['value' => 9, 'generic' => 1, 'descr' => 'unhealthy'],
                     ['value' => 10, 'generic' => 1, 'descr' => 'replacement'],
-                    ['value' => 11, 'generic' => 0, 'descr' => 'encrypted'],
+                    ['value' => 11, 'generic' => 2, 'descr' => 'encrypted'],
                     ['value' => 12, 'generic' => 1, 'descr' => 'notApproved'],
                     ['value' => 13, 'generic' => 2, 'descr' => 'preempt-failed'],
                 ]));
