@@ -4,57 +4,67 @@ declare(strict_types=1);
 
 namespace LibreNMS\Tests\Feature\Modules;
 
-use App\Facades\PortCache;
+use App\Facades\DeviceCache;
 use App\Models\Device;
-use App\Models\DevicePollingMethod;
-use App\Models\Secret;
-use Illuminate\Database\Eloquent\Collection;
+use App\Models\Port;
+use App\Models\Vrf;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
 use LibreNMS\Data\Source\Snmp\SnmpBackendInterface;
-use LibreNMS\Data\Source\Snmp\SnmpQueryBuilder;
 use LibreNMS\Data\Source\Snmp\SnmpQueryOptions;
 use LibreNMS\Data\Source\Snmp\SnmpResponse;
-use LibreNMS\Enum\PollingMethodType;
-use LibreNMS\Enum\SecretType;
 use LibreNMS\Modules\Ipv6Addresses;
-use LibreNMS\Polling\Method\Config\SnmpConfig;
-use LibreNMS\Tests\TestCase;
+use LibreNMS\OS;
+use LibreNMS\Tests\DBTestCase;
 use Mockery;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-final class Ipv6AddressesTest extends TestCase
+final class Ipv6AddressesTest extends DBTestCase
 {
+    use DatabaseTransactions;
+
+    private Device $device;
+
+    private Port $port;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->device = Device::factory()->create(['os' => 'generic']);
+        $this->port = Port::factory()->for($this->device)->create(['ifIndex' => 9]);
+        Vrf::factory()->for($this->device)->create(['context_name' => 'red', 'context_verified' => true, 'context_enabled' => true]);
+    }
+
+    public function testAddressesAreOnlyRemovedWhenEveryContextAnswers(): void
+    {
+        $address = fn (string $hex): array => [
+            "IP-MIB::ipAddressIfIndex[ipv6][\"$hex\"]" => '9',
+            "IP-MIB::ipAddressPrefix[ipv6][\"$hex\"]" => "IP-MIB::ipAddressPrefixOrigin[9][ipv6][\"$hex\"][64]",
+        ];
+        $default = $address('20:01:0d:b8:00:00:00:00:00:00:00:00:00:00:00:01');
+        $red = $address('20:01:0d:b8:00:01:00:00:00:00:00:00:00:00:00:01');
+
+        $this->discover(['' => $default, 'red' => $red]);
+        $this->assertSame(['2001:db8::1' => '', '2001:db8:1::1' => 'red'], $this->addresses());
+
+        $this->discover(['' => $default, 'red' => null]);
+        $this->assertSame(['2001:db8::1' => '', '2001:db8:1::1' => 'red'], $this->addresses());
+
+        $this->discover(['' => $default, 'red' => []]);
+        $this->assertSame(['2001:db8::1' => ''], $this->addresses());
+    }
+
     #[DataProvider('legacyAddressIndexes')]
     public function testDiscoversLegacyIpv6Address(string $numericIndex, string $formattedIndex, ?string $expected): void
     {
-        $device = new Device(['hostname' => '192.0.2.1']);
-        $device->device_id = 1;
-        $device->setRelation('attribs', new Collection);
-        $device->setRelation('vrfs', new Collection);
-
-        $secret = new Secret([
-            'secret_type' => SecretType::SnmpCommunity,
-            'data' => ['community' => 'test-community'],
-        ]);
-        $method = new DevicePollingMethod([
-            'method_type' => PollingMethodType::Snmp,
-            'enabled' => true,
-            'affects_availability' => true,
-        ]);
-        $method->setRelation('device', $device);
-        $method->setRelation('secret', $secret);
-        $device->setRelation('pollingMethods', collect([$method]));
-
         $backend = Mockery::mock(SnmpBackendInterface::class);
         $backend->shouldReceive('walk')->andReturnUsing(
-            fn (string $target, string $oid, SnmpConfig $config, SnmpQueryOptions $options): SnmpResponse => new SnmpResponse([
-                $oid . ($options->numericIndexes ? $numericIndex : $formattedIndex) => $oid === 'IPV6-MIB::ipv6AddrPfxLength' ? '64' : '1',
+            fn (string $target, string $oid, mixed $config, SnmpQueryOptions $options): SnmpResponse => new SnmpResponse(str_starts_with($oid, 'IP-MIB::') ? [] : [
+                $oid . ($options->numericIndexes ? $numericIndex : $formattedIndex) => $oid === 'IPV6-MIB::ipv6AddrPfxLength' ? '64' : 'stateful',
             ])
         );
 
-        $this->app->instance(SnmpQueryBuilder::class, new SnmpQueryBuilder($backend)->device($device));
-        PortCache::shouldReceive('getIdFromIfIndex')->with('9', $device)->andReturn(71);
-
-        $addresses = new Ipv6Addresses()->discoverIpv6Mib($device);
+        $addresses = $this->makeOs($backend)->discoverIpv6Addresses();
 
         if ($expected === null) {
             $this->assertCount(0, $addresses);
@@ -65,8 +75,10 @@ final class Ipv6AddressesTest extends TestCase
         $this->assertCount(1, $addresses);
         $address = $addresses->first();
         $this->assertSame($expected, $address->ipv6_compressed);
-        $this->assertSame(71, $address->port_id);
+        $this->assertSame($this->port->port_id, $address->port_id);
         $this->assertSame('64', (string) $address->ipv6_prefixlen);
+        $this->assertSame('manual', $address->ipv6_origin);
+        $this->assertSame('', $address->context_name);
     }
 
     /**
@@ -138,5 +150,35 @@ final class Ipv6AddressesTest extends TestCase
                 null,
             ],
         ];
+    }
+
+    /**
+     * @param  array<string, array<string, string>|null>  $contexts  ipAddressTable of each context, null for no answer
+     */
+    private function discover(array $contexts): void
+    {
+        $backend = Mockery::mock(SnmpBackendInterface::class);
+        $backend->shouldReceive('walk')->andReturnUsing(fn (string $target, string $oid, mixed $config, SnmpQueryOptions $options): SnmpResponse => $contexts[$options->context] === null
+            ? new SnmpResponse([], 'Timeout: No Response from udp:192.0.2.9:161', 1)
+            : new SnmpResponse($oid === 'IP-MIB::ipAddressTable' ? $contexts[$options->context] : []));
+
+        (new Ipv6Addresses)->discover($this->makeOs($backend));
+    }
+
+    private function makeOs(SnmpBackendInterface $backend): OS
+    {
+        $this->app->instance(SnmpBackendInterface::class, $backend);
+        DeviceCache::setPrimary($this->device->device_id);
+        $deviceArray = DeviceCache::refresh($this->device->device_id)->toArray();
+
+        return OS::make($deviceArray);
+    }
+
+    /**
+     * @return array<string, string> context by address
+     */
+    private function addresses(): array
+    {
+        return $this->device->ipv6()->orderBy('ipv6_address')->pluck('context_name', 'ipv6_compressed')->all();
     }
 }
