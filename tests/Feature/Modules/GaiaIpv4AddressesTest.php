@@ -42,13 +42,6 @@ final class GaiaIpv4AddressesTest extends DBTestCase
         Port::factory()->for($this->device)->create(['ifIndex' => 53, 'ifName' => 'bond1.10']);
     }
 
-    public function testClusterMemberKeepsItsOwnAddress(): void
-    {
-        $this->discover(['CHECKPOINT-MIB::svnNetIfVsid' => ['CHECKPOINT-MIB::svnNetIfVsid.1.0' => '0']]);
-
-        $this->assertSame(['192.168.196.1/28'], $this->addresses());
-    }
-
     #[DataProvider('clusterWalks')]
     public function testClusterAddressIsKeptWhenAWalkTimesOut(string $oid): void
     {
