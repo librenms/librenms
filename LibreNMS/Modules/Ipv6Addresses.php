@@ -52,8 +52,8 @@ class Ipv6Addresses implements Module
     {
         try {
             $ips = $os->discoverIpv6Addresses();
-        } catch (SnmpConnectionException $snmpConnectionException) {
-            Log::warning('Device did not answer, IPv6 addresses were not updated: ' . $snmpConnectionException->getMessage());
+        } catch (SnmpConnectionException $e) {
+            Log::warning('Device did not answer, keeping the discovered IPv6 addresses: ' . $e->getMessage());
 
             return;
         }

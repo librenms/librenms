@@ -31,6 +31,7 @@ use Brick\Math\BigInteger;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\Exceptions\DataSourceUnavailable;
+use LibreNMS\Exceptions\SnmpConnectionException;
 use LibreNMS\Interfaces\Discovery\Ipv4AddressDiscovery;
 use SnmpQuery;
 
@@ -116,13 +117,15 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery
         if (! in_array('ihub', $this->getDevice()->getVrfContexts(), true)) {
             try {
                 $ips = $ips->merge($this->discoverIpMibIpv4Addresses('ihub'));
-            } catch (DataSourceUnavailable $dataSourceUnavailable) {
+            } catch (SnmpConnectionException $e) {
                 // not every NT has the ihub context
-                Log::debug('SNMP context ihub did not answer: ' . $dataSourceUnavailable->getMessage());
+                Log::debug('SNMP context ihub did not answer: ' . $e->getMessage());
             }
         }
 
-        $ips->where('context_name', 'ihub')->each(fn (Ipv4Address $ip): string => $ip->context_name = '');
+        foreach ($ips->where('context_name', 'ihub') as $ip) {
+            $ip->context_name = '';
+        }
 
         return $ips;
     }

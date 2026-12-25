@@ -16,7 +16,7 @@ interface Ipv6AddressDiscovery
      *
      * @return Collection<\App\Models\Ipv6Address>
      *
-     * @throws SnmpConnectionException when the device did not answer, existing addresses are kept
+     * @throws SnmpConnectionException when the device did not answer, the discovered addresses are kept
      */
     public function discoverIpv6Addresses(): Collection;
 }

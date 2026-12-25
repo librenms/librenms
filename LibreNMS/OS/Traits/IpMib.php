@@ -73,7 +73,9 @@ trait IpMib
         $device = $this->getDevice();
         $prefixOrigins = null; // only walked if a row needs it
 
-        return SnmpQuery::context($context_name)->enumStrings()->walk('IP-MIB::ipAddressTable')->throwIfConnectionError()->mapTable(function ($data, $ipAddressAddrType, $ipAddressAddr = '') use ($context_name, $device, &$prefixOrigins): ?Ipv6Address {
+        $response = SnmpQuery::context($context_name)->enumStrings()->walk('IP-MIB::ipAddressTable')->throwIfConnectionError();
+
+        return $response->mapTable(function ($data, $ipAddressAddrType, $ipAddressAddr = '') use ($context_name, $device, &$prefixOrigins): ?Ipv6Address {
             if (! in_array($ipAddressAddrType, ['ipv6', 'ipv6z'])) {
                 return null;
             }

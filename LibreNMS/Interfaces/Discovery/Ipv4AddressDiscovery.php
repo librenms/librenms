@@ -17,7 +17,7 @@ interface Ipv4AddressDiscovery
      *
      * @return Collection<\App\Models\Ipv4Address>
      *
-     * @throws SnmpConnectionException when the device did not answer, existing addresses are kept
+     * @throws SnmpConnectionException when the device did not answer, the discovered addresses are kept
      */
     public function discoverIpv4Addresses(): Collection;
 }
