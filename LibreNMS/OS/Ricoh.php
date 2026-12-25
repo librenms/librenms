@@ -25,10 +25,10 @@ use App\Models\Sensor;
 use Illuminate\Support\Collection;
 use LibreNMS\Discovery\DiscoversSensors;
 use LibreNMS\Enum\SensorType;
-use LibreNMS\OS;
+use LibreNMS\OS\Shared\Printer;
 use SnmpQuery;
 
-class Ricoh extends OS
+class Ricoh extends Printer
 {
     /**
      * RicohPrivateMIB::ricohEngCounterEntry, there is no Ricoh MIB to use names
@@ -84,16 +84,23 @@ class Ricoh extends OS
         }
 
         $sensors = [];
+        $seen = [];
         foreach ($rows as $index => $row) {
             $type = (int) ($row['type'] ?? 0);
-            $value = $row['value'] ?? null;
-
-            // a counter at 0 is usually a function the model or its options do not have
-            if (! in_array($type, self::COUNTER_TYPES, true) || isset($sensors[$type]) || ! is_numeric($value) || $value <= 0) {
+            if (! in_array($type, self::COUNTER_TYPES, true) || isset($seen[$type])) {
                 continue;
             }
 
-            $sensors[$type] = new Sensor([
+            // only the first row of a type is used, so the row of a sensor does not change
+            $seen[$type] = true;
+            $value = $row['value'] ?? null;
+
+            // a counter at 0 is usually a function the model or its options do not have
+            if (! is_numeric($value) || $value <= 0) {
+                continue;
+            }
+
+            $sensors[] = new Sensor([
                 'sensor_class' => 'count',
                 'sensor_oid' => self::COUNTER_ENTRY . ".9.$index",
                 'sensor_index' => "ricohEngCounter.$type",
@@ -103,6 +110,6 @@ class Ricoh extends OS
             ]);
         }
 
-        return new Collection(array_values($sensors));
+        return new Collection($sensors);
     }
 }
