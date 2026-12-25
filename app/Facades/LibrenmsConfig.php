@@ -44,6 +44,25 @@ class LibrenmsConfig extends Facade
         self::clearResolvedInstances(); // clear facade resolved instances cache
     }
 
+    /**
+     * Reload in a long running process, keeps the current settings when the database can not be read
+     *
+     * @return bool a setting changed
+     */
+    public static function refresh(): bool
+    {
+        $current = App::make('librenms-config');
+        $new = new ConfigRepository;
+        if ($new->databaseFailed()) {
+            return false;
+        }
+
+        App::instance('librenms-config', $new);
+        self::clearResolvedInstances();
+
+        return ! $new->isSameAs($current);
+    }
+
     public static function invalidateAndReload(): void
     {
         self::invalidateCache();

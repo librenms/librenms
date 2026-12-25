@@ -44,6 +44,8 @@ class ConfigRepository
     /** @var array<string, mixed> */
     private array $config;
 
+    private bool $databaseFailed = false;
+
     /**
      * Load the config, if the database connected, pull in database settings.
      *
@@ -64,7 +66,7 @@ class ConfigRepository
 
         // load config settings that can be cached
         $cache_ttl = config('librenms.config_cache_ttl');
-        $this->config = Cache::driver($cache_ttl == 0 ? 'null' : 'file')->remember($this->cacheKey(), $cache_ttl, function (): array {
+        $this->config = Cache::driver($cache_ttl == 0 ? 'null' : 'file')->remember($this->cacheKey(), fn (): int => $this->databaseFailed ? 0 : (int) $cache_ttl, function (): array {
             $this->config = [];
             // merge all config sources together config_definitions.json & os defs > db config > config.php
             $this->loadPreUserConfigDefaults();
@@ -78,6 +80,19 @@ class ConfigRepository
 
         // set config settings that must change every run
         $this->loadRuntimeSettings();
+    }
+
+    /**
+     * The settings in the database could not be read, only the defaults and config.php are loaded
+     */
+    public function databaseFailed(): bool
+    {
+        return $this->databaseFailed;
+    }
+
+    public function isSameAs(self $other): bool
+    {
+        return Arr::except($this->config, 'time') === Arr::except($other->config, 'time');
     }
 
     /**
@@ -344,6 +359,8 @@ class ConfigRepository
     private function loadDB(): void
     {
         if (! Eloquent::isConnected()) {
+            $this->databaseFailed = true;
+
             return;  // don't even try if no DB
         }
 
@@ -354,6 +371,7 @@ class ConfigRepository
                 });
         } catch (QueryException) {
             // possibly table config doesn't exist yet
+            $this->databaseFailed = true;
         }
 
         // load graph types from the database
