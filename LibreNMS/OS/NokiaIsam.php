@@ -28,11 +28,13 @@ namespace LibreNMS\OS;
 
 use App\Facades\PortCache;
 use App\Models\Ipv4Address;
+use App\Models\Sensor;
 use App\Models\Transceiver;
 use Brick\Math\BigInteger;
 use DateTime;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Str;
+use LibreNMS\Discovery\DiscoversSensors;
+use LibreNMS\Enum\SensorType;
 use LibreNMS\Exceptions\DataSourceUnavailable;
 use LibreNMS\Interfaces\Discovery\Ipv4AddressDiscovery;
 use LibreNMS\Interfaces\Discovery\TransceiverDiscovery;
@@ -151,7 +153,7 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery, TransceiverDisc
     }
 
     /**
-     * Adds the CLI names of slots and SFP cages and the shelf of the boards for the yaml, by their id.
+     * Adds the CLI names of the slots and the shelf of the boards for the yaml, by slot id.
      *
      * @param  array<string, array{data?: list<array<string, mixed>>}>  $yaml
      * @return array<string, array<int|string, mixed>>
@@ -175,16 +177,73 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery, TransceiverDisc
             }
         }
 
+        return $walked;
+    }
+
+    /**
+     * In PHP because the power and its thresholds are strings like "-14.91 dBm".
+     *
+     * @return Collection<int, Sensor>
+     */
+    #[DiscoversSensors('sfp-power', SensorType::Dbm)]
+    protected function discoverSfpPowerSensors(): Collection
+    {
+        $powers = SnmpQuery::walk([
+            'SFP-MIB::sfpDiagRxPower',
+            'SFP-MIB::sfpDiagTxPower',
+        ])->throwIfConnectionError()->valuesByIndex();
+        $slotNames = $this->slotNames();
         $positionBased = $this->isPositionBased();
-        foreach (($walked['SFP-MIB::sfpDiagRxPower'] ?? []) + ($walked['SFP-MIB::sfpDiagTxPower'] ?? []) as $index => $row) {
-            $cage = (int) Str::after((string) $index, '.');
-            $name = $this->cageName($cage);
+        $sensors = new Collection;
+
+        foreach ($powers as $index => $power) {
+            [$slot, $cage] = explode('.', (string) $index);
+            $slotName = $slotNames[$slot] ?? $slot;
+            $cageName = $this->cageName((int) $cage);
             // existing sensor indexes only name the first four xfp cages
-            $walked['nokiaIsamCageIndex'][$cage] = $cage >= 257 && $cage <= 260 ? $name : $cage;
-            $walked['nokiaIsamCage'][$cage] = $positionBased ? $name : $walked['nokiaIsamCageIndex'][$cage];
+            $cageIndex = $cage >= 257 && $cage <= 260 ? $cageName : $cage;
+
+            foreach (['Rx' => 7, 'Tx' => 6] as $direction => $column) {
+                $value = self::parseDbm($power["SFP-MIB::sfpDiag{$direction}Power"] ?? null);
+                if ($value === null) {
+                    continue;
+                }
+
+                // only set when the cage has an RSSI profile
+                $threshold = "SFP-MIB::sfpDiagRSSI{$direction}Power";
+                $thresholds = SnmpQuery::get([
+                    "{$threshold}AlmLow.$index",
+                    "{$threshold}WarnLow.$index",
+                    "{$threshold}WarnHigh.$index",
+                    "{$threshold}AlmHigh.$index",
+                ])->valuesByIndex()[$index] ?? [];
+
+                $sensors->push(new Sensor([
+                    'poller_type' => 'snmp',
+                    'sensor_class' => 'dbm',
+                    'sensor_oid' => ".1.3.6.1.4.1.637.61.1.56.5.1.$column.$index",
+                    'sensor_index' => "$slotName$cageIndex-" . strtolower($direction),
+                    'sensor_type' => 'nokia-isam',
+                    'sensor_descr' => $slotName . ($positionBased ? $cageName : $cageIndex) . " $direction Power",
+                    'sensor_divisor' => 1,
+                    'sensor_multiplier' => 1,
+                    'sensor_limit_low' => self::parseDbm($thresholds["{$threshold}AlmLow"] ?? null),
+                    'sensor_limit_low_warn' => self::parseDbm($thresholds["{$threshold}WarnLow"] ?? null),
+                    'sensor_limit_warn' => self::parseDbm($thresholds["{$threshold}WarnHigh"] ?? null),
+                    'sensor_limit' => self::parseDbm($thresholds["{$threshold}AlmHigh"] ?? null),
+                    'sensor_current' => $value,
+                    'entPhysicalIndex' => "$slot$cage",
+                    'group' => 'transceiver',
+                ]));
+            }
         }
 
-        return $walked;
+        return $sensors;
+    }
+
+    private static function parseDbm(?string $power): ?float
+    {
+        return preg_match('/^(-?\d+(?:\.\d+)?) ?dBm$/', (string) $power, $matches) ? (float) $matches[1] : null;
     }
 
     /**
@@ -223,10 +282,12 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery, TransceiverDisc
             $row = array_diff($row, ['', 'not-available', 'not-applicable', 'sfpUnknown']);
             $date = DateTime::createFromFormat('!d/m/Y', $row['SFP-MIB::sfpInvMfgDate'] ?? '');
             // the ihub names the NT ports like the CLI, e.g. nt-a:xfp:1
-            $ifName = isset($slotNames[$slot]) ? $slotNames[$slot] . $this->cageName((int) $cage) : null;
+            $portId = isset($slotNames[$slot])
+                ? PortCache::getIdFromIfName($slotNames[$slot] . $this->cageName((int) $cage), $this->getDevice())
+                : null;
 
             return new Transceiver([
-                'port_id' => (int) PortCache::getIdFromIfName($ifName, $this->getDevice()),
+                'port_id' => $portId ?? 0,
                 'index' => $index,
                 'entity_physical_index' => (int) "$slot$cage", // entPhysicalIndex of the dbm sensors
                 'type' => $row['SFP-MIB::sfpInvSpecificalType'] ?? null,
