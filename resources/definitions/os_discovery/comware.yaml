@@ -1,6 +1,8 @@
 modules:
     os:
         sysDescr_regex: '/Version (?<version>[0-9.]+).*(Release|ESS) (?<features>[R0-9P]+).*[\n ](HPE |HPE FF |HP |H3C )(?<hardware>.*)[\r ][\n ]/'
+        version: ENTITY-MIB::entPhysicalSoftwareRev.1
+        serial: ENTITY-MIB::entPhysicalSerialNum.1
     processors:
         additional_oids:
             oids:
