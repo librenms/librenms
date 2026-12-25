@@ -33,7 +33,6 @@ use Illuminate\Support\Collection;
 interface TransceiverDiscovery
 {
     /**
-     * Discover transceivers.
      * Distance is in meters.
      *
      * @return Collection<\App\Models\Transceiver>

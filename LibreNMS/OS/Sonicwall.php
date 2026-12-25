@@ -28,7 +28,6 @@ use SnmpQuery;
 class Sonicwall extends OS implements ProcessorDiscovery
 {
     /**
-     * Discover processors.
      * Returns a Collection of Processor models that have been discovered
      *
      * @return Collection<Processor>

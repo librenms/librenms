@@ -110,7 +110,8 @@ trait IfMib
         }
         $rows = IfMibParser::fromResponse(array_replace_recursive($raw, $rawX));
         // Polling reads the columns an interface reports, a 32-bit counter only where its 64-bit counter is missing or stuck at 0.
-        $metrics = array_filter(array_diff($this->portPollColumns(), IfMibParser::NAME_COLUMNS), function (string $field) use ($rows): bool {
+        // AirOS stops answering when one request asks for several columns it lacks.
+        $reported = array_filter($this->portPollColumns(), function (string $field) use ($rows): bool {
             $wide = IfMibParser::HIGH_CAPACITY_COUNTERS[$field] ?? null;
 
             return array_any($rows, fn (array $row): bool => isset($row[$field]) && (
@@ -122,7 +123,7 @@ trait IfMib
         // The interface count tells polling whether walking or getting the values costs fewer requests.
         $device = $this->getDevice();
         foreach ([
-            $this->ifMibAttrib('columns', $context) => implode(',', $metrics),
+            $this->ifMibAttrib('columns', $context) => implode(',', $reported),
             $this->ifMibAttrib('interfaces', $context) => (string) count($rows),
         ] as $attrib => $value) {
             if ($value !== '' && $value !== $device->getAttrib($attrib)) {
@@ -155,7 +156,7 @@ trait IfMib
         $stored = $this->getDevice()->getAttrib($this->ifMibAttrib('columns', $context));
         $columns = $this->portPollColumns();
         if ($stored) {
-            $columns = array_values(array_intersect($columns, [...IfMibParser::NAME_COLUMNS, ...explode(',', $stored)]));
+            $columns = array_values(array_intersect($columns, explode(',', $stored)));
         }
         $rows = $this->getDevice()->selectedPortPolling()->isEnabled()
             ? $this->pollSelectedPorts($ports, $columns, $context)
@@ -236,6 +237,7 @@ trait IfMib
 
     /**
      * Read columns of the given interfaces by walking each column or by getting each value, whichever takes fewer requests.
+     * Selected port polling set for the device or its OS never walks, a GPON OLT can have thousands of other interfaces.
      *
      * @param  list<int>  $indexes
      * @param  list<string>  $columns
@@ -245,6 +247,10 @@ trait IfMib
     {
         if ($indexes === [] || $columns === []) {
             return [];
+        }
+        $selected = $this->getDevice()->selectedPortPolling();
+        if ($selected->isEnabled() && ($selected->device ?? $selected->os) !== null) {
+            return $this->getPortColumns($indexes, $columns, $context);
         }
         $snmp = $this->getDevice()->polling()->snmp();
         $interfaces = max(count($indexes), (int) $this->getDevice()->getAttrib($this->ifMibAttrib('interfaces', $context)));
