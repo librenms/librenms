@@ -24,31 +24,80 @@
 
 namespace LibreNMS\OS;
 
-use Illuminate\Database\Eloquent\Collection;
+use App\Models\Sensor;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Support\Collection;
+use LibreNMS\Discovery\DiscoversSensors;
+use LibreNMS\Enum\SensorType;
 use LibreNMS\OS;
 use SnmpQuery;
 
 class Hytera extends OS
 {
     /**
-     * Temperatures and voltages are floats in 4 raw bytes. The parent fetches strings
-     * as ascii, which replaces unprintable bytes with dots, so fetch these here.
+     * @return Collection<int, Sensor>
      */
-    public function pollSensors(Collection $sensors): array
+    #[DiscoversSensors('hytera', SensorType::Temperature, SensorType::Voltage)]
+    protected function discoverRepeaterSensors(): Collection
     {
-        $floatSensors = $sensors->whereIn('sensor_class', ['temperature', 'voltage']);
-        $values = parent::pollSensors($sensors->diff($floatSensors));
+        $sensors = new Collection;
+        $values = SnmpQuery::walk([
+            'HYTERA-REPEATER-MIB::rptPaTemprature',
+            'HYTERA-REPEATER-MIB::rptVoltage',
+        ])->throwIfConnectionError()->values();
 
-        if ($floatSensors->isEmpty()) {
-            return $values;
+        $temperature = self::hexToFloat((string) ($values['HYTERA-REPEATER-MIB::rptPaTemprature.0'] ?? ''), 2);
+        if ($temperature !== null) {
+            $sensors->push(new Sensor([
+                'sensor_class' => 'temperature',
+                'sensor_oid' => '.1.3.6.1.4.1.40297.1.2.1.2.2.0',
+                'sensor_index' => '0',
+                'sensor_type' => 'hytera',
+                'sensor_descr' => 'PA Temperature 0',
+                'sensor_current' => $temperature,
+                'sensor_limit_low' => 0,
+                'sensor_limit_low_warn' => 0,
+                'sensor_limit_warn' => 70,
+                'sensor_limit' => 75,
+            ]));
         }
 
-        $data = SnmpQuery::numeric()->get($floatSensors->pluck('sensor_oid')->unique()->values()->all())->throwIfConnectionError()->values();
+        // models that do not measure the voltage return -1
+        $voltage = self::hexToFloat((string) ($values['HYTERA-REPEATER-MIB::rptVoltage.0'] ?? ''), 2);
+        if ($voltage !== null && $voltage != -1) {
+            $sensors->push(new Sensor([
+                'sensor_class' => 'voltage',
+                'sensor_oid' => '.1.3.6.1.4.1.40297.1.2.1.2.1.0',
+                'sensor_index' => '0',
+                'sensor_type' => 'hytera',
+                'sensor_descr' => 'Voltage 0',
+                'sensor_current' => $voltage,
+                'sensor_limit_low' => 11,
+                'sensor_limit_low_warn' => 11.5,
+                'sensor_limit_warn' => 14.5,
+                'sensor_limit' => 15,
+            ]));
+        }
 
-        foreach ($floatSensors as $sensor) {
-            $value = self::hexToFloat((string) ($data[$sensor->sensor_oid] ?? $data["$sensor->sensor_oid.0"] ?? ''), 2);
-            if ($value !== null) {
-                $values[$sensor->sensor_id] = $value;
+        return $sensors;
+    }
+
+    /**
+     * The parent fetches strings as ascii, which replaces the unprintable bytes of the floats with dots.
+     */
+    public function pollSensors(EloquentCollection $sensors): array
+    {
+        [$floatSensors, $otherSensors] = $sensors->partition('sensor_type', 'hytera');
+        $values = parent::pollSensors($otherSensors);
+
+        if ($floatSensors->isNotEmpty()) {
+            $data = SnmpQuery::numeric()->get($floatSensors->pluck('sensor_oid')->all())->throwIfConnectionError()->values();
+
+            foreach ($floatSensors as $sensor) {
+                $value = self::hexToFloat((string) ($data[$sensor->sensor_oid] ?? ''), 2);
+                if ($value !== null) {
+                    $values[$sensor->sensor_id] = $value;
+                }
             }
         }
 
