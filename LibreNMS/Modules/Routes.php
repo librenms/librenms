@@ -91,10 +91,11 @@ class Routes implements Module
 
         if ($routesFromOs->isEmpty()) {
             try {
-                $routesFromDiscovery = $routesFromDiscovery->merge($this->discoverInetCidrRoutes($os->getDevice(), $max_routes));
-                $routesFromDiscovery = $routesFromDiscovery->merge($this->discoverIpCidrRoutes($os->getDevice(), $max_routes));
-                $routesFromDiscovery = $routesFromDiscovery->merge($this->discoverIpv6MibRoutes($os->getDevice(), $max_routes));
-                $routesFromDiscovery = $routesFromDiscovery->merge($this->discoverRfcRoutes($os->getDevice()));
+                // The last duplicate of a route is saved, so prepend the older tables
+                $routesFromDiscovery = $this->discoverInetCidrRoutes($os->getDevice(), $max_routes);
+                $routesFromDiscovery = $this->discoverIpCidrRoutes($os->getDevice(), $max_routes)->merge($routesFromDiscovery);
+                $routesFromDiscovery = $this->discoverIpv6MibRoutes($os->getDevice(), $max_routes)->merge($routesFromDiscovery);
+                $routesFromDiscovery = $this->discoverRfcRoutes($os->getDevice())->merge($routesFromDiscovery);
                 $routesFromDiscovery = $routesFromDiscovery->merge($this->discoverVpnVrfRoutes($os->getDevice(), $max_routes)); // max_routes useless here
             } catch (TooManyRoutes $e) {
                 Log::error("More than $max_routes, skipping routes. " . $e->getMessage());
