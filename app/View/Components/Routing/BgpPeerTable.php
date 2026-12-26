@@ -44,8 +44,10 @@ use LibreNMS\Util\Time;
  * @phpstan-type PeerRow array{
  *     peer: BgpPeer,
  *     local_address: string,
+ *     local_port: Port|null,
  *     identifier: string,
  *     linked_port: Port|null,
+ *     vrf: string,
  *     peer_type: string,
  *     peer_type_class: string,
  *     afi_list: string,
@@ -55,6 +57,7 @@ use LibreNMS\Util\Time;
  *     uptime: string,
  *     in_updates: string,
  *     out_updates: string,
+ *     prefixes: list<array{family: string, accepted: int, limit: int|null, percent: int|null, class: string}>,
  *     graph_type: string|null,
  *     graph_id: int,
  * }
@@ -76,6 +79,8 @@ class BgpPeerTable extends Component
     /** @var list<PeerRow> */
     public array $rows;
     public int $columnCount;
+    public bool $showVrf;
+    public bool $showPrefixes;
 
     /**
      * @param  EloquentCollection<int, BgpPeer>  $peers
@@ -86,20 +91,26 @@ class BgpPeerTable extends Component
         public readonly ?string $graph = null,
         public readonly bool $showDevice = false,
     ) {
-        $peers->loadMissing('device');
+        $peers->loadMissing(['device', 'vrf']);
         $peers = self::filterForGraph($peers, $graph);
 
         $cbgp = $this->loadCbgp($peers);
         $linkedPorts = $this->resolveLinkedPorts($peers);
+        $localPorts = $this->resolveLocalPorts($peers);
         $macAccountingIds = str_starts_with((string) $graph, 'macaccounting_') ? self::macAccountingIds($peers) : [];
 
         $this->rows = $peers->map(fn (BgpPeer $peer): array => $this->formatPeer(
             $peer,
-            $cbgp->get("$peer->device_id|$peer->bgpPeerIdentifier", collect()),
+            $cbgp->get(self::cbgpKey($peer->device_id, $peer->bgpPeerIdentifier, $peer->context_name), collect()),
             $linkedPorts[$peer->device_id . '|' . $peer->bgpPeerIdentifier] ?? null,
+            $localPorts[$peer->device_id . '|' . $peer->bgpPeerIface] ?? null,
             $macAccountingIds[$peer->device_id . '|' . $peer->bgpPeerIdentifier] ?? null,
         ))->values()->all();
-        $this->columnCount = $showDevice ? 9 : 8;
+
+        // only show the columns when a peer has something to show in them
+        $this->showVrf = collect($this->rows)->contains(fn (array $row): bool => $row['vrf'] !== '');
+        $this->showPrefixes = collect($this->rows)->contains(fn (array $row): bool => ! empty($row['prefixes']));
+        $this->columnCount = 9 + (int) $this->showVrf + (int) $this->showPrefixes;
     }
 
     public function render(): View|Closure|string
@@ -150,7 +161,7 @@ class BgpPeerTable extends Component
      * @param  Collection<int, BgpPeerCbgp>  $cbgp
      * @return PeerRow
      */
-    private function formatPeer(BgpPeer $peer, Collection $cbgp, ?Port $linkedPort, ?int $macAccountingId): array
+    private function formatPeer(BgpPeer $peer, Collection $cbgp, ?Port $linkedPort, ?Port $localPort, ?int $macAccountingId): array
     {
         [$peerType, $peerTypeClass] = $this->determinePeerType($peer->bgpPeerRemoteAs, $peer->device?->bgpLocalAs);
         $afiSafis = $cbgp->map(fn (BgpPeerCbgp $c): string => $c->afi . $c->safi)->all();
@@ -158,9 +169,11 @@ class BgpPeerTable extends Component
 
         return [
             'peer' => $peer,
-            'local_address' => IP::parse($peer->bgpLocalAddr, true)?->compressed() ?: (string) $peer->bgpLocalAddr,
+            'local_address' => $this->formatLocalAddress($peer),
+            'local_port' => $localPort,
             'identifier' => IP::parse($peer->bgpPeerIdentifier, true)?->compressed() ?: $peer->bgpPeerIdentifier,
             'linked_port' => $linkedPort,
+            'vrf' => (string) ($peer->vrf?->vrf_name ?: $peer->context_name),
             'peer_type' => $peerType,
             'peer_type_class' => $peerTypeClass,
             'afi_list' => $cbgp->map(fn (BgpPeerCbgp $c): string => "$c->afi.$c->safi")->implode(', '),
@@ -170,6 +183,7 @@ class BgpPeerTable extends Component
             'uptime' => Time::formatInterval($peer->bgpPeerFsmEstablishedTime),
             'in_updates' => Number::formatSi($peer->bgpPeerInUpdates, 2, 0, ''),
             'out_updates' => Number::formatSi($peer->bgpPeerOutUpdates, 2, 0, ''),
+            'prefixes' => $cbgp->map(fn (BgpPeerCbgp $c): array => $this->formatPrefixes($c))->values()->all(),
             'graph_type' => $graphType,
             'graph_id' => $graphId,
         ];
@@ -188,8 +202,77 @@ class BgpPeerTable extends Component
         return BgpPeerCbgp::query()
             ->whereIn('device_id', $peers->pluck('device_id')->unique())
             ->get()
-            ->groupBy(fn (BgpPeerCbgp $c): string => "$c->device_id|$c->bgpPeerIdentifier")
+            ->groupBy(fn (BgpPeerCbgp $c): string => self::cbgpKey($c->device_id, $c->bgpPeerIdentifier, $c->context_name))
             ->toBase();
+    }
+
+    /**
+     * The same address may be a session in another context, with its own address families
+     */
+    private static function cbgpKey(int|string|null $deviceId, string $identifier, ?string $context): string
+    {
+        return "$deviceId|$identifier|$context";
+    }
+
+    /**
+     * The local interfaces the sessions are on, keyed by device_id|ifIndex
+     *
+     * @param  Collection<int, BgpPeer>  $peers
+     * @return array<string, Port>
+     */
+    private function resolveLocalPorts(Collection $peers): array
+    {
+        $peers = $peers->whereNotNull('bgpPeerIface');
+
+        if ($peers->isEmpty()) {
+            return [];
+        }
+
+        return Port::isNotDeleted()
+            ->whereIn('device_id', $peers->pluck('device_id')->unique())
+            ->whereIn('ifIndex', $peers->pluck('bgpPeerIface')->unique())
+            ->with('device')
+            ->get()
+            ->keyBy(fn (Port $port): string => "$port->device_id|$port->ifIndex")
+            ->all();
+    }
+
+    private function formatLocalAddress(BgpPeer $peer): string
+    {
+        $ip = IP::parse($peer->bgpLocalAddr, true);
+
+        return $ip === null || in_array($ip->compressed(), ['0.0.0.0', '::'], true) ? '' : $ip->compressed();
+    }
+
+    /**
+     * Accepted prefixes and the limit of an address family, colored by the threshold and limit configured on the device
+     *
+     * @return array{family: string, accepted: int, limit: int|null, percent: int|null, class: string}
+     */
+    private function formatPrefixes(BgpPeerCbgp $cbgp): array
+    {
+        $accepted = (int) $cbgp->AcceptedPrefixes;
+        $limit = (int) $cbgp->PrefixAdminLimit;
+        $threshold = (int) $cbgp->PrefixThreshold;
+
+        // without a limit it is 0, or the maximum value on IOS-XR
+        $hasLimit = $limit > 0 && $limit < 4294967295;
+        $percent = $hasLimit ? $accepted / $limit * 100 : 0;
+
+        $class = '';
+        if ($hasLimit && $accepted >= $limit) {
+            $class = 'text-danger';
+        } elseif ($threshold > 0 && $percent >= $threshold) {
+            $class = 'text-warning';
+        }
+
+        return [
+            'family' => "$cbgp->afi.$cbgp->safi",
+            'accepted' => $accepted,
+            'limit' => $hasLimit ? $limit : null,
+            'percent' => $hasLimit ? (int) round($percent) : null,
+            'class' => $class,
+        ];
     }
 
     /**
