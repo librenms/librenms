@@ -31,29 +31,51 @@ use App\Models\Ipv4Address;
 use Brick\Math\BigInteger;
 use Illuminate\Support\Collection;
 use LibreNMS\Exceptions\DataSourceUnavailable;
+use LibreNMS\Exceptions\SnmpException;
 use LibreNMS\Interfaces\Discovery\Ipv4AddressDiscovery;
 use LibreNMS\Util\IPv4;
 use SnmpQuery;
 
 class NokiaIsam extends Generic implements Ipv4AddressDiscovery
 {
+    /**
+     * The NT board serves its ports in the ihub or the shub context, some ISAMs have neither.
+     * Record which one, so polling never waits for a context the device does not have.
+     */
+    public function discoverHubContext(): string
+    {
+        $device = $this->getDevice();
+        $lost = null;
+        foreach (['ihub', 'shub'] as $context) {
+            $response = SnmpQuery::context($context)->next('IF-MIB::ifDescr');
+            if ($response->value('IF-MIB::ifDescr') !== '') {
+                $device->setAttrib('ports_hub_context', $context);
+
+                return $context;
+            }
+            if ($context === $device->getAttrib('ports_hub_context')) {
+                $lost = $response;
+            }
+        }
+
+        // A known hub that times out may be back later, stop here to keep its ports
+        $lost?->throwIfConnectionError();
+        $device->setAttrib('ports_hub_context', '');
+
+        return '';
+    }
+
+    public function hubContext(): string
+    {
+        return $this->getDevice()->getAttrib('ports_hub_context', 'ihub');
+    }
+
     protected function discoverPortData(): array
     {
         $rows = parent::discoverPortData();
-        // Some ISAMs expose no ihub context. Check once at discovery so polling can skip it.
-        $ihubRows = [];
-        try {
-            $ihubRows = $this->discoverIfMib('ihub');
-        } catch (DataSourceUnavailable) {
-        }
-        if ($ihubRows === []) {
-            if ($this->getDevice()->getAttrib('ports_if_mib_ihub_interfaces') !== '0') {
-                $this->getDevice()->setAttrib('ports_if_mib_ihub_interfaces', '0');
-            }
-        } else {
-            foreach ($ihubRows as $index => $ihubRow) {
-                $rows[$index] = $ihubRow + ($rows[$index] ?? []);
-            }
+        $hub = $this->discoverHubContext();
+        if ($hub !== '') {
+            $rows = array_replace_recursive($rows, $this->discoverIfMib($hub));
         }
 
         return $this->addCustomerAliases($rows);
@@ -62,12 +84,12 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery
     protected function pollPortData(Collection $ports): array
     {
         $rows = parent::pollPortData($ports);
-        if ($this->getDevice()->getAttrib('ports_if_mib_ihub_interfaces') !== '0') {
+        $hub = $this->hubContext();
+        if ($hub !== '') {
             try {
-                foreach ($this->pollIfMib($ports, 'ihub') as $index => $ihubRow) {
-                    $rows[$index] = $ihubRow + ($rows[$index] ?? []);
-                }
-            } catch (DataSourceUnavailable) {
+                $rows = array_replace_recursive($rows, $this->pollIfMib($ports, $hub));
+            } catch (DataSourceUnavailable|SnmpException) {
+                // SNMPv3 rejects a missing context, before the first discovery it is unknown if the ISAM has the ihub
             }
         }
 
