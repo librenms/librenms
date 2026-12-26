@@ -29,6 +29,7 @@ namespace LibreNMS\Modules;
 use App\Models\Device;
 use App\Models\Transceiver;
 use App\Observers\ModuleModelObserver;
+use Illuminate\Support\Collection;
 use LibreNMS\DB\SyncsModels;
 use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
@@ -72,8 +73,35 @@ class Transceivers implements Module
 
             // save transceivers
             ModuleModelObserver::observe(Transceiver::class);
-            $this->syncModels($os->getDevice(), 'transceivers', $discoveredTransceivers);
+            $transceivers = $this->syncModels($os->getDevice(), 'transceivers', $discoveredTransceivers);
+            $this->resetSensorLimits($os->getDevice(), $transceivers);
         }
+    }
+
+    /**
+     * A replacement optic may not report all limits, reset them so the limits of the previous optic are not kept.
+     * Limits set by users are not changed.
+     *
+     * @param  Collection<int, Transceiver>  $transceivers
+     */
+    private function resetSensorLimits(Device $device, Collection $transceivers): void
+    {
+        $ifIndexes = $transceivers
+            ->filter(fn (Transceiver $transceiver): bool => $transceiver->wasChanged('serial') && $transceiver->serial && $transceiver->getPrevious()['serial'])
+            ->map(fn (Transceiver $transceiver): string => (string) $transceiver->port?->ifIndex)
+            ->filter();
+
+        if ($ifIndexes->isEmpty()) {
+            return;
+        }
+
+        $device->sensors()
+            ->where('group', 'transceiver')
+            ->where('entPhysicalIndex_measured', 'ports')
+            ->whereIn('entPhysicalIndex', $ifIndexes)
+            ->where('sensor_custom', 'No')
+            ->update(['sensor_custom' => 'Reset']);
+        $device->unsetRelation('sensors');
     }
 
     public function poll(OS $os, DataStorageInterface $datastore): void
