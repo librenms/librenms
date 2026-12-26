@@ -38,7 +38,7 @@ class QueryBuilderFluentParser extends QueryBuilderParser
      */
     public function toQuery(): ?Builder
     {
-        if (empty($this->builder) || ! array_key_exists('condition', $this->builder)) {
+        if ($this->builder === [] || ! array_key_exists('condition', $this->builder)) {
             return null;
         }
 

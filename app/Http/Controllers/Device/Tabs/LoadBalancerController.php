@@ -150,7 +150,7 @@ class LoadBalancerController extends Controller implements DeviceTab
             'page' => 'list',
             'table' => $this->table($device, $items, $section, $source->columns($section), $sorting),
             'rowGraph' => $rowGraph,
-            'rowGraphOptions' => empty($itemGraphs) ? [] : collect(['' => 'None'] + $itemGraphs)->map(fn (string $title, string $graph): array => [
+            'rowGraphOptions' => $itemGraphs === [] ? [] : collect(['' => 'None'] + $itemGraphs)->map(fn (string $title, string $graph): array => [
                 'text' => __($title),
                 'link' => $link($section, ['graph' => $graph, 'sort' => $sorting['sort'], 'order' => $sorting['order']]),
             ])->all(),

@@ -167,7 +167,7 @@ return new class extends Migration
                         'target_type' => (string) $m->target_type,
                     ];
                 }
-                if (empty($transportRows)) {
+                if ($transportRows === []) {
                     foreach ($defaultTransportIds as $transportId) {
                         $transportRows[] = [
                             'transport_or_group_id' => (int) $transportId,

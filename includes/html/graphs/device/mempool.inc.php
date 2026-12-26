@@ -91,7 +91,7 @@ foreach ($mempools as $index => $mempool) {
 }
 
 // add free/availability calculations if we have buffers/cached
-if (! empty($free_indexes)) {
+if ($free_indexes !== []) {
     $mempool_classes = $mempools->pluck('mempool_class');
     if ($mempool_classes->contains('buffers') || $mempool_classes->contains('cached')) {
         $rrd_options[] = 'CDEF:mempoolfree=100,mempoolpercent' . implode(',mempoolpercent', $free_indexes) . str_repeat(',-', count($free_indexes));

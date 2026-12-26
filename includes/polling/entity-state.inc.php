@@ -76,7 +76,7 @@ if (! empty($entityStatesIndexes)) {
                         )
                     );
 
-                    if (! empty($update)) {
+                    if ($update !== []) {
                         dbUpdate(
                             $update,
                             'entityState',

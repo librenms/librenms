@@ -183,7 +183,7 @@ class Apc extends OS implements OSDiscovery
         ])->throwIfConnectionError()->valuesByIndex();
 
         $phaseRows = array_filter($rows, fn (array $row): bool => isset($row['PowerNet-MIB::rPDULoadStatusPhaseNumber']));
-        if (empty($phaseRows)) {
+        if ($phaseRows === []) {
             return $sensors;
         }
 

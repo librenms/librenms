@@ -341,7 +341,7 @@ class Aos7 extends OS implements BgpAddressFamilyDiscovery, ProcessorDiscovery, 
             }
         }
 
-        if (empty($channelsByPort)) {
+        if ($channelsByPort === []) {
             return collect();
         }
 
