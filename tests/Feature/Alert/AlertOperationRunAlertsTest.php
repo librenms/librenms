@@ -1292,6 +1292,79 @@ final class AlertOperationRunAlertsTest extends TestCase
         $this->assertCount(0, $captured, 'The start delay still applies when no step was missed during the window');
     }
 
+    #[DataProvider('groupedRecoverySettings')]
+    public function testGroupedRuleRecoversDuringProblemDelivery(bool $sendRecovery): void
+    {
+        $context = $this->makeActiveAlert([
+            ['type' => 'api', 'start' => 0, 'dur' => 3600],
+        ], seedAlert: false);
+        $context['rule']->update([
+            'query' => 'SELECT * FROM processors WHERE device_id = ? AND processor_usage >= 90',
+            'extra' => ['recovery' => $sendRecovery],
+        ]);
+
+        $processor = Processor::factory()->for($context['device'])->create([
+            'processor_index' => '1',
+            'processor_type' => 'hr',
+            'processor_usage' => 95,
+        ]);
+        $otherProcessor = Processor::factory()->for($context['device'])->create([
+            'processor_index' => '2',
+            'processor_type' => 'hr',
+            'processor_usage' => 96,
+        ]);
+
+        $alertRules = new AlertRules($context['device']);
+        $alertRules->run();
+
+        $objs = [];
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
+        $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
+        $runAlerts->shouldReceive('extTransports')->andReturnUsing(function ($obj) use (&$objs, $processor, $otherProcessor, $alertRules): void {
+            $objs[] = $obj;
+            if ((int) $obj['state'] === AlertState::ACTIVE) {
+                $processor->update(['processor_usage' => 10]);
+                $otherProcessor->update(['processor_usage' => 10]);
+                $alertRules->run();
+            }
+        });
+
+        $runAlerts->runAlerts();
+
+        $this->assertSame([AlertState::ACTIVE], $this->issuedStates($objs));
+        $this->assertDatabaseHas('alerts', [
+            'rule_id' => $context['rule']->id,
+            'state' => AlertState::RECOVERED,
+            'open' => 1,
+        ]);
+
+        $runAlerts->runAlerts();
+        $runAlerts->runAlerts();
+
+        $this->assertSame(
+            $sendRecovery ? [AlertState::ACTIVE, AlertState::RECOVERED] : [AlertState::ACTIVE],
+            $this->issuedStates($objs),
+        );
+        $this->assertDatabaseHas('alerts', [
+            'rule_id' => $context['rule']->id,
+            'state' => AlertState::RECOVERED,
+            'open' => 0,
+        ]);
+        $this->assertDatabaseMissing('alert_faults', [
+            'rule_id' => $context['rule']->id,
+            'open' => 1,
+        ]);
+    }
+
+    /** @return array<string, array{bool}> */
+    public static function groupedRecoverySettings(): array
+    {
+        return [
+            'recovery enabled' => [true],
+            'recovery disabled' => [false],
+        ];
+    }
+
     public function testGroupedRuleSendsRecoveryWhenFaultRecoversBeforeDispatcherReachesAlert(): void
     {
         $context = $this->makeActiveAlert([
