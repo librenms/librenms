@@ -1107,5 +1107,10 @@
     "name": "Critical and high vulnerabilities found",
     "severity": "critical",
     "builder": {"condition":"AND","rules":[{"condition":"OR","rules":[{"id":"cves.severity","field":"cves.severity","type":"string","input":"text","operator":"equal","value":"critical"},{"id":"cves.severity","field":"cves.severity","type":"string","input":"text","operator":"equal","value":"high"}]},{"id":"macros.device","field":"macros.device","type":"integer","input":"radio","operator":"equal","value":"1"}],"valid":true}
+  },
+  {
+    "name": "LAG member dropped from bundle",
+    "severity": "warning",
+    "builder": {"condition":"AND","rules":[{"id":"ports_stack.ifStackStatus","field":"ports_stack.ifStackStatus","type":"string","input":"text","operator":"equal","value":"notInService"},{"id":"ports.port_id","field":"ports.port_id","type":"string","input":"text","operator":"equal","value":"`ports_stack.high_port_id`"},{"id":"devices_attribs.attrib_type","field":"devices_attribs.attrib_type","type":"string","input":"text","operator":"equal","value":"ports_stack_lag_mib"},{"id":"macros.device_up","field":"macros.device_up","type":"integer","input":"radio","operator":"equal","value":"1"}],"valid":true}
   }
 ]
