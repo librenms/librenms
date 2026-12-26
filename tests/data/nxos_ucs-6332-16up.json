@@ -1,0 +1,23 @@
+{
+    "os": {
+        "discovery": {
+            "devices": [
+                {
+                    "sysName": null,
+                    "sysObjectID": ".1.3.6.1.4.1.9.12.3.1.3.1662",
+                    "sysDescr": "Cisco NX-OS(tm) ucs, Software (ucs-6300-k9-system), Version 5.0(3)N2(4.21g), RELEASE SOFTWARE Copyright (c) 2002-2013 by Cisco Systems, Inc.   Compiled 10/6/2021 7:00:00",
+                    "sysContact": null,
+                    "version": "5.0(3)N2(4.21g)",
+                    "hardware": "UCS 6300 Series Fabric Interconnect",
+                    "features": null,
+                    "location": null,
+                    "os": "nxos",
+                    "type": "network",
+                    "serial": "FDO00000AAA",
+                    "icon": "cisco.svg"
+                }
+            ]
+        },
+        "poller": "matches discovery"
+    }
+}
