@@ -1,0 +1,18 @@
+modules:
+    sensors:
+        count: # indexed by node names of up to 64 characters, too long for sensor_index as a numeric index
+            data:
+                -
+                    oid: CADANT-CMTS-TOPO-MIB::cadFiberNodeStatusTable
+                    value: CADANT-CMTS-TOPO-MIB::cadFiberNodeNumTotal
+                    num_oid: '.1.3.6.1.4.1.4998.1.1.105.1.1.1.1.27.{{ $index }}'
+                    descr: '{{ $index_string }} - Total'
+                    index: 'cadFiberNodeNumTotal.{{ $index_string }}'
+                    group: Modems
+                -
+                    oid: CADANT-CMTS-TOPO-MIB::cadFiberNodeStatusTable
+                    value: CADANT-CMTS-TOPO-MIB::cadFiberNodeNumOperational
+                    num_oid: '.1.3.6.1.4.1.4998.1.1.105.1.1.1.1.23.{{ $index }}'
+                    descr: '{{ $index_string }} - Operational'
+                    index: 'cadFiberNodeNumOperational.{{ $index_string }}'
+                    group: Modems
