@@ -579,6 +579,30 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
             ]));
     }
 
+    /**
+     * Junos usually does not implement dot1qVlanFdbId, the VLAN tags are in JUNIPER-L2ALD-MIB (ELS) or JUNIPER-VLAN-MIB
+     */
+    protected function fdbIdToVlan(): array
+    {
+        $vlans = SnmpQuery::walk([
+            'JUNIPER-L2ALD-MIB::jnxL2aldVlanTag',
+            'JUNIPER-L2ALD-MIB::jnxL2aldVlanFdbId',
+        ])->throwIfConnectionError()->table(1);
+
+        if (empty($vlans)) {
+            return SnmpQuery::walk('JUNIPER-VLAN-MIB::jnxExVlanTag')->throwIfConnectionError()->pluck() ?: parent::fdbIdToVlan();
+        }
+
+        $fdbIdToVlan = [];
+        foreach ($vlans as $vlanId => $vlan) {
+            // older releases do not have jnxL2aldVlanFdbId
+            $fdbId = $vlan['JUNIPER-L2ALD-MIB::jnxL2aldVlanFdbId'] ?? $vlanId << 16;
+            $fdbIdToVlan[$fdbId] = $vlan['JUNIPER-L2ALD-MIB::jnxL2aldVlanTag'] ?? 0;
+        }
+
+        return $fdbIdToVlan;
+    }
+
     public function discoverVlanPorts(Collection $vlans): Collection
     {
         if (($QBridgeMibPorts = parent::discoverVlanPorts($vlans))->isNotEmpty()) {
