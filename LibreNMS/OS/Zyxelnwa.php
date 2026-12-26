@@ -54,12 +54,11 @@ class Zyxelnwa extends Zyxel implements OSDiscovery, WirelessClientsDiscovery, W
     public function discoverWirelessFrequency(): array
     {
         $sensors = [];
-        $base_oid = '.1.3.6.1.4.1.890.1.15.3.5.1.1.6.'; // ZYXEL-ES-WIRELESS::wlanChannel
+        $base_oid = '.1.3.6.1.4.1.890.1.15.3.5.1.1.1.'; // ZYXEL-ES-WIRELESS::wlanCurrentChannel
 
         foreach ($this->getWlanRadioTable() as $index => $row) {
             $radio = $this->getRadioName($row['ZYXEL-ES-WIRELESS::wlanMode']);
-            $frequency = WirelessSensor::channelToFrequency($row['ZYXEL-ES-WIRELESS::wlanChannel']);
-            $sensors[] = new WirelessSensor(WirelessSensorType::Frequency, $this->getDeviceId(), $base_oid . $index, 'zyxelnwa', $index, $radio, $frequency);
+            $sensors[] = new WirelessSensor(WirelessSensorType::Frequency, $this->getDeviceId(), $base_oid . $index, 'zyxelnwa', $index, $radio, $this->getRadioFrequency($row));
         }
 
         return $sensors;
@@ -67,7 +66,35 @@ class Zyxelnwa extends Zyxel implements OSDiscovery, WirelessClientsDiscovery, W
 
     public function pollWirelessFrequency(array $sensors): array
     {
-        return $this->pollWirelessChannelAsFrequency($sensors);
+        $radios = $this->getWlanRadioTable();
+        $data = [];
+
+        foreach ($sensors as $sensor) {
+            if (isset($radios[$sensor['sensor_index']])) {
+                $data[$sensor['sensor_id']] = $this->getRadioFrequency($radios[$sensor['sensor_index']]);
+            }
+        }
+
+        return $data;
+    }
+
+    /**
+     * @param  array<string, string>  $row
+     */
+    private function getRadioFrequency(array $row): int
+    {
+        $channel = (int) $row['ZYXEL-ES-WIRELESS::wlanCurrentChannel'];
+
+        if ($row['ZYXEL-ES-WIRELESS::wlanMode'] !== '3') {
+            return WirelessSensor::channelToFrequency($channel);
+        }
+
+        return match ($channel) {
+            0 => 0, // radio disabled
+            51 => 6255, // the MIB numbers channels 61 and 65 as 51 and 55
+            55 => 6275,
+            default => 5950 + $channel * 5,
+        };
     }
 
     private function getRadioName($value): string
