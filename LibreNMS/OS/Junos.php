@@ -615,6 +615,7 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
 
     /**
      * Sessions are indexed by instance, local and remote address, and read in each VRF context.
+     * The default context reports the sessions of every routing instance.
      * BGP4-MIB is read when the table has no sessions.
      *
      * @return Collection<int, BgpPeer>
@@ -643,6 +644,10 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
 
                 return $this->makeBgpPeer($address, $zone, $context, $vrfId, $row);
             })->filter();
+
+            if ($vrfId === null) {
+                $this->setJnxBgpM2InstanceVrfs($found);
+            }
 
             $peers = $peers->merge($found->isNotEmpty() ? $found : $this->discoverBgp4MibPeers($context));
         }
@@ -686,6 +691,36 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
         }
 
         return $families->filter()->values();
+    }
+
+    /**
+     * The table only numbers the instances, so the VRF of an instance is the VRF of
+     * the interface that holds the local address of one of its sessions.
+     *
+     * @param  Collection<string, BgpPeer>  $peers  keyed by session index
+     */
+    private function setJnxBgpM2InstanceVrfs(Collection $peers): void
+    {
+        $instances = $peers->groupBy(fn (BgpPeer $peer, string $index): int => (int) explode('.', $index)[0])
+            ->forget(0); // master instance, in no VRF
+        if ($instances->isEmpty()) {
+            return;
+        }
+
+        $addresses = $instances->collapse()->pluck('bgpLocalAddr')->filter()->unique();
+        $device = $this->getDevice();
+        $vrfIds = $device->ipv4()->whereIn('ipv4_address', $addresses)->distinct()->toBase()->get(['ipv4_address AS address', 'ports.port_id', 'ports.ifVrf'])
+            ->concat($device->ipv6()->whereIn('ipv6_address', $addresses)->distinct()->toBase()->get(['ipv6_address AS address', 'ports.port_id', 'ports.ifVrf']))
+            ->groupBy('address')
+            ->filter(fn (Collection $ports): bool => $ports->count() === 1) // instances may reuse an address
+            ->map(fn (Collection $ports) => $ports->value('ifVrf'));
+
+        foreach ($instances as $sessions) {
+            $vrfId = $sessions->map(fn (BgpPeer $peer) => $vrfIds->get((string) $peer->bgpLocalAddr))->filter()->first();
+            if ($vrfId) {
+                $sessions->each->setAttribute('vrf_id', $vrfId);
+            }
+        }
     }
 
     /**
