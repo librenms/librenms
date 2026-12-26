@@ -83,14 +83,19 @@ class Ospf implements Module
     public function poll(OS $os, DataStorageInterface $datastore): void
     {
         foreach ($os->getDevice()->getVrfContexts() as $context_name) {
-            $snmp_context = $context_name === '' && $os instanceof OspfContext ? $os->getOspfContext() : $context_name;
+            $snmp_contexts = $context_name === '' && $os instanceof OspfContext ? $os->getOspfContexts() : [$context_name];
 
             // Pull data from device
-            $response = SnmpQuery::context($snmp_context)
-                ->enumStrings()
-                ->walk('OSPF-MIB::ospfGeneralGroup');
-            if ($snmp_context !== $context_name && $response->hasConnectionError()) {
-                continue; // only this context did not answer, keep its saved data
+            foreach ($snmp_contexts as $snmp_context) {
+                $response = SnmpQuery::context($snmp_context)
+                    ->enumStrings()
+                    ->walk('OSPF-MIB::ospfGeneralGroup');
+                if (! $response->isEmpty()) {
+                    break;
+                }
+                if (count($snmp_contexts) > 1 && $response->exitCode !== 0) {
+                    continue 2; // unknown which context has the data, keep what is saved
+                }
             }
 
             ModuleModelObserver::observe(OspfInstance::class, 'Processes');

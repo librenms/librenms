@@ -7,8 +7,10 @@ namespace LibreNMS\Interfaces;
 interface OspfContext
 {
     /**
-     * SNMP context holding the OSPF-MIB of the default routing instance.
+     * SNMP contexts that may hold the OSPF-MIB of the default routing instance, the first one with data is polled.
      * The rows are stored without a context, like those of other devices.
+     *
+     * @return non-empty-list<string>
      */
-    public function getOspfContext(): string;
+    public function getOspfContexts(): array;
 }

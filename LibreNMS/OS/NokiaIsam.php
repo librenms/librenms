@@ -107,6 +107,20 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery, OspfContext
     }
 
     /**
+     * The ihub context has the OSPF-MIB of the default routing instance (like the IP interfaces), but not every NT has it
+     *
+     * @inheritDoc
+     */
+    public function getOspfContexts(): array
+    {
+        $device = $this->getDevice();
+        // recorded by the port discovery, unknown until it ran
+        $hub = $device->getAttrib('ports_hub_context', 'ihub');
+
+        return $hub === 'ihub' && ! $device->vrfs->contains('context_name', 'ihub') ? ['', 'ihub'] : [''];
+    }
+
+    /**
      * ISAM keeps its IP interfaces in the ihub context (like its NT ports), the default context only has 127.x
      *
      * @return Collection<int, Ipv4Address>
@@ -124,10 +138,6 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery, OspfContext
             ]);
             if ($context === '') {
                 $response->throwIfConnectionError();
-            }
-            if ($context === 'ihub' && ! $response->hasConnectionError()) {
-                // OSPF runs where the IP interfaces are
-                $device->setAttrib('ospf_context', $response->isEmpty() ? '' : 'ihub');
             }
 
             $ips = $ips->merge($response->mapTable(function (array $data, int|string $ipAddr = '') use ($context, $device): ?Ipv4Address {
@@ -149,10 +159,5 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery, OspfContext
         }
 
         return $ips->filter();
-    }
-
-    public function getOspfContext(): string
-    {
-        return $this->getDevice()->getAttrib('ospf_context', '');
     }
 }
