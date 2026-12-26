@@ -81,7 +81,6 @@ class PortsStack implements Module
     private function update(OS $os, bool $removeDroppedMembers): void
     {
         $device = $os->getDevice();
-        $existing = $device->portsStack;
         $data = \SnmpQuery::enumStrings()->walk('IF-MIB::ifStackStatus');
 
         if ($data->hasConnectionError()) {
@@ -107,6 +106,7 @@ class PortsStack implements Module
                     'ifStackStatus' => $data['IF-MIB::ifStackStatus'],
                 ]);
             });
+            $device->forgetAttrib('ports_stack_lag_mib');
         } elseif ($data->exitCode !== 0) {
             return;
         } else {
@@ -117,8 +117,8 @@ class PortsStack implements Module
             }
             $portStacks = $data->mapTable(function ($row, $memberIfIndex) use ($device): ?PortStack {
                 $aggregator = (int) ($row['IEEE8023-LAG-MIB::dot3adAggPortSelectedAggID'] ?? 0);
-                if ($aggregator === 0) {
-                    return null;
+                if ($aggregator === 0 || $aggregator == $memberIfIndex) {
+                    return null; // not in a LAG, an individual port selects itself on some devices
                 }
 
                 // Store the aggregator on the low side to match the ifStackTable
@@ -131,31 +131,34 @@ class PortsStack implements Module
                     'ifStackStatus' => 'active',
                 ]);
             })->filter();
-            if ($portStacks->isEmpty()) {
-                // both tables are empty, only the members of a LAG are known to be dropped
-                $existing = $existing->filter(fn (PortStack $row): bool => PortCache::get($row->low_port_id)?->ifType === 'ieee8023adLag');
+
+            // the attribute tells that the stored rows are LAG members and not from an ifStackTable
+            if ($device->hasAttrib('ports_stack_lag_mib')) {
+                $portStacks = $portStacks->merge($this->droppedLagMembers($device, $portStacks, $removeDroppedMembers));
+            } elseif ($portStacks->isEmpty()) {
+                return;
+            } else {
+                $device->setAttrib('ports_stack_lag_mib', 'true');
             }
-            $portStacks = $portStacks->merge($this->droppedLagMembers($device, $existing, $portStacks, $removeDroppedMembers));
         }
 
         ModuleModelObserver::observe(PortStack::class);
-        $this->syncModels($device, 'portsStack', $portStacks->filter(), $existing);
+        $this->syncModels($device, 'portsStack', $portStacks->filter());
     }
 
     /**
      * The LAG-MIB has no row for a member that left its bundle. Keep it as notInService so it can be
      * alerted on, until discovery removes it.
      *
-     * @param  Collection<int, PortStack>  $existing
      * @param  Collection<int, PortStack>  $reported
      * @return Collection<int, PortStack>
      */
-    private function droppedLagMembers(Device $device, Collection $existing, Collection $reported, bool $removeDroppedMembers): Collection
+    private function droppedLagMembers(Device $device, Collection $reported, bool $removeDroppedMembers): Collection
     {
         $dropped = new Collection;
         $reported = $reported->keyBy('high_ifIndex');
 
-        foreach ($existing as $member) {
+        foreach ($device->portsStack as $member) {
             $wasDropped = $member->ifStackStatus === 'notInService';
 
             if ($reported->has($member->high_ifIndex)) {
@@ -193,6 +196,8 @@ class PortsStack implements Module
      */
     public function cleanup(Device $device): int
     {
+        $device->forgetAttrib('ports_stack_lag_mib');
+
         return $device->portsStack()->delete();
     }
 
