@@ -461,7 +461,7 @@ class OS implements
             'version' => 'entPhysicalSoftwareRev',
             'serial' => 'entPhysicalSerialNum',
             'hardware' => 'entPhysicalModelName',
-        ], fn ($field): bool => ! array_key_exists($field, $osYaml) && in_array($device->$field, [null, ''], true), ARRAY_FILTER_USE_KEY);
+        ], fn ($field): bool => ! array_key_exists($field, $osYaml) && in_array($device->{$field}, [null, ''], true), ARRAY_FILTER_USE_KEY);
 
         if (empty($missing) || ! (new ModuleList)->moduleStatus(ProcessType::Discovery, 'entity-physical', $device)->isEnabled()) {
             return;
@@ -495,7 +495,7 @@ class OS implements
             $value = trim((string) ($entities[$index][$column] ?? ''));
             // skip junk: binary (hex dumped, has control characters) or no letters or numbers (such as ".")
             if (preg_match('/^[^\p{Cc}]*[\p{L}\p{N}][^\p{Cc}]*$/u', $value)) {
-                $device->$field = $value;
+                $device->{$field} = $value;
             }
         }
     }
@@ -593,7 +593,7 @@ class OS implements
                 continue;
             }
 
-            foreach ($this->discoverSensorSource($attribute->source, $sourceTypes, $this->$method(...)) as $sensor) {
+            foreach ($this->discoverSensorSource($attribute->source, $sourceTypes, $this->{$method}(...)) as $sensor) {
                 if (empty($attribute->types) || in_array(SensorType::tryFrom((string) $sensor->sensor_class), $attribute->types, true)) {
                     $sensors->push($sensor);
                 } else {

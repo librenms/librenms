@@ -354,7 +354,7 @@ class CiHelper
     private function runCheck(int|string $type): int
     {
         if ($method = $this->canCheck($type)) {
-            $ret = $this->$method();
+            $ret = $this->{$method}();
             $this->completedChecks[$type] = true;
 
             return $ret;

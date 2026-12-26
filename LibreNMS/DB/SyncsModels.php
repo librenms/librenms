@@ -48,7 +48,7 @@ trait SyncsModels
     protected function syncModels($parentModel, $relationship, $models, $existing = null): Collection
     {
         $models = $models->keyBy->getCompositeKey();
-        $existing = ($existing ?? $parentModel->$relationship)->groupBy->getCompositeKey();
+        $existing = ($existing ?? $parentModel->{$relationship})->groupBy->getCompositeKey();
 
         foreach ($existing as $exist_key => $existing_rows) {
             if ($models->offsetExists($exist_key)) {
@@ -73,12 +73,12 @@ trait SyncsModels
         }
 
         $new = $models->diffKeys($existing);
-        if (is_a($parentModel->$relationship(), HasManyThrough::class)) {
+        if (is_a($parentModel->{$relationship}(), HasManyThrough::class)) {
             // if this is a distant relation, the models need the intermediate relationship set
             // just save assuming things are correct
             $new->each->save();
         } else {
-            $parentModel->$relationship()->saveMany($new);
+            $parentModel->{$relationship}()->saveMany($new);
         }
 
         return $existing->map->first()->merge($new);
@@ -92,7 +92,7 @@ trait SyncsModels
      */
     protected function syncVrfContextModels(Device $device, string $relationship, Collection $models): Collection
     {
-        return $this->syncModels($device, $relationship, $models, $device->$relationship->whereNotIn('context_name', $device->getSkippedVrfContexts()));
+        return $this->syncModels($device, $relationship, $models, $device->{$relationship}->whereNotIn('context_name', $device->getSkippedVrfContexts()));
     }
 
     /**
@@ -114,7 +114,7 @@ trait SyncsModels
             return $models;
         };
 
-        return $this->syncModels($device, $relationship, $models->when($where, $filter), $device->$relationship->when($where, $filter));
+        return $this->syncModels($device, $relationship, $models->when($where, $filter), $device->{$relationship}->when($where, $filter));
     }
 
     /**

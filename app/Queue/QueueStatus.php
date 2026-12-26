@@ -219,6 +219,6 @@ class QueueStatus
      */
     private static function size(object $queue, string $method, string $name): int
     {
-        return method_exists($queue, $method) ? (int) $queue->$method($name) : 0;
+        return method_exists($queue, $method) ? (int) $queue->{$method}($name) : 0;
     }
 }

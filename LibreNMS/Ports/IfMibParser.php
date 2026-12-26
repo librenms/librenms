@@ -113,7 +113,7 @@ final class IfMibParser
         $sample = new PortSample;
         foreach (self::NAME_COLUMNS as $field) {
             if (isset($row[$field])) {
-                $sample->$field = self::cleanName($row[$field]);
+                $sample->{$field} = self::cleanName($row[$field]);
             }
         }
         $sample->ifOperStatus = IfOperStatus::tryFromNullable($row['ifOperStatus'] ?? null);

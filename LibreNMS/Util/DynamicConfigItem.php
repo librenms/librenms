@@ -52,7 +52,7 @@ class DynamicConfigItem implements \ArrayAccess
         $this->value = LibrenmsConfig::get($this->name, $this->default);
 
         foreach ($settings as $key => $value) {
-            $this->$key = $value;
+            $this->{$key} = $value;
         }
     }
 
@@ -205,7 +205,7 @@ class DynamicConfigItem implements \ArrayAccess
         $array = [];
 
         foreach ($fields as $field) {
-            $array[$field] = $this->$field;
+            $array[$field] = $this->{$field};
         }
 
         return $array;
@@ -235,23 +235,23 @@ class DynamicConfigItem implements \ArrayAccess
     // ArrayAccess functions
     public function offsetExists($offset): bool
     {
-        return isset($this->$offset);
+        return isset($this->{$offset});
     }
 
     #[\ReturnTypeWillChange]
     public function offsetGet($offset): mixed
     {
-        return $this->$offset ?? null;
+        return $this->{$offset} ?? null;
     }
 
     public function offsetSet($offset, $value): void
     {
-        $this->$offset = $value;
+        $this->{$offset} = $value;
     }
 
     public function offsetUnset($offset): void
     {
-        unset($this->$offset);
+        unset($this->{$offset});
     }
 
     public function getName()

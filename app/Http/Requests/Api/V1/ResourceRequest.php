@@ -124,7 +124,7 @@ class ResourceRequest extends FormRequest
         $relationship = $resource::relationship($name);
 
         if ($relationship->toMany) {
-            return $this->relatedCollection($relationship->resource, $parent->$name());
+            return $this->relatedCollection($relationship->resource, $parent->{$name}());
         }
 
         $related = $parent->getRelationValue($name);
