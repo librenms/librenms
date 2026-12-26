@@ -1,22 +1,18 @@
 modules:
     sensors:
-        additional_oids:
-            data:
-                -
-                    oid: CLAB-TOPO-MIB::clabTopoFiberNodeCfgNodeDescr
-        count:
+        count: # indexed by node names of up to 64 characters, too long for sensor_index as a numeric index
             data:
                 -
                     oid: CADANT-CMTS-TOPO-MIB::cadFiberNodeStatusTable
                     value: CADANT-CMTS-TOPO-MIB::cadFiberNodeNumTotal
                     num_oid: '.1.3.6.1.4.1.4998.1.1.105.1.1.1.1.27.{{ $index }}'
-                    descr: '{{ CLAB-TOPO-MIB::clabTopoFiberNodeCfgNodeDescr }} - Total'
-                    index: 'cadFiberNodeNumTotal.{{ $index }}'
+                    descr: '{{ $index_string }} - Total'
+                    index: 'cadFiberNodeNumTotal.{{ $index_string }}'
                     group: Modems
                 -
                     oid: CADANT-CMTS-TOPO-MIB::cadFiberNodeStatusTable
                     value: CADANT-CMTS-TOPO-MIB::cadFiberNodeNumOperational
                     num_oid: '.1.3.6.1.4.1.4998.1.1.105.1.1.1.1.23.{{ $index }}'
-                    descr: '{{ CLAB-TOPO-MIB::clabTopoFiberNodeCfgNodeDescr }} - Operational'
-                    index: 'cadFiberNodeNumOperational.{{ $index }}'
+                    descr: '{{ $index_string }} - Operational'
+                    index: 'cadFiberNodeNumOperational.{{ $index_string }}'
                     group: Modems
