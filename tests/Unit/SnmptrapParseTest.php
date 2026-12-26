@@ -94,6 +94,26 @@ final class SnmptrapParseTest extends TestCase
         $this->assertSame('x', $trap->getOidData('EXAMPLE-MIB::exampleOther.0'));
     }
 
+    public function testUnitsAfterTheClosingQuoteDoNotSwallowTheNextOid(): void
+    {
+        // net-snmp prints the units of an object after the closing quote
+        $trap = new Trap(<<<'TRAP'
+            host.example.com
+            UDP: [192.0.2.10]:161->[192.0.2.1]:162
+            SNMPv2-MIB::snmpTrapOID.0 EXAMPLE-MIB::exampleTrap
+            EXAMPLE-MIB::exampleUtil.0 "75" percent
+            EXAMPLE-MIB::exampleThreshold.0 80
+            EXAMPLE-MIB::exampleText.0 "first line
+            second line" percent
+            EXAMPLE-MIB::exampleOther.0 "x"
+            TRAP);
+
+        $this->assertStringStartsWith('75', $trap->getOidData('EXAMPLE-MIB::exampleUtil.0'));
+        $this->assertStringNotContainsString('exampleThreshold', $trap->getOidData('EXAMPLE-MIB::exampleUtil.0'));
+        $this->assertSame('80', $trap->getOidData('EXAMPLE-MIB::exampleThreshold.0'));
+        $this->assertSame('x', $trap->getOidData('EXAMPLE-MIB::exampleOther.0'));
+    }
+
     public function testOidWithoutValueAndBlankLines(): void
     {
         $trap = new Trap(<<<'TRAP'

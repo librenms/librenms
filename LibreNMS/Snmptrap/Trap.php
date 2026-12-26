@@ -63,7 +63,7 @@ class Trap
         foreach ($lines as $line) {
             if ($in_string) {
                 $oid_data[$oid] .= PHP_EOL . $line;
-                $in_string = ! self::endsQuotedString($line);
+                $in_string = ! self::closesQuotedString($line);
                 continue;
             }
 
@@ -73,18 +73,19 @@ class Trap
 
             [$oid, $data] = array_pad(explode(' ', $line, 2), 2, '');
             $oid_data[$oid] = $data;
-            $in_string = str_starts_with($data, '"') && ! self::endsQuotedString(substr($data, 1));
+            $in_string = str_starts_with($data, '"') && ! self::closesQuotedString(substr($data, 1));
         }
 
         $this->oid_data = new Collection($oid_data)->map(fn ($data) => trim($data, '"'));
     }
 
     /**
-     * Check if this text closes a quoted string: it ends with a quote that is not escaped
+     * Check if this text closes a quoted string: it has a quote that is not escaped.
+     * Units may follow the closing quote.
      */
-    private static function endsQuotedString(string $text): bool
+    private static function closesQuotedString(string $text): bool
     {
-        return (bool) preg_match('/(?<!\\\\)(?:\\\\\\\\)*"$/', rtrim($text));
+        return (bool) preg_match('/(?<!\\\\)(?:\\\\\\\\)*"/', $text);
     }
 
     /**
