@@ -24,24 +24,83 @@
 
 namespace LibreNMS\OS;
 
-use Illuminate\Database\Eloquent\Collection;
+use App\Models\Sensor;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Support\Collection;
+use LibreNMS\Data\Source\Snmp\SnmpQueryOptions;
+use LibreNMS\Discovery\DiscoversSensors;
+use LibreNMS\Enum\SensorType;
+use LibreNMS\Enum\SnmpOidOutput;
+use LibreNMS\Enum\SnmpQuickPrint;
+use LibreNMS\Enum\SnmpStringOutput;
 use LibreNMS\OS;
+use SnmpQuery;
 
 class Hytera extends OS
 {
     /**
-     * Temperatures and voltages are floats in hex strings
+     * @return Collection<int, Sensor>
      */
-    public function pollSensors(Collection $sensors): array
+    #[DiscoversSensors('hytera', SensorType::Temperature, SensorType::Voltage)]
+    protected function discoverRepeaterSensors(): Collection
     {
-        $values = parent::pollSensors($sensors);
+        $sensors = new Collection;
+        $temperatureOid = '.1.3.6.1.4.1.40297.1.2.1.2.2.0';
+        $voltageOid = '.1.3.6.1.4.1.40297.1.2.1.2.1.0';
+        $values = SnmpQuery::options($this->hexOutput())->walk([
+            'HYTERA-REPEATER-MIB::rptPaTemprature',
+            'HYTERA-REPEATER-MIB::rptVoltage',
+        ])->throwIfConnectionError()->values();
 
-        foreach ($sensors->whereIn('sensor_class', ['temperature', 'voltage']) as $sensor) {
-            if (isset($values[$sensor->sensor_id])) {
-                $value = self::hexToFloat((string) $values[$sensor->sensor_id], 2);
-                if ($value === null) {
-                    unset($values[$sensor->sensor_id]);
-                } else {
+        if (isset($values[$temperatureOid])) {
+            $sensors->push(new Sensor([
+                'sensor_class' => 'temperature',
+                'sensor_oid' => $temperatureOid,
+                'sensor_index' => '0',
+                'sensor_type' => 'hytera',
+                'sensor_descr' => 'PA Temperature 0',
+                'sensor_current' => self::hexToFloat($values[$temperatureOid], 2),
+                'sensor_limit_low' => 0,
+                'sensor_limit_low_warn' => 0,
+                'sensor_limit_warn' => 70,
+                'sensor_limit' => 75,
+            ]));
+        }
+
+        if (isset($values[$voltageOid])) {
+            $voltage = self::hexToFloat($values[$voltageOid], 2);
+
+            // models that do not measure the voltage return -1
+            if ($voltage !== '-1.00') {
+                $sensors->push(new Sensor([
+                    'sensor_class' => 'voltage',
+                    'sensor_oid' => $voltageOid,
+                    'sensor_index' => '0',
+                    'sensor_type' => 'hytera',
+                    'sensor_descr' => 'Voltage 0',
+                    'sensor_current' => $voltage,
+                    'sensor_limit_low' => 11,
+                    'sensor_limit_low_warn' => 11.5,
+                    'sensor_limit_warn' => 14.5,
+                    'sensor_limit' => 15,
+                ]));
+            }
+        }
+
+        return $sensors;
+    }
+
+    public function pollSensors(EloquentCollection $sensors): array
+    {
+        [$floatSensors, $otherSensors] = $sensors->partition('sensor_type', 'hytera');
+        $values = parent::pollSensors($otherSensors);
+
+        if ($floatSensors->isNotEmpty()) {
+            $data = SnmpQuery::options($this->hexOutput())->get($floatSensors->pluck('sensor_oid')->all())->throwIfConnectionError()->values();
+
+            foreach ($floatSensors as $sensor) {
+                $value = self::hexToFloat($data[$sensor->sensor_oid] ?? '', 2);
+                if ($value !== null) {
                     $values[$sensor->sensor_id] = $value;
                 }
             }
@@ -51,25 +110,27 @@ class Hytera extends OS
     }
 
     /**
-     * Convert a little-endian IEEE-754 float, sent as hex bytes or as 4 raw bytes, to a number with the given decimals.
-     * Null when the input is not 4 bytes.
+     * Convert a little-endian IEEE-754 float, sent as 4 hex bytes, to a number with the given decimals.
      */
-    public static function hexToFloat(string $number, int $decimals): ?string
+    public static function hexToFloat(string $hex, int $decimals): ?string
     {
-        // only surrounding quotes, raw bytes can contain a quote
-        if (strlen($number) !== 4 && strlen($number) >= 2 && $number[0] == '"' && $number[-1] == '"') {
-            $number = substr($number, 1, -1);
-        }
-
-        $hex = str_replace(' ', '', $number);
-        if (strlen($number) === 4) {
-            $bytes = $number;
-        } elseif (strlen($hex) === 8 && ctype_xdigit($hex)) {
-            $bytes = (string) hex2bin($hex);
-        } else {
+        $hex = str_replace([' ', '"'], '', $hex);
+        if (strlen($hex) !== 8 || ! ctype_xdigit($hex)) {
             return null;
         }
 
-        return number_format(unpack('g', $bytes)[1], $decimals, '.', '');
+        return number_format(unpack('g', (string) hex2bin($hex))[1], $decimals, '.', '');
+    }
+
+    /**
+     * Without the hex output, floats whose bytes are all printable are returned as text.
+     */
+    private function hexOutput(): SnmpQueryOptions
+    {
+        return new SnmpQueryOptions(
+            oidFormat: SnmpOidOutput::Numeric,
+            stringFormat: SnmpStringOutput::Hex,
+            quickPrint: SnmpQuickPrint::Equals,
+        );
     }
 }
