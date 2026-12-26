@@ -31,6 +31,7 @@ use App\Models\Ipv4Address;
 use Brick\Math\BigInteger;
 use Illuminate\Support\Collection;
 use LibreNMS\Exceptions\DataSourceUnavailable;
+use LibreNMS\Exceptions\SnmpException;
 use LibreNMS\Interfaces\Discovery\Ipv4AddressDiscovery;
 use LibreNMS\Util\IPv4;
 use SnmpQuery;
@@ -43,16 +44,25 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery
      */
     public function discoverHubContext(): string
     {
-        $hub = '';
+        $device = $this->getDevice();
+        $lost = null;
         foreach (['ihub', 'shub'] as $context) {
-            if (SnmpQuery::context($context)->next('IF-MIB::ifDescr')->value('IF-MIB::ifDescr') !== '') {
-                $hub = $context;
-                break;
+            $response = SnmpQuery::context($context)->next('IF-MIB::ifDescr');
+            if ($response->value('IF-MIB::ifDescr') !== '') {
+                $device->setAttrib('ports_hub_context', $context);
+
+                return $context;
+            }
+            if ($context === $device->getAttrib('ports_hub_context')) {
+                $lost = $response;
             }
         }
-        $this->getDevice()->setAttrib('ports_hub_context', $hub);
 
-        return $hub;
+        // A known hub that times out may be back later, stop here to keep its ports
+        $lost?->throwIfConnectionError();
+        $device->setAttrib('ports_hub_context', '');
+
+        return '';
     }
 
     public function hubContext(): string
@@ -78,7 +88,8 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery
         if ($hub !== '') {
             try {
                 $rows = array_replace_recursive($rows, $this->pollIfMib($ports, $hub));
-            } catch (DataSourceUnavailable) {
+            } catch (DataSourceUnavailable|SnmpException) {
+                // SNMPv3 rejects a missing context, before the first discovery it is unknown if the ISAM has the ihub
             }
         }
 
