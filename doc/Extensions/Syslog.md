@@ -138,7 +138,7 @@ user needs read access to all of the LibreNMS code under `/opt/librenms`. If
 it cannot read a file it needs, `syslog.php` exits at startup and rsyslog
 drops the messages. The check in
 [SNMP trap handling](SNMP-Trap-Handler.md#permissions-for-the-trap-handler)
-works here too, with `syslog` in place of `Debian-snmp`.
+works here too. Replace `Debian-snmp` with the user your rsyslog runs as.
 
 If your rsyslog server is receiving messages relayed by another syslog
 server, replace `%fromhost%` with `%hostname%`, because

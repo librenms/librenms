@@ -43,15 +43,16 @@ Nothing shows in the web UI; the errors are only in the snmptrapd log
 (`journalctl -u snmptrapd`). A problem can stay hidden until the route
 cache is cleared, for example by `lnms patch:apply` or `optimize:clear`.
 
-To check, list any code that user cannot read (no output means all is well):
+`snmptrap.php` itself must also be executable for that user. To check the
+rest, list any code that user cannot read (no output means all is well):
 
 ```bash
-cd /opt/librenms && sudo -u Debian-snmp find app bootstrap config database includes lang LibreNMS resources routes vendor ! -readable ! -path '*/__pycache__/*' -print
+cd /opt/librenms && sudo -u Debian-snmp find app bootstrap config database includes lang LibreNMS resources routes vendor snmptrap.php syslog.php ! -readable ! -path '*/__pycache__/*' -print
 ```
 
 If it cannot write to `/opt/librenms/storage/framework/cache`, each trap
-also logs a `file_put_contents ... Permission denied` warning. The trap is
-still processed.
+also logs a `file_put_contents ... Permission denied` warning. In a normal
+production setup the trap is still processed.
 
 ### Option 1
 
