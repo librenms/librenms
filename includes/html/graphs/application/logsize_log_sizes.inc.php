@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'logsize';
 $app_id = $app['app_id'];
 $unit_text = 'Bytes';
@@ -16,7 +18,7 @@ $log_files = array_slice(array_keys($log_files_sizes), 0, 12);
 
 $rrd_list = [];
 foreach ($log_files as $index => $log_file) {
-    $rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app['app_id'], $vars['log_set'] . '_____-_____' . $log_file]);
+    $rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app['app_id'], $vars['log_set'] . '_____-_____' . $log_file]);
     $rrd_list[] = [
         'filename' => $rrd_filename,
         'descr' => $log_file,

@@ -21,8 +21,10 @@
 *
 */
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
-$rrd_filename = Rrd::name($device['hostname'], 'riverbed_passthrough');
+$rrd_filename = RrdNaming::name($device['hostname'], 'riverbed_passthrough');
 
 $scale_min = 0;
 $colours = 'mixed';

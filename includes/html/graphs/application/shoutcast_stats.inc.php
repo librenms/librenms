@@ -1,7 +1,9 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $hostname = $vars['hostname'] ?? 'unknown';
-$rrd_filename = Rrd::name($device['hostname'], ['app', 'shoutcast', $app->app_id, $hostname]);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', 'shoutcast', $app->app_id, $hostname]);
 
 require 'includes/html/graphs/common.inc.php';
 

@@ -1,6 +1,8 @@
 <?php
 
-$rrd_filename = Rrd::name($device['hostname'], 'sap-' . $vars['traffic_id']);
+use LibreNMS\RRD\RrdNaming;
+
+$rrd_filename = RrdNaming::name($device['hostname'], 'sap-' . $vars['traffic_id']);
 
 $stats = [
     'sapIngressBits' => 'Ingress Bits',

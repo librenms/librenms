@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'smart_id9';
 $unit_text = '';
 $unitlen = 20;
@@ -11,7 +13,7 @@ $printtotal = 0;
 $addarea = 1;
 $transparency = 15;
 
-$rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, $vars['disk']]);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, $vars['disk']]);
 
 if (Rrd::checkRrdExists($rrd_filename)) {
     $rrd_list[] = [

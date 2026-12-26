@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'suricata';
 $unit_text = 'events/sec';
 $colours = 'psychedelic';
@@ -10,9 +12,9 @@ $transparency = 15;
 $descr_len = 20;
 
 if (isset($vars['sinstance'])) {
-    $tcp__stream_depth_reached_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'instance_' . $vars['sinstance'] . '___tcp__stream_depth_reached']);
+    $tcp__stream_depth_reached_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'instance_' . $vars['sinstance'] . '___tcp__stream_depth_reached']);
 } else {
-    $tcp__stream_depth_reached_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'totals___tcp__stream_depth_reached']);
+    $tcp__stream_depth_reached_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'totals___tcp__stream_depth_reached']);
 }
 
 $rrd_list = [];

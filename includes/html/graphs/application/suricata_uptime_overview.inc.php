@@ -1,14 +1,16 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $munge = true;
 $name = 'suricata';
 $unit_text = 'days';
 $ds = 'data';
 
-$rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'totals___uptime']);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'totals___uptime']);
 
 if (! Rrd::checkRrdExists($rrd_filename)) {
-    $rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id]);
+    $rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id]);
     $ds = 'uptime';
 }
 

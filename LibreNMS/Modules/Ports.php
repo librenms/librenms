@@ -50,6 +50,7 @@ use LibreNMS\Ports\PortMatcher;
 use LibreNMS\Ports\PortRecorder;
 use LibreNMS\Ports\PortSample;
 use LibreNMS\RRD\PortRrd;
+use LibreNMS\RRD\RrdNaming;
 use LibreNMS\Traits\RequiresPollingMethod;
 
 class Ports implements Module
@@ -260,7 +261,7 @@ class Ports implements Module
         $setting = $device->getAttrib('ifName_tune:' . $port->ifName)
             ?? $device->getAttrib('override_rrdtool_tune') ?? LibrenmsConfig::get('ports.rrd_tune');
         if (filter_var($setting, FILTER_VALIDATE_BOOL)) {
-            Rrd::tune(Rrd::name($device->hostname, Rrd::portName($port->port_id)), PortRrd::tuneLimits((int) $port->ifSpeed));
+            Rrd::tune(RrdNaming::name($device->hostname, RrdNaming::portName($port->port_id)), PortRrd::tuneLimits((int) $port->ifSpeed));
         }
     }
 

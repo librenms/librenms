@@ -2,7 +2,6 @@
 
 namespace LibreNMS\Ports;
 
-use App\Facades\Rrd;
 use App\Models\Device;
 use App\Models\Eventlog;
 use App\Models\Port;
@@ -12,6 +11,7 @@ use Illuminate\Support\Facades\DB;
 use LibreNMS\Enum\Severity;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\RRD\RrdDefinition;
+use LibreNMS\RRD\RrdNaming;
 
 /**
  * Records what a poll measured: the link of each port, its counters with their rates and the time series.
@@ -176,7 +176,7 @@ final readonly class PortRecorder
         }
 
         $this->datastore->put($this->device, 'ports', $port->only(['ifName', 'ifAlias', 'ifIndex', 'port_descr_type']) + [
-            'rrd_name' => Rrd::portName($port->port_id), 'rrd_def' => $this->rrdDefinition,
+            'rrd_name' => RrdNaming::portName($port->port_id), 'rrd_def' => $this->rrdDefinition,
         ], $fields);
 
         if ($drops !== []) {
@@ -185,7 +185,7 @@ final readonly class PortRecorder
                 $definition->addDataset($field, 'DERIVE', 0);
             }
             $this->datastore->put($this->device, 'drops', [
-                'ifName' => $port->ifName, 'rrd_name' => Rrd::portName($port->port_id, 'cie'), 'rrd_def' => $definition,
+                'ifName' => $port->ifName, 'rrd_name' => RrdNaming::portName($port->port_id, 'cie'), 'rrd_def' => $definition,
             ], $drops);
         }
     }

@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
 
 $sla = dbFetchRow('SELECT `sla_nr` FROM `slas` WHERE `sla_id` = ?', [$vars['id']]);
@@ -8,7 +10,7 @@ if ($sla['owner']) {
     $name .= ' (Owner: ' . $sla['owner'] . ')';
 }
 
-$rrd_filename = Rrd::name($device['hostname'], ['sla', $sla['sla_nr']]);
+$rrd_filename = RrdNaming::name($device['hostname'], ['sla', $sla['sla_nr']]);
 
 $graph_params->scale_min = 0;
 

@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'syslog-ng';
 $stat = 'batch_size_avg';
 $unit_text = 'msgs/sec';
@@ -10,9 +12,9 @@ $addarea = 0;
 $transparency = 15;
 
 if (isset($vars['syslog_ng_source'])) {
-    $rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'source_-_' . $stat . '_-_' . $vars['syslog_ng_source']]);
+    $rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'source_-_' . $stat . '_-_' . $vars['syslog_ng_source']]);
 } else {
-    $rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'global_-_' . $stat]);
+    $rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'global_-_' . $stat]);
 }
 
 $rrd_list = [];

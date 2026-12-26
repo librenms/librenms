@@ -1,6 +1,8 @@
 <?php
 
-$file = Rrd::name($device['hostname'], 'screenos_sessions');
+use LibreNMS\RRD\RrdNaming;
+
+$file = RrdNaming::name($device['hostname'], 'screenos_sessions');
 
 $rrd_list[0]['filename'] = $file;
 $rrd_list[0]['descr'] = 'Maxiumum';

@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'sneck';
 $unit_text = 'Diff In Secs';
 $colours = 'psychedelic';
@@ -8,7 +10,7 @@ $printtotal = 0;
 $addarea = 0;
 $transparency = 15;
 
-$rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id]);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id]);
 
 $rrd_list = [
     [

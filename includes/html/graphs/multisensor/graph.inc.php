@@ -13,8 +13,8 @@
  * All sensors must be of the same class (e.g., all power, all temperature).
  */
 
-use App\Facades\Rrd;
 use LibreNMS\Exceptions\RrdGraphException;
+use LibreNMS\RRD\RrdNaming;
 
 require 'includes/html/graphs/common.inc.php';
 
@@ -94,7 +94,7 @@ $aggr_fields = '';  // For building aggregate CDEF
 
 foreach ($sensors as $sensor) {
     $device = device_by_id_cache($sensor->device_id);
-    $rrd_filename = Rrd::name($device['hostname'], get_sensor_rrd_name($device, $sensor));
+    $rrd_filename = RrdNaming::name($device['hostname'], get_sensor_rrd_name($device, $sensor));
 
     if (! Rrd::checkRrdExists($rrd_filename)) {
         continue;
@@ -125,7 +125,7 @@ foreach ($sensors as $sensor) {
 
     $full_descr = $short_host . ':' . $short_sensor;
 
-    $sensor_descr_fixed = LibreNMS\Data\Store\Rrd::fixedSafeDescr($full_descr, $descr_len);
+    $sensor_descr_fixed = RrdNaming::fixedSafeDescr($full_descr, $descr_len);
     $colour = $colours[$i % count($colours)];
     $field = 'sensor' . $sensor->sensor_id;
 
@@ -168,7 +168,7 @@ if ($stacked_mode && $i > 1) {
     $rrd_options[] = 'COMMENT:\l';
     $rrd_options[] = "CDEF:aggregate=$aggr_fields,ADDNAN";
 
-    $aggr_descr = LibreNMS\Data\Store\Rrd::fixedSafeDescr('Total (Aggregate)', $descr_len);
+    $aggr_descr = RrdNaming::fixedSafeDescr('Total (Aggregate)', $descr_len);
     $rrd_options[] = "LINE1:aggregate#000000:$aggr_descr";
     $rrd_options[] = "GPRINT:aggregate:LAST:%8.2lf$unit_short";
     $rrd_options[] = "GPRINT:aggregate:MIN:%8.2lf$unit_short";

@@ -1,10 +1,12 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
 
 $scale_min = '0';
 $descr = 'SSL TPS';
-$rrd = Rrd::name($device['hostname'], 'bigip_system_tps');
+$rrd = RrdNaming::name($device['hostname'], 'bigip_system_tps');
 if (Rrd::checkRrdExists($rrd)) {
     $rrd_options[] = 'DEF:a=' . $rrd . ':TotNativeConns:AVERAGE';
     $rrd_options[] = 'DEF:b=' . $rrd . ':TotCompatConns:AVERAGE';

@@ -10,8 +10,10 @@
  * the source code distribution for details.
  */
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
-$rrdfilename = Rrd::name($device['hostname'], 'canopy-generic-jitter');
+$rrdfilename = RrdNaming::name($device['hostname'], 'canopy-generic-jitter');
 if (Rrd::checkRrdExists($rrdfilename)) {
     $rrd_options[] = 'COMMENT:                Now       Ave      Max     \\n';
     $rrd_options[] = 'DEF:jitter=' . $rrdfilename . ':jitter:AVERAGE';

@@ -1,12 +1,14 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
 
 $colours = 'rainbow';
 $unit_text = 'meters';
 $nototal = 1;
 
-$rrd_filename = Rrd::name($device['hostname'], ['app', 'gpsd', $app->app_id, 'location']);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', 'gpsd', $app->app_id, 'location']);
 $array = [
     'altitude' => ['descr' => 'Altitude'],
 ];

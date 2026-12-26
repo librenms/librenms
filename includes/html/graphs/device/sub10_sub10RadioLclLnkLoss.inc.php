@@ -1,8 +1,10 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
 
-$rrdfilename = Rrd::name($device['hostname'], 'sub10systems');
+$rrdfilename = RrdNaming::name($device['hostname'], 'sub10systems');
 
 if (Rrd::checkRrdExists($rrdfilename)) {
     $rrd_options[] = 'COMMENT:dB                         Now    Min     Max\\n';

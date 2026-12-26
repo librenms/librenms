@@ -1,8 +1,10 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
 
-$rrd_filename = Rrd::name($device['hostname'], 'ib_dns_performance');
+$rrd_filename = RrdNaming::name($device['hostname'], 'ib_dns_performance');
 $graph_params->vertical_label = 'Answer time in milliseconds';
 $graph_params->scale_min = 0;
 

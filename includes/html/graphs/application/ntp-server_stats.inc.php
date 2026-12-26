@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
 
 $colours = 'mixed';
@@ -8,7 +10,7 @@ $unit_text = 'Seconds';
 $units = 's';
 $divider = 1000; // values are stored in milliseconds, display them as seconds
 $graph_params->vertical_label = 'Seconds';
-$rrd_filename = Rrd::name($device['hostname'], ['app', 'ntp-server', $app->app_id]);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', 'ntp-server', $app->app_id]);
 $array = [
     'jitter' => ['descr' => 'Jitter'],
     'noise' => ['descr' => 'Noise'],

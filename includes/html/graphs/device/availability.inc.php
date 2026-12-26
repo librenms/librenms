@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $ds = 'availability';
 $unit_text = 'Availability(%)';
 $float_precision = '3';
@@ -8,7 +10,7 @@ $scale_max = '100';
 
 $duration = $vars['duration'] ?? 86400;
 if ($duration > 86400) {
-    $rrd_filename = Rrd::name($device['hostname'], ['availability', $duration]);
+    $rrd_filename = RrdNaming::name($device['hostname'], ['availability', $duration]);
 
     $colour_line = '000000';
     $colour_area = '8B8BEB44';
@@ -23,7 +25,7 @@ if ($duration > 86400) {
 
     require 'includes/html/graphs/generic_simplex.inc.php';
 } else {
-    $filename = Rrd::name($device['hostname'], ['availability', $duration]);
+    $filename = RrdNaming::name($device['hostname'], ['availability', $duration]);
     $descr = '';
 
     require 'includes/html/graphs/generic_stats.inc.php';

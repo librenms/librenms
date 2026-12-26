@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'suricata';
 $unit_text = 'packets/sec';
 $colours = 'psychedelic';
@@ -10,9 +12,9 @@ $transparency = 15;
 $descr_len = 18;
 
 if (isset($vars['sinstance'])) {
-    $flow_bypassed__local_pkts_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'instance_' . $vars['sinstance'] . '___flow_bypassed__local_pkts']);
+    $flow_bypassed__local_pkts_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'instance_' . $vars['sinstance'] . '___flow_bypassed__local_pkts']);
 } else {
-    $flow_bypassed__local_pkts_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'totals___flow_bypassed__local_pkts']);
+    $flow_bypassed__local_pkts_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'totals___flow_bypassed__local_pkts']);
 }
 
 $rrd_list = [];

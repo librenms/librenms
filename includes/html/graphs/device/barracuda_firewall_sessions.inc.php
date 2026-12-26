@@ -1,6 +1,8 @@
 <?php
 
-$rrd_filename = Rrd::name($device['hostname'], 'barracuda_firewall_sessions');
+use LibreNMS\RRD\RrdNaming;
+
+$rrd_filename = RrdNaming::name($device['hostname'], 'barracuda_firewall_sessions');
 
 require 'includes/html/graphs/common.inc.php';
 

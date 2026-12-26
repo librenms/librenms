@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace LibreNMS\Tests\Feature\Modules;
 
 use App\Facades\DeviceCache;
-use App\Facades\Rrd;
 use App\Models\Device;
 use App\Models\Port;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -16,6 +15,7 @@ use LibreNMS\Interfaces\Data\WriteInterface;
 use LibreNMS\Modules\PortsEthernetStats;
 use LibreNMS\OS;
 use LibreNMS\RRD\RrdDefinition;
+use LibreNMS\RRD\RrdNaming;
 use LibreNMS\Tests\DBTestCase;
 use LibreNMS\Tests\Mocks\SnmprecSnmpBackend;
 use Mockery;
@@ -39,7 +39,7 @@ final class PortsEthernetStatsTest extends DBTestCase
         $datastore->shouldReceive('write')->once()->withArgs(function (string $measurement, array $fields, array $tags, array $meta) use ($port): bool {
             $this->assertSame('dot3', $measurement);
             $this->assertSame(['ifName' => '1/1/1'], $tags);
-            $this->assertSame(Rrd::portName($port->port_id, 'dot3'), $meta['rrd_name']);
+            $this->assertSame(RrdNaming::portName($port->port_id, 'dot3'), $meta['rrd_name']);
             $this->assertSame('etherlike-1', $meta['rrd_oldname']);
             $this->assertCount(13, $fields);
             $this->assertSame(['0'], array_values(array_unique($fields)));

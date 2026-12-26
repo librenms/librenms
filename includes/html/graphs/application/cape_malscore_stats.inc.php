@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'cape';
 $app_id = $app['app_id'];
 $unit_text = 'Malscore Per Run';
@@ -11,9 +13,9 @@ $transparency = 15;
 $float_precision = 3;
 
 if (isset($vars['package'])) {
-    $rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app['app_id'], 'pkg-malscore___-___', $vars['package']]);
+    $rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app['app_id'], 'pkg-malscore___-___', $vars['package']]);
 } else {
-    $rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app['app_id'], 'malscore']);
+    $rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app['app_id'], 'malscore']);
 }
 
 $descr = 'Mean';

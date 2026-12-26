@@ -1,6 +1,8 @@
 <?php
 
-$rrd_filename = Rrd::name($device['hostname'], 'netscaler-stats-tcp');
+use LibreNMS\RRD\RrdNaming;
+
+$rrd_filename = RrdNaming::name($device['hostname'], 'netscaler-stats-tcp');
 
 $ds_in = 'TotRxBytes';
 $ds_out = 'TotTxBytes';

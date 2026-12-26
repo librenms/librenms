@@ -38,6 +38,7 @@ use LibreNMS\Polling\Method\PollingMethodRegistry;
 use LibreNMS\Ports\IfMibParser;
 use LibreNMS\Ports\PortSample;
 use LibreNMS\RRD\PortRrd;
+use LibreNMS\RRD\RrdNaming;
 use LibreNMS\Tests\InMemoryDbTestCase;
 use LibreNMS\Util\Module;
 use Mockery;
@@ -61,15 +62,26 @@ final class PortsTest extends InMemoryDbTestCase
         $this->assertEquals(7, $dump[1]['ifInDiscards']);
         $this->assertArrayNotHasKey('port_id', $dump[1]);
 
-        Rrd::partialMock()->shouldNotReceive('purge');
-        $this->assertTrue($module->dataExists($device));
-        $this->assertSame(2, $module->cleanup($device));
-        $this->assertFalse($module->dataExists($device));
-        $this->assertSame(0, $module->cleanup($device));
-        $this->assertDatabaseCount('ports_statistics', 1);
-        $this->discoverRows($device, [['ifIndex' => 2, 'ifName' => 'eth2', 'ifDescr' => 'Ethernet 2']]);
-        $this->assertEquals(0, $second->fresh()->deleted);
-        $this->assertTrue($module->dataExists($other));
+        $rrdDir = sys_get_temp_dir() . '/librenms-ports-' . bin2hex(random_bytes(8));
+        $previousRrdDir = LibrenmsConfig::get('rrd_dir');
+        LibrenmsConfig::set('rrd_dir', $rrdDir);
+        $rrdFile = RrdNaming::name($device->hostname, RrdNaming::portName($second->port_id))->fullPath();
+        try {
+            mkdir(dirname($rrdFile), 0775, true);
+            touch($rrdFile);
+            $this->assertTrue($module->dataExists($device));
+            $this->assertSame(2, $module->cleanup($device));
+            $this->assertFalse($module->dataExists($device));
+            $this->assertSame(0, $module->cleanup($device));
+            $this->assertFileExists($rrdFile);
+            $this->assertDatabaseCount('ports_statistics', 1);
+            $this->discoverRows($device, [['ifIndex' => 2, 'ifName' => 'eth2', 'ifDescr' => 'Ethernet 2']]);
+            $this->assertEquals(0, $second->fresh()->deleted);
+            $this->assertTrue($module->dataExists($other));
+        } finally {
+            LibrenmsConfig::set('rrd_dir', $previousRrdDir);
+            File::deleteDirectory($rrdDir);
+        }
     }
 
     public function testVersionTwoIsOptIn(): void
@@ -637,7 +649,7 @@ final class PortsTest extends InMemoryDbTestCase
         ]);
         $previous = count($drops);
         $module->poll($os, $store);
-        $this->assertSame([Rrd::portName($port->port_id, 'cie')], array_slice($drops, $previous));
+        $this->assertSame([RrdNaming::portName($port->port_id, 'cie')], array_slice($drops, $previous));
         $this->assertEquals($port->ifInOctets, $port->fresh()->ifInOctets);
         $this->assertEquals(55615, $port->fresh()->ifInErrors);
         $this->assertEquals(300, $port->fresh()->poll_period);
@@ -675,7 +687,7 @@ final class PortsTest extends InMemoryDbTestCase
         $os->expects('pollPorts')->andReturn([1 => $sample]);
         $store = Mockery::mock(DataStorageInterface::class);
         $store->expects('put')->with($device, 'ports', Mockery::any(), Mockery::on(fn ($fields): bool => $fields['INOCTETS'] === '42'));
-        $store->expects('put')->with($device, 'drops', Mockery::on(fn ($tags): bool => $tags['rrd_name'] === Rrd::portName($port->port_id, 'cie')), $drops);
+        $store->expects('put')->with($device, 'drops', Mockery::on(fn ($tags): bool => $tags['rrd_name'] === RrdNaming::portName($port->port_id, 'cie')), $drops);
 
         new Ports()->poll($os, $store);
     }

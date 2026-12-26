@@ -44,6 +44,7 @@ use Illuminate\View\View;
 use LibreNMS\Interfaces\Plugins\Hooks\PortTabHook;
 use LibreNMS\Interfaces\UI\DeviceTab;
 use LibreNMS\Plugins;
+use LibreNMS\RRD\RrdNaming;
 
 class PortController extends Controller implements DeviceTab
 {
@@ -258,10 +259,10 @@ class PortController extends Controller implements DeviceTab
         $exists = [];
 
         return collect($graphs)
-            ->filter(function ($graph) use ($device, $port, &$exists) {
+            ->filter(function ($graph) use ($device, $port, &$exists): bool {
                 $suffix = $graph[1];
 
-                return $exists[$suffix] ??= Rrd::checkRrdExists(Rrd::name($device->hostname, Rrd::portName($port->port_id, $suffix)));
+                return $exists[$suffix] ??= Rrd::checkRrdExists(RrdNaming::name($device->hostname, RrdNaming::portName($port->port_id, $suffix)));
             })
             ->map(fn ($graph): string => $graph[0])
             ->all();

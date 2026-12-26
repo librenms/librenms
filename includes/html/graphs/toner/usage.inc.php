@@ -1,6 +1,6 @@
 <?php
 
-use App\Facades\Rrd;
+use LibreNMS\RRD\RrdNaming;
 use LibreNMS\Util\Color;
 
 $scale_min = '0';
@@ -15,7 +15,7 @@ if ($colour['left'] == null) {
     $colour['left'] = 'CC0000';
 }
 
-$descr = Rrd::safeDescr(substr(str_pad((string) $toner['supply_descr'], 26), 0, 26));
+$descr = RrdNaming::safeDescr(substr(str_pad((string) $toner['supply_descr'], 26), 0, 26));
 
 $background = Color::percentage(100 - $toner['supply_current']);
 

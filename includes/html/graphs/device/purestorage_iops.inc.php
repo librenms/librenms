@@ -4,7 +4,10 @@
  * Pure Storage IOPS Graph
  * Display read/write operations per second
  */
-$rrd_filename = Rrd::name($device['hostname'], 'purestorage_iops');
+
+use LibreNMS\RRD\RrdNaming;
+
+$rrd_filename = RrdNaming::name($device['hostname'], 'purestorage_iops');
 
 if (Rrd::checkRrdExists($rrd_filename)) {
     $graph_params->title = 'Array IOPS';

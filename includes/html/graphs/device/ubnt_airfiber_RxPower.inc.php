@@ -1,8 +1,10 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
 
-$rrdfilename = Rrd::name($device['hostname'], 'ubnt-airfibre-mib-rx');
+$rrdfilename = RrdNaming::name($device['hostname'], 'ubnt-airfibre-mib-rx');
 
 if (Rrd::checkRrdExists($rrdfilename)) {
     $rrd_options[] = 'COMMENT:dbm                        Now    Min     Max\\n';

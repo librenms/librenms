@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'cape';
 $app_id = $app['app_id'];
 $unit_text = 'Count';
@@ -10,7 +12,7 @@ $addarea = 0;
 $transparency = 15;
 $float_precision = 3;
 
-$rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app['app_id'], 'pkg___-___', $vars['package']]);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app['app_id'], 'pkg___-___', $vars['package']]);
 $descr = 'Tasks';
 $ds = 'tasks';
 

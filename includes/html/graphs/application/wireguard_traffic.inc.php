@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'wireguard-common.inc.php';
 
 $unit_text = 'Bytes/s';
@@ -34,13 +36,13 @@ if (! isset($vars['interface']) && ! isset($vars['client'])) {
 }
 
 if (! isset($vars['interface']) && ! isset($vars['client'])) {
-    $rrd_filename = Rrd::name($device['hostname'], [
+    $rrd_filename = RrdNaming::name($device['hostname'], [
         $polling_type,
         $name,
         $app->app_id,
     ]);
 } elseif (isset($vars['interface'])) {
-    $rrd_filename = Rrd::name($device['hostname'], [
+    $rrd_filename = RrdNaming::name($device['hostname'], [
         $polling_type,
         $name,
         $app->app_id,

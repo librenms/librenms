@@ -13,7 +13,7 @@
  * @author     Pavle Obradovic <pobradovic08@gmail.com>
  */
 
-use App\Facades\Rrd;
+use LibreNMS\RRD\RrdNaming;
 
 $colour_area_in = 'AA66AA';
 $colour_line_in = '330033';
@@ -36,9 +36,9 @@ $out_text ??= 'Out';
 
 $in_text ??= 'In';
 
-$unit_text = Rrd::fixedSafeDescr($unit_text, $unitlen);
-$in_text = Rrd::fixedSafeDescr($in_text, $unitlen);
-$out_text = Rrd::fixedSafeDescr($out_text, $unitlen);
+$unit_text = RrdNaming::fixedSafeDescr($unit_text, $unitlen);
+$in_text = RrdNaming::fixedSafeDescr($in_text, $unitlen);
+$out_text = RrdNaming::fixedSafeDescr($out_text, $unitlen);
 
 $rrd_options[] = 'DEF:in_packets=' . $rrd_filename . ':InTotalPps:AVERAGE';
 $rrd_options[] = 'DEF:out_packets=' . $rrd_filename . ':OutTotalPps:AVERAGE';

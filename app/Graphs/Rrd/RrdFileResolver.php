@@ -4,6 +4,7 @@ namespace App\Graphs\Rrd;
 
 use App\Data\TimeSeries\MetricIdentity;
 use App\Facades\Rrd;
+use LibreNMS\RRD\RrdNaming;
 
 /**
  * Finds the existing rrd file of a metric, checking each file once
@@ -20,7 +21,7 @@ class RrdFileResolver
      */
     public function pathFor(MetricIdentity $metric): ?string
     {
-        foreach (Rrd::metricNames($metric) as $path) {
+        foreach (RrdNaming::metricNames($metric) as $path) {
             $file = $path->relativePath();
 
             if ($this->exists[$file] ??= Rrd::checkRrdExists($path)) {

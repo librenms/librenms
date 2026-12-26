@@ -14,6 +14,8 @@
  * @author     Cercel Valentin <crc@nuamchefazi.ro>
 */
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
 
 $scale_min = 0;
@@ -26,7 +28,7 @@ $dostack = 0;
 $printtotal = 0;
 $addarea = 1;
 $transparency = 33;
-$rrd_filename = Rrd::name($device['hostname'], ['app', $app->app_type, $app->app_id]);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', $app->app_type, $app->app_id]);
 
 $array = [
     'bytesreceived' => ['descr' => 'bytes Received', 'colour' => '4CB24C'],

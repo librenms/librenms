@@ -1,6 +1,8 @@
 <?php
 
-$filename = Rrd::name($device['hostname'], 'ucd_ssCpuRawWait');
+use LibreNMS\RRD\RrdNaming;
+
+$filename = RrdNaming::name($device['hostname'], 'ucd_ssCpuRawWait');
 
 $ds = 'value';
 

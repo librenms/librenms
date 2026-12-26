@@ -1,5 +1,7 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 $name = 'suricata';
 $unit_text = 'per second';
 $colours = 'psychedelic';
@@ -8,10 +10,10 @@ $printtotal = 1;
 $addarea = 0;
 $transparency = 15;
 
-$rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id]);
-$capture__kernel_ifdrops_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'totals___capture__kernel_ifdrops']);
-$capture__kernel_drops_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'totals___capture__kernel_drops']);
-$error_delta_rrd_filename = Rrd::name($device['hostname'], ['app', $name, $app->app_id, 'totals___error_delta']);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id]);
+$capture__kernel_ifdrops_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'totals___capture__kernel_ifdrops']);
+$capture__kernel_drops_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'totals___capture__kernel_drops']);
+$error_delta_rrd_filename = RrdNaming::name($device['hostname'], ['app', $name, $app->app_id, 'totals___error_delta']);
 
 $rrd_list = [];
 if (Rrd::checkRrdExists($capture__kernel_ifdrops_rrd_filename)) {

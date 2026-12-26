@@ -12,6 +12,8 @@
  * the source code distribution for details.
  */
 
+use LibreNMS\RRD\RrdNaming;
+
 $component = new LibreNMS\Component();
 $options['filter']['type'] = ['=', 'Cisco-OTV'];
 $components = $component->getComponents($device['device_id'], $options);
@@ -28,7 +30,7 @@ $rrd_additions = '';
 $count = 0;
 foreach ($components as $id => $array) {
     if ($array['otvtype'] == 'endpoint') {
-        $rrd_filename = Rrd::name($device['hostname'], ['cisco', 'otv', $array['endpoint'], 'mac']);
+        $rrd_filename = RrdNaming::name($device['hostname'], ['cisco', 'otv', $array['endpoint'], 'mac']);
 
         if (Rrd::checkRrdExists($rrd_filename)) {
             // Stack the area on the second and subsequent DS's

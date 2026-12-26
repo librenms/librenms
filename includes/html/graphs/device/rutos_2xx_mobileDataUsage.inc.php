@@ -1,7 +1,9 @@
 <?php
 
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
-$rrd_filename = Rrd::name($device['hostname'], 'rutos_2xx_mobileDataUsage');
+$rrd_filename = RrdNaming::name($device['hostname'], 'rutos_2xx_mobileDataUsage');
 $scale_min = 0;
 $colours = 'mixed';
 $unit_text = 'Usage';

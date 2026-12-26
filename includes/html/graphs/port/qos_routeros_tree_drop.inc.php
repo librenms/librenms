@@ -1,7 +1,7 @@
 <?php
 
 $qos = App\Models\Qos::find($vars['qos_id']);
-$rrd_filename = Rrd::name($device['hostname'], ['routeros-queuetree', $qos->rrd_id]);
+$rrd_filename = LibreNMS\RRD\RrdNaming::name($device['hostname'], ['routeros-queuetree', $qos->rrd_id]);
 
 $colour_area = 'FF8888';
 $colour_line = '880000';

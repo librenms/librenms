@@ -31,6 +31,7 @@ namespace LibreNMS\Tests\Unit;
 use App\Facades\LibrenmsConfig;
 use Illuminate\Support\Str;
 use LibreNMS\Enum\PortAssociationMode;
+use LibreNMS\RRD\RrdNaming;
 use LibreNMS\Tests\TestCase;
 use LibreNMS\Util\Clean;
 use LibreNMS\Util\StringHelpers;
@@ -80,10 +81,15 @@ final class CommonFunctionsTest extends TestCase
     public function testRrdDescriptions(): void
     {
         $data = 'Toner, S/N:CR_UM-16021314488.';
-        $this->assertSame('Toner, S/N CR_UM-16021314488.', \LibreNMS\Data\Store\Rrd::safeDescr($data));
+        $this->assertSame('Toner, S/N CR_UM-16021314488.', RrdNaming::safeDescr($data));
 
-        $this->assertSame('eth0\\: up  ', \LibreNMS\Data\Store\Rrd::fixedSafeDescr('eth0: up', 10));
-        $this->assertSame('xinfo /tmp/a.rrd     ', \LibreNMS\Data\Store\Rrd::fixedSafeDescr("x\"\ninfo '/tmp/a.rrd'\r", 20));
+        $this->assertSame('eth0\\: up  ', RrdNaming::fixedSafeDescr('eth0: up', 10));
+        $this->assertSame('xinfo /tmp/a.rrd     ', RrdNaming::fixedSafeDescr("x\"\ninfo '/tmp/a.rrd'\r", 20));
+    }
+
+    public function testPortRrdPathUsesGlobalFacadeAlias(): void
+    {
+        $this->assertSame('example/port-id17-poe.rrd', get_port_rrdfile_path('example', 17, 'poe')->relativePath());
     }
 
     public function testSetNull(): void

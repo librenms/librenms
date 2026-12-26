@@ -19,6 +19,9 @@
 * @copyright  2016 crcro
 * @author     Cercel Valentin <crc@nuamchefazi.ro>
 */
+
+use LibreNMS\RRD\RrdNaming;
+
 require 'includes/html/graphs/common.inc.php';
 $scale_min = 0;
 $colours = 'mixed';
@@ -30,7 +33,7 @@ $dostack = 0;
 $printtotal = 0;
 $addarea = 1;
 $transparency = 33;
-$rrd_filename = Rrd::name($device['hostname'], ['app', 'ups-apcups', $app->app_id]);
+$rrd_filename = RrdNaming::name($device['hostname'], ['app', 'ups-apcups', $app->app_id]);
 $array = [
     'input_voltage' => ['descr' => 'Input', 'colour' => '630606'],
     'nominal_voltage' => ['descr' => 'Nominal', 'colour' => '50C150'],
