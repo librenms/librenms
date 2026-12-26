@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace LibreNMS\Tests\Feature;
 
+use App\Facades\LibrenmsConfig;
 use App\Models\Bill;
 use App\Models\BillData;
 use App\Models\BillHistory;
@@ -14,6 +15,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use InvalidArgumentException;
 use LibreNMS\Billing;
 use LibreNMS\Tests\DBTestCase;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
 final class BillingTest extends DBTestCase
@@ -46,6 +48,33 @@ final class BillingTest extends DBTestCase
             ->assertOk()
             ->assertJsonCount(1, 'bills')
             ->assertJsonPath('bills.0.bill_name', 'Second');
+    }
+
+    public function testPreviousPeriodBillById(): void
+    {
+        LibrenmsConfig::set('enable_billing', true);
+        $user = User::factory()->create(['enabled' => 1]);
+        Permission::findOrCreate('bill.view');
+        $user->givePermissionTo('bill.view');
+        $headers = ['X-Auth-Token' => $user->createToken('test')->plainTextToken];
+
+        $bill = Bill::factory()->create();
+        $other = Bill::factory()->create();
+        $user->bills()->attach([$bill->bill_id, $other->bill_id]);
+        $from = now()->subDays(30)->timestamp;
+        $to = now()->subDay()->timestamp;
+        $this->addHistory($bill, $from, $to, ['rate_95th' => 12345]);
+        $this->addHistory($other, $from, $to);
+
+        $this->getJson("/api/v0/bills/$bill->bill_id?period=previous", $headers)
+            ->assertOk()
+            ->assertJsonCount(1, 'bills')
+            ->assertJsonPath('bills.0.bill_id', fn ($id): bool => (int) $id === $bill->bill_id)
+            ->assertJsonPath('bills.0.rate_95th', fn ($rate): bool => (int) $rate === 12345);
+
+        $this->getJson('/api/v0/bills?period=previous', $headers)
+            ->assertOk()
+            ->assertJsonCount(2, 'bills');
     }
 
     public function testGetRatesTotalsAndAverages(): void
