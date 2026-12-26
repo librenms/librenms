@@ -40,7 +40,6 @@ use LibreNMS\Util\UserFuncHelper;
 /**
  * Yaml items always read from walked data: rows of the item oid, the value defaults to the oid.
  * Limits from templates are scaled like the value, unless skip_limits_calc is set.
- * Limits from templates that equal one of skip_limit_values are left empty.
  */
 class SensorYamlDiscoveryDefinition extends YamlDiscoveryDefinition
 {
@@ -105,9 +104,7 @@ class SensorYamlDiscoveryDefinition extends YamlDiscoveryDefinition
         $sensor->user_func = $this->valueField->userFunc ?? $sensor->user_func;
 
         foreach (self::LIMITS as $key => $column) {
-            $sensor->$column = is_numeric($sensor->$column) && in_array($sensor->$column, $yaml['skip_limit_values'] ?? [])
-                ? false // the device has no limit
-                : $this->limit($sensor, $sensor->$column, ! is_numeric($yaml[$key] ?? null), empty($yaml['skip_limits_calc']));
+            $sensor->$column = $this->limit($sensor, $sensor->$column, ! is_numeric($yaml[$key] ?? null), empty($yaml['skip_limits_calc']));
         }
 
         $value = $sensor->sensor_current;
