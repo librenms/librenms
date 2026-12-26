@@ -37,6 +37,7 @@ use LibreNMS\Interfaces\Discovery\TransceiverDiscovery;
 use LibreNMS\OS;
 use LibreNMS\OS\Traits\NmsLldpMib;
 use LibreNMS\Util\Mac;
+use LibreNMS\Util\StringHelpers;
 use SnmpQuery;
 
 class Bdcom extends OS implements TransceiverDiscovery
@@ -90,6 +91,12 @@ class Bdcom extends OS implements TransceiverDiscovery
 
         $macs = SnmpQuery::walk('NMS-EPON-ONU::onuID')->pluck('NMS-EPON-ONU::onuID');
         $names = collect(SnmpQuery::numericIndex()->walk('NMS-EPON-LLID-ONU-BIND::llidOnuBindDesc')->pluck('NMS-EPON-LLID-ONU-BIND::llidOnuBindDesc'))
+            ->map(function (string $name): string {
+                $text = StringHelpers::decodeSnmpHexText($name);
+
+                // names such as "12" or "AB 12" look like hex too, but do not decode to text
+                return preg_match('/^\P{C}{2,}$/u', $text) ? $text : $name;
+            })
             ->reject(fn ($name): bool => in_array($name, ['', 'N/A']))
             ->mapWithKeys(fn ($name, $index): array => [Str::after($index, '.') => $name]);
 
