@@ -96,6 +96,37 @@ the OS name (for example, `mib_dir: juniper`). Give only one directory. An array
 mib_dir: juniper
 ```
 
+`import`: it uses the discovery definition of another OS as a template. Use it
+when a device is a rebadge or close relative of an OS that LibreNMS already
+supports. LibreNMS loads `os_discovery/<imported os>.yaml` first, then merges
+`os_discovery/<this os>.yaml` over it. The settings of this OS take precedence:
+
+- Maps (keys such as `modules`, `os`, `sensors` and `temperature`) merge key by key.
+- Single values from this OS replace the imported ones.
+- Lists (such as the `data` entries of a sensor class) are combined. The
+  entries of this OS come first, followed by the imported entries. An entry
+  of this OS with the same `num_oid`, `index` and `state_name` as an imported
+  entry replaces it, so you can change one imported sensor or processor by
+  redefining it. Entries that share a `num_oid` but have a different `index`
+  or `state_name` are separate sensors and are all kept. Identical entries
+  appear once.
+
+This OS does not need its own `os_discovery` file if the imported definition
+is enough. An imported OS can import another OS. The MIB directories of the
+imported OS are added to the MIB search path. Only the discovery definition
+is imported: set the detection settings (such as `text`, `type`, `icon` and
+`over`) in this OS, and PHP code in the imported OS class is not used.
+
+```yaml
+os: acme-switch
+text: 'Acme Switch'
+type: network
+import: arista_eos
+discovery:
+    - sysObjectID:
+        - .1.3.6.1.4.1.99999.1.
+```
+
 `nvd`: maps the OS to an NVD CPE (`vendor:product`) so LibreNMS can look
 up known CVEs for a device's version. See
 [CVE Matching](../../Extensions/CVE-Matching.md) for the user-facing
