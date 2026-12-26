@@ -459,8 +459,22 @@ class RunAlerts
                 }
             }
 
+            // A grouped problem can recover while its transports are running. Keep
+            // notified faults open for the next aggregate recovery pass if none remain active.
+            if ($problemState && ! $perEntity && $notifiedRecovered->isNotEmpty()
+                && ! AlertFault::query()
+                    ->where('rule_id', $alert['rule_id'])
+                    ->where('device_id', $alert['device_id'])
+                    ->where('open', 1)
+                    ->where('state', '!=', AlertState::RECOVERED)
+                    ->exists()) {
+                $recovered = $recovered->diff($notifiedRecovered);
+            }
+
             if ($recovered->isNotEmpty()) {
-                AlertFault::query()->whereIn('id', $recovered->pluck('id'))->update(['open' => 0]);
+                AlertFault::query()->whereIn('id', $recovered->pluck('id'))
+                    ->where('state', AlertState::RECOVERED)
+                    ->update(['open' => 0]);
             }
         }
 
@@ -730,10 +744,12 @@ class RunAlerts
                 $this->issueAlert($issue, ! empty($dueTransports) ? $dueTransports : null);
             }
 
-            // Recovered faults are dispatched inside issueAlert() for BETTER/CHANGED/ACK.
-            // When this pass does not issue (mute, parent-down, no due segment, ...), still
-            // close them so they are not retried by a second dispatcher.
-            $this->closeRecoveredFaults((int) $alert['rule_id'], (int) $alert['device_id']);
+            // Problem notifications handle recovered faults inside issueAlert(). Do not
+            // close faults that recovered during/after delivery before a recovery can be sent.
+            // Suppressed passes and recovery passes still need to close their recovered faults.
+            if ($noiss || ! $activeState) {
+                $this->closeRecoveredFaults((int) $alert['rule_id'], (int) $alert['device_id']);
+            }
         }
     }
 
