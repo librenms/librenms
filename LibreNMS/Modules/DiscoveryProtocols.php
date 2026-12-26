@@ -28,18 +28,27 @@
 namespace LibreNMS\Modules;
 
 use App\Actions\Device\AutoDiscoverDevice;
+use App\Actions\Device\BuildDefaultPollingMethods;
+use App\Actions\Device\ValidateDeviceAndCreate;
 use App\Facades\LibrenmsConfig;
 use App\Facades\PortCache;
 use App\Models\Device;
+use App\Models\Ipv4Mac;
 use App\Models\Link;
+use App\Models\Port;
+use App\Models\PortsFdb;
 use App\Observers\ModuleModelObserver;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\DB\SyncsModels;
 use LibreNMS\Discovery\Neighbors\Neighbor;
 use LibreNMS\Discovery\Neighbors\NeighborFinder;
+use LibreNMS\Discovery\Neighbors\NeighborParser;
 use LibreNMS\Enum\LldpPortIdSubtype;
 use LibreNMS\Enum\PollingMethodType;
+use LibreNMS\Exceptions\HostExistsException;
+use LibreNMS\Exceptions\HostUnreachableException;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Module;
 use LibreNMS\OS;
@@ -97,6 +106,34 @@ class DiscoveryProtocols implements Module
         $links = $neighbors
             ->map(fn (Neighbor $neighbor): ?Link => $this->makeLink($neighbor, $device))
             ->filter();
+
+        if ($this->fdbNeighborsEnabled($device)) {
+            $knownLinkDeviceTypes = Device::query()
+                ->whereIn('device_id', $links->pluck('remote_device_id')->filter()->unique())
+                ->pluck('type', 'device_id');
+
+            foreach ($this->fdbLinks($device, $links) as $fdbLink) {
+                if ($fdbLink->remote_port_id === null && $links->contains(fn (Link $link): bool => (int) $link->local_port_id === (int) $fdbLink->local_port_id)) {
+                    continue;
+                }
+
+                $hasNonServerProtocolLink = $links->contains(fn (Link $link): bool => (int) $link->local_port_id === (int) $fdbLink->local_port_id
+                    && $knownLinkDeviceTypes->get((int) $link->remote_device_id) !== 'server');
+                if ($hasNonServerProtocolLink) {
+                    continue;
+                }
+
+                $existingDirectLink = $links->first(fn (Link $link): bool => (int) $link->local_port_id === (int) $fdbLink->local_port_id
+                    && (int) $link->remote_device_id === (int) $fdbLink->remote_device_id
+                    && (int) $link->remote_port_id === (int) $fdbLink->remote_port_id);
+                if ($existingDirectLink !== null) {
+                    continue;
+                }
+
+                $links = $links->reject(fn (Link $link): bool => (int) $link->local_port_id === (int) $fdbLink->local_port_id)
+                    ->push($fdbLink);
+            }
+        }
 
         ModuleModelObserver::observe(Link::class, 'Links');
         $this->syncModels($device, 'links', $links, $device->links()->get());
@@ -188,6 +225,181 @@ class DiscoveryProtocols implements Module
             'remote_port' => mb_substr($this->remotePortLabel($neighbor), 0, 128),
             'remote_platform' => $neighbor->platform === null ? null : mb_substr($neighbor->platform, 0, 256),
             'remote_version' => mb_substr($neighbor->sysDescr, 0, 256),
+        ]);
+    }
+
+    private function fdbNeighborsEnabled(Device $device): bool
+    {
+        $override = $device->getAttrib('override_fdb_neighbors');
+        if ($override !== null) {
+            return $override === 'true';
+        }
+
+        return (bool) LibrenmsConfig::get('discovery.fdb_neighbors', true);
+    }
+
+    /**
+     * Infer direct managed-switch neighbors only when each side's FDB confirms
+     * the other's interface MAC on exactly one port.
+     *
+     * @return Collection<int, Link>
+     */
+    private function fdbLinks(Device $device, Collection $knownLinks): Collection
+    {
+        $links = collect();
+        $localPorts = $device->ports()->isNotDeleted()->get(['port_id', 'ifName', 'ifDescr', 'ifPhysAddress']);
+
+        foreach ($localPorts as $localPort) {
+            $localMac = NeighborParser::parseMac($localPort->ifPhysAddress);
+            $learnedMacs = PortsFdb::query()
+                ->where('device_id', $device->device_id)
+                ->where('port_id', $localPort->port_id)
+                ->where('updated_at', '>=', now()->subDay())
+                ->pluck('mac_address')
+                ->map(fn (string $mac): ?string => NeighborParser::parseMac($mac))
+                ->filter()
+                ->unique()
+                ->values();
+            if ($learnedMacs->isEmpty()) {
+                continue;
+            }
+
+            if ($localMac === null) {
+                $endpointLink = $learnedMacs->count() === 1
+                    && ! $knownLinks->contains(fn (Link $link): bool => (int) $link->local_port_id === (int) $localPort->port_id)
+                    ? $this->fdbEndpointLink($device, $localPort, $learnedMacs->first())
+                    : null;
+                if ($endpointLink instanceof Link) {
+                    $links->push($endpointLink);
+                }
+
+                continue;
+            }
+
+            $candidatePorts = Port::query()
+                ->where('device_id', '!=', $device->device_id)
+                ->whereIn('ifPhysAddress', $learnedMacs)
+                ->whereHas('device', fn (Builder $query): Builder => $query->where('type', 'network'))
+                ->get(['port_id', 'device_id'])
+                ->groupBy('device_id');
+            if ($candidatePorts->count() !== 1) {
+                if ($learnedMacs->count() === 1 && ! $knownLinks->contains(fn (Link $link): bool => (int) $link->local_port_id === (int) $localPort->port_id)) {
+                    $links->push($this->fdbEndpointLink($device, $localPort, $learnedMacs->first()));
+                }
+
+                continue;
+            }
+
+            $remoteDeviceId = (int) $candidatePorts->keys()->first();
+            $remotePortIds = PortsFdb::query()
+                ->where('device_id', $remoteDeviceId)
+                ->whereIn('mac_address', [$localMac, Mac::parse($localMac)->readable()])
+                ->where('updated_at', '>=', now()->subDay())
+                ->distinct()
+                ->pluck('port_id');
+            if ($remotePortIds->count() !== 1) {
+                if ($learnedMacs->count() === 1 && ! $knownLinks->contains(fn (Link $link): bool => (int) $link->local_port_id === (int) $localPort->port_id)) {
+                    $links->push($this->fdbEndpointLink($device, $localPort, $learnedMacs->first()));
+                }
+
+                continue;
+            }
+
+            $remotePort = Port::query()
+                ->where('device_id', $remoteDeviceId)
+                ->where('port_id', $remotePortIds->first())
+                ->isNotDeleted()
+                ->first(['port_id', 'device_id', 'ifName', 'ifDescr']);
+            if ($remotePort === null) {
+                if ($learnedMacs->count() === 1 && ! $knownLinks->contains(fn (Link $link): bool => (int) $link->local_port_id === (int) $localPort->port_id)) {
+                    $links->push($this->fdbEndpointLink($device, $localPort, $learnedMacs->first()));
+                }
+
+                continue;
+            }
+
+            $remoteDevice = Device::query()->find($remoteDeviceId);
+            if ($remoteDevice === null) {
+                if ($learnedMacs->count() === 1 && ! $knownLinks->contains(fn (Link $link): bool => (int) $link->local_port_id === (int) $localPort->port_id)) {
+                    $links->push($this->fdbEndpointLink($device, $localPort, $learnedMacs->first()));
+                }
+
+                continue;
+            }
+
+            $links->push(new Link([
+                'local_port_id' => $localPort->port_id,
+                'local_device_id' => $device->device_id,
+                'protocol' => 'fdb',
+                'remote_hostname' => mb_substr($remoteDevice->sysName ?: $remoteDevice->hostname, 0, 128),
+                'remote_device_id' => $remoteDevice->device_id,
+                'remote_port_id' => $remotePort->port_id,
+                'remote_port' => mb_substr($remotePort->ifName ?: $remotePort->ifDescr ?: '', 0, 128),
+                'remote_platform' => $remoteDevice->hardware === null ? null : mb_substr($remoteDevice->hardware, 0, 256),
+                'remote_version' => mb_substr($remoteDevice->sysDescr ?? '', 0, 256),
+            ]));
+        }
+
+        return $links;
+    }
+
+    private function fdbEndpointLink(Device $device, Port $localPort, string $mac): Link
+    {
+        $readableMac = Mac::parse($mac)->readable();
+        $addresses = Ipv4Mac::query()
+            ->where('mac_address', $mac)
+            ->distinct()
+            ->pluck('ipv4_address')
+            ->filter(fn (mixed $address): bool => is_string($address) && IP::isValid($address))
+            ->unique()
+            ->values();
+        $ip = $addresses->count() === 1 ? $addresses->first() : null;
+        $managedIpDevice = $ip ? (Device::findByIp($ip) ?? Device::where('hostname', $ip)->first()) : null;
+        $remoteDevice = $managedIpDevice?->device_id === $device->device_id ? null : $managedIpDevice;
+        $parsedIp = $ip === null ? null : IP::parse($ip, true);
+        $ipAllowedForAutodiscovery = $parsedIp !== null
+            && $parsedIp->inNetworks(LibrenmsConfig::get('nets'))
+            && ! $parsedIp->inNetworks(LibrenmsConfig::get('autodiscovery.nets-exclude'));
+
+        if ($ip !== null && $managedIpDevice === null && $ipAllowedForAutodiscovery) {
+            $candidate = new Device([
+                'hostname' => $ip,
+                'sysName' => $ip,
+                'os' => 'ping',
+                'poller_group' => $device->poller_group,
+            ]);
+
+            try {
+                $pollingMethods = collect([
+                    app(BuildDefaultPollingMethods::class)->buildMethod($candidate, PollingMethodType::Icmp),
+                ]);
+
+                if (app(ValidateDeviceAndCreate::class)->execute($candidate, $pollingMethods)) {
+                    $remoteDevice = $candidate;
+                    Log::info("Added ping-only device $ip from unique FDB MAC $readableMac on {$device->hostname} {$localPort->ifName}");
+                } else {
+                    Log::warning("LibreNMS did not add FDB-inferred endpoint $ip as a ping-only device");
+                }
+            } catch (HostExistsException) {
+                $managedIpDevice = Device::findByIp($ip) ?? Device::where('hostname', $ip)->first();
+                $remoteDevice = $managedIpDevice?->device_id === $device->device_id ? null : $managedIpDevice;
+                if ($managedIpDevice === null) {
+                    Log::warning("FDB-inferred endpoint $ip already exists but could not be resolved to a LibreNMS device");
+                }
+            } catch (HostUnreachableException $exception) {
+                Log::warning("Could not add FDB-inferred endpoint $ip as ping-only device: {$exception->getMessage()}");
+            }
+        }
+
+        return new Link([
+            'local_port_id' => $localPort->port_id,
+            'local_device_id' => $device->device_id,
+            'protocol' => 'fdb',
+            'remote_hostname' => mb_substr($remoteDevice?->sysName ?: $ip ?: "MAC $readableMac", 0, 128),
+            'remote_device_id' => $remoteDevice->device_id ?? 0,
+            'remote_port' => $readableMac,
+            'remote_platform' => null,
+            'remote_version' => 'FDB-inferred endpoint from the only MAC learned on this port; may be behind an unmanaged bridge.',
         ]);
     }
 

@@ -1154,6 +1154,13 @@
             "section": "autodiscovery",
             "order": 4
         },
+        "discovery.fdb_neighbors": {
+            "default": true,
+            "type": "boolean",
+            "group": "discovery",
+            "section": "autodiscovery",
+            "order": 15
+        },
         "autodiscovery.xdp_exclude.sysdesc_regexp": {
             "type": "array",
             "default": [],
