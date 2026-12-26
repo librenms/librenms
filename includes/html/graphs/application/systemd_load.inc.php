@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 require 'includes/systemd-shared.inc.php';
 
 $rrdArray = [];

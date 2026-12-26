@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * SensorsTest.php
  *
@@ -98,7 +100,7 @@ EOT;
         ]);
         DeviceCache::setPrimary($this->device->device_id);
 
-        Process::fake(fn (PendingProcess $process) => in_array('sdr', (array) $process->command)
+        Process::fake(fn (PendingProcess $process): string => in_array('sdr', (array) $process->command)
             ? self::SDR_OUTPUT
             : self::SENSOR_OUTPUT);
     }
@@ -172,7 +174,7 @@ EOT;
     {
         (new Sensors)->discover($this->os());
 
-        Process::assertRanTimes(fn (PendingProcess $process) => in_array('sensor', (array) $process->command), 1);
+        Process::assertRanTimes(fn (PendingProcess $process): bool => in_array('sensor', (array) $process->command), 1);
     }
 
     public function testSubmodulesReplaceOnlyTheirClass(): void
@@ -222,7 +224,7 @@ EOT;
         };
         $os = Mockery::mock(OS::class);
         $os->shouldReceive('getDevice')->andReturn($this->device);
-        $os->shouldReceive('dataSource')->andReturnUsing(fn (PollingMethodType $method) => $method === PollingMethodType::Snmp ? $source : null);
+        $os->shouldReceive('dataSource')->andReturnUsing(fn (PollingMethodType $method): ?object => $method === PollingMethodType::Snmp ? $source : null);
 
         $module = new Sensors;
         $module->setSubmodules(['temperature']);
@@ -346,8 +348,8 @@ EOT;
         $module->poll($os, new Datastore([$store]));
 
         // the check reads the records, polling does not run ipmitool again
-        Process::assertRanTimes(fn (PendingProcess $process) => in_array('sdr', (array) $process->command), 1);
-        Process::assertDidntRun(fn (PendingProcess $process) => in_array('power', (array) $process->command));
+        Process::assertRanTimes(fn (PendingProcess $process): bool => in_array('sdr', (array) $process->command), 1);
+        Process::assertDidntRun(fn (PendingProcess $process): bool => in_array('power', (array) $process->command));
         $this->assertEquals(47, $this->device->sensors()->where('sensor_descr', 'CPU Temp')->value('sensor_current'));
     }
 
@@ -512,7 +514,7 @@ EOT;
             'class' => 'dbm',
             'type' => 'cisco-entity-sensor',
             ...$key,
-            ...($labels ? array_filter($label, fn ($value): bool => $value !== null) : []),
+            ...($labels ? array_filter($label, fn (?string $value): bool => $value !== null) : []),
         ] : [
             'hostname' => $hostname,
             'sensor_class' => 'dbm',
@@ -642,6 +644,11 @@ EOT;
                 return new Collection;
             }
 
+            public function discoverLmSensors(): Collection
+            {
+                return new Collection;
+            }
+
             protected function discoverLegacySensors(array $types): Collection
             {
                 return new Collection;
@@ -654,7 +661,7 @@ EOT;
         };
         $os = Mockery::mock(OS::class);
         $os->shouldReceive('getDevice')->andReturn($this->device);
-        $os->shouldReceive('dataSource')->andReturnUsing(fn (PollingMethodType $method) => $method === PollingMethodType::Snmp ? $source : null);
+        $os->shouldReceive('dataSource')->andReturnUsing(fn (PollingMethodType $method): ?object => $method === PollingMethodType::Snmp ? $source : null);
 
         return $os;
     }

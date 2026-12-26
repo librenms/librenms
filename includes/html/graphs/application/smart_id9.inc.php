@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 $unit_text = 'Power On Hours';
 $unitlen = 20;
 $bigdescrlen = 15;

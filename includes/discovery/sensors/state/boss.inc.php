@@ -33,7 +33,7 @@ if ($device['os'] === 'boss') {
 
         $ers_sensors = [];
         foreach ($oid as $key => $value) {
-            if ($value['s5ChasComGrpIndx'] == 4 || $value['s5ChasComGrpIndx'] == 5 || $value['s5ChasComGrpIndx'] == 6) {
+            if (in_array($value['s5ChasComGrpIndx'], [4, 5, 6])) {
                 $ers_sensors[$key] = $value;
             }
         }

@@ -49,6 +49,9 @@ class Qos implements Module
         return [];
     }
 
+    /**
+     * @return PollingMethodType[]
+     */
     public function pollingMethods(Device $device): array
     {
         return [PollingMethodType::Snmp];

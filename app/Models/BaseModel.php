@@ -26,6 +26,7 @@
 
 namespace App\Models;
 
+use Closure;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
@@ -55,50 +56,82 @@ abstract class BaseModel extends Model
     }
 
     /**
-     * Helper function to determine if user has access based on device permissions
-     * The viewAll permission on Device or on this model grants access to all rows.
+     * The item access rule: the viewAll permission on this model sees every row, without its view permission
+     * the user sees none, otherwise $reachable limits the rows to the devices, ports or bills the user can reach.
+     * Models without a policy have no permission of their own and only follow $reachable.
+     *
+     * @param  Closure(Builder): Builder  $reachable
+     */
+    protected function applyAccessRule(Builder $query, User $user, Closure $reachable): Builder
+    {
+        $gate = Gate::forUser($user);
+        if ($gate->allows('viewAll', static::class)) {
+            return $query;
+        }
+
+        if (Gate::getPolicyFor(static::class) !== null && ! $gate->allows('view', static::class)) {
+            return $query->whereRaw('0 = 1');
+        }
+
+        return $reachable($query);
+    }
+
+    /**
+     * Rows on the devices the user can reach, see applyAccessRule().
      */
     protected function hasDeviceAccess(Builder $query, User $user, ?string $table = null): Builder
     {
-        $gate = Gate::forUser($user);
-        if ($gate->allows('viewAll', Device::class) || $gate->allows('viewAll', static::class)) {
-            return $query;
-        }
-
         $table ??= $this->getTable();
 
-        return $query->whereIntegerInRaw("$table.device_id", \Permissions::devicesForUser($user));
+        return $this->applyAccessRule($query, $user, fn (Builder $query): Builder => static::whereDeviceReachable($query, $user, "$table.device_id"));
     }
 
     /**
-     * Helper function to determine if user has access based on port permissions
-     * The viewAll permission on Port or on this model grants access to all rows.
+     * Rows on the ports the user can reach, or on their devices, see applyAccessRule().
      */
     protected function hasPortAccess(Builder $query, User $user, ?string $table = null): Builder
     {
-        $gate = Gate::forUser($user);
-        if ($gate->allows('viewAll', Port::class) || $gate->allows('viewAll', static::class)) {
-            return $query;
-        }
-
         $table ??= $this->getTable();
 
-        return $query->where(fn ($query) => $query->whereIntegerInRaw("$table.port_id", \Permissions::portsForUser($user))
-            ->orWhereIntegerInRaw("$table.device_id", \Permissions::devicesForUser($user)));
+        return $this->applyAccessRule($query, $user, fn (Builder $query): Builder => static::wherePortReachable($query, $user, "$table.port_id", "$table.device_id"));
     }
 
     /**
-     * Helper function to determine if user has access based on bill permissions
+     * Rows on the bills the user can reach: granted bills, or every bill with bill.viewAll, see applyAccessRule().
      */
     protected function hasBillAccess(Builder $query, User $user, ?string $table = null): Builder
     {
-        if (Gate::forUser($user)->allows('viewAll', Bill::class)) {
+        $table ??= $this->getTable();
+
+        return $this->applyAccessRule($query, $user, fn (Builder $query): Builder => Gate::forUser($user)->allows('viewAll', Bill::class)
+            ? $query
+            : $query->whereIntegerInRaw("$table.bill_id", \Permissions::billsForUser($user)));
+    }
+
+    /**
+     * Limit $deviceColumn to the devices the user can reach: granted devices, or every device with device.viewAll.
+     */
+    protected static function whereDeviceReachable(Builder $query, User $user, string $deviceColumn): Builder
+    {
+        if (\Permissions::canAccessAllDevices($user)) {
             return $query;
         }
 
-        $table ??= $this->getTable();
+        return $query->whereIntegerInRaw($deviceColumn, \Permissions::devicesForUser($user));
+    }
 
-        return $query->whereIntegerInRaw("$table.bill_id", \Permissions::billsForUser($user));
+    /**
+     * Limit to the ports the user can reach: granted ports, ports on reachable devices, or every port with
+     * port.viewAll or device.viewAll.
+     */
+    protected static function wherePortReachable(Builder $query, User $user, string $portColumn, string $deviceColumn): Builder
+    {
+        if (\Permissions::canAccessAllPorts($user)) {
+            return $query;
+        }
+
+        return $query->where(fn (Builder $query): Builder => $query->whereIntegerInRaw($portColumn, \Permissions::portsForUser($user))
+            ->orWhereIntegerInRaw($deviceColumn, \Permissions::devicesForUser($user)));
     }
 
     public static function definedRelations(): array

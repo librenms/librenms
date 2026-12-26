@@ -12,7 +12,7 @@
         const MIN_POINTS = 10; // the fewest the server gives
         const KEPT_SPANS = 2; // of the view, the loaded data kept on each side of it
 
-        const DRAWN_OPTIONS = ['range', 'mirror', 'stacking', 'scale', 'line_style', 'trend', 'percentile_lines', 'hidden_percentiles']; // the others are the legend, size and compare
+        const DRAWN_OPTIONS = ['range', 'split_axis', 'stacking', 'scale', 'line_style', 'trend', 'percentile_lines', 'hidden_percentiles']; // the others are the legend, size and compare
         const COMPARE_SECONDS = { day: 86400, week: 604800 }; // a period is the span shown
 
         const clamp = (value, low, high) => Math.min(Math.max(value, low), high);
@@ -24,7 +24,7 @@
             const fits = axis.margin > 0 && axis.min === null && axis.max === null;
 
             return {
-                mirror: drawn.some((item) => item.invert),
+                splitAxis: drawn.some((item) => item.invert),
                 stacking: drawn.length < 2 ? null : (stacked === drawn.length ? 'all' : (stacked === 0 ? 'none' : 'some')),
                 scale: fits ? 'fit' : ((axis.min ?? 0) === 0 && axis.max === null ? 'zero' : 'limits'),
                 percentileLines: percentiles.length > 0 && series.some((item) => item.percentileColor),

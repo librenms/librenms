@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Models\Device;
@@ -10,7 +12,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use LibreNMS\Tests\TestCase;
 use Spatie\Permission\Models\Role;
 
-class PackagesPageTest extends TestCase
+final class PackagesPageTest extends TestCase
 {
     use DatabaseTransactions;
 
@@ -216,7 +218,7 @@ class PackagesPageTest extends TestCase
         Package::factory()->for(Device::factory())->create(['name' => 'pkgtest-opt-d', 'manager' => 'mgr-c', 'arch' => 'arch-c']);
 
         $admin = $this->admin();
-        $options = fn (string $key, User $user, ?int $deviceId = null) => collect(Package::filterFieldDefinitions($user, $deviceId))->firstWhere('key', $key)['options'];
+        $options = fn (string $key, User $user, ?int $deviceId = null): array => collect(Package::filterFieldDefinitions($user, $deviceId))->firstWhere('key', $key)['options'];
 
         $this->assertSame(['mgr-a', 'mgr-b'], $options('manager', $admin, $device->device_id));
         $this->assertSame(['arch-a', 'arch-b'], $options('arch', $admin, $device->device_id));
@@ -235,7 +237,7 @@ class PackagesPageTest extends TestCase
     public function testFilterFieldsPerPage(): void
     {
         $admin = $this->admin();
-        $keys = fn (?int $deviceId) => array_column(Package::filterFieldDefinitions($admin, $deviceId), 'key');
+        $keys = fn (?int $deviceId): array => array_column(Package::filterFieldDefinitions($admin, $deviceId), 'key');
 
         $this->assertSame(['name', 'version', 'arch', 'manager', 'device_id'], $keys(null));
         $this->assertSame(['name', 'version', 'arch', 'manager', 'size'], $keys(1));

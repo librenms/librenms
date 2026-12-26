@@ -181,16 +181,19 @@
                             <div class="{{ $segments }}" role="group" aria-labelledby="graph-stacking">
                                 <button type="button" class="{{ $segment }}" x-show="state.features?.stacking === 'some'" :aria-pressed="isChosen('stacking', 'graph')"
                                         x-on:click="choose('stacking', 'graph')">{{ __('graph.options.stacking_graph') }}</button>
-                                @foreach (['stack', 'overlay'] as $stacking)
-                                    <button type="button" class="{{ $segment }}" :aria-pressed="isChosen('stacking', '{{ $stacking }}')"
-                                            x-on:click="choose('stacking', '{{ $stacking }}')">{{ __("graph.options.stacking_$stacking") }}</button>
-                                @endforeach
+                                <button type="button" class="{{ $segment }}" :aria-pressed="isChosen('stacking', 'stack')"
+                                        x-on:click="choose('stacking', 'stack')"
+                                        x-text="state.features?.splitAxis ? @js(__('graph.options.stacking_by_direction')) : @js(__('graph.options.stacking_stack'))"></button>
+                                <button type="button" class="{{ $segment }}" x-show="state.features?.splitAxis && ! options.split_axis" :aria-pressed="isChosen('stacking', 'combined')"
+                                        x-on:click="choose('stacking', 'combined')">{{ __('graph.options.stacking_combined') }}</button>
+                                <button type="button" class="{{ $segment }}" :aria-pressed="isChosen('stacking', 'unstacked')"
+                                        x-on:click="choose('stacking', 'unstacked')">{{ __('graph.options.stacking_unstacked') }}</button>
                             </div>
                         </div>
 
-                        <div x-show="state.features?.mirror" x-cloak>
-                            <x-toggle size="compact" label-first :label="__('graph.options.mirror')" x-bind:checked="options.mirror"
-                                      x-on:change="setOption('mirror', $event.target.checked)"></x-toggle>
+                        <div x-show="state.features?.splitAxis" x-cloak>
+                            <x-toggle size="compact" label-first :label="__('graph.options.split_axis')" x-bind:checked="options.split_axis"
+                                      x-on:change="setSplitAxis($event.target.checked)"></x-toggle>
                         </div>
                     @else
                         @foreach ($imageOptions as $option)

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * UnimusApiClientTest.php
  *
@@ -92,7 +94,7 @@ final class UnimusApiClientTest extends TestCase
 
         Log::shouldReceive('warning')
             ->once()
-            ->withArgs(fn ($msg) => str_contains((string) $msg, 'Unimus is not reachable'));
+            ->withArgs(fn ($msg): bool => str_contains((string) $msg, 'Unimus is not reachable'));
 
         $client = new Unimus();
         $this->assertNull($client->findDeviceId($this->makeDevice()));

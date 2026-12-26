@@ -76,7 +76,7 @@ class Trap
             $in_string = str_starts_with($data, '"') && ! self::closesQuotedString(substr($data, 1));
         }
 
-        $this->oid_data = new Collection($oid_data)->map(fn ($data) => trim($data, '"'));
+        $this->oid_data = new Collection($oid_data)->map(fn (string $data): string => trim($data, '"'));
     }
 
     /**

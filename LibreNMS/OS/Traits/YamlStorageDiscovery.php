@@ -47,7 +47,7 @@ trait YamlStorageDiscovery
             ->addField(new YamlDiscoveryField('units', 'storage_units', 1)) // 1 for percentage only storages
             ->addField(new OidField('size', 'storage_size', should_poll: false))
             ->addField(new OidField('used', 'storage_used'))
-            ->addField(new OidField('free', 'storage_free', should_poll: function (YamlDiscoveryDefinition $def) {
+            ->addField(new OidField('free', 'storage_free', should_poll: function (YamlDiscoveryDefinition $def): bool {
                 if ($def->getFieldCurrentValue('used') === null || $def->getFieldCurrentValue('size') === null) {
                     return is_numeric($def->getFieldCurrentValue('free'));
                 }

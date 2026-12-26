@@ -25,7 +25,7 @@ class BitsGraph extends DeviceGraph
             ->each(fn (Port $port) => $port->setRelation('device', $device))
             ->filter($this->isTraffic(...));
 
-        return $this->portTrafficSeries($ports, fn (Port $port) => $port->getShortLabel());
+        return $this->portTrafficSeries($ports, fn (Port $port): string => $port->getShortLabel());
     }
 
     /**

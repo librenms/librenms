@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Models\Alert;
@@ -102,6 +104,25 @@ final class AlertNotesControllerTest extends TestCase
         $this->patchJson(route('fault.notes.update', $fault), ['note' => 'Updated'])->assertOk();
         $this->assertSame('Updated', $fault->refresh()->note);
         $this->assertSame('Previous note', $otherFault->refresh()->note);
+    }
+
+    public function testAckRequiresPermissionWhenTheRuleLevelAlertIsGone(): void
+    {
+        $alert = Alert::factory()->create();
+        $fault = $this->makeFault($alert, 'first');
+        $alert->delete();
+        $user = User::factory()->create(['enabled' => 1])->assignRole(Role::findOrCreate('user'));
+
+        $this->actingAs($user)
+            ->postJson(route('fault.ack', $fault), ['state' => AlertState::ACTIVE, 'ack_msg' => 'Injected'])->assertForbidden();
+        $this->assertSame('Previous note', $fault->refresh()->note);
+
+        $user->devicesOwned()->attach($alert->device_id);
+        $user->givePermissionTo(Permission::findOrCreate('alert.update'));
+
+        $this->postJson(route('fault.ack', $fault), ['state' => AlertState::ACKNOWLEDGED, 'ack_msg' => 'Allowed'])
+            ->assertOk()->assertJsonPath('status', 'ok');
+        $this->assertStringContainsString('Allowed', $fault->refresh()->note);
     }
 
     #[DataProvider('notificationModes')]

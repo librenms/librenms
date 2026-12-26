@@ -1,7 +1,9 @@
 os: acs
 group: cisco
 text: 'Cisco ACS'
-ifname: true
+ports:
+    label:
+        source: ifName
 type: security
 icon: cisco
 over:

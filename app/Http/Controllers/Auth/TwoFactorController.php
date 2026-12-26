@@ -47,8 +47,8 @@ class TwoFactorController extends Controller
 
         try {
             $this->checkToken($request->user(), $request->input('twofactor'), $toast);
-        } catch (AuthenticationException $e) {
-            return redirect()->route('2fa.form')->withErrors($e->getMessage());
+        } catch (AuthenticationException $authenticationException) {
+            return redirect()->route('2fa.form')->withErrors($authenticationException->getMessage());
         }
 
         // token validated
@@ -159,7 +159,7 @@ class TwoFactorController extends Controller
      *
      * @throws AuthenticationException
      */
-    private function checkToken($user, $token, ToastInterface $toast)
+    private function checkToken($user, $token, ToastInterface $toast): bool
     {
         if (! $token) {
             throw new AuthenticationException(__('No Two-Factor Token entered.'));
@@ -179,7 +179,8 @@ class TwoFactorController extends Controller
             if (! $lockout_time) {
                 auth()->logout();
                 throw new AuthenticationException(__('Too many two-factor failures, please contact administrator.'));
-            } elseif ((time() - ($twoFactorSettings['last'] ?? 0)) < $lockout_time) {
+            }
+            if ((time() - ($twoFactorSettings['last'] ?? 0)) < $lockout_time) {
                 throw new AuthenticationException(__('Too many two-factor failures, please wait :time seconds', ['time' => $lockout_time]));
             }
         }

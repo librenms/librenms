@@ -48,7 +48,7 @@ class Url
      */
     public static function modernDeviceLink(?Device $device, Htmlable|string $text = '', string $extra = ''): string
     {
-        if ($device === null) {
+        if (! $device instanceof Device) {
             return e($text);
         }
 
@@ -69,7 +69,7 @@ class Url
 
     public static function modernPortLink(?Port $port, Htmlable|string $text = '', string $extra = ''): string
     {
-        if ($port === null) {
+        if (! $port instanceof Port) {
             return e($text);
         }
 
@@ -147,29 +147,27 @@ class Url
 
         $contents .= '</div><br />';
 
-        foreach ((array) $graphs as $entry) {
+        foreach ($graphs as $entry) {
             $graph = $entry['graph'] ?? 'unknown';
             $graphhead = $entry['text'] ?? 'unknown';
             $contents .= '<div class="overlib-box">';
             $contents .= '<span class="overlib-title">' . $graphhead . '</span><br />';
-            $contents .= Url::minigraphImage($device, $start, $end, $graph);
-            $contents .= Url::minigraphImage($device, Carbon::now()->subWeek()->timestamp, $end, $graph);
+            $contents .= self::minigraphImage($device, $start, $end, $graph);
+            $contents .= self::minigraphImage($device, Carbon::now()->subWeek()->timestamp, $end, $graph);
             $contents .= '</div>';
         }
 
         if ($overlib == 0) {
-            $link = $contents;
-        } else {
-            $contents = self::escapeBothQuotes($contents);
-            $link = Url::overlibLink($url, $text, $contents, $class);
+            return $contents;
         }
+        $contents = self::escapeBothQuotes($contents);
 
-        return $link;
+        return self::overlibLink($url, $text, $contents, $class);
     }
 
     public static function portLink(?Port $port, Htmlable|string|null $text = null, ?string $type = null, bool $overlib = true, bool $single_graph = false, ?string $url = null): string
     {
-        if ($port === null) {
+        if (! $port instanceof Port) {
             return e($text);
         }
 
@@ -211,7 +209,8 @@ class Url
 
         if (! $overlib) {
             return $content;
-        } elseif (Gate::allows('view', $port)) {
+        }
+        if (Gate::allows('view', $port)) {
             return self::overlibLink($url ?? route('device.port', ['device' => $port->device_id, 'port' => $port->port_id]), $text, $content, self::portLinkDisplayClass($port));
         }
 
@@ -343,7 +342,7 @@ class Url
         return $output;
     }
 
-    public static function overlibContent($graph_array, $text)
+    public static function overlibContent($graph_array, $text): string
     {
         $overlib_content = '<div class=overlib><span class=overlib-text>' . addslashes(e($text)) . '</span><br />';
 
@@ -388,11 +387,7 @@ class Url
         return '<img class="graph-image ' . $class . '" width="' . $width . '" height="' . $height . '" src="' . route('graph', $vars) . '">';
     }
 
-    /**
-     * @param  Device  $device
-     * @return string
-     */
-    private static function deviceLinkDisplayClass($device)
+    private static function deviceLinkDisplayClass(Device $device): string
     {
         return match ($device->getDeviceStatus()) {
             DeviceStatus::Disabled => 'list-device-disabled',
@@ -407,9 +402,8 @@ class Url
      * Get html class for a port using ifAdminStatus and ifOperStatus
      *
      * @param  Port  $port
-     * @return string
      */
-    public static function portLinkDisplayClass($port)
+    public static function portLinkDisplayClass($port): string
     {
         if ($port->ifAdminStatus == IfOperStatus::Down) {
             return 'interface-admindown';
@@ -425,10 +419,9 @@ class Url
     /**
      * Get html class for a sensor
      *
-     * @param  \App\Models\Sensor  $sensor
-     * @return string
+     * @param  Sensor  $sensor
      */
-    public static function sensorLinkDisplayClass($sensor)
+    public static function sensorLinkDisplayClass($sensor): string
     {
         if ($sensor->sensor_current > $sensor->sensor_limit) {
             return 'sensor-high';
@@ -486,11 +479,10 @@ class Url
      * parse a legacy path (one without ? or &)
      *
      * @param  string  $path
-     * @return ParameterBag
      */
-    public static function parseLegacyPath($path)
+    public static function parseLegacyPath($path): ParameterBag
     {
-        $parts = array_filter(explode('/', $path), fn ($part) => Str::contains($part, '='));
+        $parts = array_filter(explode('/', $path), fn (string $part) => Str::contains($part, '='));
 
         $vars = [];
         foreach ($parts as $part) {
@@ -573,7 +565,7 @@ class Url
         return $vars;
     }
 
-    private static function escapeBothQuotes($string)
+    private static function escapeBothQuotes(string $string): string
     {
         return str_replace(["'", '"'], "\'", $string);
     }

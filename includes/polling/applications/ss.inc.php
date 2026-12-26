@@ -80,9 +80,9 @@ foreach ($ss_section_list as $gen_type) {
     // Add the key of the data to either the allowed sockets list
     // or the allowed address families list.
     if (in_array($gen_type, $ss_socket_list)) {
-        array_push($allowed_sockets, $gen_type);
+        $allowed_sockets[] = $gen_type;
     } elseif (in_array($gen_type, $ss_af_list)) {
-        array_push($allowed_afs, $gen_type);
+        $allowed_afs[] = $gen_type;
     } else {
         $log_message = 'Socket Statistics Invalid Socket or AF Returned by Script: ' . $gen_type;
         Eventlog::log($log_message, $device['device_id'], 'application');
@@ -134,7 +134,7 @@ foreach ($ss_section_list as $gen_type) {
 
             // Add the key of the data to the allowed sockets list.
             if (in_array($netid, $ss_socket_list)) {
-                array_push($allowed_sockets, $netid);
+                $allowed_sockets[] = $netid;
             } else {
                 $log_message = 'Socket Statistics Invalid Socket Returned by Script: ' . $gen_type;
                 Eventlog::log($log_message, $device['device_id'], 'application');

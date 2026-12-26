@@ -1,7 +1,9 @@
 os: extremeware
 text: Extremeware
 type: network
-ifname: true
+ports:
+    label:
+        source: ifName
 icon: extreme
 over:
     - { graph: device_bits, text: 'Device Traffic' }

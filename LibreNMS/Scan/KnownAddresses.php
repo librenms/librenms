@@ -52,7 +52,7 @@ class KnownAddresses
         $hostnames = Device::whereIn('hostname', $uncompressed)->pluck('hostname', 'hostname');
 
         $deviceIps = Device::whereIn('ip', array_map(inet_pton(...), $ips))->get(['hostname', 'ip'])
-            ->mapWithKeys(fn (Device $device) => [IP::parse((string) $device->ip)->uncompressed() => $device->hostname]);
+            ->mapWithKeys(fn (Device $device): array => [IP::parse((string) $device->ip)->uncompressed() => $device->hostname]);
 
         $portIps = Ipv4Address::whereIn('ipv4_address', $uncompressed)
             ->join('ports', 'ports.port_id', 'ipv4_addresses.port_id')

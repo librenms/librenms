@@ -28,7 +28,8 @@ class OverviewController extends Controller
 
         if (view()->exists("overview.custom.$view")) {
             return view("overview.custom.$view");
-        } elseif (method_exists($this, $view)) {
+        }
+        if (method_exists($this, $view)) {
             return $this->{$view}($request);
         }
 
@@ -39,7 +40,7 @@ class OverviewController extends Controller
     /**
      * @return \Illuminate\Contracts\View\View
      */
-    public function simple(Request $request)
+    public function simple(Request $request): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
     {
         $this->authorize('viewAny', Dashboard::class);
 

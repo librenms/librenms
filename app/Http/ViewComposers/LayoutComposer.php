@@ -35,10 +35,8 @@ class LayoutComposer
 {
     /**
      * Bind data to the view.
-     *
-     * @return void
      */
-    public function compose(View $view)
+    public function compose(View $view): void
     {
         // build page title
         if ($view->getFactory()->hasSection('title')) {

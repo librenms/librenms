@@ -80,7 +80,7 @@ class EditDeviceController
             'maintenance' => $isUnderMaintenance,
             'default_maintenance_behavior' => MaintenanceBehavior::fromConfig()->value,
             'exclusive_maintenance_id' => $exclusive_schedule_id,
-            'without_snmp' => $device->pollingMethod(PollingMethodType::Snmp) === null,
+            'without_snmp' => ! $device->pollingMethod(PollingMethodType::Snmp) instanceof \App\Models\DevicePollingMethod,
         ]);
     }
 
@@ -129,8 +129,8 @@ class EditDeviceController
                     toast()->error(__('Device record update error'));
                 }
             }
-        } catch (HostRenameException $e) {
-            toast()->error($e->getMessage());
+        } catch (HostRenameException $hostRenameException) {
+            toast()->error($hostRenameException->getMessage());
         }
 
         return response()->redirectToRoute('device.edit', $device->device_id);

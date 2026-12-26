@@ -7,13 +7,13 @@
                     "sysObjectID": ".1.3.6.1.4.1.4115.1.8.1",
                     "sysDescr": "ARRIS D5 Universal EdgeQAM <<HW_REV: 1.0; VENDOR: ARRIS; BOOTR: 0.0.0; SW_REV: 3.0.2.117; MODEL: D5>>",
                     "sysContact": "<private>",
-                    "version": null,
-                    "hardware": null,
+                    "version": "3.0.2.117",
+                    "hardware": "ARCT01468",
                     "features": null,
                     "location": "<private>",
                     "os": "arris-d5",
                     "type": "network",
-                    "serial": null,
+                    "serial": "T24900F30043",
                     "icon": "arris.svg"
                 }
             ]

@@ -40,7 +40,7 @@ class Bdcom extends OS implements TransceiverDiscovery
 
     public function discoverTransceivers(): Collection
     {
-        return SnmpQuery::cache()->walk('NMS-IF-MIB::ifSfpParameterTable')->mapTable(function ($data, $index) {
+        return SnmpQuery::cache()->walk('NMS-IF-MIB::ifSfpParameterTable')->mapTable(function ($data, $index): ?Transceiver {
             $ifIndex = $data['NMS-IF-MIB::ifSfpIndex'];
             if ($data['NMS-IF-MIB::sfpPresentStatus'] != 1) {
                 return null;

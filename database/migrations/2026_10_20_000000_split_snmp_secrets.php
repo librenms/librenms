@@ -183,14 +183,14 @@ return new class extends Migration
         }
 
         $newIds = collect($ids)
-            ->map(fn ($id) => (int) $id === $secretId ? $replacementId : (int) $id)
+            ->map(fn ($id): int => (int) $id === $secretId ? $replacementId : (int) $id)
             ->unique()
             ->values()
             ->all();
 
         if ($newIds !== $ids) {
             DB::table('config')->where('config_name', 'snmp.default_credentials')->update(['config_value' => json_encode($newIds)]);
-            \App\Facades\LibrenmsConfig::invalidateCache();
+            App\Facades\LibrenmsConfig::invalidateCache();
         }
     }
 };

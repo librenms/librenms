@@ -119,6 +119,9 @@ class CustomersController extends TableController
         ];
     }
 
+    /**
+     * @return array<string, string>
+     */
     private function getGraphRow(string $customer): array
     {
         $graph_array = [

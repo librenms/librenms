@@ -10,9 +10,9 @@ $name = 'mojo_cape_submit';
 
 try {
     $data = json_app_get($device, $name)['data'];
-} catch (JsonAppException $e) {
-    Log::info("$name:{$e->getCode()}:{$e->getMessage()}");
-    update_application($app, "{$e->getCode()}:{$e->getMessage()}");
+} catch (JsonAppException $jsonAppException) {
+    Log::info("$name:{$jsonAppException->getCode()}:{$jsonAppException->getMessage()}");
+    update_application($app, "{$jsonAppException->getCode()}:{$jsonAppException->getMessage()}");
 
     return;
 }

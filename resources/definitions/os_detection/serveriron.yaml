@@ -2,7 +2,9 @@ os: serveriron
 text: 'Brocade ServerIron'
 type: loadbalancer
 group: brocade
-ifname: true
+ports:
+    label:
+        source: ifName
 over:
     - { graph: device_bits, text: 'Device Traffic' }
     - { graph: device_processor, text: 'CPU Usage' }

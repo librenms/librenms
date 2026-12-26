@@ -89,7 +89,7 @@ modules:
           states:
             - { value: 0, generic: 0, descr: 'operational' }
             - { value: 1, generic: 1, descr: 'flashing' }
-            - { value: 2, generic: -1, descr: 'notPresent' }
+            - { value: 2, generic: 3, descr: 'notPresent' }
             - { value: 3, generic: 2, descr: 'communicationError' }
             - { value: 255, generic: 3, descr: 'unknown' }
         -
@@ -101,7 +101,7 @@ modules:
           states:
             - { value: 0, generic: 0, descr: 'operational' }
             - { value: 1, generic: 1, descr: 'flashing' }
-            - { value: 2, generic: -1, descr: 'notPresent' }
+            - { value: 2, generic: 3, descr: 'notPresent' }
             - { value: 3, generic: 2, descr: 'communicationError' }
             - { value: 255, generic: 3, descr: 'unknown' }
         -
@@ -113,7 +113,7 @@ modules:
           states:
             - { value: 0, generic: 0, descr: 'operational' }
             - { value: 1, generic: 1, descr: 'flashing' }
-            - { value: 2, generic: -1, descr: 'notPresent' }
+            - { value: 2, generic: 3, descr: 'notPresent' }
             - { value: 3, generic: 2, descr: 'communicationError' }
             - { value: 255, generic: 3, descr: 'unknown' }
         -
@@ -125,7 +125,7 @@ modules:
           states:
             - { value: 0, generic: 0, descr: 'operational' }
             - { value: 1, generic: 1, descr: 'flashing' }
-            - { value: 2, generic: -1, descr: 'notPresent' }
+            - { value: 2, generic: 3, descr: 'notPresent' }
             - { value: 3, generic: 2, descr: 'communicationError' }
             - { value: 255, generic: 3, descr: 'unknown' }
         -
@@ -138,5 +138,5 @@ modules:
             - { value: 0, generic: 3, descr: 'unknown' }
             - { value: 1, generic: 0, descr: 'good' }
             - { value: 2, generic: 1, descr: 'warning' }
-            - { value: 3, generic: -1, descr: 'notAvailable' }
+            - { value: 3, generic: 3, descr: 'notAvailable' }
             - { value: 4, generic: 2, descr: 'critical' }

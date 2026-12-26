@@ -23,8 +23,6 @@ class PluginAddCommand extends Command
 
     /**
      * Create a new command instance.
-     *
-     * @return void
      */
     public function __construct()
     {
@@ -37,7 +35,7 @@ class PluginAddCommand extends Command
     public function handle(): int
     {
         // Add package to "real" composer.json first, to catch dependency failures etc.
-        if (ComposerHelper::addPackage($this->argument('package'), $this->argument('version')) == 0) {
+        if (ComposerHelper::addPackage($this->argument('package'), $this->argument('version')) === 0) {
             return ComposerHelper::addPlugin($this->argument('package'), $this->argument('version'));
         }
 

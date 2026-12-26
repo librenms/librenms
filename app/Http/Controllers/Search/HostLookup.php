@@ -45,7 +45,7 @@ use LibreNMS\Util\IP;
 use LibreNMS\Util\IPv4;
 use LibreNMS\Util\IPv6;
 
-class HostLookup
+readonly class HostLookup
 {
     /** Entries further apart than this are old data */
     private const int STALE_AFTER_SECONDS = 86400;
@@ -53,7 +53,7 @@ class HostLookup
     /** Keeps a MAC with a huge number of addresses in check, scaled so hosts in a batch don't take each other's share */
     private const int MAX_ENTRIES_PER_HOST = 2000;
 
-    public function __construct(private readonly User $user)
+    public function __construct(private User $user)
     {
     }
 

@@ -43,7 +43,7 @@ class VrfController extends Controller
         $graph = $request->query('graph', 'bits');
         $name = $request->query('vrf');
 
-        $link = fn (array $params) => route('routing.vrf', array_filter(['vrf' => $name] + $params));
+        $link = fn (array $params): string => route('routing.vrf', array_filter(['vrf' => $name] + $params));
         $options = [
             'basic' => ['text' => __('Basic'), 'link' => $link([])],
             'graphs' => ['text' => __('Graphs'), 'link' => $link(['view' => 'graphs', 'graph' => $graph])],

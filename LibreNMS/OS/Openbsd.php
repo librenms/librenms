@@ -40,7 +40,7 @@ class Openbsd extends Unix implements OSPolling
 {
     public function pollOS(DataStorageInterface $datastore): void
     {
-        $oids = \SnmpQuery::get([
+        $oids = SnmpQuery::get([
             'OPENBSD-PF-MIB::pfStateCount.0',
             'OPENBSD-PF-MIB::pfStateSearches.0',
             'OPENBSD-PF-MIB::pfStateInserts.0',
@@ -108,6 +108,9 @@ class Openbsd extends Unix implements OSPolling
         ]);
     }
 
+    /**
+     * @param  array<string, mixed>  $oids
+     */
     private function graphOID(string $graphName, DataStorageInterface $datastore, array $oids, string $type = 'COUNTER'): void
     {
         $rrd_def = RrdDefinition::make();

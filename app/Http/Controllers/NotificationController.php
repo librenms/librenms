@@ -153,7 +153,7 @@ class NotificationController extends Controller
      */
     private function resolveUsernames(Collection $notifications): void
     {
-        $numericSources = $notifications->pluck('source')->filter(fn ($s) => is_numeric($s))->map(fn ($s): int => (int) $s);
+        $numericSources = $notifications->pluck('source')->filter(fn ($s): bool => is_numeric($s))->map(fn ($s): int => (int) $s);
         $userIds = $notifications->pluck('user_id')->filter()->map(fn ($id): int => (int) $id)->merge($numericSources)->unique();
         $users = User::whereIn('user_id', $userIds)->pluck('username', 'user_id');
 

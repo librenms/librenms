@@ -1,7 +1,9 @@
 os: fiery
 group: printer
 text: 'Fiery'
-ifname: true
+ports:
+    label:
+        source: ifName
 type: printer
 over:
     - { graph: device_toner, text: Toner }

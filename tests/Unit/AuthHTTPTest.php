@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * AuthHTTP.php
  *
@@ -36,7 +38,7 @@ use function strip_tags as strip_tags1;
 final class AuthHTTPTest extends TestCase
 {
     private $original_auth_mech;
-    private $server;
+    private array $server;
 
     protected function setUp(): void
     {

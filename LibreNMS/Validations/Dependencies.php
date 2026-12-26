@@ -63,9 +63,8 @@ class Dependencies extends BaseValidation
             $validator->fail('No composer available, please install composer', 'https://getcomposer.org/');
 
             return;
-        } else {
-            $validator->ok('Composer Version: ' . $matches[1]);
         }
+        $validator->ok('Composer Version: ' . $matches[1]);
 
         $dep_check = shell_exec("'" . $validator->getBaseDir() . "/scripts/composer_wrapper.php' install --no-dev --dry-run");
         preg_match_all('/Installing ([^ ]+\/[^ ]+) \(/', $dep_check, $dep_missing);

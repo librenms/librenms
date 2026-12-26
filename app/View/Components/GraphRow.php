@@ -52,7 +52,7 @@ class GraphRow extends Component
         $max = max(array_column($this->graphs, 'width') + [0]);
 
         if (! $max) {
-            $max = $this->aspect == 'wide' ? Graph::DEFAULT_WIDE_WIDTH : Graph::DEFAULT_NORMAL_WIDTH;
+            $max = $this->aspect === 'wide' ? Graph::DEFAULT_WIDE_WIDTH : Graph::DEFAULT_NORMAL_WIDTH;
         }
 
         // width * columns, unless there is less graphs than columns

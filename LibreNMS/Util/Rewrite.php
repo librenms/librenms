@@ -122,7 +122,7 @@ class Rewrite
         return $rewrite_iftype[$type] ?? $type;
     }
 
-    public static function normalizeIfName($name)
+    public static function normalizeIfName($name): string|array
     {
         $rewrite_ifname = [
             'ether' => 'Ether',

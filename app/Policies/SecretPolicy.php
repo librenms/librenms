@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Policies;
 
 use App\Models\Secret;
@@ -60,7 +62,7 @@ class SecretPolicy
      */
     public function delete(User $user, ?Secret $secret = null): bool
     {
-        if ($secret && $secret->isInUse()) {
+        if ($secret instanceof Secret && $secret->isInUse()) {
             return false;
         }
 

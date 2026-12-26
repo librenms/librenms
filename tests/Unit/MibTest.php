@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * MibTest.php
  *
@@ -37,9 +39,6 @@ use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use SplFileInfo;
 
-/**
- * Class MibTest
- */
 final class MibTest extends TestCase
 {
     /**

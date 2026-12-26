@@ -47,7 +47,7 @@ class SikluMhtg extends OS implements
      *
      * @return list<WirelessSensor>
      */
-    public function discoverWirelessRssi()
+    public function discoverWirelessRssi(): array
     {
         $sensors = [];
         foreach ($this->getRemoteLinks() as $ifIndex => $name) {
@@ -64,7 +64,7 @@ class SikluMhtg extends OS implements
      *
      * @return list<WirelessSensor>
      */
-    public function discoverWirelessSnr()
+    public function discoverWirelessSnr(): array
     {
         $sensors = [];
         foreach ($this->getRemoteLinks() as $ifIndex => $name) {
@@ -81,7 +81,7 @@ class SikluMhtg extends OS implements
      *
      * @return list<WirelessSensor>
      */
-    public function discoverWirelessRate()
+    public function discoverWirelessRate(): array
     {
         $sensors = [];
         foreach ($this->getRemoteLinks() as $ifIndex => $name) {
@@ -100,7 +100,7 @@ class SikluMhtg extends OS implements
      *
      * @return list<WirelessSensor>
      */
-    public function discoverWirelessErrorRatio()
+    public function discoverWirelessErrorRatio(): array
     {
         $sensors = [];
         foreach ($this->getRemoteLinks() as $ifIndex => $name) {
@@ -116,7 +116,7 @@ class SikluMhtg extends OS implements
     /**
      * @return array<int, string>
      */
-    private function getRemoteLinks()
+    private function getRemoteLinks(): array
     {
         $oids = SnmpQuery::walk('RADIO-BRIDGE-MH-TG-MIB::rbTgRcLinksActiveRemoteName')->table(1);
         $links = [];

@@ -14,7 +14,7 @@
     setAnnotationSources(sources), image() for a PNG Blob and csv() for the data shown.
     Dispatches graph-range-changed with what is shown, graph-state-changed with {loading, refreshing, zoomed, features},
     graph-resized with {width, height} once dragged, nulls for the automatic size, and graph-columns-changed with {columns, hidden_percentiles}.
-    features is what the graph draws by itself, null until loaded: {mirror: has inverted series,
+    features is what the graph draws by itself, null until loaded: {splitAxis: has opposing series,
     stacking: all, none or some stacked, null for one series, scale: fit, zero or limits, percentileLines: draws percentile lines}.
 --}}
 @php

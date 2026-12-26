@@ -67,7 +67,7 @@ return new class extends Migration
         $rows = DB::table('model_has_permissions')
             ->where('permission_id', $fromId)
             ->get()
-            ->map(function ($row) use ($toId) {
+            ->map(function ($row) use ($toId): array {
                 $assignment = (array) $row;
                 $assignment['permission_id'] = $toId;
 

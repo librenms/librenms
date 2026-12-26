@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Graphs\Device;
 
 use App\Data\Graphing\Formula;
@@ -13,7 +15,7 @@ use App\Models\Device;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use LibreNMS\Tests\TestCase;
 
-class UptimeAndPingGraphTest extends TestCase
+final class UptimeAndPingGraphTest extends TestCase
 {
     use RefreshDatabase;
 

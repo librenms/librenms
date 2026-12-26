@@ -28,7 +28,7 @@ class AppsController extends Controller
         $definition = $type === null ? null : ApplicationDefinition::forType($type);
         $content = $definition?->fleetContent(array_filter($request->query(), is_string(...)));
         $applications = collect();
-        if ($content === null) {
+        if (! $content instanceof \Illuminate\Contracts\Support\Htmlable) {
             $applications = Application::query()->hasAccess($request->user())->with('device')
                 ->when($type !== null, fn ($query) => $query->where('app_type', $type))
                 ->when($instance !== null, fn ($query) => $query->where('app_instance', $instance))
@@ -39,8 +39,8 @@ class AppsController extends Controller
 
         $groups = $type === null ? $applications->sortBy('show_name', SORT_NATURAL | SORT_FLAG_CASE)->groupBy('app_type') : collect();
         $apps = $type === null ? $groups : ObjectCache::applications();
-        $names = $type === null || $content !== null ? collect() : $apps->get($type, collect())
-            ->pluck('app_instance')->filter(fn ($name) => filled($name))->unique()->sort(SORT_NATURAL | SORT_FLAG_CASE);
+        $names = $type === null || $content instanceof \Illuminate\Contracts\Support\Htmlable ? collect() : $apps->get($type, collect())
+            ->pluck('app_instance')->filter(fn ($name): bool => filled($name))->unique()->sort(SORT_NATURAL | SORT_FLAG_CASE);
         $instances = $names->isEmpty() ? [] : ['' => [
             'text' => __('All'),
             'link' => route('apps.index', ['app' => $type]),

@@ -72,7 +72,7 @@ if (! empty($dhcp_networks[$dhcp_networks_base_oid])) {
         $type = $value['type'];
         $divisor = $pool_data[$value['size_oid']];
         $descr = $value['description'] . ' (' . $pool_data[$value['oid']] . '/' . $divisor . ')';
-        $current = \LibreNMS\Util\Number::calculatePercent($pool_data[$value['oid']], $divisor);
+        $current = LibreNMS\Util\Number::calculatePercent($pool_data[$value['oid']], $divisor);
         $group = $value['group'];
 
         discover_sensor(

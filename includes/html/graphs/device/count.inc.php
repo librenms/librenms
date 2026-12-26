@@ -1,6 +1,6 @@
 <?php
 
-$class = \LibreNMS\Enum\SensorType::Count;
+$class = LibreNMS\Enum\SensorType::Count;
 
 $graph_params->logarithmic = true;
 

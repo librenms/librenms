@@ -34,15 +34,17 @@ class PortVlanPolicy
 
     /**
      * Determine whether the user can view the model.
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
      */
-    public function view(User $user, PortVlan $portVlan): bool
+    public function view(User $user, ?PortVlan $portVlan = null): bool
     {
         if ($this->hasGlobalPermission($user, 'viewAll')) {
             return true;
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && (Permissions::canAccessDevice($portVlan->device_id, $user)
+            && (! $portVlan instanceof PortVlan || Permissions::canAccessDevice($portVlan->device_id, $user)
                 || Permissions::canAccessPort($portVlan->port_id, $user));
     }
 }

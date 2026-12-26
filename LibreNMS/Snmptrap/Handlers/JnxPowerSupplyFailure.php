@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * JnxPowerSupplyFailure.php
  *
@@ -36,10 +38,8 @@ class JnxPowerSupplyFailure implements SnmptrapHandler
     /**
      * Handle snmptrap.
      * Data is pre-parsed and delivered as a Trap.
-     *
-     * @return void
      */
-    public function handle(Device $device, Trap $trap)
+    public function handle(Device $device, Trap $trap): void
     {
         $powerSupply = $trap->getOidData($trap->findOid('JUNIPER-MIB::jnxContentsDescr'));
         $state = $trap->getOidData($trap->findOid('JUNIPER-MIB::jnxOperatingState'));

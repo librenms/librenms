@@ -60,8 +60,8 @@ class GraylogStreamsController extends Controller
 
                 return ['id' => $stream['id'], 'text' => $text];
             });
-        } catch (\Exception $e) {
-            Log::error($e->getMessage(), ['file' => $e->getFile(), 'line' => $e->getLine()]);
+        } catch (\Exception $exception) {
+            Log::error($exception->getMessage(), ['file' => $exception->getFile(), 'line' => $exception->getLine()]);
         }
 
         return response()->json([

@@ -13,9 +13,9 @@ $output = 'OK';
 
 try {
     $data = json_app_get($device, $name, 1)['data'];
-} catch (JsonAppException $e) {
-    Log::info($name . ':' . $e->getCode() . ':' . $e->getMessage());
-    update_application($app, $e->getCode() . ':' . $e->getMessage(), []); // empty metrics + error
+} catch (JsonAppException $jsonAppException) {
+    Log::info($name . ':' . $jsonAppException->getCode() . ':' . $jsonAppException->getMessage());
+    update_application($app, $jsonAppException->getCode() . ':' . $jsonAppException->getMessage(), []); // empty metrics + error
 
     return;
 }

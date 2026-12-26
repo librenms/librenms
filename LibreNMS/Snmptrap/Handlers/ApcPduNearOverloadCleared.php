@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * ApcPduNearOverloadCleared.php
  *
@@ -41,10 +43,8 @@ class ApcPduNearOverloadCleared implements SnmptrapHandler
     /**
      * Handle snmptrap.
      * Data is pre-parsed and delivered as a Trap.
-     *
-     * @return void
      */
-    public function handle(Device $device, Trap $trap)
+    public function handle(Device $device, Trap $trap): void
     {
         //Get the PDU's name, affected phase, and the alarm string
         $pdu_id = ApcTrapUtil::getPduIdentName($trap);

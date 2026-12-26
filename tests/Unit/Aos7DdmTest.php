@@ -1,12 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit;
 
 use LibreNMS\Device\YamlDiscovery;
 use LibreNMS\OS;
 use LibreNMS\Tests\TestCase;
 
-class Aos7DdmTest extends TestCase
+final class Aos7DdmTest extends TestCase
 {
     public function testOpticalSensorsNameTheLaneAndReferenceTheCagePort(): void
     {

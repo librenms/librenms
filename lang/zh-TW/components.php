@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'selectable-table' => [
         'selected' => '已選取 :count 筆',

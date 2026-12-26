@@ -102,15 +102,15 @@ const THRESHOLD_ROOM = 0.05; // of the spread of the thresholds, between them an
  * The same rule as GraphOptions::thresholdBounds() for the image graphs.
  *
  * @param {Threshold[]} thresholds
- * @param {boolean} mirror series marked invert are drawn below the axis
+ * @param {boolean} splitAxis series marked invert are drawn below the axis
  * @returns {?number[]} null without thresholds
  */
-function thresholdBounds(thresholds, mirror) {
+function thresholdBounds(thresholds, splitAxis) {
     if (thresholds.length === 0) {
         return null;
     }
 
-    const values = thresholds.flatMap((threshold) => thresholdLines(threshold, mirror));
+    const values = thresholds.flatMap((threshold) => thresholdLines(threshold, splitAxis));
     const low = Math.min(...values);
     const high = Math.max(...values);
     const room = (high - low || Math.abs(high) || 1) * THRESHOLD_ROOM;
@@ -284,7 +284,7 @@ export default function createChart(element, graph, { view, hidden, compact, dra
     const lineStyle = draw.line_style ?? 'stepped';
     const log = draw.scale === 'log';
     const logBase = graph.axis.base === 1024 ? 2 : 10;
-    const bounds = thresholdBounds(thresholds, draw.mirror);
+    const bounds = thresholdBounds(thresholds, draw.split_axis);
     const unit = commonUnit(graph.series);
     const zone = LibreNMSDate.zone();
     // read per draw, the site style can change
@@ -453,8 +453,17 @@ export default function createChart(element, graph, { view, hidden, compact, dra
                 points: { show: false },
             })),
         ],
-        // the top layer of a range is filled down to the bottom one
-        bands: layers.flatMap((layer, index) => (layer.range ? [{ series: [index + 1, index + 2], fill: layer.range }] : [])),
+        // the top layer of a range is filled down to the bottom one; overlaid stacked layers fill down to the layer below in their stack
+        bands: layers.flatMap((layer, index) => {
+            if (layer.range) {
+                return [{ series: [index + 1, index + 2], fill: layer.range }];
+            }
+            if (layer.bandFill) {
+                return [{ series: [index + 1, index], fill: layer.bandFill }];
+            }
+
+            return [];
+        }),
         cursor: {
             y: false,
             // lines that follow the data get a point at the cursor, level lines do not

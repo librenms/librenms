@@ -3,7 +3,9 @@ text: 'ADVA OptiSwitch'
 type: network
 icon: adva
 group: ADVA
-ifname: true
+ports:
+    label:
+        source: ifName
 over:
     - { graph: device_bits, text: Traffic }
     - { graph: device_processor, text: 'CPU Usage' }

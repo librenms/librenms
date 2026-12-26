@@ -37,6 +37,9 @@ use LibreNMS\Util\StringHelpers;
 
 class GraphController extends Controller
 {
+    /**
+     * @var array<string, string>
+     */
     private array $rules = [
         'limit' => 'int',
         'page' => 'int',
@@ -59,7 +62,7 @@ class GraphController extends Controller
             if ($graphs->isNotEmpty()) {
                 $data[] = [
                     'text' => StringHelpers::niceCase($type),
-                    'children' => $graphs->map(fn ($graph) => $this->formatGraph($type, $graph))->values(),
+                    'children' => $graphs->map(fn ($graph): array => $this->formatGraph($type, $graph))->values(),
                 ];
             }
         }

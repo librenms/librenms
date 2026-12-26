@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Models\AlertLog;
@@ -15,7 +17,7 @@ use LibreNMS\Enum\AlertLogState;
 use LibreNMS\Tests\TestCase;
 use Spatie\Permission\Models\Role;
 
-class GraphAnnotationsControllerTest extends TestCase
+final class GraphAnnotationsControllerTest extends TestCase
 {
     use RefreshDatabase;
 

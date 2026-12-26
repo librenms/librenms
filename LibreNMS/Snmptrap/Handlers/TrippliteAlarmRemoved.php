@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * TrippliteAlarmRemoved.php
  *
@@ -32,7 +34,7 @@ use LibreNMS\Snmptrap\Trap;
 
 class TrippliteAlarmRemoved extends Tripplite implements SnmptrapHandler
 {
-    public function handle(Device $device, Trap $trap)
+    public function handle(Device $device, Trap $trap): void
     {
         $trap->log($this->describe($trap), $this->getSeverity($trap));
     }

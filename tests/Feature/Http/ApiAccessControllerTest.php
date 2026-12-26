@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Models\User;
@@ -7,7 +9,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Laravel\Sanctum\PersonalAccessToken;
 use LibreNMS\Tests\DBTestCase;
 
-class ApiAccessControllerTest extends DBTestCase
+final class ApiAccessControllerTest extends DBTestCase
 {
     use DatabaseTransactions;
 

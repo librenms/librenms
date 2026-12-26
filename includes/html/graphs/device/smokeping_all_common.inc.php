@@ -38,7 +38,7 @@ foreach ($smokeping_files[$direction][$device->hostname] as $source => $filename
     $colour = LibrenmsConfig::get("graph_colours.$colourset.$iter");
     $iter++;
 
-    $descr = \LibreNMS\Data\Store\Rrd::fixedSafeDescr($source, $descr_len);
+    $descr = LibreNMS\Data\Store\Rrd::fixedSafeDescr($source, $descr_len);
 
     $filename = $smokeping->rrdFileName($filename);
     $rrd_options[] = "DEF:median$i=" . $filename . ':median:AVERAGE';
@@ -52,7 +52,9 @@ foreach ($smokeping_files[$direction][$device->hostname] as $source => $filename
         $rrd_options[] = 'CDEF:p' . $i . 'p' . $p . '=pin' . $i . 'p' . $p . ',UN,0,pin' . $i . 'p' . $p . ',IF';
     }
 
-    $pings_options = $m_options = $sdev_options = '';
+    $pings_options = '';
+    $m_options = '';
+    $sdev_options = '';
 
     foreach (range(2, $pings) as $p) {
         $pings_options .= ',p' . $i . 'p' . $p . ',UN,+';

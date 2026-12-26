@@ -8,12 +8,18 @@ __copyright__ = "Copyright (C) 2021 LibreNMS"
 
 # Only the standard library may be used here: this script checks that the
 # dependencies are installed, so it cannot need one of them (such as packaging)
-# to run. pkg_resources is no option either: setuptools 82 removed it.
+# to run. Python 3.7 and older have no importlib.metadata, so they fall back to
+# pkg_resources, which setuptools 82 removed but that needs a newer Python.
 import operator
 import os
 import re
 import sys
-from importlib.metadata import distributions
+
+try:
+    from importlib.metadata import distributions
+except ImportError:
+    distributions = None
+    import pkg_resources
 
 args = sys.argv
 
@@ -165,20 +171,30 @@ def parse_requirements(filename):
     return requirements
 
 
+def installed_versions():
+    if distributions is None:
+        return {
+            normalize(distribution.project_name): distribution.version
+            for distribution in pkg_resources.working_set
+        }
+
+    installed = {}
+    for distribution in distributions():
+        # a broken install can leave a distribution without metadata
+        metadata = distribution.metadata
+        name = metadata.get("Name") if metadata else None
+        if name:
+            # the first one found is the one that Python imports
+            installed.setdefault(normalize(name), metadata.get("Version", ""))
+    return installed
+
+
 base_dir = os.path.abspath(os.path.dirname(os.path.dirname(__file__)))
 requirements = parse_requirements(os.path.join(base_dir, "requirements.txt"))
 if verbose:
     print("Required packages:", [requirement[0] for requirement in requirements])
 
-installed = {}
-for distribution in distributions():
-    # a broken install can leave a distribution without metadata
-    metadata = distribution.metadata
-    name = metadata.get("Name") if metadata else None
-    if name:
-        # the first one found is the one that Python imports
-        installed.setdefault(normalize(name), metadata.get("Version", ""))
-
+installed = installed_versions()
 missing = []
 conflicts = []
 for requirement, name, specifiers in requirements:

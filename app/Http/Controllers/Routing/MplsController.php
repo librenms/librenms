@@ -48,7 +48,7 @@ class MplsController extends Controller
 
         return view('routing.mpls', [
             'view' => $view,
-            'mpls_options' => MplsTable::options(fn (string $option) => route('routing.mpls', ['view' => $option])),
+            'mpls_options' => MplsTable::options(fn (string $option): string => route('routing.mpls', ['view' => $option])),
             'items' => match ($view) {
                 'paths' => MplsLspPath::hasAccess($user)->with('lsp')->orderBy('device_id')->get()
                     ->sortBy(fn (MplsLspPath $path): array => [$path->device_id, $path->lsp?->mplsLspName])->values(),

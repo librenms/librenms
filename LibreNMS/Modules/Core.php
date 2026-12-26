@@ -57,6 +57,8 @@ class Core implements Module
 
     /**
      * ICMP alone is enough to poll uptime and availability.
+     *
+     * @return PollingMethodType[]
      */
     public function pollingMethods(Device $device): array
     {
@@ -345,7 +347,7 @@ class Core implements Module
     private function storeIcmpResponse(OS $os): void
     {
         $result = $os->getMethodResults()->result(PollingMethodType::Icmp);
-        if ($result === null) {
+        if (! $result instanceof \LibreNMS\Polling\Method\ProbeResult) {
             return;
         }
 
@@ -399,6 +401,9 @@ class Core implements Module
         }
     }
 
+    /**
+     * @param  array<string, mixed>  $def
+     */
     protected static function discoveryIsSlow(array $def): bool
     {
         foreach ($def['discovery'] as $item) {

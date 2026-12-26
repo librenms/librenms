@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 $unit_text = 'Single Bit ECC';
 $unitlen = 15;
 $bigdescrlen = 15;

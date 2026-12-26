@@ -131,9 +131,9 @@ return new class extends Migration
 
         // Migrate default SNMP credentials into secrets and set snmp.default_credentials
         $defaultSecretIds = [];
-        $snmpVersions = \App\Facades\LibrenmsConfig::get('snmp.version', ['v2c', 'v3', 'v1']);
-        $communities = \Illuminate\Support\Arr::wrap(\App\Facades\LibrenmsConfig::get('snmp.community', ['public']));
-        $v3Credentials = \App\Facades\LibrenmsConfig::get('snmp.v3', []);
+        $snmpVersions = App\Facades\LibrenmsConfig::get('snmp.version', ['v2c', 'v3', 'v1']);
+        $communities = Illuminate\Support\Arr::wrap(App\Facades\LibrenmsConfig::get('snmp.community', ['public']));
+        $v3Credentials = App\Facades\LibrenmsConfig::get('snmp.v3', []);
 
         foreach ($snmpVersions as $version) {
             if ($version === 'v3') {
@@ -174,7 +174,7 @@ return new class extends Migration
                 ['config_name' => 'snmp.default_credentials'],
                 ['config_value' => json_encode($defaultSecretIds)]
             );
-            \App\Facades\LibrenmsConfig::invalidateCache(); // the cached config does not have the default credentials yet
+            App\Facades\LibrenmsConfig::invalidateCache(); // the cached config does not have the default credentials yet
         }
     }
 

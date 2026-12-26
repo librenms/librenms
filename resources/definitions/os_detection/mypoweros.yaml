@@ -2,7 +2,9 @@ os: mypoweros
 text: 'Maipu MyPower'
 type: network
 icon: maipu
-ifname: true
+ports:
+    label:
+        source: ifName
 mib_dir: maipu
 over:
     - { graph: device_bits, text: 'Device Traffic' }

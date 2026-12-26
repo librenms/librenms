@@ -40,6 +40,9 @@ class InventoryController extends Controller
         ]);
     }
 
+    /**
+     * @return array<int, array<string, mixed[]|bool|string>|array<string, mixed[]|string>>
+     */
     private function filterFields(): array
     {
         return [

@@ -68,7 +68,7 @@ class CefTable extends Component
             ->get(['device_id', 'entPhysicalIndex', 'entPhysicalName', 'entPhysicalModelName', 'entPhysicalContainedIn'])
             ->keyBy(fn (EntPhysical $entity): string => "$entity->device_id|$entity->entPhysicalIndex");
 
-        $this->rows = $cefs->map(fn (CefSwitching $cef) => $this->formatRow($cef, $entities))->values()->all();
+        $this->rows = $cefs->map(fn (CefSwitching $cef): array => $this->formatRow($cef, $entities))->values()->all();
     }
 
     public function render(): View|Closure|string

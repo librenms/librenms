@@ -3,7 +3,9 @@ text: 'Cambium cnMatrix'
 type: network
 icon: cambium
 mib_dir: cambium/cnmatrix
-ifname: true
+ports:
+    label:
+        source: ifName
 over:
     - { graph: device_bits, text: 'Overall Traffic' }
     - { graph: device_temperature, text: 'Device Temperature' }

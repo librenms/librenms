@@ -35,7 +35,7 @@ class Irc extends Transport
     public function deliverAlert(array $alert_data): bool
     {
         $container_dir = '/data';
-        if (file_exists($container_dir) and posix_getpwuid(fileowner($container_dir))['name'] == 'librenms') {
+        if (file_exists($container_dir) && posix_getpwuid(fileowner($container_dir))['name'] == 'librenms') {
             $f = $container_dir . '/.ircbot.alert';
         } else {
             $f = LibrenmsConfig::get('install_dir') . '/.ircbot.alert';

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Interfaces\Authentication;
 
 use LibreNMS\Exceptions\AuthenticationException;
