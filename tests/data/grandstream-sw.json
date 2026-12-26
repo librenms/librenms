@@ -8,7 +8,7 @@
                     "sysDescr": "GWN7822P",
                     "sysContact": "<private>",
                     "version": "1.0.13.6",
-                    "hardware": "<private> V1.1A",
+                    "hardware": "GWN7822P V1.1A",
                     "features": null,
                     "location": "<private>",
                     "os": "grandstream-sw",
