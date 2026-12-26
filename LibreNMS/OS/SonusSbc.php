@@ -25,7 +25,10 @@ class SonusSbc extends OS
      */
     public function discoverMempools(): Collection
     {
-        $mempools = $this->discoverYamlMempools();
+        $mempools = $this->discoverYamlMempools()->each(function (Mempool $mempool): void {
+            // node names can be longer than mempool_index
+            $mempool->mempool_index = (string) crc32($mempool->mempool_index);
+        });
 
         return $mempools->isNotEmpty() ? $mempools : $this->discoverHrMempools();
     }
@@ -50,7 +53,7 @@ class SonusSbc extends OS
             $sensors->push(new Sensor([
                 'sensor_class' => SensorType::State->value,
                 'sensor_oid' => ".1.3.6.1.4.1.2879.2.8.7.1.3.1.3.$index",
-                'sensor_index' => "ntp.$index",
+                'sensor_index' => "ntp.$ceName.$peer",
                 'sensor_type' => 'sonusNtpPeerState',
                 'sensor_descr' => "$ceName NTP peer $peer",
                 'sensor_current' => $state,
