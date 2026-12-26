@@ -234,7 +234,7 @@ final class BgpPeersTest extends DBTestCase
         $this->assertCount(2, $events, 'An established session that kept counting is not logged');
         $this->assertStringStartsWith('BGP Session Flap: 10.0.0.2', $events['10.0.0.2']);
         $this->assertStringStartsWith('BGP Session Down: 10.0.0.3', $events['10.0.0.3']);
-        $this->assertStringContainsString('Administrative Shutdown', $events['10.0.0.3']);
+        $this->assertStringContainsString('Administrative Shutdown', (string) $events['10.0.0.3']);
     }
 
     /**

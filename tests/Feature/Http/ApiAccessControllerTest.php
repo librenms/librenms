@@ -26,7 +26,7 @@ final class ApiAccessControllerTest extends DBTestCase
         $response->assertSessionHas('api_token_plain');
 
         $plainToken = session('api_token_plain');
-        $this->assertStringContainsString('|', $plainToken);
+        $this->assertStringContainsString('|', (string) $plainToken);
 
         [$id, $secret] = explode('|', $plainToken, 2);
 
@@ -55,7 +55,7 @@ final class ApiAccessControllerTest extends DBTestCase
         $response->assertSessionHas('api_token_plain');
 
         $newPlainToken = session('api_token_plain');
-        $this->assertStringContainsString('|', $newPlainToken);
+        $this->assertStringContainsString('|', (string) $newPlainToken);
 
         [$id, $newSecret] = explode('|', $newPlainToken, 2);
 

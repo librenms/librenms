@@ -59,7 +59,7 @@ final class DevicePortsTabTest extends TestCase
             ->assertJsonPath('rows.0.ipv6_address', '2001:db8::1');
         $this->assertStringContainsString(
             route('device.port', ['device' => $remotePort->device_id, 'port' => $remotePort]),
-            $firstPage->json('rows.0.remote_interface'),
+            (string) $firstPage->json('rows.0.remote_interface'),
         );
         $this->assertCount(1, $addressQueries);
 

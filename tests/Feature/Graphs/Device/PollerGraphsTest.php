@@ -36,9 +36,9 @@ final class PollerGraphsTest extends TestCase
 
         $command = $graph->getDebugCommand();
 
-        $this->assertStringContainsString('DEF:ds0=router.example.com/poller-perf.rrd:poller:AVERAGE', $command);
-        $this->assertStringContainsString('DEF:ds0hourly=router.example.com/poller-perf.rrd:poller:AVERAGE:step=3600', $command);
-        $this->assertStringContainsString('VDEF:ds0p1=ds0,50,PERCENTNAN', $command);
+        $this->assertStringContainsString('DEF:ds0=router.example.com/poller-perf.rrd:poller:AVERAGE', (string) $command);
+        $this->assertStringContainsString('DEF:ds0hourly=router.example.com/poller-perf.rrd:poller:AVERAGE:step=3600', (string) $command);
+        $this->assertStringContainsString('VDEF:ds0p1=ds0,50,PERCENTNAN', (string) $command);
     }
 
     public function test_modules_enabled_for_the_device_are_stacked_by_name(): void
