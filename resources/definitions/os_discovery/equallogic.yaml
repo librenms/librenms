@@ -12,7 +12,6 @@ modules:
                     oid: EQLMEMBER-MIB::eqlMemberHealthDetailsTemperatureTable
                     value: EQLMEMBER-MIB::eqlMemberHealthDetailsTemperatureValue
                     num_oid: '.1.3.6.1.4.1.12740.2.1.6.1.3.{{ $index }}'
-                    index: '{{ $subindex1 }}.{{ $subindex2 }}'
                     descr: '{{ EQLMEMBER-MIB::eqlMemberName:0-1 }} {{ EQLMEMBER-MIB::eqlMemberHealthDetailsTemperatureName }}'
                     low_limit: EQLMEMBER-MIB::eqlMemberHealthDetailsTemperatureLowCriticalThreshold
                     low_warn_limit: EQLMEMBER-MIB::eqlMemberHealthDetailsTemperatureLowWarningThreshold
@@ -29,7 +28,6 @@ modules:
                     oid: EQLMEMBER-MIB::eqlMemberHealthDetailsFanTable
                     value: EQLMEMBER-MIB::eqlMemberHealthDetailsFanValue
                     num_oid: '.1.3.6.1.4.1.12740.2.1.7.1.3.{{ $index }}'
-                    index: '{{ $subindex1 }}.{{ $subindex2 }}'
                     descr: '{{ EQLMEMBER-MIB::eqlMemberName:0-1 }} {{ EQLMEMBER-MIB::eqlMemberHealthDetailsFanName }}'
                     low_limit: EQLMEMBER-MIB::eqlMemberHealthDetailsFanLowCriticalThreshold
                     low_warn_limit: EQLMEMBER-MIB::eqlMemberHealthDetailsFanLowWarningThreshold
@@ -112,7 +110,6 @@ modules:
                     oid: EQLMEMBER-MIB::eqlMemberHealthDetailsPowerSupplyTable
                     value: EQLMEMBER-MIB::eqlMemberHealthDetailsPowerSupplyCurrentState
                     num_oid: '.1.3.6.1.4.1.12740.2.1.8.1.3.{{ $index }}'
-                    index: '{{ $subindex1 }}.{{ $subindex2 }}'
                     descr: '{{ EQLMEMBER-MIB::eqlMemberName:0-1 }} {{ EQLMEMBER-MIB::eqlMemberHealthDetailsPowerSupplyName }}'
                     state_name: eqlMemberPowerSupplyCurrentState
                     states:
@@ -123,7 +120,6 @@ modules:
                     oid: EQLDISK-MIB::eqlDiskStatus
                     value: EQLDISK-MIB::eqlDiskStatus
                     num_oid: '.1.3.6.1.4.1.12740.3.1.1.1.8.{{ $index }}'
-                    index: '{{ $subindex1 }}.{{ $subindex2 }}'
                     descr: '{{ EQLMEMBER-MIB::eqlMemberName:0-1 }} Disk {{ $subindex2 }} - {{ EQLDISK-MIB::eqlDiskSerialNumber }}'
                     state_name: eqlDiskStatus
                     states:
