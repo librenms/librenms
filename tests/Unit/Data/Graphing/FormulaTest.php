@@ -20,7 +20,7 @@ final class FormulaTest extends TestCase
     {
         $loss = new Formula('xmt', 'rcv', '-', 'xmt', '/', 100, '*');
 
-        $this->assertSame(25.0, $loss->evaluate(['xmt' => 4, 'rcv' => 3]));
+        $this->assertEqualsWithDelta(25.0, $loss->evaluate(['xmt' => 4, 'rcv' => 3]), PHP_FLOAT_EPSILON);
         $this->assertNull($loss->evaluate(['xmt' => 0, 'rcv' => 0]));
         $this->assertNull($loss->evaluate(['xmt' => 4, 'rcv' => null]));
         $this->assertNull(new Formula('a', 'b', '-')->evaluate(['a' => INF, 'b' => INF]));

@@ -126,7 +126,7 @@ final class ProcessorGraphTest extends TestCase
         foreach ($graph->getSeries() as $series) {
             $this->assertTrue($series->style->stacked);
             $this->assertTrue($series->style->stackAverage);
-            $this->assertSame(1.0, $series->scale);
+            $this->assertEqualsWithDelta(1.0, $series->scale, PHP_FLOAT_EPSILON);
         }
     }
 }

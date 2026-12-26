@@ -68,12 +68,12 @@ final class NumberTest extends TestCase
     public function testPercentCalculation(): void
     {
         $this->assertEquals(99, Number::calculatePercent(99, 100));
-        $this->assertSame(0.03, Number::calculatePercent(345, 1023450));
-        $this->assertSame(0.0337, Number::calculatePercent(345, 1023450, 4));
+        $this->assertEqualsWithDelta(0.03, Number::calculatePercent(345, 1023450), PHP_FLOAT_EPSILON);
+        $this->assertEqualsWithDelta(0.0337, Number::calculatePercent(345, 1023450, 4), PHP_FLOAT_EPSILON);
         $this->assertEquals(0, Number::calculatePercent(-1, 43));
         $this->assertEquals(0, Number::calculatePercent(-1, -43));
         $this->assertEquals(0, Number::calculatePercent(43, -43));
-        $this->assertSame(29394.26, Number::calculatePercent(12639.53, 43));
+        $this->assertEqualsWithDelta(29394.26, Number::calculatePercent(12639.53, 43), PHP_FLOAT_EPSILON);
     }
 
     public function testFillMissingRatio(): void
@@ -125,13 +125,13 @@ final class NumberTest extends TestCase
 
     public function testCalculateRate(): void
     {
-        $this->assertSame(100.0, Number::calculateRate('100', '200', 1.0, 2.0));
-        $this->assertSame(101.0, Number::calculateRate('4294967295', '100', 1.0, 2.0));
-        $this->assertSame(250.5, Number::calculateRate('18446744073709551615', '500', 1.0, 3.0, 64));
-        $this->assertSame(0.0, Number::calculateRate('1000', '1000', 1.0, 2.0));
-        $this->assertSame(100.0, Number::calculateRate('100', '200', 1.0, 2.0)); //32bit
-        $this->assertSame(100.0, Number::calculateRate('5000000000', '5000000100', 1.0, 2.0)); //64bit
-        $this->assertSame(200.0, Number::calculateRate('100', '300', 1.5, 2.5)); // 200 difference / 1.0 second
+        $this->assertEqualsWithDelta(100.0, Number::calculateRate('100', '200', 1.0, 2.0), PHP_FLOAT_EPSILON);
+        $this->assertEqualsWithDelta(101.0, Number::calculateRate('4294967295', '100', 1.0, 2.0), PHP_FLOAT_EPSILON);
+        $this->assertEqualsWithDelta(250.5, Number::calculateRate('18446744073709551615', '500', 1.0, 3.0, 64), PHP_FLOAT_EPSILON);
+        $this->assertEqualsWithDelta(0.0, Number::calculateRate('1000', '1000', 1.0, 2.0), PHP_FLOAT_EPSILON);
+        $this->assertEqualsWithDelta(100.0, Number::calculateRate('100', '200', 1.0, 2.0), PHP_FLOAT_EPSILON); //32bit
+        $this->assertEqualsWithDelta(100.0, Number::calculateRate('5000000000', '5000000100', 1.0, 2.0), PHP_FLOAT_EPSILON); //64bit
+        $this->assertEqualsWithDelta(200.0, Number::calculateRate('100', '300', 1.5, 2.5), PHP_FLOAT_EPSILON); // 200 difference / 1.0 second
     }
 
     public function testCalculateRateInvalidTimeThrowsException(): void

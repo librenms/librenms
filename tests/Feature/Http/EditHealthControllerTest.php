@@ -110,7 +110,7 @@ final class EditHealthControllerTest extends TestCase
             ->assertJson(['status' => 'ok']);
 
         $sensor->refresh();
-        $this->assertEquals(45.5, $sensor->sensor_limit_warn);
+        $this->assertEqualsWithDelta(45.5, $sensor->sensor_limit_warn, PHP_FLOAT_EPSILON);
         $this->assertSame('Yes', $sensor->sensor_custom);
     }
 
