@@ -2716,7 +2716,7 @@
                     "entPhysicalIndex": null,
                     "entPhysicalIndex_measured": null,
                     "sensor_prev": null,
-                    "user_func": null,
+                    "user_func": "signedGauge32",
                     "rrd_type": "GAUGE",
                     "state_name": null
                 },
@@ -2743,7 +2743,7 @@
                     "entPhysicalIndex": null,
                     "entPhysicalIndex_measured": null,
                     "sensor_prev": null,
-                    "user_func": null,
+                    "user_func": "signedGauge32",
                     "rrd_type": "GAUGE",
                     "state_name": null
                 },
@@ -2770,7 +2770,7 @@
                     "entPhysicalIndex": null,
                     "entPhysicalIndex_measured": null,
                     "sensor_prev": null,
-                    "user_func": null,
+                    "user_func": "signedGauge32",
                     "rrd_type": "GAUGE",
                     "state_name": null
                 },
@@ -2797,7 +2797,7 @@
                     "entPhysicalIndex": null,
                     "entPhysicalIndex_measured": null,
                     "sensor_prev": null,
-                    "user_func": null,
+                    "user_func": "signedGauge32",
                     "rrd_type": "GAUGE",
                     "state_name": null
                 },
@@ -2824,7 +2824,7 @@
                     "entPhysicalIndex": null,
                     "entPhysicalIndex_measured": null,
                     "sensor_prev": null,
-                    "user_func": null,
+                    "user_func": "signedGauge32",
                     "rrd_type": "GAUGE",
                     "state_name": null
                 },
@@ -2851,7 +2851,7 @@
                     "entPhysicalIndex": null,
                     "entPhysicalIndex_measured": null,
                     "sensor_prev": null,
-                    "user_func": null,
+                    "user_func": "signedGauge32",
                     "rrd_type": "GAUGE",
                     "state_name": null
                 }
@@ -3406,7 +3406,7 @@
                     "entPhysicalIndex": null,
                     "entPhysicalIndex_measured": null,
                     "sensor_prev": null,
-                    "user_func": null,
+                    "user_func": "signedGauge32",
                     "rrd_type": "GAUGE",
                     "state_name": null
                 },
@@ -3433,7 +3433,7 @@
                     "entPhysicalIndex": null,
                     "entPhysicalIndex_measured": null,
                     "sensor_prev": null,
-                    "user_func": null,
+                    "user_func": "signedGauge32",
                     "rrd_type": "GAUGE",
                     "state_name": null
                 },
@@ -3460,7 +3460,7 @@
                     "entPhysicalIndex": null,
                     "entPhysicalIndex_measured": null,
                     "sensor_prev": null,
-                    "user_func": null,
+                    "user_func": "signedGauge32",
                     "rrd_type": "GAUGE",
                     "state_name": null
                 },
@@ -3487,7 +3487,7 @@
                     "entPhysicalIndex": null,
                     "entPhysicalIndex_measured": null,
                     "sensor_prev": null,
-                    "user_func": null,
+                    "user_func": "signedGauge32",
                     "rrd_type": "GAUGE",
                     "state_name": null
                 },
@@ -3514,7 +3514,7 @@
                     "entPhysicalIndex": null,
                     "entPhysicalIndex_measured": null,
                     "sensor_prev": null,
-                    "user_func": null,
+                    "user_func": "signedGauge32",
                     "rrd_type": "GAUGE",
                     "state_name": null
                 },
@@ -3541,7 +3541,7 @@
                     "entPhysicalIndex": null,
                     "entPhysicalIndex_measured": null,
                     "sensor_prev": null,
-                    "user_func": null,
+                    "user_func": "signedGauge32",
                     "rrd_type": "GAUGE",
                     "state_name": null
                 }
