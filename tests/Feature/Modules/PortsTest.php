@@ -41,6 +41,7 @@ use LibreNMS\RRD\PortRrd;
 use LibreNMS\Tests\InMemoryDbTestCase;
 use LibreNMS\Util\Module;
 use Mockery;
+use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 final class PortsTest extends InMemoryDbTestCase
@@ -445,6 +446,51 @@ final class PortsTest extends InMemoryDbTestCase
         new Ports()->discover($os);
 
         $this->assertDatabaseHas('ports', ['port_id' => $port->port_id, 'ifDescr' => 'eth7', 'ifVlan' => '10', 'ifDuplex' => 'fullDuplex', 'deleted' => 0]);
+    }
+
+    public function testAColumnThatFailsToWalkIsReadWithGets(): void
+    {
+        LibrenmsConfig::set('snmp.max_oid', 1); // walks take fewer requests than gets
+        $device = Device::factory()->create(['os' => 'generic']);
+        DeviceCache::setPrimary($device->device_id);
+        $known = $device->ports()->create(['ifIndex' => 1, 'ifName' => 'eth1', 'ifDescr' => 'Port 1', 'ifAlias' => 'old']);
+        $gone = $device->ports()->create(['ifIndex' => 9, 'ifName' => 'eth9', 'ifDescr' => 'Port 9']);
+        $os = Mockery::mock(OS::class)->makePartial();
+        $os->allows('getDevice')->andReturn($device);
+        $os->allows('dataSource')->andReturn($os);
+        $device->setRelation('pollingMethods', collect([new DevicePollingMethod(['method_type' => PollingMethodType::Snmp, 'enabled' => true])]));
+        $tables = [
+            'IF-MIB::ifTable' => ['IF-MIB::ifDescr.1' => 'Port 1', 'IF-MIB::ifDescr.2' => 'Port 2', 'IF-MIB::ifOperStatus.1' => 'up', 'IF-MIB::ifOperStatus.2' => 'up'],
+            'IF-MIB::ifXTable' => ['IF-MIB::ifName.1' => 'eth1', 'IF-MIB::ifName.2' => 'eth2', 'IF-MIB::ifAlias.1' => 'uplink', 'IF-MIB::ifHCInOctets.1' => '500', 'IF-MIB::ifHCInOctets.2' => '600'],
+        ];
+        $loop = ['IF-MIB::ifAlias' => 'Error: OID not increasing: IF-MIB::ifAlias[1]'];
+
+        // The gets fail too: nothing changes.
+        $this->fakeDevice($tables, $loop);
+        try {
+            new Ports()->discover($os);
+            $this->fail('A column that can not be read must abort ports discovery.');
+        } catch (SnmpException) {
+            $this->assertSame('old', $known->fresh()->ifAlias);
+            $this->assertEquals(0, $gone->fresh()->deleted);
+        }
+
+        $backend = $this->fakeDevice($tables, failingWalks: $loop);
+        new Ports()->discover($os);
+        // Only ifAlias of the two ports, not the columns the device does not have.
+        $backend->shouldHaveReceived('get')->twice();
+
+        $this->assertDatabaseHas('ports', ['port_id' => $known->port_id, 'ifName' => 'eth1', 'ifAlias' => 'uplink', 'deleted' => 0]);
+        $this->assertDatabaseHas('ports', ['device_id' => $device->device_id, 'ifName' => 'eth2', 'deleted' => 0]);
+        $this->assertDatabaseHas('ports', ['port_id' => $gone->port_id, 'deleted' => 1]);
+
+        $ports = $device->ports()->isValid()->get()->keyBy('ifIndex');
+        $samples = $os->pollPorts($ports);
+        $this->assertSame(['500', '600'], [$samples[1]->counters['ifInOctets'], $samples[2]->counters['ifInOctets']]);
+
+        $this->fakeDevice($tables, $loop);
+        $this->expectException(SnmpException::class);
+        $os->pollPorts($ports);
     }
 
     public function testCxrRetainsPortsAfterAnInterruptedWalkAndSyncsAfterAnEmptyWalk(): void
@@ -940,10 +986,11 @@ final class PortsTest extends InMemoryDbTestCase
      * @param  array<string, array<string, string>>  $tables  Values keyed by "MIB::column.index", under "MIB::table"
      * @param  array<string, string>  $failing  The error the device returns for a table or column
      * @param  array<string, array<string, array<string, string>>>  $contexts  The tables of other contexts, an unknown context times out
+     * @param  array<string, string>  $failingWalks  Like $failing, for walks only
      */
-    private function fakeDevice(array $tables, array $failing = [], array $contexts = []): void
+    private function fakeDevice(array $tables, array $failing = [], array $contexts = [], array $failingWalks = []): MockInterface
     {
-        $respond = function (SnmpQueryOptions $options, array $oids, \Closure $select) use ($tables, $failing, $contexts): SnmpResponse {
+        $respond = function (SnmpQueryOptions $options, array $oids, \Closure $select, array $failing) use ($tables, $contexts): SnmpResponse {
             $context = $options->context === '' ? $tables : $contexts[$options->context] ?? null;
             if ($context === null) {
                 return new SnmpResponse([], 'Timeout: No Response from udp:127.0.0.1:161', 1);
@@ -957,11 +1004,13 @@ final class PortsTest extends InMemoryDbTestCase
         };
         $backend = $this->mock(SnmpBackendInterface::class);
         $backend->allows('walk')->andReturnUsing(fn (string $target, string $oid, SnmpConfig $config, SnmpQueryOptions $options): SnmpResponse => $respond(
-            $options, [$oid], fn (array $context, array $values) => $context[$oid] ?? array_filter($values, fn (string $key): bool => str_starts_with($key, "$oid."), ARRAY_FILTER_USE_KEY),
+            $options, [$oid], fn (array $context, array $values) => $context[$oid] ?? array_filter($values, fn (string $key): bool => str_starts_with($key, "$oid."), ARRAY_FILTER_USE_KEY), $failing + $failingWalks,
         ));
         $backend->allows('get')->andReturnUsing(fn (string $target, array $oids, SnmpConfig $config, SnmpQueryOptions $options): SnmpResponse => $respond(
-            $options, $oids, fn (array $context, array $values): array => array_intersect_key($values, array_flip($oids)),
+            $options, $oids, fn (array $context, array $values): array => array_intersect_key($values, array_flip($oids)), $failing,
         ));
+
+        return $backend;
     }
 
     /** Count the queries of a poll that follows a poll of the same interfaces. */
@@ -1031,7 +1080,7 @@ final class PortsTest extends InMemoryDbTestCase
         return array_map(IfMibParser::toSample(...), array_column($rows, null, 'ifIndex'));
     }
 
-    private function os(Device $device, PollingMethodType $method = PollingMethodType::Snmp, ?PortDataSource $source = null): OS&Mockery\MockInterface
+    private function os(Device $device, PollingMethodType $method = PollingMethodType::Snmp, ?PortDataSource $source = null): OS&MockInterface
     {
         if (! $device->polling()->isEnabled($method)) {
             $device->setRelation('pollingMethods', collect([new DevicePollingMethod(['method_type' => $method, 'enabled' => true])]));
