@@ -1,5 +1,5 @@
-os: abb-cms700
-text: 'ABB CMS-700 Circuit Measurement System'
+os: abb-cms
+text: 'ABB Circuit Measurement System'
 type: power
 icon: abb
 mib_dir: abb

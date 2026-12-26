@@ -1,965 +1,970 @@
-# Every branch is its own scalar (e.g. INSITE::tRMSsens1) served without a .0 instance, so each one is listed.
-# oid is the MIB root so a single walk gets the values, names and phases of all branches.
-# Branches without a name are not wired up, 32767 means no sensor is connected.
+# Every branch is its own scalar (e.g. INSITE::tRMSsens1) without an instance, so each one is listed.
+# Branches without a name are not configured, 32767 means no sensor is connected.
 modules:
     sensors:
+        additional_oids:
+            data:
+                -
+                    oid:
+                        - INSITE::branchNamesens
+                        - INSITE::phasesens
         current:
             data:
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens1
                     num_oid: '.1.3.6.1.4.1.51055.1.1.1{{ $noindex }}'
-                    index: 'tRMSsens.1'
+                    index: '1'
                     descr: '{{ INSITE::branchNamesens1 }} (L{{ INSITE::phasesens1 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens1, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens2
                     num_oid: '.1.3.6.1.4.1.51055.1.1.2{{ $noindex }}'
-                    index: 'tRMSsens.2'
+                    index: '2'
                     descr: '{{ INSITE::branchNamesens2 }} (L{{ INSITE::phasesens2 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens2, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens3
                     num_oid: '.1.3.6.1.4.1.51055.1.1.3{{ $noindex }}'
-                    index: 'tRMSsens.3'
+                    index: '3'
                     descr: '{{ INSITE::branchNamesens3 }} (L{{ INSITE::phasesens3 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens3, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens4
                     num_oid: '.1.3.6.1.4.1.51055.1.1.4{{ $noindex }}'
-                    index: 'tRMSsens.4'
+                    index: '4'
                     descr: '{{ INSITE::branchNamesens4 }} (L{{ INSITE::phasesens4 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens4, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens5
                     num_oid: '.1.3.6.1.4.1.51055.1.1.5{{ $noindex }}'
-                    index: 'tRMSsens.5'
+                    index: '5'
                     descr: '{{ INSITE::branchNamesens5 }} (L{{ INSITE::phasesens5 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens5, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens6
                     num_oid: '.1.3.6.1.4.1.51055.1.1.6{{ $noindex }}'
-                    index: 'tRMSsens.6'
+                    index: '6'
                     descr: '{{ INSITE::branchNamesens6 }} (L{{ INSITE::phasesens6 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens6, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens7
                     num_oid: '.1.3.6.1.4.1.51055.1.1.7{{ $noindex }}'
-                    index: 'tRMSsens.7'
+                    index: '7'
                     descr: '{{ INSITE::branchNamesens7 }} (L{{ INSITE::phasesens7 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens7, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens8
                     num_oid: '.1.3.6.1.4.1.51055.1.1.8{{ $noindex }}'
-                    index: 'tRMSsens.8'
+                    index: '8'
                     descr: '{{ INSITE::branchNamesens8 }} (L{{ INSITE::phasesens8 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens8, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens9
                     num_oid: '.1.3.6.1.4.1.51055.1.1.9{{ $noindex }}'
-                    index: 'tRMSsens.9'
+                    index: '9'
                     descr: '{{ INSITE::branchNamesens9 }} (L{{ INSITE::phasesens9 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens9, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens10
                     num_oid: '.1.3.6.1.4.1.51055.1.1.10{{ $noindex }}'
-                    index: 'tRMSsens.10'
+                    index: '10'
                     descr: '{{ INSITE::branchNamesens10 }} (L{{ INSITE::phasesens10 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens10, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens11
                     num_oid: '.1.3.6.1.4.1.51055.1.1.11{{ $noindex }}'
-                    index: 'tRMSsens.11'
+                    index: '11'
                     descr: '{{ INSITE::branchNamesens11 }} (L{{ INSITE::phasesens11 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens11, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens12
                     num_oid: '.1.3.6.1.4.1.51055.1.1.12{{ $noindex }}'
-                    index: 'tRMSsens.12'
+                    index: '12'
                     descr: '{{ INSITE::branchNamesens12 }} (L{{ INSITE::phasesens12 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens12, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens13
                     num_oid: '.1.3.6.1.4.1.51055.1.1.13{{ $noindex }}'
-                    index: 'tRMSsens.13'
+                    index: '13'
                     descr: '{{ INSITE::branchNamesens13 }} (L{{ INSITE::phasesens13 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens13, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens14
                     num_oid: '.1.3.6.1.4.1.51055.1.1.14{{ $noindex }}'
-                    index: 'tRMSsens.14'
+                    index: '14'
                     descr: '{{ INSITE::branchNamesens14 }} (L{{ INSITE::phasesens14 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens14, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens15
                     num_oid: '.1.3.6.1.4.1.51055.1.1.15{{ $noindex }}'
-                    index: 'tRMSsens.15'
+                    index: '15'
                     descr: '{{ INSITE::branchNamesens15 }} (L{{ INSITE::phasesens15 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens15, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens16
                     num_oid: '.1.3.6.1.4.1.51055.1.1.16{{ $noindex }}'
-                    index: 'tRMSsens.16'
+                    index: '16'
                     descr: '{{ INSITE::branchNamesens16 }} (L{{ INSITE::phasesens16 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens16, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens17
                     num_oid: '.1.3.6.1.4.1.51055.1.1.17{{ $noindex }}'
-                    index: 'tRMSsens.17'
+                    index: '17'
                     descr: '{{ INSITE::branchNamesens17 }} (L{{ INSITE::phasesens17 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens17, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens18
                     num_oid: '.1.3.6.1.4.1.51055.1.1.18{{ $noindex }}'
-                    index: 'tRMSsens.18'
+                    index: '18'
                     descr: '{{ INSITE::branchNamesens18 }} (L{{ INSITE::phasesens18 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens18, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens19
                     num_oid: '.1.3.6.1.4.1.51055.1.1.19{{ $noindex }}'
-                    index: 'tRMSsens.19'
+                    index: '19'
                     descr: '{{ INSITE::branchNamesens19 }} (L{{ INSITE::phasesens19 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens19, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens20
                     num_oid: '.1.3.6.1.4.1.51055.1.1.20{{ $noindex }}'
-                    index: 'tRMSsens.20'
+                    index: '20'
                     descr: '{{ INSITE::branchNamesens20 }} (L{{ INSITE::phasesens20 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens20, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens21
                     num_oid: '.1.3.6.1.4.1.51055.1.1.21{{ $noindex }}'
-                    index: 'tRMSsens.21'
+                    index: '21'
                     descr: '{{ INSITE::branchNamesens21 }} (L{{ INSITE::phasesens21 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens21, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens22
                     num_oid: '.1.3.6.1.4.1.51055.1.1.22{{ $noindex }}'
-                    index: 'tRMSsens.22'
+                    index: '22'
                     descr: '{{ INSITE::branchNamesens22 }} (L{{ INSITE::phasesens22 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens22, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens23
                     num_oid: '.1.3.6.1.4.1.51055.1.1.23{{ $noindex }}'
-                    index: 'tRMSsens.23'
+                    index: '23'
                     descr: '{{ INSITE::branchNamesens23 }} (L{{ INSITE::phasesens23 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens23, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens24
                     num_oid: '.1.3.6.1.4.1.51055.1.1.24{{ $noindex }}'
-                    index: 'tRMSsens.24'
+                    index: '24'
                     descr: '{{ INSITE::branchNamesens24 }} (L{{ INSITE::phasesens24 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens24, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens25
                     num_oid: '.1.3.6.1.4.1.51055.1.1.25{{ $noindex }}'
-                    index: 'tRMSsens.25'
+                    index: '25'
                     descr: '{{ INSITE::branchNamesens25 }} (L{{ INSITE::phasesens25 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens25, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens26
                     num_oid: '.1.3.6.1.4.1.51055.1.1.26{{ $noindex }}'
-                    index: 'tRMSsens.26'
+                    index: '26'
                     descr: '{{ INSITE::branchNamesens26 }} (L{{ INSITE::phasesens26 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens26, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens27
                     num_oid: '.1.3.6.1.4.1.51055.1.1.27{{ $noindex }}'
-                    index: 'tRMSsens.27'
+                    index: '27'
                     descr: '{{ INSITE::branchNamesens27 }} (L{{ INSITE::phasesens27 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens27, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens28
                     num_oid: '.1.3.6.1.4.1.51055.1.1.28{{ $noindex }}'
-                    index: 'tRMSsens.28'
+                    index: '28'
                     descr: '{{ INSITE::branchNamesens28 }} (L{{ INSITE::phasesens28 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens28, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens29
                     num_oid: '.1.3.6.1.4.1.51055.1.1.29{{ $noindex }}'
-                    index: 'tRMSsens.29'
+                    index: '29'
                     descr: '{{ INSITE::branchNamesens29 }} (L{{ INSITE::phasesens29 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens29, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens30
                     num_oid: '.1.3.6.1.4.1.51055.1.1.30{{ $noindex }}'
-                    index: 'tRMSsens.30'
+                    index: '30'
                     descr: '{{ INSITE::branchNamesens30 }} (L{{ INSITE::phasesens30 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens30, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens31
                     num_oid: '.1.3.6.1.4.1.51055.1.1.31{{ $noindex }}'
-                    index: 'tRMSsens.31'
+                    index: '31'
                     descr: '{{ INSITE::branchNamesens31 }} (L{{ INSITE::phasesens31 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens31, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens32
                     num_oid: '.1.3.6.1.4.1.51055.1.1.32{{ $noindex }}'
-                    index: 'tRMSsens.32'
+                    index: '32'
                     descr: '{{ INSITE::branchNamesens32 }} (L{{ INSITE::phasesens32 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens32, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens33
                     num_oid: '.1.3.6.1.4.1.51055.1.1.33{{ $noindex }}'
-                    index: 'tRMSsens.33'
+                    index: '33'
                     descr: '{{ INSITE::branchNamesens33 }} (L{{ INSITE::phasesens33 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens33, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens34
                     num_oid: '.1.3.6.1.4.1.51055.1.1.34{{ $noindex }}'
-                    index: 'tRMSsens.34'
+                    index: '34'
                     descr: '{{ INSITE::branchNamesens34 }} (L{{ INSITE::phasesens34 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens34, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens35
                     num_oid: '.1.3.6.1.4.1.51055.1.1.35{{ $noindex }}'
-                    index: 'tRMSsens.35'
+                    index: '35'
                     descr: '{{ INSITE::branchNamesens35 }} (L{{ INSITE::phasesens35 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens35, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens36
                     num_oid: '.1.3.6.1.4.1.51055.1.1.36{{ $noindex }}'
-                    index: 'tRMSsens.36'
+                    index: '36'
                     descr: '{{ INSITE::branchNamesens36 }} (L{{ INSITE::phasesens36 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens36, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens37
                     num_oid: '.1.3.6.1.4.1.51055.1.1.37{{ $noindex }}'
-                    index: 'tRMSsens.37'
+                    index: '37'
                     descr: '{{ INSITE::branchNamesens37 }} (L{{ INSITE::phasesens37 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens37, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens38
                     num_oid: '.1.3.6.1.4.1.51055.1.1.38{{ $noindex }}'
-                    index: 'tRMSsens.38'
+                    index: '38'
                     descr: '{{ INSITE::branchNamesens38 }} (L{{ INSITE::phasesens38 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens38, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens39
                     num_oid: '.1.3.6.1.4.1.51055.1.1.39{{ $noindex }}'
-                    index: 'tRMSsens.39'
+                    index: '39'
                     descr: '{{ INSITE::branchNamesens39 }} (L{{ INSITE::phasesens39 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens39, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens40
                     num_oid: '.1.3.6.1.4.1.51055.1.1.40{{ $noindex }}'
-                    index: 'tRMSsens.40'
+                    index: '40'
                     descr: '{{ INSITE::branchNamesens40 }} (L{{ INSITE::phasesens40 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens40, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens41
                     num_oid: '.1.3.6.1.4.1.51055.1.1.41{{ $noindex }}'
-                    index: 'tRMSsens.41'
+                    index: '41'
                     descr: '{{ INSITE::branchNamesens41 }} (L{{ INSITE::phasesens41 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens41, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens42
                     num_oid: '.1.3.6.1.4.1.51055.1.1.42{{ $noindex }}'
-                    index: 'tRMSsens.42'
+                    index: '42'
                     descr: '{{ INSITE::branchNamesens42 }} (L{{ INSITE::phasesens42 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens42, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens43
                     num_oid: '.1.3.6.1.4.1.51055.1.1.43{{ $noindex }}'
-                    index: 'tRMSsens.43'
+                    index: '43'
                     descr: '{{ INSITE::branchNamesens43 }} (L{{ INSITE::phasesens43 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens43, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens44
                     num_oid: '.1.3.6.1.4.1.51055.1.1.44{{ $noindex }}'
-                    index: 'tRMSsens.44'
+                    index: '44'
                     descr: '{{ INSITE::branchNamesens44 }} (L{{ INSITE::phasesens44 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens44, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens45
                     num_oid: '.1.3.6.1.4.1.51055.1.1.45{{ $noindex }}'
-                    index: 'tRMSsens.45'
+                    index: '45'
                     descr: '{{ INSITE::branchNamesens45 }} (L{{ INSITE::phasesens45 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens45, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens46
                     num_oid: '.1.3.6.1.4.1.51055.1.1.46{{ $noindex }}'
-                    index: 'tRMSsens.46'
+                    index: '46'
                     descr: '{{ INSITE::branchNamesens46 }} (L{{ INSITE::phasesens46 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens46, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens47
                     num_oid: '.1.3.6.1.4.1.51055.1.1.47{{ $noindex }}'
-                    index: 'tRMSsens.47'
+                    index: '47'
                     descr: '{{ INSITE::branchNamesens47 }} (L{{ INSITE::phasesens47 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens47, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens48
                     num_oid: '.1.3.6.1.4.1.51055.1.1.48{{ $noindex }}'
-                    index: 'tRMSsens.48'
+                    index: '48'
                     descr: '{{ INSITE::branchNamesens48 }} (L{{ INSITE::phasesens48 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens48, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens49
                     num_oid: '.1.3.6.1.4.1.51055.1.1.49{{ $noindex }}'
-                    index: 'tRMSsens.49'
+                    index: '49'
                     descr: '{{ INSITE::branchNamesens49 }} (L{{ INSITE::phasesens49 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens49, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens50
                     num_oid: '.1.3.6.1.4.1.51055.1.1.50{{ $noindex }}'
-                    index: 'tRMSsens.50'
+                    index: '50'
                     descr: '{{ INSITE::branchNamesens50 }} (L{{ INSITE::phasesens50 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens50, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens51
                     num_oid: '.1.3.6.1.4.1.51055.1.1.51{{ $noindex }}'
-                    index: 'tRMSsens.51'
+                    index: '51'
                     descr: '{{ INSITE::branchNamesens51 }} (L{{ INSITE::phasesens51 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens51, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens52
                     num_oid: '.1.3.6.1.4.1.51055.1.1.52{{ $noindex }}'
-                    index: 'tRMSsens.52'
+                    index: '52'
                     descr: '{{ INSITE::branchNamesens52 }} (L{{ INSITE::phasesens52 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens52, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens53
                     num_oid: '.1.3.6.1.4.1.51055.1.1.53{{ $noindex }}'
-                    index: 'tRMSsens.53'
+                    index: '53'
                     descr: '{{ INSITE::branchNamesens53 }} (L{{ INSITE::phasesens53 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens53, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens54
                     num_oid: '.1.3.6.1.4.1.51055.1.1.54{{ $noindex }}'
-                    index: 'tRMSsens.54'
+                    index: '54'
                     descr: '{{ INSITE::branchNamesens54 }} (L{{ INSITE::phasesens54 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens54, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens55
                     num_oid: '.1.3.6.1.4.1.51055.1.1.55{{ $noindex }}'
-                    index: 'tRMSsens.55'
+                    index: '55'
                     descr: '{{ INSITE::branchNamesens55 }} (L{{ INSITE::phasesens55 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens55, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens56
                     num_oid: '.1.3.6.1.4.1.51055.1.1.56{{ $noindex }}'
-                    index: 'tRMSsens.56'
+                    index: '56'
                     descr: '{{ INSITE::branchNamesens56 }} (L{{ INSITE::phasesens56 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens56, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens57
                     num_oid: '.1.3.6.1.4.1.51055.1.1.57{{ $noindex }}'
-                    index: 'tRMSsens.57'
+                    index: '57'
                     descr: '{{ INSITE::branchNamesens57 }} (L{{ INSITE::phasesens57 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens57, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens58
                     num_oid: '.1.3.6.1.4.1.51055.1.1.58{{ $noindex }}'
-                    index: 'tRMSsens.58'
+                    index: '58'
                     descr: '{{ INSITE::branchNamesens58 }} (L{{ INSITE::phasesens58 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens58, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens59
                     num_oid: '.1.3.6.1.4.1.51055.1.1.59{{ $noindex }}'
-                    index: 'tRMSsens.59'
+                    index: '59'
                     descr: '{{ INSITE::branchNamesens59 }} (L{{ INSITE::phasesens59 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens59, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens60
                     num_oid: '.1.3.6.1.4.1.51055.1.1.60{{ $noindex }}'
-                    index: 'tRMSsens.60'
+                    index: '60'
                     descr: '{{ INSITE::branchNamesens60 }} (L{{ INSITE::phasesens60 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens60, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens61
                     num_oid: '.1.3.6.1.4.1.51055.1.1.61{{ $noindex }}'
-                    index: 'tRMSsens.61'
+                    index: '61'
                     descr: '{{ INSITE::branchNamesens61 }} (L{{ INSITE::phasesens61 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens61, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens62
                     num_oid: '.1.3.6.1.4.1.51055.1.1.62{{ $noindex }}'
-                    index: 'tRMSsens.62'
+                    index: '62'
                     descr: '{{ INSITE::branchNamesens62 }} (L{{ INSITE::phasesens62 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens62, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens63
                     num_oid: '.1.3.6.1.4.1.51055.1.1.63{{ $noindex }}'
-                    index: 'tRMSsens.63'
+                    index: '63'
                     descr: '{{ INSITE::branchNamesens63 }} (L{{ INSITE::phasesens63 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens63, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens64
                     num_oid: '.1.3.6.1.4.1.51055.1.1.64{{ $noindex }}'
-                    index: 'tRMSsens.64'
+                    index: '64'
                     descr: '{{ INSITE::branchNamesens64 }} (L{{ INSITE::phasesens64 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens64, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens65
                     num_oid: '.1.3.6.1.4.1.51055.1.1.65{{ $noindex }}'
-                    index: 'tRMSsens.65'
+                    index: '65'
                     descr: '{{ INSITE::branchNamesens65 }} (L{{ INSITE::phasesens65 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens65, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens66
                     num_oid: '.1.3.6.1.4.1.51055.1.1.66{{ $noindex }}'
-                    index: 'tRMSsens.66'
+                    index: '66'
                     descr: '{{ INSITE::branchNamesens66 }} (L{{ INSITE::phasesens66 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens66, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens67
                     num_oid: '.1.3.6.1.4.1.51055.1.1.67{{ $noindex }}'
-                    index: 'tRMSsens.67'
+                    index: '67'
                     descr: '{{ INSITE::branchNamesens67 }} (L{{ INSITE::phasesens67 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens67, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens68
                     num_oid: '.1.3.6.1.4.1.51055.1.1.68{{ $noindex }}'
-                    index: 'tRMSsens.68'
+                    index: '68'
                     descr: '{{ INSITE::branchNamesens68 }} (L{{ INSITE::phasesens68 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens68, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens69
                     num_oid: '.1.3.6.1.4.1.51055.1.1.69{{ $noindex }}'
-                    index: 'tRMSsens.69'
+                    index: '69'
                     descr: '{{ INSITE::branchNamesens69 }} (L{{ INSITE::phasesens69 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens69, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens70
                     num_oid: '.1.3.6.1.4.1.51055.1.1.70{{ $noindex }}'
-                    index: 'tRMSsens.70'
+                    index: '70'
                     descr: '{{ INSITE::branchNamesens70 }} (L{{ INSITE::phasesens70 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens70, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens71
                     num_oid: '.1.3.6.1.4.1.51055.1.1.71{{ $noindex }}'
-                    index: 'tRMSsens.71'
+                    index: '71'
                     descr: '{{ INSITE::branchNamesens71 }} (L{{ INSITE::phasesens71 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens71, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens72
                     num_oid: '.1.3.6.1.4.1.51055.1.1.72{{ $noindex }}'
-                    index: 'tRMSsens.72'
+                    index: '72'
                     descr: '{{ INSITE::branchNamesens72 }} (L{{ INSITE::phasesens72 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens72, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens73
                     num_oid: '.1.3.6.1.4.1.51055.1.1.73{{ $noindex }}'
-                    index: 'tRMSsens.73'
+                    index: '73'
                     descr: '{{ INSITE::branchNamesens73 }} (L{{ INSITE::phasesens73 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens73, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens74
                     num_oid: '.1.3.6.1.4.1.51055.1.1.74{{ $noindex }}'
-                    index: 'tRMSsens.74'
+                    index: '74'
                     descr: '{{ INSITE::branchNamesens74 }} (L{{ INSITE::phasesens74 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens74, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens75
                     num_oid: '.1.3.6.1.4.1.51055.1.1.75{{ $noindex }}'
-                    index: 'tRMSsens.75'
+                    index: '75'
                     descr: '{{ INSITE::branchNamesens75 }} (L{{ INSITE::phasesens75 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens75, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens76
                     num_oid: '.1.3.6.1.4.1.51055.1.1.76{{ $noindex }}'
-                    index: 'tRMSsens.76'
+                    index: '76'
                     descr: '{{ INSITE::branchNamesens76 }} (L{{ INSITE::phasesens76 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens76, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens77
                     num_oid: '.1.3.6.1.4.1.51055.1.1.77{{ $noindex }}'
-                    index: 'tRMSsens.77'
+                    index: '77'
                     descr: '{{ INSITE::branchNamesens77 }} (L{{ INSITE::phasesens77 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens77, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens78
                     num_oid: '.1.3.6.1.4.1.51055.1.1.78{{ $noindex }}'
-                    index: 'tRMSsens.78'
+                    index: '78'
                     descr: '{{ INSITE::branchNamesens78 }} (L{{ INSITE::phasesens78 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens78, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens79
                     num_oid: '.1.3.6.1.4.1.51055.1.1.79{{ $noindex }}'
-                    index: 'tRMSsens.79'
+                    index: '79'
                     descr: '{{ INSITE::branchNamesens79 }} (L{{ INSITE::phasesens79 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens79, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens80
                     num_oid: '.1.3.6.1.4.1.51055.1.1.80{{ $noindex }}'
-                    index: 'tRMSsens.80'
+                    index: '80'
                     descr: '{{ INSITE::branchNamesens80 }} (L{{ INSITE::phasesens80 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens80, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens81
                     num_oid: '.1.3.6.1.4.1.51055.1.1.81{{ $noindex }}'
-                    index: 'tRMSsens.81'
+                    index: '81'
                     descr: '{{ INSITE::branchNamesens81 }} (L{{ INSITE::phasesens81 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens81, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens82
                     num_oid: '.1.3.6.1.4.1.51055.1.1.82{{ $noindex }}'
-                    index: 'tRMSsens.82'
+                    index: '82'
                     descr: '{{ INSITE::branchNamesens82 }} (L{{ INSITE::phasesens82 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens82, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens83
                     num_oid: '.1.3.6.1.4.1.51055.1.1.83{{ $noindex }}'
-                    index: 'tRMSsens.83'
+                    index: '83'
                     descr: '{{ INSITE::branchNamesens83 }} (L{{ INSITE::phasesens83 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens83, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens84
                     num_oid: '.1.3.6.1.4.1.51055.1.1.84{{ $noindex }}'
-                    index: 'tRMSsens.84'
+                    index: '84'
                     descr: '{{ INSITE::branchNamesens84 }} (L{{ INSITE::phasesens84 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens84, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens85
                     num_oid: '.1.3.6.1.4.1.51055.1.1.85{{ $noindex }}'
-                    index: 'tRMSsens.85'
+                    index: '85'
                     descr: '{{ INSITE::branchNamesens85 }} (L{{ INSITE::phasesens85 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens85, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens86
                     num_oid: '.1.3.6.1.4.1.51055.1.1.86{{ $noindex }}'
-                    index: 'tRMSsens.86'
+                    index: '86'
                     descr: '{{ INSITE::branchNamesens86 }} (L{{ INSITE::phasesens86 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens86, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens87
                     num_oid: '.1.3.6.1.4.1.51055.1.1.87{{ $noindex }}'
-                    index: 'tRMSsens.87'
+                    index: '87'
                     descr: '{{ INSITE::branchNamesens87 }} (L{{ INSITE::phasesens87 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens87, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens88
                     num_oid: '.1.3.6.1.4.1.51055.1.1.88{{ $noindex }}'
-                    index: 'tRMSsens.88'
+                    index: '88'
                     descr: '{{ INSITE::branchNamesens88 }} (L{{ INSITE::phasesens88 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens88, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens89
                     num_oid: '.1.3.6.1.4.1.51055.1.1.89{{ $noindex }}'
-                    index: 'tRMSsens.89'
+                    index: '89'
                     descr: '{{ INSITE::branchNamesens89 }} (L{{ INSITE::phasesens89 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens89, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens90
                     num_oid: '.1.3.6.1.4.1.51055.1.1.90{{ $noindex }}'
-                    index: 'tRMSsens.90'
+                    index: '90'
                     descr: '{{ INSITE::branchNamesens90 }} (L{{ INSITE::phasesens90 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens90, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens91
                     num_oid: '.1.3.6.1.4.1.51055.1.1.91{{ $noindex }}'
-                    index: 'tRMSsens.91'
+                    index: '91'
                     descr: '{{ INSITE::branchNamesens91 }} (L{{ INSITE::phasesens91 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens91, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens92
                     num_oid: '.1.3.6.1.4.1.51055.1.1.92{{ $noindex }}'
-                    index: 'tRMSsens.92'
+                    index: '92'
                     descr: '{{ INSITE::branchNamesens92 }} (L{{ INSITE::phasesens92 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens92, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens93
                     num_oid: '.1.3.6.1.4.1.51055.1.1.93{{ $noindex }}'
-                    index: 'tRMSsens.93'
+                    index: '93'
                     descr: '{{ INSITE::branchNamesens93 }} (L{{ INSITE::phasesens93 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens93, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens94
                     num_oid: '.1.3.6.1.4.1.51055.1.1.94{{ $noindex }}'
-                    index: 'tRMSsens.94'
+                    index: '94'
                     descr: '{{ INSITE::branchNamesens94 }} (L{{ INSITE::phasesens94 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens94, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens95
                     num_oid: '.1.3.6.1.4.1.51055.1.1.95{{ $noindex }}'
-                    index: 'tRMSsens.95'
+                    index: '95'
                     descr: '{{ INSITE::branchNamesens95 }} (L{{ INSITE::phasesens95 }})'
                     divisor: 100
                     skip_values:
                         - { oid: INSITE::branchNamesens95, op: '==', value: '' }
                         - 32767
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::tRMSsens
                     value: INSITE::tRMSsens96
                     num_oid: '.1.3.6.1.4.1.51055.1.1.96{{ $noindex }}'
-                    index: 'tRMSsens.96'
+                    index: '96'
                     descr: '{{ INSITE::branchNamesens96 }} (L{{ INSITE::phasesens96 }})'
                     divisor: 100
                     skip_values:
@@ -968,46 +973,46 @@ modules:
         voltage:
             data:
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::uL
                     value: INSITE::uL1
                     num_oid: '.1.3.6.1.4.1.51055.1.24.1{{ $noindex }}'
-                    index: 'uL.1'
+                    index: '1'
                     descr: 'Phase Voltage L1'
                     divisor: 100
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::uL
                     value: INSITE::uL2
                     num_oid: '.1.3.6.1.4.1.51055.1.24.2{{ $noindex }}'
-                    index: 'uL.2'
+                    index: '2'
                     descr: 'Phase Voltage L2'
                     divisor: 100
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::uL
                     value: INSITE::uL3
                     num_oid: '.1.3.6.1.4.1.51055.1.24.3{{ $noindex }}'
-                    index: 'uL.3'
+                    index: '3'
                     descr: 'Phase Voltage L3'
                     divisor: 100
         percent:
             data:
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::thdUL
                     value: INSITE::thdUL1
                     num_oid: '.1.3.6.1.4.1.51055.1.37.1{{ $noindex }}'
-                    index: 'thdUL.1'
+                    index: '1'
                     descr: 'Voltage THD L1'
                     divisor: 100
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::thdUL
                     value: INSITE::thdUL2
                     num_oid: '.1.3.6.1.4.1.51055.1.37.2{{ $noindex }}'
-                    index: 'thdUL.2'
+                    index: '2'
                     descr: 'Voltage THD L2'
                     divisor: 100
                 -
-                    oid: INSITE::insite
+                    oid: INSITE::thdUL
                     value: INSITE::thdUL3
                     num_oid: '.1.3.6.1.4.1.51055.1.37.3{{ $noindex }}'
-                    index: 'thdUL.3'
+                    index: '3'
                     descr: 'Voltage THD L3'
                     divisor: 100

@@ -1,5 +1,5 @@
 os: abb-insite
-text: 'ABB InSite Power Manager'
+text: 'ABB InSite'
 type: power
 icon: abb
 mib_dir: abb
