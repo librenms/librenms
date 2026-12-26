@@ -44,6 +44,9 @@ final class OspfTest extends InMemoryDbTestCase
         $this->assertSame(['ihub' => '192.0.2.2'], $this->poll(['ihub' => '192.0.2.2']));
     }
 
+    /**
+     * @param  array<string, string>  $errors
+     */
     #[DataProvider('failures')]
     public function testNokiaIsamKeepsOspfWhenAContextFails(array $errors): void
     {
