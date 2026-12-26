@@ -46,7 +46,7 @@ class Liebert extends OS
     }
 
     /**
-     * Cooling units with IS-UNITY firmware 8.x do not have LIEBERT-GP-ENVIRONMENTAL-MIB, their readings are in the flexible table.
+     * Cooling units with IS-UNITY firmware 8.x have their readings only in the flexible table, not in LIEBERT-GP-ENVIRONMENTAL-MIB.
      *
      * @return Collection<int, Sensor>
      */
@@ -55,7 +55,7 @@ class Liebert extends OS
     {
         $sensors = new Collection;
 
-        if (! $this->isCoolingUnit() || $this->hasEnvironmentalMib()) {
+        if (! $this->isCoolingUnit()) {
             return $sensors;
         }
 
@@ -70,6 +70,8 @@ class Liebert extends OS
             4132 => [SensorType::Humidity, 1],
             4141 => [SensorType::Pressure, 100], // bar
         ];
+
+        $environmentalClasses = $this->environmentalClasses();
 
         $rows = SnmpQuery::numericIndex()->walk([
             'LIEBERT-GP-FLEXIBLE-MIB::lgpFlexibleEntryDataLabel',
@@ -89,6 +91,11 @@ class Liebert extends OS
                 continue; // setpoints are writable
             }
 
+            [$class, $multiplier] = $units[$unit];
+            if (in_array($class, $environmentalClasses, true)) {
+                continue;
+            }
+
             // a row has either a signed or an unsigned value, the maximum means that the sensor is not present
             if (isset($row['LIEBERT-GP-FLEXIBLE-MIB::lgpFlexibleEntryIntegerValue'])) {
                 $value = $row['LIEBERT-GP-FLEXIBLE-MIB::lgpFlexibleEntryIntegerValue'];
@@ -104,7 +111,6 @@ class Liebert extends OS
                 continue;
             }
 
-            [$class, $multiplier] = $units[$unit];
             $divisor = 10 ** Number::cast($row['LIEBERT-GP-FLEXIBLE-MIB::lgpFlexibleEntryDecimalPosition'] ?? 0);
             $descr = $row['LIEBERT-GP-FLEXIBLE-MIB::lgpFlexibleEntryDataLabel'] ?? $index;
             if ($instances[Str::beforeLast($index, '.')] > 1) {
@@ -127,9 +133,45 @@ class Liebert extends OS
         return $sensors;
     }
 
-    private function hasEnvironmentalMib(): bool
+    /**
+     * The classes that have sensors from LIEBERT-GP-ENVIRONMENTAL-MIB, the flexible table repeats those readings
+     *
+     * @return list<SensorType>
+     */
+    private function environmentalClasses(): array
     {
-        return SnmpQuery::walk('LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvTemperature')->throwIfConnectionError()->values() !== [];
+        $measurements = [
+            [SensorType::Temperature, [
+                'LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvTemperatureMeasurementTenthsDegC',
+                'LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvTemperatureMeasurementDegC',
+                'LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvReturnAirTemperature',
+                'LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvSupplyAirTemperature',
+            ]],
+            [SensorType::Humidity, [
+                'LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvHumidityMeasurementRelTenths',
+                'LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvHumidityMeasurementRel',
+                'LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvReturnAirHumidity',
+                'LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvSupplyAirHumidity',
+            ]],
+            [SensorType::Percent, [
+                'LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvStateCoolingCapacity',
+                'LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvStateFanCapacity',
+                'LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvStateFreeCoolingCapacity',
+                'LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvStateDehumidifyingCapacity',
+                'LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvStateHumidifyingCapacity',
+            ]],
+        ];
+
+        $classes = [];
+        foreach ($measurements as [$class, $oids]) {
+            $values = SnmpQuery::walk($oids)->throwIfConnectionError()->values();
+            // the maximum means that the capacity is not available
+            if (array_filter($values, fn ($value): bool => is_numeric($value) && $value != 4294967295) !== []) {
+                $classes[] = $class;
+            }
+        }
+
+        return $classes;
     }
 
     /**
