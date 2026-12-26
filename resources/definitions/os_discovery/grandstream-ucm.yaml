@@ -37,56 +37,48 @@ modules:
                     descr: 'Total Calls'
                     index: 'sTotalCalls.{{ $index }}'
                     group: Calls
-                    rrd_type: COUNTER
                 -
                     oid: GS-UCM63XX-SNMP-MIB::sInternalCalls
                     num_oid: '.1.3.6.1.4.1.12581.2.1.2.{{ $index }}'
                     descr: 'Internal Calls'
                     index: 'sInternalCalls.{{ $index }}'
                     group: Calls
-                    rrd_type: COUNTER
                 -
                     oid: GS-UCM63XX-SNMP-MIB::sOutboundCalls
                     num_oid: '.1.3.6.1.4.1.12581.2.1.3.{{ $index }}'
                     descr: 'Outbound Calls'
                     index: 'sOutboundCalls.{{ $index }}'
                     group: Calls
-                    rrd_type: COUNTER
                 -
                     oid: GS-UCM63XX-SNMP-MIB::sInboundCalls
                     num_oid: '.1.3.6.1.4.1.12581.2.1.4.{{ $index }}'
                     descr: 'Inbound Calls'
                     index: 'sInboundCalls.{{ $index }}'
                     group: Calls
-                    rrd_type: COUNTER
                 -
                     oid: GS-UCM63XX-SNMP-MIB::sAnsweredCalls
                     num_oid: '.1.3.6.1.4.1.12581.2.1.5.{{ $index }}'
                     descr: 'Answered Calls'
                     index: 'sAnsweredCalls.{{ $index }}'
                     group: Calls
-                    rrd_type: COUNTER
                 -
                     oid: GS-UCM63XX-SNMP-MIB::sFailedCalls
                     num_oid: '.1.3.6.1.4.1.12581.2.1.6.{{ $index }}'
                     descr: 'Failed Calls'
                     index: 'sFailedCalls.{{ $index }}'
                     group: Calls
-                    rrd_type: COUNTER
                 -
                     oid: GS-UCM63XX-SNMP-MIB::sBusyCalls
                     num_oid: '.1.3.6.1.4.1.12581.2.1.7.{{ $index }}'
                     descr: 'Busy Calls'
                     index: 'sBusyCalls.{{ $index }}'
                     group: Calls
-                    rrd_type: COUNTER
                 -
                     oid: GS-UCM63XX-SNMP-MIB::sNoAnsweredCalls
                     num_oid: '.1.3.6.1.4.1.12581.2.1.8.{{ $index }}'
                     descr: 'Unanswered Calls'
                     index: 'sNoAnsweredCalls.{{ $index }}'
                     group: Calls
-                    rrd_type: COUNTER
         state:
             data:
                 -
