@@ -269,7 +269,7 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
     {
         $entPhysical = $this->discoverBaseEntityPhysical();
         if ($entPhysical->isNotEmpty()) {
-            return $entPhysical;
+            return self::repairPortParents($entPhysical);
         }
 
         $chassisName = null;
@@ -317,6 +317,33 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
                 'entPhysicalHardwareRev' => $entry['jnxContentsRevision'] ?? null,
                 'entPhysicalIsFRU' => isset($entry['jnxContentsSerialNo']) ? ($entry['jnxContentsSerialNo'] == 'BUILTIN' ? 'false' : 'true') : null,
             ])))->filter();
+    }
+
+    /**
+     * MX devices report optics of FPC 1 and up below a PIC that does not exist or is in another FPC.
+     * The optic belongs to the PIC with the same location (FPC/PIC) in its description.
+     *
+     * @param  Collection<int, EntPhysical>  $entPhysical
+     * @return Collection<int, EntPhysical>
+     */
+    public static function repairPortParents(Collection $entPhysical): Collection
+    {
+        $entities = $entPhysical->keyBy('entPhysicalIndex');
+        $pics = $entPhysical->groupBy(fn (EntPhysical $entity): string => preg_match('#^PIC: .* @ (\d+/\d+)/\*$#', (string) $entity->entPhysicalDescr, $matches) ? $matches[1] : '');
+
+        foreach ($entPhysical->where('entPhysicalClass', 'port') as $port) {
+            if (! preg_match('#@ (\d+/\d+)/\d+$#', (string) $port->entPhysicalDescr, $matches)) {
+                continue;
+            }
+
+            $location = $matches[1];
+            $parent = $entities->get($port->entPhysicalContainedIn);
+            if ($pics->get($location)?->count() === 1 && ! str_contains((string) $parent?->entPhysicalDescr, "@ $location/")) {
+                $port->entPhysicalContainedIn = $pics->get($location)->first()->entPhysicalIndex;
+            }
+        }
+
+        return $entPhysical;
     }
 
     public function pollSlas($slas): void
