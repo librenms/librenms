@@ -40,6 +40,7 @@ class CustomoidRequest extends FormRequest
             'limit_low' => 'nullable|numeric',
             'limit_low_warn' => 'nullable|numeric',
             'alerts' => 'nullable|in:on,off',
+            'show_percentile' => 'sometimes|boolean',
             'passed' => 'nullable|in:on,off',
         ];
 

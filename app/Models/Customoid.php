@@ -22,6 +22,7 @@ class Customoid extends DeviceRelatedModel
         'customoid_limit_low',
         'customoid_limit_low_warn',
         'customoid_alert',
+        'customoid_show_percentile',
         'customoid_passed',
         'user_func',
     ];

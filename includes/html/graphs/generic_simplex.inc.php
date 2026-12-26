@@ -6,7 +6,7 @@ require 'includes/html/graphs/common.inc.php';
 
 $multiplier ??= false;
 $print_total ??= false;
-$percentile ??= false;
+$has_percentile = is_numeric($percentile ?? null);
 $unit_text ??= '';
 $line_text ??= '';
 $previous = $graph_params->visible('previous');
@@ -29,8 +29,8 @@ if ($print_total) {
     $rrd_options[] = 'VDEF:' . $ds . '_total=' . $ds . ',TOTAL';
 }
 
-if ($percentile) {
-    $rrd_options[] = 'VDEF:' . $ds . '_percentile=' . $ds . ',' . $percentile . ',PERCENT';
+if ($has_percentile) {
+    $rrd_options[] = 'VDEF:' . $ds . '_percentile=' . $ds . ',' . $percentile . ',PERCENTNAN';
 }
 
 if ($previous) {
@@ -51,8 +51,8 @@ if ($previous) {
         $rrd_options[] = 'VDEF:' . $ds . '_totalX=' . $ds . ',TOTAL';
     }
 
-    if ($percentile) {
-        $rrd_options[] = 'VDEF:' . $ds . '_percentileX=' . $ds . ',' . $percentile . ',PERCENT';
+    if ($has_percentile) {
+        $rrd_options[] = 'VDEF:' . $ds . '_percentileX=' . $ds . 'X,' . $percentile . ',PERCENTNAN';
     }
 
     // if ($graph_max)
@@ -63,7 +63,7 @@ if ($previous) {
 
 $rrd_options[] = 'AREA:' . $ds . '#' . $colour_area . ':';
 
-if ($percentile) {
+if ($has_percentile) {
     $rrd_options[] = 'COMMENT:' . $unit_text . 'Now       Ave      Max     ' . $percentile . 'th %\n';
 } else {
     $rrd_options[] = 'COMMENT:' . $unit_text . 'Now       Ave      Max\n';
@@ -74,7 +74,7 @@ $rrd_options[] = 'GPRINT:' . $ds . ':LAST:%6.' . $float_precision . 'lf%s';
 $rrd_options[] = 'GPRINT:' . $ds . ':AVERAGE:%6.' . $float_precision . 'lf%s';
 $rrd_options[] = 'GPRINT:' . $ds . ':MAX:%6.' . $float_precision . 'lf%s';
 
-if ($percentile) {
+if ($has_percentile) {
     $rrd_options[] = 'GPRINT:' . $ds . '_percentile:%6.' . $float_precision . 'lf%s';
 }
 
@@ -84,7 +84,7 @@ if ($print_total) {
     $rrd_options[] = 'GPRINT:' . $ds . '_total:Total" %6.' . $float_precision . 'lf%s"\\l';
 }
 
-if ($percentile) {
+if ($has_percentile) {
     $rrd_options[] = 'LINE1:' . $ds . '_percentile#aa0000';
 }
 

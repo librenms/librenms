@@ -302,6 +302,8 @@
   "Automatic Title": "自动产生标题",
   "Graph type": "图表类型",
   "Select a graph": "选择图表",
+  "Show :percentileth percentile": "显示第 :percentile 百分位线",
+  "Percentiles are hidden in the global graph settings.": "全局图表设置已隐藏百分位线。",
   "Show legend": "显示图例",
   "Date range": "日期范围",
   "One Hour": "1 小时",
