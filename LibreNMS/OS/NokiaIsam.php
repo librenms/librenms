@@ -32,10 +32,11 @@ use Brick\Math\BigInteger;
 use Illuminate\Support\Collection;
 use LibreNMS\Exceptions\DataSourceUnavailable;
 use LibreNMS\Interfaces\Discovery\Ipv4AddressDiscovery;
+use LibreNMS\Interfaces\OspfContext;
 use LibreNMS\Util\IPv4;
 use SnmpQuery;
 
-class NokiaIsam extends Generic implements Ipv4AddressDiscovery
+class NokiaIsam extends Generic implements Ipv4AddressDiscovery, OspfContext
 {
     protected function discoverPortData(): array
     {
@@ -103,6 +104,20 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery
         }
 
         return $rows;
+    }
+
+    /**
+     * The ihub context has the OSPF-MIB of the default routing instance (like the IP interfaces), but not every NT has it
+     *
+     * @inheritDoc
+     */
+    public function getOspfContexts(): array
+    {
+        $device = $this->getDevice();
+        // recorded by the port discovery, unknown until it ran
+        $hub = $device->getAttrib('ports_hub_context', 'ihub');
+
+        return $hub === 'ihub' && ! $device->vrfs->contains('context_name', 'ihub') ? ['', 'ihub'] : [''];
     }
 
     /**
