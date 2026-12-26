@@ -48,7 +48,7 @@ class Notification extends Model
         'datetime',
     ];
 
-    public static function boot(): void
+    protected static function boot(): void
     {
         parent::boot();
 

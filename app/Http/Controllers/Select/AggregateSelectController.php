@@ -71,7 +71,7 @@ abstract class AggregateSelectController extends SelectController
         return $this->formatResponse($groups, $hasMore);
     }
 
-    public function baseQuery(Request $request): Builder
+    protected function baseQuery(Request $request): Builder
     {
         return Model::query(); // unused
     }
