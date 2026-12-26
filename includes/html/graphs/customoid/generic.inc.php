@@ -1,6 +1,6 @@
 <?php
 
-$rrd_filename = Rrd::name($device['hostname'], [$type, $subtype]);
+$rrd_filename = Rrd::name($device['hostname'], [$type, isset($customoid) ? $customoid->customoid_descr : $subtype]);
 
 require 'includes/html/graphs/common.inc.php';
 
