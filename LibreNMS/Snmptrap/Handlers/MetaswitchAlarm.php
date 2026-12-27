@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * MetaswitchAlarm.php
  *
@@ -35,12 +37,7 @@ use LibreNMS\Snmptrap\Trap;
 
 class MetaswitchAlarm implements SnmptrapHandler
 {
-    /**
-     * @param  Device  $device
-     * @param  Trap  $trap
-     * @return void
-     */
-    public function handle(Device $device, Trap $trap)
+    public function handle(Device $device, Trap $trap): void
     {
         $name = $this->value($trap, 'alarmTrapDisplayName') ?: $this->value($trap, 'alarmTrapElementName') ?: 'unknown object';
         $group = $this->value($trap, 'alarmTrapGroupDisplay');
