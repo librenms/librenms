@@ -192,6 +192,10 @@ skip_values:
 Supported `op` values:
 `=`, `!=`, `==`, `!==`, `<`, `<=`, `>`, `>=`, `starts`, `not_starts`, `ends`, `not_ends`, `contains`, `not_contains`, `regex`, `not_regex`, `in_array`, `not_in_array`, `exists`.
 
+### 8. When YAML Is Not Enough
+
+Add a method with the `#[DiscoversSensors]` attribute to `LibreNMS/OS/<Os>.php`. Call `throwIfConnectionError()` on the queries that decide which sensors exist, so a timeout does not delete them. See "Advanced health discovery" in `doc/Developing/os/Health-Information.md`.
+
 ---
 
 ## Step 4: Create Test Data
@@ -216,6 +220,12 @@ Use the exact name of the snmprec file, without the extension:
 ./lnms dev:generate-test-data <os>_<model>
 ```
 > **Note**: The argument is a file name prefix that matches existing JSON fixtures. To create a new fixture, you must give the exact snmprec file name. Otherwise the tool finds no fixtures and exits with an error.
+
+### 3. Review the JSON
+
+Tests only prove that the JSON matches the code, not that it is right:
+- Check each new or changed value against the MIB units and what is realistic. A 450 °C reading needs a `divisor`.
+- For an existing OS, run `git diff tests/data` and look for changed indexes or types. They lose history.
 
 ---
 
@@ -246,5 +256,10 @@ Validate the discovery YAML against the schema:
 php vendor/bin/phpunit --filter testDiscoveryDefinitionSchema tests/Unit/YamlSchemaTest.php
 ```
 Use `--filter testOSDefinitionSchema` for detection YAML.
+
+If you added or changed MIBs, test the whole vendor directory, as CI does:
+```bash
+vendor/bin/phpunit --group mibs --filter '/testMib.*"<vendor>["\/]/' tests/Unit/MibTest.php
+```
 
 If a sensor discovers on the real device but is missing from the generated test data, check whether its OID is the last entry in the `.snmprec`. snmpsim answers a bulk walk of the final OID with end-of-MIB, which some modules do not handle.
