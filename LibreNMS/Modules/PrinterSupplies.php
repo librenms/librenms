@@ -76,16 +76,15 @@ class PrinterSupplies implements Module
 
         $levels = $this->discoveryLevels($device_array, $contexts);
         $os_levels = $this->osLevels($os, $levels);
-        if ($os_levels === null) {
-            return;
-        }
-        foreach ($levels as $supply) {
-            $supply->supply_current = $os_levels[$supply->getCompositeKey()] ?? $supply->supply_current;
-        }
+        if ($os_levels !== null) {
+            foreach ($levels as $supply) {
+                $supply->supply_current = $os_levels[$supply->getCompositeKey()] ?? $supply->supply_current;
+            }
 
-        ModuleModelObserver::observe(PrinterSupply::class, __('Printer Supplies'));
-        $this->syncModelsByGroup($device, 'printerSupplies', $levels, [['supply_type', '!=', 'input']]);
-        ModuleModelObserver::done();
+            ModuleModelObserver::observe(PrinterSupply::class, __('Printer Supplies'));
+            $this->syncModelsByGroup($device, 'printerSupplies', $levels, [['supply_type', '!=', 'input']]);
+            ModuleModelObserver::done();
+        }
 
         ModuleModelObserver::observe(PrinterSupply::class, __('Tray Paper Level'));
         $papers = $this->discoveryPapers($contexts);
@@ -103,13 +102,13 @@ class PrinterSupplies implements Module
         $device = $os->getDeviceArray();
         $toner_data = $os->getDevice()->printerSupplies;
 
-        if (empty($toner_data)) {
-            return; // no data to poll
-        }
-
         $os_levels = $this->osLevels($os, $toner_data);
         if ($os_levels === null) {
-            return;
+            $toner_data = $toner_data->where('supply_type', 'input');
+        }
+
+        if ($toner_data->isEmpty()) {
+            return; // no data to poll
         }
 
         $toner_snmp = [];
@@ -205,7 +204,7 @@ class PrinterSupplies implements Module
         try {
             return $os->getPrinterSuppliesLevels($supplies);
         } catch (SnmpConnectionException $e) {
-            Log::warning('Device did not answer, printer supplies were not updated: ' . $e->getMessage());
+            Log::warning('Device did not answer, supply levels were not updated: ' . $e->getMessage());
 
             return null;
         }

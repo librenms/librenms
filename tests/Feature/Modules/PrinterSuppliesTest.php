@@ -32,7 +32,7 @@ final class PrinterSuppliesTest extends DBTestCase
         $this->mockSnmp(new SnmpResponse(['BROTHER-MIB::brInfoMaintenance.0' => $maintenance]), $drumLevel);
         (new PrinterSupplies)->discover($os);
 
-        $this->assertSame($expected, $os->getDevice()->printerSupplies()->orderBy('supply_index')->pluck('supply_current', 'supply_type')->all());
+        $this->assertSame($expected, $os->getDevice()->printerSupplies()->where('supply_type', '!=', 'input')->orderBy('supply_index')->pluck('supply_current', 'supply_type')->all());
     }
 
     /**
@@ -46,17 +46,23 @@ final class PrinterSuppliesTest extends DBTestCase
         ];
     }
 
-    public function testBrotherLevelsAreKeptWhenThePrinterDoesNotAnswer(): void
+    public function testBrotherUpdatesOnlyTheTraysWithoutMaintenanceInfo(): void
     {
         $os = $this->brother();
-        $toner = PrinterSupply::factory()->for($os->getDevice())->create(['supply_index' => 1, 'supply_descr' => 'Black Toner Cartridge', 'supply_current' => 10]);
+        $toner = PrinterSupply::factory()->for($os->getDevice())->create(['supply_index' => 1, 'supply_type' => 'toner', 'supply_descr' => 'Black Toner Cartridge', 'supply_current' => 10]);
+        $trays = $os->getDevice()->printerSupplies()->where('supply_type', 'input');
 
         $this->mockSnmp(new SnmpResponse([], 'Timeout: No Response from udp:192.0.2.1:161', 1));
         (new PrinterSupplies)->discover($os);
         $this->assertSame(10, $toner->refresh()->supply_current);
+        $this->assertSame(['Tray 1' => 50], $trays->pluck('supply_current', 'supply_descr')->all());
 
-        (new PrinterSupplies)->poll($os, Mockery::mock(DataStorageInterface::class));
+        $datastore = Mockery::mock(DataStorageInterface::class);
+        $datastore->shouldReceive('put')->once();
+        $os->getDevice()->unsetRelation('printerSupplies');
+        (new PrinterSupplies)->poll($os, $datastore);
         $this->assertSame(10, $toner->refresh()->supply_current);
+        $this->assertSame(['Tray 1' => 20], $trays->pluck('supply_current', 'supply_descr')->all());
     }
 
     private function brother(): OS
@@ -73,6 +79,7 @@ final class PrinterSuppliesTest extends DBTestCase
         $query = Mockery::mock(SnmpQueryBuilder::class);
         $query->shouldReceive('hideMib', 'enumStrings', 'context', 'device', 'numeric')->andReturnSelf();
         $query->shouldReceive('get')->with('BROTHER-MIB::brInfoMaintenance.0')->andReturn($maintenance);
+        $query->shouldReceive('get')->with(Mockery::type('array'))->andReturn(new SnmpResponse(['.1.3.6.1.2.1.43.8.2.1.10.1.1' => '50']));
         $query->shouldReceive('get')->andReturn(new SnmpResponse([]));
         $query->shouldReceive('walk')->andReturn(new SnmpResponse([
             'prtMarkerSuppliesType[1][1]' => 'toner',
@@ -83,7 +90,11 @@ final class PrinterSuppliesTest extends DBTestCase
             'prtMarkerSuppliesMaxCapacity[1][2]' => '12000',
             'prtMarkerSuppliesLevel[1][1]' => '-3',
             'prtMarkerSuppliesLevel[1][2]' => (string) $drumLevel,
-        ]), new SnmpResponse([]));
+        ]), new SnmpResponse([
+            'prtInputName[1][1]' => 'Tray 1',
+            'prtInputCurrentLevel[1][1]' => '125',
+            'prtInputMaxCapacity[1][1]' => '250',
+        ]));
         $this->app->instance(SnmpQueryBuilder::class, $query);
     }
 }
