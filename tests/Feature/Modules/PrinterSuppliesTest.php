@@ -1,0 +1,89 @@
+<?php
+
+declare(strict_types=1);
+
+namespace LibreNMS\Tests\Feature\Modules;
+
+use App\Facades\DeviceCache;
+use App\Models\Device;
+use App\Models\PrinterSupply;
+use Illuminate\Foundation\Testing\DatabaseTransactions;
+use LibreNMS\Data\Source\Snmp\SnmpQueryBuilder;
+use LibreNMS\Data\Source\Snmp\SnmpResponse;
+use LibreNMS\Interfaces\Data\DataStorageInterface;
+use LibreNMS\Modules\PrinterSupplies;
+use LibreNMS\OS;
+use LibreNMS\Tests\DBTestCase;
+use Mockery;
+use PHPUnit\Framework\Attributes\DataProvider;
+
+final class PrinterSuppliesTest extends DBTestCase
+{
+    use DatabaseTransactions;
+
+    /**
+     * @param  array<string, int>  $expected
+     */
+    #[DataProvider('brotherMaintenance')]
+    public function testBrotherLevelsComeFromMaintenanceInfo(string $maintenance, int $drumLevel, array $expected): void
+    {
+        $os = $this->brother();
+
+        $this->mockSnmp(new SnmpResponse(['BROTHER-MIB::brInfoMaintenance.0' => $maintenance]), $drumLevel);
+        (new PrinterSupplies)->discover($os);
+
+        $this->assertSame($expected, $os->getDevice()->printerSupplies()->orderBy('supply_index')->pluck('supply_current', 'supply_type')->all());
+    }
+
+    /**
+     * @return array<string, array{string, int, array<string, int>}>
+     */
+    public static function brotherMaintenance(): array
+    {
+        return [
+            'worn out drum' => ["41 01 04 00 00 00 00 11 01 04 00 00 54 D5 6F 01 \n04 00 00 16 A8 FF", 0, ['toner' => 58, 'opc' => 0]],
+            'older model with short values' => ['11 01 04 00 00 61 A8 31 01 01 01 41 01 01 01 FF', 6000, ['toner' => 50, 'opc' => 50]],
+        ];
+    }
+
+    public function testBrotherLevelsAreKeptWhenThePrinterDoesNotAnswer(): void
+    {
+        $os = $this->brother();
+        $toner = PrinterSupply::factory()->for($os->getDevice())->create(['supply_index' => 1, 'supply_descr' => 'Black Toner Cartridge', 'supply_current' => 10]);
+
+        $this->mockSnmp(new SnmpResponse([], 'Timeout: No Response from udp:192.0.2.1:161', 1));
+        (new PrinterSupplies)->discover($os);
+        $this->assertSame(10, $toner->refresh()->supply_current);
+
+        (new PrinterSupplies)->poll($os, Mockery::mock(DataStorageInterface::class));
+        $this->assertSame(10, $toner->refresh()->supply_current);
+    }
+
+    private function brother(): OS
+    {
+        $device = Device::factory()->create(['os' => 'brother']);
+        DeviceCache::setPrimary($device->device_id);
+        $deviceArray = DeviceCache::refresh($device->device_id)->toArray();
+
+        return OS::make($deviceArray);
+    }
+
+    private function mockSnmp(SnmpResponse $maintenance, int $drumLevel = 6000): void
+    {
+        $query = Mockery::mock(SnmpQueryBuilder::class);
+        $query->shouldReceive('hideMib', 'enumStrings', 'context', 'device', 'numeric')->andReturnSelf();
+        $query->shouldReceive('get')->with('BROTHER-MIB::brInfoMaintenance.0')->andReturn($maintenance);
+        $query->shouldReceive('get')->andReturn(new SnmpResponse([]));
+        $query->shouldReceive('walk')->andReturn(new SnmpResponse([
+            'prtMarkerSuppliesType[1][1]' => 'toner',
+            'prtMarkerSuppliesType[1][2]' => 'opc',
+            'prtMarkerSuppliesDescription[1][1]' => 'Black Toner Cartridge',
+            'prtMarkerSuppliesDescription[1][2]' => 'Drum Unit',
+            'prtMarkerSuppliesMaxCapacity[1][1]' => '-2',
+            'prtMarkerSuppliesMaxCapacity[1][2]' => '12000',
+            'prtMarkerSuppliesLevel[1][1]' => '-3',
+            'prtMarkerSuppliesLevel[1][2]' => (string) $drumLevel,
+        ]), new SnmpResponse([]));
+        $this->app->instance(SnmpQueryBuilder::class, $query);
+    }
+}

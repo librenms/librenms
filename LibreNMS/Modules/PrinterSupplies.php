@@ -31,9 +31,11 @@ use Illuminate\Support\Str;
 use LibreNMS\DB\SyncsModels;
 use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Enum\Severity;
+use LibreNMS\Exceptions\SnmpConnectionException;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Module;
 use LibreNMS\Interfaces\PrinterSuppliesContext;
+use LibreNMS\Interfaces\PrinterSuppliesLevels;
 use LibreNMS\OS;
 use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\Traits\RequiresPollingMethod;
@@ -72,8 +74,16 @@ class PrinterSupplies implements Module
         $device_array = $os->getDeviceArray();
         $contexts = $os instanceof PrinterSuppliesContext ? $os->getPrinterSuppliesContexts() : [''];
 
-        ModuleModelObserver::observe(PrinterSupply::class, __('Printer Supplies'));
         $levels = $this->discoveryLevels($device_array, $contexts);
+        $os_levels = $this->osLevels($os, $levels);
+        if ($os_levels === null) {
+            return;
+        }
+        foreach ($levels as $supply) {
+            $supply->supply_current = $os_levels[$supply->getCompositeKey()] ?? $supply->supply_current;
+        }
+
+        ModuleModelObserver::observe(PrinterSupply::class, __('Printer Supplies'));
         $this->syncModelsByGroup($device, 'printerSupplies', $levels, [['supply_type', '!=', 'input']]);
         ModuleModelObserver::done();
 
@@ -97,6 +107,11 @@ class PrinterSupplies implements Module
             return; // no data to poll
         }
 
+        $os_levels = $this->osLevels($os, $toner_data);
+        if ($os_levels === null) {
+            return;
+        }
+
         $toner_snmp = [];
         $contexts = $os instanceof PrinterSuppliesContext ? $os->getPrinterSuppliesContexts() : [''];
         foreach ($contexts as $context) {
@@ -113,7 +128,7 @@ class PrinterSupplies implements Module
 
         foreach ($toner_data as $toner) {
             $raw_toner = $toner_snmp[$toner['supply_oid']] ?? null;
-            $tonerperc = self::getTonerLevel($device, $raw_toner, $toner['supply_capacity'] ?? null);
+            $tonerperc = $os_levels[$toner->getCompositeKey()] ?? self::getTonerLevel($device, $raw_toner, $toner['supply_capacity'] ?? null);
             Log::info('Checking toner ' . $toner['supply_descr'] . "... $tonerperc %");
 
             $tags = [
@@ -175,6 +190,25 @@ class PrinterSupplies implements Module
             'printer_supplies' => $device->printerSupplies()->orderBy('supply_oid')->orderBy('supply_index')
                 ->get()->map->makeHidden(['device_id', 'supply_id']),
         ];
+    }
+
+    /**
+     * @param  Collection<int, PrinterSupply>  $supplies
+     * @return array<string, float>|null null when the device did not answer
+     */
+    private function osLevels(OS $os, Collection $supplies): ?array
+    {
+        if (! $os instanceof PrinterSuppliesLevels) {
+            return [];
+        }
+
+        try {
+            return $os->getPrinterSuppliesLevels($supplies);
+        } catch (SnmpConnectionException $e) {
+            Log::warning('Device did not answer, printer supplies were not updated: ' . $e->getMessage());
+
+            return null;
+        }
     }
 
     /**
