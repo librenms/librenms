@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * CiscoDHCPServerTrapTest.php
  *
@@ -32,8 +34,6 @@ final class CiscoDHCPServerTrapTest extends SnmpTrapTestCase
 {
     /**
      * Test CiscoDHCPServer trap handles
-     *
-     * @return void
      */
     #[TestDox('Cisco DHCP server free address high')]
     public function testCiscoDHCPServerFreeAddressHigh(): void

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Graphs\Port;
 
 use App\Data\Graphing\GraphParameters;
@@ -23,7 +25,7 @@ use LibreNMS\Exceptions\InvalidGraphInput;
 use LibreNMS\Tests\TestCase;
 use PHPUnit\Framework\Attributes\TestWith;
 
-class AtmvpGraphsTest extends TestCase
+final class AtmvpGraphsTest extends TestCase
 {
     use RefreshDatabase;
 

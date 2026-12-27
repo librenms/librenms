@@ -31,13 +31,15 @@ $oids = SnmpQuery::cache()->hideMib()->walk('RADLAN-PHY-MIB::rlPhyTestGetResult'
 foreach ($oids as $ifIndex => $data) {
     if (isset($data['rlPhyTestGetResult']['rlPhyTestTableTransceiverTemp'])) {
         $value = $data['rlPhyTestGetResult']['rlPhyTestTableTransceiverTemp'] / $divisor;
-        $low_limit = $low_warn_limit = 5;
-        $high_warn_limit = $high_limit = 70;
+        $low_limit = 5;
+        $low_warn_limit = 5;
+        $high_warn_limit = 70;
+        $high_limit = 70;
         $port = PortCache::getByIfIndex($ifIndex, $device['device_id']);
         $descr = $port?->ifName;
         $oid = '.1.3.6.1.4.1.89.90.1.2.1.3.' . $ifIndex . '.5';
 
-        app('sensor-discovery')->discover(new \App\Models\Sensor([
+        app('sensor-discovery')->discover(new App\Models\Sensor([
             'poller_type' => 'snmp',
             'sensor_class' => 'temperature',
             'sensor_oid' => $oid,

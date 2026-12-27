@@ -101,7 +101,7 @@ class Ipv6NdTableController extends TableController
     {
         $addresses = collect($paginator->items())
             ->map(fn (Ipv6Nd $entry) => IPv6::parse($entry->ipv6_address, true))
-            ->filter(fn ($address) => $address instanceof IPv6)
+            ->filter(fn ($address): bool => $address instanceof IPv6)
             ->map->uncompressed()
             ->unique();
 
@@ -112,7 +112,7 @@ class Ipv6NdTableController extends TableController
             ->groupBy('ipv6_address')
             ->with('port.device.location', 'port.device.pollingMethods')
             ->get()
-            ->mapWithKeys(fn (Ipv6Address $address) => [strtolower($address->ipv6_address) => $address->port])
+            ->mapWithKeys(fn (Ipv6Address $address): array => [strtolower($address->ipv6_address) => $address->port])
             ->all();
 
         return parent::formatResponse($paginator);

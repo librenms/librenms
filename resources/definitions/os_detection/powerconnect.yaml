@@ -1,6 +1,8 @@
 os: powerconnect
 text: 'Dell PowerConnect'
-ifname: true
+ports:
+    label:
+        source: ifName
 type: network
 icon: dell
 over:

@@ -2,6 +2,7 @@ os: clearpass
 text: 'Aruba Clearpass'
 type: security
 icon: aruba
+mib_dir: arubaos
 over:
     - { graph: device_bits, text: 'Device Traffic' }
     - { graph: device_storage, text: Storage }

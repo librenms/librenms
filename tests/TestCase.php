@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests;
 
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
@@ -20,7 +22,7 @@ abstract class TestCase extends BaseTestCase
             : $dir;
     }
 
-    public function dbSetUp()
+    public function dbSetUp(): void
     {
         if (getenv('DBTEST')) {
             \LibreNMS\DB\Eloquent::DB()->beginTransaction();
@@ -29,7 +31,7 @@ abstract class TestCase extends BaseTestCase
         }
     }
 
-    public function dbTearDown()
+    public function dbTearDown(): void
     {
         if (getenv('DBTEST')) {
             try {

@@ -48,7 +48,7 @@ IMPORTS
         FROM SNMPv2-TC
     SnmpAdminString
         FROM SNMP-FRAMEWORK-MIB
-    MplsVpnId
+    MplsVpnName
         FROM MPLS-VPN-MIB
     CiscoNetworkProtocol,
     CiscoPort
@@ -1629,7 +1629,7 @@ CseFlowMcastQueryEntry ::= SEQUENCE {
         cseFlowMcastQueryRows       Integer32,
         cseFlowMcastQueryStatus     RowStatus,
         cseFlowMcastQueryCreateTime TimeStamp,
-        cseFlowMcastQueryMvrf       MplsVpnId,
+        cseFlowMcastQueryMvrf       MplsVpnName,
         cseFlowMcastQueryAddrType   InetAddressType,
         cseFlowMcastQuerySource     InetAddress,
         cseFlowMcastQueryGroup      InetAddress
@@ -1877,7 +1877,7 @@ cseFlowMcastQueryCreateTime OBJECT-TYPE
     ::= { cseFlowMcastQueryEntry 12 }
 
 cseFlowMcastQueryMvrf OBJECT-TYPE
-    SYNTAX          MplsVpnId
+    SYNTAX          MplsVpnName
     MAX-ACCESS      read-create
     STATUS          current
     DESCRIPTION
@@ -1997,7 +1997,7 @@ CseFlowMcastResultEntry ::= SEQUENCE {
         cseFlowMcastResultDstVlans2k OCTET STRING,
         cseFlowMcastResultDstVlans3k OCTET STRING,
         cseFlowMcastResultDstVlans4k OCTET STRING,
-        cseFlowMcastResultMvrf       MplsVpnId,
+        cseFlowMcastResultMvrf       MplsVpnName,
         cseFlowMcastResultAddrType   InetAddressType,
         cseFlowMcastResultGroup      InetAddress,
         cseFlowMcastResultSource     InetAddress,
@@ -2182,7 +2182,7 @@ cseFlowMcastResultDstVlans4k OBJECT-TYPE
     ::= { cseFlowMcastResultEntry 14 }
 
 cseFlowMcastResultMvrf OBJECT-TYPE
-    SYNTAX          MplsVpnId
+    SYNTAX          MplsVpnName
     MAX-ACCESS      read-only
     STATUS          current
     DESCRIPTION

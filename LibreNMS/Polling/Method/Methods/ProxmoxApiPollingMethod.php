@@ -97,6 +97,9 @@ final class ProxmoxApiPollingMethod extends PollingMethod
         return new ProxmoxApiDataSource($config, (string) $result->stat('cluster_id'));
     }
 
+    /**
+     * @return SecretType[]
+     */
     public function secretTypes(): array
     {
         return [SecretType::ProxmoxApi];

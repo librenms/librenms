@@ -9,5 +9,6 @@ discovery:
     -
         sysObjectID:
             - .0.0
+        # MQX RTCS default sysDescr uses hex (0x..) version fields; Voltronic cards use decimal
         sysDescr_regex:
-            - '/^RTCS /'
+            - '/^RTCS version 0x/'

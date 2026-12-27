@@ -2,8 +2,13 @@ os: vyos
 text: VyOS
 group: unix
 type: network
-ifname: true
+ports:
+    label:
+        source: ifName
 mib_dir: vyos
+sensors:
+    sources:
+        lm-sensors: true
 over:
     - { graph: device_bits, text: 'Device Traffic' }
     - { graph: device_processor, text: 'Processor Usage' }

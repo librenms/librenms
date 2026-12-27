@@ -3,7 +3,9 @@ text: 'Alliedware Plus'
 type: network
 icon: alliedtelesis
 group: alliedtelesis
-ifname: true
+ports:
+    label:
+        source: ifName
 over:
     - { graph: device_bits, text: Traffic }
 discovery:

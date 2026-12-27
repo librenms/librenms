@@ -32,6 +32,7 @@ use LibreNMS\Interfaces\Discovery\Sensors\WirelessRateDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessRssiDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessSnrDiscovery;
 use LibreNMS\OS;
+use LibreNMS\Ports\IfMibParser;
 use SnmpQuery;
 
 class Tachyon extends OS implements
@@ -44,9 +45,9 @@ class Tachyon extends OS implements
     WirelessDistanceDiscovery
 {
     /**
-     * Discover wireless clients.
+     * @return WirelessSensor[]
      */
-    public function discoverWirelessClients()
+    public function discoverWirelessClients(): array
     {
         $sensors = [];
         $oid = '.1.3.6.1.4.1.57344.1.2.5.0';
@@ -67,9 +68,9 @@ class Tachyon extends OS implements
     }
 
     /**
-     * Discover wireless frequency.
+     * @return WirelessSensor[]
      */
-    public function discoverWirelessFrequency()
+    public function discoverWirelessFrequency(): array
     {
         $sensors = [];
         $data = SnmpQuery::cache()->numericIndex()->walk('TACHYON-MIB::wirelessRadioTable')->valuesByIndex();
@@ -97,9 +98,9 @@ class Tachyon extends OS implements
      * Discover wireless TX power.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered.
      *
-     * @return array
+     * @return WirelessSensor[]
      */
-    public function discoverWirelessPower()
+    public function discoverWirelessPower(): array
     {
         $sensors = [];
         $data = SnmpQuery::cache()->numericIndex()->walk('TACHYON-MIB::wirelessRadioTable')->valuesByIndex();
@@ -127,9 +128,9 @@ class Tachyon extends OS implements
      * Discover wireless RX RSSI.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered.
      *
-     * @return array
+     * @return WirelessSensor[]
      */
-    public function discoverWirelessRssi()
+    public function discoverWirelessRssi(): array
     {
         $sensors = [];
         $data = SnmpQuery::cache()->numericIndex()->walk('TACHYON-MIB::wirelessPeersTable')->valuesByIndex();
@@ -158,9 +159,9 @@ class Tachyon extends OS implements
      * Discover wireless TX/RX rates.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered.
      *
-     * @return array
+     * @return WirelessSensor[]
      */
-    public function discoverWirelessRate()
+    public function discoverWirelessRate(): array
     {
         $sensors = [];
         $data = SnmpQuery::cache()->numericIndex()->walk('TACHYON-MIB::wirelessPeersTable')->valuesByIndex();
@@ -203,9 +204,9 @@ class Tachyon extends OS implements
      * Discover wireless link distance.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered.
      *
-     * @return array
+     * @return WirelessSensor[]
      */
-    public function discoverWirelessDistance()
+    public function discoverWirelessDistance(): array
     {
         $sensors = [];
         $data = SnmpQuery::cache()->numericIndex()->walk('TACHYON-MIB::wirelessPeersTable')->valuesByIndex();
@@ -231,12 +232,11 @@ class Tachyon extends OS implements
     }
 
     /**
-     * Discover wireless SNR.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered.
      *
-     * @return array
+     * @return WirelessSensor[]
      */
-    public function discoverWirelessSnr()
+    public function discoverWirelessSnr(): array
     {
         $sensors = [];
         $data = SnmpQuery::cache()->numericIndex()->walk('TACHYON-MIB::wirelessPeersTable')->valuesByIndex();
@@ -259,5 +259,30 @@ class Tachyon extends OS implements
         }
 
         return $sensors;
+    }
+
+    protected function modifyPortData(array $rows): array
+    {
+        $peers = [];
+        SnmpQuery::walk('TACHYON-MIB::wirelessPeersTable')->throwIfFailed()
+            ->mapTable(function (array $values, string ...$indexes) use (&$peers): void {
+                $status = ($values['TACHYON-MIB::wirelessPeerLinkUptime'] ?? 0) > 0 ? 'up' : 'down';
+                $peers[1000 + (int) filter_var(implode('', $indexes), FILTER_SANITIZE_NUMBER_INT)] = IfMibParser::map($values, [
+                    'ifName' => 'TACHYON-MIB::wirelessPeerName',
+                    'ifDescr' => 'TACHYON-MIB::wirelessPeerName',
+                    'ifInOctets' => 'TACHYON-MIB::wirelessPeerRxBytes',
+                    'ifOutOctets' => 'TACHYON-MIB::wirelessPeerTxBytes',
+                    'ifInUcastPkts' => 'TACHYON-MIB::wirelessPeerRxPackets',
+                    'ifOutUcastPkts' => 'TACHYON-MIB::wirelessPeerTxPackets',
+                ]) + [
+                    'ifType' => 'ieee80211',
+                    'ifSpeed' => ($values['TACHYON-MIB::wirelessPeerTxRate'] ?? 0) * 1000000,
+                    'ifPhysAddress' => $values['TACHYON-MIB::wirelessPeerMac'] ?? '',
+                    'ifOperStatus' => $status,
+                    'ifAdminStatus' => $status,
+                ];
+            });
+
+        return array_replace($rows, $peers);
     }
 }

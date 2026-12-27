@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -19,7 +21,7 @@ class DeviceFactory extends Factory
             'type' => $this->faker->randomElement(array_column(DeviceType::cases(), 'value')),
             'sysDescr' => $this->faker->text(64),
             'status' => $status = random_int(0, 1),
-            'status_reason' => $status == 0 ? $this->faker->randomElement(['snmp', 'icmp']) : '', // allow invalid states?
+            'status_reason' => $status === 0 ? $this->faker->randomElement(['snmp', 'icmp']) : '', // allow invalid states?
         ];
     }
 }

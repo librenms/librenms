@@ -149,7 +149,7 @@ class Ciscowlc extends Cisco implements
      *
      * @return array Sensors
      */
-    public function discoverWirelessClients()
+    public function discoverWirelessClients(): array
     {
         $counts = SnmpQuery::walk('AIRESPACE-WIRELESS-MIB::bsnDot11EssNumberOfMobileStations')->pluck();
         if (empty($counts)) {

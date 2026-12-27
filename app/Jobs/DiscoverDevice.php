@@ -36,7 +36,10 @@ use Throwable;
 class DiscoverDevice implements ShouldQueue, ShouldBeUnique
 {
     use DeviceJob;
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+    use Dispatchable;
+    use InteractsWithQueue;
+    use Queueable;
+    use SerializesModels;
 
     private array $deviceArray;
     private ?Device $device = null;

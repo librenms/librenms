@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Observers;
 
 use App\Models\User;
@@ -9,9 +11,6 @@ class UserObserver
 {
     /**
      * Handle the user "deleted" event.
-     *
-     * @param  User  $user
-     * @return void
      */
     public function deleted(User $user): void
     {

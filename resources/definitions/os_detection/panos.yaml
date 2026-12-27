@@ -1,4 +1,7 @@
 os: panos
+nvd:
+    vendor: paloaltonetworks
+    product: pan-os
 text: PanOS
 type: firewall
 icon: panos

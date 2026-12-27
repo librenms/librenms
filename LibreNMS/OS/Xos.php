@@ -80,13 +80,13 @@ class Xos extends Shared\Extreme implements NeighborPortResolution, VlanDiscover
         }
 
         return SnmpQuery::walk(['EXTREME-VLAN-MIB::extremeVlanIfDescr', 'EXTREME-VLAN-MIB::extremeVlanIfVlanId'])
-            ->mapTable(fn ($row, $vlanIfIndex) => new Vlan([
+            ->mapTable(fn ($row, $vlanIfIndex): Vlan => new Vlan([
                 'vlan_vlan' => $row['EXTREME-VLAN-MIB::extremeVlanIfVlanId'] ?? null,
                 'vlan_name' => $row['EXTREME-VLAN-MIB::extremeVlanIfDescr'] ?? null,
                 'vlan_domain' => 1,
                 'vlan_type' => null,
             ]))
-            ->filter(fn (Vlan $vlan) => $vlan->vlan_vlan !== null)
+            ->filter(fn (Vlan $vlan): bool => $vlan->vlan_vlan !== null)
             ->values();
     }
 

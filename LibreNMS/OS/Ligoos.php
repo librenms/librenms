@@ -39,7 +39,10 @@ class Ligoos extends OS implements
     WirelessNoiseFloorDiscovery,
     WirelessQualityDiscovery
 {
-    public function discoverWirelessClients()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessClients(): array
     {
         $sensors = [];
         $data = SnmpQuery::cache()->walk('LIGO-WIRELESS-MIB::ligoWiIfConfTable')->table(1);
@@ -60,7 +63,10 @@ class Ligoos extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessFrequency()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessFrequency(): array
     {
         $sensors = [];
         $data = SnmpQuery::cache()->walk('LIGO-WIRELESS-MIB::ligoWiIfConfTable')->table(1);
@@ -81,7 +87,10 @@ class Ligoos extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessNoiseFloor()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessNoiseFloor(): array
     {
         $sensors = [];
         $data = SnmpQuery::cache()->walk('LIGO-WIRELESS-MIB::ligoWiIfConfTable')->table(1);
@@ -102,7 +111,10 @@ class Ligoos extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessQuality()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessQuality(): array
     {
         $sensors = [];
         $data = SnmpQuery::cache()->walk('LIGO-WIRELESS-MIB::ligoWiIfConfTable')->table(1);

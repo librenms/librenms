@@ -61,7 +61,7 @@ class OspfController extends Controller
             ->where('ospfIfAdminStat', 'enabled')
             ->orderBy('ospfIfAreaId')
             ->get()
-            ->map(fn (OspfPort $p) => [
+            ->map(fn (OspfPort $p): array => [
                 'port' => $p->port,
                 'port_id' => $p->port_id,
                 'type' => $p->ospfIfType,
@@ -79,7 +79,7 @@ class OspfController extends Controller
     {
         return $device->ospfNbrs()
             ->get()
-            ->map(function (OspfNbr $nbr) {
+            ->map(function (OspfNbr $nbr): array {
                 $host = Ipv4Address::where('ipv4_address', $nbr->ospfNbrRtrId)
                     ->with('port.device')
                     ->first()
@@ -113,7 +113,7 @@ class OspfController extends Controller
 
         $instances = [];
         foreach ($device->ospfInstances()->with('areas')->get() as $instance) {
-            $areas = $instance->areas->map(fn (OspfArea $area) => [
+            $areas = $instance->areas->map(fn (OspfArea $area): array => [
                 'area_id' => $area->ospfAreaId,
                 'port_count' => $device->ospfPorts()->where('ospfIfAreaId', $area->ospfAreaId)->count(),
                 'port_count_enabled' => $device->ospfPorts()->where('ospfIfAdminStat', 'enabled')->where('ospfIfAreaId', $area->ospfAreaId)->count(),

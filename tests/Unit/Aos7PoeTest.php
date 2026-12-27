@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit;
 
 use App\Facades\DeviceCache;
@@ -13,7 +15,7 @@ use LibreNMS\Data\Source\Snmp\SnmpResponse;
 use LibreNMS\OS;
 use LibreNMS\Tests\TestCase;
 
-class Aos7PoeTest extends TestCase
+final class Aos7PoeTest extends TestCase
 {
     use DatabaseTransactions;
 

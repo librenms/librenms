@@ -26,8 +26,6 @@ abstract class SnmpFetch extends LnmsCommand
 
     /**
      * Create a new command instance.
-     *
-     * @return void
      */
     public function __construct()
     {
@@ -96,7 +94,7 @@ abstract class SnmpFetch extends LnmsCommand
 
                     continue 2;
                 case 'values':
-                    $values = array_map(fn ($value, $oid) => ["<fg=bright-blue>$oid</>", $value], $res->values(), array_keys($res->values()));
+                    $values = array_map(fn ($value, $oid): array => ["<fg=bright-blue>$oid</>", $value], $res->values(), array_keys($res->values()));
 
                     if (count($values) === 1) {
                         [$oid, $value] = array_pop($values);
@@ -105,7 +103,7 @@ abstract class SnmpFetch extends LnmsCommand
                         continue 2;
                     }
 
-                    $headers = $this->type == 'translate'
+                    $headers = $this->type === 'translate'
                         ? [__('commands.snmp:fetch.textual'), __('commands.snmp:fetch.numeric')]
                         : [__('commands.snmp:fetch.oid'), __('commands.snmp:fetch.value')];
                     $this->table($headers, $values);
@@ -160,7 +158,7 @@ abstract class SnmpFetch extends LnmsCommand
     }
 
     /**
-     * @return \Illuminate\Support\Collection<int, \App\Models\Device>
+     * @return \Illuminate\Support\Collection<int, Device>
      */
     protected function getDevices(): \Illuminate\Support\Collection
     {

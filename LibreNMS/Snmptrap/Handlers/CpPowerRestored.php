@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * CpPowerRestored.php
  *
@@ -38,12 +40,8 @@ class CpPowerRestored implements SnmptrapHandler
     /**
      * Handle snmptrap.
      * Data is pre-parsed and delivered as a Trap.
-     *
-     * @param  Device  $device
-     * @param  Trap  $trap
-     * @return void
      */
-    public function handle(Device $device, Trap $trap)
+    public function handle(Device $device, Trap $trap): void
     {
         $power = CyberPowerUtil::getMessage($trap);
         $trap->log("$power", Severity::Ok);

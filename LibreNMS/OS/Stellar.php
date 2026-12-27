@@ -39,7 +39,6 @@ class Stellar extends OS implements
     }
 
     /**
-     * Poll wireless clients
      * The returned array should be sensor_id => value pairs
      *
      * @param  Sensor[]  $sensors  Array of sensors needed to be polled
@@ -48,7 +47,7 @@ class Stellar extends OS implements
     public function pollWirelessClients(array $sensors): array
     {
         $data = [];
-        if (! empty($sensors)) {
+        if ($sensors !== []) {
             $mib = $this->getDevice()->hardware;
             $clients = \SnmpQuery::mibs([$mib])->walk('apClientWlanService')->values();
             $ssid_counts = array_count_values($clients);

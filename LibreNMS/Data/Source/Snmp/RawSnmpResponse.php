@@ -88,7 +88,7 @@ class RawSnmpResponse extends SnmpResponse
             }
 
             $parts = explode(self::KEY_VALUE_DELIMITER, $line, 2);
-            if (count($parts) == 1) {
+            if (count($parts) === 1) {
                 array_unshift($parts, '');
             }
             [$oid, $value] = $parts;
@@ -124,8 +124,8 @@ class RawSnmpResponse extends SnmpResponse
 
     public function append(SnmpResponse $response): SnmpResponse
     {
-        if ($response instanceof RawSnmpResponse) {
-            $newResponse = new RawSnmpResponse(
+        if ($response instanceof self) {
+            $newResponse = new self(
                 $this->raw . $response->raw,
                 $this->stderr . $response->stderr,
                 $this->exitCode ?: $response->exitCode,
@@ -145,7 +145,7 @@ class RawSnmpResponse extends SnmpResponse
         return $newResponse;
     }
 
-    public function __sleep()
+    public function __sleep(): array
     {
         return ['raw', 'exitCode', 'stderr', 'command', 'values', 'errorMessage'];
     }

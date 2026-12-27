@@ -4,9 +4,7 @@ namespace App\Policies;
 
 use App\Facades\Permissions;
 use App\Models\IsisAdjacency;
-use App\Models\Port;
 use App\Models\User;
-use Illuminate\Support\Facades\Gate;
 
 class IsisAdjacencyPolicy
 {
@@ -37,19 +35,17 @@ class IsisAdjacencyPolicy
 
     /**
      * Determine whether the user can view the model.
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
      */
-    public function view(User $user, IsisAdjacency $isisAdjacency): bool
+    public function view(User $user, ?IsisAdjacency $isisAdjacency = null): bool
     {
         if ($this->hasGlobalPermission($user, 'viewAll')) {
             return true;
         }
 
-        // The list (viewAny + the hasPortAccess scope) returns every adjacency to a routing-view user who
-        // also holds port.viewAll, so view() grants those same rows. Routing view permission is still
-        // required first, so a port.viewAll user with no routing permission is denied here as in the list.
         return $this->hasGlobalPermission($user, 'view', true)
-            && (Gate::forUser($user)->allows('viewAll', Port::class)
-                || Permissions::canAccessDevice($isisAdjacency->device_id, $user)
+            && (! $isisAdjacency instanceof IsisAdjacency || Permissions::canAccessDevice($isisAdjacency->device_id, $user)
                 || Permissions::canAccessPort($isisAdjacency->port_id, $user));
     }
 
@@ -59,6 +55,6 @@ class IsisAdjacencyPolicy
     public function update(User $user, IsisAdjacency $isisAdjacency): bool
     {
         return $this->hasGlobalPermission($user, 'update')
-            && Permissions::canAccessPort($isisAdjacency->port_id, $user);
+            && $this->view($user, $isisAdjacency);
     }
 }

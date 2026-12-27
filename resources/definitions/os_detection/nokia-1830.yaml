@@ -3,9 +3,11 @@ group: nokia
 text: 'Nokia 1830 PSS'
 mib_dir: nokia/1830
 type: optical
-ifXmcbc: true
-ifname: true
-empty_ifdescr: true
+ports:
+    label:
+        source: ifName
+    exclude:
+        empty_ifDescr: false
 over:
     - { graph: device_state, text: States }
     - { graph: device_dbm, text: 'Optical Power' }

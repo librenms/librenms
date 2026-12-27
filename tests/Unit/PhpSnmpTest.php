@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit;
 
 use LibreNMS\Data\Source\Snmp\NetSnmpOptions;
@@ -11,7 +13,7 @@ use LibreNMS\Polling\Secrets\Data\SnmpCommunitySecretData;
 use LibreNMS\Polling\Secrets\Data\SnmpV3SecretData;
 use LibreNMS\Tests\TestCase;
 
-class PhpSnmpTest extends TestCase
+final class PhpSnmpTest extends TestCase
 {
     /**
      * @return array{version: string, transport: string, port: int, timeout: int|float, retries: int, max_repeaters: int, max_oid: int, bulk: bool, context: ?string, port_association_mode: string}

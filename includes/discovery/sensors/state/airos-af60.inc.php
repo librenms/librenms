@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use LibreNMS\Enum\SensorType;
 
 $oids = snmpwalk_cache_oid($device, 'af60StaTxMCS', [], 'UI-AF60-MIB', 'ubnt', '-OteQUsb'); //UBNT-AFLTU-MIB::afLTUStaTxRate

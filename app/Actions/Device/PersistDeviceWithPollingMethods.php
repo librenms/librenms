@@ -9,10 +9,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 use LibreNMS\Polling\Method\PollingMethodRegistry;
 
-class PersistDeviceWithPollingMethods
+readonly class PersistDeviceWithPollingMethods
 {
     public function __construct(
-        private readonly PollingMethodRegistry $registry,
+        private PollingMethodRegistry $registry,
     ) {
     }
 
@@ -30,7 +30,7 @@ class PersistDeviceWithPollingMethods
         return DB::transaction(function () use ($device, $pollingMethods): bool {
             $saved = $device->save();
 
-            if ($saved && $pollingMethods !== null) {
+            if ($saved && $pollingMethods instanceof Collection) {
                 foreach ($pollingMethods as $deviceMethod) {
                     $deviceMethod->device_id = $device->device_id;
 

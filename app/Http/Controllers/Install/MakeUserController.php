@@ -35,7 +35,7 @@ use LibreNMS\Interfaces\InstallerStep;
 
 class MakeUserController extends InstallationController implements InstallerStep
 {
-    protected $step = 'user';
+    protected string $step = 'user';
 
     public function index(Request $request)
     {
@@ -84,8 +84,8 @@ class MakeUserController extends InstallationController implements InstallerStep
                     $this->markStepComplete();
                 }
             }
-        } catch (\Exception $e) {
-            $message = $e->getMessage();
+        } catch (\Exception $exception) {
+            $message = $exception->getMessage();
         }
 
         return redirect()->back()->with('message', $message);

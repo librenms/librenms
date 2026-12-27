@@ -41,6 +41,7 @@ use LibreNMS\Util\Url;
 class OutagesController extends TableController
 {
     protected ?string $model = DeviceOutage::class;
+    protected bool $countTotal = false;
 
     public function rules(): array
     {
@@ -156,9 +157,7 @@ class OutagesController extends TableController
             $label = 'label-success';
         }
 
-        $output = "<span class='alert-status " . $label . "'></span>";
-
-        return $output;
+        return "<span class='alert-status " . $label . "'></span>";
     }
 
     /**

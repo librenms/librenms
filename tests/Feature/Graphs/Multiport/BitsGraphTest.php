@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Graphs\Multiport;
 
 use App\Data\Graphing\GraphParameters;
@@ -18,7 +20,7 @@ use LibreNMS\Exceptions\NoGraphData;
 use LibreNMS\Tests\TestCase;
 use PHPUnit\Framework\Attributes\TestWith;
 
-class BitsGraphTest extends TestCase
+final class BitsGraphTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -88,7 +90,7 @@ class BitsGraphTest extends TestCase
 
         $command = $this->graph((string) $port->port_id, $width)->getDebugCommand();
 
-        $this->assertMatchesRegularExpression('/\'AREA:ds0#[0-9A-F]{6}:' . preg_quote($label, '/') . ' *\'/', $command);
+        $this->assertMatchesRegularExpression("/'AREA:ds0#[0-9A-F]{6}:" . preg_quote($label, '/') . " *'/", $command);
     }
 
     public function test_inverse_swaps_in_and_out(): void
@@ -113,7 +115,7 @@ class BitsGraphTest extends TestCase
     {
         $ports = Port::factory()->count(2)->for(Device::factory())->create();
         $this->actingAs(User::factory()->create());
-        Gate::shouldReceive('allows')->andReturnUsing(fn (string $ability, Port $port) => $port->port_id === $ports[0]->port_id);
+        Gate::shouldReceive('allows')->andReturnUsing(fn (string $ability, Port $port): bool => $port->port_id === $ports[0]->port_id);
 
         $this->assertTrue($this->graph((string) $ports[0]->port_id)->authorize());
         $this->assertFalse($this->graph($ports->pluck('port_id')->implode(','))->authorize());

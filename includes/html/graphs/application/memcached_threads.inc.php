@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 require 'memcached.inc.php';
 require 'includes/html/graphs/common.inc.php';
 

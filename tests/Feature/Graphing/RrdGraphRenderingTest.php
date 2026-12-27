@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Graphing;
 
 use App\Data\Graphing\DataSeries;
@@ -27,7 +29,7 @@ use PHPUnit\Framework\Attributes\TestWith;
 /**
  * Draws images with rrdtool from real rrd files
  */
-class RrdGraphRenderingTest extends TestCase
+final class RrdGraphRenderingTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -159,6 +161,9 @@ class RrdGraphRenderingTest extends TestCase
 
         $graph = new class(new GraphParameters(['type' => 'device_traffic', 'device' => $device->device_id, 'graph_type' => 'png'])) extends DeviceGraph
         {
+            /**
+             * @return DataSeries[]
+             */
             public function getSeries(): array
             {
                 return ['bits' => new DataSeries($this->metric('traffic'), 'bytes', 'Traffic', 'bps', 8, new SeriesStyle(fill: true, invert: true))];

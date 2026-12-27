@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature;
 
 use App\Jobs\DispatchPollingWork;
@@ -11,7 +13,7 @@ use LibreNMS\Tests\TestCase;
 use LibreNMS\Util\ModuleList;
 use Spatie\Permission\Models\Permission;
 
-class HorizonTest extends TestCase
+final class HorizonTest extends TestCase
 {
     use RefreshDatabase;
 

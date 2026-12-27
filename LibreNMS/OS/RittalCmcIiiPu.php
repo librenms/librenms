@@ -80,7 +80,7 @@ class RittalCmcIiiPu extends OS
     public function discoverCmcIiiSensors(): Collection
     {
         $groups = SnmpQuery::enumStrings()->walk('RITTAL-CMC-III-MIB::cmcIIIVarTable')->throwIfConnectionError()
-            ->mapTable(function (array $entry, string $unit, string $var) {
+            ->mapTable(function (array $entry, string $unit, string $var): array {
                 $name = str_replace('.', ' ', Str::beforeLast((string) ($entry['RITTAL-CMC-III-MIB::cmcIIIVarName'] ?? ''), '.'));
 
                 return [
@@ -106,7 +106,7 @@ class RittalCmcIiiPu extends OS
             return str_contains($name, $descr) ? $descr : "$name $descr";
         });
         $counts = $descriptions->countBy();
-        $descriptions = $descriptions->map(fn (string $descr, int $id) => $counts[$descr] > 1
+        $descriptions = $descriptions->map(fn (string $descr, int $id): string => $counts[$descr] > 1
             ? sprintf('%s %02d', $descr, $descriptions->take($id + 1)->countBy()[$descr])
             : $descr);
 
@@ -116,10 +116,10 @@ class RittalCmcIiiPu extends OS
         // skip sensors without a value or with an unsupported unit (s, GB, ...),
         // filter keeps the keys, so skipped groups still count towards the index
         return $groups
-            ->filter(fn (Collection $variables) => isset($variables['value'], self::UNIT_TYPES[$variables['value']['unit']])
+            ->filter(fn (Collection $variables): bool => isset($variables['value'], self::UNIT_TYPES[$variables['value']['unit']])
                 && ! in_array($variables->first()['name'], ['System V24 Port', 'Memory USB-Stick', 'Memory SD-Card', 'Login'])
                 && ! preg_match('/(Power Factor)|(Runtime)/', $variables->first()['name']))
-            ->map(fn (Collection $variables, int $id) => $this->makeCmcIiiSensor($variables, $id + 1, $descriptions[$id], $serial))
+            ->map(fn (Collection $variables, int $id): Sensor => $this->makeCmcIiiSensor($variables, $id + 1, $descriptions[$id], $serial))
             ->values();
     }
 
@@ -144,13 +144,13 @@ class RittalCmcIiiPu extends OS
 
             return $userFunc ? UserFuncHelper::apply($userFunc, $converted) : $converted;
         };
-        $limit = fn (string $varType) => isset($variables[$varType]['int']) ? $convert($variables[$varType]['int']) : null;
+        $limit = fn (string $varType): mixed => isset($variables[$varType]['int']) ? $convert($variables[$varType]['int']) : null;
 
         // logic looks like "0:Off / 1:On", there is none for Smoke and Access sensors
         $logic = match ($name) {
             'Smoke' => ['OK', 'Alarm'],
             'Access' => ['Closed', 'Open'],
-            default => isset($variables['logic']) ? array_map(fn (string $state) => substr($state, 2), explode(' / ', $variables['logic']['string']) + ['', '']) : null,
+            default => isset($variables['logic']) ? array_map(fn (string $state): string => substr($state, 2), explode(' / ', $variables['logic']['string']) + ['', '']) : null,
         };
 
         $sensor = new Sensor([

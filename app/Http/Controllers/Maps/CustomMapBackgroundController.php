@@ -35,7 +35,7 @@ use Illuminate\Support\Facades\Cache;
 
 class CustomMapBackgroundController extends Controller
 {
-    public function get(CustomMap $map)
+    public function get(CustomMap $map): \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
     {
         $this->authorize('view', $map);
 

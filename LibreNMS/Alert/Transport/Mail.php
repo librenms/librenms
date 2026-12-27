@@ -46,7 +46,7 @@ class Mail extends Transport
             default => $this->config['email'] ?? $alert_data['contacts'] ?? [], // contacts is only used by legacy synthetic transport
         };
 
-        if (is_array($emails) && count($emails) == 0) {
+        if (is_array($emails) && count($emails) === 0) {
             $device = DeviceCache::get($alert_data['device_id']);
             Eventlog::log('No e-mail recipients found for transport ' . $alert_data['transport_name'], $device, 'alert', Severity::Notice);
 
@@ -65,8 +65,8 @@ class Mail extends Transport
 
         try {
             return \LibreNMS\Util\Mail::send($emails, $alert_data['title'], $msg, $html, $this->config['bcc'] ?? false, $this->config['attach-graph'] ?? null);
-        } catch (Exception $e) {
-            throw new AlertTransportDeliveryException($alert_data, 0, $e->getMessage());
+        } catch (Exception $exception) {
+            throw new AlertTransportDeliveryException($alert_data, 0, $exception->getMessage());
         }
     }
 
@@ -97,6 +97,7 @@ class Mail extends Transport
                     'name' => 'email',
                     'descr' => 'Email address of contact',
                     'type' => 'text',
+                    'visible_if' => ['mail-contact' => 'email'],
                 ],
                 [
                     'title' => 'Role',
@@ -104,6 +105,7 @@ class Mail extends Transport
                     'descr' => 'Role of users to mail',
                     'type' => 'select',
                     'options' => $roles,
+                    'visible_if' => ['mail-contact' => 'role'],
                 ],
                 [
                     'title' => 'BCC',
@@ -122,8 +124,8 @@ class Mail extends Transport
             ],
             'validation' => [
                 'mail-contact' => 'required|in:email,sysContact,owners,role',
-                'email' => 'required_if:mail-contact,email|prohibited_unless:mail-contact,email|email',
-                'role' => 'required_if:mail-contact,role|prohibited_unless:mail-contact,role|exists:roles,name',
+                'email' => 'exclude_unless:mail-contact,email|required|email',
+                'role' => 'exclude_unless:mail-contact,role|required|exists:roles,name',
             ],
         ];
     }

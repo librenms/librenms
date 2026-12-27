@@ -2,8 +2,9 @@ os: srlinux
 group: nokia
 text: 'Nokia SR Linux'
 type: network
-ifXmcbc: true
-ifname: true
+ports:
+    label:
+        source: ifName
 mib_dir: nokia
 over:
     - { graph: device_bits, text: 'Device Traffic' }

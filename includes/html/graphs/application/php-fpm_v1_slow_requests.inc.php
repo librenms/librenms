@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 $descr = 'Slow Requests';
 $stat = 'slow_requests';
 $unit_text = 'Requests/S';

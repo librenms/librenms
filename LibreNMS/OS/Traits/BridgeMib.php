@@ -82,12 +82,11 @@ trait BridgeMib
 
         $instance = new Stp([
             'vlan' => $vlan,
-            'rootBridge' => $bridgeMac == $drBridge->hex() ? 1 : 0,
+            'rootBridge' => $bridgeMac === $drBridge->hex() ? 1 : 0,
             'bridgeAddress' => $bridgeMac,
             'protocolSpecification' => $stp['BRIDGE-MIB::dot1dStpProtocolSpecification.0'] ?? 'unknown',
             'priority' => $stp['BRIDGE-MIB::dot1dStpPriority.0'] ?? 0,
             'timeSinceTopologyChange' => substr($stp['BRIDGE-MIB::dot1dStpTimeSinceTopologyChange.0'] ?? '', 0, -2) ?: 0,
-            'topChanges' => $stp['BRIDGE-MIB::dot1dStpTopChanges.0'] ?? 0,
             'designatedRoot' => $drBridge->hex(),
             'rootCost' => $stp['BRIDGE-MIB::dot1dStpRootCost.0'] ?? 0,
             'rootPort' => $stp['BRIDGE-MIB::dot1dStpRootPort.0'] ?? 0,
@@ -99,6 +98,10 @@ trait BridgeMib
             'bridgeHelloTime' => ($stp['BRIDGE-MIB::dot1dStpBridgeHelloTime.0'] ?? 0) * $timeFactor,
             'bridgeForwardDelay' => ($stp['BRIDGE-MIB::dot1dStpBridgeForwardDelay.0'] ?? 0) * $timeFactor,
         ]);
+
+        if (isset($stp['BRIDGE-MIB::dot1dStpTopChanges.0'])) {
+            $instance->topChanges = $stp['BRIDGE-MIB::dot1dStpTopChanges.0'];
+        }
 
         return new Collection()->push($instance);
     }
@@ -118,7 +121,7 @@ trait BridgeMib
                 ->enumStrings()
                 ->cache()
                 ->walk('BRIDGE-MIB::dot1dStpPortTable')
-                ->mapTable(fn ($data, $port) => new PortStp([
+                ->mapTable(fn ($data, $port): PortStp => new PortStp([
                     'vlan' => $instance->vlan,
                     'port_id' => $basePortIdMap[$port] ?? 0,
                     'port_index' => $port,
@@ -131,7 +134,7 @@ trait BridgeMib
                     'designatedBridge' => Mac::parseBridge($data['BRIDGE-MIB::dot1dStpPortDesignatedBridge'] ?? '')->hex(),
                     'designatedPort' => $this->designatedPort($data['BRIDGE-MIB::dot1dStpPortDesignatedPort'] ?? ''),
                     'forwardTransitions' => $data['BRIDGE-MIB::dot1dStpPortForwardTransitions'] ?? 0,
-                ]))->filter(function (PortStp $port) {
+                ]))->filter(function (PortStp $port): bool {
                     if ($port->enable === 'disabled') {
                         d_echo("$port->port_index ($port->vlan) disabled skipping\n");
 
@@ -168,7 +171,9 @@ trait BridgeMib
             ])->values();
 
             $instance->timeSinceTopologyChange = substr($data['BRIDGE-MIB::dot1dStpTimeSinceTopologyChange.0'] ?? '', 0, -2) ?: 0;
-            $instance->topChanges = $data['BRIDGE-MIB::dot1dStpTopChanges.0'] ?? 0;
+            if (isset($data['BRIDGE-MIB::dot1dStpTopChanges.0'])) {
+                $instance->topChanges = $data['BRIDGE-MIB::dot1dStpTopChanges.0'];
+            }
             $instance->designatedRoot = Mac::parseBridge($data['BRIDGE-MIB::dot1dStpDesignatedRoot.0'] ?? '')->hex();
             $instance->rootBridge = $instance->bridgeAddress == $instance->designatedRoot; // dr might have changed
         });

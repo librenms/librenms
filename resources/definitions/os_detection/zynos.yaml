@@ -3,7 +3,9 @@ text: 'ZyXEL Ethernet Switch'
 group: zyxel
 type: network
 icon: zyxel
-ifname: true
+ports:
+    label:
+        source: ifName
 over:
     - { graph: device_bits, text: 'Device Traffic' }
     - { graph: device_processor, text: 'CPU Usage' }
