@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Orion.php (orion-os.php)
+ * Orionos.php
  *
  * Orion / NAG OS transceiver discovery using ORION-FIBER-MIB
  *
@@ -32,6 +32,9 @@ use SnmpQuery;
 
 class Orionos extends OS implements TransceiverDiscovery
 {
+    /**
+     * @return Collection<int|string, Transceiver>
+     */
     public function discoverTransceivers(): Collection
     {
         return SnmpQuery::cache()
@@ -104,10 +107,10 @@ class Orionos extends OS implements TransceiverDiscovery
             'fiberFC8G' => '8G FC',
             'fiberFC4G' => '4G FC',
             'fiberFC2G' => '2G FC',
-            // Undocumented observed (MIB ends at 33)
+            // Undocumented enums observed on newer Orion hardware (MIB ends at 33)
             '43' => '25GBASE-SR SFP28',
             '47' => '10G SFP+ DAC',
-            default => $rawType,
+            default => ctype_digit($rawType) ? "Unknown ($rawType)" : $rawType,
         };
     }
 
@@ -140,6 +143,7 @@ class Orionos extends OS implements TransceiverDiscovery
      * Note: orionFiberTransferDistanceSMF is reported in kilometers;
      * all other distance objects in ORION-FIBER-MIB are in meters.
      *
+     * @param  array<string, mixed>  $data
      * @return array{0: ?string, 1: ?int}
      */
     private function resolveCableAndDistance(array $data, string $rawType): array
