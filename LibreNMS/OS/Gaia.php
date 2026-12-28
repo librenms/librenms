@@ -95,22 +95,21 @@ class Gaia extends \LibreNMS\OS implements OSPolling
             return $ips;
         }
 
-        $clusterIps = $this->discoverClusterIps($ips->mapWithKeys(fn ($ip): array => [$ip->port_id => $ip->context_name]));
+        $clusterIps = $this->discoverClusterIps();
         $clusterPortIds = $clusterIps->pluck('port_id')->all();
 
-        return $ips->reject(fn ($ip): bool => in_array($ip->port_id, $clusterPortIds, true))
+        return $ips->reject(fn ($ip): bool => $ip->context_name === '' && in_array($ip->port_id, $clusterPortIds, true))
             ->merge($clusterIps);
     }
 
     /**
-     * @param  Collection<int, string>  $contextByPortId
      * @return Collection<int, Ipv4Address>
      */
-    private function discoverClusterIps(Collection $contextByPortId): Collection
+    private function discoverClusterIps(): Collection
     {
         return SnmpQuery::walk('CHECKPOINT-MIB::haClusterIpTable')
             ->throwIfConnectionError()
-            ->mapTable(function ($data) use ($contextByPortId): ?Ipv4Address {
+            ->mapTable(function ($data): ?Ipv4Address {
                 $ifName = $data['CHECKPOINT-MIB::haClusterIpIfName'] ?? null;
                 $addr = $data['CHECKPOINT-MIB::haClusterIpAddr'] ?? null;
                 if (! $ifName || ! $addr || $addr === '0.0.0.0') {
@@ -126,7 +125,7 @@ class Gaia extends \LibreNMS\OS implements OSPolling
                     'port_id' => $port_id,
                     'ipv4_address' => $addr,
                     'ipv4_prefixlen' => $data['CHECKPOINT-MIB::haClusterIpNetMask'] ?? '',
-                    'context_name' => $contextByPortId->get($port_id, ''),
+                    'context_name' => '',
                 ]);
             })->filter();
     }
