@@ -270,10 +270,6 @@ modules:
                     high_limit: HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalRxHighThreshold
                     skip_values:
                         -
-                            oid: HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalVoltage
-                            op: '<='
-                            value: 0
-                        -
                             oid: HUAWEI-ENTITY-EXTENT-MIB::hwEntityAdminStatus
                             op: '='
                             value: 12
@@ -292,10 +288,6 @@ modules:
                         -
                             oid: HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalTxPower
                             op: '<'
-                            value: 0
-                        -
-                            oid: HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalVoltage
-                            op: '<='
                             value: 0
                         -
                             oid: HUAWEI-ENTITY-EXTENT-MIB::hwEntityAdminStatus
@@ -336,10 +328,6 @@ modules:
                     high_limit: HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalTxHighThreshold
                     skip_values:
                         -
-                            oid: HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalVoltage
-                            op: '<='
-                            value: 0
-                        -
                             oid: HUAWEI-ENTITY-EXTENT-MIB::hwEntityAdminStatus
                             op: '='
                             value: 12
@@ -358,10 +346,6 @@ modules:
                         -
                             oid: HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalRxPower
                             op: '<'
-                            value: 0
-                        -
-                            oid: HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalVoltage
-                            op: '<='
                             value: 0
                         -
                             oid: HUAWEI-ENTITY-EXTENT-MIB::hwEntityAdminStatus
