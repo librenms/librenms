@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * QosDiscovery.php
  *
@@ -32,8 +34,6 @@ interface QosDiscovery
 {
     /**
      * Discover QoS queues
-     *
-     * @return Collection
      */
     public function discoverQos(): Collection;
 

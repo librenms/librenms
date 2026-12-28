@@ -1,10 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 return [
-    'purge' => 'Rensning obefintlig',
-    'name' => 'Delens namn',
-    'model' => 'Delnr',
-    'serial' => 'Serienr',
+    'purge' => 'Rensa borttagna',
+    'name' => 'Delnamn',
+    'model' => 'Artikelnummer',
+    'serial' => 'Serienummer',
     'part' => 'Del',
     'all_parts' => 'Alla delar',
+    'physical' => 'Fysisk komponent',
+    'transceiver' => 'Transceiver',
 ];

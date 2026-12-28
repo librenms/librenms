@@ -38,7 +38,7 @@ class StoreDeviceRequest extends FormRequest
         // Loop over the methods provided in the request
         foreach ($this->input('polling_methods', []) as $method => $data) {
             $type = PollingMethodType::tryFromKnown($method);
-            if (! $type) {
+            if (! $type instanceof PollingMethodType) {
                 continue;
             }
 

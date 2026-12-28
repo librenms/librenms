@@ -10,7 +10,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        $globalIcmpCheck = (bool) \App\Facades\LibrenmsConfig::get('icmp_check', true);
+        $globalIcmpCheck = (bool) App\Facades\LibrenmsConfig::get('icmp_check', true);
 
         // Small chunks, each in a short transaction, to avoid holding locks for long
         DB::table('devices')

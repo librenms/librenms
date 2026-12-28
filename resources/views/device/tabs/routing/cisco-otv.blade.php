@@ -10,13 +10,13 @@
 
         <x-panel id="vlanperoverlay" title="{{ __('AED Enabled VLANs') }}">
             <div class="row">
-                <x-graph-row :device="$device" :type="'device_cisco-otv-vlan'" />
+                <x-graph-row :device="$device" :type="'device_cisco-otv-vlan'" legend="yes" />
             </div>
         </x-panel>
 
         <x-panel id="macperendpoint" title="{{ __('MAC Addresses') }}">
             <div class="row">
-                <x-graph-row :device="$device" :type="'device_cisco-otv-mac'" />
+                <x-graph-row :device="$device" :type="'device_cisco-otv-mac'" legend="yes" />
             </div>
         </x-panel>
     </x-device.page>

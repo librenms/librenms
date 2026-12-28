@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'settings_page' => ':插件: 设置',
     'admin_page' => '插件管理',

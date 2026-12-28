@@ -122,7 +122,7 @@ class Rewrite
         return $rewrite_iftype[$type] ?? $type;
     }
 
-    public static function normalizeIfName($name)
+    public static function normalizeIfName($name): string|array
     {
         $rewrite_ifname = [
             'ether' => 'Ether',
@@ -182,8 +182,6 @@ class Rewrite
      * Make Cisco hardware human readable
      *
      * @param  Device  $device
-     * @param  bool  $short
-     * @return string
      */
     public static function ciscoHardware(&$device, bool $short = false): string
     {
@@ -438,7 +436,6 @@ class Rewrite
      * If given input is an IPv6 address, wrap it in [] for use in applications that require it
      *
      * @param  string  $ip
-     * @return string|null
      */
     public static function addIpv6Brackets($ip): ?string
     {

@@ -42,11 +42,8 @@ class TwoFactorPage extends Page
 
     /**
      * Assert that the browser is on the page.
-     *
-     * @param  Browser  $browser
-     * @return void
      */
-    public function assert(Browser $browser)
+    public function assert(Browser $browser): void
     {
         $browser->waitFor('@input')
             ->assertPathIs($this->url());
@@ -54,10 +51,8 @@ class TwoFactorPage extends Page
 
     /**
      * Get the element shortcuts for the page.
-     *
-     * @return array
      */
-    public function elements()
+    public function elements(): array
     {
         return [
             '@input' => '#twofactor',

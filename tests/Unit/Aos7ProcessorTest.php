@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit;
 
 use LibreNMS\Data\Source\Snmp\SnmpQueryBuilder;
@@ -8,7 +10,7 @@ use LibreNMS\OS;
 use LibreNMS\Tests\TestCase;
 use Mockery;
 
-class Aos7ProcessorTest extends TestCase
+final class Aos7ProcessorTest extends TestCase
 {
     public function testUnconfiguredChassisUsesLegacyCmmCpu(): void
     {

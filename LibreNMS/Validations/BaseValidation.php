@@ -37,9 +37,9 @@ abstract class BaseValidation implements ValidationGroup
     /** @var bool */
     protected static $RUN_BY_DEFAULT = true;
     /** @var string */
-    protected $directory = null;
+    protected $directory;
     /** @var string */
-    protected $name = null;
+    protected $name;
 
     public function validate(Validator $validator): void
     {

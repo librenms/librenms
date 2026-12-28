@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * GraphAuthorizationTest.php
  *
@@ -113,6 +115,8 @@ final class GraphAuthorizationTest extends TestCase
         $this->assertFalse($this->runAuth('smokeping', ['device' => $this->accessible->device_id, 'src' => $this->other->device_id])['auth']);
         $this->assertFalse($this->runAuth('smokeping', ['device' => $this->accessible->device_id, 'dest' => $this->other->device_id])['auth']);
         $this->assertTrue($this->runAuth('smokeping', ['device' => $this->accessible->device_id, 'dest' => $this->accessible->device_id])['auth']);
+        $this->assertFalse($this->runAuth('smokeping', ['device' => $this->accessible->device_id, 'src' => $this->accessible->device_id, 'dest' => $this->other->device_id])['auth']);
+        $this->assertFalse($this->runAuth('smokeping', ['device' => $this->accessible->device_id, 'src' => $this->other->device_id, 'dest' => $this->accessible->device_id])['auth']);
     }
 
     public function testCustomerGraphOnlyIncludesPermittedPorts(): void

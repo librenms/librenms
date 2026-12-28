@@ -54,6 +54,7 @@
             <x-graph-row
                 loading="lazy"
                 columns="responsive"
+                legend="yes"
                 :type="$graph['type']"
                 :title="$graph['title']"
                 :vars="['id' => $accessPoint->accesspoint_id]"

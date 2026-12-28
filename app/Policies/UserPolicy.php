@@ -21,7 +21,7 @@ class UserPolicy
      */
     public function view(User $user, ?User $target = null): bool
     {
-        return ($target && $user->is($target)) // allow users to view themselves
+        return ($target instanceof User && $user->is($target)) // allow users to view themselves
             || $this->hasGlobalPermission($user, 'view');
     }
 
@@ -43,7 +43,7 @@ class UserPolicy
      */
     public function update(User $user, ?User $target = null): bool
     {
-        return ($target && $user->is($target)) // allow users to update themselves
+        return ($target instanceof User && $user->is($target)) // allow users to update themselves
             || $this->hasGlobalPermission($user, 'update');
     }
 
@@ -61,7 +61,7 @@ class UserPolicy
     public function delete(User $user, ?User $target = null): bool
     {
         // do not allow users to delete themselves
-        if ($target && $user->is($target)) {
+        if ($target instanceof User && $user->is($target)) {
             return false;
         }
 

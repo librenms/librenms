@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Models\BgpPeer;
@@ -24,7 +26,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use LibreNMS\Tests\TestCase;
 use Spatie\Permission\Models\Role;
 
-class GlobalRoutingTest extends TestCase
+final class GlobalRoutingTest extends TestCase
 {
     use DatabaseTransactions;
 

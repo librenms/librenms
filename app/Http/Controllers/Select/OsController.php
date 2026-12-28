@@ -23,7 +23,7 @@ class OsController
         ]);
 
         $results = array_map(
-            fn ($os) => ['id' => $os['os'], 'text' => $os['text']],
+            fn (array $os): array => ['id' => $os['os'], 'text' => $os['text']],
             LibrenmsConfig::get('os', [])
         );
 
@@ -37,11 +37,14 @@ class OsController
         ]);
     }
 
+    /**
+     * @param  array<string, mixed>[]  $items
+     */
     private function sortAndFilterBySimilarity(string $term, array $items): array
     {
         $term = strtolower($term);
 
-        $scored = array_map(function ($item) use ($term) {
+        $scored = array_map(function (array $item) use ($term): array {
             $id = strtolower((string) $item['id']);
             $text = strtolower((string) $item['text']);
 
@@ -55,7 +58,7 @@ class OsController
             ];
         }, $items);
 
-        usort($scored, fn ($a, $b) => ($b['hasPrefix'] <=> $a['hasPrefix'])
+        usort($scored, fn (array $a, array $b): int => ($b['hasPrefix'] <=> $a['hasPrefix'])
             ?: ($a['distance'] <=> $b['distance']));
 
         return array_column($scored, 'item');

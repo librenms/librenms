@@ -43,8 +43,8 @@ class CheckLocking implements \LibreNMS\Interfaces\Validation
             $lock->release();
 
             return ValidationResult::ok(trans('validation.validations.poller.CheckLocking.ok'));
-        } catch (\Exception $e) {
-            return ValidationResult::fail(trans('validation.validations.poller.CheckLocking.fail', ['message' => $e->getMessage()]));
+        } catch (\Exception $exception) {
+            return ValidationResult::fail(trans('validation.validations.poller.CheckLocking.fail', ['message' => $exception->getMessage()]));
         } finally {
             restore_error_handler();
         }

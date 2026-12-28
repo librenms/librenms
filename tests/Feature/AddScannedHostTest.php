@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature;
 
 use App\Facades\LibrenmsConfig;
@@ -72,7 +74,7 @@ final class AddScannedHostTest extends DBTestCase
 
         $communities = [];
         $backend = Mockery::mock(SnmpBackendInterface::class);
-        $backend->shouldReceive('get')->andReturnUsing(function ($target, $oids, $config) use (&$communities) {
+        $backend->shouldReceive('get')->andReturnUsing(function ($target, $oids, $config) use (&$communities): RawSnmpResponse {
             $communities[] = $config->community;
 
             return new RawSnmpResponse('SNMPv2-MIB::sysObjectID.0 = .1.3.6.1.4.1.8072.3.2.10', '', 0);
@@ -97,7 +99,7 @@ final class AddScannedHostTest extends DBTestCase
 
         $versions = [];
         $backend = Mockery::mock(SnmpBackendInterface::class);
-        $backend->shouldReceive('get')->andReturnUsing(function ($target, $oids, $config) use (&$versions) {
+        $backend->shouldReceive('get')->andReturnUsing(function ($target, $oids, $config) use (&$versions): RawSnmpResponse {
             $versions[] = $config->version;
 
             return new RawSnmpResponse('SNMPv2-MIB::sysObjectID.0 = .1.3.6.1.4.1.8072.3.2.10', '', 0);

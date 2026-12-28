@@ -35,11 +35,18 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 class CommandStartingListener
 {
+    /**
+     * @var string[]
+     */
     private array $skip_user_check = [
         'list:bash-completion',
     ];
 
-    /** queue workers print their own job status, job logs go to the log file unless -v is given */
+    /**
+     * queue workers print their own job status, job logs go to the log file unless -v is given
+     *
+     * @var string[]
+     */
     private array $skip_stdout_log = [
         'queue:work',
         'queue:listen',

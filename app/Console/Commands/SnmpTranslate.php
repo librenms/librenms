@@ -24,7 +24,7 @@ class SnmpTranslate extends SnmpFetch
     }
 
     /**
-     * @return Collection<int, \App\Models\Device>
+     * @return Collection<int, Device>
      */
     protected function getDevices(): Collection
     {

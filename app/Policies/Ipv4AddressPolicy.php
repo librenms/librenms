@@ -35,14 +35,14 @@ class Ipv4AddressPolicy
     /**
      * Determine whether the user can view the model.
      */
-    public function view(User $user, Ipv4Address $ipv4Address): bool
+    public function view(User $user, ?Ipv4Address $ipv4Address = null): bool
     {
         if ($this->hasGlobalPermission($user, 'viewAll')) {
             return true;
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && (Permissions::canAccessPort($ipv4Address->port_id, $user)
+            && (! $ipv4Address instanceof Ipv4Address || Permissions::canAccessPort($ipv4Address->port_id, $user)
                 || ($ipv4Address->port !== null && Permissions::canAccessDevice($ipv4Address->port->device_id, $user)));
     }
 }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Facades\LibrenmsConfig;
@@ -219,17 +221,17 @@ final class EditModulesControllerTest extends TestCase
         $response = $this->actingAs($this->admin())->get(route('device.edit.modules', $device))->assertOk();
 
         $modules = $this->modulesFrom($response);
-        $this->assertSame(['availability', 'mempools'], array_keys($modules));
+        $this->assertSame(['availability', 'mempools', 'mtu'], array_keys($modules));
         $this->assertTrue($modules['mempools']['has_data']);
     }
 
-    public function testIcmpOnlyDeviceShowsAvailabilityModule(): void
+    public function testIcmpOnlyDeviceShowsIcmpModules(): void
     {
         $device = $this->deviceWithMethods([], PollingMethodType::Icmp);
 
         $response = $this->actingAs($this->admin())->get(route('device.edit.modules', $device))->assertOk();
 
-        $this->assertSame(['availability'], array_keys($this->modulesFrom($response)));
+        $this->assertSame(['availability', 'mtu'], array_keys($this->modulesFrom($response)));
     }
 
     public function testModulesPageExplainsWhenNoModulesCanRun(): void
@@ -242,7 +244,7 @@ final class EditModulesControllerTest extends TestCase
             ->assertSee('No modules can run with the polling methods enabled on this device.');
 
         $this->assertSame([], $this->modulesFrom($response));
-        $this->assertArrayHasKey('modules', (new EditTabs($device))->tabs);
+        $this->assertArrayHasKey('modules', new EditTabs($device)->tabs);
     }
 
     public function testUserCannotViewModulesPage(): void

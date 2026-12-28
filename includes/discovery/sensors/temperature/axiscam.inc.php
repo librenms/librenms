@@ -13,6 +13,7 @@ switch (true) {
         $low_limit = -10;
         break;
     case stristr((string) $device['sysDescr'], 'P1425-LE'):
+    case stristr((string) $device['sysDescr'], 'P5676-LE'):
         $high_limit = 50;
         $high_warn_limit = 40;
         $low_warn_limit = -20;
@@ -29,12 +30,6 @@ switch (true) {
         $high_warn_limit = 50;
         $low_warn_limit = -30;
         $low_limit = -40;
-        break;
-    case stristr((string) $device['sysDescr'], 'P5676-LE'):
-        $high_limit = 50;
-        $high_warn_limit = 40;
-        $low_warn_limit = -20;
-        $low_limit = -30;
         break;
     default:
         $high_limit = 50;

@@ -68,7 +68,7 @@ class HvMonitor extends ApplicationDefinition
             $interface !== null => self::NETWORK_GRAPHS,
             $section === 'disk' => $this->diskGraphs($hv, false),
             $section === 'snapshots' => $hv === 'CBSD' ? ['snaps' => 'Snapshots', 'snaps_size' => 'Snapshots Size'] : ['snaps' => 'Snapshots'],
-            $section === 'network' => array_map(fn (string $title) => 'Network ' . $title, self::NETWORK_GRAPHS),
+            $section === 'network' => array_map(fn (string $title): string => 'Network ' . $title, self::NETWORK_GRAPHS),
             default => $this->generalGraphs($vm, $hv),
         };
         $page->addGraphs($graphs, ['hv' => $hv, 'vm' => $vm, 'vmdisk' => $disk, 'vmif' => $interface]);

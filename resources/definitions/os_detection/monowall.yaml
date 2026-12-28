@@ -2,6 +2,9 @@ os: monowall
 group: unix
 text: m0n0wall
 type: firewall
+sensors:
+    sources:
+        lm-sensors: true
 over:
     - { graph: device_bits, text: 'Device Traffic' }
     - { graph: device_processor, text: 'CPU Usage' }

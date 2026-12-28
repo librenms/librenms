@@ -13,7 +13,7 @@ class SslCertificateController extends Controller
     /**
      * Display a listing of SSL certificates.
      */
-    public function index()
+    public function index(): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
     {
         $this->authorize('viewAny', SslCertificate::class);
 
@@ -23,7 +23,7 @@ class SslCertificateController extends Controller
     /**
      * Show the form for adding a new certificate.
      */
-    public function create()
+    public function create(): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
     {
         $this->authorize('create', SslCertificate::class);
 
@@ -61,10 +61,10 @@ class SslCertificateController extends Controller
 
         try {
             $cert->updateFromHost();
-        } catch (\Throwable $e) {
+        } catch (\Throwable $throwable) {
             return redirect()->route('ssl-certificates.create')
                 ->withInput()
-                ->withErrors(['host' => __('Failed to fetch certificate: :error', ['error' => $e->getMessage()])]);
+                ->withErrors(['host' => __('Failed to fetch certificate: :error', ['error' => $throwable->getMessage()])]);
         }
 
         $cert->save();
@@ -76,7 +76,7 @@ class SslCertificateController extends Controller
     /**
      * Display the specified SSL certificate.
      */
-    public function show(SslCertificate $ssl_certificate)
+    public function show(SslCertificate $ssl_certificate): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
     {
         $this->authorize('view', $ssl_certificate);
 

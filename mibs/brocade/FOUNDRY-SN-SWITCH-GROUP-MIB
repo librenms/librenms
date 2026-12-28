@@ -271,6 +271,22 @@ PortQosTC ::= TEXTUAL-CONVENTION
 				   invalid(127)
 				   }
 
+PortPriorityTC ::= TEXTUAL-CONVENTION
+   STATUS      current
+   DESCRIPTION
+		"The port priority. The value is 1-based: priority0 maps to 1, priority1 maps to 2 etc."
+   SYNTAX  INTEGER {
+				   priority0(1),
+				   priority1(2),
+				   priority2(3),
+				   priority3(4),
+				   priority4(5),
+				   priority5(6),
+				   priority6(7),
+				   priority7(8),
+				   nonPriority(128)
+				   }
+
 -- Groups
 
 snSwInfo 	            OBJECT IDENTIFIER ::= { snSwitch 1 }

@@ -1,0 +1,62 @@
+name: PR Guard
+
+# Warnings only: points contributors at the things reviewers ask for most, it never fails the PR.
+on:
+  pull_request:
+    branches: [master]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  guard:
+    name: PR Guard
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+          filter: blob:none
+          sparse-checkout: .github
+
+      - name: Check changes
+        run: |
+          # HEAD is the PR merge commit, HEAD~1 is the base branch tip
+          warn() { echo "::warning file=$1::$2"; }
+          # more matching lines added than removed, so moved code does not warn
+          grew() {
+            local diff
+            diff=$(git diff HEAD~1 HEAD -- "$1")
+            [ "$(grep -cE "^\+$2" <<< "$diff")" -gt "$(grep -cE "^-$2" <<< "$diff")" ]
+          }
+
+          git diff --name-status --no-renames HEAD~1 HEAD > "$RUNNER_TEMP/changes"
+
+          while IFS=$'\t' read -r status file; do
+            case "$status:$file" in
+              A:includes/discovery/sensors/*|A:includes/discovery/*.inc.php|A:includes/polling/*.inc.php)
+                warn "$file" "New legacy include. Use os_discovery YAML or the OS class, and say in the PR description why YAML cannot do this." ;;
+              M:tests/snmpsim/*.snmprec)
+                if grep -qE '^-[^-]' <<< "$(git diff HEAD~1 HEAD -- "$file")"; then
+                  warn "$file" "Existing snmprec data changed. Add a new variant file (<os>_<model>.snmprec) unless you are fixing wrong data."
+                fi ;;
+              M:resources/definitions/config_definitions.json)
+                if grew "$file" '\s+"[A-Za-z0-9_.-]+": \{'; then
+                  warn "$file" "New setting. Settings need a justification; prefer a correct default or auto-detection."
+                fi ;;
+              M:routes/api.php)
+                if grew "$file" '.*Route::(get|post|put|patch|delete)'; then
+                  warn "$file" "API v0 is frozen. Add new endpoints to routes/api-v1.php (doc/Developing/API-v1.md)."
+                fi ;;
+            esac
+          done < "$RUNNER_TEMP/changes"
+
+          count=$(cut -f2 "$RUNNER_TEMP/changes" | grep -cvE '^(tests/(data|snmpsim)/|mibs/)' || true)
+          if [ "$count" -ge 25 ]; then
+            echo "::notice::$count files changed (not counting test data and MIBs). Large PRs take much longer to review; split them by concern."
+          fi

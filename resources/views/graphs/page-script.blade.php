@@ -72,6 +72,7 @@
                 options: { ...options, ...view },
                 state: { loading: interactive, refreshing: false, zoomed: false, features: null },
                 showHelp: false,
+                logSources: [],
                 // the settings for all graphs are set once, so they start closed
                 preferencesOpen: remembered(PREFERENCES_OPEN),
                 // the picker is being set to what the graph shows
@@ -99,7 +100,7 @@
                 // The settings of this graph, left out at their defaults. The preferences are each viewer's own.
                 updateAddress() {
                     const url = new URL(window.location.href);
-                    for (const key of ['mirror', 'stacking', 'scale']) {
+                    for (const key of ['split_axis', 'stacking', 'scale']) {
                         const option = this.options[key];
                         const value = typeof option === 'boolean' ? Number(option) : option;
                         setParam(url.searchParams, key, option === config.viewDefaults[key] ? null : value);
@@ -113,6 +114,17 @@
 
                 graph() {
                     return root.querySelector('#page-graph')?.timeSeriesGraph;
+                },
+
+                toggleLogSource(source, checked) {
+                    this.setLogSources(checked
+                        ? [...this.logSources, source]
+                        : this.logSources.filter((item) => item !== source));
+                },
+
+                setLogSources(sources) {
+                    this.logSources = sources;
+                    this.graph()?.setAnnotationSources(sources);
                 },
 
                 // an image graph is drawn again for the new range
@@ -175,7 +187,7 @@
                 ownChoice(key) {
                     const features = this.state.features ?? {};
                     const own = key === 'stacking'
-                        ? { all: 'stack', none: 'overlay' }[features.stacking]
+                        ? { all: 'stack', none: 'unstacked' }[features.stacking]
                         : (features.scale === 'fit' ? 'fit' : undefined);
 
                     return own ?? null;
@@ -232,6 +244,14 @@
                     Object.assign(this.options, next);
                     this.graph()?.setOptions(next);
                     this.updateAddress();
+                },
+
+                setSplitAxis(checked) {
+                    const next = { split_axis: checked };
+                    if (checked && this.options.stacking === 'combined') {
+                        next.stacking = this.ownChoice('stacking') === 'stack' ? 'graph' : 'stack';
+                    }
+                    this.setOptions(next);
                 },
 
                 setOption(key, value) {

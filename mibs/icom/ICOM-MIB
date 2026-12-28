@@ -1,0 +1,331 @@
+-- **********************************************************************
+-- * ICOM Private MIB
+-- **********************************************************************
+ICOM-MIB DEFINITIONS ::= BEGIN
+	IMPORTS
+		MODULE-IDENTITY, OBJECT-TYPE,
+		Counter32, Gauge32, TimeTicks
+			FROM SNMPv2-SMI
+		DisplayString, MacAddress
+			FROM SNMPv2-TC
+		enterprises
+			FROM RFC1155-SMI
+		TRAP-TYPE
+			FROM RFC-1215;
+-- **********************************************************************
+-- *  MODULE IDENTITY
+-- **********************************************************************
+icom MODULE-IDENTITY
+	LAST-UPDATED	"200901210000Z"
+	ORGANIZATION	""
+	CONTACT-INFO	""
+	DESCRIPTION	""
+	::= { enterprises 11905 }
+
+-- **********************************************************************
+-- *  Major sections
+-- **********************************************************************
+products	OBJECT IDENTIFIER ::= { icom 1 }
+icsystem		OBJECT IDENTIFIER ::= { icom 2 }
+wireless	OBJECT IDENTIFIER ::= { icom 3 }
+stations	OBJECT IDENTIFIER ::= { icom 4 }
+events		OBJECT IDENTIFIER ::= { icom 21 }
+
+-- **********************************************************************
+-- *  products sections
+-- **********************************************************************
+generic		OBJECT IDENTIFIER ::= { products 1 }
+experiment	OBJECT IDENTIFIER ::= { products 255 }
+
+-- **********************************************************************
+-- *  icsystem sections
+-- **********************************************************************
+icomSysMemorySize OBJECT-TYPE
+	SYNTAX		Gauge32
+	MAX-ACCESS	read-only
+	STATUS		current
+	DESCRIPTION
+		"The size of main memory in bytes."
+	::= { icsystem 2 }
+
+icomSysMemoryUtil OBJECT-TYPE
+	SYNTAX		Gauge32
+	MAX-ACCESS	read-only
+	STATUS		current
+	DESCRIPTION
+		"The utilization of main memory in bytes."
+	::= { icsystem 4 }
+
+icomSysRevision OBJECT-TYPE
+	SYNTAX		DisplayString (SIZE (0..255))
+	MAX-ACCESS	read-only
+	STATUS		current
+	DESCRIPTION
+		"A textual description of the entity.  This value
+		should include the full name and version
+		identification of the system's hardware type,
+		software operating-system, and networking
+		software.  It is current that this only contain
+		printable ASCII characters."
+	::= { icsystem 5 }
+
+icomSysUpTime OBJECT-TYPE
+	SYNTAX		TimeTicks
+	MAX-ACCESS	read-only
+	STATUS		current
+	DESCRIPTION
+		"The time (in hundredths of a second) since the
+		network management portion of the system was last
+		re-initialized."
+	::= { icsystem 6 }
+
+-- **********************************************************************
+-- *  wirless sections
+-- **********************************************************************
+icomWlanIfNumber OBJECT-TYPE
+	SYNTAX		INTEGER
+	MAX-ACCESS	read-only
+	STATUS		current
+	DESCRIPTION
+		"The number of wireless interfaces (regardless of
+		their current state) present on this system."
+	::= { wireless 1 }
+
+icomWlanTable OBJECT-TYPE
+	SYNTAX		SEQUENCE OF IcomWlanTableEntry
+	MAX-ACCESS	not-accessible
+	STATUS		current
+	DESCRIPTION
+		"A list of wireless interface entries.  The
+		number of entries is given by the value of
+		icomWlanIfNumber."
+	::= { wireless 2 }
+
+icomWlanTableEntry OBJECT-TYPE
+	SYNTAX		IcomWlanTableEntry
+	MAX-ACCESS	not-accessible
+	STATUS		current
+	DESCRIPTION
+		"An wireless interface entry containing objects
+		at the subnetwork layer and below for a particular
+		interface."
+	INDEX	{ icomWlanIndex }
+	::= { icomWlanTable 1 }
+
+IcomWlanTableEntry ::=
+	SEQUENCE {
+		icomWlanIndex		INTEGER,
+		icomWlanDescr		DisplayString,
+		icomWlanPhysAddress	MacAddress,
+		icomWlanChannel		INTEGER
+	}
+
+icomWlanIndex OBJECT-TYPE
+	SYNTAX		INTEGER
+	MAX-ACCESS	read-only
+	STATUS		current
+	DESCRIPTION
+		"A unique value for each interface.  Its value
+		ranges between 1 and the value of wlNumber.  The
+		value for each interface must remain constant at
+		least from one re-initialization of the entity's
+		network management system to the next re-
+		initialization."
+	::= { icomWlanTableEntry 1 }
+
+icomWlanDescr OBJECT-TYPE
+	SYNTAX		DisplayString (SIZE (0..255))
+	MAX-ACCESS	read-only
+	STATUS		current
+	DESCRIPTION
+		"A textual string containing information about the
+		interface.  This string should include the name of
+		the manufacturer, the product name and the version
+		of the hardware interface."
+	::= { icomWlanTableEntry 2 }
+
+icomWlanPhysAddress OBJECT-TYPE
+	SYNTAX		MacAddress
+	MAX-ACCESS	read-only
+	STATUS		current
+	DESCRIPTION
+		"The interface's address at the protocol layer
+		immediately `below' the network layer in the
+		protocol stack.  For interfaces which do not have
+		such an address (e.g., a serial line), this object
+		should contain an octet string of zero length."
+	::= { icomWlanTableEntry 4 }
+
+icomWlanChannel OBJECT-TYPE
+	SYNTAX		INTEGER
+	MAX-ACCESS	read-only
+	STATUS		current
+	DESCRIPTION
+		""
+	::= { icomWlanTableEntry 13 }
+
+-- **********************************************************************
+-- *  stations sections
+-- **********************************************************************
+icomStationNumber OBJECT-TYPE
+	SYNTAX		INTEGER
+	MAX-ACCESS	read-only
+	STATUS		current
+	DESCRIPTION
+		""
+	::= { stations 1 }
+
+icomStationTable OBJECT-TYPE
+	SYNTAX		SEQUENCE OF IcomStationTableEntry
+	MAX-ACCESS	not-accessible
+	STATUS		current
+	DESCRIPTION
+		""
+	::= { stations 2 }
+
+icomStationTableEntry OBJECT-TYPE
+	SYNTAX		IcomStationTableEntry
+	MAX-ACCESS	not-accessible
+	STATUS		current
+	DESCRIPTION
+		""
+	INDEX	{ icomStationIndex }
+	::= { icomStationTable 1 }
+
+IcomStationTableEntry ::=
+	SEQUENCE {
+		icomStationIndex	INTEGER,
+		icomStationPhysAddress	MacAddress,
+		icomStationSpeed	INTEGER,
+		icomStationSignalLevel	INTEGER,
+		icomStationStatus	INTEGER,
+		icomStationBssid	MacAddress
+	}
+
+icomStationIndex OBJECT-TYPE
+	SYNTAX		INTEGER
+	MAX-ACCESS	read-only
+	STATUS		current
+	DESCRIPTION
+		"Index of interface."
+	::= { icomStationTableEntry 1 }
+
+icomStationPhysAddress OBJECT-TYPE
+	SYNTAX		MacAddress
+	MAX-ACCESS	read-only
+	STATUS		current
+	DESCRIPTION
+		"Physaddress of STA."
+	::= { icomStationTableEntry 2 }
+
+icomStationSpeed OBJECT-TYPE
+	SYNTAX		INTEGER
+	MAX-ACCESS	read-only
+	STATUS		current
+	DESCRIPTION
+		"Receive rate of STA."
+	::= { icomStationTableEntry 3 }
+
+icomStationSignalLevel OBJECT-TYPE
+	SYNTAX		INTEGER
+	MAX-ACCESS	read-only
+	STATUS		current
+	DESCRIPTION
+		"Current signal-strength of STA."
+	::= { icomStationTableEntry 4 }
+
+icomStationStatus OBJECT-TYPE
+	SYNTAX		INTEGER
+	MAX-ACCESS	read-only
+	STATUS		current
+	DESCRIPTION
+		"Status of STA."
+	::= { icomStationTableEntry 5 }
+
+icomStationBssid OBJECT-TYPE
+	SYNTAX		MacAddress
+	MAX-ACCESS	read-only
+	STATUS		current
+	DESCRIPTION
+		"BSSID which STA belongs to."
+	::= { icomStationTableEntry 7 }
+
+-- **********************************************************************
+-- *  events sections
+-- **********************************************************************
+value		OBJECT IDENTIFIER ::= { events 1 }
+trap		OBJECT IDENTIFIER ::= { events 2 }
+
+ipsec		OBJECT IDENTIFIER ::= { value 2 }
+
+--=============================================================================
+-- Object Types
+--=============================================================================
+vDualwanGate OBJECT-TYPE
+	SYNTAX  INTEGER	{
+		wan1(1),       -- gateway port wan1
+		wan2(2)        -- gateway port wan2
+	}
+	MAX-ACCESS  read-only
+	STATUS  current
+	DESCRIPTION
+		"The dualwan state."
+	::= { value 1 }
+
+vTunnelId OBJECT-TYPE
+	SYNTAX  INTEGER
+	MAX-ACCESS  read-only
+	STATUS  current
+	DESCRIPTION
+		"IPsec tunnel interface number."
+	::= { ipsec 1 }
+
+vTunnelOper OBJECT-TYPE
+	SYNTAX  INTEGER {
+		up(1),       -- ready to pass packets
+		down(2),
+		testing(3)   -- in some test mode
+	}
+	MAX-ACCESS  read-only
+	STATUS  current
+	DESCRIPTION
+		"The desired state of the IPsec tunnel interface."
+	::= { ipsec 2 }
+
+vNewfirmMsg OBJECT-TYPE
+	SYNTAX		DisplayString (SIZE (0..255))
+	MAX-ACCESS	read-only
+	STATUS		current
+	DESCRIPTION
+		"A textual string containing information about the
+		new firmware detect."
+	::= { value 3 }
+
+-- **********************************************************************
+-- *  Trap Types
+-- **********************************************************************
+icomDualwanTrap TRAP-TYPE
+	ENTERPRISE	trap
+	VARIABLES { vDualwanGate }
+	DESCRIPTION
+		"a dual wan switch event."
+::= 1
+
+icomIpsecTrap TRAP-TYPE
+	ENTERPRISE	trap
+	VARIABLES { vTunnelId, vTunnelOper }
+	DESCRIPTION
+		"a ipsec if up/down event."
+::= 2
+
+icomNewfirmTrap TRAP-TYPE
+	ENTERPRISE	trap
+	VARIABLES { vNewfirmMsg }
+	DESCRIPTION
+		"a new firmware detect event."
+::= 3
+
+-- **********************************************************************
+-- *   End of ICOM MIB
+-- **********************************************************************
+END

@@ -11,7 +11,7 @@ use Illuminate\View\Component;
 
 class TransceiverSensors extends Component
 {
-    /** @var Collection<int, \App\Models\Sensor> */
+    /** @var Collection<int, Sensor> */
     public Collection $sensors;
 
     /**

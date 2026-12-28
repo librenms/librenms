@@ -2,8 +2,9 @@ os: quantum
 type: storage
 text: Quantum
 mib_dir: adic
-ifXmcbc: true
-ifname: true
+ports:
+    label:
+        source: ifName
 discovery:
     -
         sysObjectID: .1.3.6.1.4.1.3764.1.1

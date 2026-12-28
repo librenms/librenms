@@ -78,6 +78,25 @@ class UserFuncHelper
         throw new UserFunctionExistException("Invalid user function: $name");
     }
 
+    public function extractDbm(): ?float
+    {
+        $raw = (string) $this->value_raw;
+
+        if (preg_match('/(-?\d*\.?\d+)\s*dBm/i', $raw, $matches)) {
+            $value = (float) $matches[1];
+            $multiplier = (float) ($this->sensor['sensor_multiplier'] ?? 1);
+            $divisor = (float) ($this->sensor['sensor_divisor'] ?? 1);
+
+            return $divisor !== 0.0 ? $value * $multiplier / $divisor : $value * $multiplier;
+        }
+
+        if (stripos($raw, 'dbm') !== false) {
+            return null;
+        }
+
+        return (float) $this->value;
+    }
+
     public function fahrenheitToCelsius(): float
     {
         return round(($this->value - 32) / 1.8, 2);
@@ -127,6 +146,18 @@ class UserFuncHelper
         $channel = Str::afterLast($this->sensor['sensor_index'], '.');
 
         return Number::cast(explode(',', $this->value_raw)[$channel] ?? '') * $this->sensor['sensor_multiplier'] / $this->sensor['sensor_divisor'];
+    }
+
+    /**
+     * Minus infinity is no light when receiving (-60, below any limit) and not measured when transmitting
+     */
+    public function ifotecOpticalPower(): int|float|null
+    {
+        if ($this->value >= -60) {
+            return $this->value;
+        }
+
+        return str_starts_with((string) $this->sensor['sensor_index'], 'ifoSFPrx') ? -60 : null;
     }
 
     public function hhmmssToMinutes(): int

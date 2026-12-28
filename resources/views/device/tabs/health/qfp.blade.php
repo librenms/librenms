@@ -30,7 +30,7 @@
                 <x-slot:heading>
                     <h3 class="panel-title">{{ $title }} @if($value)<span class="pull-right"><x-label :status="$status">{{ $value }}</x-label></span>@endif</h3>
                 </x-slot:heading>
-                <x-graph-row :type="$type" :device="$device" :vars="['id' => $id]" columns="responsive" />
+                <x-graph-row :type="$type" :device="$device" :vars="['id' => $id]" columns="responsive" legend="yes" />
             </x-panel>
         @endforeach
     </x-panel>

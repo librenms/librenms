@@ -48,7 +48,7 @@ trait SupermicroHealthMib
             'SUPERMICRO-HEALTH-MIB::smHealthMonitorHighLimit',
             'SUPERMICRO-HEALTH-MIB::smHealthMonitorLowLimit',
             'SUPERMICRO-HEALTH-MIB::smHealthMonitorMonitor',
-        ])->table(1);
+        ])->throwIfConnectionError()->table(1);
 
         foreach ($data as $index => $monitor) {
             if (($monitor['SUPERMICRO-HEALTH-MIB::smHealthMonitorMonitor'] ?? null) !== 'true') {
@@ -82,7 +82,7 @@ trait SupermicroHealthMib
                 'sensor_divisor' => $divisor,
                 'sensor_multiplier' => 1,
                 'sensor_current' => is_numeric($reading) ? $reading / $divisor : null,
-                ...array_map(fn ($limit) => is_numeric($limit) ? $limit / $divisor : null, $limits),
+                ...array_map(fn ($limit): int|float|null => is_numeric($limit) ? $limit / $divisor : null, $limits),
             ]));
         }
 

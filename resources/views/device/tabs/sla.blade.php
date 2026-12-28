@@ -9,7 +9,7 @@
             </h3>
         </x-slot:heading>
         @foreach($graphs as $type => $graphTitle)
-            <x-graph-row :type="$type" :title="__($graphTitle)" :device="$device" :vars="['id' => $sla->sla_id]" columns="responsive" />
+            <x-graph-row :type="$type" :title="__($graphTitle)" :device="$device" :vars="['id' => $sla->sla_id]" columns="responsive" legend="yes" />
         @endforeach
     </x-panel>
 </x-device.page>

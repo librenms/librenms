@@ -28,7 +28,7 @@ namespace LibreNMS\Scan;
 
 use LibreNMS\Util\IPv4;
 
-class LocalNetworks
+readonly class LocalNetworks
 {
     /** interfaces of containers, VMs and VPNs, their networks are not where the devices are */
     private const string VIRTUAL_INTERFACES = '/^(lo|docker|br-|veth|virbr|vnet|cni|flannel|cali|vxlan|podman|lxc|tailscale|zt|wg)/';
@@ -41,7 +41,7 @@ class LocalNetworks
      * @param  string[]  $containerMarkers  files that exist inside a container (Docker, Podman)
      */
     public function __construct(
-        private readonly array $containerMarkers = ['/.dockerenv', '/run/.containerenv'],
+        private array $containerMarkers = ['/.dockerenv', '/run/.containerenv'],
     ) {
     }
 
@@ -83,7 +83,7 @@ class LocalNetworks
 
     private function inContainer(): bool
     {
-        return array_any($this->containerMarkers, fn ($marker) => file_exists($marker));
+        return array_any($this->containerMarkers, fn ($marker): bool => file_exists($marker));
     }
 
     private function network(string $address, string $netmask): ?string

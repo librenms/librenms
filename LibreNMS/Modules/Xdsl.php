@@ -50,11 +50,11 @@ class Xdsl implements Module
     use RequiresPollingMethod;
 
     /** @var string[] */
-    private $trimAdminString = ['adslAtucInvVendorID', 'adslAturInvVendorID', 'adslAturInvVersionNumber', 'adslAtucInvVersionNumber'];
+    private array $trimAdminString = ['adslAtucInvVendorID', 'adslAturInvVendorID', 'adslAturInvVersionNumber', 'adslAtucInvVersionNumber'];
     /** @var string[] */
-    private $adslTenthValues = ['adslAtucCurrSnrMgn', 'adslAtucCurrAtn', 'adslAtucCurrOutputPwr', 'adslAturCurrSnrMgn', 'adslAturCurrAtn', 'adslAturCurrOutputPwr'];
+    private array $adslTenthValues = ['adslAtucCurrSnrMgn', 'adslAtucCurrAtn', 'adslAtucCurrOutputPwr', 'adslAturCurrSnrMgn', 'adslAturCurrAtn', 'adslAturCurrOutputPwr'];
     /** @var string[] */
-    private $vdslTenthValues = ['xdsl2LineStatusActAtpDs', 'xdsl2LineStatusActAtpUs'];
+    private array $vdslTenthValues = ['xdsl2LineStatusActAtpDs', 'xdsl2LineStatusActAtpUs'];
     /** @var string[] */
     private $ifNameMap;
 
@@ -66,6 +66,9 @@ class Xdsl implements Module
         return ['ports'];
     }
 
+    /**
+     * @return PollingMethodType[]
+     */
     public function pollingMethods(Device $device): array
     {
         return [PollingMethodType::Snmp];
@@ -85,8 +88,6 @@ class Xdsl implements Module
      * Poll data for this module and update the DB / RRD.
      * Try to keep this efficient and only run if discovery has indicated there is a reason to run.
      * Run frequently (default every 5 minutes)
-     *
-     * @param  OS  $os
      */
     public function poll(OS $os, DataStorageInterface $datastore): void
     {
@@ -174,7 +175,7 @@ class Xdsl implements Module
                 continue;
             }
 
-            if ($datastore) {
+            if ($datastore instanceof DataStorageInterface) {
                 $this->storeAdsl($portAdsl, $data, (int) $ifIndex, $os, $datastore);
                 Log::info(' ADSL(' . $portAdsl->adslLineCoding . '/' . Number::formatSi($portAdsl->adslAtucChanCurrTxRate, 2, 3, 'bps') . '/' . Number::formatSi($portAdsl->adslAturChanCurrTxRate, 2, 0, 'bps') . ') ');
             }
@@ -217,7 +218,7 @@ class Xdsl implements Module
 
             $portVdsl->fill($data); // fill oids that are one to one
 
-            if ($datastore) {
+            if ($datastore instanceof DataStorageInterface) {
                 $this->storeVdsl($portVdsl, $data, (int) $ifIndex, $os, $datastore);
                 Log::info(' VDSL(' . PortCache::getNameFromIfIndex($ifIndex, $os->getDevice()) . '/' . Number::formatSi($portVdsl->xdsl2LineStatusAttainableRateDs, 2, 0, 'bps') . '/' . Number::formatSi($portVdsl->xdsl2LineStatusAttainableRateUs, 2, 0, 'bps') . ') ');
             }
@@ -230,6 +231,9 @@ class Xdsl implements Module
         return $this->syncModels($os->getDevice(), 'portsVdsl', $vdslPorts);
     }
 
+    /**
+     * @param  array<string, mixed>  $data
+     */
     private function storeAdsl(PortAdsl $port, array $data, int $ifIndex, OS $os, DataStorageInterface $datastore): void
     {
         $rrd_def = RrdDefinition::make()
@@ -290,6 +294,9 @@ class Xdsl implements Module
         ], $fields);
     }
 
+    /**
+     * @param  array<string, mixed>  $data
+     */
     private function storeVdsl(PortVdsl $port, array $data, int $ifIndex, OS $os, DataStorageInterface $datastore): void
     {
         // Attainable

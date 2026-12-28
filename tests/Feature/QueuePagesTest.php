@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature;
 
 use App\Facades\LibrenmsConfig;
@@ -18,7 +20,7 @@ use LibreNMS\Tests\TestCase;
 use Mockery\MockInterface;
 use Spatie\Permission\Models\Permission;
 
-class QueuePagesTest extends TestCase
+final class QueuePagesTest extends TestCase
 {
     use RefreshDatabase;
 

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * EntityDatabaseConfigChanged.php
  *
@@ -33,12 +35,8 @@ class EntityDatabaseConfigChanged implements SnmptrapHandler
     /**
      * Handle snmptrap.
      * Data is pre-parsed and delivered as a Trap.
-     *
-     * @param  Device  $device
-     * @param  Trap  $trap
-     * @return void
      */
-    public function handle(Device $device, Trap $trap)
+    public function handle(Device $device, Trap $trap): void
     {
         $trap->log('SNMP Trap: Configuration of Entity Database on device ' . $device->hostname . ' was changed', Severity::Notice, 'system');
     }

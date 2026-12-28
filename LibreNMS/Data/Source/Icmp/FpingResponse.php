@@ -112,7 +112,7 @@ class FpingResponse implements \Stringable
         return $this->skipped;
     }
 
-    public static function parseAliveLine(string $output): FpingResponse
+    public static function parseAliveLine(string $output): self
     {
         // Try parsing as simple "alive / unreachable" first
         if (preg_match('/^(\S+) is (alive|unreachable)$/', $output, $parsed)) {
@@ -145,7 +145,7 @@ class FpingResponse implements \Stringable
         throw new FpingUnparsableLine($output);
     }
 
-    public static function parseMetricLine(string $output, ?int $code = null): FpingResponse
+    public static function parseMetricLine(string $output, ?int $code = null): self
     {
         $matched = preg_match('#(\S+)\s*: (xmt/rcv/%loss = (\d+)/(\d+)/(?:(100)%|(\d+)%, min/avg/max = ([\d.]+)/([\d.]+)/([\d.]+))|Name or service not known|Temporary failure in name resolution)$#', $output, $parsed);
 

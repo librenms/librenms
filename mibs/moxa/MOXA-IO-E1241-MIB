@@ -1,0 +1,214 @@
+-- *****************************************************************
+-- Moxa Active Ethernet I/O Server MIB
+--
+-- 01-03-2013
+--
+-- Copyright (c) 2013 by Moxa Automation Co., Ltd.
+-- All rights reserved.
+-- *****************************************************************
+
+MOXA-IO-E1241-MIB DEFINITIONS ::= BEGIN
+    IMPORTS
+        enterprises, Unsigned32, Integer32, MODULE-IDENTITY, OBJECT-TYPE, NOTIFICATION-TYPE FROM SNMPv2-SMI;
+   
+-- 1.3.6.1.4.1.8691.10.1241
+    e1241   MODULE-IDENTITY
+    LAST-UPDATED "201604061000Z"
+    ORGANIZATION "Moxa Automation,Inc."
+    CONTACT-INFO
+            "Postal: Moxa Automation,Inc.
+             Fl.4, No.135,Lane 235,Pao-Chiao Rd.
+             Shing Tien City,Taipei,Taiwan,R.O.C
+             Tel: +866-2-89191230 "
+    DESCRIPTION
+            "The MIB module for Moxa ioLogik Remote Ethernet I/O specific information." 
+    
+	REVISION "201604061000Z"      
+	DESCRIPTION
+            "rename description of each item"
+	
+	REVISION "201601041300Z"      
+	DESCRIPTION
+            "Validate level 3 of simple web"   
+	REVISION "201512041600Z"
+    DESCRIPTION
+            "First version of this MIB." 
+    REVISION "201302211400Z"    
+    DESCRIPTION
+            "The Trap Support SNMPv2" 
+                        
+           ::= { ioLogik 1241 }    -- 1.3.6.1.4.1.8691.10.1241
+
+-- 1.3.6.1.4.1.8691
+    moxa OBJECT IDENTIFIER ::= { enterprises 8691 }
+
+-- 1.3.6.1.4.1.8691.10
+    ioLogik OBJECT IDENTIFIER ::= { moxa 10 }
+
+-- 1.3.6.1.4.1.8691.10.1241.1
+    totalChannelNumber OBJECT-TYPE
+        SYNTAX Integer32 (1..16)
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Total I/O channels."
+        ::= { e1241 1 }
+
+-- 1.3.6.1.4.1.8691.10.1241.2
+    serverModel OBJECT-TYPE
+        SYNTAX OCTET STRING
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The I/O server model."
+        ::= { e1241 2 }
+
+-- 1.3.6.1.4.1.8691.10.1241.3
+    systemTime OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "I/O server up time (in seconds)."
+        ::= { e1241 3 }
+
+-- 1.3.6.1.4.1.8691.10.1241.4
+    firmwareVersion OBJECT-TYPE
+        SYNTAX OCTET STRING
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The firmware version."
+        ::= { e1241 4 }
+
+
+----------------------------------------------------------------
+-- I/O
+-- 1.3.6.1.4.1.8691.10.1241.10          
+    e1241monitor OBJECT IDENTIFIER ::= { e1241 10 }
+----------------------------------------------------------------
+-- ao 
+aoTable OBJECT-TYPE
+		SYNTAX 			SEQUENCE OF AOEntry
+		MAX-ACCESS 		not-accessible
+		STATUS 			current
+		DESCRIPTION		"The ao channel monitor table"
+		::= { e1241monitor 5 }
+
+aoEntry OBJECT-TYPE
+		SYNTAX			AOEntry
+		MAX-ACCESS 		not-accessible
+		STATUS 			current
+		DESCRIPTION		"The ao channel monitor item"
+		INDEX { aoIndex }
+		::= { aoTable 1 }
+
+AOEntry ::= SEQUENCE {
+		aoIndex			Integer32,
+		aoEnable 		Integer32,
+		aoMode 			Integer32,
+		aoValue			Integer32,
+		aoValueScaled	OCTET STRING
+}
+
+aoIndex OBJECT-TYPE
+		SYNTAX 			Integer32 (0..3)
+		MAX-ACCESS 		read-only
+		STATUS 			current
+		DESCRIPTION		"AO - index"
+		::= { aoEntry 1 }
+
+aoEnable OBJECT-TYPE
+		SYNTAX 			Integer32 (0..1)
+		MAX-ACCESS 		read-write
+		STATUS 			current
+		DESCRIPTION		"AO - function (0: Disable, 1: Enable)"
+		::= { aoEntry 2 }
+		
+aoMode OBJECT-TYPE
+		SYNTAX 			Integer32 (0..1)
+		MAX-ACCESS 		read-write
+		STATUS 			current
+		DESCRIPTION		"AO - mode (0: 0-10 V, 1: 4-20mA, 2: 0-20 mA)"
+		::= { aoEntry 3 }
+		
+aoValue OBJECT-TYPE
+		SYNTAX 			Integer32 (0..4095)
+		MAX-ACCESS 		read-write
+		STATUS		 	current
+		DESCRIPTION		"AO - raw value"
+		::= { aoEntry 4 }
+		
+aoValueScaled OBJECT-TYPE
+		SYNTAX 			OCTET STRING
+		MAX-ACCESS 		read-write
+		STATUS 			current
+		DESCRIPTION		"AO - scaled value"
+		::= { aoEntry 5 } 
+
+----------------------------------------------------------------
+-- AO TRAP
+-- 1.3.6.1.4.1.8691.10.1241.24
+    aoTrapGreater OBJECT IDENTIFIER ::= { e1241 24 }
+
+----------------------------------------------------------------   
+aoTrapG0 NOTIFICATION-TYPE
+		STATUS current
+		DESCRIPTION 		"AO-00 - maximum raw value trap"
+        ::= { aoTrapGreater 1 }
+
+aoTrapG1 NOTIFICATION-TYPE
+		STATUS current
+		DESCRIPTION 		"AO-01 - maximum raw value trap"
+        ::= { aoTrapGreater 2 }
+
+aoTrapG2 NOTIFICATION-TYPE
+		STATUS current
+		DESCRIPTION 		"AO-02 - maximum raw value trap"
+        ::= { aoTrapGreater 3 }
+
+aoTrapG3 NOTIFICATION-TYPE
+		STATUS current
+		DESCRIPTION 		"AO-03 - maximum raw value trap"
+        ::= { aoTrapGreater 4 }
+
+
+----------------------------------------------------------------
+-- AO TRAP
+-- 1.3.6.1.4.1.8691.10.1241.25
+    aoTrapSmaller OBJECT IDENTIFIER ::= { e1241 25 }
+
+----------------------------------------------------------------
+aoTrapS0 NOTIFICATION-TYPE
+		STATUS current
+		DESCRIPTION 		"AO-00 - minimum raw value trap"
+        ::= { aoTrapSmaller 1 }
+
+aoTrapS1 NOTIFICATION-TYPE
+		STATUS current
+		DESCRIPTION 		"AO-01 - minimum raw value trap"
+        ::= { aoTrapSmaller 2 }  
+        
+aoTrapS2 NOTIFICATION-TYPE
+		STATUS current
+		DESCRIPTION 		"AO-02 - minimum raw value trap"
+        ::= { aoTrapSmaller 3 }
+
+aoTrapS3 NOTIFICATION-TYPE
+		STATUS current
+		DESCRIPTION 		"AO-03 - minimum raw value trap"
+        ::= { aoTrapSmaller 4 }
+        
+----------------------------------------------------------------
+-- Message TRAP
+-- 1.3.6.1.4.1.8691.10.1241.30
+	messageTrap OBJECT IDENTIFIER ::= { e1241 30 }
+
+----------------------------------------------------------------
+activeMessageTrap NOTIFICATION-TYPE
+		STATUS current
+		DESCRIPTION 	"The SNMP trap with active message"
+        ::= { messageTrap 1 }
+
+END
+

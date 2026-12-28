@@ -23,9 +23,11 @@ modules:
         hardware:
             - SWITCH::lswSlotCurrentType.1.1
             - FS-MIB::swProdName.0
+            - ENTITY-MIB::entPhysicalName.1
         version:
             - SWITCH::version.0
             - FS-MIB::swOpCodeVer.1
+            - ENTITY-MIB::entPhysicalSoftwareRev.1
         serial:
             - SWITCH::lswSlotSerialNo.1.1
             - FS-MIB::swSerialNumber.1

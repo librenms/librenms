@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * AxisVideoTrapTest.php
  *
@@ -30,8 +32,6 @@ final class AxisVideoTrapTest extends SnmpTrapTestCase
 {
     /**
      * Test Axis Video trap handlers
-     *
-     * @return void
      */
     public function testAxisAlarmNew(): void
     {

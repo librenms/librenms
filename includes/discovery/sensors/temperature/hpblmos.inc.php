@@ -16,7 +16,7 @@ foreach (explode("\n", $temps) as $temp) {
             continue;
         }
         [$oid, $descr] = $parts;
-        if ($descr != '') {
+        if ($descr !== '') {
             $split_oid = explode('.', $oid);
             $current_id = $split_oid[count($split_oid) - 1];
             $current_oid = $sensor_value_oid . $current_id;

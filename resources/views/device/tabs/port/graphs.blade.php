@@ -1,6 +1,6 @@
 @foreach($graphs as $type => $title)
     <x-panel :title="__($title)">
-        <x-graph-row :type="$type" :port="$port" columns="responsive" />
+        <x-graph-row :type="$type" :port="$port" columns="responsive" legend="yes" />
     </x-panel>
 @endforeach
 @if(empty($graphs))

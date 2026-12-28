@@ -36,9 +36,6 @@ class CheckInstalled
 {
     /**
      * Handle an incoming request.
-     *
-     * @param  Request  $request
-     * @param  Closure  $next
      */
     public function handle(Request $request, Closure $next): Response
     {
@@ -53,7 +50,8 @@ class CheckInstalled
         if (! $installed && ! $is_install_route) {
             // redirect to install if not installed
             return redirect()->route('install');
-        } elseif ($installed && $is_install_route) {
+        }
+        if ($installed && $is_install_route) {
             // in case someone refreshes on the finish step
             if ($request->routeIs('install.finish')) {
                 return redirect()->route('home');

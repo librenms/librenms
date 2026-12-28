@@ -31,6 +31,7 @@ use App\Models\Sensor;
 use Illuminate\Support\Collection;
 use LibreNMS\Discovery\YamlDiscoveryDefinition;
 use LibreNMS\Enum\SensorType;
+use LibreNMS\Exceptions\SnmpConnectionException;
 use LibreNMS\Util\Debug;
 
 /**
@@ -47,6 +48,8 @@ trait LegacySensorDiscovery
      *
      * @param  list<SensorType>  $types
      * @return Collection<int, Sensor>
+     *
+     * @throws SnmpConnectionException when the device did not answer a walk of the yaml pre-cache data
      */
     protected function discoverLegacySensors(array $types): Collection
     {
@@ -88,6 +91,8 @@ trait LegacySensorDiscovery
      * Data of the legacy sensor pre-cache include, optionally with the data of all yaml modules
      *
      * @return array<string, mixed>
+     *
+     * @throws SnmpConnectionException when the device did not answer a walk of the yaml data
      */
     protected function legacySensorPreCache(bool $withYaml = false): array
     {

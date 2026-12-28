@@ -35,6 +35,9 @@ class Ipv6Addresses implements Module
         return ['ports'];
     }
 
+    /**
+     * @return PollingMethodType[]
+     */
     public function pollingMethods(Device $device): array
     {
         return [PollingMethodType::Snmp];
@@ -65,7 +68,7 @@ class Ipv6Addresses implements Module
         }
 
         // reject localhost and populate ipv6 networks
-        $ips = $ips->reject(function (Ipv6Address $ip) {
+        $ips = $ips->reject(function (Ipv6Address $ip): bool {
             if (! $ip->port_id) {
                 Log::debug("Skipping $ip->ipv6_compressed due to no matching port");
 
@@ -127,7 +130,7 @@ class Ipv6Addresses implements Module
      */
     public function dump(Device $device, string $type): ?array
     {
-        if ($type == 'polling') {
+        if ($type === 'polling') {
             return null;
         }
 
@@ -149,7 +152,7 @@ class Ipv6Addresses implements Module
                 ->enumStrings()
                 ->walk([
                     'IP-MIB::ipAddressTable',
-                ])->mapTable(function ($data, $ipAddressAddrType, $ipAddressAddr = '') use ($context_name, $device, &$prefixOrigins) {
+                ])->mapTable(function ($data, $ipAddressAddrType, $ipAddressAddr = '') use ($context_name, $device, &$prefixOrigins): ?Ipv6Address {
                     if (! in_array($ipAddressAddrType, ['ipv6', 'ipv6z'])) {
                         return null;
                     }
@@ -167,8 +170,8 @@ class Ipv6Addresses implements Module
                             'ipv6_origin' => $data['IP-MIB::ipAddressOrigin'] ?? 'unknown',
                             'context_name' => $context_name,
                         ]);
-                    } catch (InvalidIpException $e) {
-                        Log::error('Failed to parse IP: ' . $e->getMessage());
+                    } catch (InvalidIpException $invalidIpException) {
+                        Log::error('Failed to parse IP: ' . $invalidIpException->getMessage());
 
                         return null;
                     }
@@ -178,16 +181,43 @@ class Ipv6Addresses implements Module
         return $ips->filter();
     }
 
+    /**
+     * Discover addresses from the legacy IPv6-MIB.
+     *
+     * Some agents add a length subidentifier to the fixed-length IPv6 address index.
+     * Some FS switches return an ASCII IPv6 address with its CIDR prefix.
+     */
     public function discoverIpv6Mib(Device $device): Collection
     {
         $ips = new Collection;
         foreach ($device->getVrfContexts() as $context_name) {
-            $ips = $ips->merge(SnmpQuery::walk([
+            $ips = $ips->merge(SnmpQuery::numericIndex()->walk([
                 'IPV6-MIB::ipv6AddrPfxLength',
                 'IPV6-MIB::ipv6AddrType',
-            ])->mapTable(function ($data, $ipv6IfIndex = 0, $ipv6AddrAddress = '') use ($context_name, $device) {
+            ])->mapTable(function (array $data, string $ipv6IfIndex = '0', string ...$ipv6AddrIndex) use ($context_name, $device): ?Ipv6Address {
                 try {
-                    $ip = IPv6::parse($ipv6AddrAddress);
+                    if (count($ipv6AddrIndex) === 17 && $ipv6AddrIndex[0] === '16') {
+                        array_shift($ipv6AddrIndex);
+                    }
+
+                    if (count($ipv6AddrIndex) < 16 || ! array_all($ipv6AddrIndex, fn (string $octet): bool => ctype_digit($octet) && (int) $octet <= 255)) {
+                        throw new InvalidIpException('Invalid IPv6-MIB address index: ' . implode('.', $ipv6AddrIndex));
+                    }
+
+                    if (count($ipv6AddrIndex) === 16) {
+                        $ip = IPv6::fromSnmpString(implode('.', $ipv6AddrIndex));
+                    } else {
+                        $textAddress = implode('', array_map(fn (string $octet): string => chr((int) $octet), $ipv6AddrIndex));
+                        if (! preg_match('/\A[0-9a-fA-F:.]+\/[0-9]{1,3}\z/', $textAddress)) {
+                            throw new InvalidIpException('Invalid IPv6-MIB address index: ' . implode('.', $ipv6AddrIndex));
+                        }
+
+                        $ip = new IPv6($textAddress);
+                        if ((string) $ip->cidr !== (string) ($data['IPV6-MIB::ipv6AddrPfxLength'] ?? '')) {
+                            throw new InvalidIpException('IPv6-MIB address index prefix does not match ipv6AddrPfxLength: ' . $textAddress);
+                        }
+                    }
+
                     $origin = match ($data['IP-MIB::ipv6AddrType'] ?? null) {
                         'stateless' => 'linklayer',
                         'stateful' => 'manual',
@@ -203,8 +233,8 @@ class Ipv6Addresses implements Module
                         'ipv6_origin' => $origin,
                         'context_name' => $context_name,
                     ]);
-                } catch (InvalidIpException $e) {
-                    Log::error('Failed to parse IP: ' . $e->getMessage());
+                } catch (InvalidIpException $invalidIpException) {
+                    Log::error('Failed to parse IP: ' . $invalidIpException->getMessage());
 
                     return null;
                 }
@@ -231,6 +261,9 @@ class Ipv6Addresses implements Module
         return IPv6::fromHexString($cleanHexIp);
     }
 
+    /**
+     * @param  array<string, mixed>  $snmpRowData
+     */
     private function parsePrefixLen(array $snmpRowData, string $ipAddressAddrType, IP $ip, string $context_name, ?array &$prefixOrigins): int
     {
         $prefix = $snmpRowData['IP-MIB::ipAddressPrefix'] ?? '';

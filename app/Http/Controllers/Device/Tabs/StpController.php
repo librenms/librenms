@@ -74,7 +74,7 @@ class StpController extends Controller implements DeviceTab
         // Get first available VLAN from instances (or default to 1 if no instances)
         $active_vlan = $request->filled('vlan') ? $request->integer('vlan') : $stpInstances->first()->vlan ?? 1;
 
-        $vlanOptions = $stpInstances->pluck('vlan')->mapWithKeys(function ($vlan) use ($device) {
+        $vlanOptions = $stpInstances->pluck('vlan')->mapWithKeys(function ($vlan) use ($device): array {
             if (empty($vlan)) {
                 $vlan = 1;
             }
@@ -90,7 +90,7 @@ class StpController extends Controller implements DeviceTab
             'vlans' => $vlanOptions->all(),
             'vlan' => $active_vlan,
             'device_id' => $device->device_id,
-            'stpInstances' => $stpInstances->filter(fn ($instance) => $active_vlan == 1 && $instance->vlan == null || $instance->vlan == $active_vlan),
+            'stpInstances' => $stpInstances->filter(fn ($instance): bool => $active_vlan == 1 && $instance->vlan == null || $instance->vlan == $active_vlan),
             'stpPorts' => $device->stpPorts()->where('vlan', $active_vlan)->when($active_vlan == 1, fn ($query) => $query->orWhereNull('vlan'))->exists(),
         ]);
     }

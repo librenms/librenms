@@ -40,7 +40,10 @@ class Fortiextender extends OS implements
     WirelessRsrqDiscovery,
     WirelessRssiDiscovery
 {
-    public function discoverWirelessSinr()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessSinr(): array
     {
         $sinr_group = snmpwalk_group($this->getDeviceArray(), 'fextInfoModemStatusSINR', 'FORTINET-FORTIEXTENDER-MIB', 1);
         $oid = '.1.3.6.1.4.1.12356.121.21.3.1.1.28.';
@@ -53,7 +56,10 @@ class Fortiextender extends OS implements
         return $sinr;
     }
 
-    public function discoverWirelessRsrp()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessRsrp(): array
     {
         $rsrp_group = snmpwalk_group($this->getDeviceArray(), 'fextInfoModemStatusSINR', 'FORTINET-FORTIEXTENDER-MIB', 1);
         $oid = '.1.3.6.1.4.1.12356.121.21.3.1.1.29.';
@@ -66,7 +72,10 @@ class Fortiextender extends OS implements
         return $rsrp;
     }
 
-    public function discoverWirelessRsrq()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessRsrq(): array
     {
         $rsrq_group = snmpwalk_group($this->getDeviceArray(), 'fextInfoModemStatusRSRQ', 'FORTINET-FORTIEXTENDER-MIB', 1);
         $oid = '.1.3.6.1.4.1.12356.121.21.3.1.1.30.';
@@ -79,7 +88,10 @@ class Fortiextender extends OS implements
         return $rsrq;
     }
 
-    public function discoverWirelessRssi()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessRssi(): array
     {
         $rsrq_group = snmpwalk_group($this->getDeviceArray(), 'fextInfoModemStatusRSSI', 'FORTINET-FORTIEXTENDER-MIB', 1);
         $oid = '.1.3.6.1.4.1.12356.121.21.3.1.1.22.';

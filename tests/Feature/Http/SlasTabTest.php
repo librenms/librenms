@@ -1,11 +1,17 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http;
 
+use App\Facades\LibrenmsConfig;
+use App\Facades\Rrd;
 use App\Models\Device;
 use App\Models\Sla;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\File;
+use LibreNMS\Exceptions\RrdCachedConnectionException;
 use LibreNMS\Tests\TestCase;
 use Spatie\Permission\Models\Role;
 
@@ -137,6 +143,121 @@ final class SlasTabTest extends TestCase
 
         $this->actingAs($user)->get(route('device.slas', ['device' => $device]))->assertForbidden();
         $this->actingAs($user)->get(route('device.slas.show', ['device' => $device, 'sla' => $sla]))->assertForbidden();
+    }
+
+    public function testJunosShowsGraphsForExistingRrdFiles(): void
+    {
+        $device = Device::factory()->create(['os' => 'junos']);
+        $sla = Sla::factory()->for($device)->create(['rtt_type' => 'UdpEcho']);
+        $this->fakeRrdFiles($sla, [$sla->rtt_type, 'jitter']);
+
+        $this->actingAs($this->admin())
+            ->get(route('device.slas', ['device' => $device]))
+            ->assertOk()
+            ->assertSee(route('device.slas.show', ['device' => $device, 'sla' => $sla]), false);
+
+        $this->actingAs($this->admin())
+            ->get(route('device.slas.show', ['device' => $device, 'sla' => $sla]))
+            ->assertOk()
+            ->assertSee('Round Trip Time')
+            ->assertSee('type=device_sla_loss', false)
+            ->assertSee('Packet Loss')
+            ->assertSee('type=device_sla_spread', false)
+            ->assertSee('RTT Spread')
+            ->assertSee('type=device_sla_jitter_rtt', false)
+            ->assertSee('Jitter');
+    }
+
+    public function testJunosOnlyShowsGraphsWithData(): void
+    {
+        $device = Device::factory()->create(['os' => 'junos']);
+        $sla = Sla::factory()->for($device)->create(['rtt_type' => 'UdpEcho']);
+        $this->fakeRrdFiles($sla, ['jitter']);
+
+        $this->actingAs($this->admin())
+            ->get(route('device.slas.show', ['device' => $device, 'sla' => $sla]))
+            ->assertOk()
+            ->assertSee('type=device_sla_jitter_rtt', false)
+            ->assertDontSee('type=device_sla_loss', false)
+            ->assertDontSee('type=device_sla_spread', false);
+    }
+
+    public function testJunosWithoutRrdFilesHasNoDetails(): void
+    {
+        $device = Device::factory()->create(['os' => 'junos']);
+        $sla = Sla::factory()->for($device)->create(['rtt_type' => 'UdpEcho']);
+        $this->fakeRrdFiles($sla, []);
+
+        $this->actingAs($this->admin())
+            ->get(route('device.slas', ['device' => $device]))
+            ->assertOk()
+            ->assertDontSee(route('device.slas.show', ['device' => $device, 'sla' => $sla]), false);
+
+        $this->actingAs($this->admin())
+            ->get(route('device.slas.show', ['device' => $device, 'sla' => $sla]))
+            ->assertOk()
+            ->assertSee('Round Trip Time')
+            ->assertDontSee('type=device_sla_loss', false)
+            ->assertDontSee('type=device_sla_spread', false)
+            ->assertDontSee('type=device_sla_jitter_rtt', false);
+    }
+
+    public function testNonJunosUnknownTypeHasNoDetails(): void
+    {
+        $device = Device::factory()->create(['os' => 'ios']);
+        $sla = Sla::factory()->for($device)->create(['rtt_type' => 'UdpEcho']);
+        $this->fakeRrdFiles($sla, ['UdpEcho', 'jitter']);
+
+        $this->actingAs($this->admin())
+            ->get(route('device.slas', ['device' => $device]))
+            ->assertOk()
+            ->assertDontSee(route('device.slas.show', ['device' => $device, 'sla' => $sla]), false);
+    }
+
+    public function testJunosRrdExceptionInCheckIsHandledGracefully(): void
+    {
+        $device = Device::factory()->create(['os' => 'junos']);
+        $sla = Sla::factory()->for($device)->create(['rtt_type' => 'UdpEcho']);
+
+        Rrd::partialMock();
+        Rrd::shouldReceive('checkRrdExists')->andThrow(new RrdCachedConnectionException('rrdcached unavailable'));
+
+        $admin = $this->admin();
+        $this->actingAs($admin)
+            ->get(route('device.slas', ['device' => $device]))
+            ->assertOk()
+            ->assertDontSee(route('device.slas.show', ['device' => $device, 'sla' => $sla]), false);
+
+        $this->actingAs($admin)
+            ->get(route('device.slas.show', ['device' => $device, 'sla' => $sla]))
+            ->assertOk()
+            ->assertSee('Round Trip Time')
+            ->assertDontSee('type=device_sla_loss', false)
+            ->assertDontSee('type=device_sla_spread', false)
+            ->assertDontSee('type=device_sla_jitter_rtt', false);
+    }
+
+    /**
+     * Point rrd_dir at a temporary directory holding exactly the given metric files of the SLA.
+     *
+     * @param  list<string>  $types
+     */
+    private function fakeRrdFiles(Sla $sla, array $types): void
+    {
+        $rrdDir = sys_get_temp_dir() . '/librenms-rrd-test-' . uniqid();
+        $previous = LibrenmsConfig::get('rrd_dir');
+        LibrenmsConfig::set('rrd_dir', $rrdDir);
+        $this->beforeApplicationDestroyed(function () use ($rrdDir, $previous): void {
+            LibrenmsConfig::set('rrd_dir', $previous);
+            File::deleteDirectory($rrdDir);
+        });
+
+        $sla->setRelation('device', $sla->device()->first());
+        foreach ($types as $type) {
+            $path = Rrd::metricName($sla->metricIdentity($type))->fullPath();
+            File::ensureDirectoryExists(dirname($path));
+            touch($path);
+        }
     }
 
     private function admin(): User

@@ -10,8 +10,6 @@ class QueryMetricListener
 {
     /**
      * Create the event listener.
-     *
-     * @return void
      */
     public function __construct()
     {
@@ -20,9 +18,6 @@ class QueryMetricListener
 
     /**
      * Handle the event.
-     *
-     * @param  QueryExecuted  $event
-     * @return void
      */
     public function handle(QueryExecuted $event): void
     {

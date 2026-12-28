@@ -61,7 +61,7 @@ class EltexMes24xx extends OS implements Ipv6AddressDiscovery, TransceiverDiscov
         $ifIndexToEntIndexMap = array_flip($this->getIfIndexEntPhysicalMap());
 
         return SnmpQuery::hideMib()->enumStrings()->cache()->walk('ELTEX-PHY-MIB::eltexPhyTransceiverInfoTable')
-            ->mapTable(function ($data, $ifIndex) use ($ifIndexToEntIndexMap) {
+            ->mapTable(function ($data, $ifIndex) use ($ifIndexToEntIndexMap): ?Transceiver {
                 if (($data['eltexPhyTransceiverInfoType'] ?? 'unknown') === 'unknown') {
                     return null;
                 }

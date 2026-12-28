@@ -29,7 +29,7 @@ class Fortiap extends OS implements
     WirelessFrequencyPolling,
     WirelessPowerDiscovery
 {
-    public function discoverWirelessClients()
+    public function discoverWirelessClients(): array
     {
         $fapVapStaInfoCounts = snmpwalk_cache_oid($this->getDeviceArray(), 'fapVapStaInfoCount', [], 'FORTINET-FORTIAP-MIB');
         if (empty($fapVapStaInfoCounts)) {
@@ -72,7 +72,10 @@ class Fortiap extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessFrequency()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessFrequency(): array
     {
         $fapRadioChannelOper = SnmpQuery::walk('FORTINET-FORTIAP-MIB::fapRadioChannelOper')->pluck();
 
@@ -93,12 +96,15 @@ class Fortiap extends OS implements
         return $sensors;
     }
 
-    public function pollWirelessFrequency(array $sensors)
+    public function pollWirelessFrequency(array $sensors): array
     {
         return $this->pollWirelessChannelAsFrequency($sensors);
     }
 
-    public function discoverWirelessPower()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessPower(): array
     {
         $fapRadioTxPowerOper = SnmpQuery::walk('FORTINET-FORTIAP-MIB::fapRadioTxPowerOper')->pluck();
 

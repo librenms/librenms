@@ -199,6 +199,7 @@
         mapSettingsReset();
         init_select2("#mapmenugroup", "custom-map-menu-group", {}, @json($menu_group ?? null), "{{ __('map.custom.edit.map.no_group') }}", {
             tags: true,
+            dropdownParent: $('#mapModal'),
             createTag: function (params) {
                 var term = $.trim(params.term);
 
