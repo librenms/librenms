@@ -191,7 +191,7 @@ trait CiscoEntitySensorMib
      */
     private function fillCiscoEntitySensorLimits(Sensor $sensor, SensorType $class, array $thresholds): void
     {
-        $limits = [];
+        $limits = array_fill_keys(Sensor::LIMITS, null);
 
         foreach ($thresholds as $threshold) {
             $value = $threshold['CISCO-ENTITY-SENSOR-MIB::entSensorThresholdValue'] ?? null;
@@ -216,6 +216,14 @@ trait CiscoEntitySensorMib
             $limits[$limit] = $value * $sensor->sensor_multiplier / $sensor->sensor_divisor;
         }
 
+        // a threshold that is not set is reported as 0 or as the value of the opposite threshold
+        foreach (['sensor_limit_low' => 'sensor_limit', 'sensor_limit_low_warn' => 'sensor_limit_warn'] as $low => $high) {
+            if ($limits[$low] !== null && $limits[$low] == $limits[$high]) {
+                $limits[$low] = null;
+                $limits[$high] = $limits[$high] ?: null;
+            }
+        }
+
         // some platforms (ISR) only have the other severity, use it as the critical limit
         if (! isset($limits['sensor_limit_low']) && ! isset($limits['sensor_limit_low_warn']) && isset($limits['other_low'])) {
             $limits['sensor_limit_low'] = $limits['other_low'];
@@ -228,13 +236,6 @@ trait CiscoEntitySensorMib
         }
         if (! isset($limits['sensor_limit']) && ! isset($limits['sensor_limit_warn']) && isset($limits['other'])) {
             $limits['sensor_limit'] = $limits['other'];
-        }
-
-        // some devices report one value for every threshold, a low limit equal to the high limit always alerts
-        foreach (['sensor_limit_low' => 'sensor_limit', 'sensor_limit_low_warn' => 'sensor_limit_warn'] as $low => $high) {
-            if (isset($limits[$low], $limits[$high]) && $limits[$low] == $limits[$high]) {
-                $limits[$low] = null; // explicit null, so a reset clears the old limit
-            }
         }
 
         unset($limits['other'], $limits['other_low']);
