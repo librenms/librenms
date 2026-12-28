@@ -356,7 +356,7 @@ class DevCollectSnmprec extends LnmsCommand
      */
     private function hasUnparsedValues(SnmpResponse $snmpData): bool
     {
-        return array_any(explode(PHP_EOL, $snmpData->raw()), fn ($line) => preg_match('/^\.[.\d]+ =/', $line)
+        return array_any(explode(PHP_EOL, $snmpData->raw()), fn ($line): bool => preg_match('/^\.[.\d]+ =/', $line)
             && $this->parseOidLine($line) === null
             && ! preg_match('/ = (No Such (Object|Instance)|No more variables)/', $line));
     }
