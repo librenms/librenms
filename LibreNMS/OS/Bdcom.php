@@ -27,11 +27,17 @@
 namespace LibreNMS\OS;
 
 use App\Facades\PortCache;
+use App\Models\Sensor;
 use App\Models\Transceiver;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
+use LibreNMS\Discovery\DiscoversSensors;
+use LibreNMS\Enum\SensorType;
 use LibreNMS\Interfaces\Discovery\TransceiverDiscovery;
 use LibreNMS\OS;
 use LibreNMS\OS\Traits\NmsLldpMib;
+use LibreNMS\Util\Mac;
+use LibreNMS\Util\StringHelpers;
 use SnmpQuery;
 
 class Bdcom extends OS implements TransceiverDiscovery
@@ -66,5 +72,50 @@ class Bdcom extends OS implements TransceiverDiscovery
                 'wavelength' => $data['NMS-IF-MIB::waveLen'] ?? null,
             ]);
         })->filter();
+    }
+
+    /**
+     * The ONU names are indexed by port and MAC, the RX power by the ifIndex of the ONU.
+     *
+     * @return Collection<int, Sensor>
+     */
+    #[DiscoversSensors('epon-onu', SensorType::Dbm)]
+    protected function discoverEponOnuSensors(): Collection
+    {
+        $rxPower = collect(SnmpQuery::walk('NMS-EPON-ONU::opModuleRxPower')->throwIfConnectionError()->pluck('NMS-EPON-ONU::opModuleRxPower'))
+            ->reject(fn ($value): bool => in_array($value, ['0', '65535', '-65535'])); // no reading
+
+        if ($rxPower->isEmpty()) {
+            return new Collection;
+        }
+
+        $macs = SnmpQuery::walk('NMS-EPON-ONU::onuID')->pluck('NMS-EPON-ONU::onuID');
+        $names = collect(SnmpQuery::numericIndex()->walk('NMS-EPON-LLID-ONU-BIND::llidOnuBindDesc')->pluck('NMS-EPON-LLID-ONU-BIND::llidOnuBindDesc'))
+            ->map(function (string $name): string {
+                $text = StringHelpers::decodeSnmpHexText($name);
+
+                // names such as "12" or "AB 12" look like hex too, but do not decode to text
+                return preg_match('/^\P{C}{2,}$/u', $text) ? $text : $name;
+            })
+            ->reject(fn ($name): bool => in_array($name, ['', 'N/A']))
+            ->mapWithKeys(fn ($name, $index): array => [Str::after($index, '.') => $name]);
+
+        return $rxPower->map(function ($value, $ifIndex) use ($macs, $names): Sensor {
+            $port = PortCache::getNameFromIfIndex($ifIndex, $this->getDevice()) ?? "ifIndex $ifIndex";
+            $name = $names->get(Mac::parseSnmp($macs[$ifIndex] ?? '')->oid());
+
+            return new Sensor([
+                'sensor_class' => SensorType::Dbm->value,
+                'sensor_oid' => ".1.3.6.1.4.1.3320.101.10.5.1.5.$ifIndex",
+                'sensor_index' => "opModuleRxPower.$ifIndex",
+                'sensor_type' => 'bdcom',
+                'sensor_descr' => $name === null ? "$port ONU RX" : "$port ONU RX - $name",
+                'group' => 'ONU Optical',
+                'sensor_divisor' => 10,
+                'sensor_current' => $value / 10,
+                'entPhysicalIndex' => $ifIndex,
+                'entPhysicalIndex_measured' => 'ports',
+            ]);
+        })->values();
     }
 }
