@@ -60,6 +60,7 @@ cadAuthentication    OBJECT IDENTIFIER ::= { cadCable  40 }
 cadIke               OBJECT IDENTIFIER ::= { cadCable  45 }
 cadSchema            OBJECT IDENTIFIER ::= { cadCable  50 }
 cadCmRemoteQuery     OBJECT IDENTIFIER ::= { cadCable  55 }
+cadIPsec             OBJECT IDENTIFIER ::= { cadCable  60 }
 cadExperimental      OBJECT IDENTIFIER ::= { cadCable 100 }
 cadTopology	         OBJECT IDENTIFIER ::= { cadCable 105 }
 cadCmtsIf3           OBJECT IDENTIFIER ::= { cadCable 110 }
