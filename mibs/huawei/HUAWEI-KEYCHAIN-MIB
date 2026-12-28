@@ -55,16 +55,16 @@
                 {
                 notConfigured(0),
                 md5(1),
-                sha_1(2),
-                hmac_md5(3),
-                hmac_sha1_12(4),
-                hmac_sha1_20(5),
-                hmac_sha_256(6),
-                sha_256(7),
+                sha-1(2),
+                hmac-md5(3),
+                hmac-sha1-12(4),
+                hmac-sha1-20(5),
+                hmac-sha-256(6),
+                sha-256(7),
                 sm3(8),
-                aes_128_cmac(9),
-                hmac_sha_384(10),
-                hmac_sha_512(11)
+                aes-128-cmac(9),
+                hmac-sha-384(10),
+                hmac-sha-512(11)
                 }
         HWKeychainMode ::= TEXTUAL-CONVENTION
             STATUS current
