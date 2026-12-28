@@ -65,6 +65,18 @@ final class NumberTest extends TestCase
         $this->assertNan(Number::toBytes('fluff'));
     }
 
+    public function testCast(): void
+    {
+        $this->assertSame(5, Number::cast('5'));
+        $this->assertSame(5, Number::cast('5.0'));
+        $this->assertSame(-5.5, Number::cast('-5.5 dBm'));
+        $this->assertSame(0, Number::cast('garbage'));
+        $this->assertSame(0, Number::cast(null));
+        $this->assertSame(PHP_INT_MAX, Number::cast('9223372036854775807'));
+        $this->assertSame(18446744073709551615.0, Number::cast('18446744073709551615'));
+        $this->assertSame(18446744073709551615.0, Number::cast(18446744073709551615));
+    }
+
     public function testPercentCalculation(): void
     {
         $this->assertEquals(99, Number::calculatePercent(99, 100));

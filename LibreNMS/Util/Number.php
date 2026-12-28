@@ -199,10 +199,9 @@ class Number
             $number = $matches[0];
         }
 
-        $float = (float) $number;
-        $int = (int) $number;
+        $number = 0 + $number; // a float when it has decimals or does not fit in an int
 
-        return $float == $int ? $int : $float;
+        return is_float($number) && floor($number) === $number && abs($number) < 2 ** 63 ? (int) $number : $number;
     }
 
     /**
