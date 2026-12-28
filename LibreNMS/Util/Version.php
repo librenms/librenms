@@ -46,7 +46,7 @@ class Version
         $this->git = Git::make();
     }
 
-    public static function get(): Version
+    public static function get(): self
     {
         return new static(app('librenms-config'), resolve(Binaries::class));
     }

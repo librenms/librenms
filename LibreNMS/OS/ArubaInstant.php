@@ -70,7 +70,6 @@ class ArubaInstant extends OS implements
     }
 
     /**
-     * Discover processors.
      * Returns a Collection of Processor models that have been discovered
      *
      * @return Collection<Processor>
@@ -290,7 +289,6 @@ class ArubaInstant extends OS implements
     }
 
     /**
-     * Poll wireless clients
      * The returned array should be sensor_id => value pairs
      *
      * @param  array  $sensors  Array of sensors needed to be polled

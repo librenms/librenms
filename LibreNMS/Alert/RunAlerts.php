@@ -91,8 +91,6 @@ class RunAlerts
     }
 
     /**
-     * Describe Alert
-     *
      * @param  array  $alert  Alert-Result from DB
      */
     public function describeAlert($alert): false|string|array

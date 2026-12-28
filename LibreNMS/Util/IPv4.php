@@ -32,8 +32,6 @@ use LibreNMS\Exceptions\InvalidIpException;
 class IPv4 extends IP
 {
     /**
-     * IPv4 constructor.
-     *
      * @param  string  $ipv4
      *
      * @throws InvalidIpException

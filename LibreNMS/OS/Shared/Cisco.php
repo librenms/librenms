@@ -74,6 +74,7 @@ use LibreNMS\OS;
 use LibreNMS\OS\Traits\CiscoCdpMib;
 use LibreNMS\OS\Traits\CiscoEntitySensorMib;
 use LibreNMS\OS\Traits\YamlOSDiscovery;
+use LibreNMS\Ports\IfMibParser;
 use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\Util\Bgp;
 use LibreNMS\Util\IP;
@@ -333,7 +334,6 @@ class Cisco extends OS implements
     }
 
     /**
-     * Discover processors.
      * Returns a Collection of Processor models that have been discovered
      *
      * @return Collection<Processor>
@@ -1776,5 +1776,46 @@ class Cisco extends OS implements
                 ['value' => 6, 'generic' => 2, 'descr' => 'notFunctioning'],
             ],
         };
+    }
+
+    protected function discoverPortData(): array
+    {
+        $rows = parent::discoverPortData();
+        $cisco = SnmpQuery::enumStrings()->walk([
+            'CISCO-VLAN-MEMBERSHIP-MIB::vmVlan',
+            'CISCO-VTP-MIB::vlanTrunkPortEncapsulationOperType', 'CISCO-VTP-MIB::vlanTrunkPortNativeVlan',
+            'CISCO-PAGP-MIB::pagpProtocolConfigTable', 'CISCO-PAGP-MIB::pagpEtherChannelTable',
+        ])->throwIfFailed()->valuesByIndex();
+
+        foreach ($rows as $index => &$row) {
+            $values = $cisco[$index] ?? [];
+            if (isset($values['CISCO-VTP-MIB::vlanTrunkPortEncapsulationOperType'])) {
+                $encapsulation = $values['CISCO-VTP-MIB::vlanTrunkPortEncapsulationOperType'];
+                $row['ifTrunk'] = $encapsulation === 'notApplicable' ? null : $encapsulation;
+                if ($row['ifTrunk'] !== null && isset($values['CISCO-VTP-MIB::vlanTrunkPortNativeVlan'])) {
+                    $row['ifVlan'] = $values['CISCO-VTP-MIB::vlanTrunkPortNativeVlan'];
+                }
+            }
+            if (isset($values['CISCO-VLAN-MEMBERSHIP-MIB::vmVlan'])) {
+                $row['ifVlan'] = $values['CISCO-VLAN-MEMBERSHIP-MIB::vmVlan'];
+            }
+            $row = IfMibParser::map($values, [
+                'pagpOperationMode' => 'CISCO-PAGP-MIB::pagpOperationMode',
+                'pagpPortState' => 'CISCO-PAGP-MIB::pagpPortState',
+                'pagpPartnerDeviceId' => 'CISCO-PAGP-MIB::pagpPartnerDeviceId',
+                'pagpPartnerLearnMethod' => 'CISCO-PAGP-MIB::pagpPartnerLearnMethod',
+                'pagpPartnerIfIndex' => 'CISCO-PAGP-MIB::pagpPartnerIfIndex',
+                'pagpPartnerGroupIfIndex' => 'CISCO-PAGP-MIB::pagpPartnerGroupIfIndex',
+                'pagpEthcOperationMode' => 'CISCO-PAGP-MIB::pagpEthcOperationMode',
+                'pagpDeviceId' => 'CISCO-PAGP-MIB::pagpDeviceId',
+                'pagpGroupIfIndex' => 'CISCO-PAGP-MIB::pagpGroupIfIndex',
+            ]) + $row;
+            // Only pagpOn runs the protocol. Clear the stored mode for manual and off.
+            if (($row['pagpEthcOperationMode'] ?? 'pagpOn') !== 'pagpOn') {
+                $row['pagpOperationMode'] = null;
+            }
+        }
+
+        return $rows;
     }
 }

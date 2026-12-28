@@ -194,8 +194,6 @@ class QueryBuilderParser implements \JsonSerializable
     }
 
     /**
-     * Parse a rule
-     *
      * @param  array{field: string, operator: string, value: mixed}  $rule
      * @param  bool  $expand  Expand macros?
      */

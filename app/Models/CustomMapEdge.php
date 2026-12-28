@@ -67,7 +67,7 @@ class CustomMapEdge extends BaseModel
      */
     public function edges(): HasMany
     {
-        return $this->hasMany(CustomMapEdge::class, 'custom_map_edge_id');
+        return $this->hasMany(self::class, 'custom_map_edge_id');
     }
 
     /**

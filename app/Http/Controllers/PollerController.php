@@ -12,9 +12,12 @@ use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Validation\Rule;
 
 class PollerController extends Controller
 {
+    private const array PERFORMANCE_PERIODS = ['day' => '-1d', 'week' => '-7d', 'month' => '-30d', 'year' => '-1y'];
+
     public $rrdstep;
 
     public function __construct()
@@ -67,11 +70,31 @@ class PollerController extends Controller
         ]);
     }
 
-    public function performanceTab(): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
+    public function performanceTab(Request $request): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
     {
         $this->authorize('viewAny', PollerCluster::class);
 
-        return view('poller.performance', ['current_tab' => 'performance']);
+        $modules = array_keys(LibrenmsConfig::get('poller_modules', []));
+        sort($modules);
+
+        $request->validate([
+            'module' => ['nullable', Rule::in(['all', ...$modules])],
+            'period' => ['nullable', Rule::in(array_keys(self::PERFORMANCE_PERIODS))],
+        ]);
+
+        // all modules reads a file per module of every device, so it is only drawn on request
+        $module = $request->query('module') ?? (in_array('ports', $modules, true) ? 'ports' : $modules[0] ?? 'all');
+        $period = $request->query('period') ?? 'day';
+
+        return view('poller.performance', [
+            'current_tab' => 'performance',
+            'modules' => $modules,
+            'module' => $module,
+            'periods' => array_keys(self::PERFORMANCE_PERIODS),
+            'period' => $period,
+            'graph_type' => $module === 'all' ? 'global_poller_modules_perf' : 'global_poller_perf',
+            'graph_vars' => ['from' => self::PERFORMANCE_PERIODS[$period], ...($module === 'all' ? [] : ['module' => $module])],
+        ]);
     }
 
     protected function pollerStatus($poller, $last)

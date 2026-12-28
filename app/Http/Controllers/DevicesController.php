@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Facades\LibrenmsConfig;
 use App\Models\Device;
 use App\Models\DeviceGroup;
 use App\Models\Location;
@@ -225,6 +226,14 @@ class DevicesController extends Controller
                 'label' => __('device.edit.poller_group'),
                 'type' => 'select',
                 'endpoint' => route('ajax.select.poller-group'),
+            ];
+        }
+
+        if (LibrenmsConfig::get('nvd.enabled') && $request->user()->can('vulnerability.view')) {
+            $fields[] = [
+                'key' => 'cves.cve_id',
+                'label' => __('CVE'),
+                'type' => 'text',
             ];
         }
 

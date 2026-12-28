@@ -500,20 +500,22 @@ class Vrp extends OS implements
      */
     public function discoverWirelessApCount(): array
     {
-        $sensors = [];
-        $ap_number = snmpwalk_cache_oid($this->getDeviceArray(), 'hwWlanCurJointApNum.0', [], 'HUAWEI-WLAN-GLOBAL-MIB');
+        $apCount = SnmpQuery::get('HUAWEI-WLAN-GLOBAL-MIB::hwWlanCurJointApNum.0')->value();
+        if (! is_numeric($apCount)) {
+            return [];
+        }
 
-        $sensors[] = new WirelessSensor(
-            WirelessSensorType::ApCount,
-            $this->getDeviceId(),
-            '.1.3.6.1.4.1.2011.6.139.12.1.2.1.0',
-            'vrp-ap-count',
-            'ap-count',
-            'AP Count',
-            $ap_number[0]['hwWlanCurJointApNum']
-        );
-
-        return $sensors;
+        return [
+            new WirelessSensor(
+                WirelessSensorType::ApCount,
+                $this->getDeviceId(),
+                '.1.3.6.1.4.1.2011.6.139.12.1.2.1.0',
+                'vrp-ap-count',
+                'ap-count',
+                'AP Count',
+                (int) $apCount
+            ),
+        ];
     }
 
     /**

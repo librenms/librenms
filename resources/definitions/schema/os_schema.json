@@ -332,6 +332,11 @@
                             "description": "Hardware models with a broken ifXTable. Only ifName, ifAlias, ifConnectorPresent and the multicast and broadcast counters are read from it.",
                             "type": "array",
                             "items": {"type": "string"}
+                        },
+                        "unsupported_columns": {
+                            "description": "ifXTable columns this OS does not support",
+                            "type": "array",
+                            "items": {"enum": ["ifName", "ifInMulticastPkts", "ifInBroadcastPkts", "ifOutMulticastPkts", "ifOutBroadcastPkts", "ifHCInOctets", "ifHCInUcastPkts", "ifHCInMulticastPkts", "ifHCInBroadcastPkts", "ifHCOutOctets", "ifHCOutUcastPkts", "ifHCOutMulticastPkts", "ifHCOutBroadcastPkts", "ifLinkUpDownTrapEnable", "ifHighSpeed", "ifPromiscuousMode", "ifConnectorPresent", "ifAlias", "ifCounterDiscontinuityTime"]}
                         }
                     },
                     "additionalProperties": false

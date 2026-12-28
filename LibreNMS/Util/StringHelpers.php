@@ -232,7 +232,7 @@ class StringHelpers
             $hex_data = '0' . $hex_data;
         }
 
-        if (! StringHelpers::isHex($hex_data)) {
+        if (! self::isHex($hex_data)) {
             // could be malformed
             if (preg_match('/^(\d+)(,\d+)*$/', ltrim($hex_data, '0'), $matches)) {
                 return array_map(fn (string $index): int => (int) $index + $offset, explode(',', $matches[0]));

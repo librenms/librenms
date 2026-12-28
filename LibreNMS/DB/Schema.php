@@ -130,7 +130,6 @@ class Schema
     }
 
     /**
-     * Get all relationship paths.
      * Caches the data after the first call as long as the schema hasn't changed
      *
      * @param  string  $base

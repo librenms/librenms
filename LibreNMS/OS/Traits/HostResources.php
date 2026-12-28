@@ -96,7 +96,6 @@ trait HostResources
     ];
 
     /**
-     * Discover processors.
      * Returns a Collection of Processor models that have been discovered
      *
      * @return Collection<Processor>

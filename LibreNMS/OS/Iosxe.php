@@ -68,6 +68,7 @@ class Iosxe extends Ciscowlc implements
     PoeDiscovery,
     PoePolling
 {
+    use Traits\CiscoIosPorts;
     use SyncsModels;
     use CiscoCellular;
     use CiscoPortSecurity;

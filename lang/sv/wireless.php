@@ -3,15 +3,15 @@
 declare(strict_types=1);
 
 return [
-    'title' => 'Trådlös',
+    'title' => 'Trådlöst',
     'ap-count' => [
-        'short' => 'APs',
-        'long' => 'Antal AP',
+        'short' => 'AP:er',
+        'long' => 'Antal AP:er',
         'unit' => '',
     ],
     'clients' => [
-        'short' => 'Kunder',
-        'long' => 'Kundantal',
+        'short' => 'Klienter',
+        'long' => 'Antal klienter',
         'unit' => '',
     ],
     'capacity' => [
@@ -30,8 +30,8 @@ return [
         'unit' => '',
     ],
     'error-ratio' => [
-        'short' => 'Felförhållande',
-        'long' => 'Bit/paketfelförhållande',
+        'short' => 'Felkvot',
+        'long' => 'Bit-/paketfelkvot',
         'unit' => '%',
     ],
     'error-rate' => [
@@ -51,7 +51,7 @@ return [
     ],
     'mse' => [
         'short' => 'MSE',
-        'long' => 'Mean Square Error',
+        'long' => 'Medelkvadratfel',
         'unit' => 'dB',
     ],
     'mcs' => [
@@ -60,13 +60,13 @@ return [
         'unit' => 'MCS',
     ],
     'noise-floor' => [
-        'short' => 'Buller Golv',
-        'long' => 'Buller Golv',
+        'short' => 'Brusgolv',
+        'long' => 'Brusgolv',
         'unit' => 'dBm',
     ],
     'power' => [
-        'short' => 'Ström/Signal',
-        'long' => 'TX/RX Power eller Signal',
+        'short' => 'Effekt/signal',
+        'long' => 'TX/RX-effekt eller signal',
         'unit' => 'dBm',
     ],
     'quality' => [
@@ -75,7 +75,7 @@ return [
         'unit' => '%',
     ],
     'rate' => [
-        'short' => 'Betygsätt',
+        'short' => 'Hastighet',
         'long' => 'TX/RX-hastighet',
         'unit' => 'bps',
     ],
@@ -86,22 +86,22 @@ return [
     ],
     'snr' => [
         'short' => 'SNR',
-        'long' => 'Signal-brus-förhållande',
+        'long' => 'Signal-brusförhållande',
         'unit' => 'dB',
     ],
     'sinr' => [
         'short' => 'SINR',
-        'long' => 'Signal-till-störning-plus-brusförhållande',
+        'long' => 'Signal-till-störning-och-brusförhållande',
         'unit' => 'dB',
     ],
     'rsrq' => [
         'short' => 'RSRQ',
-        'long' => 'Referenssignal mottagen kvalitet',
+        'long' => 'Mottagen kvalitet för referenssignal',
         'unit' => 'dB',
     ],
     'rsrp' => [
         'short' => 'RSRP',
-        'long' => 'Referenssignaler Mottagen ström',
+        'long' => 'Mottagen effekt för referenssignaler',
         'unit' => 'dBm',
     ],
     'ssr' => [
@@ -111,12 +111,12 @@ return [
     ],
     'utilization' => [
         'short' => 'Utnyttjande',
-        'long' => 'utnyttjande',
+        'long' => 'Utnyttjande',
         'unit' => '%',
     ],
     'xpi' => [
         'short' => 'XPI',
-        'long' => 'Cross Polar Interference',
+        'long' => 'Korspolarisationsstörning',
         'unit' => 'dB',
     ],
     'cell' => [

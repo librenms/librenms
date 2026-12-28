@@ -50,8 +50,6 @@ class RipeApi extends BaseApi
     }
 
     /**
-     * Get Abuse contact
-     *
      * @throws ApiClientException
      */
     public function getAbuseContact(string $resource): mixed

@@ -4,6 +4,12 @@ declare(strict_types=1);
 
 return [
     'title' => 'Sensorer',
+    'category' => [
+        'access-point' => 'Accesspunkt|Accesspunkter',
+        'cluster' => 'Kluster|Kluster',
+        'license' => 'Licens|Licenser',
+        'stack' => 'Stack|Stackar',
+    ],
     'airflow' => [
         'short' => 'Luftflöde',
         'long' => 'Luftflöde',
@@ -17,7 +23,7 @@ return [
         'unit_long' => '',
     ],
     'charge' => [
-        'short' => 'Ladda',
+        'short' => 'Laddning',
         'long' => 'Laddningsprocent',
         'unit' => '%',
         'unit_long' => 'Procent',
@@ -35,22 +41,22 @@ return [
         'unit_long' => 'Watt',
     ],
     'count' => [
-        'short' => 'Räkna',
-        'long' => 'Räkna',
+        'short' => 'Antal',
+        'long' => 'Antal',
         'unit' => '',
         'unit_long' => '',
     ],
     'current' => [
-        'short' => 'Aktuell',
-        'long' => 'Aktuell',
+        'short' => 'Ström',
+        'long' => 'Ström',
         'unit' => 'A',
-        'unit_long' => 'ampere',
+        'unit_long' => 'Ampere',
     ],
     'dbm' => [
         'short' => 'dBm',
         'long' => 'dBm',
         'unit' => 'dBm',
-        'unit_long' => 'Decibel-Milliwatt',
+        'unit_long' => 'Decibelmilliwatt',
     ],
     'delay' => [
         'short' => 'Fördröjning',
@@ -60,7 +66,7 @@ return [
     ],
     'eer' => [
         'short' => 'EER',
-        'long' => 'Energieffektivt förhållande',
+        'long' => 'Energieffektivitetskvot',
         'unit' => '',
         'unit_long' => '',
     ],
@@ -68,7 +74,7 @@ return [
         'short' => 'Fläkthastighet',
         'long' => 'Fläkthastighet',
         'unit' => 'RPM',
-        'unit_long' => 'Rotationer per minut',
+        'unit_long' => 'Varv per minut',
     ],
     'frequency' => [
         'short' => 'Frekvens',
@@ -77,13 +83,13 @@ return [
         'unit_long' => 'Hertz',
     ],
     'humidity' => [
-        'short' => 'Fuktighet',
-        'long' => 'Fuktighetsprocent',
+        'short' => 'Luftfuktighet',
+        'long' => 'Luftfuktighet i procent',
         'unit' => '%',
         'unit_long' => 'Procent',
     ],
     'load' => [
-        'short' => 'Ladda',
+        'short' => 'Belastning',
         'long' => 'Belastningsprocent',
         'unit' => '%',
         'unit_long' => 'Procent',
@@ -92,19 +98,19 @@ return [
         'short' => 'Procent',
         'long' => 'Förlustprocent',
         'unit' => '%',
-        'unit_long' => 'procent',
+        'unit_long' => 'Procent',
     ],
     'power' => [
-        'short' => 'Kraft',
-        'long' => 'Kraft',
+        'short' => 'Effekt',
+        'long' => 'Effekt',
         'unit' => 'W',
         'unit_long' => 'Watt',
     ],
     'power_consumed' => [
-        'short' => 'Ström förbrukad',
-        'long' => 'Ström förbrukad',
+        'short' => 'Energiförbrukning',
+        'long' => 'Förbrukad energi',
         'unit' => 'kWh',
-        'unit_long' => 'Kilowatt-timmar',
+        'unit_long' => 'Kilowattimmar',
     ],
     'power_factor' => [
         'short' => 'Effektfaktor',
@@ -128,23 +134,23 @@ return [
         'short' => 'Körtid',
         'long' => 'Körtid',
         'unit' => 'Min',
-        'unit_long' => 'Protokoll',
+        'unit_long' => 'Minuter',
     ],
     'signal' => [
         'short' => 'Signal',
         'long' => 'Signal',
         'unit' => 'dBm',
-        'unit_long' => 'Decibel-milliwatt',
+        'unit_long' => 'Decibelmilliwatt',
     ],
     'tv_signal' => [
         'short' => 'Signal',
         'long' => 'TV-signal',
         'unit' => 'dBmV',
-        'unit_long' => 'Decibel-Millivolt',
+        'unit_long' => 'Decibelmillivolt',
     ],
     'printer-supply' => [
         'short' => 'Skrivare',
-        'long' => 'Tillbehör för skrivare',
+        'long' => 'Förbrukningsmaterial för skrivare',
         'unit' => '%',
         'unit_long' => 'Procent',
     ],
@@ -156,14 +162,15 @@ return [
     ],
     'snr' => [
         'short' => 'SNR',
-        'long' => 'Signal till brusförhållande',
+        'long' => 'Signal-brusförhållande',
         'unit' => 'dB',
         'unit_long' => 'Decibel',
     ],
     'state' => [
-        'short' => 'staten',
-        'long' => 'staten',
+        'short' => 'Tillstånd',
+        'long' => 'Tillstånd',
         'unit' => '',
+        'unit_long' => '',
     ],
     'temperature' => [
         'short' => 'Temperatur',
@@ -183,7 +190,7 @@ return [
         'short' => 'Vattenflöde',
         'long' => 'Vattenflöde',
         'unit' => 'l/m',
-        'unit_long' => 'liter per minut',
+        'unit_long' => 'Liter per minut',
     ],
     'percent' => [
         'short' => 'Procent',

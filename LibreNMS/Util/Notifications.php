@@ -139,8 +139,6 @@ class Notifications
     }
 
     /**
-     * Parse Atom
-     *
      * @param  array<string, mixed>  $feed  Atom Object
      * @return array Parsed Object
      */

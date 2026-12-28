@@ -116,7 +116,6 @@ class Edgecos extends OS implements MempoolsDiscovery, ProcessorDiscovery, Trans
     }
 
     /**
-     * Discover processors.
      * Returns a Collection of Processor models that have been discovered
      *
      * @return Collection<Processor>
@@ -169,7 +168,6 @@ class Edgecos extends OS implements MempoolsDiscovery, ProcessorDiscovery, Trans
     }
 
     /**
-     * Discover transceivers.
      * Returns an array of LibreNMS\Device\Transceiver objects that have been discovered
      *
      * @return Collection<Transceiver>
@@ -201,9 +199,6 @@ class Edgecos extends OS implements MempoolsDiscovery, ProcessorDiscovery, Trans
         })->filter();
     }
 
-    /**
-     * discover transceiver sensors
-     */
     public function discoverTransceiverSensors($types = ['dbm', 'current', 'temperature', 'voltage']): void
     {
         $mib = $this->findMib();
@@ -459,9 +454,6 @@ class Edgecos extends OS implements MempoolsDiscovery, ProcessorDiscovery, Trans
         }
     }
 
-    /**
-     * discover switch temperature sensors
-     */
     public function discoverSwitchTemperatureSensors(): void
     {
         $mib = $this->findMib();

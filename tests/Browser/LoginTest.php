@@ -16,9 +16,6 @@ use LibreNMS\Tests\Browser\Pages\TwoFactorPage;
 use LibreNMS\Tests\DuskTestCase;
 use PHPUnit\Framework\Attributes\Group;
 
-/**
- * Class LoginTest
- */
 #[Group('browser')]
 final class LoginTest extends DuskTestCase
 {

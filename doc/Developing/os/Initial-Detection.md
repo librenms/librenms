@@ -77,6 +77,17 @@ LibreNMS then ignores ifXTable on these models:
              - cisco2811
 ```
 
+`ports.ifXTable.unsupported_columns`: ifXTable columns the OS does not support
+on any model. Only ports module version 2 reads it:
+
+```yaml
+ ports:
+     ifXTable:
+         unsupported_columns:
+             - ifHCInOctets
+             - ifHCOutOctets
+```
+
 `mib_dir`: the OS name is included in the MIB search path by default (`mibs/<os>`).
 Do not add `mib_dir: <os>`. Only set `mib_dir` if the directory differs from
 the OS name (for example, `mib_dir: juniper`). Give only one directory. An array is not valid.

@@ -134,7 +134,7 @@ class Eventlog extends DeviceRelatedModel
      */
     public static function log(string $text, Device|int|null $device = null, ?string $type = null, Severity $severity = Severity::Info, int|string|null $reference = null): void
     {
-        $model = app()->make(Eventlog::class);
+        $model = app()->make(self::class);
         $model->_log($text, $device, $type, $severity, $reference);
     }
 
