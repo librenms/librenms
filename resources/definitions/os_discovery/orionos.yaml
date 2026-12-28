@@ -18,7 +18,6 @@ modules:
                 descr: File System
                 size: ORION-FILE-MIB::orionFileSystemMaxRoom.0
                 free: ORION-FILE-MIB::orionFileSystemAvailableRoom.0
-                used_num_oid: ' .1.3.6.1.4.1.41970.1.1.10.2.11.1.3.0'
                 units: 1048576
     sensors:
         state:
