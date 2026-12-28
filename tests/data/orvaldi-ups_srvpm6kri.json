@@ -11,7 +11,7 @@
                     "hardware": "SRVPM6KRI",
                     "features": null,
                     "location": null,
-                    "os": "voltronic-ups",
+                    "os": "orvaldi-ups",
                     "type": "power",
                     "serial": "9S0000A00000",
                     "icon": "voltronic-ats.png"

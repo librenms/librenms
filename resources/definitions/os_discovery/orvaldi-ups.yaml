@@ -1,8 +1,14 @@
 modules:
     os:
-        hardware: companyMIB::upsIdModelName.0
-        serial: companyMIB::upsIdSerialNumber.0
-        version: companyMIB::upsIdFWVersion.0
+        hardware:
+            - companyMIB::upsIdModelName.0
+            - UPS-MIB::upsIdentModel.0
+        serial:
+            - companyMIB::upsIdSerialNumber.0
+            - VOLTRONIC-UPSLINK-MIB::upslinkIdSerialNumber.0
+        version:
+            - companyMIB::upsIdFWVersion.0
+            - UPS-MIB::upsIdentUPSSoftwareVersion.0
     sensors:
         state:
             data:

@@ -3,9 +3,9 @@
 declare(strict_types=1);
 
 /**
- * VoltronicUps.php
+ * OrvaldiUps.php
  *
- * Voltronic Power SNMP card for UPS
+ * UPS with a Voltronic Power SNMP card
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -34,10 +34,10 @@ use LibreNMS\Discovery\DiscoversSensors;
 use LibreNMS\Enum\SensorType;
 use LibreNMS\OS;
 
-class VoltronicUps extends OS
+class OrvaldiUps extends OS
 {
     /**
-     * The card reports 65535 estimated minutes remaining when the UPS has no estimate.
+     * APC Easy UPS cards report 65535 estimated minutes remaining when the UPS has no estimate.
      *
      * @return Collection<int, Sensor>
      */
