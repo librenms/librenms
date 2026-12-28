@@ -51,7 +51,7 @@ class PortExportController extends Controller
         return response()->streamDownload(function () use ($query, $lookup, $macFormat, $validated): void {
             $output = fopen('php://output', 'w');
             fprintf($output, chr(0xEF) . chr(0xBB) . chr(0xBF));
-            fputcsv($output, array_map(fn (string $key): string => __("search.port_list.$key"), ['device', 'port', 'description', 'host', 'mac', 'vendor', 'status']), ',', '"', '\\');
+            fputcsv($output, array_map(fn (string $key): string => __("search.port_list.$key"), ['device', 'port', 'description', 'host', 'mac', 'vendor', 'status']), ',', '"', '');
 
             $ports = ($validated['export'] ?? 'all') === 'page'
                 ? $query?->forPage((int) ($validated['page'] ?? 1), (int) ($validated['perPage'] ?? HostSearchRequest::DEFAULT_PER_PAGE))->get()
@@ -61,7 +61,7 @@ class PortExportController extends Controller
                 $hosts = $lookup->find($chunk->pluck('port_id')->collect());
                 foreach ($chunk as $port) {
                     foreach ($this->rows($port, $hosts[$port->port_id]['hosts'] ?? [], $macFormat) as $row) {
-                        fputcsv($output, array_map(StringHelpers::neutralizeCsvFormula(...), $row), ',', '"', '\\');
+                        fputcsv($output, array_map(StringHelpers::neutralizeCsvFormula(...), $row), ',', '"', '');
                     }
                 }
             }

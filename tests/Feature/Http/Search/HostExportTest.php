@@ -20,7 +20,7 @@ final class HostExportTest extends SearchTestCase
         $response = $this->actingAs($user ?? $this->admin())->get(route('search.export', $params))->assertOk();
         $this->assertStringContainsString('text/csv', (string) $response->headers->get('Content-Type'));
 
-        $lines = array_map(fn (string $line): array => str_getcsv($line, ',', '"', '\\'), explode("\n", trim(ltrim($response->streamedContent(), "\xEF\xBB\xBF"))));
+        $lines = array_map(fn (string $line): array => str_getcsv($line, ',', '"', ''), explode("\n", trim(ltrim($response->streamedContent(), "\xEF\xBB\xBF"))));
         $headers = array_shift($lines);
 
         return array_map(fn (array $line): array => array_combine($headers, $line), $lines);
@@ -104,6 +104,18 @@ final class HostExportTest extends SearchTestCase
         $rows = $this->exported(['q' => '10.72.1.5 10.72.1.6']);
 
         $this->assertSame('\'=HYPERLINK("http://example.test")', $rows[0][__('search.export.port_description')]);
+    }
+
+    public function testExportKeepsQuotesInOneColumn(): void
+    {
+        $description = 'uplink \" ,=1+1,tail';
+        [, , , $switchPort] = $this->hostBehindSwitch('10.72.2.5', '02e5e5e5e002');
+        $switchPort->update(['ifAlias' => $description]);
+
+        $rows = $this->exported(['q' => '10.72.2.5']);
+
+        $this->assertSame($description, $rows[0][__('search.export.port_description')]);
+        $this->assertSame('1', $rows[0][__('search.export.macs_on_port')]);
     }
 
     public function testExportAllRunsTheListQueryOnce(): void

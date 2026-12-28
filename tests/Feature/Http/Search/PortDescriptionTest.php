@@ -11,7 +11,7 @@ use App\Models\PortsFdb;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
 
-class PortDescriptionTest extends SearchTestCase
+final class PortDescriptionTest extends SearchTestCase
 {
     public function testPortsWithoutHostsAreFoundByDescription(): void
     {
@@ -23,10 +23,8 @@ class PortDescriptionTest extends SearchTestCase
         $html = $response->json('ports.html');
         $this->assertStringContainsString('Uplink to zzport-core A', $html);
         $this->assertStringContainsString(route('device.port', ['device' => $junos->device_id, 'port' => $port->port_id]), $html);
-        // everything stays on the search page
         $this->assertStringNotContainsString(route('ports') . '?', $html);
 
-        // spaces are part of the description
         $this->results(['q' => 'to zzport-core'])->assertJson(['mode' => 'ports', 'ports' => ['total' => 1]]);
         $this->assertNotSame($ios->device_id, $junos->device_id);
     }
@@ -62,9 +60,7 @@ class PortDescriptionTest extends SearchTestCase
         $this->results(['q' => 'zzport', 'filter' => ['source' => ['eq' => 'port']]])->assertJson(['ports' => ['total' => 2]]);
         $this->results(['q' => 'zzport', 'filter' => ['source' => ['eq' => 'fdb']]])->assertJsonPath('mode', 'not_found');
         $this->results(['q' => 'zzport', 'filter' => ['vlan' => ['eq' => 5]]])->assertJsonPath('mode', 'not_found');
-        // the description filter works without a search
         $this->results(['filter' => ['ifAlias' => ['contains' => 'zzport two']]])->assertJson(['mode' => 'ports', 'ports' => ['total' => 1]]);
-        // listing every host doesn't list every port
         $this->results([])->assertJsonMissingPath('ports');
     }
 
@@ -80,7 +76,6 @@ class PortDescriptionTest extends SearchTestCase
         $this->assertSame(10, substr_count($first, 'highlightText('));
         $this->assertStringContainsString(e(route('search', ['q' => 'zzport_many', 'per_page' => 10, 'ports_page' => 2])), $first);
 
-        // the page of the host list doesn't move the ports
         $second = $this->results(['q' => 'zzport_many', 'per_page' => 10, 'page' => 5, 'ports_page' => 2])->json('ports.html');
         $this->assertSame(2, substr_count($second, 'highlightText('));
         $this->assertStringContainsString('zzport_many 11', $second);
@@ -111,6 +106,17 @@ class PortDescriptionTest extends SearchTestCase
         $this->assertSame([], $this->exported(['q' => 'zzexport'], $user->fresh()));
     }
 
+    public function testExportKeepsQuotesInOneColumn(): void
+    {
+        $description = 'zzquote \" ,=1+1,tail';
+        $this->describedPort($description);
+
+        $rows = $this->exported(['q' => 'zzquote']);
+
+        $this->assertCount(7, $rows[0]);
+        $this->assertSame($description, $rows[0][2]);
+    }
+
     public function testHostsOnThePortAreShown(): void
     {
         LibrenmsConfig::set('mac_oui.enabled', true);
@@ -118,27 +124,24 @@ class PortDescriptionTest extends SearchTestCase
         [$router, $routerPort] = $this->portOn('router-vlan');
         [$switch, $port] = $this->describedPort('zzhosts AP');
         foreach (['f0f0f1000001', 'f0f0f1000002', 'f0f0f1000003', 'f0f0f1000004', 'ffffffffffff'] as $mac) {
-            foreach ([10, 20] as $vlan) { // a MAC in several VLANs is one host
+            foreach ([10, 20] as $vlan) {
                 PortsFdb::factory()->create(['device_id' => $switch->device_id, 'port_id' => $port->port_id, 'mac_address' => $mac, 'vlan' => $vlan]);
             }
         }
-        // the router knows the IP, the switch has the port
         Ipv4Mac::factory()->create(['device_id' => $router->device_id, 'port_id' => $routerPort->port_id, 'mac_address' => 'f0f0f1000004', 'ipv4_address' => '10.60.1.4']);
 
         $html = $this->results(['q' => 'zzhosts'])->assertJson(['ports' => ['total' => 1]])->json('ports.html');
 
         preg_match_all("/highlightMac\\('([^']+)'\\)/", $html, $macs);
-        $this->assertSame(['f0f0f1000004', 'f0f0f1000001', 'f0f0f1000002'], $macs[1]); // the one with an IP is first
+        $this->assertSame(['f0f0f1000004', 'f0f0f1000001', 'f0f0f1000002'], $macs[1]);
         $this->assertContains('10.60.1.4', $this->listedIps($html));
         $this->assertStringContainsString('Zzvendor Wireless', $html);
         $this->assertStringContainsString(__('search.host.more', ['count' => 1]), $html);
 
-        // the export has all of them
         $rows = $this->exported(['q' => 'zzhosts']);
         $this->assertCount(4, $rows);
         $this->assertSame(['10.60.1.4', 'f0:f0:f1:00:00:04', 'Zzvendor Wireless'], array_slice($rows[0], 3, 3));
 
-        // the address is only known to a device this user can't see
         $user = User::factory()->create(['enabled' => 1]);
         $user->assignRole('user');
         $user->devicesOwned()->attach($switch->device_id);
@@ -185,7 +188,7 @@ class PortDescriptionTest extends SearchTestCase
     {
         $content = $this->actingAs($user ?? $this->admin())->get(route('search.export.ports', $params))->assertOk()->streamedContent();
 
-        return array_slice(array_map(fn (string $line): array => str_getcsv($line, ',', '"', '\\'), explode("\n", trim($content))), 1);
+        return array_slice(array_map(fn (string $line): array => str_getcsv($line, ',', '"', ''), explode("\n", trim($content))), 1);
     }
 
     /**

@@ -190,6 +190,7 @@
                 portsPage: 1,
                 listPerPage: options.perPage,
                 savedPerPage: options.perPage,
+                preferenceSave: Promise.resolve(),
                 sort: {key: null, dir: 'asc'},
                 macFormat: options.macFormat,
                 recent: [],
@@ -243,6 +244,7 @@
                     url.searchParams.delete('view');
                     url.searchParams.delete('page');
                     url.searchParams.delete('ports_page');
+                    setParam(url, 'per_page', this.listPerPage);
                     history.replaceState({}, '', url);
                     if (this.searched || this.hasFilters()) {
                         this.listPage = 1;
@@ -313,7 +315,7 @@
                     setParam(url, 'view', this.view);
                     setParam(url, 'page', this.listPage, this.listPage > 1);
                     setParam(url, 'ports_page', this.portsPage, this.portsPage > 1);
-                    setParam(url, 'per_page', this.listPerPage, this.listPerPage !== this.savedPerPage);
+                    setParam(url, 'per_page', this.listPerPage);
                     setParam(url, 'sort', this.sort.key);
                     setParam(url, 'dir', this.sort.dir, Boolean(this.sort.key));
                     push ? history.pushState({}, '', url) : history.replaceState({}, '', url);
@@ -451,8 +453,9 @@
                     this.macFormat = MAC_FORMATS[index];
                     this.savePreference('network_search_mac_format', this.macFormat);
                 },
+                // one at a time, so the last choice is the one that stays
                 savePreference(pref, value) {
-                    fetch(options.preferencesUrl, {
+                    this.preferenceSave = this.preferenceSave.then(() => fetch(options.preferencesUrl, {
                         method: 'POST',
                         headers: {
                             ...jsonHeaders,
@@ -460,7 +463,7 @@
                             'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
                         },
                         body: JSON.stringify({pref: pref, value: value}),
-                    });
+                    })).catch(() => {});
                 },
             }));
         });
