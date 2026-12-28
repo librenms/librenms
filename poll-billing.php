@@ -125,7 +125,7 @@ foreach ($query->get(['bill_id', 'bill_name']) as $bill) {
         $out_delta += $port_out_delta;
     }//end foreach
 
-    if (! empty($counterUpdates)) {
+    if ($counterUpdates !== []) {
         BillPortCounter::upsert(
             $counterUpdates,
             ['port_id', 'bill_id'],
