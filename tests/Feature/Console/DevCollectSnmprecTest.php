@@ -54,11 +54,10 @@ final class DevCollectSnmprecTest extends TestCase
         $config = new \ReflectionClass(SnmpConfig::class)->newInstanceWithoutConstructor();
         $event = new SnmpQueryExecuted('192.0.2.1', 'snmpget', ['SNMPv2-MIB::system'], 0.1, $response, new SnmpQueryOptions, $config, 'test');
 
-        $captured = [];
         $command = $this->app->make(DevCollectSnmprec::class);
-        new \ReflectionMethod($command, 'captureResponse')->invokeArgs($command, [new Device, $event, &$captured]);
+        $captureResponse = new \ReflectionMethod($command, 'captureResponse');
 
-        $this->assertSame(['' => $expected], $captured);
+        $this->assertSame($expected, $captureResponse->invoke($command, new Device, $event));
     }
 
     /**

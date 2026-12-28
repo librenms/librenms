@@ -241,7 +241,9 @@ class DevCollectSnmprec extends LnmsCommand
                 }
             }
 
-            $this->captureResponse($device, $event, $snmprecDataByContext);
+            foreach ($this->captureResponse($device, $event) as $parsed) {
+                $snmprecDataByContext[$event->options->context][] = $parsed;
+            }
         });
 
         $previous_level = config('logging.channels.stdout.level');
@@ -278,33 +280,37 @@ class DevCollectSnmprec extends LnmsCommand
     }
 
     /**
-     * @param  array<string, array<int, array<int, string>>>  $snmprecDataByContext
+     * The snmprec lines of a response, followed by the lines of its re-query. The last value wins when saving.
+     *
+     * @return array<int, array<int, string>>
      */
-    private function captureResponse(Device $device, SnmpQueryExecuted $event, array &$snmprecDataByContext): void
+    private function captureResponse(Device $device, SnmpQueryExecuted $event): array
     {
         $parsed = $this->convertSnmpToSnmprec($event->response);
-
-        // Kept even when re-querying, in case the re-query fails: the last value wins when saving.
-        if (! empty($parsed)) {
-            $snmprecDataByContext[$event->options->context][] = $parsed;
-        }
+        $captured = empty($parsed) ? [] : [$parsed];
 
         // Re-query if the response couldn't be parsed into numeric snmprec lines. A -OQ response has no types,
         // so only its empty values parse and they must not hide the rest of the response.
         if ((empty($parsed) || $this->hasUnparsedValues($event->response)) && $event->oids !== []) {
             $this->isRequerying = true;
-            $this->requeryOids($device, $event, $snmprecDataByContext);
-            $this->isRequerying = false;
+            try {
+                array_push($captured, ...$this->requeryOids($device, $event));
+            } finally {
+                $this->isRequerying = false;
+            }
         }
+
+        return $captured;
     }
 
     /**
      * Re-query OIDs one at a time with explicit MIB options when the bulk response couldn't be parsed.
      *
-     * @param  array<string, array<int, array<int, string>>>  $snmprecDataByContext
+     * @return array<int, array<int, string>>
      */
-    private function requeryOids(Device $device, SnmpQueryExecuted $event, array &$snmprecDataByContext): void
+    private function requeryOids(Device $device, SnmpQueryExecuted $event): array
     {
+        $requeried = [];
         $mibOption = ! empty($event->options->mibs) ? '+' . implode(':', $event->options->mibs) : 'ALL';
         $snmpOptions = ['-OUneb', '-Ih', '-m', $mibOption];
 
@@ -323,10 +329,12 @@ class DevCollectSnmprec extends LnmsCommand
             if ($data->getExitCode() === 0) {
                 $reParsed = $this->convertSnmpToSnmprec($data);
                 if ($reParsed !== []) {
-                    $snmprecDataByContext[$event->options->context][] = $reParsed;
+                    $requeried[] = $reParsed;
                 }
             }
         }
+
+        return $requeried;
     }
 
     /**
