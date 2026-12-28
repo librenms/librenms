@@ -66,7 +66,7 @@ class EnforceJsonApi
             fn (array $range): bool => $range[0] === self::CONTENT_TYPE,
         );
 
-        if (empty($jsonApiRanges)) {
+        if ($jsonApiRanges === []) {
             return true;
         }
 

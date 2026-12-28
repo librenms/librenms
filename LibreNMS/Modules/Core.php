@@ -99,8 +99,8 @@ class Core implements Module
 
         foreach (['sysObjectID', 'sysName', 'sysDescr', 'snmpEngineID'] as $attribute) {
             if ($device->isDirty($attribute)) {
-                Log::debug(DeviceObserver::attributeChangedMessage($attribute, $device->$attribute, $device->getOriginal($attribute)));
-                $os->getDeviceArray()[$attribute] = $device->$attribute; // update device array
+                Log::debug(DeviceObserver::attributeChangedMessage($attribute, $device->{$attribute}, $device->getOriginal($attribute)));
+                $os->getDeviceArray()[$attribute] = $device->{$attribute}; // update device array
             }
         }
 

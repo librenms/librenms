@@ -28,7 +28,7 @@ if (isset($options['t']) && isset($options['h']) && isset($options['r'])) {
     }
 
     $alerts = $runAlerts->loadAlerts($where);
-    if (empty($alerts)) {
+    if ($alerts === []) {
         echo "No alert found, make sure to select an active alert.\n";
         exit(2);
     }

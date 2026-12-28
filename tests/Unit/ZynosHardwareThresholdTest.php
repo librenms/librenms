@@ -40,12 +40,12 @@ final class ZynosHardwareThresholdTest extends TestCase
                 'low_warn_limit' => 'sensor_limit_low_warn',
             ] as $field => $attribute) {
                 $value = YamlDiscovery::replaceValues($field, '1', 0, $definition, $cache);
-                $sensor->$attribute = is_numeric($value) ? $value / $divisor : null;
+                $sensor->{$attribute} = is_numeric($value) ? $value / $divisor : null;
             }
 
             $this->assertSame(Severity::Ok, $sensor->currentStatus(), "$class normal reading");
             $attribute = $class === 'temperature' ? 'sensor_limit' : 'sensor_limit_low';
-            $this->assertEquals($threshold / $divisor, $sensor->$attribute, "$class operating threshold");
+            $this->assertEquals($threshold / $divisor, $sensor->{$attribute}, "$class operating threshold");
             $this->assertNull($sensor->sensor_limit_warn);
             $this->assertNull($sensor->sensor_limit_low_warn);
             $sensor->sensor_current = $fault / $divisor;

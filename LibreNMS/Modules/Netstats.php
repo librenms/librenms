@@ -211,7 +211,7 @@ class Netstats implements Module
             if ($os instanceof $interface) {
                 Log::info("$type ");
                 $method = new \ReflectionClass($interface)->getMethods()[0]->getName();
-                $data = $os->$method($this->oids[$type]);
+                $data = $os->{$method}($this->oids[$type]);
 
                 // we have data, update it
                 if (! empty($data)) {
