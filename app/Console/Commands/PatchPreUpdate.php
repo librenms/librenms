@@ -35,7 +35,7 @@ class PatchPreUpdate extends LnmsCommand
 
         $title = trans('commands.patch:pre-update.blocked_title');
         $blocking = $manager->blockingPatches($target);
-        if (empty($blocking)) {
+        if ($blocking === []) {
             $this->removeNotification($title);
 
             return 0;

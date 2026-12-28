@@ -288,7 +288,7 @@ $acosReadTypes = array_keys(array_filter([
 
 // Reconcile whenever at least one table was read, even if it is empty, so
 // removed SLB objects are cleared. Skip entirely when every walk failed.
-if (! empty($acosReadTypes)) {
+if ($acosReadTypes !== []) {
     $tblAcos = [];
 
     // ---- Virtual Servers (VIPs) ----

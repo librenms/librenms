@@ -61,7 +61,7 @@ $pre_cache['SEH-PSRV-MIB::utnPortTable'] = [];
 $pre_cache['SEH-PSRV-MIB::utnDevTable'] = [];
 
 $seh_owns = $seh_walk('.1.3.6.1.4.1.1229.2.50.2.1.26');
-if (! empty($seh_owns)) {
+if ($seh_owns !== []) {
     $seh_tags = [];
     foreach ($seh_walk('.1.3.6.1.4.1.1229.2.50.2.1.10') as $idx => $tag) {
         $seh_tags[(int) $idx] = $tag; // index is <port>.0
@@ -69,7 +69,7 @@ if (! empty($seh_owns)) {
     $pre_cache['SEH-PSRV-MIB::utnPortTable'] = $seh_join($seh_tags, $seh_owns, $seh_walk('.1.3.6.1.4.1.1229.2.50.2.1.27'));
 } else {
     $seh_owns = $seh_walk('.1.3.6.1.4.1.1229.5.20.2.1.7');
-    if (! empty($seh_owns)) {
+    if ($seh_owns !== []) {
         $seh_tags = [];
         foreach ($seh_walk('.1.3.6.1.4.1.1229.5.10.2.1.10') as $idx => $tag) {
             $seh_tags[(int) $idx] = $tag;

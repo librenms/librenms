@@ -297,7 +297,7 @@ class ArubaInstant extends OS implements
     public function pollWirelessClients(array $sensors): array
     {
         $data = [];
-        if (! empty($sensors)) {
+        if ($sensors !== []) {
             if (version_compare($this->getDevice()->version, '8.4.0.0', '>=')) {
                 // version is at least 8.4.0.0
                 $oids = Arr::pluck($sensors, 'sensor_oids.0', 'sensor_id');

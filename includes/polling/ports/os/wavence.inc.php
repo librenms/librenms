@@ -62,7 +62,7 @@ foreach ($wavence_oids as $oid) {
     }
 }
 
-if (! empty($wavence_pm)) {
+if ($wavence_pm !== []) {
     $fetched_data_string .= 'OPTICSIM-ETHPM-MIB::'
         . implode(' OPTICSIM-ETHPM-MIB::', $wavence_oids)
         . ' ';

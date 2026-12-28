@@ -135,13 +135,13 @@ class ModuleTestHelper
 
                 $data_modules = array_keys($decoded);
 
-                if (empty($modules)) {
+                if ($modules === []) {
                     $valid_modules = $data_modules;
                 } else {
                     $valid_modules = array_intersect($modules, $data_modules);
                 }
 
-                if (empty($valid_modules)) {
+                if ($valid_modules === []) {
                     continue;  // no test data for selected modules
                 }
 
