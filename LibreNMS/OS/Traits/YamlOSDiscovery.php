@@ -82,10 +82,10 @@ trait YamlOSDiscovery
                 // extract via regex if requested
                 if (isset($os_yaml["{$field}_regex"])) {
                     $this->parseRegex($os_yaml["{$field}_regex"], $value);
-                    $value = $device->$field;
+                    $value = $device->{$field};
                 }
 
-                $device->$field = isset($os_yaml["{$field}_template"])
+                $device->{$field} = isset($os_yaml["{$field}_template"])
                     ? trim(SimpleTemplate::parse($os_yaml["{$field}_template"], $template_data))
                     : $value;
             }
@@ -140,7 +140,7 @@ trait YamlOSDiscovery
             if (preg_match($regex, (string) $subject, $matches)) {
                 foreach ($this->osDbFields as $field) {
                     if (isset($matches[$field])) {
-                        $device->$field = $matches[$field];
+                        $device->{$field} = $matches[$field];
                     }
                 }
             }
@@ -176,8 +176,8 @@ trait YamlOSDiscovery
                     $replacement = $replacements[1];
                 }
 
-                if (isset($device->$field)) {
-                    $device->$field = preg_replace($search, (string) $replacement, $device->$field);
+                if (isset($device->{$field})) {
+                    $device->{$field} = preg_replace($search, (string) $replacement, $device->{$field});
                 }
             }
         }

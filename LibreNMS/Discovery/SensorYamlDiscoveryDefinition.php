@@ -104,7 +104,7 @@ class SensorYamlDiscoveryDefinition extends YamlDiscoveryDefinition
         $sensor->user_func = $this->valueField->userFunc ?? $sensor->user_func;
 
         foreach (self::LIMITS as $key => $column) {
-            $sensor->$column = $this->limit($sensor, $sensor->$column, ! is_numeric($yaml[$key] ?? null), empty($yaml['skip_limits_calc']));
+            $sensor->{$column} = $this->limit($sensor, $sensor->{$column}, ! is_numeric($yaml[$key] ?? null), empty($yaml['skip_limits_calc']));
         }
 
         $value = $sensor->sensor_current;
