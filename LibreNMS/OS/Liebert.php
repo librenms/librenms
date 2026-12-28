@@ -46,12 +46,12 @@ class Liebert extends OS
     }
 
     /**
-     * Cooling units with IS-UNITY firmware 8.x have their readings only in the flexible table, not in LIEBERT-GP-ENVIRONMENTAL-MIB.
+     * Cooling units with IS-UNITY firmware 8.x have their readings only in LIEBERT-GP-FLEXIBLE-MIB, not in LIEBERT-GP-ENVIRONMENTAL-MIB.
      *
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors('flexible', SensorType::Current, SensorType::Frequency, SensorType::Humidity, SensorType::Percent, SensorType::Power, SensorType::Pressure, SensorType::Temperature, SensorType::Voltage)]
-    protected function discoverFlexibleSensors(): Collection
+    #[DiscoversSensors('liebert-gp-flexible-mib', SensorType::Current, SensorType::Frequency, SensorType::Humidity, SensorType::Percent, SensorType::Power, SensorType::Pressure, SensorType::Temperature, SensorType::Voltage)]
+    protected function discoverFlexibleMibSensors(): Collection
     {
         $sensors = new Collection;
 
@@ -134,7 +134,7 @@ class Liebert extends OS
     }
 
     /**
-     * The classes that have sensors from LIEBERT-GP-ENVIRONMENTAL-MIB, the flexible table repeats those readings
+     * The classes that have sensors from LIEBERT-GP-ENVIRONMENTAL-MIB, LIEBERT-GP-FLEXIBLE-MIB repeats those readings
      *
      * @return list<SensorType>
      */
