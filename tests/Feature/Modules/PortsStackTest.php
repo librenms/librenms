@@ -13,12 +13,17 @@ use Illuminate\Support\Facades\DB;
 use LibreNMS\Alerting\QueryBuilderParser;
 use LibreNMS\Data\Source\Snmp\SnmpBackendInterface;
 use LibreNMS\Data\Source\Snmp\SnmpResponse;
+use LibreNMS\Enum\Severity;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Modules\PortsStack;
 use LibreNMS\OS;
 use LibreNMS\Tests\DBTestCase;
 use Mockery;
 
+/**
+ * Po100 (ifIndex 100) bundles Eth1/1 (ifIndex 1) and Eth1/2 (ifIndex 2).
+ * poll([1]) polls while the LAG-MIB only admits to Eth1/1.
+ */
 final class PortsStackTest extends DBTestCase
 {
     use DatabaseTransactions;
@@ -30,9 +35,14 @@ final class PortsStackTest extends DBTestCase
         parent::setUp();
 
         $this->device = Device::factory()->create(['os' => 'nxos', 'status' => 1, 'disabled' => 0, 'ignore' => 0]);
-        foreach ([1 => 'Eth1/1', 2 => 'Eth1/2', 10 => 'Vlan10', 100 => 'Po100'] as $ifIndex => $name) {
-            // some NX-OS versions report a port-channel as propVirtual, like a VLAN
-            Port::factory()->for($this->device)->create(['ifIndex' => $ifIndex, 'ifName' => $name, 'ifDescr' => $name, 'ifType' => $ifIndex < 10 ? 'ethernetCsmacd' : 'propVirtual']);
+        foreach ([1 => 'Eth1/1', 2 => 'Eth1/2', 10 => 'Vlan10', 100 => 'Po100', 101 => 'Po101'] as $ifIndex => $name) {
+            Port::factory()->for($this->device)->create([
+                'ifIndex' => $ifIndex,
+                'ifName' => $name,
+                'ifDescr' => $name,
+                // some NX-OS versions report a port-channel as propVirtual, like a VLAN
+                'ifType' => $ifIndex < 10 ? 'ethernetCsmacd' : 'propVirtual',
+            ]);
         }
     }
 
@@ -45,7 +55,10 @@ final class PortsStackTest extends DBTestCase
 
         $this->poll([1, 2]);
         $this->assertSame([1 => 'active', 2 => 'active'], $this->members());
-        $this->assertSame(['LAG member Eth1/2 dropped out of Po100', 'LAG member Eth1/2 rejoined Po100'], $this->events());
+        $this->assertSame([
+            'LAG member Eth1/2 dropped out of Po100',
+            'LAG member Eth1/2 rejoined Po100',
+        ], $this->events());
     }
 
     public function testDroppedLagMemberIsRemovedByTheNextDiscovery(): void
@@ -56,7 +69,10 @@ final class PortsStackTest extends DBTestCase
 
         $this->discover([1]);
         $this->assertSame([1 => 'active'], $this->members());
-        $this->assertSame(['LAG member Eth1/2 dropped out of Po100', 'LAG member Eth1/2 was removed from Po100'], $this->events());
+        $this->assertSame([
+            'LAG member Eth1/2 dropped out of Po100',
+            'LAG member Eth1/2 was removed from Po100',
+        ], $this->events());
     }
 
     public function testEveryMemberDropped(): void
@@ -64,16 +80,75 @@ final class PortsStackTest extends DBTestCase
         $this->discover([1, 2]);
         $this->poll([]);
         $this->assertSame([1 => 'notInService', 2 => 'notInService'], $this->members());
-        $this->assertSame(['LAG member Eth1/1 dropped out of Po100', 'LAG member Eth1/2 dropped out of Po100'], $this->events());
+        $this->assertSame([
+            'LAG member Eth1/1 dropped out of Po100',
+            'LAG member Eth1/2 dropped out of Po100',
+        ], $this->events());
 
         $this->discover([]);
         $this->assertSame([], $this->members());
     }
 
+    public function testEventsBelongToTheMemberPort(): void
+    {
+        $this->discover([1, 2]);
+        $this->poll([1]);
+        $this->poll([1, 2]);
+        $this->poll([1]);
+        $this->discover([1]);
+
+        $events = Eventlog::where('device_id', $this->device->device_id)->where('type', 'interface')->orderBy('event_id')->get();
+        $this->assertSame([Severity::Warning, Severity::Info, Severity::Warning, Severity::Notice], $events->pluck('severity')->all());
+
+        $member = $this->device->ports()->where('ifIndex', 2)->value('port_id');
+        $this->assertEquals([$member], $events->pluck('reference')->unique()->all());
+    }
+
+    public function testMemberThatMovesToAnotherLagIsRemovedFromTheOldOne(): void
+    {
+        $moved = new SnmpResponse([
+            'IEEE8023-LAG-MIB::dot3adAggPortSelectedAggID[1]' => '100',
+            'IEEE8023-LAG-MIB::dot3adAggPortSelectedAggID[2]' => '101',
+        ]);
+
+        $this->discover([1, 2]);
+        $this->poll(lagTable: $moved);
+        $this->assertSame([1 => 'active'], $this->members());
+        $this->assertSame([2 => 'active'], $this->members(101));
+        $this->assertSame(['LAG member Eth1/2 was removed from Po100'], $this->events());
+
+        $this->poll([1, 2]);
+        $this->poll([1]);
+        $this->poll(lagTable: $moved);
+        $this->assertSame([1 => 'active'], $this->members());
+        $this->assertSame([2 => 'active'], $this->members(101));
+        $this->assertSame([
+            'LAG member Eth1/2 was removed from Po100',
+            'LAG member Eth1/2 was removed from Po101',
+            'LAG member Eth1/2 dropped out of Po100',
+            'LAG member Eth1/2 was removed from Po100',
+        ], $this->events());
+    }
+
+    public function testDeviceThatStartsToAnswerIfStackTable(): void
+    {
+        $this->discover([1, 2]);
+        $this->poll([]);
+        $this->poll(ifStackTable: new SnmpResponse(['IF-MIB::ifStackStatus[100][1]' => 'active']));
+
+        $this->assertSame([1 => 'active'], $this->members());
+        $this->assertSame([
+            'LAG member Eth1/1 dropped out of Po100',
+            'LAG member Eth1/2 dropped out of Po100',
+            'LAG member Eth1/1 rejoined Po100',
+            'LAG member Eth1/2 was removed from Po100',
+        ], $this->events());
+    }
+
     public function testPortThatSelectsItselfIsNotALagMember(): void
     {
         $this->discover([1, 2]);
-        $this->poll([], lagTable: new SnmpResponse([
+        $this->poll(lagTable: new SnmpResponse([
             'IEEE8023-LAG-MIB::dot3adAggPortSelectedAggID[1]' => '100',
             'IEEE8023-LAG-MIB::dot3adAggPortSelectedAggID[2]' => '2',
         ]));
@@ -84,26 +159,25 @@ final class PortsStackTest extends DBTestCase
 
     public function testIfStackTableRowsAreNotLagMembers(): void
     {
-        $ifStackTable = new SnmpResponse(['IF-MIB::ifStackStatus[10][1]' => 'active']);
-        $vlanRows = fn (): array => $this->device->portsStack()->where('low_ifIndex', 10)->pluck('ifStackStatus')->all();
+        $vlanTable = new SnmpResponse(['IF-MIB::ifStackStatus[10][1]' => 'active']);
 
-        $this->discover([], $ifStackTable);
+        $this->discover(ifStackTable: $vlanTable);
         $this->poll([]);
-        $this->assertSame(['active'], $vlanRows());
+        $this->assertSame([1 => 'active'], $this->members(10));
 
         $this->poll([1]);
-        $this->assertSame([], $vlanRows());
+        $this->assertSame([], $this->members(10));
         $this->assertSame([1 => 'active'], $this->members());
 
-        $this->discover([], $ifStackTable);
+        $this->discover(ifStackTable: $vlanTable);
         $this->poll([]);
-        $this->assertSame(['active'], $vlanRows());
+        $this->assertSame([1 => 'active'], $this->members(10));
         $this->assertSame([], $this->events());
     }
 
     public function testAlertRuleOnlyMatchesDroppedLagMembers(): void
     {
-        $this->discover([], new SnmpResponse(['IF-MIB::ifStackStatus[10][1]' => 'notInService']));
+        $this->discover(ifStackTable: new SnmpResponse(['IF-MIB::ifStackStatus[10][1]' => 'notInService']));
         $this->assertSame([], $this->alertingPorts());
 
         $this->discover([1, 2]);
@@ -115,8 +189,16 @@ final class PortsStackTest extends DBTestCase
 
     public function testFailedWalkKeepsTheMembers(): void
     {
+        $timeout = new SnmpResponse([], 'Timeout: No Response from udp:192.0.2.1:161', 1);
+        $error = "Error in packet.\nReason: (genError) A general failure occured";
+        $partialIfStack = new SnmpResponse(['IF-MIB::ifStackStatus[100][1]' => 'active'], $error, 2);
+        $partialLag = new SnmpResponse(['IEEE8023-LAG-MIB::dot3adAggPortSelectedAggID[1]' => '100'], $error, 2);
+
         $this->discover([1, 2]);
-        $this->poll([1], lagTable: new SnmpResponse([], 'Timeout: No Response from udp:192.0.2.1:161', 1));
+        $this->poll(ifStackTable: $timeout);
+        $this->poll(ifStackTable: $partialIfStack);
+        $this->poll(lagTable: $timeout);
+        $this->poll(lagTable: $partialLag);
 
         $this->assertSame([1 => 'active', 2 => 'active'], $this->members());
         $this->assertSame([], $this->events());
@@ -125,7 +207,7 @@ final class PortsStackTest extends DBTestCase
     /**
      * @param  int[]  $members
      */
-    private function discover(array $members, ?SnmpResponse $ifStackTable = null): void
+    private function discover(array $members = [], ?SnmpResponse $ifStackTable = null): void
     {
         (new PortsStack)->discover($this->os($members, $ifStackTable));
     }
@@ -133,13 +215,13 @@ final class PortsStackTest extends DBTestCase
     /**
      * @param  int[]  $members
      */
-    private function poll(array $members, ?SnmpResponse $lagTable = null): void
+    private function poll(array $members = [], ?SnmpResponse $ifStackTable = null, ?SnmpResponse $lagTable = null): void
     {
-        (new PortsStack)->poll($this->os($members, lagTable: $lagTable), Mockery::mock(DataStorageInterface::class));
+        (new PortsStack)->poll($this->os($members, $ifStackTable, $lagTable), Mockery::mock(DataStorageInterface::class));
     }
 
     /**
-     * @param  int[]  $members  ifIndexes in the bundle
+     * @param  int[]  $members  ifIndexes the LAG-MIB reports in Po100, unless there is a $lagTable
      */
     private function os(array $members, ?SnmpResponse $ifStackTable = null, ?SnmpResponse $lagTable = null): OS
     {
@@ -149,8 +231,14 @@ final class PortsStackTest extends DBTestCase
         }
         $ifStackTable ??= new SnmpResponse;
         $lagTable ??= new SnmpResponse($rows);
+
         $backend = Mockery::mock(SnmpBackendInterface::class);
-        $backend->shouldReceive('walk')->andReturnUsing(fn (string $target, string $oid): SnmpResponse => $oid === 'IF-MIB::ifStackStatus' ? $ifStackTable : $lagTable);
+        $backend->shouldReceive('walk')->andReturnUsing(
+            fn (string $target, string $oid): SnmpResponse => [
+                'IF-MIB::ifStackStatus' => $ifStackTable,
+                'IEEE8023-LAG-MIB::dot3adAggPortSelectedAggID' => $lagTable,
+            ][$oid]
+        );
         $this->app->instance(SnmpBackendInterface::class, $backend);
 
         DeviceCache::setPrimary($this->device->device_id);
@@ -162,9 +250,13 @@ final class PortsStackTest extends DBTestCase
     /**
      * @return array<int, string> status by member ifIndex
      */
-    private function members(): array
+    private function members(int $lowIfIndex = 100): array
     {
-        return $this->device->portsStack()->where('low_ifIndex', 100)->orderBy('high_ifIndex')->pluck('ifStackStatus', 'high_ifIndex')->all();
+        return $this->device->portsStack()
+            ->where('low_ifIndex', $lowIfIndex)
+            ->orderBy('high_ifIndex')
+            ->pluck('ifStackStatus', 'high_ifIndex')
+            ->all();
     }
 
     /**
@@ -172,7 +264,11 @@ final class PortsStackTest extends DBTestCase
      */
     private function events(): array
     {
-        return Eventlog::where('device_id', $this->device->device_id)->where('type', 'interface')->orderBy('event_id')->pluck('message')->all();
+        return Eventlog::where('device_id', $this->device->device_id)
+            ->where('type', 'interface')
+            ->orderBy('event_id')
+            ->pluck('message')
+            ->all();
     }
 
     /**
@@ -182,7 +278,8 @@ final class PortsStackTest extends DBTestCase
     {
         $rules = json_decode((string) file_get_contents(resource_path('definitions/alert_rules.json')), true);
         $rule = array_column($rules, 'builder', 'name')['LAG member dropped from bundle'];
+        $sql = QueryBuilderParser::fromJson($rule)->toSql();
 
-        return array_column(DB::select(QueryBuilderParser::fromJson($rule)->toSql(), [$this->device->device_id]), 'ifName');
+        return array_column(DB::select($sql, [$this->device->device_id]), 'ifName');
     }
 }

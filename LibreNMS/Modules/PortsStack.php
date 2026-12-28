@@ -33,9 +33,12 @@ use App\Models\PortStack;
 use App\Observers\ModuleModelObserver;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
+use LibreNMS\Data\Source\Snmp\SnmpResponse;
 use LibreNMS\DB\SyncsModels;
 use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Enum\Severity;
+use LibreNMS\Exceptions\SnmpConnectionException;
+use LibreNMS\Exceptions\SnmpException;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Module;
 use LibreNMS\OS;
@@ -45,6 +48,9 @@ class PortsStack implements Module
 {
     use SyncsModels;
     use RequiresPollingMethod;
+
+    // Set while the stored rows are from the LAG-MIB and not an ifStackTable. The alert rule matches on it too.
+    private const string LAG_MIB_ATTRIB = 'ports_stack_lag_mib';
 
     /**
      * @inheritDoc
@@ -67,7 +73,7 @@ class PortsStack implements Module
      */
     public function discover(OS $os): void
     {
-        $this->update($os, removeDroppedMembers: true);
+        $this->update($os->getDevice(), removeDroppedMembers: true);
     }
 
     /**
@@ -75,107 +81,153 @@ class PortsStack implements Module
      */
     public function poll(OS $os, DataStorageInterface $datastore): void
     {
-        $this->update($os, removeDroppedMembers: false);
+        $this->update($os->getDevice(), removeDroppedMembers: false);
     }
 
-    private function update(OS $os, bool $removeDroppedMembers): void
+    private function update(Device $device, bool $removeDroppedMembers): void
     {
-        $device = $os->getDevice();
-        $data = \SnmpQuery::enumStrings()->walk('IF-MIB::ifStackStatus');
+        try {
+            $portStacks = $this->fromIfStackTable($device) ?? $this->fromLagMib($device, $removeDroppedMembers);
+        } catch (SnmpConnectionException|SnmpException $e) {
+            Log::debug('Walk failed, keeping the stored port stack: ' . $e->getMessage());
 
-        if ($data->hasConnectionError()) {
             return;
         }
 
-        if ($data->isValid()) {
-            $portStacks = $data->mapTable(function ($data, $lowIfIndex, $highIfIndex = null) use ($device): ?PortStack {
-                if ($highIfIndex === null) {
-                    Log::debug('Skipping ' . $lowIfIndex . ' due to bad table index from the device');
-
-                    return null;
-                }
-                if ($lowIfIndex == '0' || $highIfIndex == '0') {
-                    return null;  // we don't care about the default entries for ports that have stacking enabled
-                }
-
-                return new PortStack([
-                    'high_ifIndex' => $highIfIndex,
-                    'high_port_id' => PortCache::getIdFromIfIndex($highIfIndex, $device),
-                    'low_ifIndex' => $lowIfIndex,
-                    'low_port_id' => PortCache::getIdFromIfIndex($lowIfIndex, $device),
-                    'ifStackStatus' => $data['IF-MIB::ifStackStatus'],
-                ]);
-            });
-            $device->forgetAttrib('ports_stack_lag_mib');
-        } elseif ($data->exitCode !== 0) {
-            return;
-        } else {
-            // Fall back to IEEE 802.3ad LAG-MIB; ifStackTable is not implemented on some platforms (e.g. Cisco NX-OS).
-            $data = \SnmpQuery::walk('IEEE8023-LAG-MIB::dot3adAggPortSelectedAggID');
-            if ($data->exitCode !== 0) {
-                return; // a partial walk looks like dropped members
-            }
-            $portStacks = $data->mapTable(function ($row, $memberIfIndex) use ($device): ?PortStack {
-                $aggregator = (int) ($row['IEEE8023-LAG-MIB::dot3adAggPortSelectedAggID'] ?? 0);
-                if ($aggregator === 0 || $aggregator == $memberIfIndex) {
-                    return null; // not in a LAG, an individual port selects itself on some devices
-                }
-
-                // Store the aggregator on the low side to match the ifStackTable
-                // path above, otherwise stackParent()/stackChildren() come out inverted.
-                return new PortStack([
-                    'high_ifIndex' => $memberIfIndex,
-                    'high_port_id' => PortCache::getIdFromIfIndex($memberIfIndex, $device),
-                    'low_ifIndex' => $aggregator,
-                    'low_port_id' => PortCache::getIdFromIfIndex($aggregator, $device),
-                    'ifStackStatus' => 'active',
-                ]);
-            })->filter();
-
-            // the attribute tells that the stored rows are LAG members and not from an ifStackTable
-            if ($device->hasAttrib('ports_stack_lag_mib')) {
-                $portStacks = $portStacks->merge($this->droppedLagMembers($device, $portStacks, $removeDroppedMembers));
-            } elseif ($portStacks->isEmpty()) {
-                return;
-            } else {
-                $device->setAttrib('ports_stack_lag_mib', 'true');
-            }
+        if ($portStacks instanceof Collection) {
+            ModuleModelObserver::observe(PortStack::class);
+            $this->syncModels($device, 'portsStack', $portStacks);
         }
-
-        ModuleModelObserver::observe(PortStack::class);
-        $this->syncModels($device, 'portsStack', $portStacks->filter());
     }
 
     /**
-     * The LAG-MIB has no row for a member that left its bundle. Keep it as notInService so it can be
-     * alerted on, until discovery removes it.
-     *
-     * @param  Collection<int, PortStack>  $reported
-     * @return Collection<int, PortStack>
+     * @return Collection<int, PortStack>|null null when the device has no ifStackTable
      */
-    private function droppedLagMembers(Device $device, Collection $reported, bool $removeDroppedMembers): Collection
+    private function fromIfStackTable(Device $device): ?Collection
     {
-        $dropped = new Collection;
-        $reported = $reported->keyBy('high_ifIndex');
-
-        foreach ($device->portsStack as $member) {
-            $wasDropped = $member->ifStackStatus === 'notInService';
-
-            if ($reported->has($member->high_ifIndex)) {
-                if ($wasDropped) {
-                    $this->logMember($device, $reported->get($member->high_ifIndex), 'rejoined', Severity::Info);
-                }
-            } elseif ($wasDropped && $removeDroppedMembers) {
-                $this->logMember($device, $member, 'was removed from', Severity::Notice);
-            } else {
-                if (! $wasDropped) {
-                    $this->logMember($device, $member, 'dropped out of', Severity::Warning);
-                }
-                $dropped->push($member->replicate()->fill(['ifStackStatus' => 'notInService']));
-            }
+        $response = \SnmpQuery::enumStrings()->walk('IF-MIB::ifStackStatus')->throwIfFailed();
+        if (! $response->isValid()) {
+            return null;
         }
 
-        return $dropped;
+        $portStacks = $this->mapIfStackTable($device, $response);
+
+        if ($device->hasAttrib(self::LAG_MIB_ATTRIB)) {
+            $dropped = $device->portsStack->where('ifStackStatus', 'notInService');
+            $this->reconcileMembers($device, $dropped, $portStacks, removeDroppedMembers: true);
+            $device->forgetAttrib(self::LAG_MIB_ATTRIB);
+        }
+
+        return $portStacks;
+    }
+
+    /**
+     * Fallback for platforms that do not bother with ifStackTable, e.g. Cisco NX-OS.
+     *
+     * @return Collection<int, PortStack>|null null when neither table has data
+     */
+    private function fromLagMib(Device $device, bool $removeDroppedMembers): ?Collection
+    {
+        $response = \SnmpQuery::walk('IEEE8023-LAG-MIB::dot3adAggPortSelectedAggID')->throwIfFailed();
+        $members = $this->mapLagMembers($device, $response);
+
+        if ($device->hasAttrib(self::LAG_MIB_ATTRIB)) {
+            return $this->reconcileMembers($device, $device->portsStack, $members, $removeDroppedMembers);
+        }
+
+        if ($members->isEmpty()) {
+            return null;
+        }
+
+        $device->setAttrib(self::LAG_MIB_ATTRIB, 'true');
+
+        return $members;
+    }
+
+    /**
+     * @return Collection<int, PortStack>
+     */
+    private function mapIfStackTable(Device $device, SnmpResponse $response): Collection
+    {
+        return $response->mapTable(function ($row, $lowIfIndex, $highIfIndex = null) use ($device): ?PortStack {
+            if ($highIfIndex === null) {
+                Log::debug('Skipping ' . $lowIfIndex . ' due to bad table index from the device');
+
+                return null;
+            }
+            if ($lowIfIndex == '0' || $highIfIndex == '0') {
+                return null;  // we don't care about the default entries for ports that have stacking enabled
+            }
+
+            return $this->makePortStack($device, $highIfIndex, $lowIfIndex, $row['IF-MIB::ifStackStatus']);
+        })->filter();
+    }
+
+    /**
+     * @return Collection<int, PortStack>
+     */
+    private function mapLagMembers(Device $device, SnmpResponse $response): Collection
+    {
+        return $response->mapTable(function ($row, $memberIfIndex) use ($device): ?PortStack {
+            $aggregator = (int) ($row['IEEE8023-LAG-MIB::dot3adAggPortSelectedAggID'] ?? 0);
+            if ($aggregator === 0 || $aggregator == $memberIfIndex) {
+                return null; // not in a LAG, on some devices a lone port selects itself
+            }
+
+            // Store the aggregator on the low side to match ifStackTable,
+            // otherwise stackParent()/stackChildren() come out inverted.
+            return $this->makePortStack($device, $memberIfIndex, $aggregator, 'active');
+        })->filter();
+    }
+
+    private function makePortStack(Device $device, int|string $highIfIndex, int|string $lowIfIndex, string $status): PortStack
+    {
+        return new PortStack([
+            'high_ifIndex' => $highIfIndex,
+            'high_port_id' => PortCache::getIdFromIfIndex($highIfIndex, $device),
+            'low_ifIndex' => $lowIfIndex,
+            'low_port_id' => PortCache::getIdFromIfIndex($lowIfIndex, $device),
+            'ifStackStatus' => $status,
+        ]);
+    }
+
+    /**
+     * NX-OS reports a dropped member by never mentioning it again. Keep its row as notInService
+     * so there is something to alert on, until a discovery finds it still missing.
+     *
+     * @param  Collection<int, PortStack>  $stored
+     * @param  Collection<int, PortStack>  $reported
+     * @return Collection<int, PortStack> the reported members and the dropped ones to keep
+     */
+    private function reconcileMembers(Device $device, Collection $stored, Collection $reported, bool $removeDroppedMembers): Collection
+    {
+        $reportedByKey = $reported->keyBy->getCompositeKey();
+        $dropped = new Collection;
+
+        foreach ($stored as $member) {
+            $wasDropped = $member->ifStackStatus === 'notInService';
+            $current = $reportedByKey->get($member->getCompositeKey());
+
+            if ($current) {
+                if ($wasDropped && $current->ifStackStatus === 'active') {
+                    $this->logMember($device, $current, 'rejoined', Severity::Info);
+                }
+                continue;
+            }
+
+            $movedToOtherLag = $reported->contains('high_ifIndex', $member->high_ifIndex);
+            if ($movedToOtherLag || ($wasDropped && $removeDroppedMembers)) {
+                $this->logMember($device, $member, 'was removed from', Severity::Notice);
+                continue;
+            }
+
+            if (! $wasDropped) {
+                $this->logMember($device, $member, 'dropped out of', Severity::Warning);
+            }
+            $dropped->push($member->replicate()->fill(['ifStackStatus' => 'notInService']));
+        }
+
+        return $reported->merge($dropped);
     }
 
     private function logMember(Device $device, PortStack $portStack, string $event, Severity $severity): void
@@ -196,7 +248,7 @@ class PortsStack implements Module
      */
     public function cleanup(Device $device): int
     {
-        $device->forgetAttrib('ports_stack_lag_mib');
+        $device->forgetAttrib(self::LAG_MIB_ATTRIB);
 
         return $device->portsStack()->delete();
     }
