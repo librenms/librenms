@@ -58,7 +58,25 @@ trait QBridgeMib
             return [0 => $byMac];
         }
 
-        // The table is indexed by dot1qVlanFdbId, which is indexed by dot1qVlanTimeMark (ignored) and VLAN number
+        $fdbIdToVlan = $this->fdbIdToVlan();
+        $ports = [];
+        foreach ($table as $fdbId => $data) {
+            // if undefined, assume the index is the VLAN number
+            $vlan = $fdbIdToVlan[$fdbId] ?? $fdbId;
+            $ports[$vlan] = array_replace($ports[$vlan] ?? [], $this->fixFdbMacIndexes($data['Q-BRIDGE-MIB::dot1qTpFdbPort'] ?? []));
+        }
+
+        return $ports;
+    }
+
+    /**
+     * dot1qVlanFdbId: VLAN number keyed by the FDB ID that indexes dot1qTpFdbTable
+     *
+     * @return array<int|string, int|string>
+     */
+    protected function fdbIdToVlan(): array
+    {
+        // indexed by dot1qVlanTimeMark (ignored) and VLAN number
         $fdbIdToVlan = [];
         foreach (SnmpQuery::walk('Q-BRIDGE-MIB::dot1qVlanFdbId')->table(2) as $timeMark) {
             foreach ((array) $timeMark as $vlan => $data) {
@@ -70,14 +88,7 @@ trait QBridgeMib
             }
         }
 
-        $ports = [];
-        foreach ($table as $fdbId => $data) {
-            // if undefined, assume the index is the VLAN number
-            $vlan = $fdbIdToVlan[$fdbId] ?? $fdbId;
-            $ports[$vlan] = array_replace($ports[$vlan] ?? [], $this->fixFdbMacIndexes($data['Q-BRIDGE-MIB::dot1qTpFdbPort'] ?? []));
-        }
-
-        return $ports;
+        return $fdbIdToVlan;
     }
 
     private function discoverIetfQBridgeMibVlans(): Collection

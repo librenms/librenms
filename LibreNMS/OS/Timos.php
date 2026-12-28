@@ -80,7 +80,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
         parent::discoverOS($device); // yaml
 
         $hardware_index = SnmpQuery::get('TIMETRA-CHASSIS-MIB::tmnxChassisType.1')->value();
-        $device->hardware = SnmpQuery::get("TIMETRA-CHASSIS-MIB::tmnxChassisTypeName.$hardware_index")->value();
+        $device->hardware = SnmpQuery::get("TIMETRA-CHASSIS-MIB::tmnxChassisTypeName.$hardware_index")->value() ?: $device->hardware;
 
         // find physical chassis and fetch the serial for it
         $hw = SnmpQuery::enumStrings()->walk('TIMETRA-CHASSIS-MIB::tmnxHwClass')->pluck();
@@ -337,6 +337,23 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
                 'nsapEgressDroppedBytes' => ($value['sapBaseStatsEgressQchipDroppedOutProfOctets'] ?? 0) + ($value['sapBaseStatsEgressQchipDroppedInProfOctets'] ?? 0),
             ]);
         })->filter();
+    }
+
+    /**
+     * @param  array<string, string>  $value  sapBaseStatsTable row
+     */
+    public static function sapIngressOctets(array $value, ?string $hardware): int|float
+    {
+        // The 7210 SAS returns 0 or a huge bogus value for the offered counters
+        if (str_starts_with((string) $hardware, '7210')) {
+            return ($value['sapBaseStatsIngressQchipForwardedInProfOctets'] ?? 0)
+                + ($value['sapBaseStatsIngressQchipForwardedOutProfOctets'] ?? 0)
+                + ($value['sapBaseStatsIngressQchipDroppedHiPrioOctets'] ?? 0)
+                + ($value['sapBaseStatsIngressQchipDroppedLoPrioOctets'] ?? 0);
+        }
+
+        return ($value['sapBaseStatsIngressPchipOfferedHiPrioOctets'] ?? 0)
+            + ($value['sapBaseStatsIngressPchipOfferedLoPrioOctets'] ?? 0);
     }
 
     /**
@@ -642,7 +659,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
                 ->addDataset('sapEgressDroppedBits', 'COUNTER', 0);
 
             $fields = [
-                'sapIngressBits' => (($value['sapBaseStatsIngressPchipOfferedLoPrioOctets'] ?? 0) + ($value['sapBaseStatsIngressPchipOfferedHiPrioOctets'] ?? 0)) * 8,
+                'sapIngressBits' => self::sapIngressOctets($value, $this->getDevice()->hardware) * 8,
                 'sapEgressBits' => (($value['sapBaseStatsEgressQchipForwardedOutProfOctets'] ?? 0) + ($value['sapBaseStatsEgressQchipForwardedInProfOctets'] ?? 0)) * 8,
                 'sapIngressDroppedBits' => (($value['sapBaseStatsIngressQchipDroppedLoPrioOctets'] ?? 0) + ($value['sapBaseStatsIngressQchipDroppedHiPrioOctets'] ?? 0)) * 8,
                 'sapEgressDroppedBits' => (($value['sapBaseStatsEgressQchipDroppedOutProfOctets'] ?? 0) + ($value['sapBaseStatsEgressQchipDroppedInProfOctets'] ?? 0)) * 8,

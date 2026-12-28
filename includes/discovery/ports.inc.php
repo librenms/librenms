@@ -5,6 +5,7 @@ use App\Facades\DeviceCache;
 use App\Facades\LibrenmsConfig;
 use App\Models\PortGroup;
 use Illuminate\Support\Facades\Schema;
+use LibreNMS\OS\InfineraGroove;
 use LibreNMS\Ports\PortFilter;
 use LibreNMS\Util\ProgressList;
 
@@ -97,6 +98,11 @@ if ($device['os'] == 'nokia-1830') {
 // Nokia Wavence - normalize literal NULL values from ifName/ifAlias
 if ($device['os'] == 'wavence') {
     require base_path('includes/discovery/ports/wavence.inc.php');
+}
+
+// Get Infinera Groove client ports, it has no IF-MIB
+if ($os instanceof InfineraGroove) {
+    $port_stats = $os->modifyPortData($port_stats);
 }
 
 // End Building SNMP Cache Array
