@@ -35,15 +35,6 @@ modules:
         power:
             data:
                 -
-                    oid: GRANDSTREAM-GWN-PRODUCTS-L2-LITE-SWITCH-MIB::poeExtPortVoltageTable
-                    value: GRANDSTREAM-GWN-PRODUCTS-L2-LITE-SWITCH-MIB::poeExtPortOutputPower
-                    num_oid: '.1.3.6.1.4.1.42397.1.4.8.3.3.1.3.{{ $index }}'
-                    descr: 'PoE Port {{ $index }}'
-                    group: PoE
-                    divisor: 1000
-                    entPhysicalIndex: '{{ $index }}'
-                    entPhysicalIndex_measured: ports
-                -
                     oid: GRANDSTREAM-GWN-PRODUCTS-L2-LITE-SWITCH-MIB::poeExtUsedPower
                     num_oid: '.1.3.6.1.4.1.42397.1.4.8.3.4.2.{{ $index }}'
                     descr: 'PoE Total Used'
