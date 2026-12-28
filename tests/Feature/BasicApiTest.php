@@ -490,6 +490,27 @@ final class BasicApiTest extends DBTestCase
         $this->assertSame('https://example.org/keep', $rule->fresh()->proc);
     }
 
+    public function testEditRuleKeepsStickyWhenOmitted(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->admin()->create();
+        $token = $user->createToken('test');
+        $rule = AlertRule::factory()->create(['extra' => ['sticky' => true]]);
+        $edit = [
+            'rule_id' => $rule->id,
+            'devices' => ['-1'],
+            'name' => $rule->name,
+            'severity' => 'critical',
+            'builder' => self::alertRuleBuilder(),
+        ];
+
+        $this->json('PUT', '/api/v0/rules', $edit, ['X-Auth-Token' => $token->plainTextToken])->assertStatus(200);
+        $this->assertTrue($rule->fresh()->extra['sticky']);
+
+        $this->json('PUT', '/api/v0/rules', [...$edit, 'sticky' => false], ['X-Auth-Token' => $token->plainTextToken])->assertStatus(200);
+        $this->assertFalse($rule->fresh()->extra['sticky']);
+    }
+
     public function testGetDevice(): void
     {
         /** @var User $admin */

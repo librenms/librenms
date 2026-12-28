@@ -66,7 +66,9 @@ These are the other options for an alert rule:
   condition cleared. After the acknowledgement, LibreNMS recovers the alert
   with the next check. This is useful for events that disappear by
   themselves, such as a syslog entry that rotates out. Without this
-  option, an alert recovers as soon as its condition clears.
+  option, an alert recovers as soon as its condition clears. With
+  "Notify per matching entity", an alert that waits for its
+  acknowledgement still counts toward "Max entities per device".
 - Operations: select the alert operation for this alert rule.
 - Match devices, groups and location list: it applies this alert rule
   only to these devices.

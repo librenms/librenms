@@ -1926,6 +1926,10 @@ function add_edit_rule(Request $request): JsonResponse
             return api_error(500, 'Failed to update existing alert rule');
         }
 
+        if (! array_key_exists('sticky', $data) && isset($alertRule->extra['sticky'])) {
+            $saveData['extra']['sticky'] = $alertRule->extra['sticky'];
+        }
+
         $alertRule->fill($saveData);
         if (! $alertRule->save()) {
             return api_error(500, 'Failed to update existing alert rule');

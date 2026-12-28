@@ -1090,6 +1090,104 @@ final class AlertRulesTest extends TestCase
         $this->assertArrayNotHasKey('condition_cleared_at', (array) $fault->info);
     }
 
+    public function testStickyRuleForgetsClearedTimeWhenRecoveredFaultReturns(): void
+    {
+        $device = Device::factory()->create(['status' => 0]);
+        $rule = AlertRule::factory()->create([
+            'query' => 'SELECT * FROM devices WHERE device_id = ? AND status = 0',
+            'extra' => ['sticky' => true],
+        ]);
+
+        $alertRules = new AlertRules($device);
+        $alertRules->run();
+
+        $device->status = 1;
+        $device->save();
+        $alertRules->run();
+
+        // Recovered, but still open because the recovery was not dispatched yet.
+        $this->acknowledgeOpenFaults($rule, $device, untilClear: true);
+        $alertRules->run();
+        $recovered = AlertFault::query()->where('rule_id', $rule->id)->sole();
+        $this->assertSame(AlertState::RECOVERED, (int) $recovered->state);
+        $this->assertSame(1, (int) $recovered->open);
+
+        $device->status = 0;
+        $device->save();
+        $alertRules->run();
+
+        $fault = AlertFault::query()->where('rule_id', $rule->id)->sole();
+        $this->assertSame($recovered->id, $fault->id);
+        $this->assertSame(AlertState::ACTIVE, (int) $fault->state);
+        $this->assertArrayNotHasKey('condition_cleared_at', (array) $fault->info);
+    }
+
+    public function testStickyRuleKeepsAcknowledgementSavedDuringRun(): void
+    {
+        $device = Device::factory()->create(['status' => 0]);
+        $rule = AlertRule::factory()->create([
+            'query' => 'SELECT * FROM devices WHERE device_id = ? AND status = 0',
+            'extra' => ['sticky' => true],
+        ]);
+
+        $alertRules = new AlertRules($device);
+        $alertRules->run();
+
+        $device->status = 1;
+        $device->save();
+        $alertRules->run();
+
+        $device->status = 0;
+        $device->save();
+
+        // Acknowledge right after the rule run has loaded the fault.
+        $acknowledged = false;
+        AlertFault::retrieved(function (AlertFault $fault) use (&$acknowledged): void {
+            if (! $acknowledged) {
+                $acknowledged = true;
+                AlertFault::query()->whereKey($fault->id)->update([
+                    'state' => AlertState::ACKNOWLEDGED,
+                    'info' => json_encode([...$fault->info, 'until_clear' => false]),
+                ]);
+            }
+        });
+        $alertRules->run();
+
+        $this->assertTrue($acknowledged);
+        $fault = AlertFault::query()->where('rule_id', $rule->id)->sole();
+        $this->assertSame(AlertState::ACKNOWLEDGED, (int) $fault->state);
+        $this->assertSame(['until_clear' => false], $fault->info);
+    }
+
+    public function testStickyFaultsCountTowardsAcknowledgementMode(): void
+    {
+        $device = Device::factory()->create();
+        $rule = AlertRule::factory()->create([
+            'query' => 'SELECT * FROM ports WHERE device_id = ? AND ifOperStatus = "down"',
+            'extra' => ['sticky' => true],
+            'notify_per_entity' => true,
+            'max_entities' => 2,
+        ]);
+        $a = Port::factory()->for($device)->create(['ifOperStatus' => 'down']);
+        $b = Port::factory()->for($device)->create(['ifOperStatus' => 'up']);
+        $c = Port::factory()->for($device)->create(['ifOperStatus' => 'up']);
+        $rules = new AlertRules($device);
+        $rules->run();
+        $this->acknowledgeOpenFaults($rule, $device, untilClear: false);
+
+        $b->update(['ifOperStatus' => 'down']);
+        $rules->run();
+
+        // B is latched, so C is the third open fault although only two ports match.
+        $b->update(['ifOperStatus' => 'up']);
+        $c->update(['ifOperStatus' => 'down']);
+        $rules->run();
+
+        $this->assertSame(3, AlertUtil::openEntityCountForRuleDevice($rule->id, $device->device_id));
+        $this->assertSame(AlertState::ACTIVE, (int) AlertFault::query()
+            ->where('rule_id', $rule->id)->where('entity_id', $a->port_id)->value('state'));
+    }
+
     public function testRunRulesPreservesFaultAlertedOnRecovery(): void
     {
         $device = Device::factory()->create(['status' => 1]);

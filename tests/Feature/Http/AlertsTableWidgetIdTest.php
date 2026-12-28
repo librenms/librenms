@@ -87,6 +87,29 @@ final class AlertsTableWidgetIdTest extends TestCase
         }
     }
 
+    public function testGroupedRowShowsClearedTimeOnlyWhenAllFaultsCleared(): void
+    {
+        $fault = $this->makeFault();
+        $fault->update(['info' => ['condition_cleared_at' => '2026-12-13T10:00:00+00:00']]);
+        $sibling = AlertFault::create([
+            'rule_id' => $fault->rule_id,
+            'device_id' => $fault->device_id,
+            'entity_key' => 'sibling',
+            'state' => AlertState::ACTIVE,
+            'open' => 1,
+        ]);
+        $admin = $this->admin();
+        $ruleCell = fn (): string => $this->actingAs($admin)
+            ->postJson(route('table.alerts'))
+            ->assertOk()
+            ->json('rows.0.rule');
+
+        $this->assertStringNotContainsString('Condition cleared', $ruleCell());
+
+        $sibling->update(['info' => ['condition_cleared_at' => '2026-12-13T11:00:00+00:00']]);
+        $this->assertStringContainsString('Condition cleared', $ruleCell());
+    }
+
     private function makeFault(): AlertFault
     {
         $device = Device::factory()->create();

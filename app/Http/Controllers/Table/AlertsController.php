@@ -246,7 +246,7 @@ class AlertsController extends TableController
         if ($entityCount > 1) {
             $ruleName .= ' <span class="label label-default" title="' . $entityCount . ' matching entities grouped into this alert">' . $entityCount . '&times;</span>';
         }
-        $clearedAt = $this->conditionClearedAt($model);
+        $clearedAt = $this->conditionClearedAt($model, $entityCount);
         if ($clearedAt !== null) {
             $ruleName .= ' <span class="label label-warning" title="' . e(__('Condition cleared at :time. The alert stays active until it is acknowledged.', ['time' => $clearedAt])) . '">' . e(__('Condition cleared :time', ['time' => $clearedAt])) . '</span>';
         }
@@ -270,13 +270,27 @@ class AlertsController extends TableController
         ];
     }
 
-    /** When the condition of a latched fault cleared, or null if it is not latched. */
-    private function conditionClearedAt(AlertFault $fault): ?string
+    /**
+     * When the condition of a latched fault cleared, or null if it is not latched.
+     * A grouped row is only cleared once all of its faults are, so it shows the latest time.
+     */
+    private function conditionClearedAt(AlertFault $fault, int $entityCount): ?string
     {
-        $info = is_array($fault->info) ? $fault->info : [];
-        $clearedAt = $info['condition_cleared_at'] ?? null;
+        $faults = $entityCount > 1
+            ? AlertFault::query()
+                ->where('device_id', $fault->device_id)
+                ->where('rule_id', $fault->rule_id)
+                ->where('open', 1)
+                ->where('state', '!=', AlertState::RECOVERED)
+                ->get(['id', 'info'])
+            : collect([$fault]);
 
-        return is_string($clearedAt) && $clearedAt !== '' ? Time::format($clearedAt, 'compact') : null;
+        $clearedTimes = $faults->map(fn (AlertFault $f) => $f->info['condition_cleared_at'] ?? null);
+        if ($clearedTimes->isEmpty() || $clearedTimes->contains(null)) {
+            return null;
+        }
+
+        return Time::format($clearedTimes->max(), 'compact');
     }
 
     private function entityCount(AlertFault $fault): int
