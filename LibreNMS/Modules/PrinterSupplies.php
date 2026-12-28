@@ -102,7 +102,8 @@ class PrinterSupplies implements Module
         $device = $os->getDeviceArray();
         $toner_data = $os->getDevice()->printerSupplies;
 
-        $os_levels = $this->osLevels($os, $toner_data);
+        $has_levels = $toner_data->where('supply_type', '!=', 'input')->isNotEmpty();
+        $os_levels = $has_levels ? $this->osLevels($os, $toner_data) : [];
         if ($os_levels === null) {
             $toner_data = $toner_data->where('supply_type', 'input');
         }

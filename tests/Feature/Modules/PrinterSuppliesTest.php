@@ -65,6 +65,21 @@ final class PrinterSuppliesTest extends DBTestCase
         $this->assertSame(['Tray 1' => 20], $trays->pluck('supply_current', 'supply_descr')->all());
     }
 
+    public function testBrotherTraysArePolledWithoutAskingForMaintenanceInfo(): void
+    {
+        $os = $this->brother();
+        PrinterSupply::factory()->for($os->getDevice())->create(['supply_type' => 'input', 'supply_oid' => '.1.3.6.1.2.1.43.8.2.1.10.1.1']);
+
+        $query = Mockery::mock(SnmpQueryBuilder::class);
+        $query->shouldReceive('context', 'device', 'numeric')->andReturnSelf();
+        $query->shouldReceive('get')->once()->with(['.1.3.6.1.2.1.43.8.2.1.10.1.1'])->andReturn(new SnmpResponse(['.1.3.6.1.2.1.43.8.2.1.10.1.1' => '50']));
+        $this->app->instance(SnmpQueryBuilder::class, $query);
+
+        $datastore = Mockery::mock(DataStorageInterface::class);
+        $datastore->shouldReceive('put')->once();
+        (new PrinterSupplies)->poll($os, $datastore);
+    }
+
     private function brother(): OS
     {
         $device = Device::factory()->create(['os' => 'brother']);
