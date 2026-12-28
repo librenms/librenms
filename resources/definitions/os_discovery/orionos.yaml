@@ -16,8 +16,8 @@ modules:
         data:
             -
                 descr: File System
-                size: ORION-FILE-MIB::orionFileSystemMaxRoom.0
-                free: ORION-FILE-MIB::orionFileSystemAvailableRoom.0
+                size: ORION-FILE-MIB::orionFileSystemMaxRoom
+                free: ORION-FILE-MIB::orionFileSystemAvailableRoom
                 units: 1048576
     sensors:
         state:
@@ -140,15 +140,14 @@ modules:
                     warn_limit: ORION-SYSTEM-MIB::orionSystemMultipleTemperatureWarning
                     high_limit: ORION-SYSTEM-MIB::orionSystemMultipleTemperatureCritical
                     skip_values: -255
-                    entPhysicalIndex: '{{ $index }}'
-                    entPhysicalIndex_measured: ports
                 -
                     oid: ORION-FIBER-MIB::orionFiberTable
                     value: ORION-FIBER-MIB::orionFiberTemp
                     num_oid: '.1.3.6.1.4.1.41970.1.1.10.2.105.1.1.1.17.{{ $index }}'
                     descr: '{{ ORION-FIBER-MIB::orionFiberPortDescr }} Temperature'
                     group: transceiver
-                    skip_values: 0
+                    skip_values:
+                        - { oid: ORION-FIBER-MIB::orionFiberTempStatus, op: '=', value: 1 }
                     entPhysicalIndex: '{{ $index }}'
                     entPhysicalIndex_measured: ports
         voltage:
@@ -160,7 +159,8 @@ modules:
                     descr: '{{ ORION-FIBER-MIB::orionFiberPortDescr }} Voltage'
                     divisor: 1000
                     group: transceiver
-                    skip_values: 0
+                    skip_values:
+                        - { oid: ORION-FIBER-MIB::orionFiberVoltageStatus, op: '=', value: 1 }
                     entPhysicalIndex: '{{ $index }}'
                     entPhysicalIndex_measured: ports
         current:
@@ -172,28 +172,31 @@ modules:
                     descr: '{{ ORION-FIBER-MIB::orionFiberPortDescr }} Bias'
                     divisor: 1000000
                     group: transceiver
-                    skip_values: 0
+                    skip_values:
+                        - { oid: ORION-FIBER-MIB::orionFiberBiasStatus, op: '=', value: 1 }
                     entPhysicalIndex: '{{ $index }}'
                     entPhysicalIndex_measured: ports
         dbm:
             data:
+                # The MIB only has the power split into an integer part without sign for -0.x dBm and a decimal part.
+                # Columns 76 and 81 have the whole value, see ruijieFiberRXpower and ruijieFiberTXpower in RUIJIE-FIBER-MIB.
                 -
-                    oid: ORION-FIBER-MIB::orionFiberTable
-                    value: ORION-FIBER-MIB::orionFiberRXpowerIntegerpart
-                    num_oid: '.1.3.6.1.4.1.41970.1.1.10.2.105.1.1.1.31.{{ $index }}'
-                    descr: '{{ ORION-FIBER-MIB::orionFiberPortDescr }} RX Power'
+                    oid: ORION-FIBER-MIB::orionFiberEntry.76
+                    value: ORION-FIBER-MIB::orionFiberEntry
+                    num_oid: '.1.3.6.1.4.1.41970.1.1.10.2.105.1.1.1.{{ $index }}'
+                    descr: '{{ ORION-FIBER-MIB::orionFiberPortDescr:1 }} RX Power'
+                    divisor: 100
                     group: transceiver
-                    skip_values: -100
-                    index: 'orionFiberRXpowerIntegerpart.{{ $index }}'
-                    entPhysicalIndex: '{{ $index }}'
+                    skip_values: -10000
+                    entPhysicalIndex: '{{ $subindex1 }}'
                     entPhysicalIndex_measured: ports
                 -
-                    oid: ORION-FIBER-MIB::orionFiberTable
-                    value: ORION-FIBER-MIB::orionFiberTXpowerIntegerpart
-                    num_oid: '.1.3.6.1.4.1.41970.1.1.10.2.105.1.1.1.51.{{ $index }}'
-                    descr: '{{ ORION-FIBER-MIB::orionFiberPortDescr }} TX Power'
+                    oid: ORION-FIBER-MIB::orionFiberEntry.81
+                    value: ORION-FIBER-MIB::orionFiberEntry
+                    num_oid: '.1.3.6.1.4.1.41970.1.1.10.2.105.1.1.1.{{ $index }}'
+                    descr: '{{ ORION-FIBER-MIB::orionFiberPortDescr:1 }} TX Power'
+                    divisor: 100
                     group: transceiver
-                    skip_values: -100
-                    index: 'orionFiberTXpowerIntegerpart.{{ $index }}'
-                    entPhysicalIndex: '{{ $index }}'
+                    skip_values: -10000
+                    entPhysicalIndex: '{{ $subindex1 }}'
                     entPhysicalIndex_measured: ports
