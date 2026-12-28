@@ -41,6 +41,18 @@ final class PortCacheTest extends DBTestCase
         $this->assertSame($current->port_id, $cache->getIdFromIfName('Gi0/1', $device));
     }
 
+    public function testDeletedPortsAreNotFoundByIfName(): void
+    {
+        $device = Device::factory()->create();
+        $live = Port::factory()->for($device)->create(['ifIndex' => 1, 'ifName' => 'Ethernet25/1']);
+        Port::factory()->for($device)->create(['ifIndex' => 2, 'ifName' => 'Ethernet25/1', 'deleted' => 1]);
+        Port::factory()->for($device)->create(['ifIndex' => 3, 'ifName' => 'Ethernet25/2', 'deleted' => 1]);
+
+        $cache = new PortCache;
+        $this->assertSame($live->port_id, $cache->getIdFromIfName('Ethernet25/1', $device));
+        $this->assertNull($cache->getByIfName('Ethernet25/2', $device));
+    }
+
     public function testIndexAndNameLookupsShareOneQuery(): void
     {
         $device = Device::factory()->create();

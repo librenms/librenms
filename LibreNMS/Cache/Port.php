@@ -54,7 +54,7 @@ class Port
     }
 
     /**
-     * Get a port from an ifName.
+     * Get a port from an ifName, deleted ports are not found.
      * Must be constrained to a device, when $device is null, use primary device
      */
     public function getByIfName(string $ifName, \App\Models\Device|int|null $device = null): ?\App\Models\Port
@@ -83,7 +83,7 @@ class Port
     }
 
     /**
-     * Get a port_id from an ifName.
+     * Get a port_id from an ifName, deleted ports are not found.
      * Must be constrained to a device, when $device is null, use primary device
      */
     public function getIdFromIfName(string $ifName, \App\Models\Device|int|null $device = null): ?int
@@ -154,9 +154,9 @@ class Port
         $device_id = $this->deviceToId($device);
 
         if (! array_key_exists($device_id, $this->ifIndexMaps)) {
-            $ports = \App\Models\Port::where('device_id', $device_id)->toBase()->get(['port_id', 'ifIndex', 'ifName'])->all();
+            $ports = \App\Models\Port::where('device_id', $device_id)->toBase()->get(['port_id', 'ifIndex', 'ifName', 'deleted'])->all();
             $this->ifIndexMaps[$device_id] = array_map(intval(...), array_column($ports, 'port_id', 'ifIndex'));
-            $this->ifNameMaps[$device_id] = array_map(intval(...), array_column($ports, 'port_id', 'ifName'));
+            $this->ifNameMaps[$device_id] = array_map(intval(...), array_column(array_filter($ports, fn ($port): bool => ! $port->deleted), 'port_id', 'ifName'));
             $this->portNames[$device_id] = array_column($ports, 'ifName', 'port_id');
         }
 
