@@ -37,13 +37,13 @@ use LibreNMS\OS;
 class VoltronicUps extends OS
 {
     /**
-     * The card reports 65535 minutes remaining when the UPS has no estimate.
+     * The card reports 65535 estimated minutes remaining when the UPS has no estimate.
      *
      * @return Collection<int, Sensor>
      */
     #[DiscoversSensors('ups-mib', SensorType::Charge, SensorType::Count, SensorType::Current, SensorType::Frequency, SensorType::Load, SensorType::Power, SensorType::Runtime, SensorType::State, SensorType::Temperature, SensorType::Voltage)]
     public function discoverUpsMibSensors(): Collection
     {
-        return parent::discoverUpsMibSensors()->reject(fn (Sensor $sensor): bool => $sensor->sensor_class === 'runtime' && $sensor->sensor_current == 65535);
+        return parent::discoverUpsMibSensors()->reject(fn (Sensor $sensor): bool => $sensor->sensor_oid === '.1.3.6.1.2.1.33.1.2.3.0' && $sensor->sensor_current == 65535);
     }
 }
