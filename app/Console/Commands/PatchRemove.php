@@ -43,7 +43,7 @@ class PatchRemove extends LnmsCommand
             if (! $this->confirmReset($manager)) {
                 return 1;
             }
-        } elseif (empty($patches)) {
+        } elseif ($patches === []) {
             $this->info(trans('commands.patch:remove.none'));
 
             return 0;

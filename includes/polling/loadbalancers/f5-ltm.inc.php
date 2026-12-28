@@ -44,7 +44,7 @@ foreach ($components as $k => $v) {
 $components = $keep;
 
 // Only collect SNMP data if we have enabled components
-if (! empty($components)) {
+if ($components !== []) {
     // Let's gather the stats..
     $f5_stats['f5-cert'] = snmpwalk_group($device, '.1.3.6.1.4.1.3375.2.1.15.1.2.1.5', 'F5-BIGIP-SYSTEM-MIB');
 

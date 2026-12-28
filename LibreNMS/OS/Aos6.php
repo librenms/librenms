@@ -338,7 +338,7 @@ class Aos6 extends OS implements VlanDiscovery, VlanPortDiscovery, TransceiverDi
             }
         }
 
-        if (empty($servers)) {
+        if ($servers === []) {
             return 'RADIUS';
         }
 

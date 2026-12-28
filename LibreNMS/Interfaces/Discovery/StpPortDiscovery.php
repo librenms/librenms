@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace LibreNMS\Interfaces\Discovery;
 
 use Illuminate\Support\Collection;
+use LibreNMS\Exceptions\SnmpConnectionException;
 
 interface StpPortDiscovery
 {
@@ -37,6 +38,8 @@ interface StpPortDiscovery
      *
      * @param  Collection<\App\Models\Stp>  $stpInstances
      * @return Collection<\App\Models\PortStp>
+     *
+     * @throws SnmpConnectionException when the device did not answer, the discovered STP data is kept
      */
     public function discoverStpPorts(Collection $stpInstances): Collection;
 }

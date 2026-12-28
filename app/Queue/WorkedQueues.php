@@ -28,7 +28,7 @@ class WorkedQueues
      */
     public function worked(array $queues): array
     {
-        if (empty($queues)) {
+        if ($queues === []) {
             return [];
         }
 

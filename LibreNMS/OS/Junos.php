@@ -478,7 +478,7 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
 
         $jnxDomCurrentTable = SnmpQuery::cache()->walk('JUNIPER-DOM-MIB::jnxDomCurrentTable')->mapTable(function ($data, $ifIndex) use ($entPhysical): ?Transceiver {
             $ent = $this->findTransceiverEntityByPortName($entPhysical, PortCache::getNameFromIfIndex($ifIndex, $this->getDevice()));
-            if (empty($ent)) {
+            if ($ent === []) {
                 return null; // no module
             }
 
@@ -577,6 +577,30 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
                 'vlan_type' => $data['JUNIPER-L2ALD-MIB::jnxL2aldVlanType'] ?? '',
                 'vlan_name' => $data['JUNIPER-L2ALD-MIB::jnxL2aldVlanName'] ?? '',
             ]));
+    }
+
+    /**
+     * Junos usually does not implement dot1qVlanFdbId, the VLAN tags are in JUNIPER-L2ALD-MIB (ELS) or JUNIPER-VLAN-MIB
+     */
+    protected function fdbIdToVlan(): array
+    {
+        $vlans = SnmpQuery::walk([
+            'JUNIPER-L2ALD-MIB::jnxL2aldVlanTag',
+            'JUNIPER-L2ALD-MIB::jnxL2aldVlanFdbId',
+        ])->throwIfConnectionError()->table(1);
+
+        if (empty($vlans)) {
+            return SnmpQuery::walk('JUNIPER-VLAN-MIB::jnxExVlanTag')->throwIfConnectionError()->pluck() ?: parent::fdbIdToVlan();
+        }
+
+        $fdbIdToVlan = [];
+        foreach ($vlans as $vlanId => $vlan) {
+            // older releases do not have jnxL2aldVlanFdbId
+            $fdbId = $vlan['JUNIPER-L2ALD-MIB::jnxL2aldVlanFdbId'] ?? $vlanId << 16;
+            $fdbIdToVlan[$fdbId] = $vlan['JUNIPER-L2ALD-MIB::jnxL2aldVlanTag'] ?? 0;
+        }
+
+        return $fdbIdToVlan;
     }
 
     public function discoverVlanPorts(Collection $vlans): Collection

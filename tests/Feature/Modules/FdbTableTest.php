@@ -272,6 +272,19 @@ final class FdbTableTest extends DBTestCase
         ], $fdb);
     }
 
+    public function testJunosMapsVlanIdsToTags(): void
+    {
+        $this->port(10);
+
+        $fdb = $this->osFdb('junos', [
+            '|Q-BRIDGE-MIB::dot1qTpFdbPort' => ['Q-BRIDGE-MIB::dot1qTpFdbPort[7][0:11:22:33:aa:1]' => '1'],
+            '|JUNIPER-VLAN-MIB::jnxExVlanTag' => ['JUNIPER-VLAN-MIB::jnxExVlanTag[7]' => '100'],
+            '|BRIDGE-MIB::dot1dBasePortIfIndex' => ['BRIDGE-MIB::dot1dBasePortIfIndex[1]' => '10'],
+        ]);
+
+        $this->assertSame([[self::MAC_A, $this->portId(10), 100]], $fdb);
+    }
+
     public function testQBridgeReportsSharedFdbIdsAsUnknownVlan(): void
     {
         $this->port(10);

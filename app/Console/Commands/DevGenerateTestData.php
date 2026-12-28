@@ -76,7 +76,7 @@ class DevGenerateTestData extends LnmsCommand
             return 1;
         }
 
-        if (empty($osList)) {
+        if ($osList === []) {
             $this->error($prefix === null
                 ? __('commands.dev:generate-test-data.no_fixtures')
                 : __('commands.dev:generate-test-data.no_fixtures_for_prefix', ['prefix' => $prefix]));

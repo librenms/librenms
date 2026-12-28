@@ -228,7 +228,7 @@ class Stats
     {
         $query = $table instanceof Builder ? $table : DB::table($table);
 
-        if (! empty($groups)) {
+        if ($groups !== []) {
             $query->groupBy($groups);
         }
 
