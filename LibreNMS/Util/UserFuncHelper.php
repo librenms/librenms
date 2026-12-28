@@ -24,6 +24,7 @@
 namespace LibreNMS\Util;
 
 use Illuminate\Support\Str;
+use LibreNMS\Enum\IntegerType;
 use LibreNMS\Exceptions\UserFunctionExistException;
 
 class UserFuncHelper
@@ -108,14 +109,11 @@ class UserFuncHelper
     }
 
     /**
-     * Net-SNMP reports a negative value of a Gauge32 object, e.g. in LM-SENSORS-MIB, as its 32-bit two's complement.
-     * The value already has the divisor and multiplier applied, so they are applied to the 32-bit range too.
+     * Net-SNMP reports negative readings in Gauge32 objects, they wrap around to large positive values
      */
     public function signedGauge32(): int|float
     {
-        $range = 2 ** 32 * ($this->sensor['sensor_multiplier'] ?? 1) / ($this->sensor['sensor_divisor'] ?? 1);
-
-        return $this->value < $range / 2 ? $this->value : round($this->value - $range, 3);
+        return Number::constrainInteger((int) $this->value_raw, IntegerType::Int32) * $this->sensor['sensor_multiplier'] / $this->sensor['sensor_divisor'];
     }
 
     public function stringToFloat(): float

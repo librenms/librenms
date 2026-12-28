@@ -30,8 +30,9 @@ use App\Facades\LibrenmsConfig;
 use App\Models\Sensor;
 use Illuminate\Support\Collection;
 use LibreNMS\Discovery\DiscoversSensors;
+use LibreNMS\Enum\IntegerType;
 use LibreNMS\Enum\SensorType;
-use LibreNMS\Util\UserFuncHelper;
+use LibreNMS\Util\Number;
 use SnmpQuery;
 
 trait LmSensorsMib
@@ -63,7 +64,7 @@ trait LmSensorsMib
                         'sensor_descr' => $row['LM-SENSORS-MIB::lmTempSensorsDevice'],
                         'sensor_divisor' => 1000,
                         'sensor_multiplier' => 1,
-                        'sensor_current' => UserFuncHelper::apply('signedGauge32', $row['LM-SENSORS-MIB::lmTempSensorsValue'] / 1000, sensor: ['sensor_divisor' => 1000]),
+                        'sensor_current' => Number::constrainInteger((int) $row['LM-SENSORS-MIB::lmTempSensorsValue'], IntegerType::Int32) / 1000,
                         'group' => 'lmsensors',
                         'rrd_type' => 'GAUGE',
                         'user_func' => 'signedGauge32',
@@ -96,7 +97,7 @@ trait LmSensorsMib
                         'sensor_descr' => $row['LM-SENSORS-MIB::lmVoltSensorsDevice'],
                         'sensor_divisor' => 1000,
                         'sensor_multiplier' => 1,
-                        'sensor_current' => UserFuncHelper::apply('signedGauge32', $row['LM-SENSORS-MIB::lmVoltSensorsValue'] / 1000, sensor: ['sensor_divisor' => 1000]),
+                        'sensor_current' => Number::constrainInteger((int) $row['LM-SENSORS-MIB::lmVoltSensorsValue'], IntegerType::Int32) / 1000,
                         'group' => 'lmsensors',
                         'rrd_type' => 'GAUGE',
                         'user_func' => 'signedGauge32',
