@@ -64,7 +64,7 @@ foreach ($query->get(['bill_id', 'bill_name']) as $bill) {
     foreach ($bill->ports as $port) {
         $device = DeviceCache::get($port->device_id);
 
-        if ($device->disabled || ! $device->status || ($poller_group && !in_array($device->poller_group,$poller_group))) {
+        if ($device->disabled || ! $device->status || ($poller_group && ! in_array($device->poller_group, $poller_group))) {
             continue;
         }
 
