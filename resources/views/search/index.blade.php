@@ -11,6 +11,7 @@
             resultsUrl: @js($resultsUrl),
             macFormat: @js($macFormat),
             perPage: @js($perPage),
+            perPageOptions: @js($perPageOptions),
             preferencesUrl: @js(route('preferences.store')),
         })">
         <x-panel>
@@ -82,6 +83,7 @@
                 {{-- the button has its own page and perPage, the list's are named so they can be read here --}}
                 <x-table-export :export-route="route('search.export')" :filter="$filter" filter-name="network-search" class="tw:shrink-0"
                                 x-show="result.mode === 'list'" x-cloak
+                                x-bind:inert="loading" x-bind:class="loading && 'tw:opacity-50'"
                                 x-effect="filter = filters; page = listPage; perPage = listPerPage; params = {q: query, sort: sort.key, dir: sort.dir}" />
             </x-slot:heading>
         </x-panel>
@@ -102,6 +104,7 @@
                         </select>
                     </div>
                     <x-table-export :export-route="route('search.export.ports')" :filter="$filter" filter-name="network-search" class="tw:shrink-0"
+                                    x-bind:inert="loading" x-bind:class="loading && 'tw:opacity-50'"
                                     x-effect="filter = filters; page = portsPage; perPage = listPerPage; params = {q: query}" />
                 </x-slot:heading>
             </x-panel>
@@ -286,7 +289,8 @@
                     const params = new URLSearchParams(window.location.search);
                     this.listPage = parseInt(params.get('page')) || 1;
                     this.portsPage = parseInt(params.get('ports_page')) || 1;
-                    this.listPerPage = parseInt(params.get('per_page')) || this.savedPerPage;
+                    const perPage = parseInt(params.get('per_page'));
+                    this.listPerPage = options.perPageOptions.includes(perPage) ? perPage : this.savedPerPage;
                     this.sort = {key: params.get('sort'), dir: params.get('dir') || 'asc'};
                 },
                 fetchResults() {
@@ -464,6 +468,7 @@
                             'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
                         },
                         body: JSON.stringify({pref: pref, value: value}),
+                        signal: AbortSignal.timeout(10000), // a stuck save would hold up the next ones
                     })).catch(() => {});
                 },
             }));

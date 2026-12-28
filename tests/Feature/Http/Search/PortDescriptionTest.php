@@ -51,6 +51,7 @@ final class PortDescriptionTest extends SearchTestCase
         $response = $this->results(['q' => '192.0.2.172'])->assertJson(['mode' => 'not_found', 'ports' => ['total' => 1]]);
 
         $this->assertStringContainsString(__('search.not_found.title'), $response->json('html'));
+        $this->assertStringNotContainsString('port description', $response->json('html'));
         $this->assertStringContainsString('zzport reserved for 192.0.2.172', $response->json('ports.html'));
     }
 
@@ -96,8 +97,8 @@ final class PortDescriptionTest extends SearchTestCase
 
         $all = $this->exported(['q' => 'zzexport', 'export' => 'all', 'page' => 2, 'perPage' => 10]);
         $this->assertCount(13, $all);
-        $this->assertSame([$other->display, 'port-name', "'=zzexport", '', '', '', ''], $all[0]);
-        $this->assertSame([$device->display, 'port-name', 'zzexport 00', '', '', '', 'Up'], $all[1]);
+        $this->assertSame([$other->display, 'port-name', "'=zzexport", '', '', '', '0', ''], $all[0]);
+        $this->assertSame([$device->display, 'port-name', 'zzexport 00', '', '', '', '0', 'Up'], $all[1]);
 
         $page = $this->exported(['q' => 'zzexport', 'export' => 'page', 'page' => 2, 'perPage' => 10]);
         $this->assertSame(['zzexport 09', 'zzexport 10', 'zzexport 11'], array_column($page, 2));
@@ -117,7 +118,7 @@ final class PortDescriptionTest extends SearchTestCase
 
         $rows = $this->exported(['q' => 'zzquote']);
 
-        $this->assertCount(7, $rows[0]);
+        $this->assertCount(8, $rows[0]);
         $this->assertSame($description, $rows[0][2]);
     }
 
@@ -151,6 +152,17 @@ final class PortDescriptionTest extends SearchTestCase
         $this->results(['q' => '192.0.2.173'])->assertJson(['mode' => 'host', 'ports_failed' => true])->assertJsonMissingPath('ports');
 
         Exceptions::assertReported(RuntimeException::class);
+    }
+
+    public function testExportLimitsTheMacsOfAPortAndShowsTheTotal(): void
+    {
+        [$device, $port] = $this->describedPort('zztrunk');
+        PortsFdb::insert(array_map(fn (int $number): array => ['device_id' => $device->device_id, 'port_id' => $port->port_id, 'mac_address' => sprintf('02c2c2c2%04x', $number), 'vlan' => 1], range(1, 103)));
+
+        $rows = $this->exported(['q' => 'zztrunk']);
+
+        $this->assertCount(100, $rows);
+        $this->assertSame(['103'], array_values(array_unique(array_column($rows, 6))));
     }
 
     public function testHostsOnThePortAreShown(): void

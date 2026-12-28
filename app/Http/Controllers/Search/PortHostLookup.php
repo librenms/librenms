@@ -38,6 +38,9 @@ readonly class PortHostLookup
 {
     private const int MAC_CHUNK_SIZE = 1000;
 
+    /** Keeps the temporary tables of a query in memory, with many trunks they are slow on disk */
+    private const int ENTRIES_PER_QUERY = 50000;
+
     public function __construct(private User $user)
     {
     }
@@ -49,7 +52,7 @@ readonly class PortHostLookup
      */
     public function find(Collection $portIds, ?int $limit = null): array
     {
-        $rows = $this->macs($portIds, $limit);
+        $rows = collect($this->batches($portIds))->flatMap(fn (array $batch): Collection => $this->macs(collect($batch), $limit));
         $ips = $this->ips($rows->pluck('mac_address')->unique()->values());
 
         $found = [];
@@ -59,6 +62,32 @@ readonly class PortHostLookup
         }
 
         return $found;
+    }
+
+    /**
+     * @param  Collection<int, int>  $portIds
+     * @return list<list<int>>
+     */
+    private function batches(Collection $portIds): array
+    {
+        $counts = PortsFdb::query()->toBase()->whereIn('port_id', $portIds)
+            ->selectRaw('port_id, COUNT(*) as entries')->groupBy('port_id')->pluck('entries', 'port_id');
+
+        $batches = [];
+        $batch = [];
+        $entries = 0;
+        foreach ($portIds as $portId) {
+            $count = (int) $counts->get($portId, 0);
+            if ($batch !== [] && $entries + $count > self::ENTRIES_PER_QUERY) {
+                $batches[] = $batch;
+                $batch = [];
+                $entries = 0;
+            }
+            $batch[] = $portId;
+            $entries += $count;
+        }
+
+        return $batch === [] ? $batches : [...$batches, $batch];
     }
 
     /**

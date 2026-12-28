@@ -40,6 +40,9 @@ class PortExportController extends Controller
 {
     private const int CHUNK_SIZE = 100;
 
+    /** A trunk can have thousands, the MACs on port column shows when there are more than are listed */
+    private const int MACS_PER_PORT = 100;
+
     public function __invoke(HostSearchRequest $request): StreamedResponse
     {
         $this->authorize('viewAny', Port::class);
@@ -55,18 +58,18 @@ class PortExportController extends Controller
         return response()->streamDownload(function () use ($portIds, $lookup, $macFormat): void {
             $output = fopen('php://output', 'w');
             fprintf($output, chr(0xEF) . chr(0xBB) . chr(0xBF));
-            fputcsv($output, array_map(fn (string $key): string => __("search.port_list.$key"), ['device', 'port', 'description', 'host', 'mac', 'vendor', 'status']), ',', '"', '');
+            fputcsv($output, $this->headers(), ',', '"', '');
 
             foreach ($portIds->chunk(self::CHUNK_SIZE) as $chunk) {
                 $ports = Port::with('device')->findMany($chunk)->keyBy('port_id');
-                $hosts = $lookup->find($chunk);
+                $hosts = $lookup->find($chunk, self::MACS_PER_PORT);
                 foreach ($chunk as $portId) {
                     $port = $ports->get($portId);
                     if ($port === null) {
                         continue;
                     }
 
-                    foreach ($this->rows($port, $hosts[$port->port_id]['hosts'] ?? [], $macFormat) as $row) {
+                    foreach ($this->rows($port, $hosts[$port->port_id] ?? ['total' => 0, 'hosts' => []], $macFormat) as $row) {
                         fputcsv($output, array_map(StringHelpers::neutralizeCsvFormula(...), $row), ',', '"', '');
                     }
                 }
@@ -77,12 +80,22 @@ class PortExportController extends Controller
     }
 
     /**
+     * @return list<string>
+     */
+    private function headers(): array
+    {
+        return array_map(fn (string $key): string => __("search.$key"), [
+            'port_list.device', 'port_list.port', 'port_list.description', 'port_list.host', 'port_list.mac', 'port_list.vendor', 'export.macs_on_port', 'port_list.status',
+        ]);
+    }
+
+    /**
      * One row for each MAC on the port, or a single row when nothing was seen on it
      *
-     * @param  list<array{mac: string, ips: list<string>}>  $hosts
-     * @return list<list<string|null>>
+     * @param  array{total: int, hosts: list<array{mac: string, ips: list<string>}>}  $seen
+     * @return list<list<int|string|null>>
      */
-    private function rows(Port $port, array $hosts, string $macFormat): array
+    private function rows(Port $port, array $seen, string $macFormat): array
     {
         return array_map(fn (?array $host): array => [
             $port->device?->display,
@@ -91,7 +104,8 @@ class PortExportController extends Controller
             implode(' ', $host['ips'] ?? []),
             $host ? HostExportController::formatMac($host['mac'], $macFormat) : '',
             $host && LibrenmsConfig::get('mac_oui.enabled') ? Mac::parse($host['mac'])->vendor() : '',
+            $seen['total'],
             PortDescriptionQuery::status($port),
-        ], $hosts ?: [null]);
+        ], $seen['hosts'] ?: [null]);
     }
 }

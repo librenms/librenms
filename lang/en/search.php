@@ -88,7 +88,7 @@ return [
     'not_found' => [
         'title' => 'Not seen',
         'empty_search' => 'No results',
-        'checked' => 'Not in any ARP, IPv6 neighbor or forwarding table, interface, device or port description.',
+        'checked' => 'Not in any ARP, IPv6 neighbor or forwarding table, interface or device.',
         'filtered' => 'Nothing matches with the current filters.',
         'still_possible' => "A host that is off, or that connected since the last discovery, won't appear here.",
         'resolves_to' => 'Resolves to',
