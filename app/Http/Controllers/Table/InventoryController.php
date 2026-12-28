@@ -47,7 +47,7 @@ class InventoryController extends TableController
     protected ?string $model = EntPhysical::class;
     protected array $default_sort = ['device' => 'asc'];
 
-    public function rules(): array
+    protected function rules(): array
     {
         return [
             ...EntPhysical::filterValidationRules(),
