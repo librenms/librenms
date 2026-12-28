@@ -22,6 +22,17 @@ modules:
                             oid: ALGSMXS-v0-MIB::SensorUnits
                             op: '!='
                             value: Fahrenheit
+                -
+                    oid: ALGSMXS-v0-MIB::SensorValues
+                    num_oid: '.1.3.6.1.4.1.49136.100.3.{{ $index }}'
+                    descr: ALGSMXS-v0-MIB::SensorNames
+                    high_limit: ALGSMXS-v0-MIB::SensorThrMax
+                    low_limit: ALGSMXS-v0-MIB::SensorThrMin
+                    skip_values:
+                        -
+                            oid: ALGSMXS-v0-MIB::SensorUnits
+                            op: '!='
+                            value: Celsius
         humidity:
             data:
                 -

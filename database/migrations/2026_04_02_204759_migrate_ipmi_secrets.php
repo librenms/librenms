@@ -89,7 +89,7 @@ return new class extends Migration
                         ];
                     }
 
-                    if (! empty($pollingMethods)) {
+                    if ($pollingMethods !== []) {
                         DB::table('device_polling_methods')->insert($pollingMethods);
                     }
                 });

@@ -153,7 +153,7 @@ trait YamlOSDiscovery
      */
     private function fetch(array $oids, bool $numeric): array
     {
-        if (empty($oids)) {
+        if ($oids === []) {
             return [];
         }
 

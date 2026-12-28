@@ -50,6 +50,8 @@ use LibreNMS\Exceptions\SnmpConnectionException;
 use LibreNMS\Interfaces\Discovery\BgpPeerDiscovery;
 use LibreNMS\Interfaces\Discovery\EntityPhysicalDiscovery;
 use LibreNMS\Interfaces\Discovery\FdbTableDiscovery;
+use LibreNMS\Interfaces\Discovery\Ipv4AddressDiscovery;
+use LibreNMS\Interfaces\Discovery\Ipv6AddressDiscovery;
 use LibreNMS\Interfaces\Discovery\MefDiscovery;
 use LibreNMS\Interfaces\Discovery\MempoolsDiscovery;
 use LibreNMS\Interfaces\Discovery\NeighborDiscovery;
@@ -81,6 +83,7 @@ use LibreNMS\OS\Traits\BridgeMib;
 use LibreNMS\OS\Traits\EntityMib;
 use LibreNMS\OS\Traits\EntitySensorMib;
 use LibreNMS\OS\Traits\HostResources;
+use LibreNMS\OS\Traits\IpMib;
 use LibreNMS\OS\Traits\LegacySensorDiscovery;
 use LibreNMS\OS\Traits\LegacySensorPolling;
 use LibreNMS\Interfaces\Polling\PortDataSource;
@@ -118,6 +121,8 @@ class OS implements
     EntityPhysicalDiscovery,
     FdbTableDiscovery,
     IcmpNetstatsPolling,
+    Ipv4AddressDiscovery,
+    Ipv6AddressDiscovery,
     NeighborDiscovery,
     PortDataSource,
     IpNetstatsPolling,
@@ -160,6 +165,7 @@ class OS implements
     use EntityMib;
     use EntitySensorMib;
     use IfMib;
+    use IpMib;
     use LldpMib;
     use MefUniEvcMib;
     use MplsVpnMib;
@@ -463,7 +469,7 @@ class OS implements
             'hardware' => 'entPhysicalModelName',
         ], fn ($field): bool => ! array_key_exists($field, $osYaml) && in_array($device->$field, [null, ''], true), ARRAY_FILTER_USE_KEY);
 
-        if (empty($missing) || ! (new ModuleList)->moduleStatus(ProcessType::Discovery, 'entity-physical', $device)->isEnabled()) {
+        if ($missing === [] || ! (new ModuleList)->moduleStatus(ProcessType::Discovery, 'entity-physical', $device)->isEnabled()) {
             return;
         }
 
@@ -485,7 +491,7 @@ class OS implements
         // some agents do not return entPhysicalContainedIn, treat a missing value as top level
         $candidates = array_filter($chassis, fn (array $entity): bool => ! isset($entity['entPhysicalContainedIn']) || $entity['entPhysicalContainedIn'] == 0)
             ?: array_filter($chassis, fn (array $entity): bool => ($entities[$entity['entPhysicalContainedIn'] ?? 0]['entPhysicalClass'] ?? null) === 'stack');
-        if (empty($candidates)) {
+        if ($candidates === []) {
             return;
         }
 
@@ -589,12 +595,12 @@ class OS implements
 
         foreach (self::sensorDiscoveryMethods(static::class) as $method => $attribute) {
             $sourceTypes = array_values(array_filter($attribute->types ?: $types, fn (SensorType $type): bool => in_array($type, $types, true)));
-            if (empty($sourceTypes)) {
+            if ($sourceTypes === []) {
                 continue;
             }
 
             foreach ($this->discoverSensorSource($attribute->source, $sourceTypes, $this->$method(...)) as $sensor) {
-                if (empty($attribute->types) || in_array(SensorType::tryFrom((string) $sensor->sensor_class), $attribute->types, true)) {
+                if ($attribute->types === [] || in_array(SensorType::tryFrom((string) $sensor->sensor_class), $attribute->types, true)) {
                     $sensors->push($sensor);
                 } else {
                     Log::error("$method() returned a $sensor->sensor_class sensor, which its DiscoversSensors attribute does not list");

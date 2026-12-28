@@ -908,7 +908,7 @@ class Vrp extends OS implements
             }
         }
 
-        return empty($fdb) ? parent::discoverFdbTable() : new Collection($fdb);
+        return $fdb === [] ? parent::discoverFdbTable() : new Collection($fdb);
     }
 
     /**

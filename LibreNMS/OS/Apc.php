@@ -126,7 +126,7 @@ class Apc extends OS implements OSDiscovery
             'Internal' => trim($ups->value('PowerNet-MIB::upsAdvBatteryInternalSKU.0')),
             'External' => trim($ups->value('PowerNet-MIB::upsAdvBatteryExternalSKU.0')),
         ]);
-        if (empty($cartridges)) {
+        if ($cartridges === []) {
             return $inventory;
         }
 
@@ -183,7 +183,7 @@ class Apc extends OS implements OSDiscovery
         ])->throwIfConnectionError()->valuesByIndex();
 
         $phaseRows = array_filter($rows, fn (array $row): bool => isset($row['PowerNet-MIB::rPDULoadStatusPhaseNumber']));
-        if (empty($phaseRows)) {
+        if ($phaseRows === []) {
             return $sensors;
         }
 

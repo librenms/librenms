@@ -8,6 +8,8 @@ IMPORTS
     CardId, 
     CerCardSubType, 
     CerCardType, 
+    CerCardAllowedAnnex,
+    CerBoardType,
     DiskVolumeUsageLevel,
     DuplexStatus, 
     EqActionType, 
@@ -49,7 +51,7 @@ IMPORTS
         FROM SNMPv2-TC;
 
 cadEquipmentMib MODULE-IDENTITY
-    LAST-UPDATED "201510060000Z" -- Oct 6, 2015
+    LAST-UPDATED "202005190000Z" -- May 19, 2020
     ORGANIZATION 
         "ARRIS Group, Inc."
     CONTACT-INFO 
@@ -66,8 +68,77 @@ cadEquipmentMib MODULE-IDENTITY
          c) configure auditing parameters
          d) receive equipment-related traps "
 
-
-
+    REVISION "202005190000Z" -- May 19, 2020
+    DESCRIPTION  
+        "Removed cerPortNumChans, cerPortGroupId and cerPortGroupPortId.
+         Added cerPortVidSubtype."
+    REVISION "201908150000Z" -- August 15, 2019
+    DESCRIPTION  
+        "Changes for CORE Software PSA v0.5"
+    REVISION "201906100000Z" -- June 10, 2019
+    DESCRIPTION  
+        "Add the PEM traps."
+    REVISION "201906060000Z" -- June 6, 2019
+    DESCRIPTION
+        "Updated the resetSlotPmd description."
+    REVISION "201903150000Z" -- March 15, 2019
+    DESCRIPTION
+        "Added resetSlotPmd as a possible value for cerSpareModeFaultId."
+    REVISION "201812050000Z" -- December 5, 2018
+    DESCRIPTION
+        "Add support for DCAM2 2o annexes."
+    REVISION "201810050000Z" -- October 5, 2018
+    DESCRIPTION
+        "Added CERCARDACTION_CARDRESETPMD."
+    REVISION "201807160000Z" -- July 16, 2018
+    DESCRIPTION
+        "Increase maximum value of PortId to 1424."
+    REVISION "201802210000Z" -- Februrary 21, 2018
+    DESCRIPTION
+        "Change cerCardDataNorFlashSize and cerCardDataNandFlashSize units from bytes to megabytes."
+    REVISION "201710190000Z" -- October 19, 2017
+    DESCRIPTION  
+        "Remove the cerCardNumRfConnectors MIB object as it is not supported."
+    REVISION "201709060000Z" -- September 6, 2017
+    DESCRIPTION  
+        "Force revision to flush existing configuration as default values of
+         cerPortMode for ports 6 through 13 for RSM-2 changed."
+    REVISION "201705240000Z" -- May 24, 2017
+    DESCRIPTION  
+        "Add cerPemInfoMsg and cerFanInfoMsg."
+    REVISION "201612070000Z" -- December 7, 2016
+    DESCRIPTION  
+        "Make core equipment configuration distinct from iccap."
+    REVISION "201611020000Z" -- November 2, 2016
+    DESCRIPTION  
+        "Make cerCardDataAllowedAnnexes consistent with cerCardAllowedAnnexes"
+    REVISION "201610190000Z" -- Octobor 19, 2016
+    DESCRIPTION  
+        "Add annexAmaxOfdm (6) and annexBmaxOfdm (7) to cerCardAllowedAnnexes"
+    REVISION "201608260000Z" -- August 26, 2016
+    DESCRIPTION  
+        "Rename channel-mix to allowed annex for DCAM-2"
+    REVISION "201608170000Z" -- August 17, 2016
+    DESCRIPTION  
+        "Add channel-mix support for DCAM-2"
+    REVISION "201604120000Z" -- April 12, 2016
+    DESCRIPTION  
+        "Change meaning of cerDiskVolumeDiskSize to be size in 2048 byte blocks."
+    REVISION "201604110000Z" -- Apr 11, 2016
+    DESCRIPTION  
+        "Add support for OFDMA channels."
+    REVISION "201602220000Z" -- Feb 22, 2016
+    DESCRIPTION  
+        "Increase number of channels per connector on DCAM-A from 33 to 37"
+    REVISION "201602090000Z" -- Feb 9, 2016
+    DESCRIPTION  
+        "Add cerCardHardwareDetected field."
+    REVISION "201601250000Z" -- Jan 25, 2016
+    DESCRIPTION  
+        "Add cerPemPower and cerTotalChassisPower and the cerExcessivePower trap."
+    REVISION "201601190000Z" -- Jan 19, 2016
+    DESCRIPTION
+        "Add dcamDocsisBVideoMixed8c(15) to cerCardSubType."
     REVISION "201510060000Z" -- Oct 6, 2015
     DESCRIPTION
         "Add cerCamFaultNotification."
@@ -187,7 +258,7 @@ cadEquipmentMib MODULE-IDENTITY
         "Move card version information into a separate table."
     REVISION "200907100000Z" -- July 10, 2009
     DESCRIPTION 
-	"Initial changes for E6."
+        "Initial changes for E6."
     REVISION "200903030000Z" -- March 3, 2009
     DESCRIPTION 
         "Change syntax of cmIpAddress from IpAddress to OCTET STRING to handle IPv4 and v6."
@@ -418,7 +489,22 @@ CerCamFaultTrapType ::= TEXTUAL-CONVENTION
             fpgaFatalError(12)
         }
 
-
+CerIeqQamSubtype ::= TEXTUAL-CONVENTION
+    STATUS    current
+    DESCRIPTION
+        "The Type of IEQ QAM channel:
+            vod - Video On Demand
+            sdv - Switched Digital Video
+            linear - Broadcast video
+            vodsdv - VOD or SDV"
+    SYNTAX    INTEGER {
+                        none(0),
+                        vod(1),
+                        sdv(2),
+                        linear(3),
+                        vodsdv(4)
+                       }
+                       
 equipmentTraps OBJECT IDENTIFIER
     ::= { cadEquipmentMib 0 }
 
@@ -653,7 +739,8 @@ CerCardEntry ::= SEQUENCE {
                 cerCardTemperatureHighWarn Integer32,
                 cerCardTemperatureHighError Integer32,
                 cerCardAnnex               INTEGER,
-                cerCardNumRfConnectors     Integer32
+                cerCardHardwareDetected    CerBoardType,
+                cerCardAllowedAnnexes      CerCardAllowedAnnex
                 }
         
 cerCardId OBJECT-TYPE
@@ -878,13 +965,26 @@ cerCardAnnex OBJECT-TYPE
         DEFVAL { unknown }
         ::= { cerCardEntry 46 }
 
-cerCardNumRfConnectors OBJECT-TYPE
-        SYNTAX      Integer32 (0..48)
+cerCardHardwareDetected OBJECT-TYPE
+        SYNTAX      CerBoardType
         MAX-ACCESS  read-only
         STATUS      current
         DESCRIPTION
-            " Number of RF ports this card contains. "
-        ::= { cerCardEntry 47 }
+            " The board type reported by the chassis. "
+        DEFVAL { unknown }
+        ::= { cerCardEntry 48 }
+
+cerCardAllowedAnnexes OBJECT-TYPE
+        SYNTAX CerCardAllowedAnnex
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "The allowable channel annexes for DCAM-2 channels. 
+             OFDM is allowed for all values except unknown.
+             Not used if card is not a DCAM-2. The two maxOfdm values 
+             allow more OFDM channels with fewer SC-QAM"
+        DEFVAL { undefined }
+        ::= { cerCardEntry 49 }
 
 --
 -- The version table extends the card table with version information of 
@@ -946,7 +1046,8 @@ CardDataEntry ::= SEQUENCE {
                 cerCardDataPicModelName        SnmpAdminString,
                 cerCardDataPicMfgRevision      SnmpAdminString,
                 cerCardDataPicMfg              SnmpAdminString,
-                cerCardDataPicMfgDateTime      DateAndTime
+                cerCardDataPicMfgDateTime      DateAndTime,
+                cerCardDataAllowedAnnexes      CerCardAllowedAnnex
                 }
 
 cerCardDataSerialNum OBJECT-TYPE
@@ -1035,7 +1136,7 @@ cerCardDataRamSize OBJECT-TYPE
 
 cerCardDataNorFlashSize OBJECT-TYPE
         SYNTAX Unsigned32
-        UNITS "bytes"
+        UNITS "megabytes"
         MAX-ACCESS read-only
         STATUS current
         DESCRIPTION
@@ -1045,7 +1146,7 @@ cerCardDataNorFlashSize OBJECT-TYPE
 
 cerCardDataNandFlashSize OBJECT-TYPE
         SYNTAX Unsigned32
-        UNITS "bytes"
+        UNITS "megabytes"
         MAX-ACCESS read-only
         STATUS current
         DESCRIPTION
@@ -1294,6 +1395,18 @@ cerCardDataPicMfgDateTime OBJECT-TYPE
         DEFVAL { '0000000000000000'H }
         ::= { cerCardDataEntry 37 }
 
+cerCardDataAllowedAnnexes OBJECT-TYPE
+        SYNTAX CerCardAllowedAnnex
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            " The channel mix of the downstream channels associated with the DCAM-2 card.
+              Not used if the card is not a DCAM-2."
+        DEFVAL { undefined }
+        ::= { cerCardDataEntry 38 }
+
+
+
 --
 -- Port table is removed, , this MIB table is only supported by C4 CMTS
 --        ::= { equipmentTbl 3 }
@@ -1329,7 +1442,6 @@ CerPortEntry ::= SEQUENCE {
                 cerPortDplxStatus          DuplexStatus,
                 cerPortAction              EqActionType,
                 cerPortTrapInh             BITS,
-                cerPortNumChans            Integer32,
                 cerPortDocsIfIndex         InterfaceIndexOrZero,
                 cerPortMacAddress          MacAddress,
                 cerPortMode                PortMode,
@@ -1346,8 +1458,7 @@ CerPortEntry ::= SEQUENCE {
                 cerPortTxFlowControlDetected    FlowControlMode,
                 cerPortRxFlowControlDetected    FlowControlMode,
                 cerPortMacIfIndex          InterfaceIndexOrZero,
-                cerPortGroupId             PortId,
-                cerPortGroupPortId         PortId
+                cerPortVidSubtype		   CerIeqQamSubtype
         }
 
 cerPortCardId OBJECT-TYPE
@@ -1423,14 +1534,6 @@ cerPortTrapInh OBJECT-TYPE
             " If a bit is set, the corresponding state change trap
             will not be sent. "
         ::= { cerPortEntry 12 }
-
-cerPortNumChans OBJECT-TYPE
-        SYNTAX Integer32 (0..50)
-        MAX-ACCESS read-only
-        STATUS current
-        DESCRIPTION
-            " Number of channels this cerPort contains. "
-        ::= { cerPortEntry 13 }
 
 cerPortDocsIfIndex OBJECT-TYPE
         SYNTAX InterfaceIndexOrZero
@@ -1568,31 +1671,24 @@ cerPortRxFlowControlDetected OBJECT-TYPE
             " The recerPorted receive flow control settings for this port (network ports only)."
         DEFVAL { unknown }
         ::= { cerPortEntry 34 }
-
+        
 cerPortMacIfIndex OBJECT-TYPE
         SYNTAX      InterfaceIndexOrZero 
         MAX-ACCESS  read-only
         STATUS      current
         DESCRIPTION
-            " The MAC IfIndex currently associcated with the upstream or downstream port."
+            " For DOCSIS channels, this object currently associcated with the upstream or downstream port."
         DEFVAL { 0 }
         ::= { cerPortEntry 35 }
-
-cerPortGroupId OBJECT-TYPE
-        SYNTAX PortId
-        MAX-ACCESS read-only
-        STATUS current
+        
+cerPortVidSubtype OBJECT-TYPE
+        SYNTAX      CerIeqQamSubtype 
+        MAX-ACCESS  read-only
+        STATUS      current
         DESCRIPTION
-            "The unique id of port group associated with this port."
-        ::= { cerPortEntry 36 }
-
-cerPortGroupPortId OBJECT-TYPE
-        SYNTAX PortId
-        MAX-ACCESS read-only
-        STATUS current
-        DESCRIPTION
-            "The unique id of this port in the port group."
-        ::= { cerPortEntry 37 }
+            " This object indicates the video channel subtype."
+        DEFVAL { none }
+        ::= { cerPortEntry 38 }
 
 --
 -- Disk volume table is removed, this MIB table is only supported by C4 CMTS
@@ -1760,7 +1856,7 @@ cerDiskVolumeDiskSize OBJECT-TYPE
         MAX-ACCESS  read-only
         STATUS      current
         DESCRIPTION
-            "Total physical disk capacity in bytes."
+            "Total physical disk capacity in units of 2048 bytes."
         DEFVAL { 0 }
         ::= { cerDiskVolumeEntry 14 }
 
@@ -1797,7 +1893,8 @@ CerFanStatusEntry ::= SEQUENCE {
                 cerFan2Speed        Integer32,
                 cerFan3Speed        Integer32,
                 cerFanLevel         Integer32,
-                cerFanAmbientTemperature    Integer32
+                cerFanAmbientTemperature    Integer32,
+                cerFanInfoMsg       SnmpAdminString
                 }
 
 cerFan1Speed OBJECT-TYPE
@@ -1848,6 +1945,15 @@ cerFanAmbientTemperature OBJECT-TYPE
             "The last measured ambient temperature of fans."
         DEFVAL { 0 }
         ::= { cerFanStatusEntry 5 }
+
+cerFanInfoMsg OBJECT-TYPE
+        SYNTAX  SnmpAdminString
+        MAX-ACCESS read-only
+        STATUS  current
+        DESCRIPTION
+            "Fan status informational message"
+        ::= { cerFanStatusEntry 6 }      
+          
 --
 -- CER PEM Status table
 --
@@ -1878,7 +1984,9 @@ CerPemStatusEntry ::= SEQUENCE {
                 cerPemFeed2Present              TruthValue,
                 cerPemCircuitBreaker1Enable     TruthValue,
                 cerPemCircuitBreaker2Enable     TruthValue,
-                cerPemBranchPresent             BITS
+                cerPemBranchPresent             BITS,
+                cerPemPower                     Unsigned32,
+                cerPemInfoMsg                   SnmpAdminString
                 }
 
 cerPemLedStatus OBJECT-TYPE
@@ -1977,7 +2085,25 @@ cerPemBranchPresent OBJECT-TYPE
         DESCRIPTION
             "brach A through I presence"
         ::= { cerPemStatusEntry 10 } 
-                       
+
+cerPemPower OBJECT-TYPE
+        SYNTAX  Unsigned32 
+        UNITS   "Watts"
+        MAX-ACCESS read-only
+        STATUS  current
+        DESCRIPTION
+            "(cerPemFeed1Voltage*cerPemFeed1Current +
+             cerPemFeed2Voltage*cerPemFeed2Current)/100."
+        ::= { cerPemStatusEntry 11 }
+
+cerPemInfoMsg OBJECT-TYPE
+        SYNTAX  SnmpAdminString 
+        MAX-ACCESS read-only
+        STATUS  current
+        DESCRIPTION
+            "PEM status informational message."  
+        ::= { cerPemStatusEntry 12 }
+                               
 --============= DIAGNOSTIC/TEST GROUP =================--
 -- This group contains objects defined for the purpose of diagnostic and test.
 -- The disctinction between diagnostic and test is that: The resource must be in
@@ -2600,7 +2726,8 @@ cerSpareModeFaultId  OBJECT-TYPE
             pwrSensorLowFault(15),
             fpgaBufferPoolFault(16),
             dataplaneLinkFault(17),
-            monitoredTaskFailure(18)
+            monitoredTaskFailure(18),
+            resetSlotPmd(19)
         }
         MAX-ACCESS not-accessible
         STATUS current
@@ -2628,7 +2755,8 @@ cerSpareModeFaultId  OBJECT-TYPE
              pwrSensorLowFault - Detected voltage is below operational threshold
              fpgaBufferPoolFault - Number of available buffers in MAC fpga is below threshold
              dataplaneLinkFault - Card has lost dataplane connectivity
-             monitoredTaskFailure - Monitored software task has failed"
+             monitoredTaskFailure - Monitored software task has failed
+             resetSlotPmd - Card was manually reset forcing a PMD"
         ::= { cerSpareModeExtEntry 2 }
 
 cerSpareModeMode OBJECT-TYPE
@@ -2680,6 +2808,21 @@ cerLicenseTypeStr OBJECT-TYPE
         DESCRIPTION
             "The license type that caused the notification."
         ::= { licenseError 1 }
+
+--
+-- Equipment Status Object Group
+--
+equipmentStatus OBJECT IDENTIFIER
+    ::= { cadEquipmentMib 13 }
+
+cerTotalChassisPower OBJECT-TYPE
+        SYNTAX      Unsigned32 
+        UNITS       "Watts"
+        MAX-ACCESS  read-only
+        STATUS      current
+        DESCRIPTION
+            "Sum of the sum of cerPemPower for both rows in the cerPemStatusTable."
+        ::= { equipmentStatus 1 }
 
 --
 -- Equipment state change notifications
@@ -2932,6 +3075,98 @@ cerCamFaultNotification NOTIFICATION-TYPE
              even if fault recovery is inhibited for that fault type."
         ::= { equipmentTraps 41 }
 
+--
+-- Excesive power notifications
+--
+cerExcessivePower NOTIFICATION-TYPE
+        OBJECTS     { trapCounter, trapSeverity, cerTotalChassisPower }
+        STATUS      current
+        DESCRIPTION
+            "This trap is sent when the chassis power is at or above the
+             configured threshold."
+        ::= { equipmentTraps 42 } 
+
+--
+-- PEM traps/notifications
+--
+cerPemNotificationInfo OBJECT IDENTIFIER ::= { equipmentTraps 43 }
+
+cerPemModuleId OBJECT-TYPE
+        SYNTAX      OCTET STRING (SIZE(1))
+        MAX-ACCESS  accessible-for-notify
+        STATUS      current
+        DESCRIPTION
+            "PEM module ('A' or 'B') triggering the trap."
+    ::= { cerPemNotificationInfo 1 }
+
+cerPemFeedId OBJECT-TYPE
+        SYNTAX      Integer32(1..2)
+        MAX-ACCESS  accessible-for-notify
+        STATUS      current
+        DESCRIPTION
+            "PEM feed (1 or 2) triggering the trap."
+    ::= { cerPemNotificationInfo 2 }
+
+cerPemFeedVoltage OBJECT-TYPE
+        SYNTAX      Integer32
+        MAX-ACCESS  accessible-for-notify
+        STATUS      current
+        DESCRIPTION
+            "PEM feed voltage used in PEM traps."
+    ::= { cerPemNotificationInfo 3 }
+
+cerPemBranchId OBJECT-TYPE
+        SYNTAX      OCTET STRING (SIZE(1))
+        MAX-ACCESS  accessible-for-notify
+        STATUS      current
+        DESCRIPTION
+            "PEM branch ('A'through 'I') triggering the trap."
+    ::= { cerPemNotificationInfo 4 }
+
+cerPemModuleMissingNotification NOTIFICATION-TYPE
+        OBJECTS     { trapCounter, trapSeverity, cerPemModuleId }
+        STATUS      current
+        DESCRIPTION
+            "This trap is sent when a PEM module is not detected."
+        ::= { equipmentTraps 44 }
+
+cerPemFeedMissingNotification NOTIFICATION-TYPE
+        OBJECTS     { trapCounter, trapSeverity, cerPemModuleId, cerPemFeedId }
+        STATUS      current
+        DESCRIPTION
+            "This trap is sent when a PEM feed is not detected."
+        ::= { equipmentTraps 45 }
+
+cerPemCircuitBreakerMissingNotification NOTIFICATION-TYPE
+        OBJECTS     { trapCounter, trapSeverity, cerPemModuleId, cerPemFeedId }
+        STATUS      current
+        DESCRIPTION
+            "This trap is sent when a PEM circuit breaker is not detected."
+        ::= { equipmentTraps 46 }
+
+cerPemFeedLowVoltageNotification NOTIFICATION-TYPE
+        OBJECTS     { trapCounter, trapSeverity, cerPemModuleId, cerPemFeedId, cerPemFeedVoltage }
+        STATUS      current
+        DESCRIPTION
+            "This trap is sent when a PEM feed has low voltage detected."
+        ::= { equipmentTraps 47 }
+
+cerPemBranchFuseFailureNotification NOTIFICATION-TYPE
+        OBJECTS     { trapCounter, trapSeverity, cerPemModuleId, cerPemBranchId }
+        STATUS      current
+        DESCRIPTION
+            "This trap is sent when a PEM branch has a fuse failure."
+        ::= { equipmentTraps 48 }
+ 
+-- JCO: We probably don't need the cerPemCircuitBreakerDetectedNotification trap
+--      as it is only at a "Notice" priority. Just adding how it would be defined
+--      here for now since Eric had it listed in his requirements.
+-- cerPemCircuitBreakerDetectedNotification NOTIFICATION-TYPE
+--        OBJECTS     { trapCounter, trapSeverity, cerPemModuleId, cerPemFeedId }
+--        STATUS      current
+--        DESCRIPTION
+--            "This trap is sent when a PEM circuit breaker is detected."
+--        ::= { equipmentTraps 49 }
 
 --
 -- MIB conformance object groups
@@ -2971,7 +3206,7 @@ equipmentCerCardGroup      OBJECT-GROUP
                       cerCardSubDetected, cerCardFwUpdateStatus, cerCardSpareGroupId, 
                       cerCardSpareGroupMode, cerCardUpTime, cerCardTemperature, 
                       cerCardTemperatureHighWarn, cerCardTemperatureHighError,
-                      cerCardAnnex, cerCardNumRfConnectors, 
+                      cerCardAnnex,
                       cerCardDataSerialNum, cerCardDataFwVersion, 
                       cerCardDataHwVersion, cerCardDataHwDeviations,
                       cerCardDataSwVersion, cerCardDataCpuType, 
@@ -2996,7 +3231,7 @@ equipmentCerCardGroup      OBJECT-GROUP
 equipmentCerPortGroup      OBJECT-GROUP
         OBJECTS     { cerPortType, cerPortAdminState, cerPortPrState, cerPortSecState, 
                       cerPortDplxStatus, cerPortAction, 
-                      cerPortTrapInh, cerPortNumChans, cerPortMacAddress, cerPortMode, 
+                      cerPortTrapInh, cerPortMacAddress, cerPortMode, 
                       cerPortDetectedMode, cerPortDocsIfIndex, cerPortBgpId, 
                       cerPortConnectorId, cerPortCardSubType,
                       cerPortDescription, cerPortCurrDsPower, cerPortMinDsPower, cerPortMaxDsPower,
