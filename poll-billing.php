@@ -64,7 +64,7 @@ foreach ($query->get(['bill_id', 'bill_name']) as $bill) {
     foreach ($bill->ports as $port) {
         $device = DeviceCache::get($port->device_id);
 
-        if ($device->disabled || ! $device->status || ($poller_group && !in_array($device->poller_group,$poller_group))) {
+        if ($device->disabled || ! $device->status || ($poller_group && ! in_array($device->poller_group, $poller_group))) {
             continue;
         }
 
@@ -125,7 +125,7 @@ foreach ($query->get(['bill_id', 'bill_name']) as $bill) {
         $out_delta += $port_out_delta;
     }//end foreach
 
-    if (! empty($counterUpdates)) {
+    if ($counterUpdates !== []) {
         BillPortCounter::upsert(
             $counterUpdates,
             ['port_id', 'bill_id'],

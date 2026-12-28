@@ -102,7 +102,7 @@ if ($device['os'] == 'wavence') {
 
 // Get Infinera Groove client ports, it has no IF-MIB
 if ($os instanceof InfineraGroove) {
-    $port_stats = $os->modifyPortData($port_stats);
+    $port_stats = $os->addClientPorts($port_stats);
 }
 
 // End Building SNMP Cache Array
@@ -145,7 +145,7 @@ foreach ($port_stats as $ifIndex => $snmp_data) {
     if ($port_filter->accepts($snmp_data)) {
         port_fill_missing_and_trim($snmp_data, $device);
         $unknown_columns = array_diff_key($snmp_data, $port_columns);
-        if (! empty($unknown_columns)) {
+        if ($unknown_columns !== []) {
             d_echo('Ignoring unknown port columns for ifIndex ' . $ifIndex . ': ' . implode(', ', array_keys($unknown_columns)));
             $snmp_data = array_intersect_key($snmp_data, $port_columns);
         }

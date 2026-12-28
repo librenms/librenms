@@ -269,7 +269,7 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
     {
         $entPhysical = $this->discoverBaseEntityPhysical();
         if ($entPhysical->isNotEmpty()) {
-            return $entPhysical;
+            return $this->fixOpticParents($entPhysical);
         }
 
         $chassisName = null;
@@ -317,6 +317,35 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
                 'entPhysicalHardwareRev' => $entry['jnxContentsRevision'] ?? null,
                 'entPhysicalIsFRU' => isset($entry['jnxContentsSerialNo']) ? ($entry['jnxContentsSerialNo'] == 'BUILTIN' ? 'false' : 'true') : null,
             ])))->filter();
+    }
+
+    /**
+     * The MX480 reports the optics of FPC 1 and up below a missing PIC or the PIC of another FPC.
+     * Move them to the PIC with the FPC and PIC number of the optic in its description.
+     *
+     * @param  Collection<int, EntPhysical>  $entPhysical
+     * @return Collection<int, EntPhysical>
+     */
+    private function fixOpticParents(Collection $entPhysical): Collection
+    {
+        $fpcs = $entPhysical->where('entPhysicalClass', 'container')->pluck('entPhysicalDescr', 'entPhysicalIndex');
+        $pics = [];
+
+        foreach ($entPhysical->where('entPhysicalClass', 'module') as $module) {
+            if (preg_match('#^PIC: .* @ ((\d+)/\d+)/\*$#', (string) $module->entPhysicalDescr, $matches)
+                && str_ends_with((string) $fpcs->get($module->entPhysicalContainedIn), " @ $matches[2]/*/*")) {
+                $pics[$module->entPhysicalIndex] = $matches[1];
+            }
+        }
+
+        foreach ($entPhysical->where('entPhysicalClass', 'port') as $optic) {
+            if (preg_match('# @ (\d+/\d+)/\d+$#', (string) $optic->entPhysicalDescr, $matches)
+                && ($pics[$optic->entPhysicalContainedIn] ?? null) !== $matches[1]) {
+                $optic->entPhysicalContainedIn = array_search($matches[1], $pics, true) ?: $optic->entPhysicalContainedIn;
+            }
+        }
+
+        return $entPhysical;
     }
 
     public function pollSlas($slas): void
@@ -478,7 +507,7 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
 
         $jnxDomCurrentTable = SnmpQuery::cache()->walk('JUNIPER-DOM-MIB::jnxDomCurrentTable')->mapTable(function ($data, $ifIndex) use ($entPhysical): ?Transceiver {
             $ent = $this->findTransceiverEntityByPortName($entPhysical, PortCache::getNameFromIfIndex($ifIndex, $this->getDevice()));
-            if (empty($ent)) {
+            if ($ent === []) {
                 return null; // no module
             }
 

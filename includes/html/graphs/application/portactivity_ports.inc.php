@@ -24,7 +24,7 @@ foreach ($ports as $port) {
     }
 }
 
-if (empty($rrd_list)) {
+if ($rrd_list === []) {
     throw new LibreNMS\Exceptions\RrdGraphException('No Data to Display', 'No Data');
 }
 
