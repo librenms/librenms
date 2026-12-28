@@ -31,6 +31,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\HostSearchRequest;
 use App\Models\Port;
 use App\Models\UserPref;
+use Illuminate\Database\Eloquent\Builder;
 use LibreNMS\Util\Mac;
 use LibreNMS\Util\StringHelpers;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -44,22 +45,27 @@ class PortExportController extends Controller
         $this->authorize('viewAny', Port::class);
 
         $validated = $request->validated();
-        $query = $request->portQuery()->build();
+        // decide which ports to export once, polling can change what matches while the file is written
+        $portIds = $request->portQuery()->build()
+            ?->when(($validated['export'] ?? 'all') === 'page', fn (Builder $query) => $query->forPage((int) ($validated['page'] ?? 1), (int) ($validated['perPage'] ?? HostSearchRequest::DEFAULT_PER_PAGE)))
+            ->pluck('ports.port_id') ?? collect();
         $lookup = new PortHostLookup($request->user());
         $macFormat = (string) (UserPref::getPref($request->user(), 'network_search_mac_format') ?? 'colon');
 
-        return response()->streamDownload(function () use ($query, $lookup, $macFormat, $validated): void {
+        return response()->streamDownload(function () use ($portIds, $lookup, $macFormat): void {
             $output = fopen('php://output', 'w');
             fprintf($output, chr(0xEF) . chr(0xBB) . chr(0xBF));
             fputcsv($output, array_map(fn (string $key): string => __("search.port_list.$key"), ['device', 'port', 'description', 'host', 'mac', 'vendor', 'status']), ',', '"', '');
 
-            $ports = ($validated['export'] ?? 'all') === 'page'
-                ? $query?->forPage((int) ($validated['page'] ?? 1), (int) ($validated['perPage'] ?? HostSearchRequest::DEFAULT_PER_PAGE))->get()
-                : $query?->lazy(self::CHUNK_SIZE);
+            foreach ($portIds->chunk(self::CHUNK_SIZE) as $chunk) {
+                $ports = Port::with('device')->findMany($chunk)->keyBy('port_id');
+                $hosts = $lookup->find($chunk);
+                foreach ($chunk as $portId) {
+                    $port = $ports->get($portId);
+                    if ($port === null) {
+                        continue;
+                    }
 
-            foreach ($ports?->chunk(self::CHUNK_SIZE) ?? [] as $chunk) {
-                $hosts = $lookup->find($chunk->pluck('port_id')->collect());
-                foreach ($chunk as $port) {
                     foreach ($this->rows($port, $hosts[$port->port_id]['hosts'] ?? [], $macFormat) as $row) {
                         fputcsv($output, array_map(StringHelpers::neutralizeCsvFormula(...), $row), ',', '"', '');
                     }

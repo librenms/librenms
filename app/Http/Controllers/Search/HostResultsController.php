@@ -42,6 +42,7 @@ use LibreNMS\Util\IP;
 use LibreNMS\Util\IPv4;
 use LibreNMS\Util\Mac;
 use LibreNMS\Util\SearchTerm;
+use Throwable;
 
 class HostResultsController extends Controller
 {
@@ -60,7 +61,18 @@ class HostResultsController extends Controller
         $response = $this->hostResults($request, $dns);
 
         // the locations view is about one host only
-        return $request->validated('view') === 'locations' ? $response : $this->withPorts($request, $response);
+        if ($request->validated('view') === 'locations') {
+            return $response;
+        }
+
+        try {
+            return $this->withPorts($request, $response);
+        } catch (Throwable $e) {
+            // the hosts are still worth showing, the page says the ports are missing
+            report($e);
+
+            return response()->json([...$response->getData(true), 'ports_failed' => true]);
+        }
     }
 
     private function hostResults(HostSearchRequest $request, Dns $dns): JsonResponse

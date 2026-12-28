@@ -108,6 +108,7 @@
             <div x-html="result.ports?.html ?? ''" @click="followPageLink($event)"></div>
         </div>
 
+        <div x-show="result.ports_failed" x-cloak class="tw:py-4 tw:text-center tw:text-red-600">{{ __('search.port_list.failed') }}</div>
         <div x-show="error" x-cloak class="tw:py-12 tw:text-center tw:text-red-600">{{ __('search.error') }}</div>
     </div>
 @endsection

@@ -125,6 +125,7 @@ return [
         'terms_ignored' => 'only the first :count of :total were searched',
     ],
     'port_list' => [
+        'failed' => 'Port descriptions could not be searched, so matching ports are not shown.',
         'summary' => ':count port by description|:count ports by description',
         'device' => 'Device',
         'port' => 'Port',

@@ -9,7 +9,11 @@ use App\Models\Ipv4Mac;
 use App\Models\Port;
 use App\Models\PortsFdb;
 use App\Models\User;
+use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Exceptions;
+use Illuminate\Support\Facades\View;
+use RuntimeException;
 
 final class PortDescriptionTest extends SearchTestCase
 {
@@ -115,6 +119,38 @@ final class PortDescriptionTest extends SearchTestCase
 
         $this->assertCount(7, $rows[0]);
         $this->assertSame($description, $rows[0][2]);
+    }
+
+    public function testExportIsCompleteWhenPortsChangeMeanwhile(): void
+    {
+        [$device, $first] = $this->describedPort('zzstable 000');
+        foreach (range(1, 149) as $number) {
+            Port::factory()->for($device)->create(['ifAlias' => sprintf('zzstable %03d', $number)]);
+        }
+
+        $changed = false;
+        DB::listen(function (QueryExecuted $query) use (&$changed, $first): void {
+            if (! $changed && str_contains($query->sql, 'ROW_NUMBER')) {
+                $changed = true;
+                $first->update(['ifAlias' => 'renamed']);
+            }
+        });
+        $descriptions = array_column($this->exported(['q' => 'zzstable']), 2);
+
+        $this->assertTrue($changed);
+        $this->assertSame(array_map(fn (int $number): string => sprintf('zzstable %03d', $number), range(0, 149)), $descriptions);
+    }
+
+    public function testHostsAreShownWhenThePortsFail(): void
+    {
+        [$device, $port] = $this->describedPort('zzport to 192.0.2.173');
+        Ipv4Mac::factory()->create(['device_id' => $device->device_id, 'port_id' => $port->port_id, 'mac_address' => '02c1c1c1c003', 'ipv4_address' => '192.0.2.173']);
+        Exceptions::fake();
+        View::composer('search.ports', fn (): never => throw new RuntimeException('ports failed'));
+
+        $this->results(['q' => '192.0.2.173'])->assertJson(['mode' => 'host', 'ports_failed' => true])->assertJsonMissingPath('ports');
+
+        Exceptions::assertReported(RuntimeException::class);
     }
 
     public function testHostsOnThePortAreShown(): void
