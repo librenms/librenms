@@ -98,7 +98,7 @@ class Gaia extends \LibreNMS\OS implements OSPolling
         $clusterIps = $this->discoverClusterIps();
         $clusterPortIds = $clusterIps->pluck('port_id')->all();
 
-        return $ips->reject(fn ($ip): bool => $ip->context_name === '' && in_array($ip->port_id, $clusterPortIds, true))
+        return $ips->reject(fn (Ipv4Address $ip): bool => $ip->context_name === '' && in_array($ip->port_id, $clusterPortIds, true))
             ->merge($clusterIps);
     }
 
@@ -109,7 +109,7 @@ class Gaia extends \LibreNMS\OS implements OSPolling
     {
         return SnmpQuery::walk('CHECKPOINT-MIB::haClusterIpTable')
             ->throwIfConnectionError()
-            ->mapTable(function ($data): ?Ipv4Address {
+            ->mapTable(function (array $data): ?Ipv4Address {
                 $ifName = $data['CHECKPOINT-MIB::haClusterIpIfName'] ?? null;
                 $addr = $data['CHECKPOINT-MIB::haClusterIpAddr'] ?? null;
                 if (! $ifName || ! $addr || $addr === '0.0.0.0') {
