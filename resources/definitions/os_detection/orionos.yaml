@@ -1,4 +1,4 @@
-os: orion-os
+os: orionos
 text: 'Orion OS'
 type: network
 over:

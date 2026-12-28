@@ -1,0 +1,1179 @@
+-- *****************************************************************
+-- ORION-FIBER-MIB.mib:  Orion FIBER MIB file
+--
+-- January 2012
+--
+-- Copyright (c) 2012 by NAG LLC.
+-- All rights reserved.
+-- 
+-- *****************************************************************
+--
+
+ORION-FIBER-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+        MODULE-IDENTITY,
+        OBJECT-TYPE
+                FROM SNMPv2-SMI
+        TruthValue,
+        DisplayString
+                FROM SNMPv2-TC
+        MODULE-COMPLIANCE,
+        OBJECT-GROUP
+                FROM SNMPv2-CONF
+        IfIndex
+                FROM ORION-TC
+        orionMgmt
+                FROM ORION-SMI;
+
+orionFiberMIB MODULE-IDENTITY
+        LAST-UPDATED "201111280000Z"
+        ORGANIZATION "NAG LLC."
+        CONTACT-INFO
+                " 
+                Tel: +7 (343) 379‒98‒38 
+
+                E-mail: support@nag.ru"
+        DESCRIPTION
+                "This module defines orion fiber module information mibs."
+        REVISION      "201111280000Z"
+        DESCRIPTION
+                "Initial version of this MIB module."
+        ::= { orionMgmt 105}
+
+orionFiberMIBObjects OBJECT IDENTIFIER ::= { orionFiberMIB 1 }
+
+
+-- ---------------------------------------------------------- --
+-- A table for getting Fiber port information.
+-- ---------------------------------------------------------- -- 
+orionFiberTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionFiberEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "A table for getting Fiber Module information"
+        ::= { orionFiberMIBObjects 1 }
+    
+orionFiberEntry OBJECT-TYPE
+        SYNTAX OrionFiberEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Entry of a Fiber Module information."
+        INDEX { orionFiberPortIndex }
+        ::= { orionFiberTable 1 }
+    
+OrionFiberEntry ::=
+        SEQUENCE {
+                orionFiberPortIndex IfIndex,
+                orionFiberPortDescr DisplayString,
+                orionFiberTransceiverType INTEGER,
+                orionFiberConnectorType INTEGER,
+                orionFiberWavelength INTEGER,
+                orionFiberTransferDistanceSMF INTEGER,
+                orionFiberTransferDistance62point5umOM1 INTEGER,
+                orionFiberTransferDistance62point5um INTEGER,
+                orionFiberTransferDistance50umOM2 INTEGER,
+                orionFiberTransferDistance50um INTEGER,
+                orionFiberTransferDistance50umOM3 INTEGER,
+                orionFiberTransferDistanceEBW50um INTEGER,
+                orionFiberTransferDistanceCopper INTEGER,
+                orionFiberTransferDistanceCableAssembly INTEGER,
+                orionFiberDDMSupportStatus TruthValue,
+                orionFiberSerialNumber DisplayString,
+                orionFiberTemp INTEGER,
+                orionFiberTempStatus INTEGER,
+                orionFiberVoltage INTEGER,
+                orionFiberVoltageStatus INTEGER,
+                orionFiberBias INTEGER,
+                orionFiberBiasStatus INTEGER,
+                orionFiberChannel1Bias INTEGER,
+                orionFiberChannel1BiasStatus INTEGER,
+                orionFiberChannel2Bias INTEGER,
+                orionFiberChannel2BiasStatus INTEGER,
+                orionFiberChannel3Bias INTEGER,
+                orionFiberChannel3BiasStatus INTEGER,
+                orionFiberChannel4Bias INTEGER,
+                orionFiberChannel4BiasStatus INTEGER,
+                orionFiberRXpowerIntegerpart INTEGER,
+                orionFiberRXpowerDecimalpart INTEGER,
+                orionFiberRXpowertype INTEGER,
+                orionFiberRXpowerStatus INTEGER,
+                orionFiberChannel1RXpowerIntegerpart INTEGER,
+                orionFiberChannel1RXpowerDecimalpart INTEGER,
+                orionFiberChannel1RXpowertype INTEGER,
+                orionFiberChannel1RXpowerStatus INTEGER,
+                orionFiberChannel2RXpowerIntegerpart INTEGER,
+                orionFiberChannel2RXpowerDecimalpart INTEGER,
+                orionFiberChannel2RXpowertype INTEGER,
+                orionFiberChannel2RXpowerStatus INTEGER,
+                orionFiberChannel3RXpowerIntegerpart INTEGER,
+                orionFiberChannel3RXpowerDecimalpart INTEGER,
+                orionFiberChannel3RXpowertype INTEGER,
+                orionFiberChannel3RXpowerStatus INTEGER,
+                orionFiberChannel4RXpowerIntegerpart INTEGER,
+                orionFiberChannel4RXpowerDecimalpart INTEGER,
+                orionFiberChannel4RXpowertype INTEGER,
+                orionFiberChannel4RXpowerStatus INTEGER,
+                orionFiberTXpowerIntegerpart INTEGER,
+                orionFiberTXpowerDecimalpart INTEGER,
+                orionFiberTXpowerStatus INTEGER,
+                orionFiberChannel1TXpowerIntegerpart INTEGER,
+                orionFiberChannel1TXpowerDecimalpart INTEGER,
+                orionFiberChannel1TXpowerStatus INTEGER,
+                orionFiberChannel2TXpowerIntegerpart INTEGER,
+                orionFiberChannel2TXpowerDecimalpart INTEGER,
+                orionFiberChannel2TXpowerStatus INTEGER,
+                orionFiberChannel3TXpowerIntegerpart INTEGER,
+                orionFiberChannel3TXpowerDecimalpart INTEGER,
+                orionFiberChannel3TXpowerStatus INTEGER,
+                orionFiberChannel4TXpowerIntegerpart INTEGER,
+                orionFiberChannel4TXpowerDecimalpart INTEGER,
+                orionFiberChannel4TXpowerStatus INTEGER
+        }
+        
+orionFiberPortIndex OBJECT-TYPE
+        SYNTAX IfIndex
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Port index of the port."
+        ::= { orionFiberEntry 1 }
+
+orionFiberPortDescr OBJECT-TYPE
+        SYNTAX DisplayString (SIZE(1..32))
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Discription of the port."
+        ::= { orionFiberEntry 2 }
+
+orionFiberTransceiverType OBJECT-TYPE
+        SYNTAX INTEGER {
+            unknown(1),
+            fiber100BASEGTSFP(2),
+            fiber100BASESXSFP(3),
+            fiber100BASELXSFP(4),
+            fiber100BASELHSFP(5),
+	    fiber100BASEZXSFP(6),
+            fiber100CopperSFP(7),
+            fiber1000BASEGTSFP(8),
+            fiber1000BASESXSFP(9),
+            fiber1000BASELXSFP(10),
+            fiber1000BASELHSFP(11),
+	    fiber1000BASEZXSFP(12),
+            fiber1000CopperSFP(13),
+            fiber10GCopperSFPPlus(14),
+            fiber10GBASESRSFPPlus(15),
+            fiber10GBASELRSFPPlus(16),
+            fiber10GBASEERSFPPlus(17),
+            fiber10GBASEZRSFPPlus(18),
+            fiber10GCopperXFP(19),
+            fiber10GBASESRXFP(20),
+            fiber10GBASELRXFP(21),
+            fiber10GBASEERXFP(22),
+            fiber10GBASEZRXFP(23),
+            fiber40GActiveCableQSFPPlus(24),
+            fiber40GLR4QSFPPlus(25),
+            fiber40GCopperQSFPPlus(26),
+            fiber40GSR4QSFPPlus(27),
+            fiber2500CopperSFP(28),
+            fiberFC16G(29),
+            fiberFC8G(30),
+            fiberFC4G(31),
+            fiberFC2G(32),
+            fiber10GActiveCableSFPPlus(33)
+        }
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Transceiver type of the Fiber module insered into the port."
+        ::= { orionFiberEntry 3 }
+
+orionFiberConnectorType OBJECT-TYPE
+        SYNTAX INTEGER {
+	    meaningless(0),
+            unknownorunspecified(1),
+            vendorspecific(2),
+            sc(3),
+            fiberChannelStyle1CopperConnector(4),
+            fiberChannelStyle2CopperConnector(5),
+            bncortnc(6),
+            fiberChannelCoaxialHeaders(7),
+            fiberJack(8),
+            lc(9),
+            mtrj(10),
+            mu(11),
+            sg(12),
+            opticalPigtail(13),
+            hssdcII(14),
+            copperPigtail(15),
+	    mpo(16),
+	    rj45(17),
+            noSparableConnector(18)
+        }
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Connector type of the Fiber module insered into the port.
+	     If the transceiver type of Fiber module is unknown(1), then this
+             object contains a zero value."
+        ::= { orionFiberEntry 4 }
+
+orionFiberWavelength OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The value of wavelength of the Fiber module insered into the port.
+	     If the transceiver type of Fiber module is either fiber100CopperSFP(7)  
+	     or fiber1000CopperSFP(13) (or fiber10GCopperSFPPlus(14), 
+	     or fiber10GCopperXFP(19), or fiber40GCopperQSFPPlus(26), or fiber2500CopperSFP(28), or unknown(1)), then this
+             object contains a zero value."
+        ::= { orionFiberEntry 5 }
+
+orionFiberTransferDistanceSMF OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The value of transfer distance of the Fiber module insered into the port.
+	     This value specifies the link length that is supported by the 
+	     transceiver while operating in compliance with the applicable 
+	     standards using single mode fiber for. The value is in units of kilometers.
+	     A value of zero means that the transceiver does not support single mode fiber."
+        ::= { orionFiberEntry 6 }
+
+orionFiberTransferDistance62point5umOM1 OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The value of transfer distance of the Fiber module insered into the port.
+	     This value specifies the link length that is supported by the 
+	     transceiver while operating in compliance with the applicable 
+	     standards using 62.5 micron multimode (200 MHz*Km at 850 nm, 500 MHz*Km 
+	     at 1310 nm) fiber. The value is in units of meters.
+	     A value of zero means that the transceiver does not 
+	     support 62.5 micron multimode fiber or the Fiber module type 
+	     is neither SFP/SFP+ nor QSFP+."
+        ::= { orionFiberEntry 7 }
+
+orionFiberTransferDistance62point5um OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The value of transfer distance of the Fiber module insered into the port.
+	     This value specifies the link length that is supported by the 
+	     transceiver while operating in compliance with the applicable 
+	     standards using 62.5 micron core multimode (200 MHz*Km at 850 nm, 500 MHz*Km 
+	     at 1310 nm) fiber. The value is in units of meters.
+	     A value of zero means that the transceiver does not 
+	     support 62.5 micron multimode fiber or the Fiber module type is not XFP."
+        ::= { orionFiberEntry 8 }
+
+orionFiberTransferDistance50umOM2 OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The value of transfer distance of the Fiber module insered into the port.
+	     This value specifies the link length that is supported by the 
+	     transceiver while operating in compliance with the applicable 
+	     standards using 50 micron multimode (500 MHz*Km at 850 nm for SFP module 
+	     or at 850 nm and 1310 nm for QSFP+ module) fiber. The value is in units of meters.
+	     A value of zero means that the transceiver does not 
+	     support 50 micron multimode fiber or the Fiber module type 
+	     is neither SFP/SFP+ nor QSFP+."
+        ::= { orionFiberEntry 9 }
+
+orionFiberTransferDistance50um OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The value of transfer distance of the Fiber module insered into the port.
+	     This value specifies the link length that is supported by the 
+	     transceiver while operating in compliance with the applicable 
+	     standards using 50 micron core multimode (500 MHz*Km at 850 nm and 1310 nm) fiber. 
+	     The value is in units of meters.
+	     A value of zero means that the transceiver does not 
+	     support 50 micron core multimode fiber or the Fiber module type 
+	     is not XFP."
+        ::= { orionFiberEntry 10 }
+
+orionFiberTransferDistance50umOM3 OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The value of transfer distance of the Fiber module insered into the port.
+	     This value specifies the link length that is supported by the 
+	     transceiver while operating in compliance with the applicable 
+	     standards using 50 micron multimode OM3(2000 MHz*Km) fiber. 
+	     The value is in units of meters.
+	     A value of zero means that the transceiver does not 
+	     support 50 micron multimode fiber or the Fiber module type 
+	     is neither SFP/SFP+ nor QSFP+."
+        ::= { orionFiberEntry 11 }
+
+orionFiberTransferDistanceEBW50um OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The value of transfer distance of the Fiber module insered into the port.
+	     This value specifies the link length that is supported by the 
+	     transceiver while operating in compliance with the applicable 
+	     standards using 2000 MHz*Km (850nm) extended bandwidth 50 
+	     micron core multimode fiber. The value is in units of meters.  
+	     A value of zero means that the transceiver does not support 
+	     extended bandwidth 50 micron multimode fiber or the Fiber module type is not XFP."
+        ::= { orionFiberEntry 12 }
+
+orionFiberTransferDistanceCopper OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The value of transfer distance of the Fiber module insered into the port.
+	     This value specifies the link length that is supported by the 
+	     transceiver while operating in compliance with the applicable 
+	     standards using copper cables. The value is in units of meters.
+	     A value of zero means that the transceiver does not support copper cables
+	     or the Fiber module type is neither SFP/SFP+ nor XFP."
+        ::= { orionFiberEntry 13 }
+
+orionFiberTransferDistanceCableAssembly OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The value of transfer distance of the Fiber module insered into the port.
+	     This value specifies the link length of the Cable assembly passive. 
+	     The value is in units of meters.
+	     A value of zero means that the transceiver is not a cable assemblyor
+	     or the Fiber module type is not QSFP+."
+        ::= { orionFiberEntry 14 }
+
+orionFiberDDMSupportStatus OBJECT-TYPE
+        SYNTAX        TruthValue
+        MAX-ACCESS    read-only
+        STATUS        current
+        DESCRIPTION
+        "This object indicates that whether the Digital Diagnostic Monitors is implemeted."
+    ::= { orionFiberEntry 15 }
+
+orionFiberSerialNumber OBJECT-TYPE
+        SYNTAX DisplayString (SIZE(1..32))
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The serial number of the Fiber module insered into the port."
+        ::= { orionFiberEntry 16 }
+
+orionFiberTemp OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The temperature of the Fiber module insered into the port.
+	    The value is in units of degrees Celsius.
+	    If the orionFiberDDMSupportStatus is false, the temperature value is 0."
+        ::= { orionFiberEntry 17 }
+
+orionFiberTempStatus OBJECT-TYPE
+        SYNTAX INTEGER {
+            unknown(1),
+            ok(2),
+            warning(3),
+            alarm(4)
+        }
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The status ok(2) indicates that the temperature of the Fiber module is in
+	    the normal level. The status warning(3) indicates that the temperature of 
+	    the Fiber module exceeds high warning level or is below low warning level. 
+            The status alarm(4) indicates that the temperature of 
+	    the Fiber module exceeds high alarm level or is below low alarm level. 
+	    If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	    neither SFP/SFP+ nor XFP(or not QSFP+), the status is unknown(1)."
+        ::= { orionFiberEntry 18 }
+
+orionFiberVoltage OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The voltage of the Fiber module insered into the port.
+	    The value is in units of mVolts.
+	    If the orionFiberDDMSupportStatus is false, the voltage value is 0."
+        ::= { orionFiberEntry 19 }
+
+orionFiberVoltageStatus OBJECT-TYPE
+        SYNTAX INTEGER {
+            unknown(1),
+            ok(2),
+            warning(3),
+            alarm(4)
+        }
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The status ok(2) indicates that the voltage of the Fiber module is in
+	    the normal level. The status warning(3) indicates that the voltage of 
+	    the Fiber module exceeds high warning level or is below low warning level. 
+            The status alarm(4) indicates that the voltage of 
+	    the Fiber module exceeds high alarm level or is below low alarm level. 
+	    If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	    neither SFP/SFP+ nor XFP(or not QSFP+), the status is unknown(1)."
+        ::= { orionFiberEntry 20 }
+
+orionFiberBias OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The bias of the Fiber module insered into the port.
+	    The value is in units of uA.
+	    If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	    neither SFP/SFP+ nor XFP, the bias value is 0."
+        ::= { orionFiberEntry 21 }
+
+orionFiberBiasStatus OBJECT-TYPE
+        SYNTAX INTEGER {
+            unknown(1),
+            ok(2),
+            warning(3),
+            alarm(4)
+        }
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The status ok(2) indicates that the bias of the Fiber module is in
+	    the normal level. The status warning(3) indicates that the bias of 
+	    the Fiber module exceeds high warning level or is below low warning level. 
+            The status alarm(4) indicates that the bias of 
+	    the Fiber module exceeds high alarm level or is below low alarm level. 
+	    If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	    neither SFP/SFP+ nor XFP, the status is unknown(1)."
+        ::= { orionFiberEntry 22 }
+
+orionFiberChannel1Bias OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The bias in Channel 1 of the QSFP+ Fiber module insered into the port.
+	    The value is in units of uA.
+	    If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	    not QSFP+, the bias value in Channel 1 is 0."
+        ::= { orionFiberEntry 23 }
+
+orionFiberChannel1BiasStatus OBJECT-TYPE
+        SYNTAX INTEGER {
+            unknown(1),
+            ok(2),
+            warning(3),
+            alarm(4)
+        }
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The status ok(2) indicates that the bias in the Channel 1 of QSFP+ is in
+	    the normal level. The status warning(3) indicates 
+	    that the bias in the Channel 1 exceeds high warning level or is 
+	    below low warning level. The status alarm(4) indicates that the bias in 
+	    the Channel 1 exceeds high alarm level or is below low alarm level. 
+	    If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	    not QSFP+, the status is unknown(1)."
+        ::= { orionFiberEntry 24 }
+
+orionFiberChannel2Bias OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The bias in Channel 2 of the QSFP+ Fiber module insered into the port.
+	    The value is in units of uA.
+	    If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	    not QSFP+, the bias value in Channel 2 is 0."
+        ::= { orionFiberEntry 25 }
+
+orionFiberChannel2BiasStatus OBJECT-TYPE
+        SYNTAX INTEGER {
+            unknown(1),
+            ok(2),
+            warning(3),
+            alarm(4)
+        }
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The status ok(2) indicates that the bias in the Channel 2 of QSFP+ is in
+	    the normal level. The status warning(3) indicates 
+	    that the bias in the Channel 2 exceeds high warning level or is 
+	    below low warning level. The status alarm(4) indicates that the bias in 
+	    the Channel 2 exceeds high alarm level or is below low alarm level. 
+	    If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	    not QSFP+, the status is unknown(1)."
+        ::= { orionFiberEntry 26 }
+
+orionFiberChannel3Bias OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The bias in Channel 3 of the QSFP+ Fiber module insered into the port.
+	    The value is in units of uA.
+	    If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	    not QSFP+, the bias value in Channel 3 is 0."
+        ::= { orionFiberEntry 27 }
+
+orionFiberChannel3BiasStatus OBJECT-TYPE
+        SYNTAX INTEGER {
+            unknown(1),
+            ok(2),
+            warning(3),
+            alarm(4)
+        }
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The status ok(2) indicates that the bias in the Channel 3 of QSFP+ is in
+	    the normal level. The status warning(3) indicates 
+	    that the bias in the Channel 3 exceeds high warning level or is 
+	    below low warning level. The status alarm(4) indicates that the bias in 
+	    the Channel 3 exceeds high alarm level or is below low alarm level. 
+	    If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	    not QSFP+, the status is unknown(1)."
+        ::= { orionFiberEntry 28 }
+
+orionFiberChannel4Bias OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The bias in Channel 4 of the QSFP+ Fiber module insered into the port.
+	    The value is in units of uA.
+	    If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	    not QSFP+, the bias value in Channel 4 is 0."
+        ::= { orionFiberEntry 29 }
+
+orionFiberChannel4BiasStatus OBJECT-TYPE
+        SYNTAX INTEGER {
+            unknown(1),
+            ok(2),
+            warning(3),
+            alarm(4)
+        }
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The status ok(2) indicates that the bias in the Channel 4 of QSFP+ is in
+	    the normal level. The status warning(3) indicates 
+	    that the bias in the Channel 4 exceeds high warning level or is 
+	    below low warning level. The status alarm(4) indicates that the bias in 
+	    the Channel 4 exceeds high alarm level or is below low alarm level. 
+	    If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	    not QSFP+, the status is unknown(1)."
+        ::= { orionFiberEntry 30 }
+
+orionFiberRXpowerIntegerpart OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The integer part of Rx power of the Fiber module insered into the port.
+	    The value is in units of dbm.
+	    If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	    neither SFP/SFP+ nor XFP, the integer part of Rx power value 
+	    is -100(means that the value is invalid)."
+        ::= { orionFiberEntry 31 }
+
+orionFiberRXpowerDecimalpart OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The decimal part of Rx power of the Fiber module insered into the port.
+	    The value is in units of dbm.
+	    If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	    neither SFP/SFP+ nor XFP, the decimal part of Rx power value 
+	    is -100(means that the value is invalid)."
+        ::= { orionFiberEntry 32 }
+
+orionFiberRXpowertype OBJECT-TYPE
+        SYNTAX INTEGER {
+            unknown(1),
+            average(2),
+            oma(3)
+        }
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The value indicates whether the received power measurement 
+	     represents average input optical power(2) or oma(3). 
+	     If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	     neither SFP/SFP+ nor XFP (or not QSFP+), the value is unknown(1)."
+        ::= { orionFiberEntry 33 }
+
+orionFiberRXpowerStatus OBJECT-TYPE
+        SYNTAX INTEGER {
+            unknown(1),
+            ok(2),
+            warning(3),
+            alarm(4)
+        }
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The status ok(2) indicates that the Rx power of the Fiber module is in
+	    the normal level. The status warning(3) indicates that the Rx power of 
+	    the Fiber module exceeds high warning level or is below low warning level. 
+            The status alarm(4) indicates that the Rx power of 
+	    the Fiber module exceeds high alarm level or is below low alarm level. 
+	    If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	    neither SFP/SFP+ nor XFP, the status is unknown(1)."
+        ::= { orionFiberEntry 34 }
+
+orionFiberChannel1RXpowerIntegerpart OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The integer part of Rx power in Channel 1 of the QSFP+ 
+	    Fiber module insered into the port. The value is in units of dbm.
+	    If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	    not QSFP+, the integer part of Rx power value in Channel 1 
+	    is -100(means the value is invalid)."
+        ::= { orionFiberEntry 35 }
+
+orionFiberChannel1RXpowerDecimalpart OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The decimal part of Rx power in Channel 1 of the QSFP+ 
+	    Fiber module insered into the port. The value is in units of dbm.
+	    If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	    not QSFP+, the decimal part of Rx power value in Channel 1 
+	    is -100(means the value is invalid)."
+        ::= { orionFiberEntry 36 }
+
+orionFiberChannel1RXpowertype OBJECT-TYPE
+        SYNTAX INTEGER {
+            unknown(1),
+            average(2),
+            oma(3)
+        }
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The value indicates whether the received power measurement 
+	     represents average input optical power(2) or oma(3) in Channel 1 of QSFP+. 
+	     If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	     not QSFP+, the value is unknown(1)."
+        ::= { orionFiberEntry 37 }
+
+orionFiberChannel1RXpowerStatus OBJECT-TYPE
+        SYNTAX INTEGER {
+            unknown(1),
+            ok(2),
+            warning(3),
+            alarm(4)
+        }
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The status ok(2) indicates that the Rx power in the Channel 1 of QSFP+ is in
+	    the normal level. The status warning(3) indicates that 
+	    the Rx power in the Channel 1 exceeds high warning level or is below 
+	    low warning level. The status alarm(4) indicates that the Rx power in the
+	    Channel 1 exceeds high alarm level or is below low alarm level. 
+	    If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	    not QSFP+, the status is unknown(1)."
+        ::= { orionFiberEntry 38 }
+
+orionFiberChannel2RXpowerIntegerpart OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The integer part of Rx power in Channel 1 of the QSFP+ 
+	    Fiber module insered into the port. The value is in units of dbm.
+	    If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	    not QSFP+, the integer part of Rx power value in Channel 1 
+	    is -100(means the value is invalid)."
+        ::= { orionFiberEntry 39 }
+
+orionFiberChannel2RXpowerDecimalpart OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The decimal part of Rx power in Channel 1 of the QSFP+ 
+	    Fiber module insered into the port. The value is in units of dbm.
+	    If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	    not QSFP+, the decimal part of Rx power value in Channel 2 
+	    is -100(means the value is invalid)."
+        ::= { orionFiberEntry 40 }
+
+orionFiberChannel2RXpowertype OBJECT-TYPE
+        SYNTAX INTEGER {
+            unknown(1),
+            average(2),
+            oma(3)
+        }
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The value indicates whether the received power measurement 
+	     represents average input optical power(2) or oma(3) in Channel 2 of QSFP+. 
+	     If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	     not QSFP+, the value is unknown(1)."
+        ::= { orionFiberEntry 41 }
+
+orionFiberChannel2RXpowerStatus OBJECT-TYPE
+        SYNTAX INTEGER {
+            unknown(1),
+            ok(2),
+            warning(3),
+            alarm(4)
+        }
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The status ok(2) indicates that the Rx power in the Channel 2 of QSFP+ is in
+	    the normal level. The status warning(3) indicates that 
+	    the Rx power in the Channel 2 exceeds high warning level or is below 
+	    low warning level. The status alarm(4) indicates that the Rx power in the
+	    Channel 2 exceeds high alarm level or is below low alarm level. 
+	    If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	    not QSFP+, the status is unknown(1)."
+        ::= { orionFiberEntry 42 }
+
+orionFiberChannel3RXpowerIntegerpart OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The integer part of Rx power in Channel 3 of the QSFP+ 
+	    Fiber module insered into the port. The value is in units of dbm.
+	    If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	    not QSFP+, the integer part of Rx power value in Channel 3 
+	    is -100(means the value is invalid)."
+        ::= { orionFiberEntry 43 }
+
+orionFiberChannel3RXpowerDecimalpart OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The decimal part of Rx power in Channel 3 of the QSFP+ 
+	    Fiber module insered into the port. The value is in units of dbm.
+	    If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	    not QSFP+, the decimal part of Rx power value in Channel 3 
+	    is -100(means the value is invalid)."
+        ::= { orionFiberEntry 44 }
+
+orionFiberChannel3RXpowertype OBJECT-TYPE
+        SYNTAX INTEGER {
+            unknown(1),
+            average(2),
+            oma(3)
+        }
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The value indicates whether the received power measurement 
+	     represents average input optical power(2) or oma(3) in Channel 3 of QSFP+. 
+	     If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	     not QSFP+, the value is unknown(1)."
+        ::= { orionFiberEntry 45 }
+
+orionFiberChannel3RXpowerStatus OBJECT-TYPE
+        SYNTAX INTEGER {
+            unknown(1),
+            ok(2),
+            warning(3),
+            alarm(4)
+        }
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The status ok(2) indicates that the Rx power in the Channel 3 of QSFP+ is in
+	    the normal level. The status warning(3) indicates that 
+	    the Rx power in the Channel 3 exceeds high warning level or is below 
+	    low warning level. The status alarm(4) indicates that the Rx power in the
+	    Channel 3 exceeds high alarm level or is below low alarm level. 
+	    If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	    not QSFP+, the status is unknown(1)."
+        ::= { orionFiberEntry 46 }
+
+orionFiberChannel4RXpowerIntegerpart OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The integer part of Rx power in Channel 4 of the QSFP+ 
+	    Fiber module insered into the port. The value is in units of dbm.
+	    If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	    not QSFP+, the integer part of Rx power value in Channel 4 
+	    is -100(means the value is invalid)."
+        ::= { orionFiberEntry 47 }
+
+orionFiberChannel4RXpowerDecimalpart OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The decimal part of Rx power in Channel 4 of the QSFP+ 
+	    Fiber module insered into the port. The value is in units of dbm.
+	    If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	    not QSFP+, the decimal part of Rx power value in Channel 4 
+	    is -100(means the value is invalid)."
+        ::= { orionFiberEntry 48 }
+
+orionFiberChannel4RXpowertype OBJECT-TYPE
+        SYNTAX INTEGER {
+            unknown(1),
+            average(2),
+            oma(3)
+        }
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The value indicates whether the received power measurement 
+	     represents average input optical power(2) or oma(3) in Channel 4 of QSFP+. 
+	     If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	     not QSFP+, the value is unknown(1)."
+        ::= { orionFiberEntry 49 }
+
+orionFiberChannel4RXpowerStatus OBJECT-TYPE
+        SYNTAX INTEGER {
+            unknown(1),
+            ok(2),
+            warning(3),
+            alarm(4)
+        }
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The status ok(2) indicates that the Rx power in the Channel 4 of QSFP+ is in
+	    the normal level. The status warning(3) indicates that 
+	    the Rx power in the Channel 4 exceeds high warning level or is below 
+	    low warning level. The status alarm(4) indicates that the Rx power in the
+	    Channel 4 exceeds high alarm level or is below low alarm level. 
+	    If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	    not QSFP+, the status is unknown(1)."
+        ::= { orionFiberEntry 50 }
+
+orionFiberTXpowerIntegerpart OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The integer part of Tx power of the Fiber module insered into the port.
+	    The value is in units of dbm.
+	    If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	    neither SFP/SFP+ nor XFP, the integer part of Tx power value 
+	    is -100(means that the value is invalid)."
+        ::= { orionFiberEntry 51 }
+
+orionFiberTXpowerDecimalpart OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The decimal part of Tx power of the Fiber module insered into the port.
+	    The value is in units of dbm.
+	    If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	    neither SFP/SFP+ nor XFP, the decimal part of Tx power value 
+	    is -100(means that the value is invalid)."
+        ::= { orionFiberEntry 52 }
+
+orionFiberTXpowerStatus OBJECT-TYPE
+        SYNTAX INTEGER {
+            unknown(1),
+            ok(2),
+            warning(3),
+            alarm(4)
+        }
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The status ok(2) indicates that the Tx power of the Fiber module is in
+	    the normal level. The status warning(3) indicates that the Tx power of 
+	    the Fiber module exceeds high warning level or is below low warning level. 
+            The status alarm(4) indicates that the Tx power of 
+	    the Fiber module exceeds high alarm level or is below low alarm level. 
+	    If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	    neither SFP/SFP+ nor XFP, the status is unknown(1)."
+        ::= { orionFiberEntry 53 }
+
+orionFiberChannel1TXpowerIntegerpart OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The integer part of Tx power in Channel 1 of the QSFP+ 
+	    Fiber module insered into the port. The value is in units of dbm.
+	    If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	    not QSFP+, the integer part of Tx power value in Channel 1 
+	    is -100(means the value is invalid)."
+        ::= { orionFiberEntry 54 }
+
+orionFiberChannel1TXpowerDecimalpart OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The decimal part of Tx power in Channel 1 of the QSFP+ 
+	    Fiber module insered into the port. The value is in units of dbm.
+	    If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	    not QSFP+, the decimal part of Tx power value in Channel 1 
+	    is -100(means the value is invalid)."
+        ::= { orionFiberEntry 55 }
+
+orionFiberChannel1TXpowerStatus OBJECT-TYPE
+        SYNTAX INTEGER {
+            unknown(1),
+            ok(2),
+            warning(3),
+            alarm(4)
+        }
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The status ok(2) indicates that the Tx power in the Channel 1 of QSFP+ is in
+	    the normal level. The status warning(3) indicates that 
+	    the Tx power in the Channel 1 exceeds high warning level or is below 
+	    low warning level. The status alarm(4) indicates that the Tx power in the
+	    Channel 1 exceeds high alarm level or is below low alarm level. 
+	    If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	    not QSFP+, the status is unknown(1)."
+        ::= { orionFiberEntry 56 }
+
+orionFiberChannel2TXpowerIntegerpart OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The integer part of Tx power in Channel 1 of the QSFP+ 
+	    Fiber module insered into the port. The value is in units of dbm.
+	    If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	    not QSFP+, the integer part of Tx power value in Channel 1 
+	    is -100(means the value is invalid)."
+        ::= { orionFiberEntry 57 }
+
+orionFiberChannel2TXpowerDecimalpart OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The decimal part of Tx power in Channel 1 of the QSFP+ 
+	    Fiber module insered into the port. The value is in units of dbm.
+	    If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	    not QSFP+, the decimal part of Tx power value in Channel 2 
+	    is -100(means the value is invalid)."
+        ::= { orionFiberEntry 58 }
+
+orionFiberChannel2TXpowerStatus OBJECT-TYPE
+        SYNTAX INTEGER {
+            unknown(1),
+            ok(2),
+            warning(3),
+            alarm(4)
+        }
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The status ok(2) indicates that the Tx power in the Channel 2 of QSFP+ is in
+	    the normal level. The status warning(3) indicates that 
+	    the Tx power in the Channel 2 exceeds high warning level or is below 
+	    low warning level. The status alarm(4) indicates that the Tx power in the
+	    Channel 2 exceeds high alarm level or is below low alarm level. 
+	    If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	    not QSFP+, the status is unknown(1)."
+        ::= { orionFiberEntry 59 }
+
+orionFiberChannel3TXpowerIntegerpart OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The integer part of Tx power in Channel 3 of the QSFP+ 
+	    Fiber module insered into the port. The value is in units of dbm.
+	    If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	    not QSFP+, the integer part of Tx power value in Channel 3 
+	    is -100(means the value is invalid)."
+        ::= { orionFiberEntry 60 }
+
+orionFiberChannel3TXpowerDecimalpart OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The decimal part of Tx power in Channel 3 of the QSFP+ 
+	    Fiber module insered into the port. The value is in units of dbm.
+	    If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	    not QSFP+, the decimal part of Tx power value in Channel 3 
+	    is -100(means the value is invalid)."
+        ::= { orionFiberEntry 61 }
+
+orionFiberChannel3TXpowerStatus OBJECT-TYPE
+        SYNTAX INTEGER {
+            unknown(1),
+            ok(2),
+            warning(3),
+            alarm(4)
+        }
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The status ok(2) indicates that the Tx power in the Channel 3 of QSFP+ is in
+	    the normal level. The status warning(3) indicates that 
+	    the Tx power in the Channel 3 exceeds high warning level or is below 
+	    low warning level. The status alarm(4) indicates that the Tx power in the
+	    Channel 3 exceeds high alarm level or is below low alarm level. 
+	    If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	    not QSFP+, the status is unknown(1)."
+        ::= { orionFiberEntry 62 }
+
+orionFiberChannel4TXpowerIntegerpart OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The integer part of Tx power in Channel 4 of the QSFP+ 
+	    Fiber module insered into the port. The value is in units of dbm.
+	    If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	    not QSFP+, the integer part of Tx power value in Channel 4 
+	    is -100(means the value is invalid)."
+        ::= { orionFiberEntry 63 }
+
+orionFiberChannel4TXpowerDecimalpart OBJECT-TYPE
+        SYNTAX INTEGER
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The decimal part of Tx power in Channel 4 of the QSFP+ 
+	    Fiber module insered into the port. The value is in units of dbm.
+	    If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	    not QSFP+, the decimal part of Tx power value in Channel 4 
+	    is -100(means the value is invalid)."
+        ::= { orionFiberEntry 64 }
+
+orionFiberChannel4TXpowerStatus OBJECT-TYPE
+        SYNTAX INTEGER {
+            unknown(1),
+            ok(2),
+            warning(3),
+            alarm(4)
+        }
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The status ok(2) indicates that the Tx power in the Channel 4 of QSFP+ is in
+	    the normal level. The status warning(3) indicates that 
+	    the Tx power in the Channel 4 exceeds high warning level or is below 
+	    low warning level. The status alarm(4) indicates that the Tx power in the
+	    Channel 4 exceeds high alarm level or is below low alarm level. 
+	    If the orionFiberDDMSupportStatus is false or the Fiber module type is 
+	    not QSFP+, the status is unknown(1)."
+        ::= { orionFiberEntry 65 }
+
+orionFiberMIBConformance OBJECT IDENTIFIER ::= { orionFiberMIB 2 }
+orionFiberMIBCompliances OBJECT IDENTIFIER ::= { orionFiberMIBConformance 1 }
+orionFiberMIBGroups      OBJECT IDENTIFIER ::= { orionFiberMIBConformance 2 }
+
+-- ---------------------------------------------------------- --
+-- compliance statements
+-- ---------------------------------------------------------- --
+orionFiberMIBConpliance MODULE-COMPLIANCE
+        STATUS  current
+        DESCRIPTION
+                "The compliance statement for entities which implement
+                the Orion Fiber MIB"
+        MODULE  -- this module
+                MANDATORY-GROUPS { 
+                        orionFiberMIBGroup  
+                }
+         ::= { orionFiberMIBCompliances 1 }
+         
+orionFiberMIBGroup OBJECT-GROUP
+        OBJECTS {
+                orionFiberPortDescr,
+                orionFiberTransceiverType,
+                orionFiberConnectorType,
+                orionFiberWavelength,
+                orionFiberTransferDistanceSMF,
+                orionFiberTransferDistance62point5umOM1,
+                orionFiberTransferDistance62point5um,
+                orionFiberTransferDistance50umOM2,
+                orionFiberTransferDistance50um,
+                orionFiberTransferDistance50umOM3,
+                orionFiberTransferDistanceEBW50um,
+                orionFiberTransferDistanceCopper,
+                orionFiberTransferDistanceCableAssembly,
+                orionFiberDDMSupportStatus,
+                orionFiberSerialNumber,
+                orionFiberTemp,
+                orionFiberTempStatus,
+                orionFiberVoltage,
+                orionFiberVoltageStatus,
+                orionFiberBias,
+                orionFiberBiasStatus,
+                orionFiberChannel1Bias,
+                orionFiberChannel1BiasStatus,
+                orionFiberChannel2Bias,
+                orionFiberChannel2BiasStatus,
+                orionFiberChannel3Bias,
+                orionFiberChannel3BiasStatus,
+                orionFiberChannel4Bias,
+                orionFiberChannel4BiasStatus,
+                orionFiberRXpowerIntegerpart,
+                orionFiberRXpowerDecimalpart,
+                orionFiberRXpowertype,
+                orionFiberRXpowerStatus,
+                orionFiberChannel1RXpowerIntegerpart,
+                orionFiberChannel1RXpowerDecimalpart,
+                orionFiberChannel1RXpowertype,
+                orionFiberChannel1RXpowerStatus,
+                orionFiberChannel2RXpowerIntegerpart,
+                orionFiberChannel2RXpowerDecimalpart,
+                orionFiberChannel2RXpowertype,
+                orionFiberChannel2RXpowerStatus,
+                orionFiberChannel3RXpowerIntegerpart,
+                orionFiberChannel3RXpowerDecimalpart,
+                orionFiberChannel3RXpowertype,
+                orionFiberChannel3RXpowerStatus,
+                orionFiberChannel4RXpowerIntegerpart,
+                orionFiberChannel4RXpowerDecimalpart,
+                orionFiberChannel4RXpowertype,
+                orionFiberChannel4RXpowerStatus,
+                orionFiberTXpowerIntegerpart,
+                orionFiberTXpowerDecimalpart,
+                orionFiberTXpowerStatus,
+                orionFiberChannel1TXpowerIntegerpart,
+                orionFiberChannel1TXpowerDecimalpart,
+                orionFiberChannel1TXpowerStatus,
+                orionFiberChannel2TXpowerIntegerpart,
+                orionFiberChannel2TXpowerDecimalpart,
+                orionFiberChannel2TXpowerStatus,
+                orionFiberChannel3TXpowerIntegerpart,
+                orionFiberChannel3TXpowerDecimalpart,
+                orionFiberChannel3TXpowerStatus,
+                orionFiberChannel4TXpowerIntegerpart,
+                orionFiberChannel4TXpowerDecimalpart,
+                orionFiberChannel4TXpowerStatus
+        }
+        STATUS  current
+        DESCRIPTION
+                "A collection of objects providing Fiber managment."
+        ::= { orionFiberMIBGroups 1 }
+END
