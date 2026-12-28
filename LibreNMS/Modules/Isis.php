@@ -139,7 +139,7 @@ class Isis implements Module
                             $adjacency_data['ISIS-MIB::isisISAdjUsage'] ?? null
                         ));
 
-                        if (! empty($adjacency_data)) {
+                        if ($adjacency_data !== []) {
                             $addresses = $adjacency_data['ISIS-MIB::isisISAdjIPAddrAddress'] ?? [];
                             $addressIndex = array_key_last($addresses);
 

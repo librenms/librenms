@@ -120,7 +120,7 @@ class Secret extends BaseModel
                 $query->whereIntegerInRaw('devices.device_id', \Permissions::devicesForUser($user));
             });
 
-            if (! empty($defaultSecretIds)) {
+            if ($defaultSecretIds !== []) {
                 $query->orWhereIntegerInRaw('secrets.id', $defaultSecretIds);
             }
         });

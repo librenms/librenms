@@ -61,7 +61,7 @@ class SavePollingMethodRequest extends FormRequest
         }
 
         $secretTypes = $method->secretTypes();
-        if (empty($secretTypes)) {
+        if ($secretTypes === []) {
             return $rules;
         }
 
