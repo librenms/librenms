@@ -190,6 +190,11 @@ class YamlDiscoveryDefinition
         }
 
         foreach ($items as $item) {
+            // without rows there is nothing to reference
+            if (isset($item['oid']) && array_all(Arr::wrap($item['oid']), fn (string $oid): bool => empty($walked[$oid]))) {
+                continue;
+            }
+
             foreach (self::references($item) as $oid) {
                 if (! isset($walked[$oid]) && ! isset($columns[$oid]) && (str_contains($oid, '::') || in_array($oid, $knownOids))) {
                     Log::debug("Walking $oid, it is referenced by the yaml");
