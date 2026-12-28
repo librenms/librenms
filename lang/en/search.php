@@ -27,7 +27,7 @@ return [
     'arp_summary' => 'Seen on :devices device(s) / :ports port(s)',
     'packages' => 'Packages',
     'title' => 'Network Search',
-    'page_placeholder' => 'IP, network (10.0.0.0/24), MAC, vendor, hostname...',
+    'page_placeholder' => 'IP, network (10.0.0.0/24), MAC, vendor, hostname, port description...',
     'search' => 'Search',
     'per_page' => 'Per page',
     'error' => 'Search failed',
@@ -52,6 +52,7 @@ return [
         'fdb' => 'Forwarding tables (FDB)',
         'interface' => 'Interface addresses',
         'device' => 'Devices',
+        'port' => 'Port descriptions',
     ],
     'host' => [
         'monitored' => 'This address belongs to a device monitored by LibreNMS.',
@@ -87,7 +88,7 @@ return [
     'not_found' => [
         'title' => 'Not seen',
         'empty_search' => 'No results',
-        'checked' => 'Not in any ARP, IPv6 neighbor or forwarding table, interface or device.',
+        'checked' => 'Not in any ARP, IPv6 neighbor or forwarding table, interface, device or port description.',
         'filtered' => 'Nothing matches with the current filters.',
         'still_possible' => "A host that is off, or that connected since the last discovery, won't appear here.",
         'resolves_to' => 'Resolves to',
@@ -122,6 +123,16 @@ return [
         'network_seen' => ':count of :size addresses seen',
         'not_seen' => ':count not seen',
         'terms_ignored' => 'only the first :count of :total were searched',
+    ],
+    'port_list' => [
+        'summary' => ':count port by description|:count ports by description',
+        'device' => 'Device',
+        'port' => 'Port',
+        'description' => 'Description',
+        'host' => 'Host',
+        'mac' => 'MAC',
+        'vendor' => 'Vendor',
+        'status' => 'Status',
     ],
     'macs_count' => ':count MAC|:count MACs',
 ];

@@ -10,6 +10,7 @@
             filters: @js((object) $filter),
             resultsUrl: @js($resultsUrl),
             macFormat: @js($macFormat),
+            perPage: @js($perPage),
             preferencesUrl: @js(route('preferences.store')),
         })">
         <x-panel>
@@ -50,7 +51,7 @@
 
             <div class="tw:mt-3 tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-x-4 tw:gap-y-2">
                 <x-filter name="network-search" :fields="$filterFields" :initial="$filter" />
-                <div class="tw:flex tw:items-center tw:gap-2 tw:text-sm" x-show="result.mode === 'host' || result.mode === 'list'" x-cloak>
+                <div class="tw:flex tw:items-center tw:gap-2 tw:text-sm" x-show="result.mode === 'host' || result.mode === 'list' || result.ports" x-cloak>
                     <label for="mac-format" class="tw:mb-0 tw:font-normal tw:text-gray-500 tw:dark:text-dark-white-400">{{ __('search.mac_format') }}</label>
                     <select id="mac-format" x-model="macFormat" @change="savePreference('network_search_mac_format', macFormat)"
                             title="{{ __('search.mac_format_keys') }}"
@@ -72,11 +73,10 @@
                 <span class="tw:flex-1" x-show="result.mode === 'list'"></span>
                 <div class="tw:flex tw:items-center tw:gap-2" x-show="result.mode === 'list'">
                     <label for="per-page" class="tw:mb-0 tw:font-normal tw:text-gray-500 tw:dark:text-dark-white-400">{{ __('search.per_page') }}</label>
-                    <select id="per-page" x-model.number="listPerPage" @change="showFirstPage()" class="form-control input-sm tw:w-auto!">
-                        <option value="10">10</option>
-                        <option value="25">25</option>
-                        <option value="50">50</option>
-                        <option value="100">100</option>
+                    <select id="per-page" x-model.number="listPerPage" @change="setPerPage()" class="form-control input-sm tw:w-auto!">
+                        @foreach($perPageOptions as $option)
+                            <option value="{{ $option }}">{{ $option }}</option>
+                        @endforeach
                     </select>
                 </div>
                 {{-- the button has its own page and perPage, the list's are named so they can be read here --}}
@@ -88,6 +88,26 @@
 
         <div x-html="result.html" @click="followPageLink($event)"></div>
 
+        {{-- ports with a matching description have their own pages and export --}}
+        <div x-show="result.ports" x-cloak x-ref="ports" class="tw:mt-4">
+            <x-panel class="tw:mb-0! tw:rounded-b-none!">
+                <x-slot:heading class="tw:flex tw:flex-wrap tw:items-center tw:gap-x-4 tw:gap-y-2 tw:px-4 tw:py-2 tw:text-sm">
+                    <span class="tw:font-semibold tw:flex-1" x-text="result.ports?.summary"></span>
+                    <div class="tw:flex tw:items-center tw:gap-2">
+                        <label for="ports-per-page" class="tw:mb-0 tw:font-normal tw:text-gray-500 tw:dark:text-dark-white-400">{{ __('search.per_page') }}</label>
+                        <select id="ports-per-page" x-model.number="listPerPage" @change="setPerPage()" class="form-control input-sm tw:w-auto!">
+                            @foreach($perPageOptions as $option)
+                                <option value="{{ $option }}">{{ $option }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <x-table-export :export-route="route('search.export.ports')" :filter="$filter" filter-name="network-search" class="tw:shrink-0"
+                                    x-effect="filter = filters; page = portsPage; perPage = listPerPage; params = {q: query}" />
+                </x-slot:heading>
+            </x-panel>
+            <div x-html="result.ports?.html ?? ''" @click="followPageLink($event)"></div>
+        </div>
+
         <div x-show="error" x-cloak class="tw:py-12 tw:text-center tw:text-red-600">{{ __('search.error') }}</div>
     </div>
 @endsection
@@ -97,7 +117,6 @@
         document.addEventListener('alpine:init', () => {
             const RECENT_KEY = 'network-search-recent';
             const RECENT_LIMIT = 5;
-            const DEFAULT_PER_PAGE = 25;
             const MAC_FORMATS = ['colon', 'dash', 'dot', 'bare'];
             const jsonHeaders = {'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest'};
 
@@ -168,7 +187,9 @@
                 loading: false,
                 error: false,
                 listPage: 1,
-                listPerPage: DEFAULT_PER_PAGE,
+                portsPage: 1,
+                listPerPage: options.perPage,
+                savedPerPage: options.perPage,
                 sort: {key: null, dir: 'asc'},
                 macFormat: options.macFormat,
                 recent: [],
@@ -198,6 +219,7 @@
                     if (push) {
                         this.view = null;
                         this.listPage = 1;
+                        this.portsPage = 1;
                     }
                     this.setQuery(this.input.trim());
                     this.remember(this.query);
@@ -220,9 +242,11 @@
                     const url = new URL(window.location);
                     url.searchParams.delete('view');
                     url.searchParams.delete('page');
+                    url.searchParams.delete('ports_page');
                     history.replaceState({}, '', url);
                     if (this.searched || this.hasFilters()) {
                         this.listPage = 1;
+                        this.portsPage = 1;
                         this.setQuery(this.input.trim());
                         this.fetchResults();
                     }
@@ -231,9 +255,16 @@
                     this.sort = {key: key, dir: this.result.sort === key && this.result.dir === 'asc' ? 'desc' : 'asc'};
                     this.showFirstPage();
                 },
+                // remembered for the next visit
+                setPerPage() {
+                    this.savedPerPage = this.listPerPage;
+                    this.savePreference('network_search_per_page', this.listPerPage);
+                    this.showFirstPage();
+                },
                 // after the sort or page size changes
                 showFirstPage() {
                     this.listPage = 1;
+                    this.portsPage = 1;
                     this.updateUrl(true);
                     this.fetchResults();
                 },
@@ -246,12 +277,13 @@
                     const url = LibreNMS.Url.applyNestedParamsToUrl(new URL(link.href), 'filter', this.filters, cleared);
                     history.pushState({}, '', url);
                     this.loadFromUrl();
-                    window.scrollTo({top: 0});
+                    this.$refs.ports.contains(link) ? this.$refs.ports.scrollIntoView() : window.scrollTo({top: 0});
                 },
                 readListOptions() {
                     const params = new URLSearchParams(window.location.search);
                     this.listPage = parseInt(params.get('page')) || 1;
-                    this.listPerPage = parseInt(params.get('per_page')) || DEFAULT_PER_PAGE;
+                    this.portsPage = parseInt(params.get('ports_page')) || 1;
+                    this.listPerPage = parseInt(params.get('per_page')) || this.savedPerPage;
                     this.sort = {key: params.get('sort'), dir: params.get('dir') || 'asc'};
                 },
                 fetchResults() {
@@ -260,7 +292,7 @@
                     this.loading = true;
                     this.error = false;
                     const url = new URL(options.resultsUrl, window.location.origin);
-                    url.search = new URLSearchParams({q: this.query, page: this.listPage, per_page: this.listPerPage});
+                    url.search = new URLSearchParams({q: this.query, page: this.listPage, ports_page: this.portsPage, per_page: this.listPerPage});
                     setParam(url, 'sort', this.sort.key);
                     setParam(url, 'dir', this.sort.dir, Boolean(this.sort.key));
                     setParam(url, 'view', this.view);
@@ -280,7 +312,8 @@
                     url.searchParams.set('q', this.query);
                     setParam(url, 'view', this.view);
                     setParam(url, 'page', this.listPage, this.listPage > 1);
-                    setParam(url, 'per_page', this.listPerPage, this.listPerPage !== DEFAULT_PER_PAGE);
+                    setParam(url, 'ports_page', this.portsPage, this.portsPage > 1);
+                    setParam(url, 'per_page', this.listPerPage, this.listPerPage !== this.savedPerPage);
                     setParam(url, 'sort', this.sort.key);
                     setParam(url, 'dir', this.sort.dir, Boolean(this.sort.key));
                     push ? history.pushState({}, '', url) : history.replaceState({}, '', url);
@@ -338,7 +371,8 @@
                         .filter(token => token.length > 1 && !token.includes('/'));
 
                     return {
-                        text: tokens,
+                        // the whole search first, a port description can have spaces
+                        text: [...new Set([query.trim().toLowerCase(), ...tokens])].filter(needle => needle.length > 1),
                         macs: tokens.map(token => token.replace(/^0x|[:\-. ]/g, '')).filter(token => /^[0-9a-f]{4,12}$/.test(token)),
                     };
                 },

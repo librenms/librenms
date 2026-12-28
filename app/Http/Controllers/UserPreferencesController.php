@@ -28,6 +28,7 @@ namespace App\Http\Controllers;
 
 use App\Data\Graphing\GraphViewOptions;
 use App\Facades\LibrenmsConfig;
+use App\Http\Requests\HostSearchRequest;
 use App\Models\Dashboard;
 use App\Models\Device;
 use App\Models\UserPref;
@@ -126,6 +127,7 @@ class UserPreferencesController extends Controller implements HasMiddleware
             'temp_units' => 'required|in:default,f',
             'hide_dashboard_editor' => 'required|integer',
             'network_search_mac_format' => 'required|in:default,colon,dash,dot,bare',
+            'network_search_per_page' => ['required', 'integer', Rule::in(HostSearchRequest::PER_PAGE)],
             'graph_renderer' => 'required|in:default,js',
             // default forgets them
             'graph_options' => $request->value === 'default' ? 'required' : 'required|array:' . implode(',', GraphViewOptions::PREFERENCES),

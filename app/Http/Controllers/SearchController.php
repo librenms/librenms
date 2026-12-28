@@ -26,6 +26,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\HostSearchRequest;
 use App\Models\Port;
 use App\Models\User;
 use App\Models\UserPref;
@@ -51,6 +52,8 @@ class SearchController extends Controller
             'hasQuery' => $request->has('q'),
             'view' => $request->input('view'),
             'macFormat' => UserPref::getPref($user, 'network_search_mac_format') ?? 'colon',
+            'perPage' => (int) (UserPref::getPref($user, 'network_search_per_page') ?? HostSearchRequest::DEFAULT_PER_PAGE),
+            'perPageOptions' => HostSearchRequest::PER_PAGE,
             'filter' => $request->array('filter'),
             'filterFields' => $this->filterFields(),
             'resultsUrl' => route('search.results'),
@@ -72,6 +75,7 @@ class SearchController extends Controller
                     'fdb' => __('search.source.fdb'),
                     'interface' => __('search.source.interface'),
                     'device' => __('search.source.device'),
+                    'port' => __('search.source.port'),
                 ],
             ],
             [

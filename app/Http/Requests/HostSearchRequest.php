@@ -3,8 +3,10 @@
 namespace App\Http\Requests;
 
 use App\Http\Controllers\Search\HostListQuery;
+use App\Http\Controllers\Search\PortDescriptionQuery;
 use App\Models\Port;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use LibreNMS\Util\SearchTerm;
 
 /**
@@ -12,6 +14,10 @@ use LibreNMS\Util\SearchTerm;
  */
 class HostSearchRequest extends FormRequest
 {
+    public const array PER_PAGE = [10, 25, 50, 100, 250, 500];
+
+    public const int DEFAULT_PER_PAGE = 25;
+
     /** @var list<SearchTerm>|null */
     private ?array $allTerms = null;
 
@@ -23,13 +29,14 @@ class HostSearchRequest extends FormRequest
         return [
             'q' => 'nullable|string|max:8000', // room for a pasted list of addresses
             'page' => 'nullable|integer|min:1',
+            'ports_page' => 'nullable|integer|min:1',
             'sort' => 'nullable|in:ip,mac,seen',
             'dir' => 'nullable|in:asc,desc',
-            'per_page' => 'nullable|integer|in:10,25,50,100',
+            'per_page' => ['nullable', 'integer', Rule::in(self::PER_PAGE)],
             'view' => 'nullable|in:host,locations',
             // the table export button's own parameters
             'export' => 'nullable|in:page,all',
-            'perPage' => 'nullable|integer|in:10,25,50,100',
+            'perPage' => ['nullable', 'integer', Rule::in(self::PER_PAGE)],
             ...Port::filterValidationRules(),
         ];
     }
@@ -81,6 +88,11 @@ class HostSearchRequest extends FormRequest
     public function listQuery(): HostListQuery
     {
         return new HostListQuery($this->terms(), $this->filters(), $this->user());
+    }
+
+    public function portQuery(): PortDescriptionQuery
+    {
+        return new PortDescriptionQuery($this->terms(), $this->filters(), $this->user());
     }
 
     /**
