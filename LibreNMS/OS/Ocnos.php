@@ -4,6 +4,7 @@ namespace LibreNMS\OS;
 
 use App\Facades\PortCache;
 use App\Models\EntPhysical;
+use App\Models\Sensor;
 use App\Models\Transceiver;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -15,6 +16,20 @@ use SnmpQuery;
 class Ocnos extends OS implements EntityPhysicalDiscovery, TransceiverDiscovery
 {
     private ?bool $portBreakoutEnabled = null;
+
+    /**
+     * Limits that are unavailable (-100001) or not applicable (-100002) are not limits
+     */
+    public function discoverSensors(array $types): Collection
+    {
+        return parent::discoverSensors($types)->each(function (Sensor $sensor): void {
+            foreach (Sensor::LIMITS as $limit) {
+                if ($sensor->$limit < -100) {
+                    $sensor->$limit = null;
+                }
+            }
+        });
+    }
 
     public function discoverEntityPhysical(): Collection
     {
