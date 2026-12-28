@@ -48,7 +48,7 @@ trait EntityMib
 
     public function discoverEntityPhysical(): Collection
     {
-        $data = $this->entPhysicalTable();
+        $data = $this->entPhysicalTable()->throwIfConnectionError();
 
         if (! $data->isValid()) {
             return new Collection;
