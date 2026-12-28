@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
 
     /**
@@ -31,18 +33,14 @@ return [
     'database_connection' => null,
 
     /**
-     * The Guzzle client options used by Minishlink\WebPush.
+     * The HTTP client options used to deliver push notifications.
      */
     'client_options' => [],
 
     /**
-     * Google Cloud Messaging.
-     *
-     * @deprecated
+     * The automatic padding in bytes used by Minishlink\WebPush.
+     * Set to false to support Firefox Android with v1 endpoint.
      */
-    'gcm' => [
-        'key' => env('GCM_KEY'),
-        'sender_id' => env('GCM_SENDER_ID'),
-    ],
+    'automatic_padding' => env('WEBPUSH_AUTOMATIC_PADDING', true),
 
 ];

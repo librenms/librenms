@@ -7,12 +7,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::create('ospfv3_areas', function (Blueprint $table) {
+        Schema::create('ospfv3_areas', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('device_id');
             $table->string('ospfv3AreaId', 32);
@@ -32,8 +30,6 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

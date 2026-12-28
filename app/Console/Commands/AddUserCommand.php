@@ -59,11 +59,11 @@ class AddUserCommand extends LnmsCommand
 
     public function handle(): int
     {
-        if (LibrenmsConfig::get('auth_mechanism') !== 'mysql') {
+        if (LibrenmsConfig::get('auth_mechanism') !== 'mysql' && ! LibrenmsConfig::get('auth_fallback_local')) {
             $this->warn(__('commands.user:add.wrong-auth'));
         }
 
-        $availableRoles = Role::pluck('name')->whenEmpty(fn () => collect(['admin', 'global-read', 'user']))->all();
+        $availableRoles = Role::pluck('name')->whenEmpty(fn (): \Illuminate\Support\Collection => collect(['admin', 'global-read', 'user']))->all();
 
         $username = $this->argument('username');
         $password = $this->option('password');
@@ -132,6 +132,9 @@ class AddUserCommand extends LnmsCommand
         return 0;
     }
 
+    /**
+     * @return array<int, \Illuminate\Validation\Rules\Unique|string>
+     */
     private function usernameRules(): array
     {
         return [
@@ -142,6 +145,9 @@ class AddUserCommand extends LnmsCommand
         ];
     }
 
+    /**
+     * @return array<int, Password|string>
+     */
     private function passwordRules(): array
     {
         return [

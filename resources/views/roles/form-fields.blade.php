@@ -56,12 +56,13 @@
     <div class="tw:grid tw:grid-cols-1 tw:md:grid-cols-2 tw:gap-4">
         @foreach($groups as $group => $perms)
             @php
-    $groupPerms = array_map(function ($perm) use ($labels, $group) {
+    $groupPerms = array_map(function ($perm) use ($labels, $group, $risky) {
         $permName = explode('.', $perm)[1] ?? $perm;
         return [
             'name' => $perm,
             'label' => $labels[$group][$permName]['label'] ?? ($labels[$group]['label'] ?? $perm),
-            'description' => $labels[$group][$permName]['description'] ?? ($labels[$group]['description'] ?? '')
+            'description' => $labels[$group][$permName]['description'] ?? ($labels[$group]['description'] ?? ''),
+            'risk' => in_array($perm, $risky) ? ($labels[$group][$permName]['risk'] ?? '') : null,
         ];
     }, $perms);
             @endphp
@@ -83,16 +84,29 @@
                             <label class="tw:flex tw:items-start tw:gap-3 tw:cursor-pointer">
                                 <input type="checkbox" name="permissions[]" value="{{ $p['name'] }}" id="perm-{{ $p['name'] }}"
                                        x-model="permissions"
+                                       :disabled="isRequired('{{ $p['name'] }}')"
                                        class="tw:mt-1 tw:w-4 tw:h-4">
                                 <div class="tw:flex-1">
                                     <div class="tw:font-bold">
                                         {{ $p['label'] }}
+                                        @if($p['risk'] !== null)
+                                            <span class="label label-warning tw:ml-1"><i class="fas fa-triangle-exclamation" aria-hidden="true"></i> {{ __('permissions.rbac.risky') }}</span>
+                                        @endif
                                     </div>
                                     @if($p['description'])
                                         <div class="tw:text-base tw:text-slate-500 tw:dark:text-dark-white-400">
                                             {{ $p['description'] }}
                                         </div>
                                     @endif
+                                    @if($p['risk'])
+                                        <div class="tw:text-base tw:text-amber-700 tw:dark:text-amber-400">
+                                            {{ $p['risk'] }}
+                                        </div>
+                                    @endif
+                                    <div x-show="isRequired('{{ $p['name'] }}')" x-cloak
+                                         class="tw:text-base tw:text-slate-500 tw:dark:text-dark-white-400 tw:italic">
+                                        {{ __('permissions.rbac.required_by_update') }}
+                                    </div>
                                 </div>
                             </label>
                         </div>
@@ -109,6 +123,27 @@
             return {
                 permissions: initialPermissions,
                 search: '',
+                defined: [],
+                init() {
+                    this.defined = Array.from(document.querySelectorAll('input[name=\'permissions[]\']')).map(el => el.value);
+                    this.addRequired();
+                    this.$watch('permissions', () => this.addRequired());
+                },
+                requiredViews() {
+                    return this.permissions
+                        .filter(perm => /\.(update|delete)$/.test(perm))
+                        .map(perm => perm.replace(/\.(update|delete)$/, '.view'))
+                        .filter(view => this.defined.includes(view));
+                },
+                isRequired(perm) {
+                    return this.requiredViews().includes(perm);
+                },
+                addRequired() {
+                    const missing = this.requiredViews().filter(view => !this.permissions.includes(view));
+                    if (missing.length) {
+                        this.permissions = [...new Set([...this.permissions, ...missing])];
+                    }
+                },
                 isPermMatch(permLabel, permDesc, groupName) {
                     if (!this.search) return true;
                     const s = this.search.toLowerCase();

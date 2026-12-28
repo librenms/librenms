@@ -7,12 +7,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::create('cache_locks', function ($table) {
+        Schema::create('cache_locks', function ($table): void {
             $table->string('key')->primary();
             $table->string('owner');
             $table->integer('expiration');
@@ -21,8 +19,6 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

@@ -33,7 +33,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Blade;
 use LibreNMS\Util\IP;
-use LibreNMS\Util\Url;
 
 /**
  * @extends TableController<Route>
@@ -85,13 +84,13 @@ class RoutesTablesController extends TableController
         };
         $showAllRoutes = trim(\Request::input('showAllRoutes'));
         $showProtocols = trim(\Request::input('showProtocols'));
-        if ($showProtocols == 'all') {
+        if ($showProtocols === 'all') {
             $protocols = ['ipv4', 'ipv6'];
         } else {
             $protocols = [$showProtocols];
         }
-        if ($request->device_id && $showAllRoutes == 'false') {
-            $query = Route::hasAccess($request->user())
+        if ($request->device_id && $showAllRoutes === 'false') {
+            return Route::hasAccess($request->user())
                 ->leftJoin('ports', $join)
                 ->where('route.device_id', $request->device_id)
                 ->whereIn('route.inetCidrRouteDestType', $protocols)
@@ -99,16 +98,12 @@ class RoutesTablesController extends TableController
                     ->where('route.device_id', $request->device_id)
                     ->select('updated_at')
                     ->max('updated_at'));
-
-            return $query;
         }
-        if ($request->device_id && $showAllRoutes == 'true') {
-            $query = Route::hasAccess($request->user())
+        if ($request->device_id && $showAllRoutes === 'true') {
+            return Route::hasAccess($request->user())
                 ->leftJoin('ports', $join)
                 ->where('route.device_id', $request->device_id)
                 ->whereIn('route.inetCidrRouteDestType', $protocols);
-
-            return $query;
         }
 
         return Route::hasAccess($request->user())
@@ -167,14 +162,14 @@ class RoutesTablesController extends TableController
             'inetCidrRouteIfIndex' => $model->inetCidrRouteIfIndex == 0 ? 'Undefined' : $model->inetCidrRouteIfIndex,
             'inetCidrRouteMetric1' => $model->inetCidrRouteMetric1,
             'inetCidrRoutePfxLen' => $model->inetCidrRoutePfxLen,
-            'inetCidrRouteDestType' => $model->inetCidrRouteDestType,
+            'inetCidrRouteDestType' => e($model->inetCidrRouteDestType),
         ];
 
         try {
             $obj_inetCidrRouteDest = IP::parse($model->inetCidrRouteDest);
             $item['inetCidrRouteDest'] = $obj_inetCidrRouteDest->compressed();
         } catch (\Exception) {
-            $item['inetCidrRouteDest'] = $model->inetCidrRouteDest;
+            $item['inetCidrRouteDest'] = e($model->inetCidrRouteDest);
         }
 
         $item['inetCidrRouteIfIndex'] = $model->inetCidrRouteIfIndex == 0 ? 'Undefined' : 'IfIndex ' . $model->inetCidrRouteIfIndex;
@@ -186,10 +181,10 @@ class RoutesTablesController extends TableController
             $obj_inetCidrRouteNextHop = IP::parse($model->inetCidrRouteNextHop);
             $item['inetCidrRouteNextHop'] = $obj_inetCidrRouteNextHop->compressed();
         } catch (\Exception) {
-            $item['inetCidrRouteNextHop'] = $model->inetCidrRouteNextHop;
+            $item['inetCidrRouteNextHop'] = e($model->inetCidrRouteNextHop);
         }
         $device = Device::findByIp($model->inetCidrRouteNextHop);
-        if ($device) {
+        if ($device instanceof Device) {
             if ($device->device_id == $model->device_id || in_array($model->inetCidrRouteNextHop, ['127.0.0.1', '::1'])) {
                 $item['inetCidrRouteNextHop'] = Blade::render('<x-device-link :device="$device">localhost</x-device-link>', ['device' => $device]);
             } else {
@@ -197,19 +192,19 @@ class RoutesTablesController extends TableController
             }
         }
 
-        $item['inetCidrRouteProto'] = $model->inetCidrRouteProto;
+        $item['inetCidrRouteProto'] = e($model->inetCidrRouteProto);
         if ($model->inetCidrRouteProto && $model::$translateProto[$model->inetCidrRouteProto]) {
             $item['inetCidrRouteProto'] = $model::$translateProto[$model->inetCidrRouteProto];
         }
 
-        $item['inetCidrRouteType'] = $model->inetCidrRouteType;
+        $item['inetCidrRouteType'] = e($model->inetCidrRouteType);
         if ($model->inetCidrRouteType && $model::$translateType[$model->inetCidrRouteType]) {
             $item['inetCidrRouteType'] = $model::$translateType[$model->inetCidrRouteType];
         }
 
         $item['context_name'] = '[global]';
         if ($model->context_name != '') {
-            $item['context_name'] = '<a href="' . Url::generate(['page' => 'routing', 'protocol' => 'vrf', 'vrf' => $model->context_name]) . '">' . htmlspecialchars((string) $model->context_name) . '</a>';
+            $item['context_name'] = '<a href="' . route('routing.vrf', ['vrf' => $model->context_name]) . '">' . htmlspecialchars((string) $model->context_name) . '</a>';
         }
 
         return $item;

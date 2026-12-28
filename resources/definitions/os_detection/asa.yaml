@@ -1,7 +1,9 @@
 os: asa
 group: cisco
 text: 'Cisco ASA'
-ifname: true
+ports:
+    label:
+        source: ifName
 type: firewall
 icon: cisco
 over:
@@ -24,7 +26,6 @@ poller_modules:
 discovery_modules:
     arp-table: false
     bgp-peers: false
-    cisco-vrf-lite: false
     ntp: false
     stp: false
     ucd-diskio: false

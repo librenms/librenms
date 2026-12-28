@@ -121,8 +121,8 @@ class SocialiteController extends Controller
             $this->setRolesFromClaim($provider, $user);
 
             return redirect()->intended();
-        } catch (AuthenticationException $e) {
-            toast()->error($e->getMessage());
+        } catch (AuthenticationException $authenticationException) {
+            toast()->error($authenticationException->getMessage());
 
             return redirect()->route('login')->with('block_auto_redirect', true);
         }
@@ -170,7 +170,7 @@ class SocialiteController extends Controller
         $scopeValues = $claimField !== null
             ? Arr::wrap($attributes[$claimField] ?? [])
             : collect($attributes)
-                ->filter(fn ($values, $name) => collect($scopes)->contains(fn ($scope) => str_contains((string) $name, (string) $scope)))
+                ->filter(fn ($values, $name) => collect($scopes)->contains(fn ($scope): bool => str_contains((string) $name, (string) $scope)))
                 ->flatten()
                 ->all();
 

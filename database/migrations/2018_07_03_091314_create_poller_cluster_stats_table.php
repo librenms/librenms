@@ -7,12 +7,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::create('poller_cluster_stats', function (Blueprint $table) {
+        Schema::create('poller_cluster_stats', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('parent_poller')->default(0);
             $table->string('poller_type', 64)->default('');
@@ -27,8 +25,6 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

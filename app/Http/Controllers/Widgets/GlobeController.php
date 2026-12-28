@@ -51,7 +51,6 @@ class GlobeController extends WidgetController
     }
 
     /**
-     * @param  Request  $request
      * @return View
      */
     public function getView(Request $request): string|View
@@ -72,15 +71,15 @@ class GlobeController extends WidgetController
 
             if ($data['markers'] == 'devices') {
                 $count = $location->devices->count();
-                [$devices_down, $devices_up] = $location->devices->partition(fn ($device) => $device->disabled == 0 && $device->ignore == 0 && $device->status == 0);
+                [$devices_down, $devices_up] = $location->devices->partition(fn ($device): bool => $device->disabled == 0 && $device->ignore == 0 && $device->status == 0);
                 $up = $devices_up->count();
-                $down_items = $devices_down->map(fn ($device) => htmlentities((string) $device->displayName()) . ' DOWN');
+                $down_items = $devices_down->map(fn ($device): string => htmlentities((string) $device->display) . ' DOWN');
             } elseif ($data['markers'] == 'ports') {
                 foreach ($location->devices as $device) {
-                    [$ports_down, $ports_up] = $device->ports->partition(fn ($port) => $port->ifOperStatus != IfOperStatus::Up && $port->ifAdminStatus == IfOperStatus::Up);
+                    [$ports_down, $ports_up] = $device->ports->partition(fn ($port): bool => $port->ifOperStatus != IfOperStatus::Up && $port->ifAdminStatus == IfOperStatus::Up);
                     $count += $device->ports->count();
                     $up += $ports_up->count();
-                    $down_items = $ports_down->map(fn ($port) => htmlentities((string) $device->displayName()) . '/' . htmlentities((string) $port->getShortLabel()) . ' DOWN');
+                    $down_items = $ports_down->map(fn ($port): string => htmlentities((string) $device->display) . '/' . htmlentities((string) $port->getShortLabel()) . ' DOWN');
                 }
             }
 

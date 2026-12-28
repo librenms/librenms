@@ -22,6 +22,7 @@ $stack ??= '';
 $rrd_optionsb = [];
 $aggr_in ??= '';
 $aggr_out ??= '';
+$descr ??= '';
 
 $i = 0;
 if ($width > '1500') {
@@ -36,7 +37,10 @@ if ($width > '1500') {
 
 $unit_text = 'Bits/sec';
 
-if (! $noagg || ! $nodetails) {
+// aggregating needs at least two series
+$show_aggregate = ! $noagg && count($rrd_list ?? []) > 1;
+
+if ($show_aggregate || ! $nodetails) {
     if ($width > '500') {
         $rrd_options[] = sprintf('COMMENT:%s', substr(str_pad($unit_text, $descr_len + 5), 0, $descr_len + 5));
         $rrd_options[] = sprintf('COMMENT:%12s', 'Current');
@@ -58,16 +62,16 @@ if (! $noagg || ! $nodetails) {
 $iter = 0;
 $descr_out = '';
 foreach ($rrd_list as $rrd) {
-    if (! \App\Facades\LibrenmsConfig::get("graph_colours.$colours_in.$iter") || ! \App\Facades\LibrenmsConfig::get("graph_colours.$colours_out.$iter")) {
+    if (! App\Facades\LibrenmsConfig::get("graph_colours.$colours_in.$iter") || ! App\Facades\LibrenmsConfig::get("graph_colours.$colours_out.$iter")) {
         $iter = 0;
     }
 
-    $colour_in = \App\Facades\LibrenmsConfig::get("graph_colours.$colours_in.$iter");
-    $colour_out = \App\Facades\LibrenmsConfig::get("graph_colours.$colours_out.$iter");
+    $colour_in = App\Facades\LibrenmsConfig::get("graph_colours.$colours_in.$iter");
+    $colour_out = App\Facades\LibrenmsConfig::get("graph_colours.$colours_out.$iter");
 
     if (! $nodetails) {
-        $descr = \LibreNMS\Data\Store\Rrd::fixedSafeDescr($rrd['descr_in'] ?? $rrd['descr'] ?? '', $descr_len) . '  In';
-        $descr_out = \LibreNMS\Data\Store\Rrd::fixedSafeDescr($rrd['descr_out'] ?? '', $descr_len) . ' Out';
+        $descr = LibreNMS\Data\Store\Rrd::fixedSafeDescr($rrd['descr_in'] ?? $rrd['descr'] ?? '', $descr_len) . '  In';
+        $descr_out = LibreNMS\Data\Store\Rrd::fixedSafeDescr($rrd['descr_out'] ?? '', $descr_len) . ' Out';
     }
 
     $rrd_options[] = 'DEF:' . $in . $i . '=' . $rrd['filename'] . ':' . $ds_in . ':AVERAGE';
@@ -132,7 +136,7 @@ foreach ($rrd_list as $rrd) {
     $iter++;
 }
 
-if (! $noagg) {
+if ($show_aggregate) {
     $rrd_options[] = 'CDEF:aggr' . $in . 'bytes=' . $aggr_in . ',ADDNAN';
     $rrd_options[] = 'CDEF:aggr' . $out . 'bytes=' . $aggr_out . ',ADDNAN';
     $rrd_options[] = 'CDEF:aggrinbits=aggrinbytes,' . $multiplier . ',*';

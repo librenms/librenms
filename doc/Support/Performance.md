@@ -144,6 +144,24 @@ recursive DNS instance on the LibreNMS server. You can use
 pdns-recursor. Then configure `/etc/resolv.conf` to send queries to
 127.0.0.1.
 
+## Ports module version 2
+
+Version 2 reduces polling overhead by moving infrequently changing
+port attributes to discovery. Link status and speed are still polled,
+so a speed drop such as 1Gbps to 100Mbps shows at the next poll.
+
+Version 1 is the default. To try version 2, enable it and
+run discovery before the first poll:
+
+```bash
+lnms config:set ports.version 2
+lnms device:discover -m ports all
+```
+
+Existing ports and historical data are preserved.
+
+To revert to version 1, set `ports.version` back to `1`.
+
 ## Per port polling
 
 By default, the ports polling module walks ifXEntry and some items from
@@ -152,12 +170,12 @@ LibreNMS therefore collects data for a deleted port and for a disabled
 port. The walks are fast, so this behaviour is usually acceptable. It
 is not optimal on a device with many ports where a large percentage is
 deleted or disabled. For such a device, enable "selected port polling"
-under edit device -> misc. You can also enable it globally, but we do
+under edit device -> Port Settings. You can also enable it globally, but we do
 **not** recommend this:
 
 !!! setting "poller/ports"
     ```bash
-    lnms config:set polling.selected_ports true
+    lnms config:set ports.selected_polling true
     ```
 
 We do not recommend the global setting, because it increases the CPU
@@ -165,25 +183,8 @@ use of your poller. You can also set the option for one OS:
 
 !!! setting "poller/ports"
     ```bash
-    lnms config:set os.ios.polling.selected_ports true
+    lnms config:set os.ios.ports.selected_polling true
     ```
-
-Run `./scripts/collect-port-polling.php` as the `librenms` user. The
-script polls your devices with full polling and with selective polling.
-It then shows a table with the difference. It can also enable or
-disable selected ports polling for the devices with a benefit. The
-script does not repeat this analysis. It updates the setting only at
-each run. These options are available:
-
-```bash
--h <device id> | <device hostname wildcard>  Poll single device or wildcard hostname
--e <percentage>                              Enable/disable selected ports polling for devices which would benefit <percentage> from a change
-```
-
-To set selected port polling on the devices with a change of **10% or
-more**, run `./scripts/collect-port-polling.php -e 10`. The script uses
-a second condition. The change in the polling time must also be more
-than one second.
 
 ## Web interface
 

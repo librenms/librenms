@@ -34,10 +34,11 @@ use App\Models\Service;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
-use LibreNMS\Util\Url;
 
 class AvailabilityMapController extends WidgetController
 {
+    private const array STATE_ORDER = ['down' => 0, 'warn' => 1, 'ignored-down' => 2, 'maintenance' => 3, 'up' => 4, 'ignored-up' => 5, 'disabled' => 6];
+
     protected string $name = 'availability-map';
 
     public function __construct()
@@ -102,10 +103,12 @@ class AvailabilityMapController extends WidgetController
             // parse state and count
             [$state_name, $class] = $this->parseDeviceState($device, $uptime_warn);
             $totals[$state_name]++;
+            $sort_state = $state_name;
 
             if ($check_maintenance && $device->isUnderMaintenance()) {
                 $class = 'label-default';
                 $totals['maintenance']++;
+                $sort_state = $settings['type'] == 1 ? $state_name : 'maintenance';
             }
 
             if ($settings['type'] == 1) {
@@ -114,7 +117,8 @@ class AvailabilityMapController extends WidgetController
 
             $data[] = [
                 'status' => $device->status,
-                'link' => Url::deviceUrl($device),
+                'state' => $sort_state,
+                'link' => route('device.overview', ['device' => $device]),
                 'tooltip' => $this->getDeviceTooltip($device, $state_name),
                 'label' => $this->getDeviceLabel($device, $state_name), // add another field for the selected label
                 'labelClass' => $class,
@@ -160,7 +164,8 @@ class AvailabilityMapController extends WidgetController
 
             $data[] = [
                 'status' => $service->service_status,
-                'link' => Url::deviceUrl($service->device),
+                'state' => $state_name,
+                'link' => route('device.overview', ['device' => $service->device_id]),
                 'tooltip' => $this->getServiceTooltip($service),
                 'label' => $this->getServiceLabel($service),
                 'labelClass' => $class,
@@ -172,13 +177,15 @@ class AvailabilityMapController extends WidgetController
         return [$data, $totals];
     }
 
+    /**
+     * @param  mixed[][]  $data
+     */
     private function sort(array &$data): void
     {
         match ($this->getSettings()['order_by']) {
-            'status' => usort($data, fn ($l, $r) => ($l['status'] <=> $r['status']) ?: strcasecmp((string) $l['label'], (string) $r['label'])),
-            'label' => usort($data, fn ($l, $r) => strcasecmp((string) $l['label'], (string) $r['label'])),
-            // device display name (tooltip starts with the display name)
-            default => usort($data, fn ($l, $r) => strcasecmp((string) $l['tooltip'], (string) $r['tooltip']) ?: strcasecmp((string) $l['label'], (string) $r['label'])),
+            'status' => usort($data, fn (array $l, array $r): int => (self::STATE_ORDER[$l['state']] <=> self::STATE_ORDER[$r['state']]) ?: strcasecmp((string) $l['label'], (string) $r['label'])),
+            'label' => usort($data, fn (array $l, array $r): int => strcasecmp((string) $l['label'], (string) $r['label'])),
+            default => usort($data, fn (array $l, array $r): int => strcasecmp((string) $l['tooltip'], (string) $r['tooltip']) ?: strcasecmp((string) $l['label'], (string) $r['label'])),
         };
     }
 
@@ -199,7 +206,7 @@ class AvailabilityMapController extends WidgetController
     {
         $choice = (int) ($this->getSettings()['color_only_select'] ?? 0);
 
-        if ($choice == 1) {
+        if ($choice === 1) {
             return '';
         }
 
@@ -208,7 +215,7 @@ class AvailabilityMapController extends WidgetController
 
     private function getDeviceTooltip(Device $device, string $state_name): string
     {
-        $tooltip = $device->displayName();
+        $tooltip = $device->display;
 
         if (! $device->status && ! $device->last_polled) {
             $time = __('Never polled');
@@ -217,7 +224,7 @@ class AvailabilityMapController extends WidgetController
         }
 
         if ($time) {
-            $tooltip .= ' - ' . ($state_name == 'down' ? 'downtime ' : '') . $time;
+            $tooltip .= ' - ' . ($state_name === 'down' ? 'downtime ' : '') . $time;
         }
 
         return $tooltip;
@@ -225,7 +232,8 @@ class AvailabilityMapController extends WidgetController
 
     private function getServiceTooltip(Service $service): string
     {
-        $tooltip = $service->device->displayName() . ' [' . $service->service_type . ']';
+        $device = $service->device;
+        $tooltip = $device->display . ' [' . $service->service_type . ']';
 
         $description = $service->service_name ?: $service->service_desc;
         if ($description) {

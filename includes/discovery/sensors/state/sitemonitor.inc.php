@@ -23,6 +23,9 @@
  * @copyright  2020 Josh Baird
  * @author     Josh Baird <joshbaird@gmail.com>
  */
+
+use LibreNMS\Enum\SensorType;
+
 $switch = SnmpQuery::get('.1.3.6.1.4.1.32050.2.1.26.5.3')->value();
 
 if ($switch) {
@@ -37,17 +40,13 @@ if ($switch) {
     $sensor_index = 3;
     discover_sensor(
         null,
-        'state',
+        SensorType::State,
         $device,
         '.1.3.6.1.4.1.32050.2.1.26.5.3',
         $sensor_index,
         $state_name,
         'Switch Input',
         1,
-        1,
-        null,
-        null,
-        null,
-        null
+        1
     );
 }

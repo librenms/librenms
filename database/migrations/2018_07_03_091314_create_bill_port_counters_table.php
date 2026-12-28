@@ -7,12 +7,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::create('bill_port_counters', function (Blueprint $table) {
+        Schema::create('bill_port_counters', function (Blueprint $table): void {
             $table->unsignedInteger('port_id');
             $table->timestamp('timestamp')->useCurrent();
             $table->bigInteger('in_counter')->nullable();
@@ -26,8 +24,6 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

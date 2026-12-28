@@ -8,12 +8,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::table('isis_adjacencies', function (Blueprint $table) {
+        Schema::table('isis_adjacencies', function (Blueprint $table): void {
             $table->integer('port_id')->nullable()->change();
             $table->string('isisISAdjNeighSysType', 128)->nullable()->change();
             $table->string('isisISAdjNeighSysID', 128)->nullable()->change();
@@ -27,12 +25,10 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {
-        Schema::table('isis_adjacencies', function (Blueprint $table) {
+        Schema::table('isis_adjacencies', function (Blueprint $table): void {
             $table->integer('port_id')->change();
             $table->string('isisISAdjNeighSysType', 128)->change();
             $table->string('isisISAdjNeighSysID', 128)->change();

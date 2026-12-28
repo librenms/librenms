@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'stp_info' => 'Informações da Instância STP',
     'stp_ports' => 'Portas STP',

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Factories;
 
 use App\Models\Device;
@@ -11,8 +13,6 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class HrDeviceFactory extends Factory
 {
-    protected $model = HrDevice::class;
-
     public function definition(): array
     {
         return [

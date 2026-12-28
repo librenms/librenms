@@ -26,7 +26,10 @@
 
 namespace LibreNMS\OS;
 
+use App\Models\Device;
+use App\Models\Sensor;
 use LibreNMS\Device\WirelessSensor;
+use LibreNMS\Enum\SensorType;
 use LibreNMS\Enum\WirelessSensorType;
 use LibreNMS\Interfaces\Discovery\OSDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessFrequencyDiscovery;
@@ -35,6 +38,7 @@ use LibreNMS\Interfaces\Discovery\Sensors\WirelessRateDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessRssiDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessSnrDiscovery;
 use LibreNMS\OS;
+use SnmpQuery;
 
 class AviatWtm extends OS implements
     OSDiscovery,
@@ -44,16 +48,78 @@ class AviatWtm extends OS implements
     WirelessSnrDiscovery,
     WirelessPowerDiscovery
 {
+    public function discoverOS(Device $device): void
+    {
+        parent::discoverOS($device);
+
+        if (empty($device->version)) {
+            $entities = $this->entPhysicalTable()->table(1);
+
+            $fallback = null;
+            foreach ($entities as $entity) {
+                $version = trim((string) ($entity['entPhysicalSoftwareRev'] ?? ''));
+                if ($version === '') {
+                    continue;
+                }
+
+                if (str_ends_with(trim((string) ($entity['entPhysicalName'] ?? '')), '/SPM')) {
+                    $device->version = $version;
+
+                    return;
+                }
+
+                $fallback ??= $version;
+            }
+
+            if ($fallback !== null) {
+                $device->version = $fallback;
+            }
+        }
+    }
+
+    /**
+     * AOS 6.x sets both entPhySensorScale and entPhySensorPrecision for the same scale,
+     * and emits 1000000000 for RFC 3433 overflow sentinel readings.
+     */
+    protected function entitySensor(Sensor $sensor, array $entry): ?Sensor
+    {
+        $rawValue = $entry['entPhySensorValue'] ?? null;
+        if ($rawValue == 1000000000) {
+            return null;
+        }
+
+        $scaleName = $entry['entPhySensorScale'] ?? null;
+        $precision = $entry['entPhySensorPrecision'] ?? null;
+        if ($scaleName !== null && $scaleName !== 'units' && is_numeric($precision) && $precision > 0 && is_numeric($rawValue)) {
+            $scale = self::entitySensorScale($scaleName, 0);
+            if ($scale === null) {
+                return null;
+            }
+
+            [$divisor, $multiplier] = $scale;
+            $current = $rawValue * $multiplier / $divisor;
+            if ($sensor->sensor_class === SensorType::Temperature->value && $current > 200) {
+                return null;
+            }
+
+            $sensor->sensor_divisor = $divisor;
+            $sensor->sensor_multiplier = $multiplier;
+            $sensor->sensor_current = $current;
+        }
+
+        return $sensor;
+    }
+
     /**
      * Discover wireless tx or rx power. This is in dBm. Type is power.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array
+     * @return WirelessSensor[]
      */
-    public function discoverWirelessFrequency()
+    public function discoverWirelessFrequency(): array
     {
         $sensors = [];
-        $name = $this->getCacheByIndex('entPhysicalName', 'ENTITY-MIB');
+        $name = SnmpQuery::cache()->walk('ENTITY-MIB::entPhysicalName')->pluck();
         $frequency = snmpwalk_cache_oid($this->getDeviceArray(), 'aviatRfFreqTx', [], 'AVIAT-RF-MIB:');
         foreach ($frequency as $index => $data) {
             $sensors[] = new WirelessSensor(
@@ -62,7 +128,7 @@ class AviatWtm extends OS implements
                 ".1.3.6.1.4.1.2509.9.5.2.1.1.1.$index",
                 'aviat-wtm-carrier-tx-freq',
                 $index,
-                "TX Frequency ({$name[$index]})",
+                'TX Frequency (' . ($name[$index] ?? '') . ')',
                 $data['aviatRfFreqTx'],
                 1,
                 1000
@@ -76,12 +142,12 @@ class AviatWtm extends OS implements
      * Discover wireless tx or rx capacity. This is in bps. Type is rate.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array
+     * @return WirelessSensor[]
      */
-    public function discoverWirelessRate()
+    public function discoverWirelessRate(): array
     {
         $sensors = [];
-        $name = $this->getCacheByIndex('entPhysicalName', 'ENTITY-MIB');
+        $name = SnmpQuery::cache()->walk('ENTITY-MIB::entPhysicalName')->pluck();
 
         $tx = snmpwalk_cache_oid($this->getDeviceArray(), 'aviatModemCurCapacityTx', [], 'AVIAT-MODEM-MIB');
         foreach ($tx as $index => $data) {
@@ -91,7 +157,7 @@ class AviatWtm extends OS implements
                 ".1.3.6.1.4.1.2509.9.3.2.1.1.11.$index",
                 'aviat-wtm-carrier-tx-rate',
                 $index,
-                "TX Capacity ({$name[$index]})",
+                'TX Capacity (' . ($name[$index] ?? '') . ')',
                 $data['aviatModemCurCapacityTx'],
                 1000
             );
@@ -105,7 +171,7 @@ class AviatWtm extends OS implements
                 ".1.3.6.1.4.1.2509.9.3.2.1.1.12.$index",
                 'aviat-wtm-carrier-rx-rate',
                 $index,
-                "TX Capacity ({$name[$index]})",
+                'RX Capacity (' . ($name[$index] ?? '') . ')',
                 $data['aviatModemCurCapacityRx'],
                 1000
             );
@@ -118,12 +184,12 @@ class AviatWtm extends OS implements
      * Discover wireless tx or rx RSL. This is in dbm. Type is rssi.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array
+     * @return WirelessSensor[]
      */
-    public function discoverWirelessRssi()
+    public function discoverWirelessRssi(): array
     {
         $sensors = [];
-        $name = $this->getCacheByIndex('entPhysicalName', 'ENTITY-MIB');
+        $name = SnmpQuery::cache()->walk('ENTITY-MIB::entPhysicalName')->pluck();
         $rsl = snmpwalk_cache_oid($this->getDeviceArray(), 'aviatRxPerformRslReadingCurrent', [], 'AVIAT-RXPERFORMANCE-MIB');
 
         foreach ($rsl as $index => $data) {
@@ -133,7 +199,7 @@ class AviatWtm extends OS implements
                 ".1.3.6.1.4.1.2509.9.15.2.2.1.4.$index",
                 'aviat-wtm-carrier-rsl',
                 $index,
-                "RSL ({$name[$index]})",
+                'RSL (' . ($name[$index] ?? '') . ')',
                 $data['aviatRxPerformRslReadingCurrent'],
                 1,
                 10
@@ -147,12 +213,12 @@ class AviatWtm extends OS implements
      * Discover wireless SNR (CINR). This is in dbm. Type is snr.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array
+     * @return WirelessSensor[]
      */
-    public function discoverWirelessSnr()
+    public function discoverWirelessSnr(): array
     {
         $sensors = [];
-        $name = $this->getCacheByIndex('entPhysicalName', 'ENTITY-MIB');
+        $name = SnmpQuery::cache()->walk('ENTITY-MIB::entPhysicalName')->pluck();
         $snr = snmpwalk_cache_oid($this->getDeviceArray(), 'aviatRxPerformCinrReadingCurrent', [], 'AVIAT-RXPERFORMANCE-EX-MIB');
 
         foreach ($snr as $index => $data) {
@@ -162,7 +228,7 @@ class AviatWtm extends OS implements
                 ".1.3.6.1.4.1.2509.9.33.2.2.1.3.$index",
                 'aviat-wtm-carrier-snr',
                 $index,
-                "SNR ({$name[$index]})",
+                'SNR (' . ($name[$index] ?? '') . ')',
                 $data['aviatRxPerformCinrReadingCurrent'],
                 1,
                 10
@@ -176,12 +242,12 @@ class AviatWtm extends OS implements
      * Discover wireless TX power. This is in dbm. Type is power.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array
+     * @return WirelessSensor[]
      */
-    public function discoverWirelessPower()
+    public function discoverWirelessPower(): array
     {
         $sensors = [];
-        $name = $this->getCacheByIndex('entPhysicalName', 'ENTITY-MIB');
+        $name = SnmpQuery::cache()->walk('ENTITY-MIB::entPhysicalName')->pluck();
         $power = snmpwalk_cache_oid($this->getDeviceArray(), 'aviatRxPerformTxpowReadingCurrent', [], 'AVIAT-RXPERFORMANCE-EX-MIB');
 
         foreach ($power as $index => $data) {
@@ -191,7 +257,7 @@ class AviatWtm extends OS implements
                 ".1.3.6.1.4.1.2509.9.33.2.2.1.7.$index",
                 'aviat-wtm-carrier-txpower',
                 $index,
-                "TX Power ({$name[$index]})",
+                'TX Power (' . ($name[$index] ?? '') . ')',
                 $data['aviatRxPerformTxpowReadingCurrent'],
                 1,
                 10

@@ -1,6 +1,8 @@
 <?php
 
-require_once 'includes/systemd-shared.inc.php';
+declare(strict_types=1);
+
+require 'includes/systemd-shared.inc.php';
 
 $rrdArray = [];
 $state_type = 'load';

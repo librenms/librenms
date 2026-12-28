@@ -7,12 +7,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::create('service_templates', function (Blueprint $table) {
+        Schema::create('service_templates', function (Blueprint $table): void {
             $table->increments('id');
             $table->text('ip')->nullable()->default(null);
             $table->string('type');
@@ -37,8 +35,6 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature;
 
 use App\Models\Device;
@@ -10,7 +12,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use LibreNMS\Tests\TestCase;
 
-class ArpSearchTest extends TestCase
+final class ArpSearchTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -88,7 +90,11 @@ class ArpSearchTest extends TestCase
             ->assertJsonPath('groups.0.type', 'arp_tables');
 
         $url = $response->json('groups.0.results.0.url');
-        $this->assertStringContainsString('/device/' . $device->device_id . '/ports/view=nd', $url);
+        $this->assertSame('/device/' . $device->device_id . '/ports', parse_url($url, PHP_URL_PATH));
+        $this->assertSame('view=nd', parse_url($url, PHP_URL_QUERY));
+
+        $this->get($url . '&perPage=32')
+            ->assertSee(route('table.ipv6-nd'));
     }
 
     public function test_search_arp_subtitle_shows_device_and_port(): void

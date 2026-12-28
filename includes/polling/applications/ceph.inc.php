@@ -20,7 +20,7 @@ if (isset($ceph_data)) {
         }
         [$section, $data] = explode('>', $section);
 
-        if ($section == 'poolstats') {
+        if ($section === 'poolstats') {
             $rrd_def = RrdDefinition::make()
                 ->addDataset('ops', 'GAUGE', 0)
                 ->addDataset('wrbytes', 'GAUGE', 0)
@@ -47,7 +47,7 @@ if (isset($ceph_data)) {
                 ];
                 app('Datastore')->put($device, 'app', $tags, $fields);
             }
-        } elseif ($section == 'osdperformance') {
+        } elseif ($section === 'osdperformance') {
             $rrd_def = RrdDefinition::make()
                 ->addDataset('apply_ms', 'GAUGE', 0)
                 ->addDataset('commit_ms', 'GAUGE', 0);
@@ -72,7 +72,7 @@ if (isset($ceph_data)) {
                 ];
                 app('Datastore')->put($device, 'app', $tags, $fields);
             }
-        } elseif ($section == 'df') {
+        } elseif ($section === 'df') {
             $rrd_def = RrdDefinition::make()
                 ->addDataset('avail', 'GAUGE', 0)
                 ->addDataset('used', 'GAUGE', 0)

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'title' => '대시보드',
     'deleted_user' => '삭제된 사용자',

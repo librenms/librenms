@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * LibreNMS module to display Cisco Class-Based QoS Details
  *

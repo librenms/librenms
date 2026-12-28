@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -13,7 +15,7 @@ class DeviceGroupFactory extends Factory
     public function definition(): array
     {
         return [
-            'name' => $this->faker->domainWord(),
+            'name' => $this->faker->domainWord() . '-' . $this->faker->unique()->numberBetween(1, 999999),
             'desc' => $this->faker->text(255),
             'type' => 'static',
         ];

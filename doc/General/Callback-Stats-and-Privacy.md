@@ -52,8 +52,9 @@ LibreNMS removes all the data that you sent on the next submission.
 
 ### How often is data submitted?
 
-LibreNMS sends the data one time each day as part of `daily.sh`.
-If you disable `daily.sh`, an opt-in has no effect.
+LibreNMS sends the data one time each day from the scheduler, at a
+time picked for your install. If the scheduler does not run, an opt-in
+has no effect.
 
 ### Where can I see the data I submitted?
 
@@ -73,4 +74,4 @@ Opt back in before the next run of `daily.sh`. All your existing data
 stays.
 
 If you have more questions, ask on our [discord
-server](https://t.libren.ms/discord) or on the community forum.
+server](https://discord.com/invite/librenms) or on the community forum.

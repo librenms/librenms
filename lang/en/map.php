@@ -1,10 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'custom' => [
         'title' => [
             'edit_dialog' => 'Select Custom Map To Edit',
-            'create' => 'Create New Custom Map',
             'view' => ':name | Custom Map',
             'edit' => 'Edit Custom Map',
             'manage' => 'Manage Custom Maps',
@@ -76,7 +77,6 @@ return [
                 'list' => 'Return to map list',
                 'unsavedchanges' => 'You have unsaved changes. Press confirm to discard the changes and return to the map list. Press cancel to return to the editor.',
                 'edit' => 'Edit Map Settings',
-                'rerender' => 'Re-Render Map',
                 'save' => 'Save Map',
                 'legend' => [
                     'customcolours' => 'Custom Colors',
@@ -91,7 +91,6 @@ return [
                 ],
                 'legend_title' => 'Legend Settings',
                 'legend_toggle' => 'Toggle Legend',
-                'zoom' => 'Pan and Zoom',
                 'dragnodes' => 'Move Nodes',
                 'physics' => 'Physics Engine',
             ],
@@ -193,7 +192,17 @@ return [
                     'curvedCW' => 'Curved Clockwise',
                     'curvedCCW' => 'Curved Counter Clockwise',
                     'cubicBezier' => 'Cubic Bezier',
+                    'angled' => 'Angled',
                 ],
+                'arrow_type' => 'Arrow Style',
+                'arrow_options' => [
+                    'arrow' => 'Arrow',
+                    'vee' => 'Small Arrow',
+                    'bar' => 'Bar',
+                    'circle' => 'Circle',
+                    'none' => 'None',
+                ],
+                'arrow_scale' => 'Arrow Size',
                 'show_usage_percent' => 'Show percent usage',
                 'show_usage_bps' => 'Show bps usage',
                 'text_align' => 'Text Alignment',
@@ -205,6 +214,10 @@ return [
                 ],
                 'label' => 'Label',
                 'recenter' => 'Recenter Line',
+                'add_waypoint' => 'Add Waypoint',
+                'remove_waypoint' => 'Remove Waypoint',
+                'waypoint_limit' => 'A link can have at most :max waypoints on each side',
+                'waypoint_help' => 'Right-click a link on the map to add a waypoint where you clicked. Right-click a waypoint dot to remove it, or drag it to move it',
             ],
             'validate' => [
                 'width_format' => 'Width must be a number followed by px or %',

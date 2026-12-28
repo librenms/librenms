@@ -3,8 +3,9 @@ text: ArbOS
 type: network
 icon: arbor
 group: arbor
-ifXmcbc: true
-ifname: true
+ports:
+    label:
+        source: ifName
 over:
     - { graph: device_bits, text: 'Device Traffic' }
     - { graph: device_processor, text: 'CPU Usage' }

@@ -7,12 +7,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::create('ipv4_addresses', function (Blueprint $table) {
+        Schema::create('ipv4_addresses', function (Blueprint $table): void {
             $table->increments('ipv4_address_id');
             $table->string('ipv4_address', 32);
             $table->integer('ipv4_prefixlen');
@@ -24,8 +22,6 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

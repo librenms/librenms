@@ -35,15 +35,18 @@ class IsisAdjacencyPolicy
 
     /**
      * Determine whether the user can view the model.
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
      */
-    public function view(User $user, IsisAdjacency $isisAdjacency): bool
+    public function view(User $user, ?IsisAdjacency $isisAdjacency = null): bool
     {
         if ($this->hasGlobalPermission($user, 'viewAll')) {
             return true;
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && Permissions::canAccessPort($isisAdjacency->port_id, $user);
+            && (! $isisAdjacency instanceof IsisAdjacency || Permissions::canAccessDevice($isisAdjacency->device_id, $user)
+                || Permissions::canAccessPort($isisAdjacency->port_id, $user));
     }
 
     /**
@@ -52,6 +55,6 @@ class IsisAdjacencyPolicy
     public function update(User $user, IsisAdjacency $isisAdjacency): bool
     {
         return $this->hasGlobalPermission($user, 'update')
-            && Permissions::canAccessPort($isisAdjacency->port_id, $user);
+            && $this->view($user, $isisAdjacency);
     }
 }

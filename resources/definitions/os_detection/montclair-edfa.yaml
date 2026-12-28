@@ -1,8 +1,11 @@
 os: montclair-edfa
 text: Montclair EDFA
-type: network
-ifname: true
-empty_ifdescr: true
+type: optical
+ports:
+    label:
+        source: ifName
+    exclude:
+        empty_ifDescr: false
 mib_dir: montclair
 icon: montclair
 over:

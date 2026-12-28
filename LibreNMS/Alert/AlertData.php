@@ -42,6 +42,9 @@ class AlertData extends \Illuminate\Support\Collection
         return "$name is not a valid \$alert data name";
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public static function testData(Device $device, array $faults = []): array
     {
         return [
@@ -53,7 +56,7 @@ class AlertData extends \Illuminate\Support\Collection
             'os' => $device->os,
             'type' => $device->type,
             'ip' => $device->ip,
-            'display' => $device->displayName(),
+            'display' => $device->display,
             'version' => $device->version,
             'hardware' => $device->hardware,
             'features' => $device->features,

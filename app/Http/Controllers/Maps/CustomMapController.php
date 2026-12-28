@@ -50,7 +50,7 @@ class CustomMapController extends Controller
         ]);
 
         return view('map.custom-manage', [
-            'maps' => CustomMap::orderBy('name')
+            'maps' => CustomMap::hasAccess($request->user())->orderBy('name')
                 ->when($request->array('filter'), fn (Builder $query, $filters) => $query->applyFilters($filters))
                 ->get(['custom_map_id', 'name', 'menu_group'])->groupBy('menu_group')->sortKeys(),
             'filter' => $request->array('filter'),
@@ -142,7 +142,7 @@ class CustomMapController extends Controller
         ]);
     }
 
-    public function edit(CustomMap $map): View
+    public function edit(Request $request, CustomMap $map): View
     {
         $this->authorize('update', $map);
 
@@ -165,7 +165,7 @@ class CustomMapController extends Controller
             'hmargin' => 20,
             'base_url' => LibrenmsConfig::get('base_url'),
             'images' => $this->listNodeImages(),
-            'maps' => CustomMap::orderBy('name')->where('custom_map_id', '<>', $map->custom_map_id)->get(['custom_map_id', 'name']),
+            'maps' => CustomMap::hasAccess($request->user())->orderBy('name')->where('custom_map_id', '<>', $map->custom_map_id)->get(['custom_map_id', 'name']),
         ];
 
         $data['map_conf']['width'] = $map->width;
@@ -256,6 +256,7 @@ class CustomMapController extends Controller
             'height' => $map->height,
             'reverse_arrows' => $map->reverse_arrows,
             'edge_separation' => $map->edge_separation,
+            'node_align' => $map->node_align,
             'options' => $map->options,
         ]);
     }

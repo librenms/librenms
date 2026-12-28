@@ -69,7 +69,6 @@ class CustomersController extends TableController
 
     /**
      * @param  LengthAwarePaginator&Countable  $paginator
-     * @return JsonResponse
      */
     protected function formatResponse($paginator): JsonResponse
     {
@@ -120,13 +119,16 @@ class CustomersController extends TableController
         ];
     }
 
+    /**
+     * @return array<string, string>
+     */
     private function getGraphRow(string $customer): array
     {
         $graph_array = [
             'type' => 'customer_bits',
             'height' => 100,
             'width' => 220,
-            'id' => $customer,
+            'customer' => $customer,
         ];
 
         $graph_data = Html::graphRow($graph_array);

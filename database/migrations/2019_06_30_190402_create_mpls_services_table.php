@@ -8,12 +8,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::create('mpls_services', function (Blueprint $table) {
+        Schema::create('mpls_services', function (Blueprint $table): void {
             $table->increments('svc_id');
             $table->unsignedInteger('svc_oid');
             $table->unsignedInteger('device_id')->index();
@@ -39,8 +37,6 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

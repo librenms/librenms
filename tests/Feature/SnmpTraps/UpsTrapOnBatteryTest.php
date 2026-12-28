@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * UpsTrapOnBatteryTest.php
  *
@@ -63,8 +65,8 @@ UPS-MIB::upsConfigLowBattTime 1 minutes",
         $state = $state->fresh();
         $time = $time->fresh();
         $remaining = $remaining->fresh();
-        $this->assertEquals($state->sensor_current, '5');
-        $this->assertEquals($time->sensor_current, '120');
-        $this->assertEquals($remaining->sensor_current, '100');
+        $this->assertEquals('5', $state->sensor_current);
+        $this->assertEquals('120', $time->sensor_current);
+        $this->assertEquals('100', $remaining->sensor_current);
     }
 }

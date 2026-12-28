@@ -10,7 +10,7 @@ class CienaRls extends OS
 {
     public function discoverEntityPhysical(): Collection
     {
-        return \SnmpQuery::hideMib()->enumStrings()->walk('CIENA-6500R-INVENTORY-MIB::rlsCircuitPackTable')->mapTable(fn ($entry, $index) => new EntPhysical([
+        return \SnmpQuery::hideMib()->enumStrings()->walk('CIENA-6500R-INVENTORY-MIB::rlsCircuitPackTable')->mapTable(fn ($entry, $index): EntPhysical => new EntPhysical([
             'entPhysicalIndex' => $index, //need to derive index from the oid
             'entPhysicalDescr' => $entry['rlsCircuitPackCtype'],
             'entPhysicalName' => $entry['rlsCircuitPackCtype'],

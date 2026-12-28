@@ -8,20 +8,16 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::table('isis_adjacencies', function (Blueprint $table) {
+        Schema::table('isis_adjacencies', function (Blueprint $table): void {
             $table->string('isisCircAdminState', 16)->default('off');
         });
     }
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

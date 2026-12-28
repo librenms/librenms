@@ -7,12 +7,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::create('component', function (Blueprint $table) {
+        Schema::create('component', function (Blueprint $table): void {
             $table->increments('id')->comment('ID for each component, unique index');
             $table->unsignedInteger('device_id')->index()->comment('device_id from the devices table');
             $table->string('type', 50)->index()->comment('name from the component_type table');
@@ -26,8 +24,6 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

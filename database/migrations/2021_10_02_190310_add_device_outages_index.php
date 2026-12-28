@@ -8,13 +8,11 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
         if (! Schema::hasColumn('device_outages', 'id')) {
-            Schema::table('device_outages', function (Blueprint $table) {
+            Schema::table('device_outages', function (Blueprint $table): void {
                 $table->bigIncrements('id')->first();
             });
         }
@@ -22,8 +20,6 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

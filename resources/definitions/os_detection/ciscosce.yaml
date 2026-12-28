@@ -2,7 +2,9 @@ os: ciscosce
 group: cisco
 text: 'Cisco SCE'
 type: network
-ifname: true
+ports:
+    label:
+        source: ifName
 over:
     - { graph: device_bits, text: 'Device Traffic' }
     - { graph: device_processor, text: 'CPU Usage' }
@@ -26,7 +28,6 @@ discovery_modules:
     cisco-otv: false
     cisco-pw: false
     vrf: false
-    cisco-vrf-lite: false
 mib_dir: cisco
 discovery:
     -

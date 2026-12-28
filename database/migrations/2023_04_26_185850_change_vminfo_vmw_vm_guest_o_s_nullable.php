@@ -8,24 +8,20 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::table('vminfo', function (Blueprint $table) {
+        Schema::table('vminfo', function (Blueprint $table): void {
             $table->string('vmwVmGuestOS', 128)->nullable()->change();
         });
     }
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {
-        Schema::table('vminfo', function (Blueprint $table) {
+        Schema::table('vminfo', function (Blueprint $table): void {
             $table->string('vmwVmGuestOS', 128)->nullable(false)->change();
         });
     }

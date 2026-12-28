@@ -27,19 +27,19 @@
 
 namespace LibreNMS\Data\Store;
 
+use App\Data\TimeSeries\MetricIdentity;
 use App\Facades\LibrenmsConfig;
 use App\Polling\Measure\Measurement;
 use Illuminate\Http\Client\ConnectionException;
-use Illuminate\Support\Str;
 use LibreNMS\Util\Http;
 use Log;
 
 class Prometheus extends BaseDatastore
 {
     private $client;
-    private $base_uri;
+    private readonly string $base_uri;
 
-    private $enabled;
+    private bool $enabled;
     private $prefix;
 
     public function __construct()
@@ -103,11 +103,14 @@ class Prometheus extends BaseDatastore
 
         foreach ($tags as $t => $v) {
             if ($v !== null) {
-                $promtags .= (Str::contains($v, '/') ? "/$t@base64/" . base64_encode($v) : "/$t/$v");
+                $promtags .= $this->labelPath((string) $t, (string) $v);
             }
         }
 
-        $promurl = $device->hostname . $promtags;
+        // the instance is what the series belongs to
+        $metric = $meta['metric'] ?? null;
+        $instance = $metric instanceof MetricIdentity ? $metric->group() : $device->hostname;
+        $promurl = $instance . $promtags;
         $promurl = str_replace(' ', '-', $promurl); // Prometheus doesn't handle tags with spaces in url
 
         Log::debug("Prometheus put $promurl: ", [
@@ -129,5 +132,18 @@ class Prometheus extends BaseDatastore
             \Illuminate\Support\Facades\Log::error("%RFailed to connect to Prometheus server $this->base_uri, temporarily disabling.%n", ['color' => true]);
             $this->enabled = false;
         }
+    }
+
+    /**
+     * A label in the pushgateway url, values that would not survive in a url path (/, #, ?, %) are url safe base64 encoded
+     */
+    private function labelPath(string $label, string $value): string
+    {
+        if ($value !== '' && preg_match('/^[\w.~ -]+$/', $value)) {
+            return "/$label/$value";
+        }
+
+        // an empty value is encoded as a lone padding character
+        return "/$label@base64/" . ($value === '' ? '=' : strtr(base64_encode($value), '+/', '-_'));
     }
 }

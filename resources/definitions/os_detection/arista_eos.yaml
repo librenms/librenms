@@ -1,4 +1,7 @@
 os: arista_eos
+nvd:
+    vendor: arista
+    product: eos
 text: 'Arista EOS'
 type: network
 icon: arista
@@ -17,7 +20,6 @@ poller_modules:
     services: false
     ntp: false
 discovery_modules:
-    cisco-vrf-lite: false
     services: false
     ntp: false
     wireless: false

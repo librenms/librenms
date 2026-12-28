@@ -7,12 +7,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::create('ucd_diskio', function (Blueprint $table) {
+        Schema::create('ucd_diskio', function (Blueprint $table): void {
             $table->increments('diskio_id');
             $table->unsignedInteger('device_id')->index();
             $table->integer('diskio_index');
@@ -22,8 +20,6 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

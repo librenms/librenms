@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Log;
 use LibreNMS\Exceptions\JsonAppException;
 use LibreNMS\RRD\RrdDefinition;
 
@@ -7,9 +8,9 @@ $name = 'syslog-ng';
 
 try {
     $data = json_app_get($device, $name)['data'];
-} catch (JsonAppException $e) {
-    echo PHP_EOL . "$name:{$e->getCode()}:{$e->getMessage()}" . PHP_EOL;
-    update_application($app, "{$e->getCode()}:{$e->getMessage()}");
+} catch (JsonAppException $jsonAppException) {
+    Log::info("$name:{$jsonAppException->getCode()}:{$jsonAppException->getMessage()}");
+    update_application($app, "{$jsonAppException->getCode()}:{$jsonAppException->getMessage()}");
 
     return;
 }

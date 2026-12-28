@@ -13,8 +13,6 @@ class ClearConfigCommand extends LnmsCommand
 
     /**
      * Execute the console command.
-     *
-     * @return void
      */
     public function handle(ConfigClearCommand $configClearCommand): void
     {

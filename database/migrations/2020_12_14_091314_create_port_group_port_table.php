@@ -7,13 +7,11 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
         if (! Schema::hasTable('port_group_port')) {
-            Schema::create('port_group_port', function (Blueprint $table) {
+            Schema::create('port_group_port', function (Blueprint $table): void {
                 $table->unsignedInteger('port_group_id')->unsigned()->index();
                 $table->unsignedInteger('port_id')->unsigned()->index();
                 $table->primary(['port_group_id', 'port_id']);
@@ -23,8 +21,6 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

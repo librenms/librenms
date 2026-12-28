@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Rrd.php
  *
@@ -30,7 +32,7 @@ use Illuminate\Support\Facades\Facade;
 
 class Rrd extends Facade
 {
-    protected static function getFacadeAccessor()
+    protected static function getFacadeAccessor(): string
     {
         return \LibreNMS\Data\Store\Rrd::class;
     }

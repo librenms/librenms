@@ -26,11 +26,15 @@
 
 namespace LibreNMS\Util;
 
+use App\Facades\LibrenmsConfig;
 use App\Models\Callback;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use LibreNMS\Enum\PortAssociationMode;
+use LibreNMS\Enum\SecretType;
+use LibreNMS\Polling\Method\Config\SnmpConfig;
 
 class Stats
 {
@@ -41,7 +45,7 @@ class Stats
         if ($stats->isEnabled()) {
             Http::client()
                 ->asForm()
-                ->post(\App\Facades\LibrenmsConfig::get('callback_post'), [
+                ->post(LibrenmsConfig::get('callback_post'), [
                     'data' => json_encode($stats->collectData()),
                 ]);
         }
@@ -54,15 +58,7 @@ class Stats
 
     public function isEnabled(): bool
     {
-        $enabled = Callback::get('enabled');
-
-        if ($enabled == 2) {
-            $this->clearStats();
-
-            return false;
-        }
-
-        return $enabled == 1;
+        return LibrenmsConfig::get('reporting.usage', false);
     }
 
     public function clearStats(): void
@@ -71,7 +67,7 @@ class Stats
 
         $response = Http::client()
             ->asForm()
-            ->post(\App\Facades\LibrenmsConfig::get('callback_clear'), ['uuid' => $uuid]);
+            ->post(LibrenmsConfig::get('callback_clear'), ['uuid' => $uuid]);
 
         if ($response->successful()) {
             Callback::where('name', 'uuid')->delete();
@@ -79,6 +75,9 @@ class Stats
         }
     }
 
+    /**
+     * @return array{uuid: string, data: array<string, Collection|array<int, array<string, mixed>>>, info: Collection}
+     */
     private function collectData(): array
     {
         return [
@@ -100,6 +99,9 @@ class Stats
         return $uuid;
     }
 
+    /**
+     * @return array<string, Collection|array<int, array<string, mixed>>>
+     */
     private function collectStats(): array
     {
         $version = Version::get();
@@ -107,7 +109,7 @@ class Stats
         return [
             'alert_rules' => $this->selectTotal(DB::table('alert_rules')->where('disabled', 0), ['severity']),
             'alert_templates' => $this->selectTotal('alert_templates'),
-            'api_tokens' => $this->selectTotal('personal_access_tokens')->where(fn ($query) => $query->whereNull('expires_at')->orWhere('expires_at', '>', now())),
+            'api_tokens' => $this->selectTotal(DB::table('personal_access_tokens')->where(fn ($query) => $query->whereNull('expires_at')->orWhere('expires_at', '>', now()))),
             'applications' => $this->selectTotal('applications', ['app_type']),
             'bgppeer_state' => $this->selectTotal('bgpPeers', ['bgpPeerState']),
             'bgppeer_status' => $this->selectTotal('bgpPeers', ['bgpPeerAdminStatus']),
@@ -115,7 +117,7 @@ class Stats
             'cef' => $this->selectTotal('cef_switching'),
             'mempool' => $this->selectTotal('mempools', ['mempool_descr']),
             'dbschema' => $this->selectStatic(DB::table('migrations')->count()),
-            'snmp_version' => $this->selectTotal('devices', ['snmpver']),
+            'snmp_version' => $this->selectSnmpVersions(),
             'os' => $this->selectTotal('devices', ['os']),
             'type' => $this->selectTotal('devices', ['type']),
             'hardware' => $this->selectTotal('devices', ['hardware']),
@@ -132,7 +134,7 @@ class Stats
             'ospfv3_links' => $this->selectTotal('ospfv3_ports', ['ospfv3IfType']),
             'arch' => $this->selectTotal('packages', ['arch']),
             'pollers' => $this->selectTotal('pollers'),
-            'port_assoc' => $this->selectTotal('devices', ['port_association_mode']),
+            'port_assoc' => $this->selectPortAssociationModes(),
             'port_type' => $this->selectTotal('ports', ['ifType']),
             'port_ifspeed' => DB::table('ports')->select([DB::raw('COUNT(*) AS `total`'), DB::raw('ROUND(`ifSpeed`/1000/1000) as ifSpeed')])->groupBy(['ifSpeed'])->get(),
             'port_vlans' => $this->selectTotal('ports_vlans', ['state']),
@@ -169,14 +171,14 @@ class Stats
         // sanitize sysDescr
         return $device_info->map(function ($entry) {
             // remove hostnames from linux, macosx, and SunOS
-            $entry->sysDescr = preg_replace_callback('/^(Linux |Darwin |FreeBSD |SunOS )[A-Za-z0-9._\-]+ ([0-9.]{3,9})/', fn ($matches) => $matches[1] . 'hostname ' . $matches[2], (string) $entry->sysDescr);
+            $entry->sysDescr = preg_replace_callback('/^(Linux |Darwin |FreeBSD |SunOS )[A-Za-z0-9._\-]+ ([0-9.]{3,9})/', fn ($matches): string => $matches[1] . 'hostname ' . $matches[2], (string) $entry->sysDescr);
 
             // wipe serial numbers, preserve the format
             $sn_patterns = ['/[A-Z]/', '/[a-z]/', '/[0-9]/'];
             $sn_replacements = ['A', 'a', '0'];
             $entry->sysDescr = preg_replace_callback(
                 '/((s\/?n|serial num(ber)?)[:=]? ?)([a-z0-9.\-]{4,16})/i',
-                fn ($matches) => $matches[1] . preg_replace($sn_patterns, $sn_replacements, $matches[4]),
+                fn ($matches): string => $matches[1] . preg_replace($sn_patterns, $sn_replacements, $matches[4]),
                 (string) $entry->sysDescr
             );
 
@@ -185,9 +187,42 @@ class Stats
     }
 
     /**
+     * The SNMP version follows from the secret type and the version setting, counted for each pair, then the few pairs are combined.
+     */
+    private function selectSnmpVersions(): Collection
+    {
+        return DB::table('device_polling_methods')
+            ->leftJoin('secrets', 'secrets.id', '=', 'device_polling_methods.secret_id')
+            ->where('method_type', 'snmp')
+            ->groupBy('secrets.secret_type', 'device_polling_methods.settings->version')
+            ->select(['secrets.secret_type', 'device_polling_methods.settings->version as version'])
+            ->selectRaw('COUNT(*) AS total')
+            ->get()
+            ->groupBy(fn ($row): string => SnmpConfig::version(SecretType::tryFrom((string) $row->secret_type), $row->version))
+            ->map(fn (Collection $rows, string $version): object => (object) ['total' => (int) $rows->sum('total'), 'snmpver' => $version])
+            ->values();
+    }
+
+    /**
+     * Only overrides are stored in the settings, devices without one use the default mode.
+     * Reported as the mode id, like the old device column.
+     */
+    private function selectPortAssociationModes(): Collection
+    {
+        $default = LibrenmsConfig::get('default_port_association_mode', 'ifIndex');
+
+        return DB::table('device_polling_methods')
+            ->where('method_type', 'snmp')
+            ->pluck('settings')
+            ->map(fn ($settings): ?int => PortAssociationMode::getId(json_decode((string) $settings, true)['port_association_mode'] ?? $default))
+            ->countBy()
+            ->map(fn (int $total, $mode): object => (object) ['total' => $total, 'port_association_mode' => $mode])
+            ->values();
+    }
+
+    /**
      * @param  Builder|string  $table
-     * @param  array  $groups
-     * @return Collection
+     * @param  string[]  $groups
      */
     private function selectTotal($table, array $groups = []): Collection
     {
@@ -204,8 +239,7 @@ class Stats
 
     /**
      * @param  string|int|float  $value
-     * @param  string  $name
-     * @return array[]
+     * @return array<int, array<string, mixed>>
      */
     private function selectStatic($value, string $name = 'version'): array
     {

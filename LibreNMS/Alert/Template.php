@@ -77,8 +77,8 @@ class Template
         $alert['alert'] = new AlertData($data['alert'] ?? $data);
         try {
             return Blade::render($data['template']->template, $alert);
-        } catch (\Exception $e) {
-            return Blade::render($this->getDefaultTemplate($data['template']->name ?? '', $e->getMessage()), $alert);
+        } catch (\Exception $exception) {
+            return Blade::render($this->getDefaultTemplate($data['template']->name ?? '', $exception->getMessage()), $alert);
         }
     }
 

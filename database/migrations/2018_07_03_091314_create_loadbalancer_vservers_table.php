@@ -7,12 +7,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::create('loadbalancer_vservers', function (Blueprint $table) {
+        Schema::create('loadbalancer_vservers', function (Blueprint $table): void {
             $table->id();
             $table->unsignedInteger('classmap_id');
             $table->string('classmap', 128);
@@ -23,8 +21,6 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {
