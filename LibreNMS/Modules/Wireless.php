@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Log;
 use LibreNMS\DB\SyncsModels;
 use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Enum\WirelessSensorType;
+use LibreNMS\Exceptions\SnmpConnectionException;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Module;
 use LibreNMS\Interfaces\Polling\Sensors\WirelessSensorRrdSource;
@@ -71,7 +72,14 @@ class Wireless implements Module, SupportsSubmodules
             if ($os instanceof $typeInterface) {
                 Log::info("{$type->value}: ");
                 $function = $this->getDiscoveryMethod($type->value);
-                $sensors = $os->$function();
+                try {
+                    $sensors = $os->$function();
+                } catch (SnmpConnectionException $snmpConnectionException) {
+                    // the device did not answer, the sensors it did not return would be deleted along with their settings
+                    Log::warning("Device did not answer, {$type->value} sensors were not updated: " . $snmpConnectionException->getMessage());
+
+                    continue;
+                }
 
                 // TODO update interfaces and remove this check
                 if (! is_array($sensors)) {

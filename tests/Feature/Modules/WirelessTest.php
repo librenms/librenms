@@ -11,6 +11,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use LibreNMS\Data\Source\Snmp\SnmpQueryBuilder;
 use LibreNMS\Data\Source\Snmp\SnmpResponse;
 use LibreNMS\Enum\WirelessSensorType;
+use LibreNMS\Exceptions\SnmpConnectionException;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Modules\Wireless;
 use LibreNMS\OS;
@@ -39,6 +40,54 @@ final class WirelessTest extends DBTestCase
 
         $this->assertNotContains('--source', $arguments);
         $this->assertContains('DS:sensor:GAUGE:600:U:U', $arguments);
+    }
+
+    public function testDeviceThatDoesNotAnswerKeepsItsWirelessSensors(): void
+    {
+        $device = Device::factory()->create(['os' => 'openwrt']);
+        $clients = WirelessSensor::factory()->for($device)->create([
+            'sensor_class' => WirelessSensorType::Clients,
+            'sensor_type' => 'openwrt',
+            'sensor_index' => 'phy0-ap0',
+            'sensor_current' => 3,
+        ]);
+        $frequency = WirelessSensor::factory()->for($device)->create([
+            'sensor_class' => WirelessSensorType::Frequency,
+            'sensor_type' => 'openwrt',
+            'sensor_index' => 'phy0-ap0',
+            'sensor_current' => 2412,
+        ]);
+
+        // only the overridden types run, the others would query the device
+        $os = new class($device) extends OS\Openwrt
+        {
+            public function __construct(private readonly Device $dev)
+            {
+            }
+
+            public function getDevice(): Device
+            {
+                return $this->dev;
+            }
+
+            public function discoverWirelessClients(): array
+            {
+                throw new SnmpConnectionException('Timeout: No Response from udp:192.0.2.1:161');
+            }
+
+            public function discoverWirelessFrequency(): array
+            {
+                return [];
+            }
+        };
+
+        $module = new Wireless;
+        $module->setSubmodules([WirelessSensorType::Clients->value, WirelessSensorType::Frequency->value]);
+        $module->discover($os);
+
+        // the type that failed is left alone, a type that answered with nothing is a real removal
+        $this->assertDatabaseHas('wireless_sensors', ['sensor_id' => $clients->sensor_id]);
+        $this->assertDatabaseMissing('wireless_sensors', ['sensor_id' => $frequency->sensor_id]);
     }
 
     /**
