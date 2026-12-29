@@ -123,7 +123,7 @@ final class DevCollectSnmprecTest extends TestCase
     {
         $command = $this->app->make(DevCollectSnmprec::class);
         $convert = new \ReflectionMethod($command, 'convertSnmpToSnmprec');
-        $hex = fn (string $text) => strtoupper(bin2hex($text));
+        $hex = fn (string $text): string => strtoupper(bin2hex($text));
 
         // with -Ox every string is a Hex-STRING: plain text is saved as text, anything else stays hex
         $this->assertSame([
