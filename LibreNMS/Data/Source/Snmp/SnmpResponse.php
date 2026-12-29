@@ -319,12 +319,10 @@ class SnmpResponse implements \Stringable
             $oid = array_shift($parts);
             $serializedIndex = serialize($parts);
 
-            if (! isset($data[$serializedIndex])) {
-                $data[$serializedIndex] = [
-                    'index' => $parts,
-                    'values' => [],
-                ];
-            }
+            $data[$serializedIndex] ??= [
+                'index' => $parts,
+                'values' => [],
+            ];
 
             $data[$serializedIndex]['values'][$oid] = $value;
         }
@@ -365,8 +363,8 @@ class SnmpResponse implements \Stringable
     {
         // table
         if (str_contains($key, '[')) {
-            // Keep quoted string indexes atomic; they may contain brackets or escaped quotes.
-            preg_match_all('/\'(?:\\\\.|[^\'\\\\])*\'|"(?:\\\\.|[^"\\\\])*"|[^[\]]+/', $key, $parts);
+            // Keep quoted string indexes atomic; their closing quote immediately precedes ']'.
+            preg_match_all('/\'(?:[^\']|\'(?!]))*\'|"(?:[^"]|"(?!]))*"|[^[\]]+/', $key, $parts);
 
             return $parts[0];
         }

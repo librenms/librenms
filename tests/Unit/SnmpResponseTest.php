@@ -217,6 +217,9 @@ final class SnmpResponseTest extends TestCase
         ], $rows->all());
     }
 
+    /**
+     * @return array<string, string[]>
+     */
     public static function quotedStringIndexes(): array
     {
         return [
@@ -235,6 +238,14 @@ final class SnmpResponseTest extends TestCase
             'brackets in double-quoted index' => [
                 'connUnitPortSn["a[b]c"][2]',
                 '"a[b]c"',
+            ],
+            'unescaped single quote in single-quoted index' => [
+                "connUnitPortSn['....q.'.........'][2]",
+                "'....q.'.........'",
+            ],
+            'unescaped double quote in double-quoted index' => [
+                'connUnitPortSn["a"b[c]"][2]',
+                '"a"b[c]"',
             ],
             'escaped single quote and opening bracket' => [
                 "connUnitPortSn['a\\'b[c]'][2]",
