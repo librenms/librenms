@@ -4,7 +4,6 @@
     <x-device.page :device="$device">
         <x-device.edit-tabs :device="$device" tab="customoid" />
 
-        @php($percentile = (int) \App\Facades\LibrenmsConfig::get('percentile_value', 95))
         <div x-data="customOids({{ $device->device_id }})">
             <x-panel>
                 @if($canCreate)
@@ -22,7 +21,6 @@
                             <th rowspan="2">{{ __('Unit') }}</th>
                             <th colspan="2">{{ __('Alert Threshold') }}</th>
                             <th colspan="2">{{ __('Warning Threshold') }}</th>
-                            <th rowspan="2">{{ __('graph.legend.percentile', ['percentile' => $percentile]) }}</th>
                             <th rowspan="2">{{ __('Alerts') }}</th>
                             <th rowspan="2">{{ __('Passed') }}</th>
                             <th rowspan="2"></th>
@@ -45,7 +43,6 @@
                                 <td>{{ $oid->customoid_limit_low }}</td>
                                 <td>{{ $oid->customoid_limit_warn }}</td>
                                 <td>{{ $oid->customoid_limit_low_warn }}</td>
-                                <td><input type="checkbox" @checked($oid->customoid_show_percentile) disabled></td>
                                 <td><input type="checkbox" @checked($oid->customoid_alert) disabled></td>
                                 <td><input type="checkbox" @checked($oid->customoid_passed) disabled></td>
                                 <td class="tw:whitespace-nowrap">
@@ -58,7 +55,7 @@
                                 </td>
                             </tr>
                         @empty
-                            <tr><td colspan="12"><em>{{ __('No custom OIDs') }}</em></td></tr>
+                            <tr><td colspan="11"><em>{{ __('No custom OIDs') }}</em></td></tr>
                         @endforelse
                         </tbody>
                     </table>
@@ -127,10 +124,7 @@
                     </div>
                     <div class="form-group">
                         <div class="col-sm-offset-3 col-sm-9">
-                            <div class="checkbox"><label><input type="checkbox" x-model="form.show_percentile"> {{ __('Show :percentileth percentile', ['percentile' => $percentile]) }}</label></div>
-                            @if(! \App\Data\Graphing\GraphOptions::showsPercentiles())
-                                <p class="help-block">{{ __('Percentiles are hidden in the global graph settings.') }}</p>
-                            @endif
+                            <div class="checkbox"><label><input type="checkbox" x-model="form.show_percentile"> {{ __('Show :percentileth percentile', ['percentile' => (int) \App\Facades\LibrenmsConfig::get('percentile_value', 95)]) }}</label></div>
                             <div class="checkbox"><label><input type="checkbox" x-model="form.alerts"> {{ __('Alerts Enabled') }}</label></div>
                             <div class="checkbox"><label><input type="checkbox" x-model="form.passed" disabled> {{ __('Passed Check') }}</label></div>
                             <p class="help-block">{{ __('The OID will not be polled until a test completes successfully.') }}</p>

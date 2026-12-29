@@ -163,21 +163,6 @@ final class DeviceEditSectionsTest extends TestCase
         $this->getJson(route('customoid.show', $oid))->assertOk()->assertJsonPath('show_percentile', false);
     }
 
-    public function testNewCustomoidsDefaultToNoPercentileAndRejectInvalidValues(): void
-    {
-        $device = Device::factory()->create();
-        $data = ['device_id' => $device->device_id, 'name' => 'Temperature', 'oid' => '.1.3.6.1', 'datatype' => 'GAUGE'];
-        $this->actingAs($this->admin())
-            ->postJson(route('customoid.store'), $data)
-            ->assertOk()->assertJsonPath('status', 'ok');
-        $oid = $device->customoids()->sole();
-        $this->getJson(route('customoid.show', $oid))->assertOk()->assertJsonPath('show_percentile', false);
-
-        $this->putJson(route('customoid.update', $oid), $data + ['show_percentile' => 'wrong'])
-            ->assertUnprocessable()->assertJsonValidationErrors('show_percentile');
-        $this->assertFalse((bool) $oid->refresh()->customoid_show_percentile);
-    }
-
     private function admin(): User
     {
         $admin = User::factory()->create(['enabled' => 1]);

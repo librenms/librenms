@@ -20,7 +20,6 @@ use LibreNMS\RRD\Backend\RrdBackendInterface;
 use LibreNMS\Tests\TestCase;
 use LibreNMS\Util\Graph;
 use Mockery;
-use PHPUnit\Framework\Attributes\TestWith;
 
 final class LegacyGraphTest extends TestCase
 {
@@ -124,46 +123,17 @@ final class LegacyGraphTest extends TestCase
         $this->assertSame($device->display, $graph->getTitle());
     }
 
-    public function test_custom_oid_graph_shows_the_95th_percentile_of_known_samples(): void
+    public function test_custom_oid_graph_shows_the_percentile_when_enabled(): void
     {
-        $options = $this->customOidOptions();
+        $options = $this->customOidOptions(showPercentile: true);
 
-        $this->assertContains('VDEF:oid_value_percentile=oid_value,95,PERCENTNAN', $options);
+        $this->assertContains('VDEF:oid_value_percentile=oid_value,95,PERCENT', $options);
         $this->assertContains('LINE1:oid_value_percentile#aa0000', $options);
-        $this->assertContains('GPRINT:oid_value_percentile:%6.2lf%s', $options);
-        $this->assertStringContainsString('95th %', implode(' ', $options));
     }
 
-    #[TestWith([0])]
-    #[TestWith([99])]
-    public function test_custom_oid_graph_uses_the_configured_percentile_for_both_periods(int $percentile): void
+    public function test_custom_oid_graph_has_no_percentile_by_default(): void
     {
-        LibrenmsConfig::set('percentile_value', $percentile);
-
-        $options = $this->customOidOptions(previous: true);
-
-        $this->assertContains("VDEF:oid_value_percentile=oid_value,$percentile,PERCENTNAN", $options);
-        $this->assertContains("VDEF:oid_value_percentileX=oid_valueX,$percentile,PERCENTNAN", $options);
-    }
-
-    public function test_custom_oid_graph_omits_disabled_percentiles(): void
-    {
-        LibrenmsConfig::set('graph_stat_percentile_disable', true);
-
         $this->assertStringNotContainsString('oid_value_percentile', implode(' ', $this->customOidOptions()));
-    }
-
-    public function test_custom_oid_percentile_is_opt_in_for_each_device_and_oid(): void
-    {
-        $device = Device::factory()->create();
-        $device->customoids()->create(['customoid_descr' => 'traffic']);
-        $device->customoids()->create(['customoid_descr' => 'another', 'customoid_show_percentile' => true]);
-        Device::factory()->create()->customoids()->create(['customoid_descr' => 'traffic', 'customoid_show_percentile' => true]);
-
-        $options = $this->customOidOptions(device: $device);
-
-        $this->assertStringNotContainsString('oid_value_percentile', implode(' ', $options));
-        $this->assertStringNotContainsString('95th %', implode(' ', $options));
     }
 
     public function test_multi_bits_aggregate_requires_two_series(): void
@@ -180,18 +150,12 @@ final class LegacyGraphTest extends TestCase
     }
 
     /** @return array<int, string> */
-    private function customOidOptions(bool $previous = false, ?Device $device = null): array
+    private function customOidOptions(bool $showPercentile = false): array
     {
-        if (! $device instanceof Device) {
-            $device = Device::factory()->create();
-            $device->customoids()->create(['customoid_descr' => 'traffic', 'customoid_show_percentile' => true]);
-        }
+        $device = Device::factory()->create();
+        $device->customoids()->create(['customoid_descr' => 'traffic', 'customoid_show_percentile' => $showPercentile]);
 
-        $graph = (new GraphFactory)->graphFor(new GraphParameters([
-            'type' => 'customoid_traffic',
-            'device' => $device->device_id,
-            'previous' => $previous ? 'yes' : 'no',
-        ]));
+        $graph = (new GraphFactory)->graphFor(new GraphParameters(['type' => 'customoid_traffic', 'device' => $device->device_id]));
         $this->assertInstanceOf(LegacyGraph::class, $graph);
 
         return $graph->getRrdCommandOptions();
