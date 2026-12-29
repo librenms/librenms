@@ -107,7 +107,7 @@ class DeviceController
             unset($options['view']);
         }
 
-        $params = ['device' => $deviceId] + ($port ? ['port' => $port->port_id] : []);
+        $params = ['device' => $deviceId] + ($port instanceof Port ? ['port' => $port->port_id] : []);
 
         return redirect()->route($route, $params + $request->query() + $options, 301);
     }

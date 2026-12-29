@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Graphs\Device;
 
 use App\Data\TimeSeries\MetricIdentity;
@@ -16,7 +18,7 @@ abstract class DeviceGraph extends AbstractSeriesGraph
     {
         $device = $this->getPageContext()->device;
 
-        return $device !== null && $this->canView($device);
+        return $device instanceof Device && $this->canView($device);
     }
 
     /**

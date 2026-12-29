@@ -78,8 +78,8 @@ class MeasurementCollection extends Collection
      */
     private function sumStat(string $method)
     {
-        return $this->reduce(function ($sum, $measurement) use ($method) {
-            $sum += $measurement->$method();
+        return $this->reduce(function ($sum, $measurement) use ($method): float|int|array {
+            $sum += $measurement->{$method}();
 
             return $sum;
         }, 0);

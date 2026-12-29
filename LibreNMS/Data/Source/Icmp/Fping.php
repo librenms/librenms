@@ -90,12 +90,12 @@ class Fping
 
         try {
             $response = FpingResponse::parseMetricLine($process->getErrorOutput(), $process->getExitCode());
-        } catch (FpingUnparsableLine $e) {
+        } catch (FpingUnparsableLine $fpingUnparsableLine) {
             $code = $process->getExitCode();
             if ($code !== 0) {
                 $response = FpingResponse::createError(FpingExitCode::tryFrom($code) ?? FpingExitCode::SysCallFail, $host);
             } else {
-                throw $e;
+                throw $fpingUnparsableLine;
             }
         }
         $measure->manager()->recordFping($measure->end());
@@ -144,33 +144,6 @@ class Fping
         Log::debug('[FPING] ' . $process->getCommandLine() . PHP_EOL);
 
         return $process;
-    }
-
-    /**
-     * Test MTU by sending a ping with a specific payload size.
-     *
-     * @param  string  $host  hostname or ip
-     * @param  int  $size  packet size in bytes (headers included)
-     * @param  AddressFamily|null  $address_family  ipv4 or ipv6
-     */
-    public function testMtu(string $host, int $size, ?AddressFamily $address_family = null): bool
-    {
-        $bytes = $size > 28 ? $size - 28 : $size;
-
-        $args = [
-            '-q',
-            '-b', (string) $bytes,
-            $host,
-        ];
-        $cmd = array_merge($this->fpingCommand($address_family), $args);
-
-        Log::debug('[MTU] ' . implode(' ', $cmd) . PHP_EOL);
-
-        $process = app()->make(Process::class, ['command' => $cmd]);
-        $process->disableOutput();
-        $process->run();
-
-        return $process->isSuccessful();
     }
 
     /**

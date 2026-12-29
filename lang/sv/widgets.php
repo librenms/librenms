@@ -1,17 +1,19 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'alerts' => [
-        'title' => 'Varningar',
+        'title' => 'Larm',
     ],
     'alertlog' => [
-        'title' => 'Varningshistorik',
+        'title' => 'Larmhistorik',
     ],
     'alertlog-stats' => [
-        'title' => 'Statistik för varningshistorik',
+        'title' => 'Statistik för larmhistorik',
     ],
     'alert-map' => [
-        'title' => 'Varningskarta',
+        'title' => 'Larmkarta',
     ],
     'availability-map' => [
         'title' => 'Tillgänglighetskarta',
@@ -26,7 +28,7 @@ return [
         'title' => 'Enhetsöversikt horisontell',
     ],
     'device-summary-vert' => [
-        'title' => 'Enhetsöversikt Vertikal',
+        'title' => 'Enhetsöversikt vertikal',
     ],
     'device-types' => [
         'title' => 'Enhetstyper',
@@ -57,6 +59,10 @@ return [
     ],
     'server-stats' => [
         'title' => 'Serverstatistik',
+        'cpu_usage' => 'CPU-användning',
+        'hidden_gauges' => 'Dolda mätare',
+        'select_gauges' => 'Välj en eller flera mätare',
+        'hidden_gauges_help' => 'De valda mätarna döljs. Lämna tomt för att visa alla mätare.',
     ],
     'syslog' => [
         'title' => 'Syslog',

@@ -56,7 +56,7 @@ trait CiscoEntitySensorMib
     {
         $entity = parent::discoverEntitySensors();
         $cisco = $this->discoverCiscoEntitySensors();
-        $keys = $cisco->map(fn (Sensor $sensor) => "$sensor->sensor_class-$sensor->sensor_index")->flip();
+        $keys = $cisco->map(fn (Sensor $sensor): string => "$sensor->sensor_class-$sensor->sensor_index")->flip();
 
         return $cisco->merge($entity->reject(fn (Sensor $sensor) => $keys->has("$sensor->sensor_class-$sensor->sensor_index")));
     }
@@ -73,7 +73,7 @@ trait CiscoEntitySensorMib
             'CISCO-ENTITY-SENSOR-MIB::entSensorValue',
             'CISCO-ENTITY-SENSOR-MIB::entSensorMeasuredEntity',
             'CISCO-ENTITY-SENSOR-MIB::entSensorPrecision',
-        ])->table(1);
+        ])->throwIfConnectionError()->table(1);
 
         if (empty($data)) {
             return $sensors;
@@ -85,7 +85,7 @@ trait CiscoEntitySensorMib
             'ENTITY-MIB::entPhysicalName',
             'ENTITY-MIB::entPhysicalClass',
             'ENTITY-MIB::entPhysicalContainedIn',
-        ])->table(1);
+        ])->throwIfConnectionError()->table(1);
         SnmpQuery::enumStrings()->walk('ENTITY-MIB::entAliasMappingIdentifier')->table(2, $entities);
 
         $thresholds = SnmpQuery::enumStrings()->walk([
@@ -101,7 +101,7 @@ trait CiscoEntitySensorMib
             $value = $entry['CISCO-ENTITY-SENSOR-MIB::entSensorValue'] ?? null;
             $class = $this->ciscoEntitySensorClass($entry['CISCO-ENTITY-SENSOR-MIB::entSensorType'] ?? null);
 
-            if ($class === null || ! is_numeric($value) || ! is_numeric($index)) {
+            if (! $class instanceof SensorType || ! is_numeric($value) || ! is_numeric($index)) {
                 continue;
             }
 
@@ -270,7 +270,7 @@ trait CiscoEntitySensorMib
         }
 
         // the port page finds the sensors of a port by its ifIndex
-        if ($ifIndex != 0 && PortCache::getIdFromIfIndex($ifIndex, $this->getDevice())) {
+        if ($ifIndex !== 0 && PortCache::getIdFromIfIndex($ifIndex, $this->getDevice())) {
             $sensor->fill(['entPhysicalIndex' => $ifIndex, 'entPhysicalIndex_measured' => 'ports', 'group' => 'transceiver']);
         }
     }

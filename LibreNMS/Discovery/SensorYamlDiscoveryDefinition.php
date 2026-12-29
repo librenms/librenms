@@ -62,11 +62,11 @@ class SensorYamlDiscoveryDefinition extends YamlDiscoveryDefinition
         $this->valueField = new SensorValueField($type);
 
         $this->addField(new TemplateField('index', 'sensor_index'))
-            ->addField(new YamlDiscoveryField('descr', 'sensor_descr', '', fn ($value) => trim((string) $value)))
-            ->addField(new YamlDiscoveryField('group', 'group', callback: fn ($value) => trim((string) $value) ?: null))
+            ->addField(new YamlDiscoveryField('descr', 'sensor_descr', '', fn ($value): string => trim((string) $value)))
+            ->addField(new YamlDiscoveryField('group', 'group', callback: fn ($value): ?string => trim((string) $value) ?: null))
             ->addField(new YamlDiscoveryField('category', 'category', callback: fn ($value) => SensorCategory::tryFrom(trim((string) $value))))
-            ->addField(new YamlDiscoveryField('divisor', 'sensor_divisor', $options['divisor'] ?? 1, fn ($value) => (int) $value ?: 1))
-            ->addField(new YamlDiscoveryField('multiplier', 'sensor_multiplier', $options['multiplier'] ?? 1, fn ($value) => is_numeric($value) ? (int) $value : 1))
+            ->addField(new YamlDiscoveryField('divisor', 'sensor_divisor', $options['divisor'] ?? 1, fn ($value): int => (int) $value ?: 1))
+            ->addField(new YamlDiscoveryField('multiplier', 'sensor_multiplier', $options['multiplier'] ?? 1, fn ($value): int => is_numeric($value) ? (int) $value : 1))
             ->addField(new YamlDiscoveryField('entPhysicalIndex', 'entPhysicalIndex', callback: fn ($value) => $value ?: null))
             ->addField(new LiteralField('entPhysicalIndex_measured', 'entPhysicalIndex_measured'))
             ->addField(new LiteralField('user_func', 'user_func'))
@@ -104,7 +104,7 @@ class SensorYamlDiscoveryDefinition extends YamlDiscoveryDefinition
         $sensor->user_func = $this->valueField->userFunc ?? $sensor->user_func;
 
         foreach (self::LIMITS as $key => $column) {
-            $sensor->$column = $this->limit($sensor, $sensor->$column, ! is_numeric($yaml[$key] ?? null), empty($yaml['skip_limits_calc']));
+            $sensor->{$column} = $this->limit($sensor, $sensor->{$column}, ! is_numeric($yaml[$key] ?? null), empty($yaml['skip_limits_calc']));
         }
 
         $value = $sensor->sensor_current;

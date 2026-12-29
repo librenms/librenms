@@ -68,10 +68,10 @@ class AlertOperationController extends Controller
                 'message' => 'Operation created',
                 'id' => $op->id,
             ]);
-        } catch (\Throwable $e) {
+        } catch (\Throwable $throwable) {
             return response()->json([
                 'status' => 'error',
-                'message' => $e->getMessage(),
+                'message' => $throwable->getMessage(),
             ], 422);
         }
     }
@@ -92,10 +92,10 @@ class AlertOperationController extends Controller
                 'status' => 'ok',
                 'message' => 'Operation updated',
             ]);
-        } catch (\Throwable $e) {
+        } catch (\Throwable $throwable) {
             return response()->json([
                 'status' => 'error',
-                'message' => $e->getMessage(),
+                'message' => $throwable->getMessage(),
             ], 422);
         }
     }
@@ -139,7 +139,7 @@ class AlertOperationController extends Controller
             if (! is_array($transportsRaw)) {
                 $transportsRaw = [];
             }
-            $transportsRaw = array_values(array_filter($transportsRaw, fn ($t) => $t !== null && $t !== ''));
+            $transportsRaw = array_values(array_filter($transportsRaw, fn ($t): bool => $t !== null && $t !== ''));
             if ($transportsRaw === []) {
                 throw new \InvalidArgumentException('Each segment must have at least one transport or transport group.');
             }

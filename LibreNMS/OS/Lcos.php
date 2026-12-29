@@ -58,7 +58,7 @@ class Lcos extends OS implements
      *
      * @return array Sensors
      */
-    public function discoverWirelessFrequency()
+    public function discoverWirelessFrequency(): array
     {
         $data = snmpwalk_cache_oid($this->getDeviceArray(), 'lcsStatusWlanRadiosEntryRadioChannel', [], 'LCOS-MIB');
         $radios = SnmpQuery::cache()->walk('LCOS-MIB::lcsStatusWlanRadiosEntryIfc')->table(1);
@@ -90,7 +90,7 @@ class Lcos extends OS implements
      * @param  array  $sensors  Array of sensors needed to be polled
      * @return array of polled data
      */
-    public function pollWirelessFrequency(array $sensors)
+    public function pollWirelessFrequency(array $sensors): array
     {
         return  $this->pollWirelessChannelAsFrequency($sensors);
     }
@@ -101,7 +101,7 @@ class Lcos extends OS implements
      *
      * @return array Sensors
      */
-    public function discoverWirelessCapacity()
+    public function discoverWirelessCapacity(): array
     {
         $data = snmpwalk_cache_oid($this->getDeviceArray(), 'lcsStatusWlanRadiosEntryModemLoad', [], 'LCOS-MIB');
         $radios = SnmpQuery::cache()->walk('LCOS-MIB::lcsStatusWlanRadiosEntryIfc')->table(1);
@@ -129,10 +129,8 @@ class Lcos extends OS implements
     /**
      * Discover wireless noise floor. This is in dBm/Hz. Type is noise-floor.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
-     *
-     * @return array
      */
-    public function discoverWirelessNoiseFloor()
+    public function discoverWirelessNoiseFloor(): array
     {
         $data = snmpwalk_cache_oid($this->getDeviceArray(), 'lcsStatusWlanRadiosEntryNoiseLevel', [], 'LCOS-MIB');
         $radios = SnmpQuery::cache()->walk('LCOS-MIB::lcsStatusWlanRadiosEntryIfc')->table(1);
@@ -160,10 +158,8 @@ class Lcos extends OS implements
     /**
      * Discover wireless tx or rx power. This is in dBm. Type is power.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
-     *
-     * @return array
      */
-    public function discoverWirelessPower()
+    public function discoverWirelessPower(): array
     {
         $data = snmpwalk_cache_oid($this->getDeviceArray(), 'lcsStatusWlanRadiosEntryTransmitPower', [], 'LCOS-MIB');
         $radios = SnmpQuery::cache()->walk('LCOS-MIB::lcsStatusWlanRadiosEntryIfc')->table(1);
@@ -195,7 +191,7 @@ class Lcos extends OS implements
      *
      * @return array Sensors
      */
-    public function discoverWirelessCcq()
+    public function discoverWirelessCcq(): array
     {
         $data = SnmpQuery::walk('LCOS-MIB::lcsStatusWlanCompetingNetworksEntryPhySignal')->valuesByIndex();
         $data = SnmpQuery::cache()->walk([
@@ -227,10 +223,8 @@ class Lcos extends OS implements
     /**
      * Discover wireless rate. This is in bps. Type is rate.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
-     *
-     * @return array
      */
-    public function discoverWirelessRate()
+    public function discoverWirelessRate(): array
     {
         $data = SnmpQuery::walk('LCOS-MIB::lcsStatusWlanCompetingNetworksEntryEffRate')->valuesByIndex();
         $data = SnmpQuery::cache()->walk([
@@ -263,10 +257,8 @@ class Lcos extends OS implements
     /**
      * Discover wireless RSSI (Received Signal Strength Indicator). This is in dBm. Type is rssi.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
-     *
-     * @return array
      */
-    public function discoverWirelessRssi()
+    public function discoverWirelessRssi(): array
     {
         $data = SnmpQuery::walk('LCOS-MIB::lcsStatusWlanCompetingNetworksEntrySignalLevel')->valuesByIndex();
         $data = SnmpQuery::cache()->walk([

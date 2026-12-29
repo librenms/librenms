@@ -48,6 +48,11 @@ class Compare
         if (in_array($comparison, $numeric_comparisons)) {
             // handle PHP8 change to implicit casting
             if (is_numeric($a) || is_numeric($b)) {
+                // text is never equal to a number, casting it would make it 0
+                if (in_array($comparison, ['=', '!=', '==', '!==']) && (self::isText($a) || self::isText($b))) {
+                    return $comparison === '!=' || $comparison === '!==';
+                }
+
                 $a = Number::cast($a);
                 $b = is_array($b) ? $b : Number::cast($b);
             }
@@ -75,5 +80,13 @@ class Compare
             'exists' => isset($a) == $b,
             default => false,
         };
+    }
+
+    /**
+     * A string that does not start with a number
+     */
+    private static function isText(mixed $value): bool
+    {
+        return is_string($value) && $value !== '' && ! is_numeric($value) && ! preg_match('/^\s*-?\d/', $value);
     }
 }

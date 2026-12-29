@@ -1,6 +1,6 @@
 <?php
 
-$qos = \App\Models\Qos::find($vars['qos_id']);
+$qos = App\Models\Qos::find($vars['qos_id']);
 $rrd_filename = Rrd::name($device['hostname'], ['routeros-simplequeue', $qos->rrd_id]);
 
 $colour_area_in = 'FF8888';

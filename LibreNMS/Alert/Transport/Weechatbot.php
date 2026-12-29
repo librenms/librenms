@@ -41,8 +41,8 @@ class Weechatbot extends Transport
         try {
             $fp = new \Socket\Raw\Factory()
                     ->createClient("udp://{$this->config['bot-hostname']}:{$this->config['bot-port']}");
-        } catch (\Socket\Raw\Exception $e) {
-            throw new AlertTransportDeliveryException($alert_data, $e->getCode(), $e->getMessage());
+        } catch (\Socket\Raw\Exception $exception) {
+            throw new AlertTransportDeliveryException($alert_data, $exception->getCode(), $exception->getMessage());
         }
 
         $fp->write($pre . $alert_data['title']);

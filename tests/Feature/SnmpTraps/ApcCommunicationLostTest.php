@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * ApcCommunicationLostTest.php
  *
@@ -29,8 +31,6 @@ final class ApcCommunicationLostTest extends SnmpTrapTestCase
 {
     /**
      * Test ApcCommunicationLost handle
-     *
-     * @return void
      */
     public function testApcCommunicationLost(): void
     {

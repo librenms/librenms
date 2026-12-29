@@ -4,7 +4,12 @@ type: server
 text: VMware vCenter
 icon: vmware
 mib_dir: vmware
-ifname: true
+ports:
+    label:
+        source: ifName
+sensors:
+    sources:
+        lm-sensors: true
 over:
     - { graph: device_bits, text: 'Device Traffic' }
 discovery:

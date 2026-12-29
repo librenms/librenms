@@ -65,7 +65,7 @@ class MerakiCloudController extends OS implements
             );
         }
 
-        if (empty($oids)) {
+        if ($oids === []) {
             return [];
         }
 
@@ -102,7 +102,7 @@ class MerakiCloudController extends OS implements
             $online += $this->isOnline($status) ? 1 : 0;
         }
 
-        if (empty($oids)) {
+        if ($oids === []) {
             return [];
         }
 
@@ -129,7 +129,7 @@ class MerakiCloudController extends OS implements
      * @param  array<int, array<string, mixed>>  $sensors
      * @return array<int, int>
      */
-    public function pollWirelessClients(array $sensors)
+    public function pollWirelessClients(array $sensors): array
     {
         $devices = $this->devTable();
         $data = [];
@@ -159,7 +159,7 @@ class MerakiCloudController extends OS implements
      * @param  array<int, array<string, mixed>>  $sensors
      * @return array<int, int>
      */
-    public function pollWirelessApCount(array $sensors)
+    public function pollWirelessApCount(array $sensors): array
     {
         $data = [];
 

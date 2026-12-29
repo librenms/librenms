@@ -18,7 +18,7 @@ class DeviceGroupController extends Controller
      *
      * @return \Illuminate\View\View
      */
-    public function index(Request $request)
+    public function index(Request $request): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
     {
         $this->authorize('viewAny', DeviceGroup::class);
 
@@ -39,7 +39,7 @@ class DeviceGroupController extends Controller
      *
      * @return \Illuminate\View\View
      */
-    public function create()
+    public function create(): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
     {
         $this->authorize('create', DeviceGroup::class);
 
@@ -52,7 +52,6 @@ class DeviceGroupController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param  Request  $request
      * @return \Illuminate\Http\RedirectResponse
      */
     public function store(Request $request, ToastInterface $toast)
@@ -84,10 +83,9 @@ class DeviceGroupController extends Controller
     /**
      * Display the specified resource.
      *
-     * @param  DeviceGroup  $deviceGroup
      * @return \Illuminate\Http\RedirectResponse
      */
-    public function show(DeviceGroup $deviceGroup)
+    public function show(DeviceGroup $deviceGroup): \Illuminate\Routing\Redirector|\Illuminate\Http\RedirectResponse
     {
         $this->authorize('view', $deviceGroup);
 
@@ -97,10 +95,9 @@ class DeviceGroupController extends Controller
     /**
      * Show the form for editing the specified resource.
      *
-     * @param  DeviceGroup  $deviceGroup
      * @return \Illuminate\View\View
      */
-    public function edit(DeviceGroup $deviceGroup)
+    public function edit(DeviceGroup $deviceGroup): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
     {
         $this->authorize('update', $deviceGroup);
 
@@ -113,8 +110,6 @@ class DeviceGroupController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param  Request  $request
-     * @param  DeviceGroup  $deviceGroup
      * @return \Illuminate\Http\RedirectResponse
      */
     public function update(Request $request, DeviceGroup $deviceGroup, ToastInterface $toast)

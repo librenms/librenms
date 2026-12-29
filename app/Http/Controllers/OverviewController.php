@@ -14,7 +14,6 @@ use Illuminate\Http\Request;
 class OverviewController extends Controller
 {
     /**
-     * @param  Request  $request
      * @return \Illuminate\Contracts\View\View|\Illuminate\Http\RedirectResponse
      */
     public function index(Request $request)
@@ -29,7 +28,8 @@ class OverviewController extends Controller
 
         if (view()->exists("overview.custom.$view")) {
             return view("overview.custom.$view");
-        } elseif (method_exists($this, $view)) {
+        }
+        if (method_exists($this, $view)) {
             return $this->{$view}($request);
         }
 
@@ -38,16 +38,14 @@ class OverviewController extends Controller
     }
 
     /**
-     * @param  Request  $request
      * @return \Illuminate\Contracts\View\View
      */
-    public function simple(Request $request)
+    public function simple(Request $request): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
     {
         $this->authorize('viewAny', Dashboard::class);
 
         //TODO: All below missing D.ignore = '0' check
         $ports_down = [];
-        $bgp_down = [];
         $devices_uptime = [];
         $syslog = [];
 
@@ -86,7 +84,7 @@ class OverviewController extends Controller
                 ->limit(LibrenmsConfig::get('front_page_down_box_limit'))
                 ->get();
 
-            $devices_uptime = $devices_uptime->reject(fn ($device) => LibrenmsConfig::getOsSetting($device->os, 'bad_uptime') == true);
+            $devices_uptime = $devices_uptime->reject(fn ($device): bool => LibrenmsConfig::getOsSetting($device->os, 'bad_uptime') == true);
         }
 
         if (LibrenmsConfig::get('enable_syslog')) {

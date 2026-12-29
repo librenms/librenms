@@ -1,7 +1,9 @@
 os: windows
 type: server
 text: 'Microsoft Windows'
-ifname: true
+ports:
+    label:
+        source: ifName
 processor_stacked: true
 bad_hrSystemUptime: true
 mib_dir: dell

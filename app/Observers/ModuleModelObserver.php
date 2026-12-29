@@ -30,10 +30,10 @@ use Illuminate\Support\Facades\Log;
 use LibreNMS\Util\Debug;
 use Psr\Log\LoggerInterface;
 
-class ModuleModelObserver
+readonly class ModuleModelObserver
 {
     public function __construct(
-        private readonly LoggerInterface $logger,
+        private LoggerInterface $logger,
     ) {
     }
 

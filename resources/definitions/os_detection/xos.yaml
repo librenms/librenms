@@ -1,7 +1,9 @@
 os: xos
 text: 'Extreme XOS'
 type: network
-ifname: true
+ports:
+    label:
+        source: ifName
 icon: extreme
 mib_dir: extreme
 over:

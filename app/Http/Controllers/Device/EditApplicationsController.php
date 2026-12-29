@@ -22,12 +22,12 @@ class EditApplicationsController
         $this->authorize('update', $device);
 
         $flags = $device->applications()->pluck('discovered', 'app_type');
-        $autoDiscovery = (bool) ($device->getAttrib('poll_applications') || LibrenmsConfig::getOsSetting($device->os, 'poller_modules.applications'));
+        $autoDiscovery = $device->getAttrib('poll_applications') || LibrenmsConfig::getOsSetting($device->os, 'poller_modules.applications');
 
         return view('device.edit.apps', [
             'device' => $device,
             'canUpdate' => auth()->user()->can('update', Application::class),
-            'applications' => collect($this->types())->map(function (string $type) use ($flags, $autoDiscovery) {
+            'applications' => collect($this->types())->map(function (string $type) use ($flags, $autoDiscovery): array {
                 $definition = ApplicationDefinition::forType($type);
                 $enabled = $flags->has($type);
                 $discovered = (bool) $flags->get($type);
@@ -78,6 +78,6 @@ class EditApplicationsController
      */
     private function types(): array
     {
-        return array_map(fn ($file) => basename($file, '.inc.php'), glob(base_path('includes/polling/applications/*.inc.php')) ?: []);
+        return array_map(fn (string $file): string => basename($file, '.inc.php'), glob(base_path('includes/polling/applications/*.inc.php')) ?: []);
     }
 }

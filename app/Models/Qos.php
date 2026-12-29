@@ -33,8 +33,6 @@ class Qos extends Model implements Keyable
 
     /**
      * Get a string that can identify a unique instance of this model
-     *
-     * @return string
      */
     public function getCompositeKey(): string
     {
@@ -42,18 +40,18 @@ class Qos extends Model implements Keyable
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Qos, $this>
+     * @return BelongsTo<Qos, $this>
      */
     public function parent(): BelongsTo
     {
-        return $this->belongsTo(Qos::class, 'parent_id', 'qos_id');
+        return $this->belongsTo(self::class, 'parent_id', 'qos_id');
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Qos, $this>
+     * @return HasMany<Qos, $this>
      */
     public function children(): HasMany
     {
-        return $this->hasMany(Qos::class, 'qos_id', 'parent_id');
+        return $this->hasMany(self::class, 'qos_id', 'parent_id');
     }
 }

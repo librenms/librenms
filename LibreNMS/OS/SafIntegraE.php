@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Saf-Integra.php
  *
@@ -46,9 +48,9 @@ class SafIntegraE extends OS implements
      * Discover wireless frequency.  This is in MHz. Type is frequency.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
-    public function discoverWirelessFrequency()
+    public function discoverWirelessFrequency(): array
     {
         return [
             // SAF-INTEGRAE-MIB::integraEradioTxFrequency
@@ -82,9 +84,9 @@ class SafIntegraE extends OS implements
      * Discover wireless MSE. Mean square error value *10 in dB.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
-    public function discoverWirelessMse()
+    public function discoverWirelessMse(): array
     {
         return [
             // SAF-INTEGRAE-MIB::integraEmodemMse
@@ -106,9 +108,9 @@ class SafIntegraE extends OS implements
      * Discover wireless tx or rx power. This is in dBm. Type is power.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array
+     * @return WirelessSensor[]
      */
-    public function discoverWirelessPower()
+    public function discoverWirelessPower(): array
     {
         return [
             // SAF-INTEGRAE-MIB::integraEradioTxPower
@@ -136,9 +138,9 @@ class SafIntegraE extends OS implements
      * Discover wireless rate. This is in bps. Type is rate.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array
+     * @return WirelessSensor[]
      */
-    public function discoverWirelessRate()
+    public function discoverWirelessRate(): array
     {
         return [
             // SAF-INTEGRAE-MIB::integraEmodemRxCapacity
@@ -170,9 +172,9 @@ class SafIntegraE extends OS implements
      * Discover wireless quality.  This is a percent. Type is quality.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
-    public function discoverWirelessQuality()
+    public function discoverWirelessQuality(): array
     {
         return [
             // SAF-INTEGRAE-MIB::integraEmodemSignalQuality

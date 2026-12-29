@@ -49,7 +49,7 @@ class Ospfv3Controller extends Controller
             ])
             ->get();
 
-        $instances = $ospfv3Instances->map(fn (Ospfv3Instance $instance) => $this->formatInstance($instance))->all();
+        $instances = $ospfv3Instances->map(fn (Ospfv3Instance $instance): array => $this->formatInstance($instance))->all();
 
         return view('device.tabs.routing.ospfv3', [
             'device' => $device,
@@ -80,9 +80,9 @@ class Ospfv3Controller extends Controller
             default => 'default',
         };
 
-        $areas = $instance->areas->map(fn (Ospfv3Area $area) => $this->formatArea($area))->all();
-        $ports = $instance->ospfv3Ports->map(fn (Ospfv3Port $port) => $this->formatPort($port))->all();
-        $nbrs = $instance->nbrs->map(fn (Ospfv3Nbr $nbr) => $this->formatNbr($nbr))->all();
+        $areas = $instance->areas->map(fn (Ospfv3Area $area): array => $this->formatArea($area))->all();
+        $ports = $instance->ospfv3Ports->map(fn (Ospfv3Port $port): array => $this->formatPort($port))->all();
+        $nbrs = $instance->nbrs->map(fn (Ospfv3Nbr $nbr): array => $this->formatNbr($nbr))->all();
 
         return [
             'router_id' => $instance->router_id,

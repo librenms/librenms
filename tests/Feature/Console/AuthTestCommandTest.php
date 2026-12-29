@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Console;
 
 use App\Facades\LibrenmsConfig;
@@ -8,7 +10,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use LibreNMS\Authentication\LegacyAuth;
 use LibreNMS\Tests\DBTestCase;
 
-class AuthTestCommandTest extends DBTestCase
+final class AuthTestCommandTest extends DBTestCase
 {
     use DatabaseTransactions;
 

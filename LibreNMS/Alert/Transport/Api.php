@@ -146,7 +146,7 @@ class Api extends Transport
                 ],
             ],
             'validation' => [
-                'api-method' => 'in:GET,POST,PUT',
+                'api-method' => 'required|in:GET,POST,PUT',
                 'api-url' => 'required|url',
             ],
         ];

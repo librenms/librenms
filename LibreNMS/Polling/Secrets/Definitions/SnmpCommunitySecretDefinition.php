@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * SnmpCommunitySecretDefinition.php
  *
@@ -35,6 +37,8 @@ class SnmpCommunitySecretDefinition extends SecretDefinition
 {
     /**
      * @inheritDoc
+     *
+     * @return FieldDefinition[]
      */
     public function fields(): array
     {

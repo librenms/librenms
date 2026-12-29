@@ -34,7 +34,6 @@ class Mib
     /**
      * Get the list of MIB directories for a device, including OS and group directories.
      *
-     * @param  string  $os
      * @param  array<int, string>  $extraDirs
      * @return array<int, string>
      */

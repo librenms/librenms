@@ -34,7 +34,7 @@ class MaintenanceRefreshSslCertificates extends LnmsCommand
 
         $skipHosts = array_map(strtolower(...), (array) LibrenmsConfig::get('ssl_certificates.skip_hosts', []));
         if ($skipHosts !== []) {
-            $certificates = $certificates->filter(fn (SslCertificate $cert) => ! in_array(strtolower($cert->host), $skipHosts, true));
+            $certificates = $certificates->filter(fn (SslCertificate $cert): bool => ! in_array(strtolower($cert->host), $skipHosts, true));
         }
 
         if ($certificates->isEmpty()) {

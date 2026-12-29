@@ -300,10 +300,9 @@ if ($out_phaseNum == '3') {
             $voltage
         );
     }
-}
 
-// Bypass voltage 3 Phase system
-if ($out_phaseNum == '3') {
+    // Bypass voltage 3 Phase system
+
     // Phase L1 (R)
     $bypass_voltage1_oid = '.1.3.6.1.4.1.935.1.1.1.8.4.2.0';
     $bypass_voltage1 = SnmpQuery::get($bypass_voltage1_oid)->value();

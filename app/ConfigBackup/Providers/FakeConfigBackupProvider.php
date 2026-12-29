@@ -206,7 +206,7 @@ class FakeConfigBackupProvider implements ConfigBackupProvider, RefreshableConfi
             }
         }
 
-        if (empty($groups)) {
+        if ($groups === []) {
             $groups[] = [
                 'type' => 'COMMON',
                 'original' => [['line' => 1, 'text' => '! (no differences)']],

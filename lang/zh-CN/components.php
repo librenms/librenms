@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'notification-subscription-status' => [
         'no-support' => '此浏览器不支持通知',

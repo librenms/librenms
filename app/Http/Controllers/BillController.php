@@ -105,7 +105,7 @@ class BillController extends Controller
         $quota = (float) $bill->bill_quota;
         $allowed = $bill->isCdr() ? '-' : Billing::formatBytes($quota);
 
-        $makeRow = fn (string $label, float $used, float $percent) => [
+        $makeRow = fn (string $label, float $used, float $percent): array => [
             'label' => $label,
             'used' => Billing::formatBytes($used),
             'allowed' => $allowed,
@@ -147,9 +147,9 @@ class BillController extends Controller
             ->orderByDesc('bill_datefrom')
             ->limit(24)
             ->get()
-            ->map(function (BillHistory $entry) use ($detail) {
+            ->map(function (BillHistory $entry) use ($detail): array {
                 $isCdr = strtolower((string) $entry->bill_type) === 'cdr';
-                $format = fn ($value) => $isCdr ? Number::formatSi($value, 2, 0, 'bps') : Billing::formatBytes($value);
+                $format = fn ($value): string => $isCdr ? Number::formatSi($value, 2, 0, 'bps') : Billing::formatBytes($value);
 
                 return [
                     'id' => $entry->bill_hist_id,
@@ -306,7 +306,7 @@ class BillController extends Controller
         $now = now();
         $usageVar = $bill->isCdr() ? ['95th' => 'yes'] : ['ave' => 'yes'];
 
-        $graph = $view == 'accurate'
+        $graph = $view === 'accurate'
             ? ['type' => 'bill_historicbits', 'width' => 1190, 'height' => 250, 'vars' => ['id' => $bill->bill_id, ...$usageVar]]
             : ['type' => 'bill_bits', 'width' => 1000, 'height' => 200, 'vars' => ['id' => $bill->bill_id, 'total' => 1, 'dir' => $bill->dir_95th, ...$usageVar]];
 

@@ -42,14 +42,14 @@ use SnmpQuery;
 class YamlDiscoveryDefinition
 {
     /**
-     * @var \LibreNMS\Discovery\Yaml\YamlDiscoveryField[]
+     * @var YamlDiscoveryField[]
      */
     private array $fields = [];
 
     /**
      * @var callable|null
      */
-    private $afterEachCallback = null;
+    private $afterEachCallback;
 
     public function __construct(
         private readonly string $model,
@@ -68,6 +68,9 @@ class YamlDiscoveryDefinition
         return $this;
     }
 
+    /**
+     * @return YamlDiscoveryField[]
+     */
     public function getFields(): array
     {
         return $this->fields;
@@ -187,6 +190,11 @@ class YamlDiscoveryDefinition
         }
 
         foreach ($items as $item) {
+            // without rows there is nothing to reference
+            if (isset($item['oid']) && array_all(Arr::wrap($item['oid']), fn (string $oid): bool => empty($walked[$oid]))) {
+                continue;
+            }
+
             foreach (self::references($item) as $oid) {
                 if (! isset($walked[$oid]) && ! isset($columns[$oid]) && (str_contains($oid, '::') || in_array($oid, $knownOids))) {
                     Log::debug("Walking $oid, it is referenced by the yaml");
@@ -204,6 +212,9 @@ class YamlDiscoveryDefinition
      */
     /**
      * @throws SnmpConnectionException
+     *
+     * @param  array<string, mixed>  $walked
+     * @param  array<string, mixed>  $item
      */
     private static function walkOid(array &$walked, string $oid, array $item): void
     {
@@ -268,7 +279,7 @@ class YamlDiscoveryDefinition
         }
 
         // sub index references (name:1-3) are walked by name
-        return array_unique(array_map(fn ($reference) => preg_replace('/:\d+(-\d+)?$/', '', $reference), $references));
+        return array_unique(array_map(fn (string $reference): ?string => preg_replace('/:\d+(-\d+)?$/', '', $reference), $references));
     }
 
     /**
@@ -291,7 +302,7 @@ class YamlDiscoveryDefinition
             }
         } else {
             [$numeric_oids, $oids] = collect($yamlItem)->only(collect($this->fields)->where('isOid')->keys())
-                ->partition(fn ($oid) => Oid::of($oid)->isNumeric())->toArray();
+                ->partition(fn ($oid): bool => Oid::of($oid)->isNumeric())->toArray();
         }
 
         $snmp_data = [];
@@ -345,6 +356,9 @@ class YamlDiscoveryDefinition
         return YamlDiscovery::canSkipItem($value, $index, $yamlItem, $yaml, $fetchedData);
     }
 
+    /**
+     * @param  array<string, mixed>  $yaml
+     */
     private function preFetch(array $yaml): array
     {
         $data = $yaml['additional_oids'] ?? $yaml['pre-cache'] ?? [];
@@ -377,6 +391,10 @@ class YamlDiscoveryDefinition
         return $query->numericIndex()->displayHints(false);
     }
 
+    /**
+     * @param  array<string, mixed>  $modelAttributes
+     * @param  array<string, mixed>  $yaml
+     */
     private function fillNumericOids(array &$modelAttributes, array $yaml, int|string $index): bool
     {
         $num_oid_found = false;

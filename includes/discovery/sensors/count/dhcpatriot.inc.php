@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  *
  * OIDs obtained from First Network Group Inc. DHCPatriot operations manual version 6.4.x

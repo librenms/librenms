@@ -54,7 +54,6 @@ abstract class PaginatedAjaxController extends Controller
     /**
      * Defines the base query for this resource
      *
-     * @param  Request  $request
      * @return Builder<TModel>|\Illuminate\Database\Query\Builder
      */
     abstract protected function baseQuery(Request $request): Builder|\Illuminate\Database\Query\Builder;

@@ -2,8 +2,9 @@ os: rutos-otd
 type: network
 text: "Teltonika OTD Series"
 icon: teltonika
-ifXmcbc: true
-ifname: true
+ports:
+    label:
+        source: ifName
 mib_dir: teltonika
 over:
     - { graph: device_processor, text: "Processor Usage" }

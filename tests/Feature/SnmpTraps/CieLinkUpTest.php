@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * CieLinkUpTest.php
  *
@@ -69,7 +71,7 @@ IF-MIB::ifType.$port->ifIndex ethernetCsmacd",
         );
 
         $port = $port->fresh();
-        $this->assertEquals(IfOperStatus::Up, $port->ifAdminStatus);
-        $this->assertEquals(IfOperStatus::Up, $port->ifOperStatus);
+        $this->assertSame(IfOperStatus::Up, $port->ifAdminStatus);
+        $this->assertSame(IfOperStatus::Up, $port->ifOperStatus);
     }
 }

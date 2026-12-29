@@ -80,12 +80,12 @@ class AristaEos extends Shared\Arista implements TransceiverDiscovery
             $port = null;
             foreach ($candidates as $alias) {
                 $port = $this->findPort($alias);
-                if ($port) {
+                if ($port instanceof Port) {
                     break;
                 }
             }
 
-            if (! $port) {
+            if (! $port instanceof Port) {
                 return null;
             }
 
@@ -120,7 +120,7 @@ class AristaEos extends Shared\Arista implements TransceiverDiscovery
     {
         $descr = parent::entitySensorDescr($index, $entities);
         if ($descr !== '') {
-            return $descr;
+            return $this->laneSensorDescr($descr, $entities);
         }
 
         $descr = $entities[$index]['entPhysicalDescr'] ?? '';
@@ -129,7 +129,40 @@ class AristaEos extends Shared\Arista implements TransceiverDiscovery
             $descr = ucwords($unit) . ' ' . preg_replace('/(Voltage|Current|Power Supply) Sensor$/i', '', ucwords($descr));
         }
 
-        return preg_replace('/(temp|temperature) sensor$/i', '', $descr);
+        return $this->laneSensorDescr(preg_replace('/(temp|temperature) sensor$/i', '', $descr), $entities);
+    }
+
+    /**
+     * EOS names DOM sensors after the optical lane, Ethernet25/2 is lane 2 of the transceiver in Ethernet25.
+     * That is not always a port: 4x 100G is Ethernet25/1, /3, /5 and /7 and without a breakout there is only Ethernet25/1.
+     * The lanes are spread evenly over the ports, so name the sensor after the port that uses the lane.
+     *
+     * @param  array<int|string, array<string, string>>  $entities
+     */
+    private function laneSensorDescr(string $descr, array $entities): string
+    {
+        if (! preg_match('#^(DOM [\w -]+ for )([\w/]+)/(\d+)$#i', $descr, $matches)) {
+            return $descr;
+        }
+
+        [, $sensor, $transceiver, $lane] = $matches;
+        $names = array_column($entities, 'entPhysicalDescr');
+        if (! in_array("Lane 0 for Xcvr for $transceiver", $names, true)) {
+            return $descr; // Ethernet3/2 is port 2 of line card 3
+        }
+
+        $lanes = count(preg_grep("#^$sensor$transceiver/\d+$#i", $names));
+        $ports = array_values(array_filter(
+            array_map(fn (int $number): string => "$transceiver/$number", range(1, 12)),
+            fn (string $name): bool => PortCache::getByIfName($name, $this->getDevice()) !== null,
+        ));
+        if ($ports === [] || $lanes < $lane || $lanes % count($ports) !== 0) {
+            return $descr;
+        }
+
+        $port = $ports[intdiv(($lane - 1) * count($ports), $lanes)];
+
+        return $port === "$transceiver/$lane" ? $descr : "$sensor$port lane $lane";
     }
 
     /**
@@ -138,8 +171,8 @@ class AristaEos extends Shared\Arista implements TransceiverDiscovery
     protected function entitySensor(Sensor $sensor, array $entry): ?Sensor
     {
         // DOM power is reported in 0.1 µW, polling converts it the same way
-        $toDbm = fn ($value) => UserFuncHelper::apply('uw_to_dbm', $value / 10);
-        $limitDbm = fn ($value) => is_numeric($dbmValue = $toDbm($value)) ? round($dbmValue, 2) : null;
+        $toDbm = fn ($value): mixed => UserFuncHelper::apply('uw_to_dbm', $value / 10);
+        $limitDbm = fn ($value): ?float => is_numeric($dbmValue = $toDbm($value)) ? round($dbmValue, 2) : null;
         $dbm = $sensor->sensor_class == 'power' && preg_match('/DOM [RT]x Power/i', $sensor->sensor_descr);
 
         if ($dbm) {
@@ -161,7 +194,7 @@ class AristaEos extends Shared\Arista implements TransceiverDiscovery
         ] as $limit => $oid) {
             $value = $thresholds[$oid] ?? null;
             if (is_numeric($value) && abs($value) != 1000000000) {
-                $sensor->$limit = $dbm ? $limitDbm($value) : $value * $sensor->sensor_multiplier / $sensor->sensor_divisor;
+                $sensor->{$limit} = $dbm ? $limitDbm($value) : $value * $sensor->sensor_multiplier / $sensor->sensor_divisor;
             }
         }
 
@@ -170,8 +203,9 @@ class AristaEos extends Shared\Arista implements TransceiverDiscovery
             $sensor->group = 'SFPs';
             if (preg_match('/for\s+([^\s:]+)/i', $descr, $m)) {
                 $port = $this->findPort($m[1]);
-                if ($port) {
+                if ($port instanceof Port) {
                     $sensor->entPhysicalIndex = (string) $port->ifIndex;
+                    $sensor->entPhysicalIndex_measured = 'ports';
                     $sensor->group = 'transceiver';
                 }
             }

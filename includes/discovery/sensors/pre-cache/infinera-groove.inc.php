@@ -26,36 +26,6 @@
 
 use Illuminate\Support\Facades\Log;
 
-if (! isset($pre_cache['infineragroove_portTable']) || ! is_array($pre_cache['infineragroove_portTable'])) {
-    Log::info('Caching OIDs:', ['nlb' => true]);
-    $pre_cache['infineragroove_portTable'] = [];
-    Log::info(' portTable', ['nlb' => true]);
-    $portTable = SnmpQuery::options('-OQ')->numericIndex()->hideMib()->walk('CORIANT-GROOVE-MIB::portTable')->valuesByIndex();
-    $pre_cache['infineragroove_portTable'] = array_merge_recursive($pre_cache['infineragroove_portTable'], $portTable);
-    Log::info(' OchOsTable', ['nlb' => true]);
-    $OchOsTable = SnmpQuery::options('-OQ')->numericIndex()->hideMib()->walk('CORIANT-GROOVE-MIB::ochOsTable')->valuesByIndex();
-    $pre_cache['infineragroove_portTable'] = array_merge_recursive($pre_cache['infineragroove_portTable'], $OchOsTable);
-    Log::info(' bitErrorRatePostFecTable', ['nlb' => true]);
-    $bitErrorRatePostFecTable = SnmpQuery::options('-OQ')->numericIndex()->hideMib()->walk('CORIANT-GROOVE-MIB::bitErrorRatePostFecTable')->valuesByIndex();
-    $pre_cache['infineragroove_portTable'] = array_merge_recursive($pre_cache['infineragroove_portTable'], $bitErrorRatePostFecTable);
-    Log::info(' bitErrorRatePreFecTable', ['nlb' => true]);
-    $bitErrorRatePreFecTable = SnmpQuery::options('-OQ')->numericIndex()->hideMib()->walk('CORIANT-GROOVE-MIB::bitErrorRatePreFecTable')->valuesByIndex();
-    $pre_cache['infineragroove_portTable'] = array_merge_recursive($pre_cache['infineragroove_portTable'], $bitErrorRatePreFecTable);
-}
-
-foreach (array_keys($pre_cache['infineragroove_portTable']) as $index) {
-    $indexids = explode('.', (string) $index);
-
-    if (isset($pre_cache['infineragroove_portTable'][$index]['ochOsAdminStatus'])) {
-        $pre_cache['infineragroove_portTable'][$index]['portAlias'] = 'och-os-';
-    } else {
-        $pre_cache['infineragroove_portTable'][$index]['portAlias'] = 'port-';
-    }
-    $pre_cache['infineragroove_portTable'][$index]['portAlias'] .= $indexids[0] . '/' . $indexids[1] . '/' . $indexids[3];
-
-    unset($indexids);
-}
-
 if (! isset($pre_cache['infineragroove_slotTable']) || ! is_array($pre_cache['infineragroove_slotTable'])) {
     $pre_cache['infineragroove_slotTable'] = [];
     Log::info(' slotTable', ['nlb' => true]);

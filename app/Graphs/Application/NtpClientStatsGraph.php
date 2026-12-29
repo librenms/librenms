@@ -7,6 +7,9 @@ use App\Data\Graphing\GraphOptions;
 
 class NtpClientStatsGraph extends ApplicationGraph
 {
+    /**
+     * @return array<string, DataSeries>
+     */
     public function getSeries(): array
     {
         $metric = $this->metric();

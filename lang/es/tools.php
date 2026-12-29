@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'oui' => [
         'title' => 'Búsqueda de proveedor por OUI (MAC)',

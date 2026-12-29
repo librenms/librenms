@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * SnTrapUserAuthTest.php
  *
@@ -33,8 +35,6 @@ final class SnTrapUserAuthTest extends SnmpTrapTestCase
     /**
      * Create snTrapUserLogin trap object
      * Test SnTrapUserLogin handler
-     *
-     * @return void
      */
     public function testSnTrapUserLogin(): void
     {
@@ -53,8 +53,6 @@ final class SnTrapUserAuthTest extends SnmpTrapTestCase
     /**
      * Create snTrapUserLogout trap object
      * Test SnTrapUserLogout handler
-     *
-     * @return void
      */
     public function testSnTrapUserLogout(): void
     {

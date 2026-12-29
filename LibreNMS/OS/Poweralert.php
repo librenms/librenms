@@ -37,7 +37,7 @@ class Poweralert extends OS
      */
     protected function upsMibDivisor(SensorType $type, string $oid): int
     {
-        $version = trim((string) SnmpQuery::cache()->get('.1.3.6.1.4.1.850.100.1.1.4.0')->value(), '"'); // tlUpsSnmpCardSerialNum
+        $version = trim((string) SnmpQuery::cache()->get('.1.3.6.1.4.1.850.100.1.1.4.0')->throwIfConnectionError()->value(), '"'); // tlUpsSnmpCardSerialNum
 
         if ($type === SensorType::Current || $type === SensorType::Frequency) {
             if (version_compare($version, '12.06.0068', '>=') || version_compare($version, '12.04.0055', '=')) {

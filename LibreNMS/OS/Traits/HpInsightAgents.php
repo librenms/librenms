@@ -45,7 +45,7 @@ trait HpInsightAgents
      */
     protected function hpServerInfo(string $name): string
     {
-        return trim((string) SnmpQuery::cache()->mibDir('hp')->get("CPQSINFO-MIB::$name.0")->value());
+        return trim((string) SnmpQuery::cache()->mibDir('hp')->get("CPQSINFO-MIB::$name.0")->throwIfConnectionError()->value());
     }
 
     /**
@@ -60,7 +60,7 @@ trait HpInsightAgents
             'CPQIDA-MIB::cpqDaPhyDrvBay',
             'CPQIDA-MIB::cpqDaPhyDrvStatus',
             'CPQIDA-MIB::cpqDaPhyDrvSmartStatus',
-        ])->valuesByIndex();
+        ])->throwIfConnectionError()->valuesByIndex();
 
         foreach ([
             ['cpqDaPhyDrvStatus', '.1.3.6.1.4.1.232.3.2.5.1.1.6', 'Status', [

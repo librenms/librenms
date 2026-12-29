@@ -127,7 +127,7 @@ class F5Source implements LoadBalancerSource
             ->pluck('total', 'type');
 
         return $this->counts = collect(self::TYPES)
-            ->map(fn (string $type) => (int) ($counts[$type] ?? 0))
+            ->map(fn (string $type): int => (int) ($counts[$type] ?? 0))
             ->filter()
             ->all();
     }

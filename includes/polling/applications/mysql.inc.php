@@ -13,8 +13,6 @@ if (! empty($agent_data['app'][$name])) {
     $mysql = SnmpQuery::get($oid)->value();
 }
 
-$metrics = [];
-
 // General Stats
 $mapping = [
     'IDBLBSe' => 'cr',

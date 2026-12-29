@@ -32,6 +32,9 @@ class Ipv6Nd implements Module
         return ['ports'];
     }
 
+    /**
+     * @return PollingMethodType[]
+     */
     public function pollingMethods(Device $device): array
     {
         return [PollingMethodType::Snmp];
@@ -105,7 +108,7 @@ class Ipv6Nd implements Module
                 $port_id = PortCache::getIdFromIfIndex($ifIndex, $device);
 
                 if (! $port_id) {
-                    Log::debug("Skipping arp on interface with index $ifIndex - interface not found (hint: was it filtered out with bad_if/bad_if_regexp/bad_iftype/bad_ifoperstatus?)");
+                    Log::debug("Skipping arp on interface with index $ifIndex - interface not found (hint: was it filtered out with ports.exclude.*?)");
                     continue;
                 }
 

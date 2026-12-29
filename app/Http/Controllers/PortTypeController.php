@@ -43,7 +43,7 @@ class PortTypeController extends Controller
     {
         $this->authorize('viewAny', Port::class);
 
-        $types = explode(',', (string) $types);
+        $types = explode(',', $types);
 
         $ports = Port::hasAccess($request->user())
             ->whereIn('port_descr_type', $this->expandTypes($types))
@@ -76,6 +76,6 @@ class PortTypeController extends Controller
             }
         }
 
-        return array_values(array_unique(array_filter($searchTypes, fn ($type) => $type !== '')));
+        return array_values(array_unique(array_filter($searchTypes, fn (string $type): bool => $type !== '')));
     }
 }

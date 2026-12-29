@@ -37,7 +37,7 @@ class Ospfv3Nbr extends PortRelatedModel implements Keyable
     public $timestamps = false;
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Device, $this>
+     * @return BelongsTo<Device, $this>
      */
     public function device(): BelongsTo
     {

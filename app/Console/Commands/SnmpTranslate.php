@@ -24,11 +24,11 @@ class SnmpTranslate extends SnmpFetch
     }
 
     /**
-     * @return Collection<int, \App\Models\Device>
+     * @return Collection<int, Device>
      */
     protected function getDevices(): Collection
     {
-        if (empty($this->oids)) {
+        if ($this->oids === []) {
             $this->oids = [$this->deviceSpec];
 
             return new Collection([new Device]); // no device needed, supply dummy

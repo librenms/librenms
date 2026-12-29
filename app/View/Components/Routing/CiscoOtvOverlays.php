@@ -48,17 +48,17 @@ class CiscoOtvOverlays extends Component
     ) {
         $components->loadMissing('prefs');
 
-        $items = $components->map(fn (ComponentModel $component) => [
+        $items = $components->map(fn (ComponentModel $component): array => [
             'component' => $component,
             'prefs' => $component->prefs->pluck('value', 'attribute')->all(),
         ]);
 
         foreach ($items->where('prefs.otvtype', 'overlay') as $overlay) {
             $index = $overlay['prefs']['index'] ?? null;
-            $adjacencies = $items->filter(fn ($item) => ($item['prefs']['otvtype'] ?? null) === 'adjacency' && ($item['prefs']['index'] ?? null) == $index);
+            $adjacencies = $items->filter(fn ($item): bool => ($item['prefs']['otvtype'] ?? null) === 'adjacency' && ($item['prefs']['index'] ?? null) == $index);
 
             $this->overlays[] = $this->formatItem($overlay['component'], $overlay['prefs']['transport'] ?? '') + [
-                'adjacencies' => $adjacencies->map(fn ($adjacency) => $this->formatItem($adjacency['component'], $adjacency['prefs']['endpoint'] ?? ''))->values()->all(),
+                'adjacencies' => $adjacencies->map(fn ($adjacency): array => $this->formatItem($adjacency['component'], $adjacency['prefs']['endpoint'] ?? ''))->values()->all(),
             ];
         }
     }

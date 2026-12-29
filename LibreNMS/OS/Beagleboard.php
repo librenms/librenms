@@ -50,12 +50,12 @@ class Beagleboard extends Linux implements OSDiscovery
      *
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors(SensorType::Temperature)]
+    #[DiscoversSensors('beagleboard', SensorType::Temperature)]
     protected function discoverBeagleboardSensors(): Collection
     {
         $sensors = new Collection;
         $oid = '.1.3.6.1.4.1.8072.1.3.2.4.1.2.11.98.101.97.103.108.101.98.111.97.114.100';
-        $values = array_values(SnmpQuery::numeric()->walk($oid)->values());
+        $values = array_values(SnmpQuery::numeric()->walk($oid)->throwIfConnectionError()->values());
 
         foreach (['CPU', 'GPU', 'Core', 'DSP', 'IVA-HD'] as $index => $descr) {
             $value = trim((string) ($values[$index] ?? ''), '"');

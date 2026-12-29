@@ -58,7 +58,8 @@ After you collect the SNMP data, run `lnms dev:generate-test-data`:
 
 - The argument is a fixture file name prefix. `ios` matches every
   fixture starting with `ios` (`ios`, `iosxe`, `ios_c3560`, ...), while
-  `ios_` matches only the `ios` models. Use `all` for every fixture.
+  `ios_` matches only the `ios` models, not the base `ios` fixture. Use
+  `all` for every fixture.
 - To create a new fixture, give the exact name of the snmprec file, for
   example `lnms dev:generate-test-data linksys_wrt54g`.
 - To update existing JSON fixtures, run the same command again.

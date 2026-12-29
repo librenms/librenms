@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 $descr = 'Max Listen Queue';
 $stat = 'max_listen_queue';
 

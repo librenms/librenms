@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature;
 
 use App\Models\AlertOperationSegment;
@@ -58,7 +60,7 @@ final class DeviceDataPolicyTest extends TestCase
             'CefSwitching' => [\App\Models\CefSwitching::class, 'device'],
             'DiskIo' => [\App\Models\DiskIo::class, 'diskio'],
             'IpsecTunnel' => [\App\Models\IpsecTunnel::class, 'device'],
-            'Sla' => [\App\Models\Sla::class, 'device'],
+            'Sla' => [Sla::class, 'device'],
             'Stp' => [\App\Models\Stp::class, 'device'],
             'MplsLsp' => [\App\Models\MplsLsp::class, 'routing'],
             'MplsLspPath' => [\App\Models\MplsLspPath::class, 'routing'],
@@ -68,7 +70,7 @@ final class DeviceDataPolicyTest extends TestCase
             'MplsService' => [\App\Models\MplsService::class, 'routing'],
             'MplsTunnelArHop' => [\App\Models\MplsTunnelArHop::class, 'routing'],
             'MplsTunnelCHop' => [\App\Models\MplsTunnelCHop::class, 'routing'],
-            'OspfArea' => [\App\Models\OspfArea::class, 'routing'],
+            'OspfArea' => [OspfArea::class, 'routing'],
             'OspfInstance' => [\App\Models\OspfInstance::class, 'routing'],
             'OspfNbr' => [\App\Models\OspfNbr::class, 'routing'],
             'OspfPort' => [\App\Models\OspfPort::class, 'routing'],
@@ -77,9 +79,9 @@ final class DeviceDataPolicyTest extends TestCase
             'Ospfv3Nbr' => [\App\Models\Ospfv3Nbr::class, 'routing'],
             'Ospfv3Port' => [\App\Models\Ospfv3Port::class, 'routing'],
             'Pseudowire' => [\App\Models\Pseudowire::class, 'routing'],
-            'Ipv4Address' => [\App\Models\Ipv4Address::class, 'port'],
+            'Ipv4Address' => [Ipv4Address::class, 'port'],
             'Ipv4Mac' => [\App\Models\Ipv4Mac::class, 'port'],
-            'Ipv4Network' => [\App\Models\Ipv4Network::class, 'port'],
+            'Ipv4Network' => [Ipv4Network::class, 'port'],
             'Ipv6Address' => [\App\Models\Ipv6Address::class, 'port'],
             'Ipv6Nd' => [\App\Models\Ipv6Nd::class, 'port'],
             'Ipv6Network' => [\App\Models\Ipv6Network::class, 'port'],
@@ -90,7 +92,7 @@ final class DeviceDataPolicyTest extends TestCase
             'PortStatistic' => [\App\Models\PortStatistic::class, 'port'],
             'PortStp' => [\App\Models\PortStp::class, 'port'],
             'PortVdsl' => [\App\Models\PortVdsl::class, 'port'],
-            'PortVlan' => [\App\Models\PortVlan::class, 'port'],
+            'PortVlan' => [PortVlan::class, 'port'],
             'Transceiver' => [\App\Models\Transceiver::class, 'port'],
         ];
     }

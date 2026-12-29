@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * LocationTest.php
  *
@@ -41,7 +43,7 @@ final class LocationTest extends TestCase
         $device = Device::factory()->make(); /** @var Device $device */
         $device->setLocation('Where');
 
-        $this->assertEquals($device->location->location, 'Where');
+        $this->assertEquals('Where', $device->location->location);
         $this->assertNull($device->location->lat);
         $this->assertNull($device->location->lng);
 

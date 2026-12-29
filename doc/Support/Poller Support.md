@@ -81,6 +81,7 @@ the web interface at Device -> Edit -> Modules.
     lnms config:set poller_modules.entity-state false
     lnms config:set poller_modules.applications true
     lnms config:set poller_modules.availability true
+    lnms config:set poller_modules.mtu true
     lnms config:set poller_modules.stp true
     lnms config:set poller_modules.vminfo false
     lnms config:set poller_modules.ntp true
@@ -185,6 +186,8 @@ ports that the configuration options ignore.
 `applications`: device application support.
 
 `availability`: device availability calculation.
+
+`mtu`: tests that packets of `mtu_options.bytes` reach the device.
 
 ## Running
 

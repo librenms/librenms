@@ -82,10 +82,10 @@ trait YamlOSDiscovery
                 // extract via regex if requested
                 if (isset($os_yaml["{$field}_regex"])) {
                     $this->parseRegex($os_yaml["{$field}_regex"], $value);
-                    $value = $device->$field;
+                    $value = $device->{$field};
                 }
 
-                $device->$field = isset($os_yaml["{$field}_template"])
+                $device->{$field} = isset($os_yaml["{$field}_template"])
                     ? trim(SimpleTemplate::parse($os_yaml["{$field}_template"], $template_data))
                     : $value;
             }
@@ -116,7 +116,7 @@ trait YamlOSDiscovery
         ]);
     }
 
-    private function findFirst($data, $oids, $numeric = false)
+    private function findFirst(array $data, $oids, $numeric = false)
     {
         foreach (Arr::wrap($oids) as $oid) {
             // translate all to numeric to make it easier to match
@@ -132,7 +132,7 @@ trait YamlOSDiscovery
         return null;
     }
 
-    private function parseRegex($regexes, $subject)
+    private function parseRegex($regexes, $subject): void
     {
         $device = $this->getDevice();
 
@@ -140,7 +140,7 @@ trait YamlOSDiscovery
             if (preg_match($regex, (string) $subject, $matches)) {
                 foreach ($this->osDbFields as $field) {
                     if (isset($matches[$field])) {
-                        $device->$field = $matches[$field];
+                        $device->{$field} = $matches[$field];
                     }
                 }
             }
@@ -153,13 +153,16 @@ trait YamlOSDiscovery
      */
     private function fetch(array $oids, bool $numeric): array
     {
-        if (empty($oids)) {
+        if ($oids === []) {
             return [];
         }
 
         return SnmpQuery::options($numeric ? '-OUQn' : '-OUQ')->get($oids)->values();
     }
 
+    /**
+     * @param  array<string, mixed>  $os_yaml
+     */
     private function replaceStringsInFields(Device $device, array $os_yaml): void
     {
         foreach ($this->osFields as $field) {
@@ -168,13 +171,13 @@ trait YamlOSDiscovery
                 $replacement = '';
 
                 // check for a given replacement string (otherwise, remove)
-                if (is_array($replacements) && count($replacements) == 2) {
+                if (is_array($replacements) && count($replacements) === 2) {
                     $search = $replacements[0];
                     $replacement = $replacements[1];
                 }
 
-                if (isset($device->$field)) {
-                    $device->$field = preg_replace($search, (string) $replacement, $device->$field);
+                if (isset($device->{$field})) {
+                    $device->{$field} = preg_replace($search, (string) $replacement, $device->{$field});
                 }
             }
         }

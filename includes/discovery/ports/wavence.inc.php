@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * Nokia Wavence reports IF-MIB::ifName and IF-MIB::ifAlias as the literal
  * string "NULL". Clear those values and allow port_fill_missing_and_trim()

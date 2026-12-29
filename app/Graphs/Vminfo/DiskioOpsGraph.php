@@ -9,6 +9,9 @@ use App\Data\Graphing\SeriesStyle;
 
 class DiskioOpsGraph extends VminfoGraph
 {
+    /**
+     * @return array<string, DataSeries>
+     */
     public function getSeries(): array
     {
         $metric = $this->metric('vm.diskops');

@@ -21,13 +21,13 @@ class PatchList extends LnmsCommand
     {
         $patches = $manager->all();
 
-        if (empty($patches)) {
+        if ($patches === []) {
             $this->info(trans('commands.patch:remove.none'));
 
             return 0;
         }
 
-        $rows = array_map(fn (Patch $patch) => [
+        $rows = array_map(fn (Patch $patch): array => [
             $patch->pr,
             $patch->title,
             $patch->author,

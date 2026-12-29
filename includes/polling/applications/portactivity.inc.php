@@ -9,9 +9,9 @@ $name = 'portactivity';
 
 try {
     $returned = json_app_get($device, 'portactivity', 1);
-} catch (JsonAppException $e) { // Only doing the generic one as this has no non-JSON return
-    Log::info($name . ':' . $e->getCode() . ':' . $e->getMessage());
-    update_application($app, $e->getCode() . ':' . $e->getMessage(), []); // Set empty metrics and error message
+} catch (JsonAppException $jsonAppException) { // Only doing the generic one as this has no non-JSON return
+    Log::info($name . ':' . $jsonAppException->getCode() . ':' . $jsonAppException->getMessage());
+    update_application($app, $jsonAppException->getCode() . ':' . $jsonAppException->getMessage(), []); // Set empty metrics and error message
 
     return;
 }
