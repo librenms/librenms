@@ -12,7 +12,7 @@ use LibreNMS\Util\Time;
 readonly class GraphParameters
 {
     public const MAX_SIZE = 10000;
-    /** Graph type and subtype, a subtype may contain spaces: customoid subtypes are the description */
+    /** Graph type and subtype */
     public const TYPE_PATTERN = '/^([a-zA-Z0-9]+)_([a-zA-Z0-9_. -]+)$/';
     public const SUBTYPE_PATTERN = '/^[a-zA-Z0-9_. -]+$/';
     public const ID_LIST_PATTERN = '/^\d+(,\d+)*$/';

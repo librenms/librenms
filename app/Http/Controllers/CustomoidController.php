@@ -2,12 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Discovery\CustomSensors;
 use App\Http\Requests\CustomoidRequest;
 use App\Models\Customoid;
 use App\Models\Device;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use SnmpQuery;
 
 class CustomoidController extends Controller
@@ -33,7 +33,8 @@ class CustomoidController extends Controller
             'device_id' => $deviceId,
             'customoid_descr' => $name,
             'customoid_oid' => strip_tags((string) $validated['oid']),
-            'customoid_datatype' => strip_tags((string) $validated['datatype']),
+            'customoid_class' => $validated['class'],
+            'customoid_datatype' => $validated['datatype'],
             'customoid_unit' => strip_tags((string) ($validated['unit'] ?? '')),
             'customoid_divisor' => is_numeric($validated['divisor'] ?? null) ? $validated['divisor'] : 1,
             'customoid_multiplier' => is_numeric($validated['multiplier'] ?? null) ? $validated['multiplier'] : 1,
@@ -47,6 +48,8 @@ class CustomoidController extends Controller
         ]);
 
         if ($customoid->save()) {
+            new CustomSensors($customoid->device)->sync();
+
             return response()->json([
                 'status' => 'ok',
                 'message' => 'Added OID: <i>' . e($name) . '</i>',
@@ -69,6 +72,7 @@ class CustomoidController extends Controller
         return response()->json([
             'name' => $customoid->customoid_descr,
             'oid' => $customoid->customoid_oid,
+            'class' => $customoid->customoid_class,
             'datatype' => $customoid->customoid_datatype,
             'unit' => $customoid->customoid_unit,
             'divisor' => $customoid->customoid_divisor,
@@ -105,7 +109,8 @@ class CustomoidController extends Controller
         $customoid->fill([
             'customoid_descr' => $name,
             'customoid_oid' => strip_tags((string) $validated['oid']),
-            'customoid_datatype' => strip_tags((string) $validated['datatype']),
+            'customoid_class' => $validated['class'],
+            'customoid_datatype' => $validated['datatype'],
             'customoid_unit' => strip_tags((string) ($validated['unit'] ?? '')),
             'customoid_divisor' => is_numeric($validated['divisor'] ?? null) ? $validated['divisor'] : 1,
             'customoid_multiplier' => is_numeric($validated['multiplier'] ?? null) ? $validated['multiplier'] : 1,
@@ -119,6 +124,8 @@ class CustomoidController extends Controller
         ]);
 
         if ($customoid->save()) {
+            new CustomSensors($customoid->device)->sync();
+
             return response()->json([
                 'status' => 'ok',
                 'message' => 'Edited OID: <i>' . e($name) . '</i>',
@@ -139,6 +146,8 @@ class CustomoidController extends Controller
         $this->authorize('delete', $customoid);
 
         if ($customoid->delete()) {
+            new CustomSensors($customoid->device)->sync();
+
             return response()->json([
                 'status' => 'ok',
                 'message' => 'Custom OID has been deleted.',
@@ -168,12 +177,10 @@ class CustomoidController extends Controller
         $request->validate([
             'name' => 'required|string|max:200',
             'oid' => 'required|string|max:255',
-            'unit' => 'nullable|string|max:10',
         ]);
 
         $name = strip_tags((string) $request->input('name'));
         $oid = strip_tags((string) $request->input('oid'));
-        $unit = strip_tags((string) $request->input('unit'));
 
         $response = SnmpQuery::device($device)->get($oid);
 
@@ -186,26 +193,12 @@ class CustomoidController extends Controller
 
         $rawdata = $response->value();
 
-        $oidValue = null;
-        if (is_numeric($rawdata)) {
-            $oidValue = $rawdata;
-        } elseif (
-            ! empty($unit) &&
-            Str::contains($rawdata, $unit, ignoreCase: true) &&
-            is_numeric(trim(str_replace($unit, '', $rawdata)))
-        ) {
-            $oidValue = trim(str_replace($unit, '', $rawdata));
-        } else {
-            $floatVal = sprintf('%.2f', $rawdata);
-            if (is_numeric($floatVal)) {
-                $oidValue = $floatVal;
-            }
-        }
-
-        if (is_numeric($oidValue)) {
+        // sensors only store numbers, text such as "45 C" is polled as the number in it
+        if (preg_match('/\d/', $rawdata)) {
             if ($customoid instanceof Customoid) {
                 $customoid->customoid_passed = 1;
                 $customoid->save();
+                new CustomSensors($device)->sync();
             }
 
             return response()->json([

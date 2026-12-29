@@ -13,6 +13,7 @@ class Customoid extends DeviceRelatedModel
         'device_id',
         'customoid_descr',
         'customoid_oid',
+        'customoid_class',
         'customoid_datatype',
         'customoid_unit',
         'customoid_divisor',

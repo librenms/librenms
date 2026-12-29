@@ -1924,9 +1924,6 @@ return [
             'ipv6-nd' => [
                 'description' => 'IPv6 Neighbor Discovery',
             ],
-            'customoid' => [
-                'description' => 'Custom OIDs',
-            ],
             'transceivers' => [
                 'description' => 'Transceivers',
             ],

@@ -14,6 +14,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\URL;
 use LibreNMS\RRD\Backend\RrdBackendInterface;
 use LibreNMS\Tests\TestCase;
+use LibreNMS\Util\Debug;
 use Mockery;
 use Spatie\Permission\Models\Role;
 
@@ -127,30 +128,13 @@ final class GraphControllerTest extends TestCase
         $response->assertHeader('Content-Type', 'image/png');
     }
 
-    public function testCustomoidWithSpacesAndUnitSymbols(): void
-    {
-        $device = Device::factory()->create();
-        $commands = $this->fakeRrdBackend();
-
-        foreach (['%' => '%25', '°C' => '%C2%B0C'] as $unit => $encoded) {
-            $response = $this->actingAs($this->adminUser())
-                ->get("/graph?type=customoid_Test%20OID&device=$device->device_id&unit=$encoded");
-
-            $response->assertOk();
-            $this->assertSame('image-data', $response->getContent());
-            $options = $commands[$commands->count() - 1];
-            $this->assertNotEmpty(preg_grep('/^DEF:.*customoid-Test_OID\.rrd:oid_value:AVERAGE$/', $options));
-            $this->assertNotEmpty(preg_grep('/^COMMENT:' . preg_quote($unit, '/') . ' +Now/', $options));
-        }
-    }
-
     public function testLegacyVariablesAreNotLimitedToPlainCharacters(): void
     {
         $device = Device::factory()->create();
         $this->fakeRrdBackend();
 
         $this->actingAs($this->adminUser())
-            ->get("/graph?type=customoid_Test&device=$device->device_id&cert_name=" . rawurlencode('*.example.com'))
+            ->get("/graph?type=device_ucd_load&device=$device->device_id&cert_name=" . rawurlencode('*.example.com'))
             ->assertOk();
     }
 
@@ -163,18 +147,8 @@ final class GraphControllerTest extends TestCase
 
         $response->assertServerError();
         $this->assertNotSame('image/png', $response->headers->get('Content-Type'));
-    }
 
-    public function testCustomoidUnitCannotAddRrdtoolEscapes(): void
-    {
-        $device = Device::factory()->create();
-        $commands = $this->fakeRrdBackend();
-
-        $this->actingAs($this->adminUser())
-            ->get("/graph?type=customoid_Test&device=$device->device_id&unit=" . urlencode('a:b\\g'))
-            ->assertOk();
-
-        $this->assertNotEmpty(preg_grep('/^COMMENT:abg +Now/', $commands[0]));
+        Debug::set(false); // guest requests do not reset it
     }
 
     public function testGuestsAreRefusedWithoutAnonymousGraphs(): void

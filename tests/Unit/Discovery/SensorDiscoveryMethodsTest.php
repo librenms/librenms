@@ -141,6 +141,11 @@ final class SensorDiscoveryMethodsTest extends TestCase
             {
                 return new Collection;
             }
+
+            protected function discoverCustomSensors(): Collection
+            {
+                return new Collection;
+            }
         };
     }
 }

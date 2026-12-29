@@ -29,7 +29,6 @@ namespace App\Http\Controllers\Widgets;
 use App\Facades\LibrenmsConfig;
 use App\Models\Application;
 use App\Models\Bill;
-use App\Models\Customoid;
 use App\Models\Device;
 use App\Models\MuninPlugin;
 use App\Models\Port;
@@ -54,7 +53,6 @@ class GraphController extends WidgetController
         'graph_application' => null,
         'graph_munin' => null,
         'graph_service' => null,
-        'graph_customoid' => null,
         'graph_ports' => [],
         'graph_sensors' => [],
         'graph_stack' => 'no',
@@ -114,12 +112,6 @@ class GraphController extends WidgetController
 
                 return $device2->display . ' / ' . $service->service_type . ' (' . $service->service_desc . ')' . ' / ' . $settings['graph_type'];
             }
-        } elseif ($type == 'customoid') {
-            if ($customoid = Customoid::find($settings['graph_customoid'])) {
-                $device1 = $customoid->device;
-
-                return $device1->display . ' / ' . $type . ' / ' . $customoid->customoid_descr;
-            }
         }
 
         // fall back for types where we couldn't find the item
@@ -168,11 +160,6 @@ class GraphController extends WidgetController
             $service = Service::with('device')->find($data['graph_service']);
         }
         $data['service_text'] = isset($service) ? $service->device->display . ' - ' . $service->service_type . ' (' . $service->service_desc . ')' : __('Service does not exist');
-
-        if ($primary == 'customoid' && $data['graph_customoid']) {
-            $customoid = Customoid::with('device')->find($data['graph_customoid']);
-        }
-        $data['customoid_text'] = isset($customoid) ? $customoid->device->display . ' - ' . $customoid->customoid_descr : __('Custom OID does not exist');
 
         $data['graph_ports'] = Port::whereIntegerInRaw('port_id', $data['graph_ports'])
             ->select('ports.device_id', 'port_id', 'ifAlias', 'ifName', 'ifDescr')
@@ -223,12 +210,6 @@ class GraphController extends WidgetController
             if ($service = Service::find($settings['graph_service'])) {
                 $params['device'] = $service->device_id;
                 $params['id'] = $service->service_id;
-            }
-        } elseif ($type == 'customoid') {
-            if ($customoid = Customoid::find($settings['graph_customoid'])) {
-                $params['device'] = $customoid->device_id;
-                $params['id'] = $customoid->customoid_id;
-                $settings['graph_type'] = 'customoid_' . $customoid->customoid_descr;
             }
         } elseif ($type == 'aggregate') {
             $aggregate_type = $this->getGraphType(false);
