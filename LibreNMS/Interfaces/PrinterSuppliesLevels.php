@@ -7,6 +7,7 @@ namespace LibreNMS\Interfaces;
 use App\Models\PrinterSupply;
 use Illuminate\Support\Collection;
 use LibreNMS\Exceptions\SnmpConnectionException;
+use LibreNMS\Exceptions\SnmpException;
 
 interface PrinterSuppliesLevels
 {
@@ -17,7 +18,7 @@ interface PrinterSuppliesLevels
      * @param  Collection<int, PrinterSupply>  $supplies
      * @return array<string, float> keyed by the composite key of the supply
      *
-     * @throws SnmpConnectionException when the device did not answer, existing supplies are kept
+     * @throws SnmpConnectionException|SnmpException when the levels could not be read, existing supplies are kept
      */
     public function getPrinterSuppliesLevels(Collection $supplies): array;
 }

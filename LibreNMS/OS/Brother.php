@@ -80,11 +80,16 @@ class Brother extends Shared\Printer implements OSDiscovery, PrinterSuppliesLeve
      * Printer-MIB only reports that some toner or ink remains (-3), the percentage is in brInfoMaintenance.
      * It is a list of records: code, 0x01, length and value. The life is in hundredths of a percent
      * when values have 4 bytes, older models use shorter values with another meaning.
+     * noSuchName is how a printer without brInfoMaintenance answers in SNMPv1, any other error is a failed request.
      */
     public function getPrinterSuppliesLevels(Collection $supplies): array
     {
-        $maintenance = SnmpQuery::get('BROTHER-MIB::brInfoMaintenance.0')->throwIfConnectionError()->value();
-        preg_match_all('/\G(..)0104(.{8})/', (string) preg_replace('/\s+/', '', $maintenance), $records);
+        $response = SnmpQuery::get('BROTHER-MIB::brInfoMaintenance.0');
+        if (! str_contains($response->stderr, '(noSuchName)')) {
+            $response->throwIfFailed();
+        }
+
+        preg_match_all('/\G(..)0104(.{8})/', (string) preg_replace('/\s+/', '', $response->value()), $records);
         $values = array_combine($records[1], $records[2]);
 
         $levels = [];

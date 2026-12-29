@@ -74,13 +74,14 @@ final class PrinterSuppliesTest extends InMemoryDbTestCase
         ];
     }
 
-    public function testBrotherUpdatesOnlyTheTraysWithoutMaintenanceInfo(): void
+    #[DataProvider('brotherFailures')]
+    public function testBrotherUpdatesOnlyTheTraysWithoutMaintenanceInfo(string $stderr, int $exitCode): void
     {
         $os = $this->brother();
         $toner = PrinterSupply::factory()->for($os->getDevice())->create(['supply_index' => 1, 'supply_type' => 'toner', 'supply_descr' => 'Black Toner Cartridge', 'supply_current' => 10]);
         $trays = $os->getDevice()->printerSupplies()->where('supply_type', 'input');
 
-        $this->mockSnmp(new SnmpResponse([], 'Timeout: No Response from udp:192.0.2.1:161', 1));
+        $this->mockSnmp(new SnmpResponse([], $stderr, $exitCode));
         (new PrinterSupplies)->discover($os);
         $this->assertSame(10, $toner->refresh()->supply_current);
         $this->assertSame(['Tray 1' => 50], $trays->pluck('supply_current', 'supply_descr')->all());
@@ -91,6 +92,27 @@ final class PrinterSuppliesTest extends InMemoryDbTestCase
         (new PrinterSupplies)->poll($os, $datastore);
         $this->assertSame(10, $toner->refresh()->supply_current);
         $this->assertSame(['Tray 1' => 20], $trays->pluck('supply_current', 'supply_descr')->all());
+    }
+
+    /**
+     * @return array<string, array{string, int}>
+     */
+    public static function brotherFailures(): array
+    {
+        return [
+            'no answer' => ['Timeout: No Response from udp:192.0.2.1:161', 1],
+            'agent error' => ["Error in packet\nReason: (genError) A general failure occured\nFailed object: BROTHER-MIB::brInfoMaintenance.0\n", 2],
+        ];
+    }
+
+    public function testBrotherWithoutMaintenanceInfoInSnmpV1UsesPrinterMib(): void
+    {
+        $os = $this->brother();
+
+        $this->mockSnmp(new SnmpResponse([], "Error in packet\nReason: (noSuchName) There is no such variable name in this MIB.\nFailed object: BROTHER-MIB::brInfoMaintenance.0\n", 2));
+        (new PrinterSupplies)->discover($os);
+
+        $this->assertSame(['toner' => 50, 'opc' => 50], $os->getDevice()->printerSupplies()->where('supply_type', '!=', 'input')->orderBy('supply_index')->pluck('supply_current', 'supply_type')->all());
     }
 
     public function testBrotherTraysArePolledWithoutAskingForMaintenanceInfo(): void

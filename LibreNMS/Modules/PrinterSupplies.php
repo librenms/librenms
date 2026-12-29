@@ -32,6 +32,7 @@ use LibreNMS\DB\SyncsModels;
 use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Enum\Severity;
 use LibreNMS\Exceptions\SnmpConnectionException;
+use LibreNMS\Exceptions\SnmpException;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Module;
 use LibreNMS\Interfaces\PrinterSuppliesContext;
@@ -195,7 +196,7 @@ class PrinterSupplies implements Module
 
     /**
      * @param  Collection<int, PrinterSupply>  $supplies
-     * @return array<string, float>|null null when the device did not answer
+     * @return array<string, float>|null null when the levels could not be read
      */
     private function osLevels(OS $os, Collection $supplies): ?array
     {
@@ -205,8 +206,8 @@ class PrinterSupplies implements Module
 
         try {
             return $os->getPrinterSuppliesLevels($supplies);
-        } catch (SnmpConnectionException $e) {
-            Log::warning('Device did not answer, supply levels were not updated: ' . $e->getMessage());
+        } catch (SnmpConnectionException|SnmpException $e) {
+            Log::warning('Supply levels were not updated: ' . $e->getMessage());
 
             return null;
         }
