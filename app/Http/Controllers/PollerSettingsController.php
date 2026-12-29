@@ -41,10 +41,10 @@ class PollerSettingsController extends Controller
             return response()->json(['error' => 'Invalid setting'], 422);
         }
 
-        $poller->$setting = $request->input('value');
+        $poller->{$setting} = $request->input('value');
         $poller->save();
 
-        return response()->json(['value' => $poller->$setting]);
+        return response()->json(['value' => $poller->{$setting}]);
     }
 
     public function destroy($id, $setting)
@@ -57,9 +57,9 @@ class PollerSettingsController extends Controller
             return response()->json(['error' => 'Invalid setting'], 422);
         }
 
-        $poller->$setting = $definition->get($setting)['default'];
+        $poller->{$setting} = $definition->get($setting)['default'];
         $poller->save();
 
-        return response()->json(['value' => $poller->$setting]);
+        return response()->json(['value' => $poller->{$setting}]);
     }
 }

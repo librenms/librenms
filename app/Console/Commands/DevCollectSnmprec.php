@@ -287,11 +287,11 @@ class DevCollectSnmprec extends LnmsCommand
     private function captureResponse(Device $device, SnmpQueryExecuted $event): array
     {
         $parsed = $this->convertSnmpToSnmprec($event->response);
-        $captured = empty($parsed) ? [] : [$parsed];
+        $captured = $parsed === [] ? [] : [$parsed];
 
         // Re-query if the response couldn't be parsed into numeric snmprec lines. A -OQ response has no types,
         // so only its empty values parse and they must not hide the rest of the response.
-        if ((empty($parsed) || $this->hasUnparsedValues($event->response)) && $event->oids !== []) {
+        if (($parsed === [] || $this->hasUnparsedValues($event->response)) && $event->oids !== []) {
             $this->isRequerying = true;
             try {
                 array_push($captured, ...$this->requeryOids($device, $event));
@@ -311,7 +311,7 @@ class DevCollectSnmprec extends LnmsCommand
     private function requeryOids(Device $device, SnmpQueryExecuted $event): array
     {
         $requeried = [];
-        $mibOption = ! empty($event->options->mibs) ? '+' . implode(':', $event->options->mibs) : 'ALL';
+        $mibOption = $event->options->mibs !== [] ? '+' . implode(':', $event->options->mibs) : 'ALL';
         $snmpOptions = ['-OUneb', '-Ih', '-m', $mibOption];
 
         foreach ($event->oids as $oid) {

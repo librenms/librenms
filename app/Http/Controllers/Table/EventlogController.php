@@ -42,7 +42,7 @@ use LibreNMS\Util\Url;
  */
 class EventlogController extends TableController
 {
-    public function rules(): array
+    protected function rules(): array
     {
         return [
             'device' => 'nullable|int',
@@ -71,7 +71,7 @@ class EventlogController extends TableController
     /**
      * Defines the base query for this resource
      */
-    public function baseQuery(Request $request): Builder
+    protected function baseQuery(Request $request): Builder
     {
         $this->authorize('viewAny', Eventlog::class);
 

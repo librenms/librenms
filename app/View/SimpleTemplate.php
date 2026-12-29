@@ -297,9 +297,12 @@ class SimpleTemplate implements \Stringable
 
     public function __toString(): string
     {
-        return (string) preg_replace_callback($this->regex, $this->callback ?? function ($matches): string {
-            $variableName = $matches[1];
-            $value = $this->variables[$variableName] ?? ($this->keepEmpty ? $matches[0] : '');
+        return (string) preg_replace_callback($this->regex, function ($matches): string {
+            $value = $this->callback ? ($this->callback)($matches) : $this->variables[$matches[1]] ?? null;
+
+            if ($value === null && $this->keepEmpty) {
+                return $matches[0];
+            }
 
             if (! StringHelpers::isStringable($value)) {
                 return '';

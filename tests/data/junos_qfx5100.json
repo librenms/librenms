@@ -11382,5 +11382,26 @@
             ]
         },
         "poller": "matches discovery"
+    },
+    "fdb-table": {
+        "discovery": {
+            "ports_fdb": [
+                {
+                    "mac_address": "64f69d37303c",
+                    "vlan": 3856,
+                    "ifIndex": null
+                },
+                {
+                    "mac_address": "00005e000116",
+                    "vlan": 3884,
+                    "ifIndex": 512
+                },
+                {
+                    "mac_address": "64f69d373039",
+                    "vlan": 3884,
+                    "ifIndex": 530
+                }
+            ]
+        }
     }
 }
