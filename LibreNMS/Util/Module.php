@@ -31,6 +31,7 @@ use App\Facades\LibrenmsConfig;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\Enum\ProcessType;
 use LibreNMS\Modules\LegacyModule;
+use LibreNMS\Modules\LegacyPorts;
 use LibreNMS\RRD\RrdDefinition;
 
 class Module
@@ -50,6 +51,11 @@ class Module
 
     public static function fromName(string $module_name): \LibreNMS\Interfaces\Module
     {
+        // Modules are also listed without the config loaded.
+        if ($module_name === 'ports' && Laravel::isBooted() && (int) LibrenmsConfig::get('ports.version') !== 2) {
+            return new LegacyPorts;
+        }
+
         $module_class = StringHelpers::toClass($module_name, '\\LibreNMS\\Modules\\');
 
         return class_exists($module_class) ? new $module_class : new LegacyModule($module_name);
@@ -76,7 +82,7 @@ class Module
             return; // do not record for now as there is currently no rrd during discovery
         }
 
-        app('Datastore')->put(DeviceCache::getPrimary()->toArray(), 'poller-perf', [
+        app('Datastore')->put(DeviceCache::getPrimary(), 'poller-perf', [
             'module' => $module,
             'rrd_def' => RrdDefinition::make()->addDataset('poller', 'GAUGE', 0),
             'rrd_name' => ['poller-perf', $module],

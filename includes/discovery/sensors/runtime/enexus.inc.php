@@ -1,16 +1,18 @@
 <?php
 
+use LibreNMS\Enum\SensorType;
+
 $battery_test_result_table = SnmpQuery::walk('batteryTestResultTable')->table(1);
 if (! empty($battery_test_result_table)) {
     $numeric_results = array_filter($battery_test_result_table, is_int(...), ARRAY_FILTER_USE_KEY);
-    if (empty($numeric_results)) {
+    if ($numeric_results === []) {
         return;
     }
     $last_index = max(array_keys($numeric_results));
     $batteryResultDuration = $numeric_results[$last_index]['batteryTestResultDuration'];
     discover_sensor(
         null,
-        'runtime',
+        SensorType::Runtime,
         $device,
         '.1.3.6.1.4.1.12148.10.10.16.4.1.3',
         'batteryTestResultDuration',

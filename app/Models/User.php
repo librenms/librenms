@@ -33,12 +33,13 @@ class User extends Authenticatable
     use Notifiable;
 
     protected $primaryKey = 'user_id';
-    protected $fillable = ['realname', 'username', 'email', 'descr', 'can_modify_passwd', 'auth_type', 'auth_id', 'enabled'];
+    protected $fillable = ['realname', 'username', 'email', 'phone', 'descr', 'can_modify_passwd', 'auth_type', 'auth_id', 'enabled'];
     protected $hidden = ['password', 'remember_token', 'pivot'];
     protected $attributes = [ // default values
         'descr' => '',
         'realname' => '',
         'email' => '',
+        'phone' => '',
     ];
     protected $dispatchesEvents = [
         'created' => UserCreated::class,
@@ -53,13 +54,9 @@ class User extends Authenticatable
             'realname' => 'string',
             'descr' => 'string',
             'email' => 'string',
+            'phone' => 'string',
             'can_modify_passwd' => 'integer',
         ];
-    }
-
-    public function toFlare(): array
-    {
-        return $this->only(['auth_type', 'enabled']);
     }
 
     // ---- Helper Functions ----
@@ -69,13 +66,21 @@ class User extends Authenticatable
      *
      * @param  string  $password
      */
-    public function setPassword($password)
+    public function setPassword($password): void
     {
         $this->attributes['password'] = $password ? Hash::make($password) : null;
     }
 
     /**
-     * @return int|Collection<int, \App\Models\Notification>
+     * External auth users have no local password, Laravel expects a string
+     */
+    public function getAuthPassword(): string
+    {
+        return (string) $this->password;
+    }
+
+    /**
+     * @return int|Collection<int, Notification>
      */
     public function getNotifications(?string $type = null): int|Collection
     {
@@ -91,8 +96,6 @@ class User extends Authenticatable
 
     /**
      * Checks if this user has a browser push notification transport configured.
-     *
-     * @return bool
      */
     public function hasBrowserPushTransport(): bool
     {
@@ -128,34 +131,34 @@ class User extends Authenticatable
         });
     }
 
-    public function scopeAdminOnly($query)
+    public function scopeAdminOnly($query): void
     {
         $query->role('admin');
     }
 
     // ---- Accessors/Mutators ----
 
-    public function setRealnameAttribute($realname)
+    public function setRealnameAttribute($realname): void
     {
         $this->attributes['realname'] = (string) $realname;
     }
 
-    public function setDescrAttribute($descr)
+    public function setDescrAttribute($descr): void
     {
         $this->attributes['descr'] = (string) $descr;
     }
 
-    public function setEmailAttribute($email)
+    public function setEmailAttribute($email): void
     {
         $this->attributes['email'] = (string) $email;
     }
 
-    public function setCanModifyPasswdAttribute($modify)
+    public function setCanModifyPasswdAttribute($modify): void
     {
         $this->attributes['can_modify_passwd'] = $modify ? 1 : 0;
     }
 
-    public function setEnabledAttribute($enable)
+    public function setEnabledAttribute($enable): void
     {
         $this->attributes['enabled'] = $enable ? 1 : 0;
     }
@@ -172,7 +175,7 @@ class User extends Authenticatable
 
     // ---- Define Relationships ----
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany<\App\Models\Bill, $this>
+     * @return BelongsToMany<Bill, $this>
      */
     public function bills(): BelongsToMany
     {
@@ -186,7 +189,7 @@ class User extends Authenticatable
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany<\App\Models\Device, $this>
+     * @return BelongsToMany<Device, $this>
      */
     public function devicesOwned(): BelongsToMany
     {
@@ -194,7 +197,7 @@ class User extends Authenticatable
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany<\App\Models\DeviceGroup, $this>
+     * @return BelongsToMany<DeviceGroup, $this>
      */
     public function deviceGroups(): BelongsToMany
     {
@@ -205,14 +208,14 @@ class User extends Authenticatable
     {
         if (Gate::allows('viewAll', Port::class)) {
             return Port::query();
-        } else {
-            //FIXME we should return all ports for a device if the user has been given access to the whole device.
-            return $this->portsOwned();
         }
+
+        //FIXME we should return all ports for a device if the user has been given access to the whole device.
+        return $this->portsOwned();
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany<\App\Models\Port, $this>
+     * @return BelongsToMany<Port, $this>
      */
     public function portsOwned(): BelongsToMany
     {
@@ -220,7 +223,7 @@ class User extends Authenticatable
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Dashboard, $this>
+     * @return HasMany<Dashboard, $this>
      */
     public function dashboards(): HasMany
     {
@@ -228,7 +231,7 @@ class User extends Authenticatable
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany<\App\Models\Notification, $this>
+     * @return BelongsToMany<Notification, $this>
      */
     public function notifications(): BelongsToMany
     {
@@ -236,7 +239,7 @@ class User extends Authenticatable
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\NotificationAttrib, $this>
+     * @return HasMany<NotificationAttrib, $this>
      */
     public function notificationAttribs(): HasMany
     {
@@ -244,7 +247,7 @@ class User extends Authenticatable
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\UserPref, $this>
+     * @return HasMany<UserPref, $this>
      */
     public function preferences(): HasMany
     {
@@ -252,7 +255,7 @@ class User extends Authenticatable
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\UserWidget, $this>
+     * @return HasMany<UserWidget, $this>
      */
     public function widgets(): HasMany
     {

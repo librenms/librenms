@@ -20,7 +20,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
 use LibreNMS\Enum\Severity;
-use LibreNMS\Util\Url;
 
 class TransceiverTableController extends WidgetController
 {
@@ -107,7 +106,7 @@ class TransceiverTableController extends WidgetController
                     $rows[] = [
                         'device' => $port->device->displayName(),
                         'port' => $port->ifName ?: ($port->ifDescr ?: (string) $port->ifIndex),
-                        'port_url' => Url::portUrl($port),
+                        'port_url' => route('device.port', ['device' => $port->device_id, 'port' => $port->port_id]),
                         'description' => trim((string) $port->ifAlias),
                         'readings' => $readings,
                     ];
@@ -139,6 +138,10 @@ class TransceiverTableController extends WidgetController
                 $lane = (int) $match[1];
             } elseif (preg_match('/\blane\s*[:#-]?\s*(\d+)\b/i', (string) $sensor->sensor_descr, $match)) {
                 $lane = (int) $match[1];
+                // ArubaOS-CX labels lanes from one, even on single-lane optics.
+                if ($port->device->os === 'arubaos-cx' && $lane > 0) {
+                    $lane--;
+                }
             } else {
                 $unnumbered[] = $sensor;
                 continue;
@@ -240,7 +243,12 @@ class TransceiverTableController extends WidgetController
             return false;
         }
 
-        // "ports" means SNMP ifIndex, NOT LibreNMS port_id.
+        // IOS and IOS-XE label ENTITY-SENSOR readings as port measurements.
+        // Match the optic directly to avoid collisions with unrelated ifIndexes.
+        if ($sensor->sensor_type === 'cisco-entity-sensor' && $sensor->group === 'transceiver') {
+            return $index === (string) $optic->entity_physical_index;
+        }
+
         if ($sensor->entPhysicalIndex_measured === 'ports'
             || $sensor->group === 'transceiver') {
             // A port-level sensor cannot distinguish multiple optics on a port.

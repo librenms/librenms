@@ -8,24 +8,20 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::table('ospf_areas', function (Blueprint $table) {
+        Schema::table('ospf_areas', function (Blueprint $table): void {
             $table->string('ospfAuthType', 64)->nullable()->change();
         });
     }
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {
-        Schema::table('ospf_areas', function (Blueprint $table) {
+        Schema::table('ospf_areas', function (Blueprint $table): void {
             $table->string('ospfAuthType', 64)->nullable(false)->change();
         });
     }

@@ -13,8 +13,6 @@ class UpdateUserRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
-     *
-     * @return bool
      */
     public function authorize(): bool
     {
@@ -26,8 +24,6 @@ class UpdateUserRequest extends FormRequest
 
     /**
      * Get the validation rules that apply to the request.
-     *
-     * @return array
      */
     public function rules(): array
     {
@@ -37,6 +33,7 @@ class UpdateUserRequest extends FormRequest
             return [
                 'realname' => 'nullable|max:64|string',
                 'email' => 'nullable|email|max:64',
+                'phone' => 'nullable|string|max:15',
                 'descr' => 'nullable|max:30|string',
                 'new_password' => ['nullable', 'confirmed', Password::defaults()],
                 'new_password_confirmation' => 'nullable|same:new_password',
@@ -57,6 +54,7 @@ class UpdateUserRequest extends FormRequest
         return [
             'realname' => 'nullable|max:64|string',
             'email' => 'nullable|email|max:64',
+            'phone' => 'nullable|string|max:15',
             'descr' => 'nullable|max:30|string',
             'old_password' => 'nullable|string',
             'new_password' => ['nullable', 'confirmed', Password::defaults()],
@@ -69,9 +67,8 @@ class UpdateUserRequest extends FormRequest
      * Configure the validator instance.
      *
      * @param  \Illuminate\Validation\Validator  $validator
-     * @return void
      */
-    public function withValidator($validator)
+    public function withValidator($validator): void
     {
         $validator->after(function ($validator): void {
             $user = $this->route('user');
@@ -91,8 +88,6 @@ class UpdateUserRequest extends FormRequest
 
     /**
      * Prepare the data for validation.
-     *
-     * @return void
      */
     protected function prepareForValidation(): void
     {

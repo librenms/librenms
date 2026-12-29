@@ -13,7 +13,7 @@ use LibreNMS\Util\Number;
 class Storage extends Component
 {
     /**
-     * @var Collection<int, array{drive: \App\Models\Storage, description: string, percent: float, total: string, free: string, used: string}>
+     * @var Collection<int, array{drive: StorageModel, description: string, percent: float, total: string, free: string, used: string}>
      */
     public Collection $drives;
 
@@ -29,7 +29,7 @@ class Storage extends Component
 
                 return [
                     'drive' => $drive,
-                    'description' => str($description)->limit(50)->toString(),
+                    'description' => $description,
                     'percent' => round($drive->storage_perc),
                     'total' => Number::formatBi($drive->storage_size),
                     'free' => Number::formatBi($drive->storage_free),

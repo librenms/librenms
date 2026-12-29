@@ -1,9 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'checks' => [
         'comment' => 'Comment',
         'item' => 'Item',
+        'not_found' => 'not found',
         'php_required' => ':version or higher required',
         'status' => 'Status',
         'title' => 'Pre-Install Checks',
@@ -25,7 +28,7 @@ return [
     'finish' => [
         'app_key_description' => 'This key is required to decrypt encrypted data stored in LibreNMS. If this key is lost, encrypted data cannot be recovered. Please save and back up this key in a secure location.',
         'app_key_title' => 'Application Key (APP_KEY)',
-        'app_key_warning' => 'Important: Save and back up your APP_KEY!',
+        'app_key_warning' => 'Important: Back up your .env file! The APP_KEY encrypts stored credentials and secrets in the database. Without it, database backups cannot decrypt sensitive data.',
         'config_exists' => 'config.php file exists',
         'config_not_required' => 'This file is not required.  Here is the default.',
         'config_not_written' => 'Could not write config.php',

@@ -41,7 +41,7 @@ use LibreNMS\Util\Mac;
  */
 class PortNacController extends TableController
 {
-    public function rules(): array
+    protected function rules(): array
     {
         return [
             'device_id' => 'nullable|integer',
@@ -49,7 +49,7 @@ class PortNacController extends TableController
         ];
     }
 
-    public function searchFields(Request $request): array
+    protected function searchFields(Request $request): array
     {
         return ['username', 'ip_address', 'mac_address'];
     }
@@ -81,7 +81,7 @@ class PortNacController extends TableController
     /**
      * Defines the base query for this resource
      */
-    public function baseQuery(Request $request): Builder
+    protected function baseQuery(Request $request): Builder
     {
         $this->authorize('viewAny', Port::class);
 
@@ -147,7 +147,6 @@ class PortNacController extends TableController
     }
 
     /**
-     * @param  string  $ifAlias
      * @return Collection<int, int>
      */
     protected function findPorts(string $ifAlias): Collection
@@ -163,9 +162,6 @@ class PortNacController extends TableController
 
     /**
      * Get the OUI list for a specific vendor
-     *
-     * @param  string  $vendor
-     * @return array
      */
     protected function ouisFromVendor(string $vendor): array
     {

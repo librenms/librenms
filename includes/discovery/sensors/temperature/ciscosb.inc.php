@@ -28,7 +28,7 @@ foreach ($oids as $index => $ciscosb_data) {
         $temperature = $value['rlPhyTestTableTransceiverTemp'];
 
         if (is_numeric($temperature) && ($value['rlPhyTestTableTransceiverSupply'] != 0)) {
-            app('sensor-discovery')->discover(new \App\Models\Sensor([
+            app('sensor-discovery')->discover(new App\Models\Sensor([
                 'poller_type' => 'snmp',
                 'sensor_class' => 'temperature',
                 'sensor_oid' => $oid,

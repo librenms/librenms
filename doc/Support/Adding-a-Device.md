@@ -43,6 +43,11 @@ For a device with the name `mydevice.example.com`, the community
     A community with a special character such as `$` needs single
     quotation marks around it. An example is `'Pa$$w0rd'`.
 
+To select a saved SNMP secret, run `./lnms device:add yourhostname --secret`.
+The picker shows each secret's ID in brackets next to its description.
+For scripts, pass that ID with `--secret=ID`. You can also specify `--v1`,
+`--v2c`, or `--v3` to require a compatible secret.
+
 ## Ping Only Device
 
 You can add a ping only device through the web interface or the command

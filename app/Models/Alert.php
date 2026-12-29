@@ -86,7 +86,7 @@ class Alert extends DeviceRelatedModel
     // ---- Define Relationships ----
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\AlertRule, $this>
+     * @return BelongsTo<AlertRule, $this>
      */
     public function rule(): BelongsTo
     {
@@ -109,7 +109,7 @@ class Alert extends DeviceRelatedModel
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\AlertLog, $this>
+     * @return BelongsTo<AlertLog, $this>
      */
     public function latestLog(): BelongsTo
     {
@@ -117,7 +117,16 @@ class Alert extends DeviceRelatedModel
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany<\App\Models\User, $this>
+     * @return HasMany<AlertFault, $this>
+     */
+    public function faults(): HasMany
+    {
+        return $this->hasMany(AlertFault::class, 'rule_id', 'rule_id')
+            ->where('alert_faults.device_id', $this->device_id);
+    }
+
+    /**
+     * @return BelongsToMany<User, $this>
      */
     public function users(): BelongsToMany
     {

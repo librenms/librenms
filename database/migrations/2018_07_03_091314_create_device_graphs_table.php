@@ -7,12 +7,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::create('device_graphs', function (Blueprint $table) {
+        Schema::create('device_graphs', function (Blueprint $table): void {
             $table->bigIncrements('id');
             $table->unsignedInteger('device_id')->index();
             $table->string('graph')->nullable();
@@ -21,8 +19,6 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

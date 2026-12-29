@@ -1,7 +1,9 @@
 os: ciscowlc
 text: 'Cisco WLC'
 type: wireless
-ifname: true
+ports:
+    label:
+        source: ifName
 over:
     - { graph: device_bits, text: 'Device Traffic' }
     - { graph: device_processor, text: 'CPU Usage' }
@@ -21,8 +23,6 @@ discovery_modules:
     slas: true
     cisco-otv: true
     cisco-pw: true
-    vrf: true
-    cisco-vrf-lite: true
 mib_dir: cisco
 discovery:
     -

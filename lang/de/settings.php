@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'title' => 'Einstellungen',
     'readonly' => 'Ist in config.php konfiguriert. Zur Aktivierung entfernen Sie den Eintrag aus der config.php.',
@@ -578,6 +580,12 @@ return [
             'enabled' => [
                 'description' => 'Aktiviere PeeringDB lookup',
                 'help' => 'Aktiviere PeeringDB lookup (Daten werden mit daily.sh heruntergeladen)',
+            ],
+        ],
+        'poller_modules' => [
+            'packages' => [
+                'description' => 'Pakete',
+                'help' => 'Sammelt installierte Software-Pakete per SNMP aus der HOST-RESOURCES-MIB (hrSWInstalledTable). Bei aktivem Unix-Agent hat dieser Vorrang.',
             ],
         ],
         'ports_fdb_purge' => [

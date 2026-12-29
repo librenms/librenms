@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * DiscordTest.php
  *
@@ -55,7 +57,7 @@ final class DiscordTest extends TestCase
 
         $transport->deliverAlert(AlertData::testData($mock_device));
 
-        Http::assertSent(function (Request $request) {
+        Http::assertSent(function (Request $request): bool {
             assertEquals('https://discord.com/api/webhooks/number/id', $request->url());
             assertEquals('POST', $request->method());
             assertEquals('application/json', $request->header('Content-Type')[0]);
@@ -97,7 +99,7 @@ final class DiscordTest extends TestCase
 
         $transport->deliverAlert(AlertData::testData($mock_device));
 
-        Http::assertSent(function (Request $request) {
+        Http::assertSent(function (Request $request): bool {
             assertEquals('https://discord.com/api/webhooks/number/id', $request->url());
             assertEquals('POST', $request->method());
             assertEquals('application/json', $request->header('Content-Type')[0]);
@@ -139,7 +141,7 @@ final class DiscordTest extends TestCase
 
         $transport->deliverAlert(AlertData::testData($mock_device));
 
-        Http::assertSent(function (Request $request) {
+        Http::assertSent(function (Request $request): bool {
             assertEquals('https://discord.com/api/webhooks/number/id', $request->url());
             assertEquals('POST', $request->method());
             assertEquals('application/json', $request->header('Content-Type')[0]);
@@ -190,7 +192,7 @@ final class DiscordTest extends TestCase
 
         $transport->deliverAlert($alert_data);
 
-        Http::assertSent(function (Request $request) {
+        Http::assertSent(function (Request $request): bool {
             assertEquals($request->url(), 'https://discord.com/api/webhooks/number/id');
             assertEquals($request->method(), 'POST');
             assertEquals($request->header('Content-Type')[0], 'application/json');

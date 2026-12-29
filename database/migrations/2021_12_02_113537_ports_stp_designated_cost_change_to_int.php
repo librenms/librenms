@@ -8,24 +8,20 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::table('ports_stp', function (Blueprint $table) {
+        Schema::table('ports_stp', function (Blueprint $table): void {
             $table->unsignedInteger('designatedCost')->change();
         });
     }
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {
-        Schema::table('ports_stp', function (Blueprint $table) {
+        Schema::table('ports_stp', function (Blueprint $table): void {
             $table->smallInteger('designatedCost')->unsigned()->change();
         });
     }

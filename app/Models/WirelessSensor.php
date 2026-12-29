@@ -27,16 +27,14 @@
 namespace App\Models;
 
 use App\Facades\LibrenmsConfig;
-use App\Observers\WirelessSensorObserver;
-use Illuminate\Database\Eloquent\Attributes\ObservedBy;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Support\Arr;
 use LibreNMS\Enum\WirelessSensorType;
+use LibreNMS\Interfaces\Models\HasSyncProtectedAttributes;
 use LibreNMS\Interfaces\Models\Keyable;
 use LibreNMS\Util\Number;
 
-#[ObservedBy([WirelessSensorObserver::class])]
-class WirelessSensor extends SensorModel implements Keyable
+class WirelessSensor extends SensorModel implements HasSyncProtectedAttributes, Keyable
 {
     use HasFactory;
 
@@ -112,7 +110,7 @@ class WirelessSensor extends SensorModel implements Keyable
 
     public function formatValue($field = 'sensor_current'): string
     {
-        $value = $this->$field;
+        $value = $this->{$field};
 
         if ($value === null) {
             return $field == 'sensor_current' ? 'NaN' : '-';
@@ -131,6 +129,20 @@ class WirelessSensor extends SensorModel implements Keyable
         };
     }
 
+    /**
+     * Custom limits set by a user are not overwritten by discovery, otherwise discovery only fills empty limits
+     *
+     * @return string[]
+     */
+    public function getSyncProtectedAttributes(): array
+    {
+        if ($this->sensor_custom === 'Yes') {
+            return self::LIMITS;
+        }
+
+        return array_values(array_filter(self::LIMITS, fn (string $limit): bool => $this->getAttribute($limit) !== null));
+    }
+
     public function getCompositeKey(): string
     {
         return "{$this->sensor_class->value}-$this->sensor_type-$this->sensor_index";
@@ -138,7 +150,7 @@ class WirelessSensor extends SensorModel implements Keyable
 
     public function fillValue(array $values): self
     {
-        if (empty($values)) {
+        if ($values === []) {
             $this->sensor_current = null;
 
             return $this;

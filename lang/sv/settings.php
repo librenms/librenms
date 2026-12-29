@@ -1,14 +1,16 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'title' => 'Inställningar',
-    'readonly' => 'Ställ in config.php, ta bort från config.php för att aktivera.',
+    'readonly' => 'Angiven i config.php. Ta bort den från config.php för att aktivera det här fältet.',
     'groups' => [
-        'alerting' => 'Varning',
+        'alerting' => 'Larmhantering',
         'api' => 'API',
-        'apps' => 'Ansökningar',
+        'apps' => 'Applikationer',
         'auth' => 'Autentisering',
-        'authorization' => 'Auktorisation',
+        'authorization' => 'Auktorisering',
         'external' => 'Externt',
         'global' => 'Globalt',
         'os' => 'OS',
@@ -21,13 +23,13 @@ return [
     'sections' => [
         'alerting' => [
             'general' => [
-                'name' => 'Allmänna varningsinställningar',
+                'name' => 'Allmänna larminställningar',
             ],
             'email' => [
                 'name' => 'E-postalternativ',
             ],
             'rules' => [
-                'name' => 'Standardinställningar för varningsregel',
+                'name' => 'Standardinställningar för larmregler',
             ],
             'scheduled-maintenance' => [
                 'name' => 'Schemalagt underhåll',
@@ -36,6 +38,9 @@ return [
         'api' => [
             'cors' => [
                 'name' => 'CORS',
+            ],
+            'v1' => [
+                'name' => 'API v1 (beta)',
             ],
         ],
         'apps' => [
@@ -57,27 +62,27 @@ return [
                 'name' => 'Allmänna autentiseringsinställningar',
             ],
             'ad' => [
-                'name' => 'Active Directory-inställningar',
+                'name' => 'Inställningar för Active Directory',
             ],
             'ldap' => [
                 'name' => 'LDAP-inställningar',
             ],
             'radius' => [
-                'name' => 'Radieinställningar',
+                'name' => 'RADIUS-inställningar',
             ],
             'socialite' => [
                 'name' => 'Socialite-inställningar',
             ],
             'http' => [
-                'name' => 'HTTP Auth-inställningar',
+                'name' => 'Inställningar för HTTP-autentisering',
             ],
             'sso' => [
-                'name' => 'Enkel inloggning',
+                'name' => 'Enkel inloggning (SSO)',
             ],
         ],
         'authorization' => [
             'device-group' => [
-                'name' => 'Inställningar för enhetsgrupp',
+                'name' => 'Inställningar för enhetsgrupper',
             ],
         ],
         'discovery' => [
@@ -85,7 +90,7 @@ return [
                 'name' => 'Allmänna upptäcktsinställningar',
             ],
             'route' => [
-                'name' => 'Rutter Discovery Module',
+                'name' => 'Upptäcktsmodul för rutter',
             ],
             'discovery_modules' => [
                 'name' => 'Upptäcktsmoduler',
@@ -97,7 +102,7 @@ return [
                 'name' => 'Portmodul',
             ],
             'storage' => [
-                'name' => 'Förvaringsmodul',
+                'name' => 'Lagringsmodul',
             ],
             'processor' => [
                 'name' => 'Processormodul',
@@ -113,9 +118,6 @@ return [
             ],
         ],
         'external' => [
-            'binaries' => [
-                'name' => 'Binära platser',
-            ],
             'location' => [
                 'name' => 'Platsinställningar',
             ],
@@ -123,10 +125,10 @@ return [
                 'name' => 'Graylog-integration',
             ],
             'oxidized' => [
-                'name' => 'Oxiderad integration',
+                'name' => 'Oxidized-integration',
             ],
             'mac_oui' => [
-                'name' => 'Integration för uppslagning av MAC-OUI',
+                'name' => 'Integration för MAC OUI-uppslagning',
             ],
             'peeringdb' => [
                 'name' => 'PeeringDB-integration',
@@ -134,70 +136,70 @@ return [
             'nfsen' => [
                 'name' => 'NfSen-integration',
             ],
+            'nvd' => [
+                'name' => 'Integration för NVD CVE-matchning',
+            ],
             'unix-agent' => [
-                'name' => 'Unix-agentintegration',
+                'name' => 'Integration för Unix-agent',
             ],
             'smokeping' => [
-                'name' => 'Integration av rökning',
+                'name' => 'SmokePing-integration',
             ],
             'snmptrapd' => [
-                'name' => 'Integration för SNMP-trap',
+                'name' => 'Integration för SNMP-traps',
             ],
             'rancid' => [
-                'name' => 'RANCID integration',
-            ],
-            'collectd' => [
-                'name' => 'Samlad integration',
+                'name' => 'RANCID-integration',
             ],
             'unimus' => [
-                'name' => 'Unimus integration',
+                'name' => 'Unimus-integration',
             ],
         ],
         'poller' => [
             'availability' => [
-                'name' => 'Enhetens tillgänglighet',
+                'name' => 'Enhetstillgänglighet',
             ],
             'distributed' => [
-                'name' => 'Distribuerad pollare',
+                'name' => 'Distribuerad poller',
             ],
             'graphite' => [
-                'name' => 'Databutik: Grafit',
+                'name' => 'Datalager: Graphite',
             ],
             'influxdb' => [
                 'name' => 'Datalager: InfluxDB',
             ],
             'influxdbv2' => [
-                'name' => 'Dataarkiv: InfluxDBv2',
+                'name' => 'Datalager: InfluxDBv2',
             ],
             'kafka' => [
-                'name' => 'Databutik: Kafka',
+                'name' => 'Datalager: Kafka',
             ],
             'mtu' => [
                 'name' => 'MTU-kontroll',
             ],
             'opentsdb' => [
-                'name' => 'Datastore: OpenTSDB',
+                'name' => 'Datalager: OpenTSDB',
             ],
             'ping' => [
                 'name' => 'Ping',
             ],
             'prometheus' => [
-                'name' => 'Databutik: Prometheus',
+                'name' => 'Datalager: Prometheus',
             ],
             'rrdtool' => [
-                'name' => 'Datalager: RRDTool',
+                'name' => 'Datalager: RRDtool',
             ],
             'snmp' => [
                 'name' => 'SNMP',
             ],
             'dispatcherservice' => [
-                'name' => 'Distributionstjänst',
+                'name' => 'Dispatcher-tjänst',
             ],
             'poller_modules' => [
                 'name' => 'Pollermoduler',
             ],
             'ports' => [
-                'name' => 'Avläsningsmodul för portar',
+                'name' => 'Pollermodul för portar',
             ],
         ],
         'system' => [
@@ -205,7 +207,7 @@ return [
                 'name' => 'Fakturering',
             ],
             'cleanup' => [
-                'name' => 'Rengöring',
+                'name' => 'Rensning',
             ],
             'proxy' => [
                 'name' => 'Proxy',
@@ -225,19 +227,19 @@ return [
         ],
         'webui' => [
             'availability-map' => [
-                'name' => 'Kartinställningar för tillgänglighet',
+                'name' => 'Inställningar för tillgänglighetskarta',
             ],
             'custom-map' => [
-                'name' => 'Anpassade kartinställningar',
+                'name' => 'Inställningar för anpassad karta',
             ],
             'graph' => [
                 'name' => 'Grafinställningar',
             ],
             'dashboard' => [
-                'name' => 'Inställningar för instrumentpanelen',
+                'name' => 'Inställningar för instrumentpanel',
             ],
             'port-descr' => [
-                'name' => 'Gränssnitt Beskrivning Parsing',
+                'name' => 'Tolkning av gränssnittsbeskrivning',
             ],
             'search' => [
                 'name' => 'Sökinställningar',
@@ -249,13 +251,13 @@ return [
                 'name' => 'Enhetsinställningar',
             ],
             'worldmap' => [
-                'name' => 'Världskartans inställningar',
+                'name' => 'Inställningar för världskarta',
             ],
             'general' => [
-                'name' => 'Allmänna inställningar för webbgränssnittet',
+                'name' => 'Allmänna inställningar för webbgränssnitt',
             ],
             'front-page' => [
-                'name' => 'Inställningar för förstasidan',
+                'name' => 'Inställningar för startsida',
             ],
             'menu' => [
                 'name' => 'Menyinställningar',
@@ -271,174 +273,184 @@ return [
     'settings' => [
         'active_directory' => [
             'users_purge' => [
-                'description' => 'Behåll inaktiva användare för',
-                'help' => 'Användare kommer att raderas från LibreNMS efter så många dagar att de inte loggat in. 0 betyder aldrig och användare kommer att återskapas om användaren loggar in igen.',
+                'description' => 'Behåll inaktiva användare i',
+                'help' => 'En användare tas bort efter så här många dagar utan inloggning. Ange 0 för att aldrig ta bort användare. En borttagen användare återskapas när användaren loggar in igen.',
             ],
         ],
         'addhost_alwayscheckip' => [
-            'description' => 'Kontrollera om det finns dubbletter av IP när du lägger till enheter',
-            'help' => 'När en värd läggs till med en IP-adress kontrolleras att adressen inte redan finns. Om den finns läggs värden inte till. Kontrollen görs inte när en värd läggs till med värdnamn. Om inställningen är aktiverad slås värdnamnet upp och kontrollen görs även då. Detta förhindrar oavsiktliga dubbletter.',
+            'description' => 'Kontrollera duplicerade IP-adresser när enheter läggs till',
+            'help' => 'Om du lägger till en värd med IP-adress kontrolleras att adressen inte redan finns. Om den finns läggs värden inte till. Om du lägger till en värd med värdnamn görs inte denna kontroll. När den här inställningen är aktiverad slås värdnamn upp och kontrollen utförs. Det förhindrar oavsiktliga dubbletter.',
         ],
         'alert_rule' => [
             'acknowledged_alerts' => [
-                'description' => 'Godkända varningar',
-                'help' => 'Skicka varningar när en varning kvitteras',
+                'description' => 'Kvitterade larm',
+                'help' => 'Skicka larm när en användare kvitterar ett larm',
             ],
             'severity' => [
-                'description' => 'Allvarlighet',
-                'help' => 'Allvarlighet för en varning',
+                'description' => 'Allvarlighetsgrad',
+                'help' => 'Allvarlighetsgrad för ett larm',
             ],
             'default_operation_steps_to' => [
-                'description' => 'Standardfunktion: Steg till',
-                'help' => 'Standard eskaleringsslutsteg för skapade operationsrader (-1 betyder ingen gräns)',
+                'description' => 'Standardåtgärd: Steg till',
+                'help' => 'Standardvärde för slutsteg vid eskalering för nya åtgärdsrader (-1 innebär ingen gräns)',
             ],
             'default_operation_start_in' => [
-                'description' => 'Standarddrift: Starta om',
-                'help' => 'Standardfördröjning innan ett operationsmeddelande skickas',
+                'description' => 'Standardåtgärd: Starta om',
+                'help' => 'Standardfördröjning innan en åtgärdsavisering skickas',
             ],
             'default_operation_step_duration' => [
-                'description' => 'Standarddrift: Stegets varaktighet',
-                'help' => 'Standard driftstegs varaktighet (minuter)',
+                'description' => 'Standardåtgärd: Steglängd',
+                'help' => 'Standardlängd för åtgärdssteg (minuter)',
             ],
             'default_operation_notifications_suppressed' => [
-                'description' => 'Standardfunktion: Undertryck aviseringar',
-                'help' => 'Undertryck aviseringar som standard för skapade operationsrader',
+                'description' => 'Standardåtgärd: Undertryck aviseringar',
+                'help' => 'Undertryck aviseringar som standard för nya åtgärdsrader',
+            ],
+            'default_max_entities' => [
+                'description' => 'Standardmaxantal entiteter',
+                'help' => 'Standardmaxantal entiteter för nyskapade larmregler',
             ],
             'invert_rule_match' => [
                 'description' => 'Invertera regelmatchning',
-                'help' => 'Varning endast om regeln inte matchar',
+                'help' => 'Larma endast om regeln inte matchar',
             ],
             'recovery_alerts' => [
-                'description' => 'Återställningsvarningar',
-                'help' => 'Meddela om Alert återställs',
+                'description' => 'Återställningslarm',
+                'help' => 'Avisera när ett larm återställs',
             ],
             'acknowledgement_alerts' => [
-                'description' => 'Kvitteringsvarningar',
-                'help' => 'Meddela om varningen bekräftas',
+                'description' => 'Kvitteringslarm',
+                'help' => 'Avisera när en användare kvitterar ett larm',
             ],
             'invert_map' => [
                 'description' => 'Alla enheter utom i listan',
-                'help' => 'Varning endast för enheter som inte är listade',
+                'help' => 'Larma endast för enheter som inte finns med i listan',
             ],
         ],
         'alert' => [
             'ack_until_clear' => [
-                'description' => 'Bekräfta som standard tills varningen rensar alternativet',
-                'help' => 'Bekräfta som standard tills varningen försvinner',
+                'description' => 'Standardalternativ för kvittera tills larmet upphör',
+                'help' => 'Kvittera som standard tills larmet upphör',
             ],
             'admins' => [
-                'description' => 'Utfärda varningar till administratörer (utfasad)',
-                'help' => 'Utfasad, använd e-postvarningstransporten istället.',
+                'description' => 'Skicka larm till administratörer (utfasad)',
+                'help' => 'Påverkar inte e-postlarmtransporter. Använd en e-postlarmtransport med kontakttypen "Roll" inställd på Admin i stället.',
             ],
             'default_copy' => [
-                'description' => 'Kopiera alla e-postvarningar till standardkontakt (utfasad)',
-                'help' => 'Utfasad, använd e-postvarningstransporten istället.',
+                'description' => 'Kopiera alla e-postlarm till standardkontakt (utfasad)',
+                'help' => 'Påverkar inte e-postlarmtransporter. Använd en e-postlarmtransport med kontakttypen "Angiven e-postadress" i stället.',
             ],
             'default_if_none' => [
-                'description' => 'kan inte ställas in i webui? (utfasad)',
-                'help' => 'Utfasad, använd e-postvarningstransporten istället.',
+                'description' => 'Kan inte ställas in i webbgränssnittet? (utfasad)',
+                'help' => 'Påverkar inte e-postlarmtransporter. Använd en e-postlarmtransport med kontakttypen "Angiven e-postadress" i stället.',
             ],
             'default_mail' => [
                 'description' => 'Standardkontakt (utfasad)',
-                'help' => 'Utfasad, använd e-postvarningstransporten istället.',
+                'help' => 'Påverkar inte e-postlarmtransporter. Använd en e-postlarmtransport med kontakttypen "Angiven e-postadress" i stället.',
             ],
             'default_only' => [
-                'description' => 'Skicka varningar endast till standardkontakt (utfasad)',
-                'help' => 'Utfasad, använd e-postvarningstransporten istället.',
+                'description' => 'Skicka larm endast till standardkontakt (utfasad)',
+                'help' => 'Påverkar inte e-postlarmtransporter. När detta är aktiverat ignoreras övriga kontaktinställningar. Använd en e-postlarmtransport med kontakttypen "Angiven e-postadress" i stället.',
             ],
             'disable' => [
-                'description' => 'Inaktivera varning',
-                'help' => 'Stoppa varningar som genereras',
+                'description' => 'Inaktivera larmhantering',
+                'help' => 'Generera inga larm',
             ],
             'acknowledged' => [
-                'description' => 'Skicka bekräftade varningar',
-                'help' => 'Meddela om varningen har bekräftats',
+                'description' => 'Skicka kvitterade larm',
+                'help' => 'Avisera när en användare kvitterar ett larm',
             ],
             'fixed-contacts' => [
-                'description' => 'Inaktivera kontaktändringar för aktiva varningar',
-                'help' => 'Om TRUE kommer några ändringar i sysContact eller användarnas e-postmeddelanden inte att respekteras medan varningen är aktiv',
+                'description' => 'Inaktivera kontaktändringar för aktiva larm',
+                'help' => 'Om aktiverad gäller inte ändringar i sysContact eller användares e-postadresser medan ett larm är aktivt. Påverkar inte e-postlarmtransporter – de använder alltid aktuella kontakter.',
             ],
             'globals' => [
-                'description' => 'Utfärda varningar för skrivskyddade användare (utfasad)',
-                'help' => 'Utfasad, använd e-postvarningstransporten istället.',
+                'description' => 'Skicka larm till användare med global läsbehörighet (utfasad)',
+                'help' => 'Påverkar inte e-postlarmtransporter. Inkluderar även administratörer. Använd e-postlarmtransporter med kontakttypen "Roll" inställd på Global Read och Admin i stället.',
             ],
             'scheduled_maintenance_default_behavior' => [
                 'description' => 'Standardbeteende för schemalagt underhåll',
                 'help' => 'Standardbeteende för schemalagt underhåll',
                 'options' => [
-                    '1' => 'Hoppa över varningar',
-                    '2' => 'Stäng av aviseringar',
-                    '3' => 'Kör varningar',
+                    1 => 'Hoppa över larm',
+                    2 => 'Tysta larm',
+                    3 => 'Kör larm',
                 ],
             ],
             'syscontact' => [
-                'description' => 'Utfärda varningar till sysContact (utfasad)',
-                'help' => 'Utfasad, använd e-postvarningstransporten istället.',
+                'description' => 'Skicka larm till sysContact (utfasad)',
+                'help' => 'Påverkar inte e-postlarmtransporter. Använd en e-postlarmtransport med kontakttypen "Enhetens sysContact" i stället.',
             ],
             'transports' => [
                 'mail' => [
-                    'description' => 'Aktivera e-postvarning',
-                    'help' => 'Mail varningstransport',
+                    'description' => 'Aktivera e-postlarm (utfasad)',
+                    'help' => 'Påverkar inte e-postlarmtransporter. Skickar ett extra e-postmeddelande till de utfasade kontakterna i Allmänna larminställningar. Använd e-postlarmtransporter och välj mottagare med kontakttyp i stället.',
                 ],
             ],
             'tolerance_window' => [
                 'description' => 'Toleransfönster för cron',
-                'help' => 'Toleransfönster på sekunder',
+                'help' => 'Toleransfönster i sekunder',
             ],
             'users' => [
-                'description' => 'Utfärda varningar till vanliga användare (utfasad)',
-                'help' => 'Utfasad, använd e-postvarningstransporten istället.',
+                'description' => 'Skicka larm till vanliga användare (utfasad)',
+                'help' => 'Påverkar inte e-postlarmtransporter. Skickar till användare med åtkomst till enheten, porten eller fakturan. Använd en e-postlarmtransport med kontakttypen "Ägare" i stället.',
             ],
         ],
         'alert_log_purge' => [
-            'description' => 'Varningsloggposter äldre än',
-            'help' => 'Städning utförd av daily.sh',
+            'description' => 'Larmloggposter äldre än',
+            'help' => 'Rensning utförs av daily.sh',
         ],
         'discovery_on_reboot' => [
             'description' => 'Upptäckt vid omstart',
-            'help' => 'Gör en upptäckt på en omstartad enhet',
+            'help' => 'Kör en upptäckt på en omstartad enhet',
         ],
         'allow_duplicate_sysName' => [
-            'description' => 'Tillåt Duplicate sysName',
-            'help' => 'Som standard är dubbletter av sysNames inaktiverade från att läggas till för att förhindra att en enhet med flera gränssnitt läggs till flera gånger',
+            'description' => 'Tillåt duplicerat sysName',
+            'help' => 'Som standard läggs inte en enhet med duplicerat sysName till. Detta förhindrar flera poster för samma enhet med flera gränssnitt.',
         ],
         'allow_unauth_graphs' => [
             'description' => 'Tillåt oautentiserad grafåtkomst',
-            'help' => 'Tillåter vem som helst att komma åt grafer utan inloggning',
+            'help' => 'Tillåt vem som helst att visa grafer utan att logga in',
         ],
         'allow_unauth_graphs_cidr' => [
-            'description' => 'Tillåt åtkomst till givna nätverksdiagram',
-            'help' => 'Tillåt det givna nätverket oautentiserad grafåtkomst (gäller inte när oautentiserade diagram är aktiverat)',
+            'description' => 'Tillåt grafåtkomst för angivna nätverk',
+            'help' => 'Tillåt oautentiserad grafåtkomst för angivna nätverk (gäller inte när oautentiserad grafåtkomst är aktiverad)',
         ],
         'api' => [
             'cors' => [
                 'allowheaders' => [
-                    'description' => 'Tillåt rubriker',
-                    'help' => 'Ställer in Access-Control-Allow-Headers svarshuvud',
+                    'description' => 'Tillåtna HTTP-huvuden',
+                    'help' => 'Anger svarshuvudet Access-Control-Allow-Headers',
                 ],
                 'allowcredentials' => [
                     'description' => 'Tillåt inloggningsuppgifter',
-                    'help' => 'Ställer in rubriken Access-Control-Allow-Credentials',
+                    'help' => 'Anger huvudet Access-Control-Allow-Credentials',
                 ],
                 'allowmethods' => [
                     'description' => 'Tillåtna metoder',
                     'help' => 'Matchar förfrågningsmetoden.',
                 ],
                 'enabled' => [
-                    'description' => 'Aktivera CORS-stöd för API',
-                    'help' => 'Låter dig ladda api-resurser från en webbklient',
+                    'description' => 'Aktivera CORS-stöd för API:et',
+                    'help' => 'Låter dig läsa in API-resurser från en webbklient',
                 ],
                 'exposeheaders' => [
-                    'description' => 'Exponera rubriker',
-                    'help' => 'Ställer in Access-Control-Expose-Headers svarshuvud',
+                    'description' => 'Exponerade HTTP-huvuden',
+                    'help' => 'Anger svarshuvudet Access-Control-Expose-Headers',
                 ],
                 'maxage' => [
-                    'description' => 'Max ålder',
-                    'help' => 'Ställer in svarshuvudet Access-Control-Max-Age',
+                    'description' => 'Maxålder',
+                    'help' => 'Anger svarshuvudet Access-Control-Max-Age',
                 ],
                 'origin' => [
-                    'description' => 'Tillåt Request Origins',
-                    'help' => 'Matchar begärans ursprung. Jokertecken kan användas, t.ex. *.mindomän.com',
+                    'description' => 'Tillåtna ursprung (Request Origins)',
+                    'help' => 'Matchar begärans ursprung. Jokertecken kan användas, t.ex. *.example.com',
+                ],
+            ],
+            'v1' => [
+                'enabled' => [
+                    'description' => 'Aktivera v1-API (beta)',
+                    'help' => 'Aktivera det nya REST API v1. När detta är inaktiverat returnerar alla /api/v1-slutpunkter 404 och webbgränssnittet döljer hantering av v1-tokens.',
                 ],
             ],
         ],
@@ -446,66 +458,66 @@ return [
             'powerdns-recursor' => [
                 'api-key' => [
                     'description' => 'API-nyckel för PowerDNS Recursor',
-                    'help' => 'API-nyckel för PowerDNS Recursor-appen vid direktanslutning',
+                    'help' => 'API-nyckel för PowerDNS Recursor-applikationen vid direktanslutning',
                 ],
                 'https' => [
-                    'description' => 'PowerDNS Recursor använder HTTPS?',
-                    'help' => 'Använd HTTPS istället för HTTP för PowerDNS Recursor-appen när du ansluter direkt',
+                    'description' => 'Använd HTTPS för PowerDNS Recursor?',
+                    'help' => 'Använd HTTPS i stället för HTTP för PowerDNS Recursor-applikationen vid direktanslutning',
                 ],
                 'port' => [
-                    'description' => 'PowerDNS Recursor-port',
-                    'help' => 'TCP-port att använda för PowerDNS Recursor-appen vid direktanslutning',
+                    'description' => 'Port för PowerDNS Recursor',
+                    'help' => 'TCP-port att använda för PowerDNS Recursor-applikationen vid direktanslutning',
                 ],
             ],
             'oslv_monitor' => [
                 'seen_age' => [
-                    'description' => 'Sett ålderströskel',
-                    'help' => 'Åldras i sekunder efter vilket föremål anses vara inaktuella',
+                    'description' => 'Ålderströskel för senast sedd',
+                    'help' => 'Ålder i sekunder innan poster betraktas som inaktuella',
                 ],
                 'linux_pg_memory_stats' => [
                     'description' => 'Minnesstatistik för Linux-sidor',
                     'help' => 'Aktivera insamling av minnesstatistik för Linux-sidor',
                 ],
                 'misc_linux_memory_stats' => [
-                    'description' => 'Diverse Linux-minnesstatistik',
-                    'help' => 'Aktivera insamling av diverse Linux-minnesstatistik',
+                    'description' => 'Övrig Linux-minnesstatistik',
+                    'help' => 'Aktivera insamling av övrig Linux-minnesstatistik',
                 ],
                 'zswap_size' => [
-                    'description' => 'ZSwap storleksstatistik',
-                    'help' => 'Aktivera insamling av ZSwap-storleksstatistik',
+                    'description' => 'Storleksstatistik för ZSwap',
+                    'help' => 'Aktivera insamling av storleksstatistik för ZSwap',
                 ],
                 'zswap_activity' => [
-                    'description' => 'ZSwap aktivitetsstatistik',
-                    'help' => 'Aktivera insamling av ZSwap-aktivitetsstatistik',
+                    'description' => 'Aktivitetsstatistik för ZSwap',
+                    'help' => 'Aktivera insamling av aktivitetsstatistik för ZSwap',
                 ],
                 'workingset_stats' => [
-                    'description' => 'Arbetsuppsättningsstatistik',
-                    'help' => 'Aktivera insamling av arbetsuppsättningsstatistik',
+                    'description' => 'Arbetsmängdsstatistik',
+                    'help' => 'Aktivera insamling av statistik för arbetsmängd (working set)',
                 ],
                 'thp_activity' => [
-                    'description' => 'THP aktivitetsstatistik',
-                    'help' => 'Aktivera insamling av Transparent Huge Pages-aktivitetsstatistik',
+                    'description' => 'Aktivitetsstatistik för THP',
+                    'help' => 'Aktivera insamling av aktivitetsstatistik för Transparent Huge Pages',
                 ],
             ],
             'sneck' => [
                 'polling_time_diff' => [
-                    'description' => 'Omröstningstidsskillnad',
-                    'help' => 'Aktivera spårning av pollingtidsskillnad för Sneck',
+                    'description' => 'Tidsskillnad för polling',
+                    'help' => 'Aktivera spårning av tidsskillnad för polling i Sneck',
                 ],
             ],
         ],
         'astext' => [
-            'description' => 'Nyckel för att hålla cache för autonoma systembeskrivningar',
+            'description' => 'Nyckel för att lagra cache med beskrivningar av autonoma system',
         ],
         'auth' => [
             'allow_get_login' => [
-                'description' => 'Tillåt inloggning (osäkert)',
-                'help' => 'Tillåt inloggning genom att sätta in användarnamn och lösenordsvariabler i url get request, användbart för visningssystem där du inte kan logga in interaktivt. Detta anses osäkert eftersom lösenordet kommer att visas i loggar och inloggningar är inte hastighetsbegränsade så det kan öppna dig för brute force attacker.',
+                'description' => 'Tillåt GET-inloggning (osäkert)',
+                'help' => 'Tillåt inloggning med användarnamn och lösenord i URL:ens GET-parametrar. Användbart för visningsskärmar där interaktiv inloggning inte är möjlig. Detta är osäkert: loggar visar lösenordet och inloggningar saknar anropsgräns, vilket öppnar för brute force-attacker.',
             ],
             'socialite' => [
                 'redirect' => [
                     'description' => 'Omdirigera inloggningssida',
-                    'help' => 'Inloggningssidan bör omdirigera omedelbart till den först definierade leverantören.<br><br>TIPS: Du kan förhindra det genom att lägga till ?redirect=0 i webbadressen',
+                    'help' => 'Inloggningssidan omdirigerar omedelbart till den först definierade leverantören.<br><br>TIPS: Lägg till ?redirect=0 i URL:en för att förhindra detta.',
                 ],
                 'register' => [
                     'description' => 'Tillåt registrering via leverantör',
@@ -514,99 +526,99 @@ return [
                     'description' => 'Leverantörskonfigurationer',
                 ],
                 'scopes' => [
-                    'description' => 'Omfattningar som bör inkluderas i autentiseringsbegäran',
+                    'description' => 'Omfattningar (scopes) att inkludera i autentiseringsbegäran',
                     'help' => 'Se https://laravel.com/docs/10.x/socialite#access-scopes',
                 ],
                 'default_role' => [
                     'description' => 'Standardroll',
                 ],
                 'claims' => [
-                    'description' => 'Anspråk',
-                    'help' => 'Kartlägg grupper till roller',
+                    'description' => 'Anspråk (claims)',
+                    'help' => 'Mappa grupper till roller',
                 ],
             ],
         ],
         'auth_ad_base_dn' => [
-            'description' => 'Bas DN',
-            'help' => 'grupper och användare måste vara under denna dn. Exempel: dc=exempel,dc=com',
+            'description' => 'Bas-DN',
+            'help' => 'Grupper och användare måste ligga under detta DN. Exempel: dc=example,dc=com',
         ],
         'auth_ad_check_certificates' => [
-            'description' => 'Kontrollera certifikatet',
-            'help' => 'Kontrollera certifikatens giltighet. Vissa servrar använder självsignerade certifikat, om du inaktiverar detta tillåter dessa.',
+            'description' => 'Kontrollera certifikat',
+            'help' => 'Kontrollera att certifikat är giltiga. Vissa servrar använder självsignerade certifikat. Inaktivera den här inställningen för att tillåta dem.',
         ],
         'auth_ad_debug' => [
-            'description' => 'Felsök',
-            'help' => 'Visa detaljerade felmeddelanden, lämna inte detta aktiverat eftersom det kan läcka data.',
+            'description' => 'Felsökning',
+            'help' => 'Visa detaljerade felmeddelanden. Lämna inte detta aktiverat eftersom det kan läcka känslig data.',
         ],
         'auth_ad_domain' => [
             'description' => 'Active Directory-domän',
-            'help' => 'Exempel på Active Directory-domän: example.com',
+            'help' => 'Active Directory-domän. Exempel: example.com',
         ],
         'auth_ad_global_read' => [
-            'description' => 'Global läsning',
-            'help' => 'Tillåt global läsåtkomst för alla användare',
+            'description' => 'Global läsbehörighet',
+            'help' => 'Ge global läsbehörighet till alla användare',
         ],
         'auth_ad_group' => [
-            'description' => 'Åtkomstgrupp DN',
-            'help' => 'Särskilt namn för en grupp för att ge normal nivååtkomst. Exempel: cn=gruppnamn,ou=grupper,dc=exempel,dc=com',
+            'description' => 'DN för åtkomstgrupp',
+            'help' => 'Distinguished Name (DN) för en grupp som ska ge normal åtkomstnivå. Exempel: cn=groupname,ou=groups,dc=example,dc=com',
         ],
         'auth_ad_group_filter' => [
-            'description' => 'Grupp LDAP-filter',
+            'description' => 'LDAP-filter för grupper',
             'help' => 'Active Directory LDAP-filter för att välja grupper',
         ],
         'auth_ad_groups' => [
             'description' => 'Gruppåtkomst',
-            'help' => 'Definiera grupper som har åtkomst och nivå',
+            'help' => 'Definiera grupper med åtkomst och behörighetsnivå',
         ],
         'auth_ad_require_groupmembership' => [
             'description' => 'Kräv gruppmedlemskap',
-            'help' => 'Tillåt endast användare att logga in om de ingår i en definierad grupp',
+            'help' => 'Tillåt endast användare att logga in om de tillhör en definierad grupp',
         ],
         'auth_ad_timeout' => [
-            'description' => 'Timeout för anslutning',
-            'help' => 'Om en eller flera servrar inte svarar, kommer högre timeout att orsaka långsamma inloggningar. För låg kan orsaka anslutningsfel i vissa fall',
+            'description' => 'Tidsgräns för anslutning',
+            'help' => 'Om en eller flera servrar inte svarar ger en högre tidsgräns långsamma inloggningar. En för låg tidsgräns kan orsaka anslutningsfel.',
         ],
         'auth_ad_user_filter' => [
-            'description' => 'Användar-LDAP-filter',
+            'description' => 'LDAP-filter för användare',
             'help' => 'Active Directory LDAP-filter för att välja användare',
         ],
         'auth_ad_url' => [
-            'description' => 'Active Directory-server(ar)',
-            'help' => 'Ställ in server(ar), utrymme separerat. Prefix med ldaps:// för ssl. Exempel: ldaps://dc1.example.com ldaps://dc2.example.com',
+            'description' => 'Active Directory-server/servrar',
+            'help' => 'Ange en eller flera servrar separerade med mellanslag. Inled med ldaps:// för SSL. Exempel: ldaps://dc1.example.com ldaps://dc2.example.com',
         ],
         'auth_ldap_attr' => [
             'uid' => [
                 'description' => 'Attribut att kontrollera användarnamn mot',
-                'help' => 'Attribut används för att identifiera användare med användarnamn',
+                'help' => 'Attribut som används för att identifiera användare utifrån användarnamn',
             ],
         ],
         'auth_ldap_binddn' => [
-            'description' => 'Bind DN (åsidosätter binda användarnamn)',
-            'help' => 'Fullständigt DN för bindanvändare',
+            'description' => 'Bind-DN (åsidosätter bind-användarnamn)',
+            'help' => 'Fullständigt DN för bind-användare',
         ],
         'auth_ldap_bindpassword' => [
-            'description' => 'Bind lösenord',
-            'help' => 'Lösenord för bindanvändare',
+            'description' => 'Bind-lösenord',
+            'help' => 'Lösenord för bind-användare',
         ],
         'auth_ldap_binduser' => [
-            'description' => 'Bind användarnamn',
-            'help' => 'Används för att fråga LDAP-servern när ingen användare är inloggad (varningar, API, etc)',
+            'description' => 'Bind-användarnamn',
+            'help' => 'Används för att fråga LDAP-servern när ingen användare är inloggad (larm, API m.m.)',
         ],
         'auth_ad_binddn' => [
-            'description' => 'Bind DN (åsidosätter binda användarnamn)',
-            'help' => 'Fullständigt DN för bindanvändare',
+            'description' => 'Bind-DN (åsidosätter bind-användarnamn)',
+            'help' => 'Fullständigt DN för bind-användare',
         ],
         'auth_ad_bindpassword' => [
-            'description' => 'Bind lösenord',
-            'help' => 'Lösenord för bindanvändare',
+            'description' => 'Bind-lösenord',
+            'help' => 'Lösenord för bind-användare',
         ],
         'auth_ad_binduser' => [
-            'description' => 'Bind användarnamn',
-            'help' => 'Används för att fråga AD-servern när ingen användare är inloggad (varningar, API, etc)',
+            'description' => 'Bind-användarnamn',
+            'help' => 'Används för att fråga AD-servern när ingen användare är inloggad (larm, API m.m.)',
         ],
         'auth_ad_starttls' => [
             'description' => 'Använd STARTTLS',
-            'help' => 'Använd STARTTLS för att säkra anslutningen.  Alternativ till LDAPS.',
+            'help' => 'Använd STARTTLS för att skydda anslutningen. Alternativ till LDAPS.',
             'options' => [
                 'disabled' => 'Inaktiverad',
                 'optional' => 'Valfritt',
@@ -614,66 +626,66 @@ return [
             ],
         ],
         'auth_ldap_cache_ttl' => [
-            'description' => 'LDAP-cache-utgång',
-            'help' => 'Lagrar tillfälligt LDAP-frågeresultat.  Förbättrar hastigheter, men data kan vara inaktuella.',
+            'description' => 'Giltighetstid för LDAP-cache',
+            'help' => 'Lagrar resultat från LDAP-frågor tillfälligt. Detta ökar hastigheten, men datan kan bli inaktuell.',
         ],
         'auth_ldap_debug' => [
             'description' => 'Visa felsökning',
-            'help' => 'Visar felsökningsinformation.  Kan avslöja privat information, lämna inte aktiverad.',
+            'help' => 'Visar felsökningsinformation. Detta kan exponera privat data. Lämna inte inställningen aktiverad.',
         ],
         'auth_ldap_cacertfile' => [
-            'description' => 'Åsidosätt systemet TLS CA Cert',
-            'help' => 'Använd medföljande CA-certifikat för LDAPS.',
+            'description' => 'Åsidosätt systemets TLS CA-certifikat',
+            'help' => 'Använd angivet CA-certifikat för LDAPS.',
         ],
         'auth_ldap_ignorecert' => [
-            'description' => 'Kräver inget giltigt certifikat',
+            'description' => 'Kräv inte giltigt certifikat',
             'help' => 'Kräv inte ett giltigt TLS-certifikat för LDAPS.',
         ],
         'auth_ldap_emailattr' => [
-            'description' => 'Mail attribut',
+            'description' => 'E-postattribut',
         ],
         'auth_ldap_group' => [
-            'description' => 'Åtkomstgrupp DN',
-            'help' => 'Särskilt namn för en grupp för att ge normal nivååtkomst. Exempel: cn=gruppnamn,ou=grupper,dc=exempel,dc=com',
+            'description' => 'DN för åtkomstgrupp',
+            'help' => 'Distinguished Name (DN) för en grupp som ska ge normal åtkomstnivå. Exempel: cn=groupname,ou=groups,dc=example,dc=com',
         ],
         'auth_ldap_groupbase' => [
-            'description' => 'Gruppbas DN',
-            'help' => 'Särskilt namn för att söka efter grupper Exempel: ou=grupp,dc=exempel,dc=com',
+            'description' => 'Bas-DN för grupper',
+            'help' => 'Distinguished Name (DN) för sökning efter grupper. Exempel: ou=group,dc=example,dc=com',
         ],
         'auth_ldap_groupmemberattr' => [
             'description' => 'Gruppmedlemsattribut',
         ],
         'auth_ldap_groupmembertype' => [
-            'description' => 'Hitta gruppmedlemmar efter',
+            'description' => 'Hitta gruppmedlemmar via',
             'options' => [
                 'username' => 'Användarnamn',
-                'fulldn' => 'Fullständig DN (med prefix och suffix)',
+                'fulldn' => 'Fullständigt DN (med prefix och suffix)',
                 'puredn' => 'DN-sökning (sök med uid-attribut)',
             ],
         ],
         'auth_ldap_groups' => [
             'description' => 'Gruppåtkomst',
-            'help' => 'Definiera grupper som har åtkomst och nivå',
+            'help' => 'Definiera grupper med åtkomst och behörighetsnivå',
         ],
         'auth_ldap_require_groupmembership' => [
-            'description' => 'Verifiering av medlemskap i LDAP-gruppen',
-            'help' => 'Utför (eller hoppa över) ldap_compare när leverantören tillåter (eller inte gör det) för åtgärden Jämför.',
+            'description' => 'Verifiering av LDAP-gruppmedlemskap',
+            'help' => 'Kör ldap_compare om leverantören stöder åtgärden Compare. Hoppa över den om leverantören inte gör det.',
         ],
         'auth_ldap_port' => [
             'description' => 'LDAP-port',
-            'help' => 'Port att ansluta till servrar på. För LDAP ska det vara 389, för LDAPS ska det vara 636',
+            'help' => 'Port att ansluta till servrar på. Använd 389 för LDAP och 636 för LDAPS.',
         ],
         'auth_ldap_prefix' => [
             'description' => 'Användarprefix',
-            'help' => 'Används för att förvandla ett användarnamn till ett framstående namn',
+            'help' => 'Används för att omvandla ett användarnamn till ett Distinguished Name (DN)',
         ],
         'auth_ldap_server' => [
-            'description' => 'LDAP-server(ar)',
-            'help' => 'Ställ in server(ar), utrymme separerat. Prefix med ldaps:// för ssl',
+            'description' => 'LDAP-server/servrar',
+            'help' => 'Ange en eller flera servrar separerade med mellanslag. Inled med ldaps:// för SSL',
         ],
         'auth_ldap_starttls' => [
             'description' => 'Använd STARTTLS',
-            'help' => 'Använd STARTTLS för att säkra anslutningen.  Alternativ till LDAPS.',
+            'help' => 'Använd STARTTLS för att skydda anslutningen. Alternativ till LDAPS.',
             'options' => [
                 'disabled' => 'Inaktiverad',
                 'optional' => 'Valfritt',
@@ -682,71 +694,75 @@ return [
         ],
         'auth_ldap_suffix' => [
             'description' => 'Användarsuffix',
-            'help' => 'Används för att förvandla ett användarnamn till ett framstående namn',
+            'help' => 'Används för att omvandla ett användarnamn till ett Distinguished Name (DN)',
         ],
         'auth_ldap_timeout' => [
-            'description' => 'Timeout för anslutning',
-            'help' => 'Om en eller flera servrar inte svarar, kommer högre timeouts att orsaka långsam åtkomst. För låg kan orsaka anslutningsfel i vissa fall',
+            'description' => 'Tidsgräns för anslutning',
+            'help' => 'Om en eller flera servrar inte svarar ger en högre tidsgräns långsam åtkomst. En för låg tidsgräns kan orsaka anslutningsfel.',
         ],
         'auth_ldap_uid_attribute' => [
-            'description' => 'Unikt ID-attribut',
-            'help' => 'LDAP-attribut som ska användas för att identifiera användare måste vara numeriskt',
+            'description' => 'Attribut för unikt ID',
+            'help' => 'LDAP-attribut som används för att identifiera användare, måste vara numeriskt',
         ],
         'auth_ldap_userdn' => [
             'description' => 'Använd fullständigt användar-DN',
-            'help' => 'Använder en användares fullständiga DN som värdet på medlemsattributet i en grupp istället för medlem: användarnamn med prefix och suffix. (det är medlem: uid=användarnamn,ou=grupper,dc=domän,dc=com)',
+            'help' => 'Använder en användares fullständiga DN som värde på medlemsattributet i en grupp. Alternativet är member: username, byggt av prefix och suffix (till exempel member: uid=username,ou=groups,dc=domain,dc=com)',
         ],
         'auth_ldap_userlist_filter' => [
             'description' => 'Anpassat LDAP-användarfilter',
-            'help' => 'Anpassat ldap-filter för att begränsa antalet svar om du har en ldap-katalog med tusentals användare',
+            'help' => 'Anpassat LDAP-filter för att begränsa antalet svar. Använd detta om din LDAP-katalog innehåller tusentals användare.',
         ],
         'auth_ldap_wildcard_ou' => [
-            'description' => 'Jokerteckenanvändares OU',
-            'help' => 'Sök efter användarnamn som matchar användarnamn oberoende av OU som anges i användarsuffixet. Användbart om dina användare är i olika organisationsenheter. Bind användarnamn, om angivet, fortfarande användarsuffix',
+            'description' => 'Jokertecken för användar-OU',
+            'help' => 'Sök efter en användare efter namn i valfri OU, inte bara den OU som anges i användarsuffixet. Använd detta om dina användare ligger i olika organisationsenheter. Bind-användarnamnet, om det är angivet, använder fortfarande användarsuffixet.',
         ],
         'auth_ldap_version' => [
             'description' => 'LDAP-version',
-            'help' => 'LDAP-version att använda för att prata med servern.  Vanligtvis bör detta vara v3',
+            'help' => 'LDAP-version som används för att kommunicera med servern. Normalt måste detta vara 3.',
             'options' => [
-                '2' => '2',
-                '3' => '3',
+                2 => '2',
+                3 => '3',
             ],
         ],
         'auth_mechanism' => [
-            'description' => 'Auktoriseringsmetod (varning!)',
-            'help' => 'Auktoriseringsmetod.  Varning, du kan förlora möjligheten att logga in. Du kan åsidosätta detta tillbaka till mysql genom att ställa in $config[\'auth_mechanism\'] = \'mysql\'; i din config.php',
+            'description' => 'Autentiseringsmetod (varning!)',
+            'help' => 'Autentiseringsmetod. Varning: du kan förlora möjligheten att logga in. För att återställa till mysql anger du $config[\'auth_mechanism\'] = \'mysql\'; i din config.php',
             'options' => [
                 'mysql' => 'MySQL (standard)',
                 'active_directory' => 'Active Directory',
                 'ldap' => 'LDAP',
-                'radius' => 'Radie',
+                'radius' => 'RADIUS',
                 'http-auth' => 'HTTP-autentisering',
                 'ad-authorization' => 'Externt autentiserat AD',
                 'ldap-authorization' => 'Externt autentiserad LDAP',
-                'sso' => 'Single Sign On',
+                'sso' => 'Enkel inloggning (SSO)',
             ],
         ],
+        'auth_fallback_local' => [
+            'description' => 'Tillåt lokala användare att logga in om den konfigurerade autentiseringen inte känner till dem',
+            'help' => 'Användare skapade i LibreNMS (autentiseringstyp mysql) kan logga in med sitt LibreNMS-lösenord när den konfigurerade autentiseringen (LDAP, Active Directory, RADIUS, ...) inte känner till dem eller inte går att nå.',
+        ],
         'auth_remember' => [
-            'description' => 'Kom ihåg mig varaktighet',
-            'help' => 'Antal dagar för att hålla en användare inloggad när du markerar kryssrutan kom ihåg mig vid inloggning.',
+            'description' => 'Varaktighet för Kom ihåg mig',
+            'help' => 'Antal dagar som en användare hålls inloggad när kryssrutan Kom ihåg mig markeras.',
         ],
         'authlog_purge' => [
-            'description' => 'Auth-loggposter äldre än',
-            'help' => 'Städning utförd av daily.sh',
+            'description' => 'Autentiseringsloggposter äldre än',
+            'help' => 'Rensning utförs av daily.sh',
         ],
         'availablity' => [
             'threshold_ok' => [
-                'description' => 'Tillgänglighet Ok Tröskel',
-                'help' => 'Tröskel för grön färg',
+                'description' => 'Tröskelvärde för OK tillgänglighet',
+                'help' => 'Tröskelvärde för grön färg',
             ],
             'threshold_warning' => [
-                'description' => 'Tillgänglighetsvarningströskel',
-                'help' => 'Tröskel för orange färg',
+                'description' => 'Tröskelvärde för tillgänglighetsvarning',
+                'help' => 'Tröskelvärde för orange färg',
             ],
         ],
         'bad_entity_sensor_regex' => [
-            'description' => 'Dålig Entity Sensor Regex',
-            'help' => 'Regex för att matcha dåliga enhetssensorer, dessa kommer inte att visas i webbgränssnittet.',
+            'description' => 'Regex för ogiltiga entitetssensorer',
+            'help' => 'Reguljärt uttryck för att matcha felaktiga entitetssensorer. Dessa sensorer visas inte i webbgränssnittet.',
         ],
         'billing' => [
             '95th_default_agg' => [
@@ -756,36 +772,28 @@ return [
         ],
         'enable_billing' => [
             'description' => 'Aktivera fakturering',
-            'help' => 'Aktivera faktureringsmodul, detta låter dig övervaka portanvändning.',
+            'help' => 'Aktivera faktureringsmodulen. Detta låter dig övervaka portanvändning.',
         ],
         'peering_descr' => [
             'description' => 'Peering-porttyper',
-            'help' => 'Portar av de listade beskrivningstyperna kommer att visas under menyposten peering-portar.  Se Gränssnittsbeskrivning Parsning av dokument för mer information.',
+            'help' => 'Portar med angivna beskrivningstyper visas under menyposten för peering-portar. Se dokumentationen för tolkning av gränssnittsbeskrivning för mer information.',
         ],
         'transit_descr' => [
             'description' => 'Transitporttyper',
-            'help' => 'Hamnar av den eller de angivna beskrivningstyperna kommer att visas under menyposten transithamnar.  Se Gränssnittsbeskrivning Parsning av dokument för mer information.',
-        ],
-        'collectd_dir' => [
-            'description' => 'Samlad katalog',
-            'help' => 'Katalog där collectd lagrar sina RRD-filer.  Detta används för att visa data från insamlad i LibreNMS.',
-        ],
-        'collectd_sock' => [
-            'description' => 'Collectd-socket',
-            'help' => 'Socket collectd lyssnar på.  Detta används för att visa data från insamlad i LibreNMS.',
+            'help' => 'Portar med angivna beskrivningstyper visas under menyposten för transitportar. Se dokumentationen för tolkning av gränssnittsbeskrivning för mer information.',
         ],
         'core_descr' => [
             'description' => 'Kärnporttyper',
-            'help' => 'Portar av den eller de angivna beskrivningstyperna kommer att visas under menyposten för kärnportar.  Se Gränssnittsbeskrivning Parsning av dokument för mer information.',
+            'help' => 'Portar med angivna beskrivningstyper visas under menyposten för kärnportar. Se dokumentationen för tolkning av gränssnittsbeskrivning för mer information.',
         ],
         'custom_descr' => [
             'description' => 'Anpassade porttyper',
-            'help' => 'Portar av den eller de angivna beskrivningstyperna kommer att visas under menyposten för anpassade portar.  Se Gränssnittsbeskrivning Parsning av dokument för mer information.',
+            'help' => 'Portar med angivna beskrivningstyper visas under menyposten för anpassade portar. Se dokumentationen för tolkning av gränssnittsbeskrivning för mer information.',
         ],
         'custom_map' => [
             'background_type' => [
                 'description' => 'Bakgrundstyp',
-                'help' => 'Standardbakgrundstyp för nya kartor. Kräver bakgrundsdatauppsättning.',
+                'help' => 'Standardbakgrundstyp för nya kartor. Kräver att bakgrundsdata är angiven.',
             ],
             'background_data' => [
                 'color' => [
@@ -793,41 +801,45 @@ return [
                     'help' => 'Inledande färg för kartbakgrund',
                 ],
                 'lat' => [
-                    'description' => 'Bakgrundskarta Lattitude',
-                    'help' => 'Initial latitud för bakgrundskarta',
+                    'description' => 'Latitud för bakgrundskarta',
+                    'help' => 'Inledande latitud för geografisk bakgrundskarta',
                 ],
                 'lng' => [
-                    'description' => 'Bakgrundskarta Longitud',
-                    'help' => 'Initial longitud för bakgrundskarta',
+                    'description' => 'Longitud för bakgrundskarta',
+                    'help' => 'Inledande longitud för geografisk bakgrundskarta',
                 ],
                 'layer' => [
-                    'description' => 'Bakgrundskartlager',
-                    'help' => 'Inledande kartlager för geokarta i bakgrunden',
+                    'description' => 'Kartlager för bakgrundskarta',
+                    'help' => 'Inledande kartlager för geografisk bakgrundskarta',
                 ],
                 'zoom' => [
-                    'description' => 'Bakgrundskarta Zoom',
-                    'help' => 'Initial kartzoom för bakgrundskarta',
+                    'description' => 'Zoom för bakgrundskarta',
+                    'help' => 'Inledande kartzoom för geografisk bakgrundskarta',
                 ],
             ],
+            'edge_font_align' => [
+                'description' => 'Textjustering för länkar',
+                'help' => 'Standardtextjustering för länketiketter',
+            ],
             'edge_font_color' => [
-                'description' => 'Kanttextfärg',
-                'help' => 'Standard teckensnittsfärg för kantetiketter',
+                'description' => 'Textfärg för länkar',
+                'help' => 'Standardtextfärg för länketiketter',
             ],
             'edge_font_face' => [
-                'description' => 'Edge Font',
-                'help' => 'Standardteckensnitt för kantetiketter',
+                'description' => 'Teckensnitt för länkar',
+                'help' => 'Standardteckensnitt för länketiketter',
             ],
             'edge_font_size' => [
-                'description' => 'Kanttextstorlek',
-                'help' => 'Standard teckenstorlek för kantetiketter',
+                'description' => 'Textstorlek för länkar',
+                'help' => 'Standardtextstorlek för länketiketter',
             ],
             'edge_seperation' => [
-                'description' => 'Kantseparation',
-                'help' => 'Standard kantseparation för nya kartor',
+                'description' => 'Länkseparation',
+                'help' => 'Standardlänkseparation för nya kartor',
             ],
             'height' => [
                 'description' => 'Karthöjd',
-                'help' => 'Standard karthöjd för nya kartor',
+                'help' => 'Standardkarthöjd för nya kartor',
             ],
             'node_align' => [
                 'description' => 'Nodjustering',
@@ -838,69 +850,69 @@ return [
                 'help' => 'Standardbakgrundsfärg för nodetiketter',
             ],
             'node_border' => [
-                'description' => 'Nodgräns',
-                'help' => 'Standard kantfärg för nodetiketter',
+                'description' => 'Nodram',
+                'help' => 'Standardramfärg för nodetiketter',
             ],
             'node_font_color' => [
-                'description' => 'Nodtextfärg',
-                'help' => 'Standard teckensnittsfärg för nodetiketter',
+                'description' => 'Textfärg för noder',
+                'help' => 'Standardtextfärg för nodetiketter',
             ],
             'node_font_face' => [
-                'description' => 'Nodfont',
+                'description' => 'Teckensnitt för noder',
                 'help' => 'Standardteckensnitt för nodetiketter',
             ],
             'node_font_size' => [
-                'description' => 'Nodtextstorlek',
-                'help' => 'Standard teckenstorlek för nodetiketter',
+                'description' => 'Textstorlek för noder',
+                'help' => 'Standardtextstorlek för nodetiketter',
             ],
             'node_size' => [
                 'description' => 'Nodstorlek',
                 'help' => 'Standardstorlek för noder',
             ],
             'node_type' => [
-                'description' => 'Nodvisningstyp',
+                'description' => 'Visningstyp för noder',
                 'help' => 'Standardvisningstyp för noder',
             ],
             'reverse_arrows' => [
-                'description' => 'Omvänd kantpilar',
-                'help' => 'Standard pilriktning. Mot mitten (standard) eller mot ändarna',
+                'description' => 'Vänd länkpilar',
+                'help' => 'Standardpilriktning. Mot mitten (standard) eller mot ändarna',
             ],
             'width' => [
                 'description' => 'Kartbredd',
-                'help' => 'Standard kartbredd för nya kartor',
+                'help' => 'Standardkartbredd för nya kartor',
             ],
         ],
         'customers_descr' => [
             'description' => 'Kundporttyper',
-            'help' => 'Portar av de angivna beskrivningstyperna kommer att visas under menyposten för kundens portar.  Se Gränssnittsbeskrivning Parsning av dokument för mer information.',
+            'help' => 'Portar med angivna beskrivningstyper visas under menyposten för kundportar. Se dokumentationen för tolkning av gränssnittsbeskrivning för mer information.',
         ],
         'base_url' => [
             'description' => 'Bas-URL',
-            'help' => 'Detta bör *bara* ställas in om du vill *tvinga* ett visst värdnamn/port. Det kommer att förhindra att webbgränssnittet kan användas från något annat värdnamn',
+            'help' => 'Ställ *endast* in detta om du vill *tvinga* ett visst värdnamn/en viss port. Det förhindrar att webbgränssnittet används från något annat värdnamn.',
         ],
         'disabled_sensors' => [
             'description' => 'Inaktiverade sensorer',
             'help' => 'Sensorer som inte ska pollas eller visas i webbgränssnittet.',
         ],
         'disabled_sensors_regex' => [
-            'description' => 'Reguljärt uttryck för inaktiverade sensorer',
-            'help' => 'Sensorer som matchar detta regex kommer inte att pollas eller visas i webbgränssnittet.',
+            'description' => 'Regex för inaktiverade sensorer',
+            'help' => 'Sensorer som matchar detta reguljära uttryck pollas inte och visas inte i webbgränssnittet.',
         ],
         'discovery_modules' => [
             'arp-table' => [
-                'description' => 'ARP bord',
+                'description' => 'ARP-tabell',
             ],
             'applications' => [
-                'description' => 'Ansökningar',
+                'description' => 'Applikationer',
             ],
             'bgp-peers' => [
-                'description' => 'BGP-kamrater',
+                'description' => 'BGP-peers',
             ],
             'cisco-cef' => [
                 'description' => 'Cisco CEF',
             ],
             'mac-accounting' => [
-                'description' => 'MAC bokföring',
+                'description' => 'MAC-redovisning',
             ],
             'cisco-otv' => [
                 'description' => 'Cisco OTV',
@@ -909,31 +921,32 @@ return [
                 'description' => 'Cisco QFP',
             ],
             'slas' => [
-                'description' => 'Spårning av servicenivåavtal',
+                'description' => 'SLA-spårning',
             ],
             'cisco-pw' => [
                 'description' => 'Cisco PW',
             ],
-            'cisco-vrf-lite' => [
-                'description' => 'Cisco VRF Lite',
-            ],
             'discovery-arp' => [
-                'description' => 'Discovery ARP',
+                'description' => 'ARP-upptäckt',
             ],
             'discovery-protocols' => [
-                'description' => 'Discovery Protocols',
+                'description' => 'Upptäcktsprotokoll',
             ],
             'entity-physical' => [
-                'description' => 'Entitet Fysisk',
+                'description' => 'Fysiska entiteter',
             ],
             'entity-state' => [
-                'description' => 'Entitetsstat',
+                'description' => 'Entitetstillstånd',
             ],
             'fdb-table' => [
                 'description' => 'FDB-tabell',
             ],
             'hr-device' => [
                 'description' => 'HR-enhet',
+            ],
+            'packages' => [
+                'description' => 'Paket',
+                'help' => 'Samlar in installerade programpaket från Unix-agenten eller via SNMP från HOST-RESOURCES-MIB (hrSWInstalledTable). Unix-agenten har företräde när den är aktiverad.',
             ],
             'ipv4-addresses' => [
                 'description' => 'IPv4-adresser',
@@ -954,7 +967,7 @@ return [
                 'description' => 'MEF',
             ],
             'mempools' => [
-                'description' => 'Mempools',
+                'description' => 'Minnespooler',
             ],
             'mpls' => [
                 'description' => 'MPLS',
@@ -966,10 +979,13 @@ return [
                 'description' => 'OS',
             ],
             'ports' => [
-                'description' => 'Hamnar',
+                'description' => 'Portar',
             ],
             'ports-stack' => [
-                'description' => 'Ports Stack',
+                'description' => 'Portstack',
+            ],
+            'ports-poe' => [
+                'description' => 'PoE',
             ],
             'processors' => [
                 'description' => 'Processorer',
@@ -978,7 +994,7 @@ return [
                 'description' => 'QoS',
             ],
             'route' => [
-                'description' => 'Rutt',
+                'description' => 'Rutter',
             ],
             'sensors' => [
                 'description' => 'Sensorer',
@@ -987,7 +1003,7 @@ return [
                 'description' => 'Tjänster',
             ],
             'storage' => [
-                'description' => 'Förvaring',
+                'description' => 'Lagring',
             ],
             'stp' => [
                 'description' => 'STP',
@@ -999,79 +1015,82 @@ return [
                 'description' => 'VLAN',
             ],
             'vminfo' => [
-                'description' => 'Hypervisor VM Info',
+                'description' => 'Hypervisor VM-info',
             ],
             'vrf' => [
                 'description' => 'VRF',
             ],
             'wireless' => [
-                'description' => 'Trådlös',
+                'description' => 'Trådlöst',
             ],
             'xdsl' => [
                 'description' => 'xDSL',
             ],
             'printer-supplies' => [
-                'description' => 'Tillbehör för skrivare',
+                'description' => 'Förbrukningsmaterial för skrivare',
+            ],
+            'ospfv3' => [
+                'description' => 'OSPFv3',
+            ],
+            'transceivers' => [
+                'description' => 'Transceivrar',
+            ],
+            'ipv6-nd' => [
+                'description' => 'IPv6-grannupptäckt',
             ],
         ],
         'distributed_poller' => [
-            'description' => 'Aktivera distribuerad polling (kräver ytterligare inställningar)',
-            'help' => 'Aktivera distribuerat avfrågningssystem. Detta är avsett för lastdelning, inte för fjärrpolling. Du måste läsa dokumentationen för steg för att aktivera: https://docs.librenms.org/Extensions/Distributed-Poller/',
+            'description' => 'Aktivera distribuerad polling (kräver ytterligare konfiguration)',
+            'help' => 'Aktivera distribuerad polling i hela systemet. Detta är för lastdelning, inte för fjärrpolling. För att aktivera det måste du läsa dokumentationen: https://docs.librenms.org/Extensions/Distributed-Poller/',
         ],
         'default_poller_group' => [
-            'description' => 'Standard pollergrupp',
-            'help' => 'Den förinställda pollergruppen ska alla pollare polla om ingen är inställd i config.php',
+            'description' => 'Standardpollergrupp',
+            'help' => 'Standardpollergrupp för alla pollers när config.php inte anger någon',
         ],
         'device_traffic_iftype' => [
-            'description' => 'Typer av enhetstrafikgränssnitt',
-            'help' => 'Gränssnittstyper ska uteslutas från enhetsdiagram.',
+            'description' => 'Gränssnittstyper för enhetstrafik',
+            'help' => 'Gränssnittstyper som ska exkluderas från enhetsgrafer.',
         ],
         'distributed_poller_memcached_host' => [
             'description' => 'Memcached-värd',
-            'help' => 'Värdnamnet eller IP-adressen till Memcached-servern. Detta krävs för låsning i poller_wrapper.py och daily.sh.',
+            'help' => 'Värdnamn eller IP-adress för Memcached-servern. Detta krävs för låsning i poller_wrapper.py och daily.sh.',
         ],
         'distributed_poller_memcached_port' => [
             'description' => 'Memcached-port',
-            'help' => 'Porten för Memcached-servern. Standardvärdet är 11211.',
-        ],
-        'enable_ports_etherlike' => [
-            'description' => 'Aktivera eterliknande grafer för portar',
+            'help' => 'Port för Memcached-servern. Standard är 11211',
         ],
         'email_auto_tls' => [
             'description' => 'Stöd för automatisk TLS',
-            'help' => 'Försöker använda TLS innan den går tillbaka till okrypterad',
+            'help' => 'Försöker med TLS först och faller sedan tillbaka på en okrypterad anslutning',
         ],
         'email_smtp_verifypeer' => [
             'description' => 'Verifiera peer-certifikat',
-            'help' => 'Verifiera inte peer-certifikat när du ansluter till SMTP-server via TLS',
+            'help' => 'Verifiera inte peer-certifikatet för TLS-anslutningar till SMTP-servern',
         ],
         'email_smtp_allowselfsigned' => [
             'description' => 'Tillåt självsignerat certifikat',
-            'help' => 'Tillåt självsignerat certifikat när du ansluter till SMTP-server via TLS',
+            'help' => 'Tillåt självsignerat certifikat för TLS-anslutningar till SMTP-servern',
         ],
         'email_attach_graphs' => [
             'description' => 'Bifoga grafbilder',
-            'help' => 'Detta kommer att generera en graf när varningen höjs och bifoga den och bädda in den i e-postmeddelandet.',
+            'help' => 'Genererar en graf när ett larm uppstår och bäddar in den i e-postmeddelandet. Alternativet Inkludera grafer i en e-postlarmtransport åsidosätter detta.',
         ],
         'email_backend' => [
-            'description' => 'Hur man levererar post',
-            'help' => 'Backend att använda för att skicka e-post, kan vara mail, sendmail eller SMTP',
+            'description' => 'Hur e-post ska levereras',
+            'help' => 'Backend för e-postleverans. Kan vara mail, sendmail eller SMTP.',
             'options' => [
                 'mail' => 'mail',
-                'sendmail' => 'skicka mail',
+                'sendmail' => 'sendmail',
                 'smtp' => 'SMTP',
             ],
         ],
         'email_from' => [
-            'description' => 'Från e-postadress',
-            'help' => 'E-postadress som används för att skicka e-post (från)',
+            'description' => 'Avsändaradress',
+            'help' => 'E-postadress som används som avsändaradress',
         ],
         'email_html' => [
-            'description' => 'Använd HTML-e-postmeddelanden',
-            'help' => 'Skicka HTML-e-post',
-        ],
-        'email_sendmail_path' => [
-            'description' => 'Sökväg till binär sendmail',
+            'description' => 'Använd HTML-e-post',
+            'help' => 'Skicka e-post i HTML-format',
         ],
         'email_smtp_auth' => [
             'description' => 'SMTP-autentisering',
@@ -1079,13 +1098,13 @@ return [
         ],
         'email_smtp_host' => [
             'description' => 'SMTP-server',
-            'help' => 'IP- eller dns-namn för SMTP-servern att leverera e-post till',
+            'help' => 'IP-adress eller DNS-namn för SMTP-servern som e-post ska levereras till',
         ],
         'email_smtp_password' => [
-            'description' => 'SMTP Auth lösenord',
+            'description' => 'Lösenord för SMTP-autentisering',
         ],
         'email_smtp_port' => [
-            'description' => 'SMTP-portinställning',
+            'description' => 'SMTP-port',
         ],
         'email_smtp_secure' => [
             'description' => 'Kryptering',
@@ -1096,115 +1115,107 @@ return [
             ],
         ],
         'email_smtp_timeout' => [
-            'description' => 'SMTP timeout inställning',
+            'description' => 'Tidsgräns för SMTP',
         ],
         'email_smtp_username' => [
-            'description' => 'SMTP Auth användarnamn',
+            'description' => 'Användarnamn för SMTP-autentisering',
         ],
         'email_user' => [
-            'description' => 'Från namn',
-            'help' => 'Namn som används som en del av från-adressen',
+            'description' => 'Avsändarnamn',
+            'help' => 'Namn som används som del av avsändaradressen',
         ],
         'enable_clear_discovery' => [
-            'description' => 'Aktivera Clear Discovery',
-            'help' => 'Möjliggör möjligheten att rensa upptäcktsdatum och tid för en enhet. Detta kommer att tvinga fram en återupptäckt av enheten.',
+            'description' => 'Aktivera rensning av upptäckt',
+            'help' => 'Låter dig rensa datum och tid för senaste upptäckt på en enhet. Detta tvingar fram en ny upptäckt av enheten.',
         ],
         'enable_inventory' => [
-            'description' => 'Aktivera inventering',
-            'help' => 'Aktiverar inventeringssidan, som visar maskinvaruinventeringen av enheter.',
+            'description' => 'Aktivera inventarier',
+            'help' => 'Aktiverar inventariesidan som visar enheternas hårdvaruinventarier.',
         ],
         'enable_lazy_load' => [
-            'description' => 'Aktivera Lazy Loading',
-            'help' => 'Lazy loading används för att påskynda laddningen av sidor genom att bara ladda den data som behövs vid tillfället. Detta kan inaktiveras om du har problem med det.',
+            'description' => 'Aktivera fördröjd inläsning',
+            'help' => 'Fördröjd inläsning gör sidor snabbare genom att bara läsa in den data som sidan behöver för stunden. Inaktivera inställningen om du får problem med den.',
         ],
         'enable_libvirt' => [
             'description' => 'Aktivera Libvirt',
-            'help' => 'Aktiverar sidan libvirt, som visar enheters virtuella maskiner.',
-        ],
-        'enable_proxmox' => [
-            'description' => 'Aktivera Proxmox',
-            'help' => 'Aktiverar Proxmox-sidan, som visar enheters virtuella maskiner.',
+            'help' => 'Aktiverar Libvirt-sidan som visar enheters virtuella maskiner.',
         ],
         'enable_pseudowires' => [
-            'description' => 'Aktivera Pseudowires',
-            'help' => 'Aktiverar sidan pseudotrådar, som visar enheters pseudotrådar.',
+            'description' => 'Aktivera pseudowires',
+            'help' => 'Aktiverar pseudowires-sidan som visar enheters pseudowires.',
         ],
         'enable_syslog' => [
-            'description' => 'Aktivera Syslog',
-            'help' => 'Aktiverar synlighet för syslog inom webbgränssnittet.',
+            'description' => 'Aktivera syslog',
+            'help' => 'Visar syslog i webbgränssnittet.',
         ],
         'eventlog_purge' => [
             'description' => 'Händelseloggposter äldre än',
-            'help' => 'Städning utförd av daily.sh',
+            'help' => 'Rensning utförs av daily.sh',
         ],
         'favicon' => [
-            'description' => 'Favoritikon',
-            'help' => 'Åsidosätter standardfavicon.',
+            'description' => 'Favicon',
+            'help' => 'Åsidosätter standardikonen (favicon).',
         ],
         'front_page' => [
-            'description' => 'Första sidan',
-            'help' => 'Ställ in en anpassad framsida, det här är sidan du ser när du loggar in första gången. Om du till exempel skapar `resources/views/overview/custom/foobar.blade.php`, ställ in `front_page` till `foobar`',
+            'description' => 'Startsida',
+            'help' => 'Ange en anpassad startsida. Det här är sidan du ser direkt efter inloggning. Om du till exempel skapar `resources/views/overview/custom/foobar.blade.php` anger du `front_page` till `foobar`.',
         ],
         'front_page_down_box_limit' => [
-            'description' => 'Nedanstående enhetsgräns',
-            'help' => 'Antal enheter att visa i nedrutan på framsidan',
+            'description' => 'Gräns för nere-enheter',
+            'help' => 'Antal enheter att visa i rutan för nere-enheter på startsidan',
         ],
         'front_page_settings' => [
-            'top_devices' => [
-                'description' => 'Toppenheter',
-                'help' => 'Antal toppenheter att visa på förstasidan',
+            'top' => [
+                'devices' => [
+                    'description' => 'Toppenheter',
+                    'help' => 'Antal toppenheter att visa på startsidan',
+                ],
+                'ports' => [
+                    'description' => 'Topp-portar',
+                    'help' => 'Antal topp-portar att visa på startsidan',
+                ],
             ],
-            'top_ports' => [
-                'description' => 'Bästa hamnar',
-                'help' => 'Antal toppportar att visa på framsidan',
-            ],
-        ],
-        'fping' => [
-            'description' => 'Vägen till fping',
-        ],
-        'fping6' => [
-            'description' => 'Sökväg till fping6',
         ],
         'fping_options' => [
             'count' => [
-                'description' => 'fping räkning',
-                'help' => 'Antalet ping som ska skickas när man kontrollerar om en värd är uppe eller nere via icmp',
+                'description' => 'fping-antal',
+                'help' => 'Antal pingpaket att skicka vid kontroll via ICMP om en värd är uppe eller nere',
             ],
             'interval' => [
                 'description' => 'fping-intervall',
-                'help' => 'Antalet millisekunder att vänta mellan pingarna',
+                'help' => 'Antal millisekunder att vänta mellan pingar',
             ],
             'timeout' => [
-                'description' => 'fping timeout',
-                'help' => 'Antalet millisekunder att vänta på ett ekosvar innan du ger upp',
+                'description' => 'Tidsgräns för fping',
+                'help' => 'Antal millisekunder att vänta på ett svar',
             ],
         ],
         'geoloc' => [
             'api_key' => [
-                'description' => 'Mapping Engine API-nyckel',
-                'help' => 'Geocoding API Key (krävs för att fungera)',
+                'description' => 'API-nyckel för kartmotor',
+                'help' => 'API-nyckel för geokodning (krävs för att fungera)',
             ],
             'dns' => [
-                'description' => 'Använd DNS-platspost',
-                'help' => 'Använd LOC Record från DNS Server för att få geografiska koordinater för värdnamn',
+                'description' => 'Använd DNS-platspost (LOC)',
+                'help' => 'Använd LOC-post från DNS-server för att hämta geografiska koordinater för värdnamn',
             ],
             'engine' => [
-                'description' => 'Mapping Engine',
+                'description' => 'Kartmotor',
                 'options' => [
                     'google' => 'Google Maps',
                     'openstreetmap' => 'OpenStreetMap',
                     'mapquest' => 'MapQuest',
-                    'bing' => 'Bing kartor',
+                    'bing' => 'Bing Maps',
                     'esri' => 'ESRI ArcGIS',
                 ],
             ],
             'latlng' => [
                 'description' => 'Försök att geokoda platser',
-                'help' => 'Försök att slå upp latitud och longitud via geokodnings-API under polling',
+                'help' => 'Försök slå upp latitud och longitud via geokodnings-API under polling',
             ],
             'layer' => [
                 'description' => 'Inledande kartlager',
-                'help' => 'Inledande kartlager att visa. *Alla lager är inte tillgängliga för alla mappningsmotorer.',
+                'help' => 'Inledande kartlager att visa. *Alla lager är inte tillgängliga för alla kartmotorer.',
                 'options' => [
                     'Streets' => 'Gator',
                     'Sattelite' => 'Satellit',
@@ -1215,30 +1226,34 @@ return [
         'graphite' => [
             'enable' => [
                 'description' => 'Aktivera',
-                'help' => 'Exporterar mätvärden till grafit',
+                'help' => 'Exporterar mätvärden till Graphite',
             ],
             'host' => [
                 'description' => 'Server',
-                'help' => 'IP- eller värdnamnet för grafitservern att skicka data till',
+                'help' => 'IP-adressen eller värdnamnet för Graphite-servern att skicka data till',
             ],
             'port' => [
                 'description' => 'Port',
-                'help' => 'Porten som ska användas för att ansluta till Graphite-servern',
+                'help' => 'Porten som används för att ansluta till Graphite-servern',
             ],
             'prefix' => [
                 'description' => 'Prefix (valfritt)',
-                'help' => 'Lägger till prefixet i början av alla mätvärden.  Måste vara alfanumeriskt separerade med punkter',
+                'help' => 'Lägger till prefixet i början av alla mätvärden. Prefixet måste vara alfanumeriskt och avgränsat med punkter.',
             ],
         ],
         'graphing' => [
             'availability' => [
                 'description' => 'Varaktighet',
-                'help' => 'Beräkna enhetstillgänglighet för angivna varaktigheter. (Längden definieras i sekunder)',
+                'help' => 'Beräkna enhetstillgänglighet för angivna tidsintervall. (Tidsintervallen anges i sekunder)',
             ],
             'availability_consider_maintenance' => [
                 'description' => 'Schemalagt underhåll påverkar inte tillgängligheten',
-                'help' => 'Inaktiverar skapandet av avbrott och minskad tillgänglighet för enheter som är i underhållsläge.',
+                'help' => 'Skapar inte driftstopp och sänker inte tillgängligheten för enheter i underhållsläge.',
             ],
+        ],
+        'graph_stat_percentile_disable' => [
+            'description' => 'Inaktivera percentil globalt för statistikgrafer',
+            'help' => 'Döljer percentilvärden och percentillinjer på grafer som visar dem',
         ],
         'graphs' => [
             'row' => [
@@ -1258,115 +1273,131 @@ return [
             ],
             'port_speed_zoom' => [
                 'description' => 'Zooma portgrafer till porthastighet',
-                'help' => 'Zooma portgrafer så att max alltid är porthastigheten, inaktiverade portgrafer zoomar till trafik',
+                'help' => 'Zooma portgrafer så att maxvärdet alltid är porthastigheten. När inställningen är inaktiverad zoomas portgrafer till trafiken.',
+            ],
+            'split_axis' => [
+                'description' => 'Dela motsatta serier över noll',
+                'help' => 'Rita motsatta serier (till exempel In/Ut eller Läs/Skriv) över och under nollaxeln i stället för att lägga dem ovanpå varandra över noll',
             ],
         ],
         'graylog' => [
             'base_uri' => [
                 'description' => 'Bas-URI',
-                'help' => 'Åsidosätt bas-uri om du har ändrat Graylog-standarden.',
+                'help' => 'Åsidosätt bas-URI om du har ändrat standardvärdet i Graylog.',
             ],
             'device-page' => [
                 'loglevel' => [
-                    'description' => 'Enhetsöversikt Loggnivå',
-                    'help' => 'Ställer in den maximala loggnivån som visas på enhetens översiktssida.',
+                    'description' => 'Loggnivå på enhetsöversikt',
+                    'help' => 'Anger den högsta loggnivån som visas på enhetens översiktssida.',
                 ],
                 'rowCount' => [
-                    'description' => 'Enhetsöversikt Antal rader',
-                    'help' => 'Ställer in antalet rader som ska visas på enhetens översiktssida.',
+                    'description' => 'Antal rader på enhetsöversikt',
+                    'help' => 'Anger antalet rader som visas på enhetens översiktssida.',
                 ],
             ],
             'password' => [
                 'description' => 'Lösenord',
-                'help' => 'Lösenord för åtkomst till Graylog API.',
+                'help' => 'Lösenord för åtkomst till API:et för Graylog.',
             ],
             'port' => [
                 'description' => 'Port',
-                'help' => 'Porten som används för att komma åt Graylog API. Om ingen ger blir det 80 för http och 443 för https.',
+                'help' => 'Porten som används för att ansluta till API:et för Graylog. Om ingen anges används 80 för HTTP och 443 för HTTPS.',
             ],
             'server' => [
                 'description' => 'Server',
-                'help' => 'IP-adressen eller värdnamnet för Graylog-serverns API-slutpunkt.',
+                'help' => 'IP-adressen eller värdnamnet för API-slutpunkten hos Graylog.',
             ],
             'timezone' => [
-                'description' => 'Visa tidszon',
-                'help' => 'Graylog-tider lagras i GMT, denna inställning kommer att ändra den visade tidszonen. Värdet måste vara en giltig PHP-tidszon.',
+                'description' => 'Visningstidszon',
+                'help' => 'Graylog lagrar tider i GMT. Den här inställningen ändrar tidszonen vid visning. Värdet måste vara en giltig PHP-tidszon.',
             ],
             'username' => [
                 'description' => 'Användarnamn',
-                'help' => 'Användarnamn för åtkomst till Graylog API.',
+                'help' => 'Användarnamn för åtkomst till API:et för Graylog.',
             ],
             'version' => [
                 'description' => 'Version',
-                'help' => 'Detta används för att automatiskt skapa base_uri för Graylog API. Om du har ändrat API-uri från standardinställningen, ställ in denna till annan och ange din base_uri.',
+                'help' => 'Används för att skapa base_uri för API:et i Graylog. Om du har ändrat API-URI från standardvärdet sätter du detta till other och anger din base_uri.',
             ],
             'query' => [
                 'field' => [
-                    'description' => 'Fråga api-fält',
-                    'help' => 'Ändrar standardfältet för att fråga efter graylog API.',
+                    'description' => 'Frågefält för API',
+                    'help' => 'Ändrar standardfältet vid frågor mot API:et för Graylog.',
                 ],
             ],
             'match-any-address' => [
-                'description' => 'Matcha vilken adress som helst',
-                'help' => 'Detta används för att matcha vilken adress som helst för en enhet med källan till ett greylog-loggmeddelande, som standard används endast den primära adressen',
+                'description' => 'Matcha valfri adress',
+                'help' => 'Matcha valfri adress på en enhet mot källan i ett loggmeddelande från Graylog. Som standard används endast primäradressen.',
             ],
         ],
         'html' => [
             'device' => [
                 'primary_link' => [
-                    'description' => 'Primär rullgardinslänk',
-                    'help' => 'Ställer in den primära länken i enhetsrullgardinsmenyn',
+                    'description' => 'Primär länk i rullgardinsmeny',
+                    'help' => 'Anger den primära länken i enhetens rullgardinsmeny',
                 ],
             ],
         ],
         'http_auth_header' => [
             'description' => 'Fältnamn som innehåller användarnamn',
-            'help' => 'Kan vara ett ENV- eller HTTP-huvudfält som REMOTE_USER, PHP_AUTH_USER eller en anpassad variant',
+            'help' => 'Kan vara en miljövariabel (ENV) eller ett HTTP-huvud såsom REMOTE_USER, PHP_AUTH_USER eller en anpassad variant',
         ],
         'http_auth_guest' => [
-            'description' => 'Http Auth gästanvändare',
-            'help' => 'Om inställt, tillåter alla http-användare att autentisera och tilldelar okända användare att ge lokalt användarnamn',
+            'description' => 'Gästanvändare för HTTP-autentisering',
+            'help' => 'Om inställd tillåts alla HTTP-användare att autentisera och okända användare tilldelas angivet lokalt användarnamn',
         ],
         'http_proxy' => [
             'description' => 'HTTP-proxy',
-            'help' => 'Ställ in detta som en reserv om miljövariabeln http_proxy inte är tillgänglig.',
+            'help' => 'Ställ in detta som reserv om miljövariabeln http_proxy inte är tillgänglig.',
         ],
         'https_proxy' => [
             'description' => 'HTTPS-proxy',
-            'help' => 'Ställ in detta som en reserv om miljövariabeln https_proxy inte är tillgänglig.',
+            'help' => 'Ställ in detta som reserv om miljövariabeln https_proxy inte är tillgänglig.',
         ],
         'icmp_check' => [
             'description' => 'ICMP-kontroll',
-            'help' => 'Aktivera ICMP-kontroll för alla enheter globalt, detta kommer att pinga enheter för att kontrollera om de är uppe eller nere. Om du inaktiverar detta kan det leda till att omröstningen inte slutförs i tid.',
+            'help' => 'Lägg till pollingsmetoden ICMP på nya enheter. Enheter pingas för att kontrollera om de är uppe eller nere. Befintliga enheter ändras inte – redigera ICMP på respektive enhets pollingssida. Om du inaktiverar detta kan polling misslyckas med att slutföras i tid.',
+        ],
+        'ignore_bsd_os_drives' => [
+            'description' => 'FreeBSD-enheter att ignorera',
+            'help' => 'Dölj lagring på FreeBSD-enheter vars beskrivning matchar minst ett av dessa reguljära uttryck',
+        ],
+        'ignore_junos_os_drives' => [
+            'description' => 'JunOS-enheter att ignorera',
+            'help' => 'Dölj lagring på JunOS-enheter vars beskrivning matchar minst ett av dessa reguljära uttryck',
         ],
         'ignore_mount' => [
-            'description' => 'Monteringspunkter som ska ignoreras',
-            'help' => 'Övervaka inte skivanvändningen av dessa monteringspunkter',
+            'description' => 'Monteringspunkter att ignorera',
+            'help' => 'Övervaka inte diskanvändning för dessa monteringspunkter',
         ],
         'ignore_mount_network' => [
             'description' => 'Ignorera nätverksmonteringspunkter',
-            'help' => 'Övervaka inte skivanvändning av nätverksmonteringspunkter',
+            'help' => 'Övervaka inte diskanvändning för nätverksmonteringspunkter',
         ],
         'ignore_mount_optical' => [
             'description' => 'Ignorera optiska enheter',
-            'help' => 'Övervaka inte skivanvändningen av optiska enheter',
+            'help' => 'Övervaka inte diskanvändning för optiska enheter',
         ],
         'ignore_mount_removable' => [
             'description' => 'Ignorera flyttbara enheter',
-            'help' => 'Övervaka inte skivanvändningen av flyttbara enheter',
+            'help' => 'Övervaka inte diskanvändning för flyttbara enheter',
         ],
         'ignore_mount_regexp' => [
-            'description' => 'Monteringspunkter som matchar Regex ska ignoreras',
-            'help' => 'Övervaka inte skivanvändning av monteringspunkter som matchar minst ett av dessa reguljära uttryck',
+            'description' => 'Monteringspunkter som matchar regex att ignorera',
+            'help' => 'Övervaka inte diskanvändning för monteringspunkter som matchar minst ett av dessa reguljära uttryck',
         ],
         'ignore_mount_string' => [
-            'description' => 'Mountpoints som innehåller String som ska ignoreras',
-            'help' => 'Övervaka inte skivanvändning av monteringspunkter som innehåller minst en av dessa strängar',
+            'description' => 'Monteringspunkter som innehåller sträng att ignorera',
+            'help' => 'Övervaka inte diskanvändning för monteringspunkter som innehåller minst en av dessa strängar',
+        ],
+        'ignore_mount_type' => [
+            'description' => 'Monteringspunktstyper att ignorera',
+            'help' => 'Övervaka inte diskanvändning för monteringspunkter med någon av dessa lagringstyper, till exempel hrStorageNetworkDisk',
         ],
         'influxdb' => [
             'db' => [
                 'description' => 'Databas',
-                'help' => 'Namn på InfluxDB-databasen för att lagra mätvärden',
+                'help' => 'Namn på InfluxDB-databasen för lagring av mätvärden',
             ],
             'enable' => [
                 'description' => 'Aktivera',
@@ -1378,54 +1409,63 @@ return [
             ],
             'password' => [
                 'description' => 'Lösenord',
-                'help' => 'Lösenord för att ansluta till InfluxDB, om det behövs',
+                'help' => 'Lösenord för att ansluta till InfluxDB, om det krävs',
             ],
             'port' => [
                 'description' => 'Port',
-                'help' => 'Porten som ska användas för att ansluta till InfluxDB-servern',
+                'help' => 'Porten som används för att ansluta till InfluxDB-servern',
+            ],
+            'precision' => [
+                'description' => 'Tidsstämpelprecision',
+                'help' => 'Matcha UDP-lyssnarens precision eller låt InfluxDB tidsstämpla varje batch.',
+                'options' => [
+                    's' => 'Sekunder',
+                    'n' => 'Nanosekunder',
+                    'server' => 'Serverns mottagningstid (äldre läge)',
+                ],
             ],
             'timeout' => [
-                'description' => 'Timeout',
-                'help' => 'Hur länge man ska vänta på InfluxDB-server, 0 betyder standard timeout',
+                'description' => 'Tidsgräns',
+                'help' => 'Hur länge InfluxDB-servern ska väntas in; 0 innebär standardtidsgräns',
             ],
             'transport' => [
                 'description' => 'Transport',
-                'help' => 'Porten som ska användas för att ansluta till InfluxDB-servern',
+                'help' => 'Transportprotokoll som används för att ansluta till InfluxDB-servern',
                 'options' => [
                     'http' => 'HTTP',
                     'https' => 'HTTPS',
-                    'udp' => 'UDPRRRRRRR',
+                    'udp' => 'UDP',
                 ],
             ],
             'username' => [
                 'description' => 'Användarnamn',
-                'help' => 'Användarnamn för att ansluta till InfluxDB, om det behövs',
+                'help' => 'Användarnamn för att ansluta till InfluxDB, om det krävs',
             ],
             'batch_size' => [
                 'description' => 'Batchstorlek',
-                'help' => 'Antal mätvärden att skicka i en enda batch, 0 betyder ingen batchning',
+                'help' => 'Antal mätvärden som skickas i en enda batch. 0 inaktiverar batchning.',
             ],
             'measurements' => [
-                'description' => 'Mått',
-                'help' => 'Lista över mätningar att skicka till InfluxDB, lämna tom för att skicka alla',
+                'description' => 'Mätningar',
+                'help' => 'Lista över mätningar att skicka till InfluxDB, lämna tomt för att skicka alla',
             ],
             'verifySSL' => [
                 'description' => 'Verifiera SSL',
-                'help' => 'Kontrollera att SSL-certifikatet är giltigt och pålitligt',
+                'help' => 'Verifiera att SSL-certifikatet är giltigt och betrott',
             ],
             'debug' => [
-                'description' => 'Felsök',
-                'help' => 'För att aktivera eller inaktivera utförlig utmatning till CLI',
+                'description' => 'Felsökning',
+                'help' => 'Aktivera eller inaktivera utförlig utdata i CLI',
             ],
         ],
         'influxdbv2' => [
             'bucket' => [
-                'description' => 'hink',
-                'help' => 'Namn på InfluxDB Bucket för att lagra mätvärden',
+                'description' => 'Bucket',
+                'help' => 'Namn på den bucket i InfluxDB som mätvärden ska lagras i',
             ],
             'enable' => [
                 'description' => 'Aktivera',
-                'help' => 'Exporterar mätvärden till InfluxDB med hjälp av InfluxDBv2 API',
+                'help' => 'Exporterar mätvärden till InfluxDB via API:et för InfluxDBv2',
             ],
             'host' => [
                 'description' => 'Server',
@@ -1433,15 +1473,15 @@ return [
             ],
             'token' => [
                 'description' => 'Token',
-                'help' => 'Token för att ansluta till InfluxDB, om det behövs',
+                'help' => 'Token för att ansluta till InfluxDB, om det krävs',
             ],
             'port' => [
                 'description' => 'Port',
-                'help' => 'Porten som ska användas för att ansluta till InfluxDB-servern',
+                'help' => 'Porten som används för att ansluta till InfluxDB-servern',
             ],
             'transport' => [
                 'description' => 'Transport',
-                'help' => 'Porten som ska användas för att ansluta till InfluxDB-servern',
+                'help' => 'Transportprotokoll som används för att ansluta till InfluxDB-servern',
                 'options' => [
                     'http' => 'HTTP',
                     'https' => 'HTTPS',
@@ -1449,27 +1489,27 @@ return [
             ],
             'organization' => [
                 'description' => 'Organisation',
-                'help' => 'Organisationen som innehåller hinken på InfluxDB-servern',
+                'help' => 'Organisationen som innehåller bucketen på InfluxDB-servern',
             ],
             'allow_redirects' => [
                 'description' => 'Tillåt omdirigeringar',
-                'help' => 'För att tillåta omdirigering från InfluxDB-servern',
+                'help' => 'Tillåt omdirigeringar från InfluxDB-servern',
             ],
             'debug' => [
-                'description' => 'Felsök',
-                'help' => 'För att aktivera eller inaktivera utförlig utmatning till CLI',
+                'description' => 'Felsökning',
+                'help' => 'Aktivera eller inaktivera utförlig utdata i CLI',
             ],
             'log_file' => [
                 'description' => 'Loggfil',
-                'help' => 'Definiera en annan loggfil om så önskas för felsökningen',
+                'help' => 'Ange en annan loggfil vid behov för felsökning',
             ],
             'groups-exclude' => [
-                'description' => 'Uteslutna enhetsgrupper',
-                'help' => 'Enhetsgrupper uteslutna från att skicka data till InfluxDBv2',
+                'description' => 'Exkluderade enhetsgrupper',
+                'help' => 'Enhetsgrupper som ska exkluderas från data som skickas till InfluxDBv2',
             ],
             'timeout' => [
-                'description' => 'Timeout',
-                'help' => 'Timeout på sekunder',
+                'description' => 'Tidsgräns',
+                'help' => 'Tidsgräns i sekunder',
             ],
             'verify' => [
                 'description' => 'Verifiera',
@@ -1477,11 +1517,11 @@ return [
             ],
             'batch_size' => [
                 'description' => 'Batchstorlek',
-                'help' => 'Hur många mätvärden ska paketeras innan du skickar',
+                'help' => 'Hur många mätvärden som ska paketeras innan de skickas',
             ],
             'max_retry' => [
-                'description' => 'Max försök igen',
-                'help' => 'Hur många reties ska vi prova',
+                'description' => 'Max antal återförsök',
+                'help' => 'Hur många gånger ett återförsök ska göras',
             ],
         ],
         'kafka' => [
@@ -1490,50 +1530,50 @@ return [
                 'help' => 'Exporterar mätvärden till Kafka med hjälp av idealo/php-rdkafka-ffi',
             ],
             'groups-exclude' => [
-                'description' => 'Utesluten enhetsgrupp-id',
-                'help' => 'Id för enhetsgrupper uteslutna från att skicka data till Kafka',
+                'description' => 'Exkluderade enhetsgrupp-ID:n',
+                'help' => 'ID:n för enhetsgrupper som ska exkluderas från data som skickas till Kafka',
             ],
             'measurement-exclude' => [
-                'description' => 'Uteslutna mått',
-                'help' => 'Discovery-moduler ska uteslutas från att skicka till kafka',
+                'description' => 'Exkluderade mätningar',
+                'help' => 'Upptäcktsmoduler som ska exkluderas från data som skickas till Kafka',
             ],
             'debug' => [
-                'description' => 'Felsök',
-                'help' => 'Aktivera detaljerade loggar om intern kafka-butiksprocess',
+                'description' => 'Felsökning',
+                'help' => 'Aktivera detaljerade loggar om den interna datalagringsprocessen för Kafka',
             ],
             'security' => [
                 'debug' => [
                     'description' => 'Säkerhetsfelsökning',
-                    'help' => 'Visa mer detaljerad information om säkerhetskommunikation med Kafka-mäklare',
+                    'help' => 'Visa mer detaljerad information om säkerhetskommunikationen med Kafka-brokers',
                 ],
             ],
             'broker' => [
                 'list' => [
-                    'description' => 'Lista över Kafka Brokers servrar i värdformat!:port',
-                    'help' => 'Lista över kafka-mäklare i värdformat!:port. https://github.com/confluentinc/librdkafka/blob/master/CONFIGURATION.md',
+                    'description' => 'Lista över Kafka-brokerservrar i formatet host!:port',
+                    'help' => 'Lista över Kafka-brokers i formatet host!:port. https://github.com/confluentinc/librdkafka/blob/master/CONFIGURATION.md',
                 ],
             ],
             'idempotence' => [
                 'description' => 'Idempotens',
-                'help' => 'När den är inställd på sant kommer producenten att se till att meddelanden produceras exakt en gång och i den ursprungliga produktionsordningen',
+                'help' => 'När detta är aktiverat producerar producenten varje meddelande exakt en gång och i ursprunglig ordning',
             ],
             'topic' => [
-                'description' => 'Ämne',
+                'description' => 'Topic',
                 'help' => 'Kategorierna som används för att organisera meddelanden',
             ],
             'ssl' => [
                 'enable' => [
-                    'description' => 'SSL aktivera',
+                    'description' => 'Aktivera SSL',
                     'help' => 'Aktivera SSL-stöd i Kafka',
                 ],
                 'protocol' => [
                     'description' => 'SSL-protokoll',
-                    'help' => 'Protokoll som används för att kommunicera med mäklare',
+                    'help' => 'Protokoll som används för att kommunicera med brokers',
                 ],
                 'ca' => [
                     'location' => [
-                        'description' => 'Plats för SSL-certifikatutfärdare',
-                        'help' => 'Fil- eller katalogsökväg till CA-certifikat för att verifiera mäklarens nyckel.',
+                        'description' => 'Plats för SSL-certifikatutfärdare (CA)',
+                        'help' => 'Fil- eller katalogsökväg till CA-certifikat för verifiering av brokerns nyckel.',
                     ],
                 ],
                 'certificate' => [
@@ -1549,83 +1589,82 @@ return [
                     ],
                     'password' => [
                         'description' => 'Lösenord för SSL-certifikatnyckel',
-                        'help' => 'Privat nyckellösenord (att användas med kafka.ssl.key.location).',
+                        'help' => 'Lösenfras för privat nyckel (används tillsammans med kafka.ssl.key.location).',
                     ],
                 ],
                 'keystore' => [
                     'location' => [
-                        'description' => 'Plats för SSL Keystore-certifikat',
+                        'description' => 'Plats för SSL keystore-certifikat',
                         'help' => 'Sökväg till klientens nyckellager (PKCS#12) som används för autentisering.',
                     ],
                     'password' => [
-                        'description' => 'SSL Keystore Key Lösenord',
-                        'help' => 'Klientens nyckellager (PKCS#12) lösenord.',
+                        'description' => 'Lösenord för SSL keystore-nyckel',
+                        'help' => 'Lösenord för klientens nyckellager (PKCS#12).',
                     ],
                 ],
             ],
             'flush' => [
                 'timeout' => [
-                    'description' => 'Kafka Flush Timeout',
-                    'help' => 'Kafka vänta denna timeout för att spola meddelanden i kön',
+                    'description' => 'Tidsgräns för Kafka-tömning (flush)',
+                    'help' => 'Tid som Kafka väntar på att tömma meddelanden i kön',
                 ],
             ],
             'buffer' => [
                 'max' => [
                     'message' => [
-                        'description' => 'Kafka buffert det maximala antalet meddelanden som lagras i pollarens minne',
-                        'help' => 'Kafka buffert det maximala antalet tillåtna meddelanden som lagras i pollerminnet',
+                        'description' => 'Maximalt antal meddelanden i Kafka-bufferten i pollerns minne',
+                        'help' => 'Maximalt antal tillåtna meddelanden i Kafka-bufferten i pollerns minne',
                     ],
                 ],
             ],
             'batch' => [
                 'max' => [
                     'message' => [
-                        'description' => 'Kafka batch maximalt antal meddelanden som skickas varje samtal till kafka-servrar',
-                        'help' => 'Kafka batch maximalt antal meddelanden som skickas varje samtal till kafka-servrar',
+                        'description' => 'Maximalt antal meddelanden i Kafka-batch per anrop till Kafka-servrar',
+                        'help' => 'Maximalt antal meddelanden i Kafka-batch per anrop till Kafka-servrar',
                     ],
                 ],
             ],
             'linger' => [
                 'ms' => [
-                    'description' => 'Kafka väntetid i ms för att samla meddelanden i pollerminnet innan partiet skickas',
-                    'help' => 'Kafka väntetid i ms för att samla meddelanden i pollerminnet innan partiet skickas',
+                    'description' => 'Väntetid i ms för Kafka att samla meddelanden i pollerns minne innan batchen skickas',
+                    'help' => 'Väntetid i ms för Kafka att samla meddelanden i pollerns minne innan batchen skickas',
                 ],
             ],
             'request' => [
                 'required' => [
                     'acks' => [
-                        'description' => 'Kafka begäran krävde acks',
-                        'help' => 'Kafka begäran krävde acks',
+                        'description' => 'Krävda bekräftelser (acks) för Kafka-begäran',
+                        'help' => 'Krävda bekräftelser (acks) för Kafka-begäran',
                     ],
                 ],
             ],
         ],
         'int_core' => [
-            'description' => 'Aktivera Core Ports-menyn',
+            'description' => 'Aktivera menyn Kärnportar',
             'help' => 'Aktivera menyn för kärnportar i webbgränssnittet',
         ],
         'int_customers' => [
             'description' => 'Aktivera menyn Kundportar',
-            'help' => 'Aktivera kunders portmeny i webbgränssnittet',
+            'help' => 'Aktivera menyn för kundportar i webbgränssnittet',
         ],
         'int_peering' => [
-            'description' => 'Aktivera Peering Ports-menyn',
-            'help' => 'Aktivera peering-portar-menyn i webbgränssnittet',
+            'description' => 'Aktivera menyn Peering-portar',
+            'help' => 'Aktivera menyn för peering-portar i webbgränssnittet',
         ],
         'int_transit' => [
             'description' => 'Aktivera menyn Transitportar',
             'help' => 'Aktivera menyn för transitportar i webbgränssnittet',
         ],
         'int_l2tp' => [
-            'description' => 'Aktivera L2TP-portar-menyn',
-            'help' => 'Aktivera L2TP-portar-menyn i webbgränssnittet',
+            'description' => 'Aktivera menyn L2TP-portar',
+            'help' => 'Aktivera menyn för L2TP-portar i webbgränssnittet',
         ],
-        'ipmitool' => [
-            'description' => 'Sökväg till ipmtool',
-        ],
-        'ipmi.type' => [
-            'description' => 'IPMI typ',
-            'help' => 'Typ av IPMI att använda, kan vara "lan", "lanplus", "öppen", "sol", "rå" eller "skal".',
+        'ipmi' => [
+            'type' => [
+                'description' => 'IPMI-typ',
+                'help' => 'Typ av IPMI att använda; kan vara `lan`, `lanplus`, `open`, `sol`, `raw` eller `shell`',
+            ],
         ],
         'ipmi_unit' => [
             'description' => 'IPMI-enhet',
@@ -1633,23 +1672,23 @@ return [
         ],
         'libvirt_protocols' => [
             'description' => 'Libvirt-protokoll',
-            'help' => 'Protokoll att använda för libvirt-anslutningar.',
+            'help' => 'Protokoll som används för Libvirt-anslutningar.',
         ],
         'libvirt_username' => [
-            'description' => 'Libvirt Användarnamn',
-            'help' => 'Användarnamn att använda för libvirt-anslutningar.',
+            'description' => 'Libvirt-användarnamn',
+            'help' => 'Användarnamn som används för Libvirt-anslutningar.',
         ],
         'location_map' => [
-            'description' => 'Specifik platskarta',
+            'description' => 'Specifik platsmappning',
             'help' => 'Mappa ett sysLocation-värde till ett annat värde.',
         ],
         'location_map_regex' => [
-            'description' => 'Specifik platskarta med regex',
-            'help' => 'Mappa ett sysLocation-värde till ett annat värde med hjälp av regex.',
+            'description' => 'Specifik platsmappning med regex',
+            'help' => 'Mappa ett sysLocation-värde till ett annat värde med regex.',
         ],
         'location_map_regex_sub' => [
-            'description' => 'Specifik platskarta med regex-ersättning',
-            'help' => 'Ersätt sysLocation-värdet med regex-substitution.',
+            'description' => 'Specifik platsmappning med regex-ersättning',
+            'help' => 'Ersätt sysLocation-värdet med hjälp av regex-substitution.',
         ],
         'login_message' => [
             'description' => 'Inloggningsmeddelande',
@@ -1658,89 +1697,107 @@ return [
         'mac_oui' => [
             'enabled' => [
                 'description' => 'Aktivera MAC OUI-uppslagning',
-                'help' => 'Aktivera uppslagning av mac-adressleverantör (OUI) (data laddas ner av daily.sh)',
+                'help' => 'Aktivera tillverkaruppslagning (OUI) för MAC-adresser. daily.sh laddar ner datan.',
             ],
         ],
         'mono_font' => [
-            'description' => 'Monospaced teckensnitt',
+            'description' => 'Teckensnitt med fast breddsteg',
         ],
         'mtr' => [
-            'description' => 'Väg till mtr',
+            'description' => 'Sökväg till mtr',
         ],
         'mtu_options' => [
             'bytes' => [
-                'description' => 'MTU-testpaketstorlek',
-                'help' => 'Storlek på paket för MTU-test i byte (tomt för att inaktivera MTU-tester)',
+                'description' => 'Paketstorlek för MTU-test',
+                'help' => 'Storlek på paket för MTU-test i byte (lämna tomt för att inaktivera MTU-tester)',
+            ],
+            'fragmentation' => [
+                'description' => 'Fragmentering vid MTU-test',
+                'help' => 'Hur MTU-testet hanterar paket som kräver fragmentering. Se konfigurationsdokumentationen.',
             ],
         ],
         'mydomain' => [
             'description' => 'Primär domän',
-            'help' => 'Den här domänen används för automatisk upptäckt av nätverk och andra processer. LibreNMS kommer att försöka lägga till det till okvalificerade värdnamn.',
+            'help' => 'Den här domänen används för automatisk nätverksupptäckt och andra processer. Den läggs till efter okvalificerade värdnamn.',
         ],
         'network_map_show_on_worldmap' => [
             'description' => 'Visa nätverkslänkar på kartan',
-            'help' => 'Visa nätverkslänkarna mellan de olika platserna på världskartan (liknande väderkarta)',
+            'help' => 'Visa nätverkslänkar mellan platser på världskartan (i Weathermap-stil)',
         ],
         'network_map_worldmap_show_disabled_alerts' => [
-            'description' => 'Visa enheter med varningar inaktiverade',
-            'help' => 'Visa enheter på nätverkskartan som har varningar inaktiverade',
+            'description' => 'Visa enheter med inaktiverade larm',
+            'help' => 'Visa enheter på nätverkskartan som har larm inaktiverade',
         ],
         'network_map_worldmap_link_type' => [
-            'description' => 'Nätverkskartkälla',
-            'help' => 'Välj datakällan för nätverkskartlänkarna',
+            'description' => 'Källa för nätverkskarta',
+            'help' => 'Välj datakälla för länkarna på nätverkskartan',
         ],
         'nfsen_enable' => [
             'description' => 'Aktivera NfSen',
             'help' => 'Aktivera integration med NfSen',
         ],
         'nfsen_rrds' => [
-            'description' => 'NfSen RRD-kataloger',
-            'help' => 'Detta värde anger var dina NFSen RRD-filer finns.',
+            'description' => 'RRD-kataloger för NfSen',
+            'help' => 'Det här värdet anger var dina RRD-filer för NfSen finns.',
         ],
         'nfsen_subdirlayout' => [
-            'description' => 'Ställ in NfSen subdir layout',
-            'help' => 'Detta måste matcha underkataloglayouten du har ställt in i NfSen. 1 är standard.',
+            'description' => 'Ange underkataloglayout för NfSen',
+            'help' => 'Detta måste matcha underkataloglayouten som du ställt in i NfSen. Standardvärdet är 1.',
         ],
         'nfsen_last_max' => [
-            'description' => 'Sista Max',
+            'description' => 'Senaste max',
         ],
         'nfsen_top_max' => [
-            'description' => 'Top Max',
-            'help' => 'Max topN-värde för statistik',
+            'description' => 'Topp max',
+            'help' => 'Maximalt topN-värde för statistik',
         ],
         'nfsen_top_N' => [
             'description' => 'Topp N',
         ],
         'nfsen_top_default' => [
-            'description' => 'Standard Top N',
+            'description' => 'Standardvärde för Topp N',
         ],
         'nfsen_stats_default' => [
-            'description' => 'Standardstat',
+            'description' => 'Standardstatistik',
         ],
         'nfsen_order_default' => [
             'description' => 'Standardordning',
         ],
         'nfsen_last_default' => [
-            'description' => 'Standard sista',
+            'description' => 'Standardvärde för Senaste',
         ],
         'nfsen_lasts' => [
-            'description' => 'Standard Senaste alternativ',
+            'description' => 'Standardalternativ för Senaste',
         ],
         'nfsen_base' => [
-            'description' => 'NFSen Base Directory',
-            'help' => 'Används för att lokalisera enhetsspecifika grafer',
+            'description' => 'Baskatalog för NfSen',
+            'help' => 'Används för att hitta enhetsspecifika grafer',
         ],
         'nfsen_split_char' => [
-            'description' => 'Split Char',
-            'help' => 'Detta värde talar om för oss vad vi ska ersätta punkterna `.` i enhetens värdnamn med. Vanligtvis: `_`',
+            'description' => 'Avgränsartecken',
+            'help' => 'Tecknet som ersätter punkterna `.` i enhetens värdnamn. Vanligtvis `_`.',
         ],
         'nfsen_suffix' => [
             'description' => 'Filnamnssuffix',
-            'help' => 'Detta är en mycket viktig bit eftersom enhetsnamn i NfSen är begränsade till 21 tecken. Detta innebär att fullständiga domännamn för enheter kan vara mycket problematiska att klämma in, så därför tas denna bit vanligtvis bort.',
+            'help' => 'NfSen begränsar enhetsnamn till 21 tecken. Fullständiga domännamn för enheter får ofta inte plats, så detta suffix tas vanligtvis bort.',
         ],
         'no_proxy' => [
-            'description' => 'Proxy-undantag',
-            'help' => 'Ställ in detta som en reserv om miljövariabeln no_proxy inte är tillgänglig. Kommaseparerad lista över IP-adresser, värdar eller domäner att ignorera.',
+            'description' => 'Proxyundantag',
+            'help' => 'Ställ in detta som reserv om miljövariabeln no_proxy inte är tillgänglig. Kommaseparerad lista över IP-adresser, värdar eller domäner att ignorera.',
+        ],
+        'nvd' => [
+            'enabled' => [
+                'description' => 'Aktivera CVE-matchning',
+                'help' => 'Skanna enheter dagligen mot kända sårbarheter i NIST National Vulnerability Database (NVD) och visa resultaten. Endast enheter med ett OS som stöds och en upptäckt version matchas.',
+            ],
+            'api_key' => [
+                'description' => 'NVD API-nyckel',
+                'help' => 'Valfritt men starkt rekommenderat. Skanningar går mycket långsammare utan nyckel. Begär en kostnadsfri nyckel på https://nvd.nist.gov/developers/request-an-api-key',
+            ],
+            'base_url' => [
+                'description' => 'Bas-URL för NVD API',
+                'help' => 'Ändra endast detta om du når NVD API via en proxy eller spegelserver.',
+            ],
         ],
         'opentsdb' => [
             'enable' => [
@@ -1753,7 +1810,7 @@ return [
             ],
             'port' => [
                 'description' => 'Port',
-                'help' => 'Porten som ska användas för att ansluta till OpenTSDB-servern',
+                'help' => 'Porten som används för att ansluta till OpenTSDB-servern',
             ],
         ],
         'overview_show_sysDescr' => [
@@ -1761,72 +1818,76 @@ return [
             'help' => 'Visa sysDescr på enhetens översiktssida',
         ],
         'own_hostname' => [
-            'description' => 'LibreNMS värdnamn',
-            'help' => 'Bör ställas in på värdnamnet/ip librenms-servern läggs till som',
+            'description' => 'Värdnamn för LibreNMS',
+            'help' => 'Ange det värdnamn eller den IP-adress som LibreNMS-servern har lagts till med',
         ],
         'oxidized' => [
             'default_group' => [
-                'description' => 'Ställ in standardgruppen som returneras',
+                'description' => 'Ange standardgruppen som returneras',
             ],
             'ignore_groups' => [
-                'description' => 'Säkerhetskopiera inte dessa oxiderade grupper',
-                'help' => 'Grupper (inställd via Variable Mapping) exkluderade från att skickas till Oxidized',
+                'description' => 'Säkerhetskopiera inte dessa Oxidized-grupper',
+                'help' => 'Grupper (inställda med variabelmappning) som inte skickas till Oxidized',
             ],
             'enabled' => [
-                'description' => 'Aktivera oxiderat stöd',
+                'description' => 'Aktivera stöd för Oxidized',
             ],
             'features' => [
                 'versioning' => [
-                    'description' => 'Aktivera åtkomst till konfigurationsversion',
-                    'help' => 'Aktivera oxiderad konfigurationsversionering (kräver git-backend)',
+                    'description' => 'Aktivera åtkomst till konfigurationsversionering',
+                    'help' => 'Aktivera konfigurationsversionering i Oxidized (kräver git-backend)',
                 ],
             ],
             'group_support' => [
-                'description' => 'Aktivera återgång av grupper till Oxidized',
+                'description' => 'Aktivera returnering av grupper till Oxidized',
             ],
             'ignore_os' => [
-                'description' => 'Säkerhetskopiera inte dessa operativsystem',
-                'help' => 'Säkerhetskopiera inte det angivna operativsystemet med Oxidized.  OS måste matcha LibreNMS OS-namnet (dessa är alla gemener utan mellanslag).  Tillåter endast befintligt operativsystem.',
+                'description' => 'Säkerhetskopiera inte dessa OS',
+                'help' => 'Säkerhetskopiera inte listade OS med Oxidized. OS-namnet måste matcha OS-namnet i LibreNMS, som är med gemener utan mellanslag. Endast befintliga OS-namn tillåts.',
             ],
             'ignore_types' => [
                 'description' => 'Säkerhetskopiera inte dessa enhetstyper',
-                'help' => 'Säkerhetskopiera inte de listade enhetstyperna med Oxidized. Tillåter endast befintliga typer.',
+                'help' => 'Säkerhetskopiera inte listade enhetstyper med Oxidized. Tillåter endast befintliga typer.',
             ],
             'reload_nodes' => [
-                'description' => 'Ladda om listan med oxiderade noder, varje gång en enhet läggs till',
+                'description' => 'Ladda om nodlistan i Oxidized varje gång en enhet läggs till',
             ],
             'maps' => [
-                'description' => 'Variabel mappning',
-                'help' => 'Används för att ställa in grupp- eller andra variabler eller mappa OS-namn som skiljer sig.',
+                'description' => 'Variabelmappning',
+                'help' => 'Används för att ställa in grupp- eller andra variabler eller mappa avvikande OS-namn.',
             ],
             'url' => [
-                'description' => 'URL till ditt Oxidized API',
-                'help' => 'Oxiderad API-url (till exempel: http://127.0.0.1:8888)',
+                'description' => 'URL till ditt API för Oxidized',
+                'help' => 'API-URL för Oxidized (till exempel: http://127.0.0.1:8888)',
             ],
         ],
         'page_refresh' => [
-            'description' => 'Uppdatera sidan',
-            'help' => 'Hur ofta du ska uppdatera sidan på några sekunder. Ställ in på 0 för att inaktivera.',
+            'description' => 'Siduppdatering',
+            'help' => 'Hur ofta sidan ska uppdateras, i sekunder. Ange 0 för att inaktivera uppdatering.',
         ],
         'password' => [
             'min_length' => [
                 'description' => 'Minsta lösenordslängd',
-                'help' => 'Lösenord som är kortare än den angivna längden kommer att avvisas',
+                'help' => 'Lösenord som är kortare än denna längd avvisas',
             ],
             'uncompromised' => [
-                'description' => 'Kräv lösenord för att vara kompromisslöst',
+                'description' => 'Kräv att lösenordet inte är läckt',
                 'help' => 'Kontrollerar lösenordet mot databasen HaveIBeenPwned med k-anonymitet',
             ],
         ],
         'peeringdb' => [
+            'api_key' => [
+                'description' => 'API-nyckel för PeeringDB',
+                'help' => 'Autentiserar förfrågningar mot PeeringDB. Utan nyckel samlas bara dina egna knutpunkter (exchanges) in, inte peers vid dem. Se https://docs.peeringdb.com/howto/api_keys/',
+            ],
             'enabled' => [
-                'description' => 'Aktivera PeeringDB-sökning',
-                'help' => 'Aktivera PeeringDB-sökning (data laddas ner med daily.sh)',
+                'description' => 'Aktivera PeeringDB-uppslagning',
+                'help' => 'Aktivera uppslagning mot PeeringDB. daily.sh laddar ner datan.',
             ],
         ],
         'percentile_value' => [
             'description' => 'Percentilvärde',
-            'help' => 'Percentilvärdet som ska användas för trafikdiagram. 0 betyder inaktiverad.',
+            'help' => 'Percentilvärde som används för trafikgrafer. 0 innebär inaktiverad.',
         ],
         'permission' => [
             'device_group' => [
@@ -1835,30 +1896,6 @@ return [
                 ],
             ],
         ],
-        'bad_if' => [
-            'description' => 'Dåligt gränssnitt om Descr',
-            'help' => 'Nätverksgränssnitt IF-MIB:!:ifDescr som bör ignoreras',
-        ],
-        'bad_if_regexp' => [
-            'description' => 'Dåligt gränssnitt ifDescr Regex',
-            'help' => 'Nätverksgränssnitt IF-MIB:!:ifDescr som bör ignoreras med reguljära uttryck',
-        ],
-        'bad_ifalias_regexp' => [
-            'description' => 'Dåligt gränssnitt om Alias Regex',
-            'help' => 'Nätverksgränssnitt IF-MIB:!:ifAlias som bör ignoreras med reguljära uttryck',
-        ],
-        'bad_ifname_regexp' => [
-            'description' => 'Dåligt gränssnitt ifName Regex',
-            'help' => 'Nätverksgränssnitt IF-MIB:!:ifName som bör ignoreras med reguljära uttryck',
-        ],
-        'bad_ifoperstatus' => [
-            'description' => 'Dåligt gränssnitt ifOperStatus Status',
-            'help' => 'Nätverksgränssnitt IF-MIB:!:ifOperStatus som bör ignoreras',
-        ],
-        'bad_iftype' => [
-            'description' => 'Dåligt gränssnitt ifType',
-            'help' => 'Nätverksgränssnitt IF-MIB:!:ifType som bör ignoreras',
-        ],
         'ping' => [
             'description' => 'Sökväg till ping',
         ],
@@ -1866,11 +1903,12 @@ return [
             'unix-agent' => [
                 'description' => 'Unix-agent',
             ],
+            'packages' => [
+                'description' => 'Paket',
+                'help' => 'Samlar in installerade programpaket via SNMP från HOST-RESOURCES-MIB (hrSWInstalledTable). Unix-agenten har företräde när den är aktiverad.',
+            ],
             'os' => [
                 'description' => 'OS',
-            ],
-            'ipmi' => [
-                'description' => 'IPMI',
             ],
             'qos' => [
                 'description' => 'QoS',
@@ -1882,31 +1920,34 @@ return [
                 'description' => 'Processorer',
             ],
             'mempools' => [
-                'description' => 'Mempools',
+                'description' => 'Minnespooler',
             ],
             'storage' => [
-                'description' => 'Förvaring',
+                'description' => 'Lagring',
             ],
             'netstats' => [
                 'description' => 'Netstats',
             ],
+            'fdb-table' => [
+                'description' => 'FDB-tabeller',
+            ],
             'hr-mib' => [
-                'description' => 'HR Mib',
+                'description' => 'HR-MIB',
             ],
             'ucd-mib' => [
-                'description' => 'Ucd Mib',
+                'description' => 'UCD-MIB',
             ],
-            'ipSystemStats' => [
-                'description' => 'ipSystemStats',
+            'ip-system-stats' => [
+                'description' => 'IP-systemstatistik',
             ],
             'ports' => [
-                'description' => 'Hamnar',
+                'description' => 'Portar',
             ],
             'ports-stack' => [
-                'description' => 'Ports Stack',
+                'description' => 'Portstack',
             ],
             'bgp-peers' => [
-                'description' => 'BGP-kamrater',
+                'description' => 'BGP-peers',
             ],
             'vlans' => [
                 'description' => 'VLAN',
@@ -1918,7 +1959,7 @@ return [
                 'description' => 'UCD DiskIO',
             ],
             'wireless' => [
-                'description' => 'Trådlös',
+                'description' => 'Trådlöst',
             ],
             'ospf' => [
                 'description' => 'OSPF',
@@ -1930,22 +1971,22 @@ return [
                 'description' => 'ISIS',
             ],
             'cisco-ipsec-flow-monitor' => [
-                'description' => 'Cisco IPSec flödesövervakare',
+                'description' => 'Cisco IPSec-flödesövervakning',
             ],
             'cisco-remote-access-monitor' => [
-                'description' => 'Cisco fjärråtkomstmonitor',
+                'description' => 'Cisco fjärråtkomstövervakning',
             ],
             'cisco-cef' => [
                 'description' => 'Cisco CEF',
             ],
             'slas' => [
-                'description' => 'Spårning av servicenivåavtal',
+                'description' => 'SLA-spårning',
             ],
             'mac-accounting' => [
                 'description' => 'Cisco MAC-redovisning',
             ],
             'cipsec-tunnels' => [
-                'description' => 'Cipsec-tunnlar',
+                'description' => 'CIPSec-tunnlar',
             ],
             'cisco-ace-loadbalancer' => [
                 'description' => 'Cisco ACE Loadbalancer',
@@ -1974,20 +2015,26 @@ return [
             'availability' => [
                 'description' => 'Tillgänglighet',
             ],
+            'mtu' => [
+                'description' => 'MTU',
+            ],
             'entity-physical' => [
-                'description' => 'Entitet Fysisk',
+                'description' => 'Fysiska entiteter',
             ],
             'entity-state' => [
-                'description' => 'Entitetsstat',
+                'description' => 'Entitetstillstånd',
             ],
             'applications' => [
-                'description' => 'Ansökningar',
+                'description' => 'Applikationer',
             ],
             'stp' => [
                 'description' => 'STP',
             ],
             'vminfo' => [
-                'description' => 'Hypervisor VM Info',
+                'description' => 'Hypervisor VM-info',
+            ],
+            'vrf' => [
+                'description' => 'VRF',
             ],
             'ntp' => [
                 'description' => 'NTP',
@@ -2004,40 +2051,150 @@ return [
             'xdsl' => [
                 'description' => 'xDSL',
             ],
+            'ports-poe' => [
+                'description' => 'PoE',
+                'help' => 'Power over Ethernet-mätvärden och status för varje port',
+            ],
+            'ports-ethernet-stats' => [
+                'description' => 'Ethernetstatistik',
+                'help' => 'Ethernetstatistik för varje port (EtherLike-MIB), såsom FCS-fel och kollisioner',
+            ],
             'printer-supplies' => [
-                'description' => 'Tillbehör för skrivare',
+                'description' => 'Förbrukningsmaterial för skrivare',
             ],
             'port-security' => [
                 'description' => 'Portsäkerhet',
             ],
+            'arp-table' => [
+                'description' => 'ARP-tabell',
+            ],
+            'ipv6-nd' => [
+                'description' => 'IPv6-grannupptäckt',
+            ],
+            'customoid' => [
+                'description' => 'Anpassade OID:er',
+            ],
+            'transceivers' => [
+                'description' => 'Transceivrar',
+            ],
         ],
-        'polling.selected_ports' => [
-            'description' => 'Vald portavsökning',
-            'help' => 'Aktivera vald portpolling för att endast pollingportar som är uppe och aktiverade',
+        'ports' => [
+            'default_group' => [
+                'description' => 'Standardportgrupp',
+                'help' => 'Nyupptäckta portar tilldelas den här portgruppen.',
+            ],
+            'description_parser' => [
+                'description' => 'Tolk för portbeskrivning',
+                'help' => 'Fil i includes/ som tolkar portbeskrivningar.',
+            ],
+            'exclude' => [
+                'empty_ifDescr' => [
+                    'description' => 'Exkludera tom ifDescr',
+                    'help' => 'Hoppa över portar med tom IF-MIB:!:ifDescr. Portar utan ifDescr, ifName och ifAlias hoppas alltid över.',
+                ],
+                'ifDescr' => [
+                    'description' => 'Exkludera efter ifDescr',
+                    'help' => 'Hoppa över portar vars IF-MIB:!:ifDescr matchar. Delsträngar eller /regex/-mönster. Skiftlägesokänsligt.',
+                ],
+                'ifName' => [
+                    'description' => 'Exkludera efter ifName',
+                    'help' => 'Hoppa över portar vars IF-MIB:!:ifName matchar. Delsträngar eller /regex/-mönster. Skiftlägesokänsligt.',
+                ],
+                'ifAlias' => [
+                    'description' => 'Exkludera efter ifAlias',
+                    'help' => 'Hoppa över portar vars IF-MIB:!:ifAlias matchar. Delsträngar eller /regex/-mönster. Skiftlägesokänsligt.',
+                ],
+                'ifType' => [
+                    'description' => 'Exkludera efter ifType',
+                    'help' => 'Hoppa över portar vars IF-MIB:!:ifType matchar. Delsträngar eller /regex/-mönster. Skiftlägeskänsligt.',
+                ],
+                'ifOperStatus' => [
+                    'description' => 'Exkludera efter ifOperStatus',
+                    'help' => 'Hoppa över portar vars IF-MIB:!:ifOperStatus matchar. Delsträngar eller /regex/-mönster. Skiftlägeskänsligt.',
+                ],
+                'unmappable' => [
+                    'description' => 'Exkludera okopplingsbara portar',
+                    'help' => 'Hoppa över nya portar som saknar värde för portkopplingsläget.',
+                ],
+            ],
+            'include' => [
+                'ifDescr' => [
+                    'description' => 'Inkludera efter ifDescr',
+                    'help' => 'Behåll portar vars IF-MIB:!:ifDescr matchar, även när en exkluderingsinställning matchar dem. Delsträngar eller /regex/-mönster. Skiftlägesokänsligt.',
+                ],
+                'ifName' => [
+                    'description' => 'Inkludera efter ifName',
+                    'help' => 'Behåll portar vars IF-MIB:!:ifName matchar, även när en exkluderingsinställning matchar dem. Delsträngar eller /regex/-mönster. Skiftlägesokänsligt.',
+                ],
+                'ifAlias' => [
+                    'description' => 'Inkludera efter ifAlias',
+                    'help' => 'Behåll portar vars IF-MIB:!:ifAlias matchar, även när en exkluderingsinställning matchar dem. Delsträngar eller /regex/-mönster. Skiftlägesokänsligt.',
+                ],
+                'ifType' => [
+                    'description' => 'Inkludera efter ifType',
+                    'help' => 'Behåll portar vars IF-MIB:!:ifType matchar, även när en exkluderingsinställning matchar dem. Delsträngar eller /regex/-mönster. Skiftlägeskänsligt.',
+                ],
+                'ifOperStatus' => [
+                    'description' => 'Inkludera efter ifOperStatus',
+                    'help' => 'Behåll portar vars IF-MIB:!:ifOperStatus matchar, även när en exkluderingsinställning matchar dem. Delsträngar eller /regex/-mönster. Skiftlägeskänsligt.',
+                ],
+            ],
+            'label' => [
+                'rewrite' => [
+                    'description' => 'Skriv om ifDescr',
+                    'help' => 'Skriv om ifDescr för att ta bort gränssnittstyp och nummer. Till exempel blir GigabitEthernet0/1 till GigabitEthernet.',
+                ],
+                'rewrite_regexp' => [
+                    'description' => 'Regex för omskrivning av ifDescr',
+                    'help' => 'Ersätt de delar av ifDescr som matchar dessa reguljära uttryck med angiven text. Matchningen är skiftlägesokänslig.',
+                ],
+            ],
+            'rrd_tune' => [
+                'description' => 'Justera alla RRD-portfiler till maxvärden',
+                'help' => 'Ställ in maxvärdet i varje ports RRD-filer till porthastigheten, vilket tar bort omöjliga spikar i grafer.',
+            ],
+            'selected_polling' => [
+                'description' => 'Selektiv portpolling',
+                'help' => 'Polla endast portar som är uppe och aktiverade',
+            ],
+            'version' => [
+                'description' => 'Version av portmodulen',
+                'help' => 'Välj vilken implementation som används för portupptäckt och polling.',
+                'options' => [
+                    1 => 'Original (standard)',
+                    2 => 'Version 2 (experimentell)',
+                ],
+            ],
         ],
         'ports_fdb_purge' => [
-            'description' => 'Port FDB-poster äldre än',
-            'help' => 'Städning utförd av daily.sh',
+            'description' => 'Port-FDB-poster äldre än',
+            'help' => 'Rensning utförs av daily.sh',
         ],
         'ports_ipv4_neighbours' => [
-            'description' => 'Uppslagsmetod för port IPv4 grann',
-            'help' => 'Metod att använda för att leta upp IPv4-grannar när du visar portdetaljer.  ARP kommer att använda ARP-tabellen för att hitta enheter med matchande IP- och MAC-adresser.  Subnät letar bara efter enheter med IP-adresser i samma subnät.',
+            'description' => 'Uppslagsmetod för IPv4-grannar på port',
+            'help' => 'Metod för att slå upp IPv4-grannar när du visar portdetaljer. ARP använder ARP-tabellen för att hitta enheter med matchande IP- och MAC-adresser. Subnät hittar enheter med IP-adresser i samma subnät.',
         ],
         'ports_nac_purge' => [
-            'description' => 'Port NAC-poster äldre än',
-            'help' => 'Städning utförd av daily.sh',
+            'description' => 'Port-NAC-poster äldre än',
+            'help' => 'Rensning utförs av daily.sh',
         ],
         'ports_page_default' => [
-            'description' => 'Fliken Standardportar',
-            'help' => 'Standardfliken för att öppna när portar visas på enhetssidan',
+            'description' => 'Standardflik för portar',
+            'help' => 'Standardflik som öppnas när du visar portar på enhetssidan',
         ],
         'ports_purge' => [
-            'description' => 'Rensa portar raderade',
-            'help' => 'Städning utförd av daily.sh',
+            'description' => 'Rensa borttagna portar',
+            'help' => 'Rensning utförs av daily.sh',
         ],
-        'processor.default_perc_warn' => [
-            'description' => 'Varning för standardprocessorprocent',
-            'help' => 'Standard Procentandel av processor som används innan en varning visas.',
+        'networks_purge' => [
+            'description' => 'Rensa oanvända nätverk',
+            'help' => 'Ta bort nätverk som inte längre har några IP-adresser',
+        ],
+        'processor' => [
+            'default_perc_warn' => [
+                'description' => 'Standardvarningsgräns för processorprocent',
+                'help' => 'Standardprocentandel processoranvändning innan en varning utlöses.',
+            ],
         ],
         'prometheus' => [
             'enable' => [
@@ -2046,19 +2203,27 @@ return [
             ],
             'url' => [
                 'description' => 'URL',
-                'help' => 'URL-adressen till Prometheus Push Gateway som data ska skickas till',
+                'help' => 'URL till Prometheus Push Gateway att skicka data till',
             ],
-            'Job' => [
+            'job' => [
                 'description' => 'Jobb',
                 'help' => 'Jobbetikett för exporterade mätvärden',
             ],
             'attach_sysname' => [
-                'description' => 'Bifoga enhet sysName',
-                'help' => 'Bifoga sysName-information till Prometheus.',
+                'description' => 'Bifoga enhetens sysName',
+                'help' => 'Bifoga sysName-information till data som skickas till Prometheus.',
             ],
             'prefix' => [
                 'description' => 'Prefix',
-                'help' => 'Valfri text som ska läggas före exporterade metriska namn',
+                'help' => 'Valfri text som läggs till före exporterade mätvärdesnamn',
+            ],
+            'user' => [
+                'description' => 'Användarnamn',
+                'help' => 'Användarnamn för grundläggande autentisering mot Prometheus Push Gateway. Används endast när ett lösenord också är angivet.',
+            ],
+            'password' => [
+                'description' => 'Lösenord',
+                'help' => 'Lösenord för grundläggande autentisering mot Prometheus Push Gateway. Används endast när ett användarnamn också är angivet.',
             ],
         ],
         'public_status' => [
@@ -2066,194 +2231,182 @@ return [
             'help' => 'Visar status för vissa enheter på inloggningssidan utan autentisering.',
         ],
         'routes_max_number' => [
-            'description' => 'Max antal tillåtna rutter för upptäckt',
-            'help' => 'Ingen rutt kommer att upptäckas om storleken på routingtabellen är större än detta antal',
-        ],
-        'default_port_group' => [
-            'description' => 'Standardportgrupp',
-            'help' => 'Nya upptäckta portar kommer att tilldelas denna portgrupp.',
+            'description' => 'Max antal tillåtna rutter vid upptäckt',
+            'help' => 'Inga rutter upptäcks om routningstabellen är större än detta antal',
         ],
         'nets' => [
-            'description' => 'Autodiscovery-nätverk',
-            'help' => 'Nätverk från vilka enheter kommer att upptäckas automatiskt.',
+            'description' => 'Nätverk för automatisk upptäckt',
+            'help' => 'Nätverk där enheter upptäcks automatiskt.',
         ],
         'autodiscovery' => [
             'bgp' => [
-                'description' => 'Aktivera BGP granne upptäckt',
-                'help' => 'Lägg till länkar och grannar baserat på BGP-kamrater',
+                'description' => 'Aktivera BGP-grannupptäckt',
+                'help' => 'Lägg till länkar och grannar baserat på BGP-peers',
             ],
             'cdp_exclude' => [
                 'platform_regexp' => [
-                    'description' => 'CDP exkluderar plattformsregex',
-                    'help' => 'Förhindra enheter från att läggas till av CDP om sysName matchar reguljärt uttryck',
+                    'description' => 'Regex för CDP-exkludering av plattform',
+                    'help' => 'Lägg inte till enheter som hittats av CDP om sysName matchar detta reguljära uttryck',
                 ],
             ],
             'nets-exclude' => [
-                'description' => 'Nätverk och IP-adresser som ska ignoreras',
-                'help' => 'Nätverk och IP-adresser som inte ska identifieras automatiskt. Utesluter även IP-adresser från nätverk för automatisk identifiering.',
+                'description' => 'Nätverk/IP-adresser att ignorera',
+                'help' => 'Nätverk och IP-adresser som inte upptäcks automatiskt. Exkluderar även IP-adresser från nätverk för automatisk upptäckt.',
             ],
             'ospf' => [
-                'description' => 'Aktivera OSPF grannupptäckt',
-                'help' => 'Lägg till länkar och grannar baserat på OSPF-kamrater',
+                'description' => 'Aktivera OSPF-grannupptäckt',
+                'help' => 'Lägg till länkar och grannar baserat på OSPF-peers',
             ],
             'ospfv3' => [
-                'description' => 'Aktivera OSPFv3 grannupptäckt',
-                'help' => 'Lägg till länkar och grannar baserat på OSPFv3-kamrater',
+                'description' => 'Aktivera OSPFv3-grannupptäckt',
+                'help' => 'Lägg till länkar och grannar baserat på OSPFv3-peers',
             ],
             'xdp' => [
                 'description' => 'Aktivera xDP-upptäcktsprotokoll',
-                'help' => 'Använd LLDP, CDP, etc protokoll för att upptäcka nätverkstopologi och grannar och lägga till dem i LibreNMS',
+                'help' => 'Använd LLDP, CDP och andra protokoll för att upptäcka nätverkstopologi och grannar samt lägga till dem i LibreNMS',
             ],
             'xdp_exclude' => [
                 'sysname_regexp' => [
-                    'description' => 'xDP exclude sysName regex',
-                    'help' => 'Förhindra enheter från att läggas till om sysName matchar reguljärt uttryck',
+                    'description' => 'Regex för xDP-exkludering av sysName',
+                    'help' => 'Lägg inte till enheter om sysName matchar detta reguljära uttryck',
                 ],
                 'sysdesc_regexp' => [
-                    'description' => 'xDP exkludera sysDescr regex',
-                    'help' => 'Förhindra enheter från att läggas till om sysDescr matchar reguljärt uttryck',
+                    'description' => 'Regex för xDP-exkludering av sysDescr',
+                    'help' => 'Lägg inte till enheter om sysDescr matchar detta reguljära uttryck',
                 ],
             ],
         ],
         'radius' => [
             'default_roles' => [
-                'description' => 'Standardanvändarroller',
-                'help' => 'Ställer in rollerna som kommer att tilldelas användaren om inte Radius skickar attribut som anger roll(er)',
+                'description' => 'Standardroller för användare',
+                'help' => 'Anger roller för användaren om inte RADIUS skickar attribut som anger roller',
             ],
             'enforce_roles' => [
-                'description' => 'Genomför roller vid inloggning',
-                'help' => 'Om det är aktiverat kommer roller att ställas in på de som anges av attributet Filter-ID eller radius.default_roles vid inloggning.  Annars kommer de att ställas in när användaren skapas och aldrig ändras efter det.',
+                'description' => 'Framtvinga roller vid inloggning',
+                'help' => 'Om aktiverad sätts rollerna från attributet Filter-ID eller radius.default_roles vid varje inloggning. Om inaktiverad sätts rollerna när användaren skapas och ändras aldrig därefter.',
             ],
         ],
         'rancid_configs' => [
-            'description' => 'RANCID Configs',
-            'help' => 'RANCID configs katalog, används för att visa config diffs på enhetssidor',
+            'description' => 'RANCID-konfigurationer',
+            'help' => 'Katalog för RANCID-konfigurationer, används för att visa konfigurationsdiffar på enhetssidor',
         ],
         'rancid_repo_type' => [
-            'description' => 'RANCID förrådstyp',
-            'help' => 'Typ av arkiv som används av RANCID, används för att visa konfigurationsdifferenser på enhetssidor',
-        ],
-        'rancid_repo_url' => [
-            'description' => 'RANCID Repository URL',
-            'help' => 'RANCID repository URL, används för att peka på GitWeb som visualiserar ett blott Git repository',
+            'description' => 'Arkivtyp för RANCID',
+            'help' => 'Typ av arkiv som används av RANCID, används för att visa konfigurationsdiffar på enhetssidor',
         ],
         'rancid_ignorecomments' => [
-            'description' => 'RANCID Ignorera kommentarer',
-            'help' => 'Ignorera kommentarer när du jämför RANCID-konfigurationer, används för att visa konfigurationsdifferenser på enhetssidor',
+            'description' => 'Ignorera kommentarer i RANCID',
+            'help' => 'Ignorera kommentarer vid jämförelse av RANCID-konfigurationer, används för att visa konfigurationsdiffar på enhetssidor',
         ],
         'reporting' => [
             'error' => [
                 'description' => 'Skicka felrapporter',
-                'help' => 'Skickar några fel till LibreNMS för analys och korrigering',
+                'help' => 'Skickar vissa fel till LibreNMS för analys och åtgärd',
             ],
             'usage' => [
                 'description' => 'Skicka användningsrapporter',
-                'help' => 'Rapporterar användning och versioner till LibreNMS. För att ta bort anonym statistik, besök sidan Om. Du kan se statistik på https://stats.librenms.org',
+                'help' => 'Rapporterar användning och versioner till LibreNMS. Öppna sidan Om för att ta bort anonym statistik. Du kan se statistik på https://stats.librenms.org',
             ],
             'dump_errors' => [
-                'description' => 'Dumpa felsökningsfel (kommer att bryta din installation)',
-                'help' => 'Dumpa bort fel som normalt är dolda så att du som utvecklare kan hitta och åtgärda eventuella problem.',
+                'description' => 'Dumpa felsökningsfel (kommer att förstöra din installation)',
+                'help' => 'Dumpar fel som normalt är dolda så att en utvecklare kan hitta och åtgärda problemen.',
             ],
             'throttle' => [
-                'description' => 'Gasspjällsfelrapporter',
-                'help' => 'Rapporter kommer endast att skickas varje angivet antal sekunder. Utan detta kan om du har ett fel i vanlig kodrapportering gå över styr. Ställ in på 0 för att inaktivera gasreglaget.',
+                'description' => 'Gräns för undantagsloggning',
+                'help' => 'Maximalt antal gånger samma undantagstyp loggas per minut. Utan den här gränsen kan ett fel i vanlig kod översvämma loggen. Ange 0 för att inaktivera gränsen.',
             ],
-        ],
-        'rewrite_if' => [
-            'description' => 'Skriv om ifDescr',
-            'help' => 'Skriv om ifDescr för att ta bort gränssnittstyp och nummer, t.ex. GigabitEthernet0/1 blir GigabitEthernet',
         ],
         'route_purge' => [
             'description' => 'Ruttposter äldre än',
-            'help' => 'Städning utförd av daily.sh',
+            'help' => 'Rensning utförs av daily.sh',
         ],
         'rrd' => [
+            'backend' => [
+                'description' => 'Lagringsbackend för RRD',
+                'help' => 'rrdtool kör rrdtool-kommandon. php-rrd skriver och ritar grafer med tillägget php-rrd, vilket är snabbare, och använder rrdtool för att lista filer och kontrollera om de finns när rrdcached är inställt. Båda skickar kommandon till rrdcached när det är inställt.',
+            ],
             'heartbeat' => [
-                'description' => 'Ändra det första hjärtslagsvärdet (standard 600)',
+                'description' => 'Ändra RRD heartbeat-värdet (standard 600)',
             ],
             'step' => [
-                'description' => 'Ändra värdet för första steget (standard 300)',
+                'description' => 'Ändra RRD-stegintervallet (standard 300) (varning!)',
+                'help' => 'Varning! Om du ändrar detta utan att justera RRD-filerna och ändra ditt pollingsschema slutar grafer att fungera. Se dokumentationen för mer information.',
             ],
         ],
         'rrd_dir' => [
-            'description' => 'RRD Plats',
-            'help' => 'Plats för rrd-filer.  Standard är rrd i LibreNMS-katalogen.  Att ändra denna inställning flyttar inte rrd-filerna.',
+            'description' => 'Plats för RRD-filer',
+            'help' => 'Plats för RRD-filer. Standard är rrd i katalogen för LibreNMS. En ändring av den här inställningen flyttar inte befintliga RRD-filer.',
         ],
         'rrd_purge' => [
-            'description' => 'RRD Files-poster äldre än',
-            'help' => 'Städning utförd av daily.sh',
+            'description' => 'RRD-filer äldre än',
+            'help' => 'Rensning utförs av daily.sh',
         ],
         'rrd_rra' => [
             'description' => 'RRD-formatinställningar',
-            'help' => 'Dessa kan inte ändras utan att ta bort dina befintliga RRD-filer. Även om man skulle kunna tänka sig att öka eller minska storleken på varje RRA om man hade prestandaproblem eller om man hade ett mycket snabbt I/O-undersystem utan prestandabekymmer.',
+            'help' => 'Du kan inte ändra dessa värden utan att ta bort dina befintliga RRD-filer. Du kan öka eller minska storleken på varje RRA av prestandaskäl.',
         ],
         'rrdcached' => [
             'description' => 'Aktivera rrdcached (socket)',
-            'help' => 'Aktiverar rrdcached genom att ställa in platsen för den rrdcachade socket. Kan vara unix eller nätverkssocket (unix:/run/rrdcached.sock eller localhost:42217)',
-        ],
-        'rrdtool' => [
-            'description' => 'Sökväg till rrdtool',
-        ],
-        'rrdtool_tune' => [
-            'description' => 'Justera alla rrd-portfiler för att använda maxvärden',
-            'help' => 'Autojustera maximalt värde för rrd-portfiler',
+            'help' => 'Ange platsen för rrdcached-socketen för att aktivera rrdcached. Kan vara en Unix- eller nätverkssocket (unix:/run/rrdcached.sock eller localhost:42217).',
         ],
         'rrdtool_version' => [
-            'description' => 'Ställer in versionen av rrdtool på din server',
-            'help' => 'Allt över 1.5.5 stöder alla funktioner som LibreNMS använder, ställ inte in högre än din installerade version',
+            'description' => 'Anger versionen av RRDtool på din server',
+            'help' => 'Version 1.5.5 och senare stöder alla funktioner som krävs. Ange inte en högre version än din installerade version.',
         ],
         'schedule_type' => [
             'alerting' => [
-                'description' => 'Varning',
-                'help' => 'Schemaläggningsmetod för varning. Legacy kommer att använda cron om crontab-posten finns och dispatcher-tjänsten om det äldre konfigurationsalternativet service_billing_enabled är satt till true.',
+                'description' => 'Larmhantering',
+                'help' => 'Schemaläggningsmetod för larmuppgifter. Legacy använder cron om crontab-posten finns och dispatcher-tjänsten om det äldre konfigurationsalternativet service_billing_enabled är true.',
                 'options' => [
-                    'legacy' => 'Legacy (Obegränsad)',
+                    'legacy' => 'Legacy (obegränsad)',
                     'cron' => 'Cron (alerts.php)',
                     'dispatcher' => 'Dispatcher Service',
                 ],
             ],
             'billing' => [
                 'description' => 'Fakturering',
-                'help' => 'Schemaläggningsmetod för fakturering. Legacy kommer att använda cron om crontab-posten finns och dispatcher-tjänsten om det äldre konfigurationsalternativet service_billing_enabled är satt till true.',
+                'help' => 'Schemaläggningsmetod för faktureringsuppgifter. Legacy använder cron om crontab-posten finns och dispatcher-tjänsten om det äldre konfigurationsalternativet service_billing_enabled är true.',
                 'options' => [
-                    'legacy' => 'Legacy (Obegränsad)',
+                    'legacy' => 'Legacy (obegränsad)',
                     'cron' => 'Cron (poll-billing.php och billing-calculate.php)',
                     'dispatcher' => 'Dispatcher Service',
                 ],
             ],
             'discovery' => [
                 'description' => 'Upptäckt',
-                'help' => 'Schemaläggningsmetod för upptäcktsuppgifter. Legacy kommer att använda cron om crontab-posten finns och dispatcher-tjänsten om det äldre konfigurationsalternativet service_discovery_enabled är satt till true.',
+                'help' => 'Schemaläggningsmetod för upptäcktsuppgifter. Legacy använder cron om crontab-posten finns och dispatcher-tjänsten om det äldre konfigurationsalternativet service_discovery_enabled är true.',
                 'options' => [
-                    'legacy' => 'Legacy (Obegränsad)',
-                    'cron' => 'Cron (lnms-enhet:discover)',
+                    'legacy' => 'Legacy (obegränsad)',
+                    'cron' => 'Cron (lnms device:discover)',
                     'dispatcher' => 'Dispatcher Service',
+                    'worker' => 'Köarbetare (experimentell)',
                 ],
             ],
             'ping' => [
-                'description' => 'Snabb Ping',
-                'help' => 'Snabb ping-uppgiftsschemaläggningsmetod. Legacy kommer att använda cron om crontab-posten finns och använda dispatcher-tjänsten om det äldre konfigurationsalternativet service_ping_enabled är satt till true.',
+                'description' => 'Fast Ping',
+                'help' => 'Schemaläggningsmetod för Fast Ping. Legacy använder cron om crontab-posten finns och dispatcher-tjänsten om det äldre konfigurationsalternativet service_ping_enabled är true.',
                 'options' => [
-                    'legacy' => 'Legacy (Obegränsad)',
-                    'disabled' => 'Inaktiverad (pingar endast under omröstning)',
+                    'legacy' => 'Legacy (obegränsad)',
+                    'disabled' => 'Inaktiverad (pingar endast under polling)',
                     'cron' => 'Cron (ping.php)',
                     'dispatcher' => 'Dispatcher Service',
                 ],
             ],
             'poller' => [
                 'description' => 'Poller',
-                'help' => 'Schemaläggningsmetod för polleruppgift. Legacy kommer att använda cron om crontab-posten finns och dispatcher-tjänsten om det äldre konfigurationsalternativet service_poller_enabled är satt till true.',
+                'help' => 'Schemaläggningsmetod för polleruppgifter. Legacy använder cron om crontab-posten finns och dispatcher-tjänsten om det äldre konfigurationsalternativet service_poller_enabled är true.',
                 'options' => [
-                    'legacy' => 'Legacy (Obegränsad)',
+                    'legacy' => 'Legacy (obegränsad)',
                     'cron' => 'Cron (poller.php)',
                     'dispatcher' => 'Dispatcher Service',
+                    'worker' => 'Köarbetare (experimentell)',
                 ],
             ],
             'services' => [
                 'description' => 'Tjänster',
-                'help' => 'Schemaläggningsmetod för tjänster. Legacy kommer att använda cron om crontab-posten finns och dispatcher-tjänsten om det äldre konfigurationsalternativet service_services_enabled är satt till true.',
+                'help' => 'Schemaläggningsmetod för tjänsteuppgifter. Legacy använder cron om crontab-posten finns och dispatcher-tjänsten om det äldre konfigurationsalternativet service_services_enabled är true.',
                 'options' => [
-                    'legacy' => 'Legacy (Obegränsad)',
+                    'legacy' => 'Legacy (obegränsad)',
                     'cron' => 'Cron (check-services.php)',
                     'dispatcher' => 'Dispatcher Service',
                 ],
@@ -2262,220 +2415,186 @@ return [
         'sensors' => [
             'guess_limits' => [
                 'description' => 'Gissa sensorgränser',
-                'help' => 'Om det är aktiverat kommer LibreNMS att försöka gissa sensorgränserna baserat på sensortypen och -värdet. Detta är inte alltid korrekt och kan leda till felaktiga gränser.',
+                'help' => 'Om aktiverad gissas sensorgränserna utifrån sensortyp och värde. Detta är inte alltid exakt och kan ge felaktiga gränser.',
             ],
         ],
         'service_master_timeout' => [
-            'description' => 'Master Dispatcher Timeout',
-            'help' => 'Tiden innan huvudlåset löper ut.  Om master försvinner kommer det att ta så lång tid för en annan nod att ta över.  Men om det tar längre tid än timeouten att skicka arbetet kommer du att ha flera masters',
+            'description' => 'Tidsgräns för huvud-dispatcher',
+            'help' => 'Tiden innan huvudlåset löper ut. Om huvudnoden slutar fungera tar en annan nod över efter den här tiden. Om utskick av arbete tar längre tid än tidsgränsen får du flera huvudnoder.',
         ],
         'service_ping_frequency' => [
             'description' => 'Pingfrekvens',
-            'help' => 'Hur ofta man kör snabb ping på alla enheter.',
+            'help' => 'Hur ofta Fast Ping ska köras på alla enheter.',
         ],
         'service_poller_workers' => [
             'description' => 'Pollerarbetare',
-            'help' => 'Mängden pollararbetare som ska leka. Ställer in standardvärdet för alla noder.',
+            'help' => 'Antal pollerarbetare som ska startas. Angivet värde blir standard för alla noder.',
         ],
         'service_poller_frequency' => [
             'description' => 'Pollerfrekvens (varning!)',
-            'help' => 'Hur ofta ska man polla enheter. Ställer in standardvärdet för alla noder. Varning! Att ändra detta utan att fixa rrd-filer kommer att bryta grafer. Se dokument för mer information.',
+            'help' => 'Hur ofta enheter ska pollas. Angivet värde blir standard för alla noder. Varning! Detta bör normalt lämnas tomt/null för att matcha RRD-stegintervallet, annars kan grafer sluta fungera. Se dokumentationen för mer information.',
         ],
         'service_poller_down_retry' => [
-            'description' => 'Enheten nere Försök igen',
-            'help' => 'Om en enhet är nere när polling görs. Det här är hur lång tid det ska vänta innan du försöker igen. Ställer in standardvärdet för alla noder.',
+            'description' => 'Återförsök vid nere-enhet',
+            'help' => 'Väntetid före nytt försök när en enhet är nere vid ett pollingsförsök. Angivet värde blir standard för alla noder.',
         ],
         'service_discovery_workers' => [
-            'description' => 'Upptäckararbetare',
-            'help' => 'Antalet upptäcktsarbetare att köra. För hög inställning kan orsaka överbelastning. Ställer in standardvärdet för alla noder.',
+            'description' => 'Upptäcktsarbetare',
+            'help' => 'Antal upptäcktsarbetare som ska köras. Ett för högt värde kan orsaka överbelastning. Angivet värde blir standard för alla noder.',
         ],
         'service_discovery_frequency' => [
             'description' => 'Upptäcktsfrekvens',
-            'help' => 'Hur ofta du ska köra enhetsupptäckt. Ställer in standardvärdet för alla noder. Standard är 4 gånger om dagen.',
+            'help' => 'Hur ofta enhetsupptäckt ska köras. Angivet värde blir standard för alla noder. Standard är 4 gånger per dygn.',
         ],
         'service_services_workers' => [
-            'description' => 'Tjänster Arbetare',
-            'help' => 'Antalet tjänstearbetare. Ställer in standardvärdet för alla noder.',
+            'description' => 'Tjänstearbetare',
+            'help' => 'Antal tjänstearbetare. Angivet värde blir standard för alla noder.',
         ],
         'service_services_frequency' => [
-            'description' => 'Tjänster Frekvens',
-            'help' => 'Hur ofta man kör tjänster. Detta bör matcha pollers frekvens. Ställer in standardvärdet för alla noder.',
+            'description' => 'Tjänstefrekvens',
+            'help' => 'Hur ofta tjänster ska köras. Detta måste matcha pollerfrekvensen. Angivet värde blir standard för alla noder.',
         ],
         'service_billing_frequency' => [
             'description' => 'Faktureringsfrekvens',
-            'help' => 'Hur ofta man samlar in faktureringsdata. Ställer in standardvärdet för alla noder.',
+            'help' => 'Hur ofta faktureringsdata ska samlas in. Angivet värde blir standard för alla noder.',
         ],
         'service_billing_calculate_frequency' => [
-            'description' => 'Fakturering Beräkna Frekvens',
-            'help' => 'Hur ofta man ska beräkna räkningsanvändning. Ställer in standardvärdet för alla noder.',
+            'description' => 'Beräkningsfrekvens för fakturering',
+            'help' => 'Hur ofta fakturaanvändning ska beräknas. Angivet värde blir standard för alla noder.',
         ],
         'service_alerting_frequency' => [
-            'description' => 'Varningsfrekvens',
-            'help' => 'Hur ofta kontrolleras varningsregler. Observera att data endast uppdateras baserat på pollers frekvens. Ställer in standardvärdet för alla noder.',
+            'description' => 'Larmfrekvens',
+            'help' => 'Hur ofta larmregler ska kontrolleras. Data uppdateras endast med pollerfrekvensen. Angivet värde blir standard för alla noder.',
         ],
         'service_update_enabled' => [
             'description' => 'Dagligt underhåll aktiverat',
-            'help' => 'Kör daily.sh underhållsskript och starta om dispatcher-tjänsten efteråt. Ställer in standardvärdet för alla noder.',
+            'help' => 'Kör underhållsskriptet daily.sh och starta om dispatcher-tjänsten efteråt. Angivet värde blir standard för alla noder.',
         ],
         'service_update_frequency' => [
             'description' => 'Underhållsfrekvens',
-            'help' => 'Hur ofta ska man köra dagligt underhåll. Standard är 1 dag. Det rekommenderas starkt att inte ändra detta. Ställer in standardvärdet för alla noder.',
+            'help' => 'Hur ofta dagligt underhåll ska köras. Standard är 1 dag. Ändra inte detta. Angivet värde blir standard för alla noder.',
         ],
         'service_loglevel' => [
             'description' => 'Loggnivå',
-            'help' => 'Loggnivå för leveranstjänsten. Ställer in standardvärdet för alla noder.',
+            'help' => 'Loggnivå för dispatcher-tjänsten. Angivet värde blir standard för alla noder.',
         ],
         'service_watchdog_enabled' => [
             'description' => 'Watchdog aktiverad',
-            'help' => 'Watchdog övervakar loggfilen och startar om tjänsten om den inte har uppdaterats. Ställer in standardvärdet för alla noder.',
+            'help' => 'Watchdog övervakar loggfilen och startar om tjänsten om loggfilen inte uppdateras. Angivet värde blir standard för alla noder.',
         ],
         'service_watchdog_log' => [
-            'description' => 'Loggfil att titta på',
-            'help' => 'Standard är LibreNMS-loggfilen. Ställer in standardvärdet för alla noder.',
+            'description' => 'Loggfil att övervaka',
+            'help' => 'Standard är loggfilen för LibreNMS. Angivet värde blir standard för alla noder.',
         ],
         'service_health_file' => [
-            'description' => 'Service Hälsofil',
-            'help' => 'Sökväg till hälsofil för att säkerställa att avsändartjänsten körs',
+            'description' => 'Hälsofil för tjänst',
+            'help' => 'Sökväg till hälsofil för att säkerställa att dispatcher-tjänsten körs',
         ],
         'shorthost_target_length' => [
-            'description' => 'Maxlängd för kortat värdnamn',
-            'help' => 'Krymper värdnamn till maximal längd, men kompletta alltid underdomändelar',
+            'description' => 'Maxlängd för förkortat värdnamn',
+            'help' => 'Kortar ner värdnamnet till denna maxlängd, men behåller fullständiga subdomändelar',
         ],
         'show_locations' => [
             'description' => 'Visa platser i navigering',
-            'help' => 'Visa platsen i navigeringsfältet',
+            'help' => 'Visa platser i navigeringsfältet',
         ],
         'show_locations_dropdown' => [
-            'description' => 'Visa platser i rullgardinsmenyn',
-            'help' => 'Visa platsen i rullgardinsmenyn',
+            'description' => 'Visa platser i rullgardinsmeny',
+            'help' => 'Visa platser i rullgardinsmenyn',
         ],
         'show_services' => [
             'description' => 'Visa tjänster i navigering',
-            'help' => 'Visa tjänsterna i navigeringsfältet',
+            'help' => 'Visa tjänster i navigeringsfältet',
         ],
         'site_style' => [
             'description' => 'Standardtema',
             'options' => [
                 'device' => 'Enhet',
-                'blue' => 'Blå',
+                'blue' => 'Blått',
                 'dark' => 'Mörkt',
-                'light' => 'Ljus',
+                'light' => 'Ljust',
                 'mono' => 'Mono',
             ],
         ],
         'snmp' => [
+            'backend' => [
+                'description' => 'Pollingsbackend för SNMP',
+                'help' => 'Net-SNMP kör externa snmp*-kommandon. Php-Snmp använder modulen php-snmp från och med PHP 8.6 för högre prestanda.',
+            ],
             'transports' => [
                 'description' => 'Transport (prioritet)',
-                'help' => 'Välj aktiverade transporter och beställ dem som du vill att de ska provas.',
+                'help' => 'Välj aktiverade transporter och ordna dem i den följd de ska provas.',
             ],
-            'version' => [
-                'description' => 'Version (prioritet)',
-                'help' => 'Välj aktiverade versioner och beställ dem som du vill att de ska testas.',
-            ],
-            'community' => [
-                'description' => 'Grupper (prioritet)',
-                'help' => 'Ange community-strängar för v1 och v2c och beställ dem som du vill att de ska prövas',
+            'default_credentials' => [
+                'description' => 'Standarduppgifter (prioritet)',
+                'help' => 'Välj förvalda SNMP-inloggningsuppgifter och ordna dem i den följd de ska provas vid enhetsupptäckt och tillägg.',
             ],
             'max_oid' => [
-                'description' => 'Max OID',
-                'help' => 'Maximalt OID per fråga.  Kan åsidosättas på OS- och enhetsnivå.',
+                'description' => 'Max antal OID:er',
+                'help' => 'Maximalt antal OID:er per fråga. Kan åsidosättas på OS- och enhetsnivå.',
             ],
             'max_repeaters' => [
                 'description' => 'Max Repeaters',
-                'help' => 'Ställ in repeaters att använda för SNMP-bulkförfrågningar',
+                'help' => 'Ange antal repeaters att använda vid SNMP-bulkförfrågningar',
             ],
             'oids' => [
                 'no_bulk' => [
-                    'description' => 'Inaktivera snmp-bulk för OID',
-                    'help' => 'Inaktivera snmp-bulkdrift för vissa OID. I allmänhet bör detta ställas in på ett OS istället. Formatet ska vara MIB::OID',
+                    'description' => 'Inaktivera SNMP-bulk för OID:er',
+                    'help' => 'Inaktivera SNMP-bulk för vissa OID:er. Normalt ska detta ställas in på ett OS i stället. Formatet är MIB::OID.',
                 ],
                 'unordered' => [
-                    'description' => 'Tillåt ur funktion snmp-svar för OID',
-                    'help' => 'Ignorera oordnade OID i snmp-svar för vissa OID. Oordnade OID kan resultera i en oid loop under en snmpwalk. I allmänhet bör detta ställas in på ett OS istället. Formatet ska vara MIB::OID',
+                    'description' => 'Tillåt SNMP-svar i fel ordning för OID:er',
+                    'help' => 'Ignorera oordnade OID:er i SNMP-svar för vissa OID:er. Oordnade OID:er kan orsaka en OID-loop under en snmpwalk. Normalt ska detta ställas in på ett OS i stället. Formatet är MIB::OID.',
                 ],
             ],
             'port' => [
                 'description' => 'Port',
-                'help' => 'Ställ in tcp/udp-porten som ska användas för SNMP',
+                'help' => 'Ange vilken TCP-/UDP-port som ska användas för SNMP',
             ],
             'timeout' => [
-                'description' => 'Timeout',
-                'help' => 'SNMP Timeout i sekunder',
+                'description' => 'Tidsgräns',
+                'help' => 'SNMP-tidsgräns i sekunder',
             ],
             'retries' => [
-                'description' => 'Försöker igen',
-                'help' => 'hur många gånger du ska försöka igen',
+                'description' => 'Återförsök',
+                'help' => 'Hur många gånger frågan ska försökas igen',
             ],
-            'v3' => [
-                'description' => 'SNMP v3-autentisering (prioritet)',
-                'help' => 'Ställ in v3-autentiseringsvariabler och ordna dem som du vill att de ska testas',
-                'auth' => 'Auth',
-                'crypto' => 'Krypto',
-                'fields' => [
-                    'authalgo' => 'Algoritm',
-                    'authlevel' => 'Nivå',
-                    'authname' => 'Användarnamn',
-                    'authpass' => 'Lösenord',
-                    'cryptoalgo' => 'Algoritm',
-                    'cryptopass' => 'Lösenord',
-                ],
-                'level' => [
-                    'noAuthNoPriv' => 'Ingen autentisering, ingen sekretess',
-                    'authNoPriv' => 'Autentisering, ingen sekretess',
-                    'authPriv' => 'Autentisering och sekretess',
-                ],
-            ],
-        ],
-        'snmpbulkwalk' => [
-            'description' => 'Vägen till snmpbulkwalk',
-        ],
-        'snmpget' => [
-            'description' => 'Sökväg till snmpget',
-        ],
-        'snmpgetnext' => [
-            'description' => 'Sökväg till snmpgetnext',
-        ],
-        'snmptranslate' => [
-            'description' => 'Sökväg till snmptranslate',
         ],
         'snmptraps' => [
             'eventlog' => [
-                'description' => 'Skapa händelselogg för snmptraps',
-                'help' => 'Oberoende av åtgärden som kan vara mappad till fällan',
+                'description' => 'Skapa händelselogg för SNMP-traps',
+                'help' => 'Oberoende av vilken åtgärd som är kopplad till SNMP-trapen',
             ],
             'eventlog_detailed' => [
                 'description' => 'Aktivera detaljerade loggar',
-                'help' => 'Lägg till alla OID som tagits emot med fällan i händelseloggen',
+                'help' => 'Lägg till alla OID:er som togs emot med SNMP-trapen i händelseloggen',
             ],
-        ],
-        'snmpwalk' => [
-            'description' => 'Vägen till snmpwalk',
         ],
         'ssl_certificates' => [
             'auto_discover' => [
-                'description' => 'Auto Discover SSL-certifikat',
-                'help' => 'Upptäck automatiskt SSL-certifikat',
+                'description' => 'Upptäck SSL-certifikat automatiskt',
+                'help' => 'Upptäck SSL-certifikat automatiskt',
             ],
             'skip_hosts' => [
                 'description' => 'Hoppa över värdar',
-                'help' => 'Hoppa över värdar från upptäckt av SSL-certifikat',
+                'help' => 'Hoppa över värdar vid upptäckt av SSL-certifikat',
             ],
             'days_until_expiry_warning' => [
                 'description' => 'Varning (dagar)',
-                'help' => 'Antal dagar innan certifikatet löper ut för att utlösa en varning',
+                'help' => 'Antal dagar före certifikatets utgångsdatum för att utlösa en varning',
             ],
             'days_until_expiry_danger' => [
-                'description' => 'Fara (dagar)',
-                'help' => 'Antal dagar innan certifikatet löper ut för att utlösa en faralarm',
+                'description' => 'Kritisk (dagar)',
+                'help' => 'Antal dagar före certifikatets utgångsdatum för att utlösa ett kritiskt larm',
             ],
         ],
         'sso' => [
             'create_users' => [
                 'description' => 'Skapa användare',
-                'help' => 'Om nya användare ska skapas vid inloggning.',
+                'help' => 'Skapa nya användare vid inloggning.',
             ],
             'descr_attr' => [
-                'description' => 'Användarbeskrivning Attribut',
+                'description' => 'Attribut för användarbeskrivning',
                 'help' => 'Attributet som innehåller en beskrivning av användaren.',
             ],
             'email_attr' => [
@@ -2484,47 +2603,47 @@ return [
             ],
             'group_attr' => [
                 'description' => 'Gruppattribut',
-                'help' => 'Attributet som innehåller gruppinformationen om man använder mappning.',
+                'help' => 'Attributet som innehåller gruppinformation när mappning används.',
             ],
             'group_delimiter' => [
                 'description' => 'Gruppavgränsare',
-                'help' => 'Avgränsaren som ska användas för gruppinformation om man använder mappningsgruppsstrategin.',
+                'help' => 'Avgränsaren som används för gruppinformation när mappningsstrategin för grupper används.',
             ],
             'group_filter' => [
-                'description' => 'Gruppfilter Regexp',
-                'help' => 'Används för att filtrera gruppinformation om man använder mappningsgruppsstrategi.',
+                'description' => 'Regex för gruppfilter',
+                'help' => 'Används för att filtrera gruppinformation när mappningsstrategin för grupper används.',
             ],
             'group_level_map' => [
-                'description' => 'Karta på gruppnivå',
-                'help' => 'Grupp till roll kartläggning.',
+                'description' => 'Gruppnivåmappning',
+                'help' => 'Mappning från grupp till roll.',
             ],
             'group_strategy' => [
-                'description' => 'Gruppens strategi',
-                'help' => 'Hur gruppkartläggningen ska göras.',
+                'description' => 'Gruppstrategi',
+                'help' => 'Metoden för gruppmappning.',
             ],
             'level_attr' => [
                 'description' => 'Nivåattribut',
-                'help' => 'Attributet som ska användas om du använder attributgruppstrategin.',
+                'help' => 'Attributet som används när attributstrategin för grupper används.',
             ],
             'mode' => [
                 'description' => 'Läge',
-                'help' => 'Om den ska använda miljövariablerna eller HTTP-huvudet.',
+                'help' => 'Använd miljövariabler eller HTTP-huvuden.',
             ],
             'realname_attr' => [
-                'description' => 'Realname Attribut',
+                'description' => 'Attribut för fullständigt namn',
                 'help' => 'Attributet som innehåller användarens riktiga namn.',
             ],
             'static_level' => [
                 'description' => 'Statisk nivå',
-                'help' => 'Om statisk används, det rollnivåvärde som ska användas för alla med åtkomst.',
+                'help' => 'Om statiskt läge används, det rollnivåvärde som gäller för alla med åtkomst.',
             ],
             'trusted_proxies' => [
-                'description' => 'Pålitliga proxyservrar',
-                'help' => 'En lista över betrodda ombud.',
+                'description' => 'Betrodda proxyservrar',
+                'help' => 'En lista över betrodda proxyservrar.',
             ],
             'update_users' => [
                 'description' => 'Uppdatera användare',
-                'help' => 'Om användare ska uppdateras vid inloggning.',
+                'help' => 'Uppdatera användare vid inloggning.',
             ],
             'user_attr' => [
                 'description' => 'Användarattribut',
@@ -2532,113 +2651,107 @@ return [
             ],
         ],
         'storage_perc_warn' => [
-            'description' => 'Varning för standardlagringsprocent',
-            'help' => 'Standard Procentandel av lagring som används innan en varning höjs. 0 inaktiverar varning.',
+            'description' => 'Standardvarningsgräns för lagringsprocent',
+            'help' => 'Standardprocentandel lagringsanvändning innan en varning utlöses. 0 inaktiverar varningen.',
         ],
         'syslog_filter' => [
-            'description' => 'Filtrera syslogmeddelanden som innehåller',
+            'description' => 'Filtrera syslog-meddelanden som innehåller',
         ],
         'syslog_purge' => [
             'description' => 'Syslog-poster äldre än',
-            'help' => 'Städning utförd av daily.sh',
+            'help' => 'Rensning utförs av daily.sh',
         ],
         'title_image' => [
             'description' => 'Titelbild',
-            'help' => 'Åsidosätter standardtitelbilden. SVG från samma server kommer att inkluderas och kan använda currentColor för att matcha det aktuella temat dynamiskt.',
-        ],
-        'traceroute' => [
-            'description' => 'Vägen till traceroute',
+            'help' => 'Åsidosätter standardtitelbilden. En SVG-fil från samma server bäddas in och kan använda currentColor för att matcha det aktuella temat.',
         ],
         'twofactor' => [
-            'description' => 'Tvåfaktor',
-            'help' => 'Tillåt användare att aktivera och använda tidsbaserade (TOTP) eller motbaserade (HOTP) engångslösenord (OTP)',
+            'description' => 'Tvåfaktorsautentisering',
+            'help' => 'Tillåt användare att aktivera och använda tidsbaserade (TOTP) eller räknarbaserade (HOTP) engångslösenord (OTP)',
         ],
         'twofactor_lock' => [
-            'description' => 'Tvåfaktors gaspådragstid (sekunder)',
-            'help' => 'Spärrtid att vänta i sekunder innan ytterligare försök tillåts om tvåfaktorsautentisering misslyckades 3 gånger i följd - kommer att uppmana användaren att vänta så här länge.  Ställ in på 0 för att inaktivera vilket resulterar i en permanent kontolåsning och ett meddelande till användaren att kontakta administratören',
+            'description' => 'Spärrtid för tvåfaktorsautentisering (sekunder)',
+            'help' => 'Spärrtid i sekunder efter 3 misslyckade tvåfaktorsförsök i rad. Användaren uppmanas att vänta så här länge. Ange 0 för permanent kontolåsning med ett meddelande om att kontakta administratören.',
         ],
         'unimus' => [
             'api_version' => [
-                'description' => 'Unimus API-version',
+                'description' => 'API-version för Unimus',
             ],
             'enabled' => [
-                'description' => 'Aktivera Unimus-support',
-                'help' => 'Visa säkerhetskopior av enhetskonfiguration från Unimus på fliken enhetskonfiguration',
+                'description' => 'Aktivera stöd för Unimus',
+                'help' => 'Visa säkerhetskopior av enhetskonfiguration från Unimus på enhetens Konfig-flik',
             ],
             'token' => [
-                'description' => 'Unimus API-token',
+                'description' => 'API-token för Unimus',
                 'help' => 'API-token skapad i Unimus (grundläggande/skrivskyddad åtkomst räcker)',
             ],
             'url' => [
-                'description' => 'Unimus URL',
+                'description' => 'URL till Unimus',
                 'help' => 'Bas-URL för din Unimus-server, till exempel: http://unimus.example.com:8085',
             ],
         ],
         'unix-agent' => [
             'connection-timeout' => [
-                'description' => 'Unix-agent anslutning timeout',
+                'description' => 'Anslutningstidsgräns för Unix-agent',
             ],
             'port' => [
-                'description' => 'Standard port för unix-agent',
-                'help' => 'Standardport för unix-agenten (check_mk)',
+                'description' => 'Standardport för Unix-agent',
+                'help' => 'Standardport för Unix-agenten (check_mk)',
             ],
             'read-timeout' => [
-                'description' => 'Unix-agent läs timeout',
+                'description' => 'Lästidsgräns för Unix-agent',
             ],
         ],
         'update' => [
             'description' => 'Aktivera uppdateringar i ./daily.sh',
         ],
         'update_channel' => [
-            'description' => 'Uppdatera kanal',
+            'description' => 'Uppdateringskanal',
             'options' => [
-                'master' => 'Dagligen',
-                'release' => 'Månadsvis',
+                'master' => 'Daglig',
+                'release' => 'Månatlig',
             ],
         ],
         'update_on_days' => [
-            'description' => 'Kör bara uppdateringar dessa dagar',
-            'help' => 'Om den är inställd (ej tom), kommer daily.sh endast att köra koduppdateringar när idag matchar ett av dessa värden: måndag-söndag eller mån-sön. Lämna tomt för att tillåta uppdateringar varje dag.',
+            'description' => 'Kör endast uppdateringar dessa dagar',
+            'help' => 'Om angiven kör daily.sh koduppdateringar endast när dagens veckodag matchar något av dessa engelska värden: monday–sunday eller mon–sun. Lämna tomt för att tillåta uppdateringar varje dag.',
         ],
         'uptime_warning' => [
-            'description' => 'Visa Enhet som varning om Drifttid nedan (sekunder)',
-            'help' => 'Visar Enhet som varning om Drifttid är under detta värde. Status för anpassade kartor återspeglar denna inställning. 0 inaktiverar varning. Standard 24h',
-        ],
-        'virsh' => [
-            'description' => 'Vägen till virsh',
+            'description' => 'Visa enhet som varning om drifttid understiger (sekunder)',
+            'help' => 'Visar en enhet som varning om drifttiden är lägre än detta värde. Status på anpassade kartor använder också den här inställningen. 0 inaktiverar varningen. Standard är 24h.',
         ],
         'web_mouseover' => [
-            'description' => 'Aktivera mouseover',
-            'help' => 'Aktiverar musövergraferna i webbgränssnittet',
+            'description' => 'Aktivera hovringsgrafer',
+            'help' => 'Aktiverar förhandsgranskningsgrafer vid muspekning i webbgränssnittet',
         ],
         'webui' => [
             'scheduled_maintenance_default_behavior' => [
                 'description' => 'Standardbeteende',
-                'help' => 'När du hanterar schemalagt underhåll kommer detta att vara standardalternativet för alternativet Beteende.',
+                'help' => 'Standardalternativet för fältet Beteende vid hantering av schemalagt underhåll.',
             ],
             'alert_map_compact' => [
-                'description' => 'Alert karta kompakt vy',
-                'help' => 'Alert kartvy med små indikatorer',
+                'description' => 'Kompakt vy för larmkarta',
+                'help' => 'Vy för larmkarta med små indikatorer',
             ],
             'alert_map_sort_status' => [
                 'description' => 'Sortera efter status',
-                'help' => 'Sortera varningar efter status',
+                'help' => 'Sortera larm efter status',
             ],
             'alert_map_use_device_groups' => [
                 'description' => 'Använd filter för enhetsgrupper',
                 'help' => 'Aktivera användning av filter för enhetsgrupper',
             ],
             'alert_map_box_size' => [
-                'description' => 'Varningslådans bredd',
-                'help' => 'Ange önskad bredd i pixlar för boxstorlek i helvy',
+                'description' => 'Bredd på larmruta',
+                'help' => 'Rutbredd i pixlar för rutorna i fullständig vy',
             ],
             'availability_map_box_size' => [
-                'description' => 'Tillgänglighet box bredd',
-                'help' => 'Ange önskad bredd i pixlar för boxstorlek i helvy',
+                'description' => 'Bredd på tillgänglighetsruta',
+                'help' => 'Rutbredd i pixlar för rutorna i fullständig vy',
             ],
             'availability_map_compact' => [
-                'description' => 'Tillgänglighetskarta kompakt vy',
-                'help' => 'Tillgänglighetskartvy med små indikatorer',
+                'description' => 'Kompakt vy för tillgänglighetskarta',
+                'help' => 'Vy för tillgänglighetskarta med små indikatorer',
             ],
             'availability_map_sort_status' => [
                 'description' => 'Sortera efter status',
@@ -2650,87 +2763,107 @@ return [
             ],
             'custom_css' => [
                 'description' => 'Anpassad CSS',
-                'help' => 'Lägg till anpassad CSS till webbgränssnittet',
+                'help' => 'Lägg till anpassad CSS i webbgränssnittet',
             ],
             'default_dashboard_id' => [
-                'description' => 'Standard instrumentpanel',
-                'help' => 'Global standard dashboard_id för alla användare som inte har sin egen standarduppsättning',
+                'description' => 'Standardinstrumentpanel',
+                'help' => 'Globalt standardvärde för dashboard_id för alla användare som inte har valt en egen standardinstrumentpanel',
             ],
             'dynamic_graphs' => [
                 'description' => 'Aktivera dynamiska grafer',
-                'help' => 'Aktivera dynamiska grafer, möjliggör zoomning och panorering på grafer',
+                'help' => 'Aktivera dynamiska grafer. Dynamiska grafer stöder zoomning och panorering.',
             ],
             'global_search_result_limit' => [
-                'description' => 'Ställ in maxgränsen för sökresultat',
+                'description' => 'Ange maxgräns för sökresultat',
                 'help' => 'Gräns för globala sökresultat',
             ],
-            'graph_stacked' => [
-                'description' => 'Använd staplade grafer',
-                'help' => 'Visa staplade grafer istället för inverterade grafer',
+            'global_search' => [
+                'arp' => [
+                    'description' => 'Global sökning i ARP',
+                    'help' => 'Sök i enheternas ARP-cacher för att hitta var enheter är anslutna',
+                ],
+                'fdb' => [
+                    'description' => 'Global sökning i FDB-poster',
+                    'help' => 'Sök i enheternas vidarebefordringstabeller (FDB) för att hitta var enheter är anslutna',
+                ],
+                'eventlogs' => [
+                    'description' => 'Global sökning i händelseloggar',
+                    'help' => 'Hitta matchande händelseloggar i de globala sökresultaten',
+                ],
+                'health' => [
+                    'description' => 'Global sökning i hälsosensorer',
+                    'help' => 'Hitta matchande hälsosensorer i de globala sökresultaten',
+                ],
+                'ports' => [
+                    'description' => 'Global sökning i portar',
+                    'help' => 'Hitta matchande portar i de globala sökresultaten',
+                ],
+                'routing' => [
+                    'description' => 'Global sökning i routningspeers',
+                    'help' => 'Hitta matchande routningspeers i de globala sökresultaten',
+                ],
             ],
             'graph_type' => [
-                'description' => 'Ställ in graftypen',
-                'help' => 'Ställ in standardgraftypen',
+                'description' => 'Ange graftyp',
+                'help' => 'Ange standardgraftyp',
                 'options' => [
                     'png' => 'PNG',
                     'svg' => 'SVG',
                 ],
             ],
             'min_graph_height' => [
-                'description' => 'Ställ in den lägsta grafhöjden',
+                'description' => 'Ange minsta grafhöjd',
                 'help' => 'Minsta grafhöjd (standard: 300)',
-            ],
-            'graph_stat_percentile_disable' => [
-                'description' => 'Inaktivera Percentil för statistikgrafer globalt',
-                'help' => 'Inaktiverar visning av percentilvärden och linjer för grafer som visar dessa',
             ],
         ],
         'device_display_default' => [
-            'description' => 'Standardmall för enhetsvisningsnamn',
-            'help' => 'Ställer in standardvisningsnamnet för alla enheter (kan åsidosättas per enhet).  Värdnamn/IP: Visa bara värdnamnet eller IP-adressen som enheten lades till med. sysName: Visa bara sysName från snmp. Värdnamn eller sysName: Visa värdnamn, men om det är en IP, visa sysName.',
+            'description' => 'Standardmall för enheters visningsnamn',
+            'help' => 'Anger standardvisningsnamn för alla enheter. Du kan åsidosätta detta per enhet. Värdnamn/IP visar det värdnamn eller den IP-adress enheten lades till med. sysName visar sysName från SNMP. Värdnamn eller sysName visar värdnamnet, eller sysName om värdnamnet är en IP-adress.',
             'options' => [
                 'hostname' => 'Värdnamn / IP',
                 'sysName_fallback' => 'Värdnamn, reserv till sysName för IP-adresser',
                 'sysName' => 'sysName',
-                'ip' => 'IP (från värdnamn IP eller löst)',
+                'ip' => 'IP (från värdnamnets IP eller upplöst)',
             ],
         ],
         'device_location_map_open' => [
             'description' => 'Platskarta öppen',
-            'help' => 'Platskarta visas som standard',
+            'help' => 'Platskartan visas som standard',
         ],
         'device_location_map_show_devices' => [
             'description' => 'Visa enheter på platskartan',
             'help' => 'Visa alla enheter på platskartan när den är synlig',
         ],
         'device_location_map_show_device_dependencies' => [
-            'description' => 'Visa enhetsberoende på platskartan',
-            'help' => 'Visa länkar mellan enheter på platskartan baserat på föräldraberoenden',
+            'description' => 'Visa enhetsberoenden på platskartan',
+            'help' => 'Visa länkar mellan enheter på platskartan baserat på överordnade beroenden',
         ],
         'device_stats_avg_factor' => [
             'description' => 'Medelvärdesfaktor',
-            'help' => 'Vi beräknar ett glidande medelvärde med hjälp av en exponentiellt vägd glidande medelvärdefunktion.  Detta är den faktor som används av funktionen för att styra hur mycket det aktuella värdet påverkar medelvärdet.  Värden närmare 1 kommer att göra den genomsnittliga förändringen snabbare.',
+            'help' => 'Ett glidande medelvärde beräknas med en exponentiellt vägd funktion för glidande medelvärde. Den här faktorn styr hur mycket det aktuella värdet påverkar medelvärdet. Värden närmare 1 gör att medelvärdet ändras snabbare.',
         ],
-        'smokeping.integration' => [
-            'description' => 'Aktivera',
-            'help' => 'Aktivera integrering av rökning',
-        ],
-        'smokeping.dir' => [
-            'description' => 'Vägen till rrds',
-            'help' => 'Hela vägen till Smoking RRDs',
-        ],
-        'smokeping.pings' => [
-            'description' => 'Pingar',
-            'help' => 'Antal pingar konfigurerade i Smokeping',
-        ],
-        'smokeping.url' => [
-            'description' => 'URL till rökning',
-            'help' => 'Fullständig URL till rökningsguiden',
+        'smokeping' => [
+            'integration' => [
+                'description' => 'Aktivera',
+                'help' => 'Aktivera SmokePing-integration',
+            ],
+            'dir' => [
+                'description' => 'Sökväg till RRD-filer',
+                'help' => 'Fullständig sökväg till RRD-filer för SmokePing',
+            ],
+            'pings' => [
+                'description' => 'Pingar',
+                'help' => 'Antal pingar konfigurerade i SmokePing',
+            ],
+            'url' => [
+                'description' => 'URL till SmokePing',
+                'help' => 'Fullständig URL till webbgränssnittet för SmokePing',
+            ],
         ],
     ],
     'twofactor' => [
         'description' => 'Aktivera tvåfaktorsautentisering',
-        'help' => 'Aktiverar den inbyggda tvåfaktorsautentiseringen. Du måste konfigurera varje konto för att göra det aktivt.',
+        'help' => 'Aktiverar den inbyggda tvåfaktorsautentiseringen. Du måste konfigurera varje konto för att aktivera den.',
     ],
     'units' => [
         'days' => 'dagar',
@@ -2739,17 +2872,15 @@ return [
         'percent' => '%',
     ],
     'validate' => [
-        'boolean' => ':value är inte en giltig boolean',
+        'boolean' => ':value är inte ett giltigt booleskt värde',
         'color' => ':value är inte en giltig hex-färgkod',
-        'email' => ':value är inte en giltig e-post',
-        'float' => ':value är inte en flottör',
+        'email' => ':value är inte en giltig e-postadress',
+        'float' => ':value är inte ett flyttal',
         'integer' => ':value är inte ett heltal',
         'password' => 'Lösenordet är felaktigt',
         'select' => ':value är inte ett tillåtet värde',
         'text' => ':value är inte tillåtet',
         'array' => 'Ogiltigt format',
-        'password-array' => 'Ogiltigt format',
-        'executable' => ':value är inte en giltig körbar fil',
         'directory' => ':value är inte en giltig katalog',
     ],
 ];

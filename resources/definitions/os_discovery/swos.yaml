@@ -98,7 +98,9 @@ modules:
                     num_oid: '.1.3.6.1.4.1.14988.1.1.15.1.1.4.{{ $index }}'
                     divisor: 10
                     descr: '{{ MIKROTIK-MIB::mtxrPOEName }} POE'
-                    group: Ports
+                    entPhysicalIndex: '{{ $index }}'
+                    entPhysicalIndex_measured: ports
+                    group: poe
                     index: 'mtxrPOEVoltage.{{ $index }}'
                 -
                     oid: MIKROTIK-MIB::mtxrGaugeTable.1.3.7201
@@ -169,7 +171,9 @@ modules:
                     value: MIKROTIK-MIB::mtxrPOECurrent
                     num_oid: '.1.3.6.1.4.1.14988.1.1.15.1.1.5.{{ $index }}'
                     descr: '{{ MIKROTIK-MIB::mtxrPOEName }} POE'
-                    group: Ports
+                    entPhysicalIndex: '{{ $index }}'
+                    entPhysicalIndex_measured: ports
+                    group: poe
                     divisor: 1000
                     index: 'mtxrPOECurrent.{{ $index }}'
                 -
@@ -243,28 +247,6 @@ modules:
                         - { descr: yes, value: 1, generic: 2 }
                         - { descr: 'null', value: 2, generic: 3 }
                 -
-                    oid: MIKROTIK-MIB::mtxrPOETable
-                    value: MIKROTIK-MIB::mtxrPOEStatus
-                    num_oid: '.1.3.6.1.4.1.14988.1.1.15.1.1.3.{{ $index }}'
-                    descr: '{{ MIKROTIK-MIB::mtxrPOEName }} POE'
-                    group: Ports
-                    index: 'mtxrPOEStatus.{{ $index }}'
-                    state_name: mtxrPOEStatus
-                    states:
-                        - { descr: 'disabled', value: 1, generic: 3 }
-                        - { descr: 'waitingForLoad', value: 2, generic: 3 }
-                        - { descr: 'poweredOn', value: 3, generic: 0 }
-                        - { descr: 'overload', value: 4, generic: 2 }
-                        - { descr: 'shortCircuit', value: 5, generic: 3 }
-                        - { descr: 'voltageTooLow', value: 6, generic: 2 }
-                        - { descr: 'currentTooLow', value: 7, generic: 2 }
-                        - { descr: 'powerReset', value: 8, generic: 1 }
-                        - { descr: 'voltageTooHigh', value: 9, generic: 2 }
-                        - { descr: 'controllerError', value: 10, generic: 2 }
-                        - { descr: 'noValidPsu', value: 13, generic: 2 }
-                        - { descr: 'controllerInit', value: 14, generic: 1 }
-                        - { descr: 'lowVoltageTooLow', value: 15, generic: 2 }
-                -
                     oid: MIKROTIK-MIB::mtxrHlPowerSupplyState
                     num_oid: '.1.3.6.1.4.1.14988.1.1.3.15.{{ $index }}'
                     descr: Primary PSU
@@ -284,14 +266,6 @@ modules:
                         - { value: 1, generic: 0, descr: 'true' }
         power:
             data:
-                -
-                    oid: MIKROTIK-MIB::mtxrPOETable
-                    value: MIKROTIK-MIB::mtxrPOEPower
-                    num_oid: '.1.3.6.1.4.1.14988.1.1.15.1.1.6.{{ $index }}'
-                    descr: '{{ MIKROTIK-MIB::mtxrPOEName }} POE'
-                    group: Ports
-                    divisor: 10
-                    index: 'mtxrPOEPower.{{ $index }}'
                 -
                     oid: MIKROTIK-MIB::mtxrHlPower
                     num_oid: '.1.3.6.1.4.1.14988.1.1.3.12.{{ $index }}'

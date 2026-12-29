@@ -13,7 +13,7 @@ class FsRuijie extends OS implements TransceiverDiscovery
 {
     public function discoverTransceivers(): Collection
     {
-        return SnmpQuery::cache()->walk('FS-FIBER-MIB::fsFiberTable')->mapTable(function ($data, $ifIndex) {
+        return SnmpQuery::cache()->walk('FS-FIBER-MIB::fsFiberTable')->mapTable(function ($data, $ifIndex): ?Transceiver {
             if (($data['FS-FIBER-MIB::fsFiberDDMSupportStatus'] ?? null) != 1) {
                 return null;
             }

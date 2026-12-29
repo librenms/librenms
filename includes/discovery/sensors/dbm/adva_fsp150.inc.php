@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * adva_fsp150.inc.php
  *
@@ -32,6 +34,9 @@
  * @copyright  2020 KanREN, Inc
  * @author     Heath Barnhart <hbarnhart@kanren.net>
  */
+
+use LibreNMS\Enum\SensorType;
+
 echo 'Adva FSP-150 dBm';
 
 $multiplier = 1;
@@ -52,7 +57,7 @@ foreach ($pre_cache['adva_fsp150_ports'] as $index => $entry) {
             $descrRx = ($pre_cache['adva_fsp150_ifName'][$entry['cmEthernetNetPortIfIndex']]['ifName'] ?? 'ifIndex ' . $entry['cmEthernetNetPortIfIndex']) . ' Rx Power';
             discover_sensor(
                 null,
-                'dbm',
+                SensorType::Dbm,
                 $device,
                 $oidRx,
                 'cmEthernetNetPortStatsOPR.' . $index,
@@ -74,7 +79,7 @@ foreach ($pre_cache['adva_fsp150_ports'] as $index => $entry) {
             $descrTx = ($pre_cache['adva_fsp150_ifName'][$entry['cmEthernetNetPortIfIndex']]['ifName'] ?? 'ifIndex ' . $entry['cmEthernetNetPortIfIndex']) . ' Tx Power';
             discover_sensor(
                 null,
-                'dbm',
+                SensorType::Dbm,
                 $device,
                 $oidTx,
                 'cmEthernetNetPortStatsOPT.' . $index,
@@ -109,7 +114,7 @@ foreach ($pre_cache['adva_fsp150_ports'] as $index => $entry) {
 
             discover_sensor(
                 null,
-                'dbm',
+                SensorType::Dbm,
                 $device,
                 $oidRx,
                 'cmEthernetAccPortStatsOPR.' . $index,
@@ -131,7 +136,7 @@ foreach ($pre_cache['adva_fsp150_ports'] as $index => $entry) {
 
             discover_sensor(
                 null,
-                'dbm',
+                SensorType::Dbm,
                 $device,
                 $oidTx,
                 'cmEthernetAccPortStatsOPT.' . $index,
@@ -165,7 +170,7 @@ foreach ($pre_cache['adva_fsp150_ports'] as $index => $entry) {
             $descrRx = ($pre_cache['adva_fsp150_ifName'][$entry['cmEthernetTrafficPortIfIndex']]['ifName'] ?? 'ifIndex ' . $entry['cmEthernetTrafficPortIfIndex']) . ' Rx Power';
             discover_sensor(
                 null,
-                'dbm',
+                SensorType::Dbm,
                 $device,
                 $oidRx,
                 'cmEthernetTrafficPortStatsOPR.' . $index,
@@ -186,7 +191,7 @@ foreach ($pre_cache['adva_fsp150_ports'] as $index => $entry) {
             $descrTx = ($pre_cache['adva_fsp150_ifName'][$entry['cmEthernetTrafficPortIfIndex']]['ifName'] ?? 'ifIndex ' . $entry['cmEthernetTrafficPortIfIndex']) . ' Tx Power';
             discover_sensor(
                 null,
-                'dbm',
+                SensorType::Dbm,
                 $device,
                 $oidTx,
                 'cmEthernetTrafficPortStatsOPT.' . $index,

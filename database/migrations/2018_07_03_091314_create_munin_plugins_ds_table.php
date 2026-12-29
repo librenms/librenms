@@ -7,12 +7,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::create('munin_plugins_ds', function (Blueprint $table) {
+        Schema::create('munin_plugins_ds', function (Blueprint $table): void {
             $table->unsignedInteger('mplug_id');
             $table->string('ds_name', 32);
             $table->enum('ds_type', ['COUNTER', 'ABSOLUTE', 'DERIVE', 'GAUGE'])->default('GAUGE');
@@ -37,8 +35,6 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

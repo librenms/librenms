@@ -61,7 +61,7 @@ class EltexMes24xx extends OS implements Ipv6AddressDiscovery, TransceiverDiscov
         $ifIndexToEntIndexMap = array_flip($this->getIfIndexEntPhysicalMap());
 
         return SnmpQuery::hideMib()->enumStrings()->cache()->walk('ELTEX-PHY-MIB::eltexPhyTransceiverInfoTable')
-            ->mapTable(function ($data, $ifIndex) use ($ifIndexToEntIndexMap) {
+            ->mapTable(function ($data, $ifIndex) use ($ifIndexToEntIndexMap): ?Transceiver {
                 if (($data['eltexPhyTransceiverInfoType'] ?? 'unknown') === 'unknown') {
                     return null;
                 }
@@ -83,7 +83,7 @@ class EltexMes24xx extends OS implements Ipv6AddressDiscovery, TransceiverDiscov
 
     public function discoverIpv6Addresses(): Collection
     {
-        return SnmpQuery::allowUnordered()->enumStrings()->walk('IP-MIB::ipAddressPrefixTable')
+        $ips = SnmpQuery::allowUnordered()->enumStrings()->walk('IP-MIB::ipAddressPrefixTable')->throwIfConnectionError()
             ->mapTable(function ($data, $ifIndex, $addrType, $address, $prefixLen) {
                 if ($addrType == 'ipv6') {
                     try {
@@ -104,5 +104,7 @@ class EltexMes24xx extends OS implements Ipv6AddressDiscovery, TransceiverDiscov
                     }
                 }
             })->filter();
+
+        return $ips->isNotEmpty() ? $ips : parent::discoverIpv6Addresses();
     }
 }

@@ -29,6 +29,8 @@
  * @author     Mikael Sipilainen <mikael.sipilainen@gmail.com>
  */
 
+use LibreNMS\Enum\SensorType;
+
 // Config
     // RRD graph color start value
 $index = 0; // Text color number to start increasing +1
@@ -77,7 +79,7 @@ if ($in_phaseNum == '1') {
 
         discover_sensor(
             null,
-            'voltage',
+            SensorType::Voltage,
             $device,
             $in_voltage_oid,
             $index,
@@ -108,7 +110,7 @@ if ($in_phaseNum == '3') {
 
         discover_sensor(
             null,
-            'voltage',
+            SensorType::Voltage,
             $device,
             $in_voltage1_oid,
             $index,
@@ -136,7 +138,7 @@ if ($in_phaseNum == '3') {
 
         discover_sensor(
             null,
-            'voltage',
+            SensorType::Voltage,
             $device,
             $in_voltage2_oid,
             $index,
@@ -164,7 +166,7 @@ if ($in_phaseNum == '3') {
 
         discover_sensor(
             null,
-            'voltage',
+            SensorType::Voltage,
             $device,
             $in_voltage3_oid,
             $index,
@@ -195,7 +197,7 @@ if ($in_phaseNum == '1') {
 
         discover_sensor(
             null,
-            'voltage',
+            SensorType::Voltage,
             $device,
             $out_voltage_oid,
             $index,
@@ -227,7 +229,7 @@ if ($out_phaseNum == '3') {
 
         discover_sensor(
             null,
-            'voltage',
+            SensorType::Voltage,
             $device,
             $out_voltage1_oid,
             $index,
@@ -255,7 +257,7 @@ if ($out_phaseNum == '3') {
 
         discover_sensor(
             null,
-            'voltage',
+            SensorType::Voltage,
             $device,
             $out_voltage2_oid,
             $index,
@@ -283,7 +285,7 @@ if ($out_phaseNum == '3') {
 
         discover_sensor(
             null,
-            'voltage',
+            SensorType::Voltage,
             $device,
             $out_voltage3_oid,
             $index,
@@ -298,10 +300,9 @@ if ($out_phaseNum == '3') {
             $voltage
         );
     }
-}
 
-// Bypass voltage 3 Phase system
-if ($out_phaseNum == '3') {
+    // Bypass voltage 3 Phase system
+
     // Phase L1 (R)
     $bypass_voltage1_oid = '.1.3.6.1.4.1.935.1.1.1.8.4.2.0';
     $bypass_voltage1 = SnmpQuery::get($bypass_voltage1_oid)->value();
@@ -315,7 +316,7 @@ if ($out_phaseNum == '3') {
 
         discover_sensor(
             null,
-            'voltage',
+            SensorType::Voltage,
             $device,
             $bypass_voltage1_oid,
             $index,
@@ -343,7 +344,7 @@ if ($out_phaseNum == '3') {
 
         discover_sensor(
             null,
-            'voltage',
+            SensorType::Voltage,
             $device,
             $bypass_voltage2_oid,
             $index,
@@ -371,7 +372,7 @@ if ($out_phaseNum == '3') {
 
         discover_sensor(
             null,
-            'voltage',
+            SensorType::Voltage,
             $device,
             $bypass_voltage3_oid,
             $index,
@@ -419,7 +420,7 @@ if (isset($battery_voltage1) && (! empty($battery_voltage1) || $battery_voltage1
 
     discover_sensor(
         null,
-        'voltage',
+        SensorType::Voltage,
         $device,
         $battery_voltage1_oid,
         $index,

@@ -52,7 +52,7 @@ class GraylogStreamsController extends Controller
 
         $streams = [];
         try {
-            $streams = collect($api->getStreams()['streams'])->filter(fn ($stream) => ! $search || Str::contains(strtolower((string) $stream['title']), $search) || Str::contains(strtolower((string) $stream['description']), $search))->map(function ($stream) {
+            $streams = collect($api->getStreams()['streams'])->filter(fn ($stream): bool => ! $search || Str::contains(strtolower((string) $stream['title']), $search) || Str::contains(strtolower((string) $stream['description']), $search))->map(function ($stream): array {
                 $text = $stream['title'];
                 if ($stream['description']) {
                     $text .= " ({$stream['description']})";
@@ -60,8 +60,8 @@ class GraylogStreamsController extends Controller
 
                 return ['id' => $stream['id'], 'text' => $text];
             });
-        } catch (\Exception $e) {
-            Log::error($e->getMessage(), ['file' => $e->getFile(), 'line' => $e->getLine()]);
+        } catch (\Exception $exception) {
+            Log::error($exception->getMessage(), ['file' => $exception->getFile(), 'line' => $exception->getLine()]);
         }
 
         return response()->json([

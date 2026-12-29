@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * LibreNMS - ADVA device support - Current
  *
@@ -17,6 +19,8 @@
  * the source code distribution for details.
  **/
 
+use LibreNMS\Enum\SensorType;
+
 // *************************************************************
 // ***** Sensors for ADVA FSP3000 R7
 // *************************************************************
@@ -33,7 +37,7 @@ if (is_array($pre_cache['adva_fsp3kr7_Card'])) {
 
             discover_sensor(
                 null,
-                'current',
+                SensorType::Current,
                 $device,
                 $oid,
                 'eqptPhysInstValuePsuAmpere' . $index,

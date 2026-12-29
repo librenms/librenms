@@ -9,10 +9,9 @@ modules:
     os:
         sysDescr_regex: '#(?<hardware>.+) NOS (?<version>[^/]+)#'
         serial: DASAN-SWITCH-MIB::dsSerialNumber.0
-        version: DASAN-SWITCH-MIB::dsFirmwareVersion.0
+        version: DASAN-SWITCH-MIB::dsOsVersion.0
     processors:
         data:
             -
                 oid: DASAN-SWITCH-MIB::dsCpuLoad5s
-                value: DASAN-SWITCH-MIB::dsCpuLoad5s
                 num_oid: '.1.3.6.1.4.1.6296.9.1.1.1.8.{{ $index }}'

@@ -1,6 +1,8 @@
 os: radlan
 text: Radlan
-ifname: true
+ports:
+    label:
+        source: ifName
 type: network
 icon: alliedtelesis
 group: alliedtelesis

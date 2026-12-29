@@ -31,12 +31,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::create('alert_transport_groups', function (Blueprint $table) {
+        Schema::create('alert_transport_groups', function (Blueprint $table): void {
             $table->increments('transport_group_id');
             $table->string('transport_group_name', 30);
         });
@@ -44,8 +42,6 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

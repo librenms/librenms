@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * OspfTxRetransmitTest.php
  *
@@ -30,8 +32,6 @@ final class OspfTxRetransmitTest extends SnmpTrapTestCase
 {
     /**
      * Test OSPF lsUpdate packet type trap
-     *
-     * @return void
      */
     public function testLsUpdatePacket(): void
     {
@@ -56,8 +56,6 @@ final class OspfTxRetransmitTest extends SnmpTrapTestCase
 
     /**
      * Test OSPF non lsUpdate packet type
-     *
-     * @return void
      */
     public function testNotLsUpdatePacket(): void
     {

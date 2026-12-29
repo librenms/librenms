@@ -50,10 +50,16 @@ class Browserpush extends Transport
 
     public static function configTemplate(): array
     {
-        $users = [__('All Users') => 0];
-        foreach (User::get(['user_id', 'username', 'realname']) as $user) {
-            $users[htmlentities((string) $user->realname ?: (string) $user->username)] = $user->user_id;
-        }
+        $users = User::get(['user_id', 'username', 'realname']);
+        $nameCounts = $users->countBy(fn ($user): string => (string) ($user->realname ?: $user->username));
+        $options = $users->mapWithKeys(function ($user) use ($nameCounts): array {
+            $label = (string) ($user->realname ?: $user->username);
+            if ($nameCounts[$label] > 1) {
+                $label .= " ($user->username)";
+            }
+
+            return [htmlentities($label) => $user->user_id];
+        })->all();
 
         return [
             'config' => [
@@ -62,7 +68,7 @@ class Browserpush extends Transport
                     'name' => 'user',
                     'descr' => 'LibreNMS User',
                     'type' => 'select',
-                    'options' => $users,
+                    'options' => [__('All Users') => 0] + $options,
                 ],
             ],
             'validation' => [
@@ -77,7 +83,8 @@ class Browserpush extends Transport
             $count = \DB::table('push_subscriptions')->count();
 
             return "All users: $count subscriptions";
-        } elseif ($user = User::find($this->config['user'])) {
+        }
+        if ($user = User::find($this->config['user'])) {
             $count = $user->pushSubscriptions()->count();
 
             return "User: $user->username ($count subscriptions)";

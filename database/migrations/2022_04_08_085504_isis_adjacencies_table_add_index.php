@@ -8,20 +8,16 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::table('isis_adjacencies', function (Blueprint $table) {
+        Schema::table('isis_adjacencies', function (Blueprint $table): void {
             $table->string('index', 16)->nullable()->after('device_id');
         });
     }
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

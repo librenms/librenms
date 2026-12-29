@@ -1,12 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit;
 
 use App\Models\AlertTemplate;
 use LibreNMS\Alert\Template;
 use LibreNMS\Tests\TestCase;
 
-class AlertTemplateSstiTest extends TestCase
+final class AlertTemplateSstiTest extends TestCase
 {
     public function testDefaultTitleDoesNotExecuteBladeInDeviceDisplayName(): void
     {

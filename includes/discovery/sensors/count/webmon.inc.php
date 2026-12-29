@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * LibreNMS Dantel Webmon generic sensor
  *
@@ -16,6 +18,8 @@
  * @author     Mike Williams <mike@mgww.net>
  * @author     PipoCanaja <PipoCanaja@gmail.com>
  */
+
+use LibreNMS\Enum\SensorType;
 
 $prefixes = [
     'pSlot1' => '.1.3.6.1.4.1.994.3.4.7.18.1.66.',
@@ -46,7 +50,7 @@ foreach ($prefixes as $prefix => $numOidPrefix) {
             if ($oid[$prefix . 'Units']) {
                 $descr .= '(' . $oid[$prefix . 'Units'] . ')';
             }
-            discover_sensor(null, 'count', $device, $num_oid, $prefix . 'LiveRaw.' . $index, 'webmon', $descr, '1', '1', $lowLimit, $lowWarnLimit, $highWarnLimit, $highLimit, $value, 'snmp', null, null, null, $group);
+            discover_sensor(null, SensorType::Count, $device, $num_oid, $prefix . 'LiveRaw.' . $index, 'webmon', $descr, '1', '1', $lowLimit, $lowWarnLimit, $highWarnLimit, $highLimit, $value, 'snmp', null, null, null, $group);
         }
     }
 }

@@ -8,12 +8,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::create('mpls_tunnel_ar_hops', function (Blueprint $table) {
+        Schema::create('mpls_tunnel_ar_hops', function (Blueprint $table): void {
             $table->increments('ar_hop_id');
             $table->unsignedInteger('mplsTunnelARHopListIndex');
             $table->unsignedInteger('mplsTunnelARHopIndex');
@@ -34,8 +32,6 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

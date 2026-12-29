@@ -224,7 +224,7 @@ class UserController extends Controller implements HasMiddleware
     protected function updateTimezone(User $user, string $timezone): bool
     {
         $existing = UserPref::getPref($user, 'timezone');
-        if ($timezone != 'default') {
+        if ($timezone !== 'default') {
             if (! in_array($timezone, timezone_identifiers_list())) {
                 return false;
             }

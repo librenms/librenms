@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Models\Device;
@@ -9,7 +11,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use LibreNMS\Tests\TestCase;
 use Spatie\Permission\Models\Role;
 
-class MuninTabTest extends TestCase
+final class MuninTabTest extends TestCase
 {
     use DatabaseTransactions;
 
@@ -39,7 +41,7 @@ class MuninTabTest extends TestCase
         ]);
 
         $this->actingAs($this->admin())
-            ->get(route('device', ['device' => $device, 'tab' => 'munin']))
+            ->get(route('device.munin', ['device' => $device]))
             ->assertOk()
             ->assertSee('Munin Plugins')
             ->assertSee('System')
@@ -55,7 +57,7 @@ class MuninTabTest extends TestCase
         $user->assignRole('user');
 
         $this->actingAs($user)
-            ->get(route('device', ['device' => $device, 'tab' => 'munin']))
+            ->get(route('device.munin', ['device' => $device]))
             ->assertForbidden();
     }
 }

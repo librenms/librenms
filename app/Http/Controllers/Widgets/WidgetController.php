@@ -42,8 +42,8 @@ abstract class WidgetController extends Controller
     /** @var array Set default values for settings */
     protected $defaults = [];
 
-    private $show_settings = false;
-    protected $settings = null;
+    private bool $show_settings = false;
+    protected $settings;
 
     /**
      * Get the displayable (translated) title of this widget
@@ -62,10 +62,6 @@ abstract class WidgetController extends Controller
         return view("widgets.$this->name", $this->getSettings());
     }
 
-    /**
-     * @param  Request  $request
-     * @return View
-     */
     public function getSettingsView(Request $request): View
     {
         if (view()->exists("widgets.settings.$this->name")) {
@@ -115,7 +111,6 @@ abstract class WidgetController extends Controller
      * Get the settings (with defaults applied)
      *
      * @param  bool  $settingsView
-     * @return array
      */
     public function getSettings($settingsView = false): array
     {
@@ -142,19 +137,17 @@ abstract class WidgetController extends Controller
     }
 
     /**
-     * @param  View|string  $view
      * @param  string  $title
      * @param  array  $settings
      * @param  string  $status
-     * @return JsonResponse
      */
-    private function formatResponse($view, $title, $settings, $status = 'ok'): JsonResponse
+    private function formatResponse(View|string $view, $title, $settings, $status = 'ok'): JsonResponse
     {
         if ($view instanceof View) {
             $html = $view->__toString();
             $show_settings = (int) Str::startsWith($view->getName(), 'widgets.settings.');
         } else {
-            $html = (string) $view;
+            $html = $view;
             $show_settings = (int) $this->show_settings;
         }
 

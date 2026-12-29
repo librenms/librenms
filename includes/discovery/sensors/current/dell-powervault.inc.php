@@ -17,7 +17,7 @@ if (is_array($oids)) {
             preg_match('/^ ([0-9]+\.[0-9]+)A$/', array_pop($connUnitSensorMessage), $matches);
             $value = $matches[1];
             $descr = implode(':', $connUnitSensorMessage);
-            app('sensor-discovery')->discover(new \App\Models\Sensor([
+            app('sensor-discovery')->discover(new App\Models\Sensor([
                 'poller_type' => 'snmp',
                 'sensor_class' => 'current',
                 'sensor_oid' => $cur_oid . $index,

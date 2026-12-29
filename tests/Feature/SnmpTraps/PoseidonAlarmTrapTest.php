@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * PoseidonAlarmTrapTest.php
  *
@@ -30,8 +32,6 @@ final class PoseidonAlarmTrapTest extends SnmpTrapTestCase
 {
     /**
      * Test HWgroup Posiedon industrial environment monitoring trap handlers
-     *
-     * @return void
      */
     public function testPoseidonSensAlarmStateChanged(): void
     {

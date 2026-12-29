@@ -7,17 +7,21 @@ use LibreNMS\Enum\WirelessSensorType;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessApCountDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessClientsDiscovery;
 use LibreNMS\OS;
+use SnmpQuery;
 
 class Ruckuswireless extends OS implements
     WirelessClientsDiscovery,
     WirelessApCountDiscovery
 {
-    public function discoverWirelessClients()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessClients(): array
     {
         // Find Per SSID Client Count
         $sensors = [];
-        $ssids = $this->getCacheByIndex('ruckusZDWLANSSID', 'RUCKUS-ZD-WLAN-MIB');
-        $counts = $this->getCacheByIndex('ruckusZDWLANNumSta', 'RUCKUS-ZD-WLAN-MIB');
+        $ssids = SnmpQuery::walk('RUCKUS-ZD-WLAN-MIB::ruckusZDWLANSSID')->pluck();
+        $counts = SnmpQuery::walk('RUCKUS-ZD-WLAN-MIB::ruckusZDWLANNumSta')->pluck();
 
         $total_oids = [];
         $total = 0;
@@ -33,7 +37,7 @@ class Ruckuswireless extends OS implements
                 $oid,
                 'ruckuswireless',
                 $index,
-                'SSID: ' . $ssids[$index],
+                'SSID: ' . ($ssids[$index] ?? ''),
                 $count
             );
         }
@@ -42,14 +46,16 @@ class Ruckuswireless extends OS implements
         if (count($total_oids) > 1) {
             // Find Total Client Count
             $oid = '.1.3.6.1.4.1.25053.1.2.1.1.1.15.2.0'; //RUCKUS-ZD-SYSTEM-MIB::ruckusZDSystemStatsNumSta.0
-            array_push($sensors, new WirelessSensor(WirelessSensorType::Clients, $this->getDeviceId(), $oid, 'ruckuswireless', $index + 1, 'System Total:'));
+            $sensors[] = new WirelessSensor(WirelessSensorType::Clients, $this->getDeviceId(), $oid, 'ruckuswireless', $index + 1, 'System Total:');
         }
 
         return $sensors;
     }
 
     // Find Total AP Count
-
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessApCount()
     {
         $oidconnected = '.1.3.6.1.4.1.25053.1.2.1.1.1.15.1.0'; //RUCKUS-ZD-SYSTEM-MIB::ruckusZDSystemStatsNumAP.0
@@ -64,7 +70,7 @@ class Ruckuswireless extends OS implements
             'Connected APs'
         );
 
-        array_push($sensors, new WirelessSensor(WirelessSensorType::ApCount, $this->getDeviceId(), $oidtotal, 'ruckuswireless', ++$sensorindex, 'Total APs'));
+        $sensors[] = new WirelessSensor(WirelessSensorType::ApCount, $this->getDeviceId(), $oidtotal, 'ruckuswireless', ++$sensorindex, 'Total APs');
 
         return $sensors;
     }

@@ -7,7 +7,7 @@
 
 MOXA-DUALHOMING-MIB DEFINITIONS ::= BEGIN
     IMPORTS
-        MODULE-IDENTITY, NOTIFICATION-TYPE, OBJECT-TYPE, IpAddress
+        MODULE-IDENTITY, NOTIFICATION-TYPE, OBJECT-TYPE, IpAddress, enterprises
             FROM SNMPv2-SMI
         TEXTUAL-CONVENTION, DateAndTime, MacAddress, DisplayString, TruthValue
             FROM SNMPv2-TC

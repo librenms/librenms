@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * LibreNMS - ADVA device support - Pre-Cache for Sensors
  *
@@ -17,13 +19,15 @@
  * the source code distribution for details.
  **/
 
+use LibreNMS\Enum\SensorType;
+
 //********* ADVA FSP3000 R7 Series
 
 $multiplier = 1;
 $divisor = 10;
 
 foreach ($pre_cache['adva_fsp3kr7'] as $index => $entry) {
-    if ($entry['entityFacilityAidString'] and $entry['pmSnapshotCurrentInputPower']) {
+    if ($entry['entityFacilityAidString'] && $entry['pmSnapshotCurrentInputPower']) {
         $oidRX = '.1.3.6.1.4.1.2544.1.11.7.7.2.3.1.2.' . $index;
         $descr = $entry['entityFacilityAidString'] . ' RX';
         $currentRX = $entry['pmSnapshotCurrentInputPower'] / $divisor;
@@ -31,7 +35,7 @@ foreach ($pre_cache['adva_fsp3kr7'] as $index => $entry) {
 
         discover_sensor(
             null,
-            'dbm',
+            SensorType::Dbm,
             $device,
             $oidRX,
             'pmSnapshotCurrentInputPower' . $index,
@@ -47,14 +51,14 @@ foreach ($pre_cache['adva_fsp3kr7'] as $index => $entry) {
         );
     }//End if Input Power
 
-    if ($entry['entityFacilityAidString'] and $entry['pmSnapshotCurrentOutputPower']) {
+    if ($entry['entityFacilityAidString'] && $entry['pmSnapshotCurrentOutputPower']) {
         $oidTX = '.1.3.6.1.4.1.2544.1.11.7.7.2.3.1.1.' . $index;
         $descr = $entry['entityFacilityAidString'] . ' TX';
         $currentTX = $entry['pmSnapshotCurrentOutputPower'] / $divisor;
 
         discover_sensor(
             null,
-            'dbm',
+            SensorType::Dbm,
             $device,
             $oidTX,
             'pmSnapshotCurrentOutputPower' . $index,

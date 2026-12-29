@@ -10,11 +10,61 @@ use App\Http\Controllers\Widgets\TransceiverTableController;
 use App\Models\Device;
 use App\Models\Port;
 use App\Models\Sensor;
+use App\Models\Transceiver;
 use LibreNMS\Tests\TestCase;
 use ReflectionMethod;
 
 class TransceiverTableWidgetTest extends TestCase
 {
+    public function testCiscoEntitySensorsMatchOnlyTheirOptic(): void
+    {
+        $controller = new TransceiverTableController;
+        $matches = new ReflectionMethod($controller, 'belongsToOptic');
+
+        // ios_2960x and iosxe_c9400x-svl discovery fixtures.
+        foreach ([[1062, 10152], [13072, 265]] as [$entity, $ifIndex]) {
+            $port = new Port(['ifIndex' => $ifIndex]);
+            $optic = new Transceiver(['entity_physical_index' => $entity]);
+            $port->setRelation('transceivers', collect([$optic]));
+            $sensor = $this->sensor([
+                'sensor_type' => 'cisco-entity-sensor',
+                'group' => 'transceiver',
+                'entPhysicalIndex_measured' => 'ports',
+                'entPhysicalIndex' => (string) $entity,
+            ]);
+            $this->assertTrue($matches->invoke($controller, $sensor, $port, $optic, collect()));
+
+            $port->ifIndex = $entity;
+            $optic->entity_physical_index = $entity + 1;
+            $this->assertFalse($matches->invoke($controller, $sensor, $port, $optic, collect()));
+        }
+    }
+
+    public function testArubaLanesUseZeroBasedColumns(): void
+    {
+        app()->setLocale('en');
+        $controller = new TransceiverTableController;
+        $lanes = new ReflectionMethod($controller, 'laneReadings');
+        $port = new Port;
+        $port->setRelation('device', new Device(['os' => 'arubaos-cx']));
+        $sensors = [];
+        foreach ([1, 2, 3, 4] as $lane) {
+            $sensors[] = $this->sensor([
+                'sensor_descr' => "1/1/36 Lane $lane RX Power",
+                'sensor_current' => -10 - $lane,
+            ]);
+        }
+        $result = $lanes->invoke($controller, $sensors, $port);
+        $this->assertSame([0, 1, 2, 3], array_keys($result));
+        $this->assertSame('-11.00 dBm', $result[0]['value']);
+        $this->assertSame('-14.00 dBm', $result[3]['value']);
+        $this->assertSame([0], array_keys($lanes->invoke($controller, [$sensors[0]], $port)));
+        $this->assertSame([3], array_keys($lanes->invoke($controller, [$sensors[3]], $port)));
+
+        $port->setRelation('device', new Device(['os' => 'junos']));
+        $this->assertSame([1], array_keys($lanes->invoke($controller, [$sensors[0]], $port)));
+    }
+
     public function testReadingsLanesAndRendering(): void
     {
         app()->setLocale('en');

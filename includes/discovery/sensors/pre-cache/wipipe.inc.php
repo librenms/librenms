@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * LibreNMS Sensor pre-cache module for the CradlePoint WiPipe
  *

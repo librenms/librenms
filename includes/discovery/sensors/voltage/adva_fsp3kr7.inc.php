@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * LibreNMS - ADVA device support - Voltage Sensors
  *
@@ -16,6 +18,8 @@
  * option) any later version.  Please see LICENSE.txt at the top level of
  * the source code distribution for details.
  **/
+
+use LibreNMS\Enum\SensorType;
 
 // *************************************************************
 // ***** Sensors for ADVA FSP3000 R7
@@ -34,7 +38,7 @@ if (is_array($pre_cache['adva_fsp3kr7_Card'])) {
 
             discover_sensor(
                 null,
-                'voltage',
+                SensorType::Voltage,
                 $device,
                 $oid,
                 'eqptPhysInstValuePsuVoltInp' . $index,

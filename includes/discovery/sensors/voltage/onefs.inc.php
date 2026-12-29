@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * onefs.inc.php
  *
@@ -23,7 +25,11 @@
  * @copyright  2017 Neil Lathwood
  * @author     Neil Lathwood <gh+n@laf.io>
  */
-echo 'OneFS: ';
+
+use Illuminate\Support\Facades\Log;
+use LibreNMS\Enum\SensorType;
+
+Log::info('OneFS: ', ['nlb' => true]);
 $oids = snmpwalk_cache_multi_oid($device, 'powerSensorTable', [], 'ISILON-MIB');
 
 foreach ($oids as $index => $entry) {
@@ -31,7 +37,7 @@ foreach ($oids as $index => $entry) {
         $descr = $entry['powerSensorDescription'];
         $oid = '.1.3.6.1.4.1.12124.2.55.1.4.' . $index;
         $current = $entry['powerSensorValue'];
-        discover_sensor(null, 'voltage', $device, $oid, $index, 'onefs', $descr, '1', '1', null, null, null, null, $current);
+        discover_sensor(null, SensorType::Voltage, $device, $oid, $index, 'onefs', $descr, '1', '1', null, null, null, null, $current);
     }
 }
 

@@ -8,24 +8,20 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::table('config', function (Blueprint $table) {
+        Schema::table('config', function (Blueprint $table): void {
             $table->mediumText('config_value')->change();
         });
     }
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {
-        Schema::table('config', function (Blueprint $table) {
+        Schema::table('config', function (Blueprint $table): void {
             $table->string('config_value', 512)->change();
         });
     }

@@ -33,6 +33,7 @@ use LibreNMS\Interfaces\Discovery\Sensors\WirelessMseDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessPowerDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessRateDiscovery;
 use LibreNMS\OS;
+use SnmpQuery;
 
 class EricssonTn extends OS implements
     WirelessMseDiscovery,
@@ -40,12 +41,15 @@ class EricssonTn extends OS implements
     WirelessPowerDiscovery,
     WirelessRateDiscovery
 {
-    public function discoverWirelessMSE()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessMSE(): array
     {
         $sensors = [];
 
         $data = snmpwalk_cache_oid($this->getDeviceArray(), 'xfModemEntry', [], 'XF-RADIOLINK-PTP-MODEM-MIB');
-        $ifname = $this->getCacheTable('entPhysicalName', 'ENTITY-MIB');
+        $ifname = SnmpQuery::cache()->walk('ENTITY-MIB::entPhysicalName')->pluck();
         foreach ($data as $index => $entry) {
             $sensors[] = new WirelessSensor(
                 WirelessSensorType::Mse,
@@ -53,7 +57,7 @@ class EricssonTn extends OS implements
                 '.1.3.6.1.4.1.193.81.3.4.2.1.1.1.15.' . $index,
                 'ericsson-tn',
                 $index,
-                'MSE RAU: ' . ($ifname[$index]['entPhysicalName'] ?? null),
+                'MSE RAU: ' . ($ifname[$index] ?? null),
                 null,
                 1,
                 10
@@ -63,12 +67,15 @@ class EricssonTn extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessRate()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessRate(): array
     {
         $sensors = [];
 
         $data = snmpwalk_cache_oid($this->getDeviceArray(), 'xfTermBitPipeCapacity', [], 'XF-RADIOLINK-PTP-TERMINAL-MIB');
-        $carrier = $this->getCacheTable('xfTermSysName', 'XF-RADIOLINK-PTP-TERMINAL-MIB');
+        $carrier = SnmpQuery::walk('XF-RADIOLINK-PTP-TERMINAL-MIB::xfTermSysName')->pluck();
         foreach ($data as $index => $entry) {
             $sensors[] = new WirelessSensor(
                 WirelessSensorType::Rate,
@@ -76,7 +83,7 @@ class EricssonTn extends OS implements
                 '.1.3.6.1.4.1.193.81.3.4.1.1.14.1.7.' . $index,
                 'ericsson-tn',
                 $index,
-                'Rate: ' . $carrier[$index]['xfTermSysName'],
+                'Rate: ' . ($carrier[$index] ?? ''),
                 null,
                 1000,
                 1
@@ -86,13 +93,16 @@ class EricssonTn extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessFrequency()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessFrequency(): array
     {
         $sensors = [];
 
         $data_tx = snmpwalk_cache_oid($this->getDeviceArray(), 'xfRFBaseTxFrequency', [], 'XF-RADIOLINK-PTP-RADIO-MIB');
         $data_rx = snmpwalk_cache_oid($this->getDeviceArray(), 'xfRFBaseRxFrequency', [], 'XF-RADIOLINK-PTP-RADIO-MIB');
-        $ifname = $this->getCacheTable('ifName', 'IF-MIB');
+        $ifname = SnmpQuery::cache()->walk('IF-MIB::ifName')->pluck();
         foreach ($data_tx as $index => $entry) {
             $sensors[] = new WirelessSensor(
                 WirelessSensorType::Frequency,
@@ -100,7 +110,7 @@ class EricssonTn extends OS implements
                 '.1.3.6.1.4.1.193.81.3.4.3.1.2.1.1.' . $index,
                 'ericsson-tn',
                 $index . 'tx',
-                'TX Frequency: ' . $ifname[$index]['ifName'],
+                'TX Frequency: ' . ($ifname[$index] ?? ''),
                 null,
                 1,
                 1000
@@ -113,7 +123,7 @@ class EricssonTn extends OS implements
                 '.1.3.6.1.4.1.193.81.3.4.3.1.2.1.2.' . $index,
                 'ericsson-tn',
                 $index . 'rx',
-                'RX Frequency: ' . $ifname[$index]['ifName'],
+                'RX Frequency: ' . ($ifname[$index] ?? ''),
                 null,
                 1,
                 1000
@@ -123,13 +133,16 @@ class EricssonTn extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessPower()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessPower(): array
     {
         $sensors = [];
 
         $data_tx = snmpwalk_cache_oid($this->getDeviceArray(), 'xfRFCurrentOutputPower', [], 'XF-RADIOLINK-PTP-RADIO-MIB');
         $data_rx = snmpwalk_cache_oid($this->getDeviceArray(), 'xfRFCurrentInputPower', [], 'XF-RADIOLINK-PTP-RADIO-MIB');
-        $ifname = $this->getCacheTable('ifName', 'IF-MIB');
+        $ifname = SnmpQuery::cache()->walk('IF-MIB::ifName')->pluck();
         foreach ($data_tx as $index => $entry) {
             $sensors[] = new WirelessSensor(
                 WirelessSensorType::Power,
@@ -137,7 +150,7 @@ class EricssonTn extends OS implements
                 '.1.3.6.1.4.1.193.81.3.4.3.1.3.1.1.' . $index,
                 'ericsson-tn',
                 $index . 'tx',
-                'Output power: ' . $ifname[$index]['ifName'],
+                'Output power: ' . ($ifname[$index] ?? ''),
             );
         }
         foreach ($data_rx as $index => $entry) {
@@ -147,7 +160,7 @@ class EricssonTn extends OS implements
                 '.1.3.6.1.4.1.193.81.3.4.3.1.3.1.10.' . $index,
                 'ericsson-tn',
                 $index . 'rx',
-                'Input power: ' . $ifname[$index]['ifName'],
+                'Input power: ' . ($ifname[$index] ?? ''),
                 null,
                 1,
                 10

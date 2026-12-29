@@ -98,9 +98,8 @@ You can add `@AUTO_HEIGHT@` and `@AUTO_WIDTH@` to the Image URL as parameters.
 
 Examples:
 
-- <http://librenms.example.com/graph.php?id=333%2C444&type=multiport_bits_separate&legend=no&absolute=1&from=-14200&width=@AUTO_WIDTH@&height=@AUTO_HEIGHT@>
+- <http://librenms.example.com/graph.php?id=333%2C444&type=multiport_bits&legend=no&absolute=1&from=-14200&width=@AUTO_WIDTH@&height=@AUTO_HEIGHT@>
 - <http://example.com/myimage.php?size=@AUTO_WIDTH@x@AUTO_HEIGHT@>
-
 
 ## Transceiver receive power
 
@@ -117,7 +116,8 @@ rows. Down ports remain visible; deleted ports are excluded.
 
 Columns Rx Power 0–3 are always available. Additional numbered lanes create
 extra columns. Junos lane numbers are taken from the discovery sensor index;
-explicit lane descriptions provide a fallback. One unnumbered receive sensor
+explicit lane descriptions provide a fallback. ArubaOS-CX lanes 1–4 appear
+in columns 0–3. The tooltip retains the original sensor description. One unnumbered receive sensor
 uses column 0. Numbered lanes take precedence over a port-level aggregate.
 Missing lanes show a dash; missing or ambiguous readings show N/A.
 
@@ -129,7 +129,8 @@ not an alert rule or notification status. Hover over a reading for its sensor
 description, last update, and limits. Refreshing the widget does not poll a device.
 
 The sensor must be a receive-direction dBm sensor mapped to the port by ifIndex,
-or by an explicit inventory association. Direction detection recognizes common
+or by an explicit inventory association. Cisco IOS and IOS-XE ENTITY-SENSOR
+readings use the transceiver's physical index. Direction detection recognizes common
 Rx/receive/input-power descriptions. Unrecognized labels or unmapped sensors
 require discovery support; the widget does not guess associations by port name.
 
