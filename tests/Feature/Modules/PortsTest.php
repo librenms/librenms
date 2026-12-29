@@ -45,6 +45,14 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 final class PortsTest extends InMemoryDbTestCase
 {
+    /** Port 1 passed 32 bits, port 2 did not. */
+    private const array IF_X_ENTRY = [
+        'ifName.1' => 'eth1', 'ifName.2' => 'eth2',
+        'ifHCInOctets.1' => '5000000000', 'ifHCInOctets.2' => '700',
+        'ifHCOutOctets.1' => '6000000000', 'ifHCOutOctets.2' => '800',
+        'ifHighSpeed.1' => '1000', 'ifHighSpeed.2' => '1000',
+    ];
+
     public function testDumpAndCleanupAreScopedToTheDevice(): void
     {
         $module = new Ports;
@@ -345,6 +353,43 @@ final class PortsTest extends InMemoryDbTestCase
         $module->poll($os, $store);
 
         $this->assertDatabaseHas('ports', ['port_id' => $port->port_id, 'deleted' => false, 'poll_time' => null]);
+    }
+
+    /**
+     * @param  array<string, string>  $answered  The ifXEntry values received before the walk timed out
+     */
+    #[DataProvider('interruptedIfXEntryWalks')]
+    public function testLegacyPollingSkipsAPollWhenTheIfXEntryWalkTimesOut(array $answered): void
+    {
+        $device = $this->legacyDevice();
+        $counters = $this->pollLegacyPorts($device, self::IF_X_ENTRY);
+        $polled = $device->ports()->toBase()->get()->all();
+
+        $this->assertSame([['5000000000', '6000000000'], ['700', '800']], $counters);
+
+        $this->travel(300)->seconds();
+        $this->assertSame([], $this->pollLegacyPorts($device, $answered, 'Timeout: No Response from udp:127.0.0.1:161'));
+        $this->assertEquals($polled, $device->ports()->toBase()->get()->all());
+
+        $this->travel(300)->seconds();
+        $this->assertSame($counters, $this->pollLegacyPorts($device, self::IF_X_ENTRY));
+    }
+
+    /** @return array<string, array{array<string, string>}> */
+    public static function interruptedIfXEntryWalks(): array
+    {
+        return [
+            'no answer' => [[]],
+            'timed out between the in and out counters' => [array_slice(self::IF_X_ENTRY, 0, 4)],
+            'timed out after the 64-bit counters' => [array_slice(self::IF_X_ENTRY, 0, 6)],
+        ];
+    }
+
+    public function testLegacyPollingUsesIfEntryForADeviceWithout64BitCounters(): void
+    {
+        $device = $this->legacyDevice();
+
+        $this->assertSame([['705032704', '1705032704'], ['700', '800']], $this->pollLegacyPorts($device, []));
     }
 
     /**
@@ -962,6 +1007,52 @@ final class PortsTest extends InMemoryDbTestCase
         $backend->allows('get')->andReturnUsing(fn (string $target, array $oids, SnmpConfig $config, SnmpQueryOptions $options): SnmpResponse => $respond(
             $options, $oids, fn (array $context, array $values): array => array_intersect_key($values, array_flip($oids)),
         ));
+    }
+
+    private function legacyDevice(): Device
+    {
+        $device = Device::factory()->create(['os' => 'generic']);
+        DeviceCache::setPrimary($device->device_id);
+        foreach ([1, 2] as $index) {
+            $device->ports()->create(['ifIndex' => $index, 'ifName' => "eth$index", 'ifDescr' => "Ethernet $index"]);
+        }
+
+        return $device;
+    }
+
+    /**
+     * Poll with the legacy module. The 32-bit counters in ifEntry are always answered.
+     *
+     * @param  array<string, string>  $ifXEntry
+     * @return list<array{string, string}> The in and out octets stored for each port
+     */
+    private function pollLegacyPorts(Device $device, array $ifXEntry, string $error = ''): array
+    {
+        $ifEntry = [
+            'ifDescr.1' => 'Ethernet 1', 'ifDescr.2' => 'Ethernet 2',
+            'ifType.1' => 'ethernetCsmacd', 'ifType.2' => 'ethernetCsmacd',
+            'ifAdminStatus.1' => 'up', 'ifAdminStatus.2' => 'up',
+            'ifOperStatus.1' => 'up', 'ifOperStatus.2' => 'up',
+            'ifInOctets.1' => '705032704', 'ifInOctets.2' => '700',
+            'ifOutOctets.1' => '1705032704', 'ifOutOctets.2' => '800',
+        ];
+        $backend = $this->mock(SnmpBackendInterface::class);
+        $backend->allows('walk')->andReturnUsing(fn (string $target, string $oid): SnmpResponse => match ($oid) {
+            'IF-MIB::ifXEntry' => new SnmpResponse($ifXEntry, $error, $error === '' ? 0 : 1),
+            'ifEntry' => new SnmpResponse($ifEntry),
+            default => new SnmpResponse(array_filter($ifEntry, fn (string $key): bool => str_starts_with($key, "$oid."), ARRAY_FILTER_USE_KEY)),
+        });
+        $stored = [];
+        $store = Mockery::mock(DataStorageInterface::class);
+        $store->allows('put')->andReturnUsing(function ($device, $name, $tags, $fields) use (&$stored): void {
+            $stored[] = [$fields['INOCTETS'], $fields['OUTOCTETS']];
+        });
+        $this->app->instance('Datastore', $store);
+
+        $attributes = DeviceCache::refresh($device->device_id)->toArray();
+        new LegacyPorts()->poll(OS::make($attributes), $store);
+
+        return $stored;
     }
 
     /** Count the queries of a poll that follows a poll of the same interfaces. */

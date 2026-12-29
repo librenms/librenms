@@ -4,6 +4,7 @@ use App\Facades\DeviceCache;
 use App\Facades\LibrenmsConfig;
 use App\Models\Eventlog;
 use LibreNMS\Enum\Severity;
+use LibreNMS\Ports\IfMibParser;
 use LibreNMS\Ports\PortFilter;
 use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\Util\Debug;
@@ -288,7 +289,13 @@ if ($device['os'] === 'f5' && (version_compare($device['version'], '11.2.0', '>=
         // For devices that are on the ports.ifXTable.broken_hardware list, try fetching ifAlias to have nice interface descriptions.
 
         if (! in_array(strtolower($device['hardware'] ?? ''), array_map(strtolower(...), (array) LibrenmsConfig::getOsSetting($device['os'], 'ports.ifXTable.broken_hardware', [])))) {
-            $port_stats = snmpwalk_cache_oid($device, 'ifXEntry', $port_stats, 'IF-MIB');
+            $ifXEntry = SnmpQuery::enumStrings()->walk('IF-MIB::ifXEntry');
+            if ($ifXEntry->hasConnectionError()) {
+                Log::warning('Device did not answer, ports were not polled: ' . trim($ifXEntry->stderr));
+
+                return;
+            }
+            $port_stats = IfMibParser::fromResponse($ifXEntry->valuesByIndex());
         } else {
             $port_stats = snmpwalk_cache_oid($device, 'ifAlias', $port_stats, 'IF-MIB', null, '-OQUst');
             $port_stats = snmpwalk_cache_oid($device, 'ifName', $port_stats, 'IF-MIB', null, '-OQUst');
