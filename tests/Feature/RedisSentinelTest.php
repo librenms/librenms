@@ -14,7 +14,7 @@ final class RedisSentinelTest extends TestCase
     {
         parent::setUp();
 
-        if (! getenv('REDIS_SENTINEL_HOSTS')) {
+        if (! getenv('REDIS_SENTINEL_HOSTS') || config('cache.default') !== 'redis') {
             $this->markTestSkipped('Needs the Sentinel settings from doc/Extensions/Redis-Sentinel.md');
         }
     }
@@ -33,7 +33,8 @@ final class RedisSentinelTest extends TestCase
         $this->assertTrue($lock->get());
         $this->assertFalse(Cache::lock('sentinel-test-lock', 60)->get());
         $this->assertTrue($lock->release());
-        $this->assertTrue(Cache::lock('sentinel-test-lock', 1)->get());
+        $this->assertTrue($lock->get());
+        $lock->release();
     }
 
     public function testSession(): void
