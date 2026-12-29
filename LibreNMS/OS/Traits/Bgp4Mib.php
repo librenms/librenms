@@ -127,7 +127,7 @@ trait Bgp4Mib
         }
 
         $values = $first->valuesByIndex();
-        if (! empty($oids)) {
+        if ($oids !== []) {
             SnmpQuery::context($context)->hideMib()->enumStrings()->numericIndex()->walk($oids)->valuesByIndex($values);
         }
 

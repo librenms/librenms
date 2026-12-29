@@ -54,13 +54,13 @@ readonly class CheckRrdStep implements Validation
 
             $total = count($rrd_files);
 
-            if (! empty($bad_step_files)) {
+            if ($bad_step_files !== []) {
                 return ValidationResult::fail(__('validation.validations.rrd.CheckRrdStep.fail', ['bad' => count($bad_step_files), 'total' => $total]))
                     ->setList(__('validation.validations.rrd.CheckRrdStep.list_bad_step_title'), $bad_step_files)
                     ->setFix('lnms maintenance:rrd-step all');
             }
 
-            if (! empty($bad_files)) {
+            if ($bad_files !== []) {
                 return ValidationResult::fail(__('validation.validations.rrd.CheckRrdStep.fail_bad_files', ['bad' => count($bad_files), 'total' => $total]))
                     ->setList(__('validation.validations.rrd.CheckRrdStep.list_bad_files_title'), $bad_files);
             }

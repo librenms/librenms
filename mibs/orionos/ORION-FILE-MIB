@@ -1,0 +1,358 @@
+-- *****************************************************************
+-- ORION-FILE-MIB.mib:  Orion File MIB file
+--
+-- March 2002
+--
+-- Copyright (c) 2002 by NAG LLC.
+-- All rights reserved.
+-- 
+-- *****************************************************************
+--
+
+ORION-FILE-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+        MODULE-IDENTITY,
+        OBJECT-TYPE,
+        IpAddress,
+        Gauge32,
+        Integer32
+                FROM SNMPv2-SMI
+        TruthValue,
+        DisplayString,
+        RowStatus
+                FROM SNMPv2-TC
+        MODULE-COMPLIANCE,
+        OBJECT-GROUP
+                FROM SNMPv2-CONF
+        orionMgmt
+                FROM ORION-SMI;
+
+orionFileMIB MODULE-IDENTITY
+        LAST-UPDATED "200203200000Z"
+        ORGANIZATION "NAG LLC."
+        CONTACT-INFO
+                " 
+                Tel: +7 (343) 379‒98‒38 
+
+                E-mail: support@nag.ru"
+        DESCRIPTION
+                "This module defines orion file mibs."
+        REVISION      "200203200000Z"
+        DESCRIPTION
+                "Initial version of this MIB module."
+        ::= { orionMgmt 11}
+
+orionFileMIBObjects OBJECT IDENTIFIER ::= { orionFileMIB 1 }
+
+orionFileTransTable OBJECT-TYPE
+        SYNTAX SEQUENCE OF OrionFileTransEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "list of file transfer parameters."
+        ::= { orionFileMIBObjects 1 }
+        
+orionFileTransEntry OBJECT-TYPE
+        SYNTAX OrionFileTransEntry
+        MAX-ACCESS not-accessible
+        STATUS current
+        DESCRIPTION
+            "Entry of file transfer parameters."
+        INDEX { orionFileTransIndex }
+        ::= { orionFileTransTable 1 }
+    
+OrionFileTransEntry ::=
+        SEQUENCE {
+        orionFileTransIndex Integer32,
+        orionFileTransMeans    INTEGER,
+        orionFileTransOperType INTEGER,
+        orionFileTransSrcFileName DisplayString,
+        orionFileTransDescFileName DisplayString,
+        orionFileTransServerAddr IpAddress,
+        orionFileTransResult INTEGER,
+        orionFileTransComplete TruthValue,
+        orionFileTransDataLength Gauge32,
+        orionFileTransEntryStatus RowStatus,
+        orionFileTransServerAddr6 OCTET STRING,
+        orionFileTransUserName DisplayString,
+        orionFileTransPassWord DisplayString,
+        orionFileTransFailedReason DisplayString,
+        orionFileTransFileType INTEGER,
+        orionFileTransServerPort Integer32,
+        orionFileTransPortType  INTEGER
+        }
+    
+orionFileTransIndex OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "A value unique idenify the entry in the file transfer table.
+            the index is assigned by agent random."
+        ::= { orionFileTransEntry 1 }
+    
+orionFileTransMeans     OBJECT-TYPE
+        SYNTAX     INTEGER{
+                 tftp(1),
+                 xmodem(2),
+                 other(3)
+        }
+        MAX-ACCESS read-create
+        STATUS     current
+        DESCRIPTION
+                "The way to be used for any copy. Transport file by xmodem work in 
+                 only in outband.other(3) mean transfer file by a way other than tftp(1) 
+                 and xmodem(2)"
+        DEFVAL  { tftp }
+        ::= { orionFileTransEntry 2 }
+    
+orionFileTransOperType OBJECT-TYPE
+        SYNTAX INTEGER {
+            upload(1),      -- upload a file to the board
+            download(2),    -- download file frome the board
+            synchronize(3)  -- synchronize file 
+        }
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "This object can be used for specifying the file transfer
+            operation type, upload or download. using tftp service 
+            file transfer can implemente between the station and agent.
+            in current agent,if synchronizing file,this object has no weight."
+        ::= { orionFileTransEntry 3 }
+    
+orionFileTransSrcFileName OBJECT-TYPE
+        SYNTAX DisplayString
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "This object tell the tftp client to know the file name
+            required to be received in tftp transfer mode;and send the file name list 
+            which separate with '\t' to synchronizing server."
+        ::= { orionFileTransEntry 4 }
+        
+orionFileTransDescFileName OBJECT-TYPE
+        SYNTAX DisplayString
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "File name the file will save as. The object has no weight to file synchronizing."
+        ::= { orionFileTransEntry 5 }        
+    
+orionFileTransServerAddr OBJECT-TYPE
+        SYNTAX IpAddress
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "This object tell the address of transfer destination
+            when required for file transmittion. "
+        ::= { orionFileTransEntry 6 }
+    
+orionFileTransResult OBJECT-TYPE
+        SYNTAX INTEGER {
+            success(1),
+            failure(2),
+            parametersIllegel(3),
+            timeout(4)
+        }
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "While the status of this entry is completed, this field of this
+            entry is valid, and carry the operation result of file transfer."
+        ::= { orionFileTransEntry 7 }
+        
+orionFileTransComplete OBJECT-TYPE
+        SYNTAX TruthValue
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "while the file transfer of use parameters stored by this entry is
+            completed the value of this field will be true(1), and if not completed
+            false(2)."
+        ::= { orionFileTransEntry 8 }
+
+orionFileTransDataLength OBJECT-TYPE
+        SYNTAX Gauge32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "the file length transferred, after the transfer is complete, this
+            value is come to valid -- the valude of field orionFileTransComplete
+            is true(1)."
+        ::= { orionFileTransEntry 9 }
+    
+orionFileTransEntryStatus OBJECT-TYPE
+        SYNTAX RowStatus
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "entry status of this entry. and the means in this enviraments can
+            reffer to the text-convention definition of the RowStatus."
+        ::= { orionFileTransEntry 10 }
+
+orionFileTransServerAddr6 OBJECT-TYPE
+        SYNTAX OCTET STRING (SIZE (16))
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "This object tell the ipv6 address of transfer destination
+            when required for file transmittion. "
+        ::= { orionFileTransEntry 11 }
+
+orionFileTransUserName OBJECT-TYPE
+        SYNTAX DisplayString
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "UserName"
+        ::= { orionFileTransEntry 12 }
+
+orionFileTransPassWord OBJECT-TYPE
+        SYNTAX DisplayString
+        MAX-ACCESS read-create
+        STATUS current
+        DESCRIPTION
+            "password"
+        ::= { orionFileTransEntry 13 }
+
+orionFileTransFailedReason OBJECT-TYPE
+        SYNTAX DisplayString
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "while upgrade failed, this fill tell the user why is failed"
+        ::= { orionFileTransEntry 14 }
+
+orionFileTransFileType OBJECT-TYPE
+        SYNTAX INTEGER {
+            software-version-file(1),
+            config-file(2),
+            log-file(3)
+        }
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "FileType
+             1 software-version-file,
+             2 config-file
+             3 log-file "
+        ::= { orionFileTransEntry 15 }
+
+orionFileTransServerPort OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "This object tell the port of transfer destination
+             when required for file transmittion."
+        ::= { orionFileTransEntry 16 }
+        
+orionFileTransPortType	OBJECT-TYPE
+        SYNTAX INTEGER{
+                       byInterfacePort(1), --transfer files by Interface Port.	
+                       byMgmtPort(2)     --transfer files by MGMT Port.			
+                      }
+        MAX-ACCESS read-write
+        STATUS 	   current
+        DESCRIPTION
+              "This object tell the port type of transfer destination
+                when required for file transmittion."
+        ::= { orionFileTransEntry 17 }
+			  
+--=========================================
+-- end orionFileTransTable 
+--=========================================
+
+orionFileSystemMaxRoom OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "the max room of file system in units of MB."
+        ::= { orionFileMIBObjects 2 }
+
+orionFileSystemAvailableRoom OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "the available room of file system in units of MB."
+        ::= { orionFileMIBObjects 3 }
+
+
+-- traps define here
+orionFileMIBTraps       OBJECT IDENTIFIER ::= { orionFileMIB 0 }
+
+orionFileSystemUpdateFailTrap  NOTIFICATION-TYPE
+        OBJECTS   {orionFileTransFailedReason}
+        STATUS current
+        DESCRIPTION
+   	    "This trap is generated when the software update failed."
+        ::= { orionFileMIBTraps 1 }
+
+
+-- conformance information
+
+orionFileMIBConformance OBJECT IDENTIFIER ::= { orionFileMIB 2 }
+orionFileMIBCompliances OBJECT IDENTIFIER ::= { orionFileMIBConformance 1 }
+orionFileMIBGroups      OBJECT IDENTIFIER ::= { orionFileMIBConformance 2 }
+
+
+-- compliance statements
+
+orionFileMIBCompliance MODULE-COMPLIANCE
+        STATUS  current
+        DESCRIPTION
+                "The compliance statement for entities which implement
+                the Orion File MIB"
+        MODULE  -- this module
+                MANDATORY-GROUPS { orionFileMIBGroup }
+                GROUP       orionFileTransMeansMIBGroup
+                DESCRIPTION
+                     "This group is mandatory only for those system which support
+                     other transport protocal but tftp."   
+        ::= { orionFileMIBCompliances 1 }
+        
+        
+-- units of conformance
+
+orionFileMIBGroup OBJECT-GROUP
+        OBJECTS {
+                orionFileTransIndex,
+                orionFileTransOperType,
+                orionFileTransSrcFileName,
+                orionFileTransDescFileName,
+                orionFileTransServerAddr,
+                orionFileTransResult,
+                orionFileTransComplete,
+                orionFileTransDataLength,
+                orionFileTransEntryStatus,
+                orionFileTransServerAddr6,
+                orionFileTransUserName,
+                orionFileTransPassWord,
+                orionFileTransFailedReason,
+                orionFileTransFileType,
+                orionFileTransServerPort,
+                orionFileTransPortType,
+                orionFileSystemMaxRoom,
+                orionFileSystemAvailableRoom
+        }
+        STATUS  current
+        DESCRIPTION
+                "A collection of objects providing file ability to a
+                Orion agent."
+        ::= { orionFileMIBGroups 1 }      
+        
+orionFileTransMeansMIBGroup OBJECT-GROUP
+        OBJECTS {
+            orionFileTransMeans
+        }
+        STATUS  current
+        DESCRIPTION
+                "A collection of objects providing orionFileTransMeans to a
+                Orion agent."
+        ::= { orionFileMIBGroups 2 }            
+        
+END

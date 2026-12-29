@@ -73,7 +73,7 @@ foreach ($oids as $index => $entry) {
     $oid = $entry['oid'];
     $descr = $entry['descr'];
 
-    if (! empty($tmp_snmp_multi) && gettype($tmp_snmp_multi[$oid]) === 'string') {
+    if ($tmp_snmp_multi !== [] && gettype($tmp_snmp_multi[$oid]) === 'string') {
         $tmp_data = explode(':', $tmp_snmp_multi[$oid]);
 
         $current = intval($tmp_data[1]);
