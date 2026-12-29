@@ -54,6 +54,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\Discovery\DiscoversSensors;
 use LibreNMS\Enum\SensorType;
+use LibreNMS\Exceptions\SnmpConnectionException;
 use LibreNMS\Interfaces\Discovery\BgpAddressFamilyDiscovery;
 use LibreNMS\Interfaces\Discovery\MacAccountingDiscovery;
 use LibreNMS\Interfaces\Discovery\MempoolsDiscovery;
@@ -74,6 +75,7 @@ use LibreNMS\OS;
 use LibreNMS\OS\Traits\CiscoCdpMib;
 use LibreNMS\OS\Traits\CiscoEntitySensorMib;
 use LibreNMS\OS\Traits\YamlOSDiscovery;
+use LibreNMS\Ports\IfMibParser;
 use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\Util\Bgp;
 use LibreNMS\Util\IP;
@@ -280,7 +282,7 @@ class Cisco extends OS implements
         $os = $this->getDevice()->os;
 
         // discover cellular device info
-        if ($os == 'ios' or $os == 'iosxe') {
+        if ($os == 'ios' || $os == 'iosxe') {
             $cellData = SnmpQuery::hideMib()->walk('CISCO-WAN-3G-MIB::c3gGsmIdentityTable');
             $baseIndex = $inventory->max('entPhysicalIndex'); // maintain compatability with buggy old code
 
@@ -333,7 +335,6 @@ class Cisco extends OS implements
     }
 
     /**
-     * Discover processors.
      * Returns a Collection of Processor models that have been discovered
      *
      * @return Collection<Processor>
@@ -398,7 +399,7 @@ class Cisco extends OS implements
             }
         }
 
-        if (empty($processors)) {
+        if ($processors === []) {
             // fallback for pre-12.0 IOS and PIX without CISCO-PROCESS-MIB
             $processors[] = new Processor([
                 'processor_type' => 'ios',
@@ -696,12 +697,21 @@ class Cisco extends OS implements
         $instances = new Collection;
 
         //get Cisco stpxSpanningTreeType
-        $stpxSpanningTreeType = SnmpQuery::enumStrings()->hideMib()->get('CISCO-STP-EXTENSIONS-MIB::stpxSpanningTreeType.0')->value();
+        $stpxSpanningTreeType = SnmpQuery::enumStrings()->hideMib()->get('CISCO-STP-EXTENSIONS-MIB::stpxSpanningTreeType.0')->throwIfConnectionError()->value();
 
         // attempt to discover context based vlan instances
         foreach ($vlans->isEmpty() ? [null] : $vlans as $vlan) {
             $vlan = (empty($vlan->vlan_vlan) || $vlan->vlan_vlan == '1') ? null : (string) $vlan->vlan_vlan;
-            $instance = parent::discoverStpInstances($vlan);
+            try {
+                $instance = parent::discoverStpInstances($vlan);
+            } catch (SnmpConnectionException $e) {
+                if ($vlan === null) {
+                    throw $e;
+                }
+
+                continue; // some devices never answer for certain VLANs
+            }
+
             if (isset($instance[0]) && $instance[0]->protocolSpecification == 'unknown') {
                 $instance[0]->protocolSpecification = $stpxSpanningTreeType;
             }
@@ -1127,7 +1137,7 @@ class Cisco extends OS implements
             }
         }
 
-        return empty($fdb) ? parent::discoverFdbTable() : new Collection($fdb);
+        return $fdb === [] ? parent::discoverFdbTable() : new Collection($fdb);
     }
 
     public function discoverVlanPorts(Collection $vlans): Collection
@@ -1324,7 +1334,7 @@ class Cisco extends OS implements
                 'bgpPeerOutUpdates' => 'cbgpPeer2OutUpdates',
                 'bgpPeerInTotalMessages' => 'cbgpPeer2InTotalMessages',
                 'bgpPeerOutTotalMessages' => 'cbgpPeer2OutTotalMessages',
-            ]))->map(function (array $row, int|string $index) use ($context, $vrfId): ?BgpPeer {
+            ], 'CISCO-BGP4-MIB::cbgpPeer2Table'))->map(function (array $row, int|string $index) use ($context, $vrfId): ?BgpPeer {
                 $parts = explode('.', (string) $index);
                 $address = Bgp::shiftInetAddress($parts, 0, $zone);
 
@@ -1452,7 +1462,7 @@ class Cisco extends OS implements
             'AdvertisedPrefixes' => "{$table}AdvertisedPrefixes",
             'SuppressedPrefixes' => "{$table}SuppressedPrefixes",
             'WithdrawnPrefixes' => "{$table}WithdrawnPrefixes",
-        ]);
+        ], $typedAddress ? 'CISCO-BGP4-MIB::cbgpPeer2AddrFamilyPrefixTable' : 'CISCO-BGP4-MIB::cbgpPeerAddrFamilyPrefixTable');
 
         $families = new Collection;
         foreach ($rows as $index => $counters) {
@@ -1776,5 +1786,46 @@ class Cisco extends OS implements
                 ['value' => 6, 'generic' => 2, 'descr' => 'notFunctioning'],
             ],
         };
+    }
+
+    protected function discoverPortData(): array
+    {
+        $rows = parent::discoverPortData();
+        $cisco = SnmpQuery::enumStrings()->walk([
+            'CISCO-VLAN-MEMBERSHIP-MIB::vmVlan',
+            'CISCO-VTP-MIB::vlanTrunkPortEncapsulationOperType', 'CISCO-VTP-MIB::vlanTrunkPortNativeVlan',
+            'CISCO-PAGP-MIB::pagpProtocolConfigTable', 'CISCO-PAGP-MIB::pagpEtherChannelTable',
+        ])->throwIfFailed()->valuesByIndex();
+
+        foreach ($rows as $index => &$row) {
+            $values = $cisco[$index] ?? [];
+            if (isset($values['CISCO-VTP-MIB::vlanTrunkPortEncapsulationOperType'])) {
+                $encapsulation = $values['CISCO-VTP-MIB::vlanTrunkPortEncapsulationOperType'];
+                $row['ifTrunk'] = $encapsulation === 'notApplicable' ? null : $encapsulation;
+                if ($row['ifTrunk'] !== null && isset($values['CISCO-VTP-MIB::vlanTrunkPortNativeVlan'])) {
+                    $row['ifVlan'] = $values['CISCO-VTP-MIB::vlanTrunkPortNativeVlan'];
+                }
+            }
+            if (isset($values['CISCO-VLAN-MEMBERSHIP-MIB::vmVlan'])) {
+                $row['ifVlan'] = $values['CISCO-VLAN-MEMBERSHIP-MIB::vmVlan'];
+            }
+            $row = IfMibParser::map($values, [
+                'pagpOperationMode' => 'CISCO-PAGP-MIB::pagpOperationMode',
+                'pagpPortState' => 'CISCO-PAGP-MIB::pagpPortState',
+                'pagpPartnerDeviceId' => 'CISCO-PAGP-MIB::pagpPartnerDeviceId',
+                'pagpPartnerLearnMethod' => 'CISCO-PAGP-MIB::pagpPartnerLearnMethod',
+                'pagpPartnerIfIndex' => 'CISCO-PAGP-MIB::pagpPartnerIfIndex',
+                'pagpPartnerGroupIfIndex' => 'CISCO-PAGP-MIB::pagpPartnerGroupIfIndex',
+                'pagpEthcOperationMode' => 'CISCO-PAGP-MIB::pagpEthcOperationMode',
+                'pagpDeviceId' => 'CISCO-PAGP-MIB::pagpDeviceId',
+                'pagpGroupIfIndex' => 'CISCO-PAGP-MIB::pagpGroupIfIndex',
+            ]) + $row;
+            // Only pagpOn runs the protocol. Clear the stored mode for manual and off.
+            if (($row['pagpEthcOperationMode'] ?? 'pagpOn') !== 'pagpOn') {
+                $row['pagpOperationMode'] = null;
+            }
+        }
+
+        return $rows;
     }
 }

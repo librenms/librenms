@@ -3,7 +3,9 @@ group: huawei
 text: 'Huawei SmartAX'
 type: network
 icon: huawei
-ifname: true
+ports:
+    label:
+        source: ifName
 mib_dir: huawei
 over:
     - { graph: device_bits, text: 'Device Traffic' }

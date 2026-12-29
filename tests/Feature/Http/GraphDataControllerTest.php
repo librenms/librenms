@@ -18,7 +18,7 @@ use LibreNMS\Tests\TestCase;
 use Mockery;
 use Spatie\Permission\Models\Role;
 
-class GraphDataControllerTest extends TestCase
+final class GraphDataControllerTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -151,7 +151,7 @@ class GraphDataControllerTest extends TestCase
         $device = Device::factory()->create();
 
         $this->actingAs($this->adminUser())
-            ->getJson("/graph-data?type=device_poller_perf&device=$device->device_id")
+            ->getJson("/graph-data?type=device_ucd_load&device=$device->device_id")
             ->assertNotFound();
     }
 

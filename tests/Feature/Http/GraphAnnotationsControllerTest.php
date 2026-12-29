@@ -17,7 +17,7 @@ use LibreNMS\Enum\AlertLogState;
 use LibreNMS\Tests\TestCase;
 use Spatie\Permission\Models\Role;
 
-class GraphAnnotationsControllerTest extends TestCase
+final class GraphAnnotationsControllerTest extends TestCase
 {
     use RefreshDatabase;
 

@@ -2,6 +2,7 @@
 
 namespace App\View\Components\Device\Overview;
 
+use App\Facades\LibrenmsConfig;
 use App\Models\Device;
 use Closure;
 use Illuminate\Contracts\View\View;
@@ -41,7 +42,6 @@ class Vulnerabilities extends Component
 
     public function shouldRender(): bool
     {
-        // Hide the box unless the user may view vulnerabilities (admins and global-read qualify).
-        return Gate::allows('vulnerability.view');
+        return LibrenmsConfig::get('nvd.enabled') && Gate::allows('vulnerability.view');
     }
 }

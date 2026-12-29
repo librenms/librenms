@@ -22,7 +22,7 @@ use LibreNMS\Util\Dns;
 use LibreNMS\Util\IP;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-class HostSummaryTest extends SearchTestCase
+final class HostSummaryTest extends SearchTestCase
 {
     /**
      * @return array<string, array{string, string, string, string, int}>

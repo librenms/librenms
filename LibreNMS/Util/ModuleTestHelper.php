@@ -60,9 +60,6 @@ class ModuleTestHelper
      */
     private array $exclude_from_all = ['arp-table', 'availability', 'fdb-table'];
 
-    /**
-     * ModuleTester constructor.
-     */
     public function __construct(private readonly ModuleList $modules, string $os, string $variant = '')
     {
         // preset the file names
@@ -138,13 +135,13 @@ class ModuleTestHelper
 
                 $data_modules = array_keys($decoded);
 
-                if (empty($modules)) {
+                if ($modules === []) {
                     $valid_modules = $data_modules;
                 } else {
                     $valid_modules = array_intersect($modules, $data_modules);
                 }
 
-                if (empty($valid_modules)) {
+                if ($valid_modules === []) {
                     continue;  // no test data for selected modules
                 }
 
@@ -155,7 +152,7 @@ class ModuleTestHelper
                         self::resolveModuleDependencies($valid_modules),
                     ];
                 } catch (InvalidModuleException $e) {
-                    throw new InvalidModuleException('Invalid module ' . $e->getMessage() . " in $os $variant");
+                    throw new InvalidModuleException('Invalid module ' . $e->getMessage() . " in $os $variant", $e->getCode(), $e);
                 }
             }
 

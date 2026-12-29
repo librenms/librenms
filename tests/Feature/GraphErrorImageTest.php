@@ -15,7 +15,7 @@ use LibreNMS\Exceptions\NoGraphData;
 use LibreNMS\Tests\TestCase;
 use LibreNMS\Util\Graph;
 
-class GraphErrorImageTest extends TestCase
+final class GraphErrorImageTest extends TestCase
 {
     public function test_dark_graphs_use_white_for_the_no_data_message_and_title(): void
     {

@@ -17,15 +17,7 @@ if (! isset($vars['log_stat'])) {
 
     return;
 }
-if ($vars['log_stat'] == 'bytes'
-          || $vars['log_stat'] == 'bytes_max'
-          || $vars['log_stat'] == 'bytes_mean'
-          || $vars['log_stat'] == 'bytes_median'
-          || $vars['log_stat'] == 'bytes_min'
-          || $vars['log_stat'] == 'bytes_mode'
-          || $vars['log_stat'] == 'bytes_range'
-          || $vars['log_stat'] == 'size'
-          || $vars['log_stat'] == 'error_size') {
+if (in_array($vars['log_stat'], ['bytes', 'bytes_max', 'bytes_mean', 'bytes_median', 'bytes_min', 'bytes_mode', 'bytes_range', 'size', 'error_size'])) {
     $unit_text = $vars['log_stat'] . ' Bytes';
 }
 else {

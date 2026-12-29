@@ -9,7 +9,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Laravel\Sanctum\PersonalAccessToken;
 use LibreNMS\Tests\DBTestCase;
 
-class ApiAccessControllerTest extends DBTestCase
+final class ApiAccessControllerTest extends DBTestCase
 {
     use DatabaseTransactions;
 

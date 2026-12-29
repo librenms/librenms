@@ -622,7 +622,7 @@ class PatchManager
         try {
             $response = Http::client()->timeout(120)->get($url);
         } catch (\Exception $exception) {
-            throw new PatchException("Could not download $description: {$exception->getMessage()}");
+            throw new PatchException("Could not download $description: {$exception->getMessage()}", $exception->getCode(), $exception);
         }
 
         if ($response->status() === 404) {

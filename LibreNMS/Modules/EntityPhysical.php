@@ -5,8 +5,10 @@ namespace LibreNMS\Modules;
 use App\Models\Device;
 use App\Models\EntPhysical;
 use App\Observers\ModuleModelObserver;
+use Illuminate\Support\Facades\Log;
 use LibreNMS\DB\SyncsModels;
 use LibreNMS\Enum\PollingMethodType;
+use LibreNMS\Exceptions\SnmpConnectionException;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Module;
 use LibreNMS\OS;
@@ -38,7 +40,13 @@ class EntityPhysical implements Module
      */
     public function discover(OS $os): void
     {
-        $inventory = $os->discoverEntityPhysical();
+        try {
+            $inventory = $os->discoverEntityPhysical();
+        } catch (SnmpConnectionException $e) {
+            Log::warning('Device did not answer, keeping the discovered inventory: ' . $e->getMessage());
+
+            return;
+        }
 
         ModuleModelObserver::observe(EntPhysical::class);
         $this->syncModels($os->getDevice(), 'entityPhysical', $inventory);

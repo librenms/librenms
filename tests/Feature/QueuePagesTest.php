@@ -20,7 +20,7 @@ use LibreNMS\Tests\TestCase;
 use Mockery\MockInterface;
 use Spatie\Permission\Models\Permission;
 
-class QueuePagesTest extends TestCase
+final class QueuePagesTest extends TestCase
 {
     use RefreshDatabase;
 

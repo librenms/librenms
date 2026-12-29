@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * LibreNMS Interface Modem Signal Strength dBm module for the CradlePoint WiPipe Platform
  *

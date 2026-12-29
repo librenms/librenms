@@ -11,7 +11,7 @@ use LibreNMS\Enum\SnmpQuickPrint;
 use LibreNMS\Enum\SnmpStringOutput;
 use LibreNMS\Tests\TestCase;
 
-class SnmpQueryOptionsTest extends TestCase
+final class SnmpQueryOptionsTest extends TestCase
 {
     public function testDefaultOptions(): void
     {

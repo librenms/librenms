@@ -6,7 +6,6 @@ nvd:
 group: cisco
 text: 'Cisco IOS-XR'
 type: network
-ifXmcbc: true
 icon: cisco
 mib_dir: cisco
 over:
@@ -33,7 +32,9 @@ discovery:
     -
         sysDescr:
             - 'IOS XR'
-bad_iftype:
-    - macSecControlledIF
-    - macSecUncontrolledIF
-    - opticalChannel
+ports:
+    exclude:
+        ifType:
+            - macSecControlledIF
+            - macSecUncontrolledIF
+            - opticalChannel

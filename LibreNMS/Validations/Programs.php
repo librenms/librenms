@@ -26,6 +26,7 @@
 
 namespace LibreNMS\Validations;
 
+use App\Facades\LibrenmsConfig;
 use App\Models\Config;
 use Illuminate\Support\Str;
 use LibreNMS\DB\Eloquent;
@@ -62,7 +63,21 @@ class Programs extends BaseValidation
             }
         }
 
+        $this->checkMtuPing($validator);
         $this->checkLegacySettings($validator);
+    }
+
+    /**
+     * The MTU test uses ping
+     */
+    public function checkMtuPing(Validator $validator): void
+    {
+        if (LibrenmsConfig::get('mtu_options.bytes') !== null && resolve(Binaries::class)->find('ping') === null) {
+            $validator->fail(
+                'ping location is incorrect or bin not installed, the MTU test needs it.',
+                'Install ping or, if it is installed somewhere else or under another name, add ' . self::envVariable('ping') . '=/path/to/ping to .env.'
+            );
+        }
     }
 
     /**

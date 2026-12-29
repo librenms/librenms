@@ -7,7 +7,7 @@ namespace LibreNMS\Tests\Unit\TimeSeries;
 use App\Data\TimeSeries\MetricIdentity;
 use LibreNMS\Tests\TestCase;
 
-class MetricIdentityTest extends TestCase
+final class MetricIdentityTest extends TestCase
 {
     public function test_it_can_be_instantiated_with_measurement_and_tags(): void
     {

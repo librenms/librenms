@@ -94,7 +94,7 @@ function c_echo($string, $enabled = true): void
 function inet6_ntop($ip): string|false
 {
     $l = strlen($ip);
-    if ($l === 4 or $l === 16) {
+    if ($l === 4 || $l === 16) {
         return inet_ntop(pack('A' . $l, $ip));
     }
 

@@ -110,7 +110,7 @@ class Secret extends BaseModel
      */
     protected function scopeHasAccess(Builder $query, User $user): Builder
     {
-        if (Gate::forUser($user)->allows('viewAll', Secret::class) || Gate::forUser($user)->allows('viewAll', Device::class)) {
+        if (Gate::forUser($user)->allows('viewAll', self::class) || Gate::forUser($user)->allows('viewAll', Device::class)) {
             return $query;
         }
 
@@ -120,7 +120,7 @@ class Secret extends BaseModel
                 $query->whereIntegerInRaw('devices.device_id', \Permissions::devicesForUser($user));
             });
 
-            if (! empty($defaultSecretIds)) {
+            if ($defaultSecretIds !== []) {
                 $query->orWhereIntegerInRaw('secrets.id', $defaultSecretIds);
             }
         });

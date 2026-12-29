@@ -128,12 +128,12 @@ readonly class AlertRules
             return $row;
         }, $rows);
 
-        $do_alert = ! empty($rows) !== $invert;
+        $do_alert = ($rows !== []) !== $invert;
         $now = Carbon::now();
 
         $faulting = [];
         if ($do_alert) {
-            if ($invert || empty($rows)) {
+            if ($invert || $rows === []) {
                 $faulting[''] = ['type' => null, 'id' => null, 'rows' => $rows];
             } else {
                 foreach ($rows as $row) {

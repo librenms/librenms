@@ -16,7 +16,7 @@ use LibreNMS\RRD\RrdProcess;
 use LibreNMS\Tests\TestCase;
 use Mockery;
 
-class RrdNameTest extends TestCase
+final class RrdNameTest extends TestCase
 {
     public function testPath(): void
     {

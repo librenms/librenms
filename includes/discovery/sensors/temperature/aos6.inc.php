@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use LibreNMS\Enum\SensorType;
 
 $aos6_temp_oids = snmpwalk_cache_multi_oid($device, 'chasChassisEntry', [], 'ALCATEL-IND1-CHASSIS-MIB', 'nokia/aos6', '-OQUse');
