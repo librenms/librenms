@@ -99,7 +99,7 @@ class HostExportController extends Controller
 
         return array_map(fn (HostRow $row): array => [
             $ips,
-            $row->mac instanceof Data\HostMac ? self::formatMac($row->mac->hex, $macFormat) : '',
+            $row->mac instanceof Data\HostMac ? $this->formatMac($row->mac->hex, $macFormat) : '',
             $row->mac instanceof Data\HostMac && LibrenmsConfig::get('mac_oui.enabled') ? Mac::parse($row->mac->hex)->vendor() : '',
             $this->portText($host->interface) ?: $host->device?->display,
             $row->location?->port?->device?->display,
@@ -117,7 +117,7 @@ class HostExportController extends Controller
         return $port instanceof Port ? trim($port->device?->display . ' ' . $port->getLabel()) : '';
     }
 
-    public static function formatMac(string $hex, string $format): string
+    private function formatMac(string $hex, string $format): string
     {
         return match ($format) {
             'dash' => implode('-', str_split($hex, 2)),

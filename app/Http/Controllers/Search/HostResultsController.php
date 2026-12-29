@@ -3,8 +3,7 @@
 /**
  * HostResultsController.php
  *
- * Network search results: one host as a summary, anything else as a list of hosts,
- * followed by the ports with a matching description
+ * Network search results: one host as a summary, anything else as a list of hosts
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -42,7 +41,6 @@ use LibreNMS\Util\IP;
 use LibreNMS\Util\IPv4;
 use LibreNMS\Util\Mac;
 use LibreNMS\Util\SearchTerm;
-use Throwable;
 
 class HostResultsController extends Controller
 {
@@ -51,32 +49,10 @@ class HostResultsController extends Controller
      */
     private const array LOCAL_NETWORKS = ['127.0.0.0/8', '169.254.0.0/16', '::1/128', 'fe80::/10'];
 
-    /** How many MACs the list of ports shows for each port */
-    private const int MACS_PER_PORT = 3;
-
     public function __invoke(HostSearchRequest $request, Dns $dns): JsonResponse
     {
         $this->authorize('viewAny', Port::class);
 
-        $response = $this->hostResults($request, $dns);
-
-        // the locations view is about one host only
-        if ($request->validated('view') === 'locations') {
-            return $response;
-        }
-
-        try {
-            return $this->withPorts($request, $response);
-        } catch (Throwable $e) {
-            // the hosts are still worth showing, the page says the ports are missing
-            report($e);
-
-            return response()->json([...$response->getData(true), 'ports_failed' => true]);
-        }
-    }
-
-    private function hostResults(HostSearchRequest $request, Dns $dns): JsonResponse
-    {
         $terms = $request->terms();
 
         // filters narrow a list, opening a host from that list asks for it directly
@@ -88,35 +64,6 @@ class HostResultsController extends Controller
         }
 
         return $this->listResponse($request);
-    }
-
-    /**
-     * Add the ports with a matching description, in place of the not found message when the search wasn't for an address
-     */
-    private function withPorts(HostSearchRequest $request, JsonResponse $response): JsonResponse
-    {
-        $ports = $request->portQuery()->build()
-            ?->paginate((int) ($request->validated('per_page') ?? HostSearchRequest::DEFAULT_PER_PAGE), pageName: 'ports_page')
-            ->withPath(route('search'))
-            ->appends($request->except('ports_page'));
-        if ($ports === null || $ports->total() === 0) {
-            return $response;
-        }
-
-        $data = $response->getData(true);
-        $isAddress = array_any($request->terms(), fn (SearchTerm $term): bool => $term->isIp() || $term->isFullMac());
-        if ($data['mode'] === 'not_found' && ! $isAddress) {
-            $data = ['mode' => 'ports', 'total' => 0, 'html' => ''];
-        }
-
-        return response()->json([...$data, 'ports' => [
-            'total' => $ports->total(),
-            'summary' => trans_choice('search.port_list.summary', $ports->total()),
-            'html' => view('search.ports', [
-                'ports' => $ports,
-                'hosts' => new PortHostLookup($request->user())->find($ports->getCollection()->pluck('port_id'), self::MACS_PER_PORT),
-            ])->render(),
-        ]]);
     }
 
     /**

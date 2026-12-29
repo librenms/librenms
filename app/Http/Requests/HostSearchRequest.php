@@ -3,7 +3,6 @@
 namespace App\Http\Requests;
 
 use App\Http\Controllers\Search\HostListQuery;
-use App\Http\Controllers\Search\PortDescriptionQuery;
 use App\Models\Port;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -29,7 +28,6 @@ class HostSearchRequest extends FormRequest
         return [
             'q' => 'nullable|string|max:8000', // room for a pasted list of addresses
             'page' => 'nullable|integer|min:1',
-            'ports_page' => 'nullable|integer|min:1',
             'sort' => 'nullable|in:ip,mac,seen',
             'dir' => 'nullable|in:asc,desc',
             'per_page' => ['nullable', 'integer', Rule::in(self::PER_PAGE)],
@@ -88,11 +86,6 @@ class HostSearchRequest extends FormRequest
     public function listQuery(): HostListQuery
     {
         return new HostListQuery($this->terms(), $this->filters(), $this->user());
-    }
-
-    public function portQuery(): PortDescriptionQuery
-    {
-        return new PortDescriptionQuery($this->terms(), $this->filters(), $this->user());
     }
 
     /**

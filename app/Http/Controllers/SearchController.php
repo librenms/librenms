@@ -75,7 +75,6 @@ class SearchController extends Controller
                     'fdb' => __('search.source.fdb'),
                     'interface' => __('search.source.interface'),
                     'device' => __('search.source.device'),
-                    'port' => __('search.source.port'),
                 ],
             ],
             [

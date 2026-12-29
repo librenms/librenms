@@ -51,7 +51,7 @@ readonly class HostListQuery
     /** Ignored everywhere: incomplete ARP and ND entries, and broadcast */
     public const JUNK_MACS = ['', '000000000000', 'ffffffffffff'];
 
-    public const array PORT_FILTERS = ['device_id', 'device.groups.id', 'port_id', 'ifAlias', 'ifType'];
+    private const array PORT_FILTERS = ['device_id', 'device.groups.id', 'port_id', 'ifAlias', 'ifType'];
 
     /**
      * @param  list<SearchTerm>  $terms  empty lists every host
@@ -550,15 +550,7 @@ readonly class HostListQuery
 
     private function isSourceSelected(string $source): bool
     {
-        return self::isSourceIn($this->filters, $source);
-    }
-
-    /**
-     * @param  array<string, array<string, mixed>>  $filters
-     */
-    public static function isSourceIn(array $filters, string $source): bool
-    {
-        $filter = $filters['source'] ?? [];
+        $filter = $this->filters['source'] ?? [];
         foreach ($filter as $op => $value) {
             $values = is_array($value) ? $value : explode(',', (string) $value);
             $listed = in_array($source, $values);
