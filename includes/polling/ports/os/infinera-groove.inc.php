@@ -3,5 +3,5 @@
 use LibreNMS\OS\InfineraGroove;
 
 if ($os instanceof InfineraGroove) {
-    $port_stats = $os->modifyPortData($port_stats);
+    $port_stats = $os->addClientPorts($port_stats);
 }

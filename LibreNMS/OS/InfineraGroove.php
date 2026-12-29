@@ -55,11 +55,16 @@ class InfineraGroove extends \LibreNMS\OS
         $device->serial = $data['shelf.1.0.0.0']['inventoryManufacturerNumber'] ?? null;
     }
 
+    protected function modifyPortData(array $rows): array
+    {
+        return $this->addClientPorts($rows);
+    }
+
     /**
      * @author     Nick Hilliard <nick@foobar.org>
      * @copyright  2019 Nick Hilliard
      */
-    public function modifyPortData(array $rows): array
+    public function addClientPorts(array $rows): array
     {
         foreach (['eth400g' => 400, 'eth100g' => 100, 'eth40g' => 40, 'eth10g' => 10, 'fc16g' => 16, 'fc8g' => 8] as $type => $speed) {
             $columns = ['ifAlias' => 'AliasName', 'ifOperStatus' => 'OperStatus'];
