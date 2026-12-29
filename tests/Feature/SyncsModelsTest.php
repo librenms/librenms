@@ -51,8 +51,8 @@ final class SyncsModelsTest extends TestCase
         $this->syncModels($device, $relationship, $this->discovered($existing, [$descrField => 'renamed', $warnField => 80]));
 
         $existing->refresh();
-        $this->assertSame('renamed', $existing->$descrField);
-        $this->assertNull($existing->$warnField);
+        $this->assertSame('renamed', $existing->{$descrField});
+        $this->assertNull($existing->{$warnField});
     }
 
     /**
@@ -65,7 +65,7 @@ final class SyncsModelsTest extends TestCase
 
         $this->syncModels($device, $relationship, $modelClass::factory()->make([$warnField => 42]));
 
-        $this->assertSame(42, $device->$relationship()->first()->$warnField);
+        $this->assertSame(42, $device->{$relationship}()->first()->{$warnField});
     }
 
     /**
@@ -79,8 +79,8 @@ final class SyncsModelsTest extends TestCase
 
         $filled = $this->fillNew($existing, $this->discovered($existing, [$descrField => 'renamed', $warnField => 80]));
 
-        $this->assertSame('renamed', $filled->$descrField);
-        $this->assertSame(60, $filled->$warnField);
+        $this->assertSame('renamed', $filled->{$descrField});
+        $this->assertSame(60, $filled->{$warnField});
     }
 
     public function testSensorDiscoveryKeepsCustomLimits(): void

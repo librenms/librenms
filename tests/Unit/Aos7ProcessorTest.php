@@ -10,7 +10,7 @@ use LibreNMS\OS;
 use LibreNMS\Tests\TestCase;
 use Mockery;
 
-class Aos7ProcessorTest extends TestCase
+final class Aos7ProcessorTest extends TestCase
 {
     public function testUnconfiguredChassisUsesLegacyCmmCpu(): void
     {

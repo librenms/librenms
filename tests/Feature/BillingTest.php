@@ -16,7 +16,7 @@ use LibreNMS\Billing;
 use LibreNMS\Tests\DBTestCase;
 use Spatie\Permission\Models\Role;
 
-class BillingTest extends DBTestCase
+final class BillingTest extends DBTestCase
 {
     use RefreshDatabase;
 

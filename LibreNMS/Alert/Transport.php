@@ -67,7 +67,7 @@ abstract class Transport implements TransportInterface
         foreach (preg_split('/\\r\\n|\\r|\\n/', $input, -1, PREG_SPLIT_NO_EMPTY) as $option) {
             if (Str::contains($option, '=')) {
                 [$k, $v] = explode('=', $option, 2);
-                $options[$k] = empty($replacements) ? trim($v) : SimpleTemplate::parse(trim($v), $replacements);
+                $options[$k] = $replacements === [] ? trim($v) : SimpleTemplate::parse(trim($v), $replacements);
             }
         }
 

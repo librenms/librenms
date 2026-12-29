@@ -35,7 +35,6 @@ use SnmpQuery;
 class MoxaEtherdevice extends OS implements ProcessorDiscovery
 {
     /**
-     * Discover processors.
      * Returns a Collection of Processor models that have been discovered
      *
      * @return Collection<Processor>
@@ -56,5 +55,21 @@ class MoxaEtherdevice extends OS implements ProcessorDiscovery
                 'processor_usage' => $value,
             ]),
         ]);
+    }
+
+    /**
+     * @author     rhinoau
+     */
+    protected function modifyPortData(array $rows): array
+    {
+        $aliases = SnmpQuery::numeric()->walk($this->getDevice()->sysObjectID . '.1.9.1.1.7')->throwIfConnectionError()->values();
+        foreach ($aliases as $oid => $alias) {
+            $index = (int) substr(strrchr($oid, '.'), 1);
+            if (isset($rows[$index])) {
+                $rows[$index]['ifAlias'] = $alias;
+            }
+        }
+
+        return $rows;
     }
 }

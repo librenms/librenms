@@ -9,7 +9,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use LibreNMS\Tests\TestCase;
 
-class DevicesSearchTest extends TestCase
+final class DevicesSearchTest extends TestCase
 {
     use RefreshDatabase;
 

@@ -34,7 +34,7 @@ use LibreNMS\Validations\Snmp;
 
 class ChecksController extends InstallationController implements InstallerStep
 {
-    protected $step = 'checks';
+    protected string $step = 'checks';
 
     /** @var array<int, array{name: string, version: string, required: string, ok: bool}>|null */
     private ?array $versions = null;

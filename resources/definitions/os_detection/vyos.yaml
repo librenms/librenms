@@ -2,7 +2,9 @@ os: vyos
 text: VyOS
 group: unix
 type: network
-ifname: true
+ports:
+    label:
+        source: ifName
 mib_dir: vyos
 sensors:
     sources:

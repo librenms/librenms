@@ -66,7 +66,7 @@ class Location extends BaseModel
      */
     public function hasCoordinates(): bool
     {
-        return ! (is_null($this->lat) || is_null($this->lng));
+        return ! is_null($this->lat) && ! is_null($this->lng);
     }
 
     /**

@@ -41,12 +41,12 @@ try {
 $app->data = $json_return['data'];
 
 $new_checks = [];
-if (isset($json_return['data']) and isset($json_return['data']['checks'])) {
+if (isset($json_return['data']) && isset($json_return['data']['checks'])) {
     $new_checks = array_keys($json_return['data']['checks']);
 }
 
 $new_debugs = [];
-if (isset($json_return['data']) and isset($json_return['data']['debugs'])) {
+if (isset($json_return['data']) && isset($json_return['data']['debugs'])) {
     $new_debugs = array_keys($json_return['data']['debugs']);
 }
 
@@ -82,7 +82,7 @@ $tags = ['name' => $name, 'app_id' => $app->app_id, 'rrd_def' => $rrd_def, 'rrd_
 app('Datastore')->put($device, 'app', $tags, $fields);
 
 // run_time is only present in version 1.1.0 and up
-if (isset($json_return['data']) and isset($json_return['data']['run_time']) and is_numeric($json_return['data']['run_time'])) {
+if (isset($json_return['data']) && isset($json_return['data']['run_time']) && is_numeric($json_return['data']['run_time'])) {
     $rrd_def = RrdDefinition::make()
         ->addDataset('data', 'GAUGE', 0);
 

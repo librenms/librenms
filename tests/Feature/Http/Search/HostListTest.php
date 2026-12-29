@@ -13,7 +13,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-class HostListTest extends SearchTestCase
+final class HostListTest extends SearchTestCase
 {
     public function testPartialMatchesAreListedPerHost(): void
     {

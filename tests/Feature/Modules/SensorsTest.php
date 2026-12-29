@@ -239,6 +239,7 @@ EOT;
         $existing('temperature', 'broken', 'broken');
         $existing('temperature', 'working', 'working');
         $existing('temperature', 'untagged', null);
+        $existing('temperature', 'converted', 'legacy');
         $existing('voltage', 'untagged', null);
         $state = $existing('state', 'broken', 'broken');
         $stateIndex = StateIndex::create(['state_name' => 'test']);
@@ -255,7 +256,7 @@ EOT;
         $module->discover($this->sourcesOs());
 
         // the untagged voltage is not of a class of the failed source
-        $this->assertSame(['state-broken', 'temperature-broken', 'temperature-new', 'temperature-untagged'], $this->device->sensors()->orderBy('sensor_class')->orderBy('sensor_index')->get()
+        $this->assertSame(['state-broken', 'temperature-broken', 'temperature-converted', 'temperature-new', 'temperature-untagged'], $this->device->sensors()->orderBy('sensor_class')->orderBy('sensor_index')->get()
             ->map(fn (Sensor $sensor): string => "$sensor->sensor_class-$sensor->sensor_index")->all());
         $this->assertSame('working', $this->device->sensors()->where('sensor_index', 'new')->value('sensor_source'));
         $this->assertSame(1, SensorToStateIndex::where('sensor_id', $state->sensor_id)->count());

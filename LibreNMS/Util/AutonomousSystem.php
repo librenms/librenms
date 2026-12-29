@@ -39,7 +39,7 @@ class AutonomousSystem
 
     public static function get(int|string $asn): self
     {
-        return app(AutonomousSystem::class, ['asn' => (int) $asn]);
+        return app(self::class, ['asn' => (int) $asn]);
     }
 
     /**

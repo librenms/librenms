@@ -1,7 +1,9 @@
 os: packetshaper
 text: 'Blue Coat PacketShaper'
 type: network
-ifname: true
+ports:
+    label:
+        source: ifName
 icon: bluecoat
 mib_dir: bluecoat
 over:

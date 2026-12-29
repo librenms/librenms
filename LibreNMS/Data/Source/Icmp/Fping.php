@@ -147,33 +147,6 @@ class Fping
     }
 
     /**
-     * Test MTU by sending a ping with a specific payload size.
-     *
-     * @param  string  $host  hostname or ip
-     * @param  int  $size  packet size in bytes (headers included)
-     * @param  AddressFamily|null  $address_family  ipv4 or ipv6
-     */
-    public function testMtu(string $host, int $size, ?AddressFamily $address_family = null): bool
-    {
-        $bytes = $size > 28 ? $size - 28 : $size;
-
-        $args = [
-            '-q',
-            '-b', (string) $bytes,
-            $host,
-        ];
-        $cmd = array_merge($this->fpingCommand($address_family), $args);
-
-        Log::debug('[MTU] ' . implode(' ', $cmd) . PHP_EOL);
-
-        $process = app()->make(Process::class, ['command' => $cmd]);
-        $process->disableOutput();
-        $process->run();
-
-        return $process->isSuccessful();
-    }
-
-    /**
      * Get the fping command for a given address family
      *
      * @return string[]

@@ -280,6 +280,7 @@
                 dataType: "json",
                 success: function (data) {
                     if (data.status === 'ok') {
+                        remove_placeholder();
                         widget_dom(data.extra);
                         updatePos(grid);
                         toastr.success(data.message);
@@ -295,6 +296,10 @@
 
     $(document).on( "click", "[data-widget-action='close']", function() {
         var widget_id = $(this).data('widget-id');
+        if (widget_id == 0) {
+            remove_placeholder();
+            return;
+        }
         $.ajax({
             type: 'DELETE',
             url: route('dashboard.widget.remove', widget_id),
@@ -328,6 +333,16 @@
 
 
 
+
+    /**
+     * The "Add a widget" placeholder (id 0) only exists client side, so remove it without a server request.
+     */
+    function remove_placeholder() {
+        var el = document.getElementById('0');
+        if (el) {
+            grid.removeWidget(el);
+        }
+    }
 
     function updatePos(grid) {
         @if ($dashboard->dashboard_id > 0)

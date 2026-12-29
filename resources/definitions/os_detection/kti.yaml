@@ -2,7 +2,9 @@ os: kti
 text: KTI
 type: network
 icon: kti
-ifname: true
+ports:
+    label:
+        source: ifName
 over:
     - { graph: device_bits, text: 'Device Traffic' }
 discovery:

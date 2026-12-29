@@ -57,8 +57,6 @@ class QueryBuilderFilter implements \JsonSerializable
     private readonly Schema $schema;
 
     /**
-     * QueryBuilderFilter constructor.
-     *
      * @param  string  $type  alert|group
      */
     public function __construct($type = 'alert')
@@ -138,7 +136,7 @@ class QueryBuilderFilter implements \JsonSerializable
                     ];
                 } elseif ($type === 'enum') {// format enums as radios
                     $values = explode(',', substr((string) $column_type, 4));
-                    $values = array_map(fn ($val): string => trim($val, "()' "), $values);
+                    $values = array_map(fn (string $val): string => trim($val, "()' "), $values);
 
                     $this->filter[$field] = [
                         'id' => $field,

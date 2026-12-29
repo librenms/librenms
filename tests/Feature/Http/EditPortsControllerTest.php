@@ -24,7 +24,7 @@ final class EditPortsControllerTest extends TestCase
 
         Role::findOrCreate('admin');
         Role::findOrCreate('user');
-        LibrenmsConfig::set('polling.selected_ports', false);
+        LibrenmsConfig::set('ports.selected_polling', false);
     }
 
     private function admin(): User
@@ -215,16 +215,16 @@ final class EditPortsControllerTest extends TestCase
         $device = Device::factory()->create(['os' => 'linux']);
         $this->port($device, ['ifIndex' => 1, 'ifOperStatus' => 'down']);
 
-        LibrenmsConfig::set('polling.selected_ports', true);
+        LibrenmsConfig::set('ports.selected_polling', true);
         $this->assertSame([1 => 'down'], $this->pollingStates($device));
 
-        LibrenmsConfig::set('os.linux.polling.selected_ports', false);
+        LibrenmsConfig::set('os.linux.ports.selected_polling', false);
         $this->assertSame([1 => 'polled'], $this->pollingStates($device));
 
         $device->setAttrib('selected_ports', 'true');
         $this->assertSame([1 => 'down'], $this->pollingStates($device));
 
-        LibrenmsConfig::forget('os.linux.polling.selected_ports');
+        LibrenmsConfig::forget('os.linux.ports.selected_polling');
     }
 
     public function testSearchAndFilters(): void
@@ -609,7 +609,7 @@ final class EditPortsControllerTest extends TestCase
 
     public function testRrdTuneSetting(): void
     {
-        LibrenmsConfig::set('rrdtool_tune', false);
+        LibrenmsConfig::set('ports.rrd_tune', false);
         $device = Device::factory()->create();
         $this->port($device, ['ifIndex' => 1, 'ifName' => 'eth0']);
         $this->port($device, ['ifIndex' => 2, 'ifName' => 'eth1']);

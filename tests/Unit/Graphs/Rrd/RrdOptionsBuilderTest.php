@@ -12,7 +12,7 @@ use App\Facades\LibrenmsConfig;
 use App\Graphs\Rrd\RrdOptionsBuilder;
 use LibreNMS\Tests\TestCase;
 
-class RrdOptionsBuilderTest extends TestCase
+final class RrdOptionsBuilderTest extends TestCase
 {
     public function test_it_autoscales_without_limits(): void
     {

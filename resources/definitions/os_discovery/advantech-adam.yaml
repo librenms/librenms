@@ -1,0 +1,37 @@
+modules:
+    os:
+        hardware: ADVANTECH-IO-COMMON-MIB::ioModuleIdentify.1
+        version: ADVANTECH-IO-COMMON-MIB::firmwareVersion.1
+    sensors:
+        state:
+            data:
+                -
+                    oid: ADVANTECH-IO-COMMON-MIB::diTable
+                    value: ADVANTECH-IO-COMMON-MIB::diValue
+                    num_oid: '.1.3.6.1.4.1.10297.101.1.5.1.1.11.{{ $index }}'
+                    descr: 'DI{{ ADVANTECH-IO-COMMON-MIB::diChannelIndex }}'
+                    group: 'Digital Input'
+                    state_name: diValue
+                    states:
+                        - { value: 0, descr: 'off', generic: 0 }
+                        - { value: 1, descr: 'on', generic: 0 }
+                    skip_values: # not on/off in counter and frequency mode
+                        -
+                            oid: ADVANTECH-IO-COMMON-MIB::diModeCode
+                            op: 'in_array'
+                            value: [2, 5]
+                -
+                    oid: ADVANTECH-IO-COMMON-MIB::doTable
+                    value: ADVANTECH-IO-COMMON-MIB::doValue
+                    num_oid: '.1.3.6.1.4.1.10297.101.1.6.1.1.11.{{ $index }}'
+                    descr: 'DO{{ ADVANTECH-IO-COMMON-MIB::doChannelIndex }}'
+                    group: 'Digital Output'
+                    state_name: doValue
+                    states:
+                        - { value: 0, descr: 'off', generic: 0 }
+                        - { value: 1, descr: 'on', generic: 0 }
+                    skip_values: # the remaining pulses in pulse output mode
+                        -
+                            oid: ADVANTECH-IO-COMMON-MIB::doModeCode
+                            op: '='
+                            value: 2

@@ -25,7 +25,7 @@ class DummyAdAuthorizer
     }
 }
 
-class LdapFilterSanitizationTest extends TestCase
+final class LdapFilterSanitizationTest extends TestCase
 {
     protected function setUp(): void
     {

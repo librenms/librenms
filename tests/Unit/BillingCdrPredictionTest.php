@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Collection;
 use LibreNMS\Billing;
 use LibreNMS\Tests\TestCase;
 
-class BillingCdrPredictionTest extends TestCase
+final class BillingCdrPredictionTest extends TestCase
 {
     public function testPreloadedHistoryUsesTheBillWindowAndLatestDuplicate(): void
     {

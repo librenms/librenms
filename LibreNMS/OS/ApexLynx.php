@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * ApexLynx.php
  * Trango Systems Apex Lynx Wireless Sensors for LibreNMS

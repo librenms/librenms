@@ -304,7 +304,7 @@ class EditPortsController
         $deviceSetting = $device->getAttrib('override_rrdtool_tune');
 
         return new ModuleStatus(
-            (bool) LibrenmsConfig::get('rrdtool_tune', false),
+            (bool) LibrenmsConfig::get('ports.rrd_tune', false),
             null,
             $deviceSetting === null ? null : $deviceSetting === 'true',
         );

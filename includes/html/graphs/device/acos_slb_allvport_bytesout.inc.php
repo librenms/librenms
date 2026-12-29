@@ -37,7 +37,7 @@ foreach ($components as $comp) {
     }
 }
 
-if (! empty($defs)) {
+if ($defs !== []) {
     $cdef = 'CDEF:total=' . $defs[0];
     for ($j = 1; $j < count($defs); $j++) {
         $cdef .= ',' . $defs[$j] . ',ADDNAN';

@@ -30,10 +30,12 @@ namespace LibreNMS\Tests\Unit\Data;
 use App\Data\TimeSeries\MetricIdentity;
 use App\Facades\LibrenmsConfig;
 use App\Models\Device;
+use Carbon\Carbon;
 use InfluxDB\Point;
 use LibreNMS\Data\Store\InfluxDB;
 use LibreNMS\Tests\TestCase;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\TestWith;
 
 #[Group('datastores')]
 final class InfluxDBStoreTest extends TestCase
@@ -77,8 +79,14 @@ final class InfluxDBStoreTest extends TestCase
         $this->assertCount(1, $log->getRecords());
     }
 
-    public function testSimpleWrite(): void
+    #[TestWith(['s', 's', 1700000000])]
+    #[TestWith(['n', 'n', '1700000000123456000'])]
+    #[TestWith(['server', 'n', null])]
+    public function testSimpleWrite(string $setting, string $precision, int|string|null $timestamp): void
     {
+        $this->travelTo(Carbon::createFromTimestampUTC('1700000000.123456'));
+        LibrenmsConfig::set('influxdb.precision', $setting);
+
         // Create a mock of the Random Interface
         $mock = \Mockery::mock(\InfluxDB\Database::class);
         $mock->shouldNotReceive('exists');
@@ -92,7 +100,7 @@ final class InfluxDBStoreTest extends TestCase
         $meta = ['device' => $device];
 
         $mock->shouldReceive('writePoints')
-            ->with(\Mockery::on(function ($points) use ($measurement, $tags, $fields, $device): bool {
+            ->with(\Mockery::on(function ($points) use ($measurement, $tags, $fields, $device, $timestamp): bool {
                 if (! is_array($points) || count($points) !== 1) {
                     return false;
                 }
@@ -101,8 +109,9 @@ final class InfluxDBStoreTest extends TestCase
                 return $point instanceof Point
                     && $point->getMeasurement() === $measurement
                     && $point->getTags() == (['hostname' => $device->hostname] + $tags)
-                    && $point->getFields() == $fields;
-            }), 's') // Expects second precision
+                    && $point->getFields() == $fields
+                    && $point->getTimestamp() === $timestamp;
+            }), $precision)
             ->once();
         $influx->write($measurement, $fields, $tags, $meta);
     }
@@ -144,6 +153,20 @@ final class InfluxDBStoreTest extends TestCase
                 && $points[0]->getFields() === ['state' => '"online"']), 's')
             ->once();
         $influx->write('testmeasure', ['state' => 'online', 'unknown' => 'U', 'empty' => ''], [], ['device' => new Device(['hostname' => 'testhost'])]);
+    }
+
+    public function testZeroTagValuesAreKeptAndEmptyTagValuesAreBlank(): void
+    {
+        $mock = \Mockery::mock(\InfluxDB\Database::class);
+        $influx = new InfluxDB($mock);
+        $tags = ['ifIndex' => 0, 'sensor_index' => '0', 'ifAlias' => null, 'ifName' => ''];
+        $expected = ['hostname' => 'testhost', 'ifIndex' => 0, 'sensor_index' => '0', 'ifAlias' => '_blank_', 'ifName' => '_blank_'];
+
+        $mock->shouldReceive('writePoints')
+            ->with(\Mockery::on(fn ($points): bool => $points[0] instanceof Point && $points[0]->getTags() === $expected), 's')
+            ->once();
+        $influx->write('testmeasure', ['value' => 1.0], $tags, ['device' => new Device(['hostname' => 'testhost'])]); // @phpstan-ignore argument.type (null tags are outside the contract but still sent by callers)
+        $influx->terminate();
     }
 
     public function testMetricIdentityTagsReplaceTheDeviceHostname(): void
