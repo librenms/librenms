@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
@@ -14,7 +16,7 @@ use App\Models\Transceiver;
 use LibreNMS\Tests\TestCase;
 use ReflectionMethod;
 
-class TransceiverTableWidgetTest extends TestCase
+final class TransceiverTableWidgetTest extends TestCase
 {
     public function testCiscoEntitySensorsMatchOnlyTheirOptic(): void
     {

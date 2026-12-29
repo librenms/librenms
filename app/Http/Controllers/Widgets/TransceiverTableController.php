@@ -83,7 +83,7 @@ class TransceiverTableController extends WidgetController
                 ->where('sensor_deleted', 0)
                 ->orderBy('sensor_descr')
                 ->get()
-                ->filter(fn ($sensor) => $this->isReceiveSensor($sensor));
+                ->filter(fn ($sensor): bool => $this->isReceiveSensor($sensor));
 
             $inventory = EntPhysical::where('device_id', $deviceId)
                 ->get(['entPhysicalIndex', 'entPhysicalContainedIn'])
@@ -114,7 +114,7 @@ class TransceiverTableController extends WidgetController
             }
         }
 
-        usort($rows, fn ($a, $b) => strnatcasecmp($a['device'], $b['device'])
+        usort($rows, fn (array $a, array $b): int => strnatcasecmp($a['device'], $b['device'])
             ?: strnatcasecmp($a['port'], $b['port']));
 
         sort($laneNumbers, SORT_NUMERIC);
@@ -163,7 +163,7 @@ class TransceiverTableController extends WidgetController
                 $readings[$lane] = [
                     'value' => __('widgets.transceiver-table.unavailable'), 'status' => __('widgets.transceiver-table.unknown'), 'background' => '#e5e7eb', 'foreground' => '#1f2937',
                     'tooltip' => $candidates === [] ? __('widgets.transceiver-table.no_sensor')
-                        : __('widgets.transceiver-table.ambiguous_lane') . ': ' . implode('; ', array_map(fn ($s) => (string) $s->sensor_descr, $candidates)),
+                        : __('widgets.transceiver-table.ambiguous_lane') . ': ' . implode('; ', array_map(fn ($s): string => (string) $s->sensor_descr, $candidates)),
                 ];
             }
         }
@@ -218,7 +218,7 @@ class TransceiverTableController extends WidgetController
         // The form sends an empty entry when all selections are cleared.
         return array_values(array_unique(array_filter(
             array_map(intval(...), (array) ($settings['selected_port_group'] ?? [])),
-            fn ($id) => $id > 0
+            fn (int $id): bool => $id > 0
         )));
     }
 
