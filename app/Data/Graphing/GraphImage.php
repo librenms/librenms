@@ -28,9 +28,9 @@ namespace App\Data\Graphing;
 
 use LibreNMS\Enum\ImageFormat;
 
-class GraphImage implements \Stringable
+readonly class GraphImage implements \Stringable
 {
-    public function __construct(public readonly ImageFormat $format, public readonly string $title, public readonly string $data)
+    public function __construct(public ImageFormat $format, public string $title, public string $data)
     {
     }
 

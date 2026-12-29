@@ -46,7 +46,7 @@ trait DellOpenManage
      */
     protected function dellChassis(string $name): string
     {
-        return trim((string) SnmpQuery::cache()->mibDir('dell')->get("MIB-Dell-10892::$name.1")->value());
+        return trim((string) SnmpQuery::cache()->mibDir('dell')->get("MIB-Dell-10892::$name.1")->throwIfConnectionError()->value());
     }
 
     /**
@@ -61,18 +61,18 @@ trait DellOpenManage
         $probes = [
             // table, class, reading oid, column prefix, divisor, filter
             ['coolingDeviceTable', SensorType::Fanspeed, '.1.3.6.1.4.1.674.10892.1.700.12.1.6', 'coolingDevice', 1, null],
-            ['amperageProbeTable', SensorType::Power, '.1.3.6.1.4.1.674.10892.1.600.30.1.6', 'amperageProbe', 1, fn ($entry) => ($entry['MIB-Dell-10892::amperageProbeType'] ?? null) == 26], // amperageProbeTypeIsSystemWatts
-            ['voltageProbeTable', SensorType::Voltage, '.1.3.6.1.4.1.674.10892.1.600.20.1.6', 'voltageProbe', 1000, fn ($entry) => ($entry['MIB-Dell-10892::voltageProbeType'] ?? null) != 16], // voltageProbeTypeIsDiscrete
+            ['amperageProbeTable', SensorType::Power, '.1.3.6.1.4.1.674.10892.1.600.30.1.6', 'amperageProbe', 1, fn ($entry): bool => ($entry['MIB-Dell-10892::amperageProbeType'] ?? null) == 26], // amperageProbeTypeIsSystemWatts
+            ['voltageProbeTable', SensorType::Voltage, '.1.3.6.1.4.1.674.10892.1.600.20.1.6', 'voltageProbe', 1000, fn ($entry): bool => ($entry['MIB-Dell-10892::voltageProbeType'] ?? null) != 16], // voltageProbeTypeIsDiscrete
             ['temperatureProbeTable', SensorType::Temperature, '.1.3.6.1.4.1.674.10892.1.700.20.1.6', 'temperatureProbe', 10, null],
         ];
 
         foreach ($probes as [$table, $type, $oid, $prefix, $divisor, $filter]) {
-            foreach (SnmpQuery::mibDir('dell')->walk("MIB-Dell-10892::$table")->valuesByIndex() as $index => $entry) {
+            foreach (SnmpQuery::mibDir('dell')->walk("MIB-Dell-10892::$table")->throwIfConnectionError()->valuesByIndex() as $index => $entry) {
                 if ($filter && ! $filter($entry)) {
                     continue;
                 }
 
-                $limit = fn (string $name) => is_numeric($value = $entry["MIB-Dell-10892::$prefix$name"] ?? null) ? $value / $divisor : null;
+                $limit = fn (string $name): int|float|null => is_numeric($value = $entry["MIB-Dell-10892::$prefix$name"] ?? null) ? $value / $divisor : null;
                 $sensors->push(new Sensor([
                     'poller_type' => 'snmp',
                     'sensor_class' => $type->value,
@@ -94,7 +94,7 @@ trait DellOpenManage
         }
 
         foreach (self::dellStateTables() as [$table, $oid, $status, $descr, $mib, $states]) {
-            $data = SnmpQuery::mibDir('dell')->walk("$mib::$table")->valuesByIndex();
+            $data = SnmpQuery::mibDir('dell')->walk("$mib::$table")->throwIfConnectionError()->valuesByIndex();
             $names = match ($status) {
                 'batteryState' => SnmpQuery::mibDir('dell')->walk("$mib::batteryConnectionControllerName")->pluck(),
                 'arrayDiskState' => SnmpQuery::mibDir('dell')->walk("$mib::arrayDiskEnclosureConnectionEnclosureName")->pluck(),

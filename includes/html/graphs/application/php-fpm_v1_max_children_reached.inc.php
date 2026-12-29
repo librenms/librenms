@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 $descr = 'Max Children Reached';
 $stat = 'max_children_reached';
 $unit_text = 'Per Second';

@@ -27,7 +27,7 @@ class LocationFactory extends Factory
      */
     public function withCoordinates()
     {
-        return $this->state(fn (array $attributes) => [
+        return $this->state(fn (array $attributes): array => [
             'lat' => $this->faker->latitude(),
             'lng' => $this->faker->longitude(),
         ]);

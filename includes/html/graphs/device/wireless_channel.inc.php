@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 $class = 'channel';
 $unit = '';
 $unit_long = 'Channel';

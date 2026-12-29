@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\Graphs\Rrd;
 
 use App\Data\Graphing\GraphOptions;
@@ -10,7 +12,7 @@ use App\Facades\LibrenmsConfig;
 use App\Graphs\Rrd\RrdOptionsBuilder;
 use LibreNMS\Tests\TestCase;
 
-class RrdOptionsBuilderTest extends TestCase
+final class RrdOptionsBuilderTest extends TestCase
 {
     public function test_it_autoscales_without_limits(): void
     {

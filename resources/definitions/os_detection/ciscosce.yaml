@@ -2,7 +2,9 @@ os: ciscosce
 group: cisco
 text: 'Cisco SCE'
 type: network
-ifname: true
+ports:
+    label:
+        source: ifName
 over:
     - { graph: device_bits, text: 'Device Traffic' }
     - { graph: device_processor, text: 'CPU Usage' }

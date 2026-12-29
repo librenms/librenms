@@ -52,6 +52,9 @@ class Os implements Module
         return [];
     }
 
+    /**
+     * @return PollingMethodType[]
+     */
     public function pollingMethods(Device $device): array
     {
         return [PollingMethodType::Snmp];
@@ -73,6 +76,7 @@ class Os implements Module
         ]);
 
         $os->discoverOS($device);
+        $os->discoverEntityMibOS();
 
         // reset type if user overrode it
         if ($device->getAttrib('override_device_type') && $device->isDirty('type')) {
@@ -151,11 +155,11 @@ class Os implements Module
 
         Log::info(trans('device.attributes.location') . ': ' . $device->location?->display());
         foreach (['hardware', 'version', 'features', 'serial'] as $attribute) {
-            if (isset($device->$attribute)) {
-                $device->$attribute = trim(preg_replace('/^[\x00-\x1F\x7F-\xFF]+/', '', $device->$attribute));
+            if (isset($device->{$attribute})) {
+                $device->{$attribute} = trim(preg_replace('/^[\x00-\x1F\x7F-\xFF]+/', '', $device->{$attribute}));
             }
             if ($device->isDirty($attribute)) {
-                Log::info(DeviceObserver::attributeChangedMessage($attribute, $device->$attribute, $device->getOriginal($attribute)));
+                Log::info(DeviceObserver::attributeChangedMessage($attribute, $device->{$attribute}, $device->getOriginal($attribute)));
             }
         }
 

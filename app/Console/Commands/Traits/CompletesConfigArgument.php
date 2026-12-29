@@ -38,9 +38,9 @@ trait CompletesConfigArgument
     {
         if ($name == 'setting') {
             return new DynamicConfig()->all()->keys()->filter(fn ($setting) => Str::startsWith($setting, $value))->all();
-        } elseif ($name == 'value') {
+        }
+        if ($name == 'value') {
             $config = new DynamicConfig()->get($previous);
-
             switch ($config->getType()) {
                 case 'select-dynamic':
                 case 'array-dynamic':

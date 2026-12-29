@@ -8,7 +8,7 @@ namespace App\Data\Graphing;
  */
 readonly class GraphViewOptions
 {
-    public const array STACKING = ['graph', 'stack', 'overlay'];
+    public const array STACKING = ['graph', 'stack', 'combined', 'unstacked'];
     public const array LINE_STYLES = ['stepped', 'linear', 'smooth'];
     public const array SCALES = ['graph', 'fit', 'log'];
     public const array COLUMNS = ['now', 'min', 'max', 'avg', 'p95'];
@@ -17,14 +17,14 @@ readonly class GraphViewOptions
     public const int MAX_HEIGHT = 2000;
     public const float MIN_WIDTH = 0.2;
     /** of one graph, shared in its address and never saved */
-    public const array ADDRESS = ['mirror', 'stacking', 'scale'];
+    public const array ADDRESS = ['split_axis', 'stacking', 'scale'];
     /** saved for all the graphs of a user */
     public const array PREFERENCES = ['range', 'line_style', 'columns', 'hidden_percentiles', 'width', 'height'];
 
     /**
      * @param  bool  $range  shade between the min and max of each line
-     * @param  bool  $mirror  draw inverted series below the axis, as the graph defines
-     * @param  string  $stacking  graph: as the graph defines, stack: everything on a side of the axis, overlay: nothing
+     * @param  bool  $split_axis  draw opposing series below zero, else above zero
+     * @param  string  $stacking  graph: as the graph defines, stack: by direction, combined: both sides together, unstacked: none
      * @param  string  $scale  graph: as the graph defines, fit: to the data, log: logarithmic
      * @param  list<string>  $columns  legend columns
      * @param  list<float>  $hidden_percentiles  legend columns of the percentiles of graphs the viewer hid, the others are shown
@@ -34,7 +34,7 @@ readonly class GraphViewOptions
      */
     public function __construct(
         public bool $range = true,
-        public bool $mirror = true,
+        public bool $split_axis = true,
         public string $stacking = 'graph',
         public string $scale = 'graph',
         public array $columns = self::DEFAULT_COLUMNS,
@@ -78,7 +78,7 @@ readonly class GraphViewOptions
      */
     private static function percentiles(mixed $value): array
     {
-        $percentiles = array_filter(is_array($value) ? $value : [], fn ($percentile) => is_numeric($percentile) && $percentile >= 0 && $percentile <= 100);
+        $percentiles = array_filter(is_array($value) ? $value : [], fn ($percentile): bool => is_numeric($percentile) && $percentile >= 0 && $percentile <= 100);
 
         return array_values(array_unique(array_map(floatval(...), $percentiles)));
     }
@@ -88,12 +88,21 @@ readonly class GraphViewOptions
      *
      * @param  array<string, mixed>  $query
      */
-    public function withAddress(array $query): self
+    public function withAddress(array $query, bool $defaultSplitAxis = true): self
     {
+        $splitAxisParam = $query['split_axis'] ?? null;
+        $splitAxis = $splitAxisParam === null
+            ? $defaultSplitAxis
+            : ! in_array((string) $splitAxisParam, ['0', 'no', 'false'], true);
+        $stacking = in_array($query['stacking'] ?? null, self::STACKING, true) ? $query['stacking'] : 'graph';
+        if ($splitAxis && $stacking === 'combined') {
+            $stacking = 'stack';
+        }
+
         return new self(
             range: $this->range,
-            mirror: ! in_array($query['mirror'] ?? '1', ['0', 'no', 'false'], true),
-            stacking: in_array($query['stacking'] ?? null, self::STACKING, true) ? $query['stacking'] : 'graph',
+            split_axis: $splitAxis,
+            stacking: $stacking,
             scale: in_array($query['scale'] ?? null, self::SCALES, true) ? $query['scale'] : 'graph',
             columns: $this->columns,
             hidden_percentiles: $this->hidden_percentiles,
@@ -106,9 +115,9 @@ readonly class GraphViewOptions
     /**
      * @return array<string, mixed> the options of one graph as they are when its address has none
      */
-    public static function addressDefaults(): array
+    public static function addressDefaults(bool $splitAxis = true): array
     {
-        return array_intersect_key(get_object_vars(new self), array_flip(self::ADDRESS));
+        return array_intersect_key(get_object_vars(new self(split_axis: $splitAxis)), array_flip(self::ADDRESS));
     }
 
     /**

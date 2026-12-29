@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature;
 
 use App\Models\Device;
@@ -162,7 +164,7 @@ final class PortDiscardsFilterTest extends DBTestCase
         $ids = $query->pluck('port_id')->all();
 
         return collect($this->ports)
-            ->filter(fn (Port $port) => in_array($port->port_id, $ids))
+            ->filter(fn (Port $port): bool => in_array($port->port_id, $ids))
             ->keys()
             ->sort()
             ->values()

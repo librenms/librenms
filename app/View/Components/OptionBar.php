@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\View\Components;
 
 use Illuminate\View\Component;
@@ -25,8 +27,6 @@ class OptionBar extends Component
     /**
      * Create a new component instance.
      *
-     * @param  string  $name
-     * @param  array  $options
      * @param  mixed  $selected
      */
     public function __construct(string $name = '', array $options = [], /**

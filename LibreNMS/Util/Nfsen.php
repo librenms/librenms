@@ -28,7 +28,7 @@ class Nfsen
      */
     private static function rrdDirs(): array
     {
-        return array_map(fn ($dir) => rtrim((string) $dir, '/') . '/', (array) LibrenmsConfig::get('nfsen_rrds', []));
+        return array_map(fn ($dir): string => rtrim((string) $dir, '/') . '/', (array) LibrenmsConfig::get('nfsen_rrds', []));
     }
 
     /**

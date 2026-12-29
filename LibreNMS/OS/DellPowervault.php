@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * DellPowervault.php
  *
@@ -57,6 +59,6 @@ class DellPowervault extends OS
             }
         }
 
-        return array_filter($values, fn ($value) => $value !== null);
+        return array_filter($values, fn ($value): bool => $value !== null);
     }
 }

@@ -19,7 +19,7 @@ abstract class VminfoGraph extends AbstractSeriesGraph
     {
         $vminfo = $this->findVminfo();
 
-        return $vminfo !== null && $this->canView($vminfo);
+        return $vminfo instanceof Vminfo && $this->canView($vminfo);
     }
 
     protected function validation(): array
@@ -31,7 +31,7 @@ abstract class VminfoGraph extends AbstractSeriesGraph
     {
         $vminfo = $this->findVminfo();
 
-        return new GraphPageContext($vminfo?->device, subtitle: $vminfo ? __('graph.vminfo.subtitle', ['name' => $vminfo->vmwVmDisplayName]) : null);
+        return new GraphPageContext($vminfo?->device, subtitle: $vminfo instanceof Vminfo ? __('graph.vminfo.subtitle', ['name' => $vminfo->vmwVmDisplayName]) : null);
     }
 
     public function getTitle(): string

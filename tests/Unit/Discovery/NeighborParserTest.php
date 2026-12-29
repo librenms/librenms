@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * NeighborParserTest.php
  *
@@ -159,7 +161,7 @@ final class NeighborParserTest extends TestCase
         $this->assertSame(42, $neighbor->localPortId);
 
         foreach ($expected as $property => $value) {
-            $this->assertSame($value, $neighbor->$property, "Neighbor $property is incorrect");
+            $this->assertSame($value, $neighbor->{$property}, "Neighbor $property is incorrect");
         }
     }
 

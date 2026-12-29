@@ -72,7 +72,7 @@ class IpsecTunnelsController extends Controller
 
         $tunnels = $device->ipsecTunnels()
             ->get()
-            ->map(function ($tunnel) {
+            ->map(function ($tunnel): array {
                 $statusLabel = match ($tunnel->tunnel_status) {
                     'active' => 'success',
                     'destroy' => 'danger',

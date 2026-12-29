@@ -1,6 +1,6 @@
 <?php
 
-$link_status = \SnmpQuery::get([
+$link_status = SnmpQuery::get([
     'CAMBIUM-PMP80211-MIB::cambiumLANModeStatus.0',
     'CAMBIUM-PMP80211-MIB::cambiumLANSpeedStatus.0',
     'CAMBIUM-PMP80211-MIB::cambiumLAN2ModeStatus.0',

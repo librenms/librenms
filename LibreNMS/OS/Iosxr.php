@@ -42,7 +42,7 @@ class Iosxr extends Shared\Cisco implements OSDiscovery
         $sensors = parent::discoverCiscoEntitySensors();
 
         return $sensors->merge($sensors
-            ->filter(fn (Sensor $sensor) => $sensor->sensor_class == 'power' && preg_match('/power [RT]x|[RT]x (Power|Lane)/i', $sensor->sensor_descr))
+            ->filter(fn (Sensor $sensor): bool => $sensor->sensor_class == 'power' && preg_match('/power [RT]x|[RT]x (Power|Lane)/i', $sensor->sensor_descr))
             ->map(function (Sensor $sensor) {
                 $dbm = $sensor->replicate()->fill([
                     'sensor_class' => 'dbm',
@@ -52,8 +52,8 @@ class Iosxr extends Shared\Cisco implements OSDiscovery
                 ]);
 
                 foreach (Sensor::LIMITS as $limit) {
-                    $value = $sensor->$limit === null ? null : UserFuncHelper::apply('mw_to_dbm', $sensor->$limit * 1000);
-                    $dbm->$limit = $value === null ? null : round($value, 3);
+                    $value = $sensor->{$limit} === null ? null : UserFuncHelper::apply('mw_to_dbm', $sensor->{$limit} * 1000);
+                    $dbm->{$limit} = $value === null ? null : round($value, 3);
                 }
 
                 return $dbm;

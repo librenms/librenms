@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * Validation.php
  *
@@ -37,8 +39,6 @@ interface Validation
 
     /**
      * If this validation is enabled or not.
-     *
-     * @return bool
      */
     public function enabled(): bool;
 }

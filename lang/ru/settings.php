@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'title' => 'Настройки',
     'readonly' => 'Установите в config.php, удалите из config.php для включения.',

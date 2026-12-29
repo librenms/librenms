@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 $rrd_filename = get_port_rrdfile_path($device['hostname'], $port['port_id'], 'xdsl2LineStatusActAtp');
 
 $rrd_list[0]['filename'] = $rrd_filename;

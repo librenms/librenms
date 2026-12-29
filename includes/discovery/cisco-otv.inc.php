@@ -137,7 +137,7 @@ if ($device['os_group'] == 'cisco') {
 
         // Add each adjacency to the array.
         if ($tblAdjacentDevName) {
-            foreach ((array) $tblAdjacentDevName as $key => $value) {
+            foreach ($tblAdjacentDevName as $key => $value) {
                 preg_match('/^1.3.6.1.4.1.9.9.810.1.3.1.1.4.(\d+).1.4.(\d+.\d+.\d+.\d+)$/', (string) $key, $matches);
                 $result = [];
                 $result['index'] = $matches[1];

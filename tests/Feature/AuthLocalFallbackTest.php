@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature;
 
 use App\Facades\LibrenmsConfig;
@@ -147,7 +149,7 @@ final class AuthLocalFallbackTest extends DBTestCase
             ) {
             }
 
-            public function authIsExternal()
+            public function authIsExternal(): bool
             {
                 return $this->external;
             }
@@ -155,7 +157,7 @@ final class AuthLocalFallbackTest extends DBTestCase
             /**
              * @param  array<string, mixed>  $credentials
              */
-            public function authenticate($credentials)
+            public function authenticate($credentials): bool
             {
                 if ($this->failing === 'authenticate') {
                     throw new \ErrorException("ldap_bind(): Unable to bind to server: Can't contact LDAP server");
@@ -170,7 +172,7 @@ final class AuthLocalFallbackTest extends DBTestCase
                 return true;
             }
 
-            public function userExists($username, $throw_exception = false)
+            public function userExists($username, $throw_exception = false): bool
             {
                 return isset($this->users[$username]);
             }
@@ -190,7 +192,7 @@ final class AuthLocalFallbackTest extends DBTestCase
             /**
              * @return array<string, mixed>|false
              */
-            public function getUser($user_id)
+            public function getUser($user_id): array|false
             {
                 return isset($this->users[$user_id]) ? ['username' => $user_id] : false;
             }

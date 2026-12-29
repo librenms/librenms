@@ -34,7 +34,7 @@ include 'includes/html/graphs/common.inc.php';
 $graph_params->scale_min = 0;
 
 $rrd_options[] = 'COMMENT:LTM Pool Members                               Now      Avg      Max\\n';
-$colours = array_merge(\App\Facades\LibrenmsConfig::get('graph_colours.mixed'), \App\Facades\LibrenmsConfig::get('graph_colours.manycolours'), \App\Facades\LibrenmsConfig::get('graph_colours.manycolours'));
+$colours = array_merge(App\Facades\LibrenmsConfig::get('graph_colours.mixed'), App\Facades\LibrenmsConfig::get('graph_colours.manycolours'), App\Facades\LibrenmsConfig::get('graph_colours.manycolours'));
 $count = 0;
 d_echo('<pre>');
 

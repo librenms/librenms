@@ -32,7 +32,6 @@ use Illuminate\Support\Collection;
 trait FrogfootResources
 {
     /**
-     * Discover processors.
      * Returns a Collection of Processor models that have been discovered
      *
      * @return Collection<Processor>

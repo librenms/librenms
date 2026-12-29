@@ -3,7 +3,9 @@ group: supermicro
 text: 'Supermicro Switch'
 type: network
 icon: supermicro
-ifname: true
+ports:
+    label:
+        source: ifName
 mib_dir: supermicro
 discovery:
     -

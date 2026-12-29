@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * SignalgridTest.php
  *
@@ -50,7 +52,7 @@ final class SignalgridTest extends TestCase
 
         $transport->deliverAlert(AlertData::testData($mock_device));
 
-        Http::assertSent(fn (Request $request) => $request->url() === 'https://api.signalgrid.co/v1/push'
+        Http::assertSent(fn (Request $request): bool => $request->url() === 'https://api.signalgrid.co/v1/push'
             && $request->method() === 'POST'
             && $request->data() === [
                 'client_key' => 'test-client-key',
@@ -79,7 +81,7 @@ final class SignalgridTest extends TestCase
 
         $transport->deliverAlert($alert_data);
 
-        Http::assertSent(fn (Request $request) => $request->data() === [
+        Http::assertSent(fn (Request $request): bool => $request->data() === [
             'client_key' => 'test-client-key',
             'channel' => 'test-channel',
             'title' => 'Testing transport from LibreNMS',
@@ -106,7 +108,7 @@ final class SignalgridTest extends TestCase
 
         $transport->deliverAlert($alert_data);
 
-        Http::assertSent(fn (Request $request) => $request->data() === [
+        Http::assertSent(fn (Request $request): bool => $request->data() === [
             'client_key' => 'test-client-key',
             'channel' => 'test-channel',
             'title' => 'Testing transport from LibreNMS',

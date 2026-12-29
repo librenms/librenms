@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 $ds_in = 'TotalRequests';
 $ds_out = 'TotalResponses';
 

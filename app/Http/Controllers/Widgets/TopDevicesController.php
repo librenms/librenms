@@ -87,11 +87,10 @@ class TopDevicesController extends WidgetController
     }
 
     /**
-     * @param  array|string  $headers
      * @param  Collection<int, mixed>  $rows
-     * @return array
+     * @return array<string, mixed[]|Collection<int, mixed>>
      */
-    private function formatData($headers, $rows)
+    private function formatData(string|array $headers, $rows): array
     {
         return [
             'headers' => (array) $headers,
@@ -100,7 +99,6 @@ class TopDevicesController extends WidgetController
     }
 
     /**
-     * @param  Builder  $query
      * @param  string  $left_table
      * @return Builder
      */
@@ -132,11 +130,10 @@ class TopDevicesController extends WidgetController
 
     /**
      * @param  Device  $device
-     * @param  string  $graph_type
      * @param  string|null  $url  graph link, defaults to the device overview
-     * @return array
+     * @return array<int, string>
      */
-    private function standardRow($device, $graph_type, ?string $url = null)
+    private function standardRow($device, string $graph_type, ?string $url = null): array
     {
         return [
             Url::deviceLink($device, $device->shortDisplayName()),
@@ -152,7 +149,7 @@ class TopDevicesController extends WidgetController
         ];
     }
 
-    private function getTrafficData($sort)
+    private function getTrafficData($sort): array
     {
         $settings = $this->getSettings();
 
@@ -167,19 +164,19 @@ class TopDevicesController extends WidgetController
             ->orderByRaw('SUM(ifInOctets_rate + ifOutOctets_rate) ' . $sort)
             ->limit($settings['device_count']);
 
-        $results = $query->get()->map(fn ($port) => $this->standardRow($port->device, 'device_bits'));
+        $results = $query->get()->map(fn ($port): array => $this->standardRow($port->device, 'device_bits'));
 
         return $this->formatData('Traffic', $results);
     }
 
-    private function getUptimeData($sort)
+    private function getUptimeData($sort): array
     {
         $settings = $this->getSettings();
 
         /** @var Builder $query */
         $query = $this->deviceQuery()->orderBy('uptime', $sort)->limit($settings['device_count']);
 
-        $results = $query->get()->map(function ($device) {
+        $results = $query->get()->map(function ($device): array {
             /** @var Device $device */
             return $this->standardRow($device, 'device_uptime', route('device.graphs', ['device' => $device->device_id, 'group' => 'system']));
         });
@@ -187,7 +184,7 @@ class TopDevicesController extends WidgetController
         return $this->formatData('Uptime', $results);
     }
 
-    private function getPingData($sort)
+    private function getPingData($sort): array
     {
         $settings = $this->getSettings();
 
@@ -196,7 +193,7 @@ class TopDevicesController extends WidgetController
             ->orderBy(DeviceStats::select('ping_rtt_last')->whereColumn('device_stats.device_id', 'devices.device_id'), $sort)
             ->limit($settings['device_count']);
 
-        $results = $query->get()->map(function ($device) {
+        $results = $query->get()->map(function ($device): array {
             /** @var Device $device */
             return $this->standardRow($device, 'device_icmp_perf', route('device.graphs', ['device' => $device->device_id, 'group' => 'poller']));
         });
@@ -204,7 +201,7 @@ class TopDevicesController extends WidgetController
         return $this->formatData('Response time', $results);
     }
 
-    private function getProcessorData($sort)
+    private function getProcessorData($sort): array
     {
         $settings = $this->getSettings();
 
@@ -213,12 +210,12 @@ class TopDevicesController extends WidgetController
             ->orderByRaw('AVG(`processor_usage`) ' . $sort)
             ->limit($settings['device_count']);
 
-        $results = $query->get()->map(fn ($port) => $this->standardRow($port->device, 'device_processor', route('device.health', ['device' => $port->device_id, 'metric' => 'processor'])));
+        $results = $query->get()->map(fn ($port): array => $this->standardRow($port->device, 'device_processor', route('device.health', ['device' => $port->device_id, 'metric' => 'processor'])));
 
         return $this->formatData('CPU Load', $results);
     }
 
-    private function getMemoryData($sort)
+    private function getMemoryData($sort): array
     {
         $settings = $this->getSettings();
 
@@ -227,18 +224,18 @@ class TopDevicesController extends WidgetController
             ->orderBy('mempool_perc', $sort)
             ->limit($settings['device_count']);
 
-        $results = $query->get()->map(fn ($port) => $this->standardRow($port->device, 'device_mempool', route('device.health', ['device' => $port->device_id, 'metric' => 'mempool'])));
+        $results = $query->get()->map(fn ($port): array => $this->standardRow($port->device, 'device_mempool', route('device.health', ['device' => $port->device_id, 'metric' => 'mempool'])));
 
         return $this->formatData('Memory usage', $results);
     }
 
-    private function getPollerData($sort)
+    private function getPollerData($sort): array
     {
         $settings = $this->getSettings();
 
         $query = $this->deviceQuery()->orderBy('last_polled_timetaken', $sort)->limit($settings['device_count']);
 
-        $results = $query->get()->map(function ($device) {
+        $results = $query->get()->map(function ($device): array {
             /** @var Device $device */
             return $this->standardRow($device, 'device_poller_perf', route('device.graphs', ['device' => $device->device_id, 'group' => 'poller']));
         });
@@ -246,7 +243,7 @@ class TopDevicesController extends WidgetController
         return $this->formatData('Poller duration', $results);
     }
 
-    private function getStorageData($sort)
+    private function getStorageData($sort): array
     {
         $settings = $this->getSettings();
 
@@ -262,7 +259,7 @@ class TopDevicesController extends WidgetController
             ->orderBy('storage_perc', $sort)
             ->limit($settings['device_count']);
 
-        $results = $query->get()->map(function ($storage) {
+        $results = $query->get()->map(function ($storage): array {
             $device = $storage->device;
 
             $graph_array = [

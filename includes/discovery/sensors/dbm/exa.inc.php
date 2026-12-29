@@ -6,12 +6,12 @@ foreach ($ponTable as $e7OltPonPortShelf => $ponShelf) {
     foreach ($ponShelf as $e7OltPonPortSlot => $ponSlot) {
         foreach ($ponSlot as $e7OltPonPortId => $ponPort) {
             if ($ponPort['E7-Calix-MIB::e7OltPonPortStatus'] != 0) {
-                $ifIndex = \LibreNMS\OS\Exa::getIfIndex($e7OltPonPortShelf, $e7OltPonPortSlot, $e7OltPonPortId, 'gpon'); // we know these are GPON, so we can infer the ifIndex
+                $ifIndex = LibreNMS\OS\Exa::getIfIndex($e7OltPonPortShelf, $e7OltPonPortSlot, $e7OltPonPortId, 'gpon'); // we know these are GPON, so we can infer the ifIndex
                 $index = "$e7OltPonPortShelf.$e7OltPonPortSlot.$e7OltPonPortId";
                 $name = "$e7OltPonPortShelf/$e7OltPonPortSlot/$e7OltPonPortId";
 
                 // E7-Calix-MIB: e7OltPonPortTxPower/RxPower are "(value / 10000) = mW"
-                app('sensor-discovery')->discover(new \App\Models\Sensor([
+                app('sensor-discovery')->discover(new App\Models\Sensor([
                     'poller_type' => 'snmp',
                     'sensor_class' => 'dbm',
                     'sensor_oid' => ".1.3.6.1.4.1.6321.1.2.2.2.1.6.2.1.7.$index",
@@ -31,7 +31,7 @@ foreach ($ponTable as $e7OltPonPortShelf => $ponShelf) {
                     'user_func' => 'mw_to_dbm',
                 ]));
 
-                app('sensor-discovery')->discover(new \App\Models\Sensor([
+                app('sensor-discovery')->discover(new App\Models\Sensor([
                     'poller_type' => 'snmp',
                     'sensor_class' => 'dbm',
                     'sensor_oid' => ".1.3.6.1.4.1.6321.1.2.2.2.1.6.2.1.8.$index",

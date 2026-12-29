@@ -45,7 +45,9 @@ use LibreNMS\Util\IP;
  */
 class ScanNetworks implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable;
+    use Dispatchable;
+    use InteractsWithQueue;
+    use Queueable;
 
     public int $tries = 1; // the hosts that were added would be found as known, don't retry
     public int $timeout = 3600; // less than the queue retry_after

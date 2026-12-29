@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Policies;
 
 use App\Models\User;
@@ -15,8 +17,6 @@ class PollerClusterPolicy
 
     /**
      * Determine whether the user can view any poller clusters.
-     *
-     * @param  User  $user
      */
     public function viewAny(User $user): bool
     {

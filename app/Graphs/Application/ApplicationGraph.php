@@ -19,7 +19,7 @@ abstract class ApplicationGraph extends AbstractSeriesGraph
     {
         $application = $this->findApplication();
 
-        return $application !== null && $this->canView($application);
+        return $application instanceof Application && $this->canView($application);
     }
 
     protected function validation(): array
@@ -31,7 +31,7 @@ abstract class ApplicationGraph extends AbstractSeriesGraph
     {
         $application = $this->findApplication();
 
-        return new GraphPageContext($application?->device, subtitle: $application ? __('graph.application.subtitle', ['name' => $application->displayName()]) : null);
+        return new GraphPageContext($application?->device, subtitle: $application instanceof Application ? __('graph.application.subtitle', ['name' => $application->displayName()]) : null);
     }
 
     /**

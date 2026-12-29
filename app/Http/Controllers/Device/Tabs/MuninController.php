@@ -65,7 +65,7 @@ class MuninController implements DeviceTab
             ? $request->input('group')
             : ($categories->first() ?? '');
 
-        $categoryOptions = $categories->mapWithKeys(fn ($category) => [
+        $categoryOptions = $categories->mapWithKeys(fn ($category): array => [
             $category => [
                 'text' => ucfirst($category),
                 'link' => route('device.munin', ['device' => $device, 'group' => $category]),

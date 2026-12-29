@@ -64,12 +64,16 @@ Set Telegraf's `outputs.influxdb.database` to that database name.
     lnms config:set influxdb.password 'admin'
     lnms config:set influxdb.timeout 0
     lnms config:set influxdb.batch_size 0
+    lnms config:set influxdb.precision s
     lnms config:set influxdb.measurements ''
     lnms config:set influxdb.verifySSL false
     lnms config:set influxdb.debug false
     ```
 
 Without InfluxDB authentication, no credentials are necessary.
+
+For UDP, match `influxdb.precision` to the listener (`s` for seconds, the default,
+or `n` for nanoseconds). Use `server` to omit timestamps and use the batch receipt time.
 
 LibreNMS sends the same data from rrd to InfluxDB, and InfluxDB records it.
 You can then create graphs in Grafana for the information that you

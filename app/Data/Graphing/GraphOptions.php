@@ -94,7 +94,7 @@ readonly class GraphOptions
      */
     public function thresholdBounds(bool $inverted = true): ?array
     {
-        $values = array_merge(...array_map(fn (Threshold $threshold) => $threshold->drawnValues($inverted), $this->shownThresholds()));
+        $values = array_merge(...array_map(fn (Threshold $threshold): array => $threshold->drawnValues($inverted), $this->shownThresholds()));
         if ($values === []) {
             return null;
         }
@@ -116,6 +116,6 @@ readonly class GraphOptions
      */
     public function shownThresholds(): array
     {
-        return array_values(array_filter($this->thresholds, fn (Threshold $threshold) => $threshold->shown));
+        return array_values(array_filter($this->thresholds, fn (Threshold $threshold): bool => $threshold->shown));
     }
 }

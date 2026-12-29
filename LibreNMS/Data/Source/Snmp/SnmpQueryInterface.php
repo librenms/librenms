@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * SnmpQueryInterface.php
  *
@@ -33,30 +35,30 @@ interface SnmpQueryInterface
     /**
      * Easy way to start a new instance
      */
-    public static function make(): SnmpQueryInterface;
+    public static function make(): self;
 
     /**
      * Specify a device to make the snmp query against.
      * By default the query will use the primary device.
      */
-    public function device(Device $device): SnmpQueryInterface;
+    public function device(Device $device): self;
 
     /**
      * Cache the data for the rest of the runtime (or retrieve from cache if available)
      */
-    public function cache(): SnmpQueryInterface;
+    public function cache(): self;
 
     /**
      * Set a context for the snmp query
      * This is most commonly used to fetch alternate sets of data, such as different VRFs
      */
-    public function context(string $context, ?string $v3_prefix = null): SnmpQueryInterface;
+    public function context(string $context, ?string $v3_prefix = null): self;
 
     /**
      * Set an additional MIB directory to search for MIBs.
      * You do not need to specify the base and os directories, they are already included.
      */
-    public function mibDir(?string $dir): SnmpQueryInterface;
+    public function mibDir(?string $dir): self;
 
     /**
      * Set MIBs to use for this query. Base mibs are included by default.
@@ -64,50 +66,50 @@ interface SnmpQueryInterface
      *
      * @param  string[]  $mibs
      */
-    public function mibs(array $mibs, bool $append = true): SnmpQueryInterface;
+    public function mibs(array $mibs, bool $append = true): self;
 
     /**
      * When walking multiple OIDs, stop if one fails. Used when the first OID indicates if the rest are supported.
      * OIDs will be walked in order, so you may want to put your OIDs in a specific order.
      */
-    public function abortOnFailure(): SnmpQueryInterface;
+    public function abortOnFailure(): self;
 
     /**
      * Do not error on out of order indexes.
      * Use with caution as we could get stuck in an infinite loop.
      */
-    public function allowUnordered(): SnmpQueryInterface;
+    public function allowUnordered(): self;
 
     /**
      * Output all OIDs numerically
      */
-    public function numeric(bool $numeric = true): SnmpQueryInterface;
+    public function numeric(bool $numeric = true): self;
 
     /**
      * Output indexes only as numeric
      */
-    public function numericIndex(bool $numericIndex = true): SnmpQueryInterface;
+    public function numericIndex(bool $numericIndex = true): self;
 
     /**
      * Hide MIB in output
      */
-    public function hideMib(): SnmpQueryInterface;
+    public function hideMib(): self;
 
     /**
      * allow SNMP walk bulk requests for this query (default is true)
      */
-    public function bulk(bool $allow = true): SnmpQueryInterface;
+    public function bulk(bool $allow = true): self;
 
     /**
      * Output enum values as strings instead of values. This could affect index output.
      */
-    public function enumStrings(): SnmpQueryInterface;
+    public function enumStrings(): self;
 
     /**
      * Apply MIB DISPLAY-HINTs to output values (default is true).
      * Disabling outputs raw values, for example 793 instead of 79.3 or a hex string instead of a MAC.
      */
-    public function displayHints(bool $apply = true): SnmpQueryInterface;
+    public function displayHints(bool $apply = true): self;
 
     /**
      * Set option(s) for net-snmp command line.
@@ -116,16 +118,14 @@ interface SnmpQueryInterface
      * Try to avoid setting options this way to keep the API generic.
      *
      * @param  SnmpQueryOptions|string[]|string|null  $options
-     * @return $this
      */
-    public function options(SnmpQueryOptions|array|string|null $options = []): SnmpQueryInterface;
+    public function options(SnmpQueryOptions|array|string|null $options = []): self;
 
     /**
      * snmpget an OID
      * Commonly used to fetch a single or multiple explicit values.
      *
      * @param  string[]|string  $oid
-     * @return SnmpResponse
      */
     public function get($oid): SnmpResponse;
 
@@ -134,7 +134,6 @@ interface SnmpQueryInterface
      * Fetches all OIDs under a given OID, commonly used with tables.
      *
      * @param  string[]|string  $oid
-     * @return SnmpResponse
      */
     public function walk($oid): SnmpResponse;
 
@@ -143,7 +142,6 @@ interface SnmpQueryInterface
      * snmpnext retrieves the first oid after the given oid.
      *
      * @param  string[]|string  $oid
-     * @return SnmpResponse
      */
     public function next($oid): SnmpResponse;
 

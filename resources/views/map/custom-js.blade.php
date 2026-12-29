@@ -1,4 +1,5 @@
 @include('map.partials.vis-popups')
+@include('map.partials.custom-map-via')
 @once
 <div id="custom-map-context-menu"
      class="tw:hidden tw:fixed tw:z-50 tw:min-w-48 tw:bg-white tw:dark:bg-dark-gray-400 tw:text-slate-800 tw:dark:text-dark-white-100 tw:border tw:border-gray-200 tw:dark:border-dark-gray-100 tw:rounded-lg tw:shadow-xl tw:py-1 tw:text-sm">
@@ -333,12 +334,7 @@
         },
 
         getEdgeCfg: function (edgeid, edge, fromto, reverse_arrows) {
-            var arrows;
-            if (Boolean(reverse_arrows)) {
-                arrows = {from: {enabled: true, scaleFactor: 0.6}, to: {enabled: false}};
-            } else {
-                arrows = {to: {enabled: true, scaleFactor: 0.6}, from: {enabled: false}};
-            }
+            var arrows = customMapVia.getArrows(reverse_arrows, edge.arrow_type, edge.arrow_scale);
 
             var edge_cfg = {
                 id: edgeid + "_" + fromto,
@@ -359,7 +355,7 @@
                         maxVisible: 100000
                     }
                 },
-                smooth: {type: edge.style},
+                smooth: customMapVia.smoothForStyle(edge.style),
                 arrowStrikethrough: false,
                 physics: false
             };
@@ -568,14 +564,22 @@
                         // Add/update edges
                         if (data.edges) {
                             $.each(data.edges, function (edgeid, edge) {
-                                nodeUpdates.push(custommap.getEdgeMidCfg(edgeid, edge, self.screenshot));
-                                edgeUpdates.push(custommap.getEdgeCfg(edgeid, edge, "from", self.reverseArrows));
-                                edgeUpdates.push(custommap.getEdgeCfg(edgeid, edge, "to", self.reverseArrows));
+                                var edge1 = custommap.getEdgeCfg(edgeid, edge, "from", self.reverseArrows);
+                                var edge2 = custommap.getEdgeCfg(edgeid, edge, "to", self.reverseArrows);
                                 if (edge.port_id) {
                                     self.edgePortMap[edgeid] = { device_id: edge.device_id, port_id: edge.port_id };
                                 } else {
                                     delete self.edgePortMap[edgeid];
                                 }
+
+                                // VIA waypoints: reroute the canonical segments through any waypoint nodes
+                                var wps = edge.waypoints || {};
+                                var midPos = {x: edge.mid_x, y: edge.mid_y};
+                                var fromExtras = customMapVia.getEdgeExtras(edgeid, edge1, "from", wps.from, customMapVia.nodePos(data.nodes, edge.custom_map_node1_id), midPos, 0);
+                                var toExtras = customMapVia.getEdgeExtras(edgeid, edge2, "to", wps.to, customMapVia.nodePos(data.nodes, edge.custom_map_node2_id), midPos, 0);
+
+                                nodeUpdates.push(custommap.getEdgeMidCfg(edgeid, edge, self.screenshot), ...fromExtras.nodes, ...toExtras.nodes);
+                                edgeUpdates.push(edge1, edge2, ...fromExtras.segments, ...toExtras.segments);
                             });
                         }
 
@@ -588,10 +592,30 @@
                                     edgeRemovals.push(edgeid + "_to", edgeid + "_from");
                                     delete self.edgePortMap[edgeid];
                                 }
+                            } else if (customMapVia.parseWaypointId(nodeid)) {
+                                // waypoint node - handled by the stale waypoint pass below
                             } else if (!nodeid.startsWith('legend_')) {
                                 if (!data.nodes || !(nodeid in data.nodes)) {
                                     nodeRemovals.push(nodeid);
                                 }
+                            }
+                        });
+
+                        // Drop waypoint nodes/segments of deleted edges, or of edges whose waypoint count shrank
+                        var isStaleWaypoint = function (edgeid, half, index) {
+                            var edge = data.edges ? data.edges[edgeid] : null;
+                            return !(edge && edge.waypoints && edge.waypoints[half] && index < edge.waypoints[half].length);
+                        };
+                        self.networkEdges.getIds().forEach(function (eid) {
+                            var m = customMapVia.isWaypointSegmentId(eid) ? eid.match(/^(.+)_(from|to)_seg_(\d+)$/) : null;
+                            if (m && isStaleWaypoint(m[1], m[2], parseInt(m[3]))) {
+                                edgeRemovals.push(eid);
+                            }
+                        });
+                        self.networkNodes.getIds().forEach(function (nid) {
+                            var wp = customMapVia.parseWaypointId(nid);
+                            if (wp && isStaleWaypoint(wp.edgeid, wp.half, wp.index)) {
+                                nodeRemovals.push(nid);
                             }
                         });
 

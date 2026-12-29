@@ -27,6 +27,9 @@
 namespace LibreNMS\OS;
 
 use App\Models\Device;
+use Illuminate\Support\Collection;
+use LibreNMS\Ports\IfMibParser;
+use SnmpQuery;
 
 class Edgeosolt extends \LibreNMS\OS
 {
@@ -41,5 +44,26 @@ class Edgeosolt extends \LibreNMS\OS
                 break;
             }
         }
+    }
+
+    protected function pollPortData(Collection $ports): array
+    {
+        return $this->discoverPortData();
+    }
+
+    protected function discoverPortData(): array
+    {
+        $columns = ['UBNT-UFIBER-MIB::ubntSfpUp', 'UBNT-UFIBER-MIB::ubntSfpRxBytes', 'UBNT-UFIBER-MIB::ubntSfpTxBytes', 'UBNT-UFIBER-MIB::ubntSfpName'];
+        $rows = [];
+        foreach (SnmpQuery::walk($columns)->throwIfFailed()->valuesByIndex() as $index => $values) {
+            $rows[1000 + (int) $index] = IfMibParser::map($values, [
+                'ifName' => 'UBNT-UFIBER-MIB::ubntSfpName',
+                'ifDescr' => 'UBNT-UFIBER-MIB::ubntSfpName',
+                'ifInOctets' => 'UBNT-UFIBER-MIB::ubntSfpRxBytes',
+                'ifOutOctets' => 'UBNT-UFIBER-MIB::ubntSfpTxBytes',
+            ]) + ['ifAdminStatus' => 'up', 'ifOperStatus' => ($values['UBNT-UFIBER-MIB::ubntSfpUp'] ?? 0) == 1 ? 'up' : 'down'];
+        }
+
+        return $rows;
     }
 }

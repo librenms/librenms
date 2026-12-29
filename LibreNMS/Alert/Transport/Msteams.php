@@ -57,6 +57,10 @@ class Msteams extends Transport
         );
     }
 
+    /**
+     * @param  array<string, mixed>  $alert_data
+     * @return array<string, mixed>
+     */
     private function adaptiveCard(array $alert_data): array
     {
         $color = match ((int) $alert_data['state']) {

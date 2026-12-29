@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * ApcPowerRestoredTest.php
  *
@@ -31,8 +33,6 @@ final class ApcPowerRestoredTest extends SnmpTrapTestCase
 {
     /**
      * Test ApcPowerRestored handle
-     *
-     * @return void
      */
     public function testApcPowerRestored(): void
     {
