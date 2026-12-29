@@ -282,35 +282,36 @@ class DevCollectSnmprec extends LnmsCommand
     /**
      * The snmprec lines of a response, followed by the lines of its re-query. The last value wins when saving.
      *
-     * @return array<int, array<int, string>>
+     * It is re-queried if it couldn't be parsed into numeric snmprec lines. A -OQ response has no types,
+     * so only its empty values parse and they must not hide the rest of the response.
+     * Lines are yielded as they are read, so an exception in a re-query does not lose the previous ones.
+     *
+     * @return \Generator<int, array<int, string>>
      */
-    private function captureResponse(Device $device, SnmpQueryExecuted $event): array
+    private function captureResponse(Device $device, SnmpQueryExecuted $event): \Generator
     {
         $parsed = $this->convertSnmpToSnmprec($event->response);
-        $captured = $parsed === [] ? [] : [$parsed];
+        if ($parsed !== []) {
+            yield $parsed;
+        }
 
-        // Re-query if the response couldn't be parsed into numeric snmprec lines. A -OQ response has no types,
-        // so only its empty values parse and they must not hide the rest of the response.
         if (($parsed === [] || $this->hasUnparsedValues($event->response)) && $event->oids !== []) {
             $this->isRequerying = true;
             try {
-                array_push($captured, ...$this->requeryOids($device, $event));
+                yield from $this->requeryOids($device, $event);
             } finally {
                 $this->isRequerying = false;
             }
         }
-
-        return $captured;
     }
 
     /**
      * Re-query OIDs one at a time with explicit MIB options when the bulk response couldn't be parsed.
      *
-     * @return array<int, array<int, string>>
+     * @return \Generator<int, array<int, string>>
      */
-    private function requeryOids(Device $device, SnmpQueryExecuted $event): array
+    private function requeryOids(Device $device, SnmpQueryExecuted $event): \Generator
     {
-        $requeried = [];
         $mibOption = $event->options->mibs !== [] ? '+' . implode(':', $event->options->mibs) : 'ALL';
         $snmpOptions = ['-OUneb', '-Ih', '-m', $mibOption];
 
@@ -329,12 +330,10 @@ class DevCollectSnmprec extends LnmsCommand
             if ($data->getExitCode() === 0) {
                 $reParsed = $this->convertSnmpToSnmprec($data);
                 if ($reParsed !== []) {
-                    $requeried[] = $reParsed;
+                    yield $reParsed;
                 }
             }
         }
-
-        return $requeried;
     }
 
     /**
