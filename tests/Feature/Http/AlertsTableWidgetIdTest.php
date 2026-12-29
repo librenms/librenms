@@ -108,6 +108,11 @@ final class AlertsTableWidgetIdTest extends TestCase
 
         $sibling->update(['info' => ['condition_cleared_at' => '2026-12-13T11:00:00+00:00']]);
         $this->assertStringContainsString('Condition cleared', $ruleCell());
+
+        // The clock goes back in between, so the later time has the lower local hour.
+        $fault->update(['info' => ['condition_cleared_at' => '2026-11-01T01:50:00-04:00']]);
+        $sibling->update(['info' => ['condition_cleared_at' => '2026-11-01T01:10:00-05:00']]);
+        $this->assertStringContainsString('Condition cleared 2026-11-01 01:10:00', $ruleCell());
     }
 
     private function makeFault(): AlertFault

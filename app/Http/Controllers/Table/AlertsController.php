@@ -29,6 +29,7 @@ use App\Http\Parsers\AlertLogDetailParser;
 use App\Models\Alert;
 use App\Models\AlertFault;
 use App\Models\AlertLog;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -290,7 +291,7 @@ class AlertsController extends TableController
             return null;
         }
 
-        return Time::format($clearedTimes->max(), 'compact');
+        return Time::format($clearedTimes->map(fn (string $time): Carbon => Carbon::parse($time))->max(), 'compact');
     }
 
     private function entityCount(AlertFault $fault): int

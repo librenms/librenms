@@ -9,6 +9,7 @@ use App\Models\AlertFault;
 use App\Models\AlertLog;
 use App\Models\AlertRule;
 use App\Models\Device;
+use App\Models\Eventlog;
 use App\Models\Mempool;
 use App\Models\Port;
 use App\Models\Processor;
@@ -1157,6 +1158,37 @@ final class AlertRulesTest extends TestCase
         $fault = AlertFault::query()->where('rule_id', $rule->id)->sole();
         $this->assertSame(AlertState::ACKNOWLEDGED, (int) $fault->state);
         $this->assertSame(['until_clear' => false], $fault->info);
+    }
+
+    public function testStickyRuleKeepsFirstClearedTimeWhenRunsOverlap(): void
+    {
+        $device = Device::factory()->create(['status' => 0]);
+        $rule = AlertRule::factory()->create([
+            'query' => 'SELECT * FROM devices WHERE device_id = ? AND status = 0',
+            'extra' => ['sticky' => true],
+        ]);
+
+        $alertRules = new AlertRules($device);
+        $alertRules->run();
+
+        $device->status = 1;
+        $device->save();
+
+        // Another rule run stores the cleared time right after this one has loaded the fault.
+        $clearedAt = '2026-12-13T10:00:00+00:00';
+        $stored = false;
+        AlertFault::retrieved(function (AlertFault $fault) use (&$stored, $clearedAt): void {
+            if (! $stored) {
+                $stored = true;
+                AlertFault::query()->whereKey($fault->id)->update(['info' => json_encode(['condition_cleared_at' => $clearedAt])]);
+            }
+        });
+        $alertRules->run();
+
+        $this->assertTrue($stored);
+        $this->assertSame($clearedAt, AlertFault::query()->where('rule_id', $rule->id)->sole()->info['condition_cleared_at']);
+        $this->assertSame(0, Eventlog::query()->where('device_id', $device->device_id)
+            ->where('message', 'like', '%condition cleared%')->count());
     }
 
     public function testStickyFaultsCountTowardsAcknowledgementMode(): void

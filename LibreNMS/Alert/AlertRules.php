@@ -276,9 +276,7 @@ readonly class AlertRules
     /** Keep the fault active and record when its condition first cleared. */
     private function latchFault(AlertRule $rule, AlertFault $fault, Carbon $now): void
     {
-        if (! isset($fault->info['condition_cleared_at'])) {
-            $this->storeConditionClearedAt($fault, $now);
-
+        if (! isset($fault->info['condition_cleared_at']) && $this->storeConditionClearedAt($fault, $now)) {
             Eventlog::log("Alert rule $rule->name: condition cleared, alert stays active until acknowledged", $this->device, 'alert', Severity::Info, $fault->id);
         }
 
@@ -287,20 +285,27 @@ readonly class AlertRules
 
     /**
      * Save the fault with a new cleared time, or without one when null. The info is read again
-     * under a row lock, so an acknowledgement saved during this rule run keeps its until_clear.
+     * under a row lock, so an acknowledgement saved during this rule run keeps its until_clear,
+     * and the first cleared time wins when rule runs overlap.
+     *
+     * @return bool true if a cleared time was added
      */
-    private function storeConditionClearedAt(AlertFault $fault, ?Carbon $clearedAt): void
+    private function storeConditionClearedAt(AlertFault $fault, ?Carbon $clearedAt): bool
     {
-        DB::transaction(function () use ($fault, $clearedAt): void {
+        return DB::transaction(function () use ($fault, $clearedAt): bool {
             $current = AlertFault::query()->lockForUpdate()->find($fault->id);
             $info = is_array($current?->info) ? $current->info : [];
-            unset($info['condition_cleared_at']);
-            if ($clearedAt instanceof Carbon) {
+            $added = $clearedAt instanceof Carbon && ! isset($info['condition_cleared_at']);
+            if ($added) {
                 $info['condition_cleared_at'] = $clearedAt->toAtomString();
+            } elseif (! $clearedAt instanceof Carbon) {
+                unset($info['condition_cleared_at']);
             }
 
             $fault->info = $info;
             $fault->save();
+
+            return $added;
         });
     }
 
