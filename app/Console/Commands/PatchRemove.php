@@ -88,6 +88,11 @@ class PatchRemove extends LnmsCommand
             $this->line(trans('commands.patch:remove.reset_hint'));
         }
 
+        // daily.sh only updates this notification while there are patches applied
+        if ($manager->all() === []) {
+            $this->removeNotification(trans('commands.patch:pre-update.blocked_title'));
+        }
+
         $this->afterPatchChanges($removed);
 
         return $failed ? 1 : 0;
