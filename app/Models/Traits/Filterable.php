@@ -91,7 +91,7 @@ trait Filterable
         // Check for Custom Filter Method (e.g., filterState)
         $customMethod = 'filter' . Str::studly(str_replace('.', '_', $field));
         if (method_exists($this, $customMethod)) {
-            $this->$customMethod($query, $value, $config);
+            $this->{$customMethod}($query, $value, $config);
         } elseif (str_contains($field, '.')) {
             $this->applyRelationFilter($query, $field, $value, $config);
         } else {

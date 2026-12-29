@@ -33,7 +33,7 @@ foreach ($components as $k => $v) {
 }
 $components = $keep;
 
-if (! empty($components)) {
+if ($components !== []) {
     $acosAppBase = '1.3.6.1.4.1.22610.2.4.3';
 
     // Core LibreNMS's Component::setComponentPrefs() always logs its own generic

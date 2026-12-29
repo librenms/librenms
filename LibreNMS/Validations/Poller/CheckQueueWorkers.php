@@ -44,7 +44,7 @@ class CheckQueueWorkers implements Validation
             }
 
             $unworked = array_diff(array_keys($intervals), $worked);
-            if (! empty($unworked)) {
+            if ($unworked !== []) {
                 return ValidationResult::fail(trans('validation.validations.poller.CheckQueueWorkers.unworked'))
                     ->setList('Queues', array_values($unworked));
             }

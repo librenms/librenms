@@ -1,0 +1,48 @@
+modules:
+    sensors:
+        voltage:
+            data:
+                -
+                    oid: CMS700::uL
+                    value: CMS700::uL1
+                    num_oid: '.1.3.6.1.4.1.51055.1.29.1{{ $noindex }}'
+                    index: '1'
+                    descr: 'Phase Voltage L1'
+                    divisor: 100
+                -
+                    oid: CMS700::uL
+                    value: CMS700::uL2
+                    num_oid: '.1.3.6.1.4.1.51055.1.29.2{{ $noindex }}'
+                    index: '2'
+                    descr: 'Phase Voltage L2'
+                    divisor: 100
+                -
+                    oid: CMS700::uL
+                    value: CMS700::uL3
+                    num_oid: '.1.3.6.1.4.1.51055.1.29.3{{ $noindex }}'
+                    index: '3'
+                    descr: 'Phase Voltage L3'
+                    divisor: 100
+        percent:
+            data:
+                -
+                    oid: CMS700::thdUL
+                    value: CMS700::thdUL1
+                    num_oid: '.1.3.6.1.4.1.51055.1.43.1{{ $noindex }}'
+                    index: '1'
+                    descr: 'Voltage THD L1'
+                    divisor: 100
+                -
+                    oid: CMS700::thdUL
+                    value: CMS700::thdUL2
+                    num_oid: '.1.3.6.1.4.1.51055.1.43.2{{ $noindex }}'
+                    index: '2'
+                    descr: 'Voltage THD L2'
+                    divisor: 100
+                -
+                    oid: CMS700::thdUL
+                    value: CMS700::thdUL3
+                    num_oid: '.1.3.6.1.4.1.51055.1.43.3{{ $noindex }}'
+                    index: '3'
+                    descr: 'Voltage THD L3'
+                    divisor: 100

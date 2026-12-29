@@ -467,9 +467,9 @@ class OS implements
             'version' => 'entPhysicalSoftwareRev',
             'serial' => 'entPhysicalSerialNum',
             'hardware' => 'entPhysicalModelName',
-        ], fn ($field): bool => ! array_key_exists($field, $osYaml) && in_array($device->$field, [null, ''], true), ARRAY_FILTER_USE_KEY);
+        ], fn ($field): bool => ! array_key_exists($field, $osYaml) && in_array($device->{$field}, [null, ''], true), ARRAY_FILTER_USE_KEY);
 
-        if (empty($missing) || ! (new ModuleList)->moduleStatus(ProcessType::Discovery, 'entity-physical', $device)->isEnabled()) {
+        if ($missing === [] || ! (new ModuleList)->moduleStatus(ProcessType::Discovery, 'entity-physical', $device)->isEnabled()) {
             return;
         }
 
@@ -491,7 +491,7 @@ class OS implements
         // some agents do not return entPhysicalContainedIn, treat a missing value as top level
         $candidates = array_filter($chassis, fn (array $entity): bool => ! isset($entity['entPhysicalContainedIn']) || $entity['entPhysicalContainedIn'] == 0)
             ?: array_filter($chassis, fn (array $entity): bool => ($entities[$entity['entPhysicalContainedIn'] ?? 0]['entPhysicalClass'] ?? null) === 'stack');
-        if (empty($candidates)) {
+        if ($candidates === []) {
             return;
         }
 
@@ -501,7 +501,7 @@ class OS implements
             $value = trim((string) ($entities[$index][$column] ?? ''));
             // skip junk: binary (hex dumped, has control characters) or no letters or numbers (such as ".")
             if (preg_match('/^[^\p{Cc}]*[\p{L}\p{N}][^\p{Cc}]*$/u', $value)) {
-                $device->$field = $value;
+                $device->{$field} = $value;
             }
         }
     }
@@ -595,12 +595,12 @@ class OS implements
 
         foreach (self::sensorDiscoveryMethods(static::class) as $method => $attribute) {
             $sourceTypes = array_values(array_filter($attribute->types ?: $types, fn (SensorType $type): bool => in_array($type, $types, true)));
-            if (empty($sourceTypes)) {
+            if ($sourceTypes === []) {
                 continue;
             }
 
-            foreach ($this->discoverSensorSource($attribute->source, $sourceTypes, $this->$method(...)) as $sensor) {
-                if (empty($attribute->types) || in_array(SensorType::tryFrom((string) $sensor->sensor_class), $attribute->types, true)) {
+            foreach ($this->discoverSensorSource($attribute->source, $sourceTypes, $this->{$method}(...)) as $sensor) {
+                if ($attribute->types === [] || in_array(SensorType::tryFrom((string) $sensor->sensor_class), $attribute->types, true)) {
                     $sensors->push($sensor);
                 } else {
                     Log::error("$method() returned a $sensor->sensor_class sensor, which its DiscoversSensors attribute does not list");
@@ -615,8 +615,8 @@ class OS implements
 
     /**
      * The sensors of a source tagged with its name. A source throws when its data would be partial, such as a walk that
-     * timed out, then its existing sensors are returned instead, along with untagged sensors of its classes,
-     * those were discovered before sensors had a source.
+     * timed out, then its existing sensors are returned instead, along with the legacy and untagged sensors of its classes,
+     * those may be its sensors from before it was converted from a legacy include or before sensors had a source.
      *
      * @param  list<SensorType>  $types
      * @param  callable(): Collection<int, Sensor>  $discover
@@ -636,7 +636,7 @@ class OS implements
         return $this->getDevice()->sensors()->with('translations')
             ->where('poller_type', 'snmp')
             ->whereIn('sensor_class', array_map(fn (SensorType $type) => $type->value, $types))
-            ->where(fn ($query) => $query->where('sensor_source', $source)->orWhereNull('sensor_source'))
+            ->where(fn ($query) => $query->whereIn('sensor_source', [$source, 'legacy'])->orWhereNull('sensor_source'))
             ->get()->toBase();
     }
 

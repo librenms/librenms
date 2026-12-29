@@ -120,6 +120,7 @@ class PrinterSupplies implements Module
                 'rrd_def' => RrdDefinition::make()->addDataset('toner', 'GAUGE', 0, 20000),
                 'rrd_name' => ['toner', $toner['supply_type'], $toner['supply_index']],
                 'rrd_oldname' => ['toner', $toner['supply_descr']],
+                'type' => $toner['supply_type'],
                 'index' => $toner['supply_index'],
             ];
             $datastore->put($device, 'toner', $tags, $tonerperc);

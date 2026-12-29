@@ -40,7 +40,7 @@ class LocationController extends TableController
     /**
      * Defines search fields will be searched in order
      */
-    public function searchFields(Request $request): array
+    protected function searchFields(Request $request): array
     {
         return ['location'];
     }
@@ -57,7 +57,7 @@ class LocationController extends TableController
     /**
      * Defines the base query for this resource
      */
-    public function baseQuery(Request $request): Builder
+    protected function baseQuery(Request $request): Builder
     {
         $this->authorize('viewAny', Location::class);
 

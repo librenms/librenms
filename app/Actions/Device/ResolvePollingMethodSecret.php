@@ -29,7 +29,7 @@ readonly class ResolvePollingMethodSecret
     {
         $method = $this->pollingMethods->get($type);
         $secretTypes = $method->secretTypes();
-        if (empty($secretTypes)) {
+        if ($secretTypes === []) {
             return null;
         }
 

@@ -258,7 +258,7 @@ class Ospf implements Module
         $device = $os->getDevice();
         $contexts = [...$device->getVrfContexts(), ...$device->getSkippedVrfContexts()];
         foreach (['ospfInstances', 'ospfAreas', 'ospfPorts', 'ospfNbrs'] as $relationship) {
-            $device->$relationship()->whereNotIn('context_name', $contexts)->delete();
+            $device->{$relationship}()->whereNotIn('context_name', $contexts)->delete();
         }
     }
 
