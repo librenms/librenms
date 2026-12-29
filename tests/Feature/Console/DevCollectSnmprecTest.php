@@ -48,7 +48,8 @@ final class DevCollectSnmprecTest extends TestCase
     public function testUntypedResponsesAreRequeried(SnmpResponse $requery, array $expected): void
     {
         $query = Mockery::mock(SnmpQueryBuilder::class);
-        $query->shouldReceive('device', 'options', 'context', 'mibDir')->andReturnSelf();
+        $query->shouldReceive('device', 'context', 'mibDir')->andReturnSelf();
+        $query->shouldReceive('options')->once()->with(Mockery::contains('-OUneb'))->andReturnSelf();
         $query->shouldReceive('get')->once()->with('SNMPv2-MIB::system')->andReturn($requery);
         $this->app->instance(SnmpQueryBuilder::class, $query);
 
