@@ -43,7 +43,7 @@ DESCRIPTION
 trap definition objects originating from the docsIfExt MIB.
 Corresponding objects from the Docsis 2.0 RF MIB draft were added
 to the trap definitions."
-REVISION "000926000000Z"
+REVISION "200009260000Z"
 DESCRIPTION
 "The CABLE DEVICE TRAP MIB is an extension of the
 CABLE DEVICE MIB defined in RFC2669.

@@ -521,7 +521,7 @@ class Device extends BaseModel
         // set coordinates
         if ($this->location && ! $this->location->fixed_coordinates) {
             $this->location->fill($coord);
-            if ($doLookup && empty($coord)) { // only if requested and coordinates not passed explicitly
+            if ($doLookup && $coord === []) { // only if requested and coordinates not passed explicitly
                 $this->location->lookupCoordinates($this->hostname);
             }
         }

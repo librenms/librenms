@@ -15,7 +15,7 @@ class SslCertificateController extends TableController
 {
     protected ?string $model = SslCertificate::class;
 
-    public function searchFields(Request $request): array
+    protected function searchFields(Request $request): array
     {
         return ['host', 'subject', 'issuer'];
     }
@@ -35,7 +35,7 @@ class SslCertificateController extends TableController
         ];
     }
 
-    public function baseQuery(Request $request): Builder
+    protected function baseQuery(Request $request): Builder
     {
         $this->authorize('viewAny', SslCertificate::class);
 

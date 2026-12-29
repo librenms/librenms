@@ -41,7 +41,7 @@ class DeviceGroup extends BaseModel
     public $timestamps = false;
     protected $fillable = ['name', 'desc', 'type'];
 
-    public static function boot(): void
+    protected static function boot(): void
     {
         parent::boot();
 
