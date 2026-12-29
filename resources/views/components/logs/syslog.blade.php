@@ -5,6 +5,9 @@
     'filterFields' => [],
     'from' => '',
     'to' => '',
+    'perPage' => 50,
+    'today' => null,
+    'rememberRange' => false,
 ])
 
 <x-panel title="{{ __('Syslog') }}">
@@ -32,17 +35,30 @@
 </template>
 
 <template id="syslog-range">
-    <x-date-range-picker :start="$from" :end="$to" :reload="true" class="form-control tw:min-w-64" />
+    <x-date-range-picker :start="$from" :end="$to" :reload="! $rememberRange" :today="$today" class="form-control tw:min-w-64" />
 </template>
 
 @push('scripts')
 <script>
     (function () {
         let filter = @js($filter);
+        let perPage = @js($perPage);
+        const savePreference = (pref, value) => $.ajax({url: @js(route('preferences.store')), type: 'POST', timeout: 5000, data: {pref: pref, value: value}});
+
+        $("#syslog").on('initialize.rs.jquery.bootgrid', function () {
+            $(this).data('.rs.jquery.bootgrid').rowCount = perPage;
+        }).on('load.rs.jquery.bootgrid', function () {
+            const selected = $(this).bootgrid('getRowCount');
+            // all can be too much to load on every visit
+            if (selected !== perPage && selected !== -1) {
+                perPage = selected;
+                savePreference('syslog_per_page', perPage);
+            }
+        });
 
         const grid = $("#syslog").bootgrid({
             ajax: true,
-            rowCount: [50, 100, 250, -1],
+            rowCount: [50, 100, 250, 500, -1],
             templates: {
                 header: "<div id=\"@{{ctx.id}}\" class=\"@{{css.header}}\"><div class=\"syslog-actionbar tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2\"><div class=\"syslog-filter\"></div><div class=\"tw:flex tw:items-center tw:gap-2\"><div class=\"syslog-range\"></div><p class=\"@{{css.actions}}\"></p></div></div></div>",
                 search: "" // replaced by the filter bar
@@ -67,6 +83,40 @@
                 grid.bootgrid('reload');
             }
         });
+
+        $('.syslog-range').on('date-range-today', function () {
+            const url = new URL(window.location.href);
+            url.searchParams.set('from', 'today');
+            url.searchParams.delete('to');
+            const open = () => window.location.href = url.toString();
+            @js($rememberRange) ? savePreference('syslog_from', 'today').always(open) : open();
+        });
+@if($rememberRange)
+
+        // dates entered by hand are gone after a refresh
+        const pageUrl = new URL(window.location.href);
+        if (/^\d+$/.test(pageUrl.searchParams.get('from') || pageUrl.searchParams.get('to'))) {
+            pageUrl.searchParams.delete('from');
+            pageUrl.searchParams.delete('to');
+            window.history.replaceState(window.history.state, '', pageUrl);
+        }
+
+        // the picker also sends its initial range, wait until that is done
+        document.addEventListener('alpine:initialized', () => $('.syslog-range').on('date-range-changed', function (event) {
+            const { start, end, relativeStartSeconds } = event.originalEvent.detail;
+            const from = relativeStartSeconds ? LibreNMS.Date.toShortOffset(relativeStartSeconds) : (start ? LibreNMS.Date.toUrl(start) : '');
+            const to = end ? LibreNMS.Date.toUrl(end) : '';
+
+            const url = new URL(window.location.href);
+            url.searchParams.set('from', from);
+            url.searchParams.set('to', to);
+            const open = () => window.location.href = url.toString();
+
+            // only the preset buttons are remembered, clear forgets them
+            const enteredByHand = !relativeStartSeconds && (from || to);
+            enteredByHand ? open() : savePreference('syslog_from', from || 'default').always(open);
+        }));
+@endif
     })();
 </script>
 @endpush
