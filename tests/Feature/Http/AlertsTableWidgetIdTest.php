@@ -115,6 +115,24 @@ final class AlertsTableWidgetIdTest extends TestCase
         $this->assertStringContainsString('Condition cleared 2026-11-01 01:10:00', $ruleCell());
     }
 
+    public function testRecoveredRowDoesNotShowClearedTime(): void
+    {
+        $fault = $this->makeFault();
+        $fault->rule->update(['notify_per_entity' => true]);
+        $fault->update([
+            'state' => AlertState::RECOVERED,
+            'info' => ['condition_cleared_at' => '2026-12-13T10:00:00+00:00'],
+        ]);
+
+        $rows = $this->actingAs($this->admin())
+            ->postJson(route('table.alerts'), ['state' => AlertState::RECOVERED])
+            ->assertOk()
+            ->json('rows');
+
+        $this->assertCount(1, $rows);
+        $this->assertStringNotContainsString('Condition cleared', $rows[0]['rule']);
+    }
+
     private function makeFault(): AlertFault
     {
         $device = Device::factory()->create();

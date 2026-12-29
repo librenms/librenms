@@ -277,6 +277,10 @@ class AlertsController extends TableController
      */
     private function conditionClearedAt(AlertFault $fault, int $entityCount): ?string
     {
+        if ((int) $fault->state === AlertState::RECOVERED) {
+            return null;
+        }
+
         $faults = $entityCount > 1
             ? AlertFault::query()
                 ->where('device_id', $fault->device_id)
