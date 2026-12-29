@@ -42,6 +42,10 @@
 <script>
     (function () {
         let filter = @js($filter);
+        let from = @js($from);
+@if($today && ! session('preferences.timezone_static'))
+        from = Math.floor(new Date().setHours(0, 0, 0, 0) / 1000); // the session may not have the timezone of the browser yet
+@endif
         let perPage = @js($perPage);
         const savePreference = (pref, value) => $.ajax({url: @js(route('preferences.store')), type: 'POST', timeout: 5000, data: {pref: pref, value: value}});
 
@@ -66,7 +70,7 @@
             post: function () {
                 return {
                     device: @js($device?->device_id),
-                    from: @js($from),
+                    from: from,
                     to: @js($to),
                     filter: filter,
                 };
