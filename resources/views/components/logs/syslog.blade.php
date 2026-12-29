@@ -78,7 +78,9 @@
         });
 
         $('.syslog-filter').append(document.getElementById('syslog-filter').content.cloneNode(true));
-        $('.syslog-range').append(document.getElementById('syslog-range').content.cloneNode(true));
+        const range = document.getElementById('syslog-range').content.cloneNode(true);
+        range.querySelector('[data-start]').dataset.start = from;
+        $('.syslog-range').append(range);
 
         $(window).on('filter:apply', function (event) {
             const { name, filters, initial } = event.originalEvent.detail;

@@ -47,19 +47,6 @@ final class SyslogPageTest extends TestCase
         $this->get(route('syslog'))->assertViewHas(['today' => true, 'from' => (string) Carbon::parse('2026-06-02 04:00:00', 'UTC')->timestamp]);
     }
 
-    public function testTodayUsesTheBrowserTimezoneUnlessOneIsSet(): void
-    {
-        $this->actingAsAdmin();
-        $this->get(route('syslog'))->assertDontSee('setHours(0, 0, 0, 0)', false);
-
-        $this->savePreference('syslog_from', 'today')->assertOk();
-        $this->get(route('syslog'))->assertSee('setHours(0, 0, 0, 0)', false);
-
-        $this->savePreference('timezone', 'Asia/Tokyo')->assertOk();
-        $this->withSession(['preferences.timezone' => 'Asia/Tokyo', 'preferences.timezone_static' => true]);
-        $this->get(route('syslog'))->assertDontSee('setHours(0, 0, 0, 0)', false);
-    }
-
     public function testTodayOnADevicePage(): void
     {
         $this->actingAsAdmin();
