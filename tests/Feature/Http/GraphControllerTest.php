@@ -169,14 +169,14 @@ final class GraphControllerTest extends TestCase
     public function testCustomoidGraphIsFoundById(): void
     {
         $device = Device::factory()->create();
-        $customoid = Customoid::create(['device_id' => $device->device_id, 'customoid_descr' => '103 → 212.42.208/20', 'customoid_oid' => '.1.3.6']);
+        $customoid = Customoid::create(['device_id' => $device->device_id, 'customoid_descr' => 'uplink → 192.0.2.0/24', 'customoid_oid' => '.1.3.6']);
         $commands = $this->fakeRrdBackend();
 
         $this->actingAs($this->adminUser())
             ->get("/graph?type=customoid_generic&id=$customoid->customoid_id&device=$device->device_id")
             ->assertOk();
 
-        $this->assertNotEmpty(preg_grep('/^DEF:.*customoid-103_____212\.42\.208_20\.rrd:oid_value:AVERAGE$/', $commands[0]));
+        $this->assertNotEmpty(preg_grep('/^DEF:.*customoid-uplink_____192\.0\.2\.0_24\.rrd:oid_value:AVERAGE$/', $commands[0]));
     }
 
     public function testCustomoidOfAnotherDeviceIsRefused(): void
