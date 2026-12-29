@@ -1,0 +1,64 @@
+name: Redis
+
+on:
+  pull_request:
+    branches:
+      - 'master'
+    paths:
+      - 'config/**'
+      - 'composer.lock'
+      - 'tests/Feature/RedisSentinelTest.php'
+      - '.github/workflows/redis.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sentinel:
+    name: Sentinel
+    runs-on: ubuntu-26.04
+    env:
+      # the web setup from doc/Extensions/Redis-Sentinel.md
+      REDIS_SENTINEL_HOSTS: redis://127.0.0.1:26379
+      REDIS_SENTINEL_SERVICE: mymaster
+      CACHE_STORE: redis
+      REDIS_CACHE_CONNECTION: sentinel_cache
+      REDIS_CACHE_LOCK_CONNECTION: sentinel_cache
+      SESSION_CONNECTION: sentinel_session
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/tests/data/
+            !/tests/snmpsim/
+            !/mibs/
+            !/doc/
+
+      # not on 6379, so a connection that does not go through Sentinel fails
+      - name: Start server
+        uses: kividbio/setup-kividb@v1
+        with:
+          variant: full
+          port: 6390
+
+      - name: Start Sentinel
+        run: |
+          docker run -d --name sentinel --network host redis:8 sh -c \
+            'echo "sentinel monitor mymaster 127.0.0.1 6390 1" > /tmp/sentinel.conf && exec redis-sentinel /tmp/sentinel.conf'
+          timeout 30 bash -c 'until docker exec sentinel redis-cli -p 26379 sentinel ckquorum mymaster; do sleep 0.5; done'
+
+      - name: Install PHP dependencies
+        uses: ./.github/actions/composer-install
+
+      - name: Init env
+        run: echo 'APP_KEY=base64:vHI+YHgkyCDad31iPEErGSNEOWO21wNzV+zyENKQv04=' > .env
+
+      - name: Run tests
+        run: vendor/bin/phpunit tests/Feature/RedisSentinelTest.php
