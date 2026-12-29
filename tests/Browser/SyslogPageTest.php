@@ -36,6 +36,39 @@ final class SyslogPageTest extends DuskTestCase
         $this->assertTodayStartsAtMidnightIn('UTC', $this->browserUser('admin'));
     }
 
+    public function testTheLastPageSizeIsSavedWhenAnEarlierSaveIsSlow(): void
+    {
+        $user = $this->browserUser('admin');
+
+        $this->browse(function (Browser $browser) use ($user): void {
+            $browser->driver->manage()->deleteAllCookies();
+            $browser->loginAs($user)
+                ->visitRoute('syslog')
+                ->waitFor('#syslog tbody .no-results');
+
+            $browser->script(<<<'JS'
+                window.saves = {started: 0, finished: 0};
+                const request = Object.getPrototypeOf(new XMLHttpRequest()); // pace.js replaces XMLHttpRequest itself
+                const send = request.send;
+                request.send = function (body) {
+                    if (! String(body).includes('pref=syslog_per_page')) {
+                        return send.call(this, body);
+                    }
+
+                    window.saves.started++;
+                    this.addEventListener('loadend', () => window.saves.finished++);
+                    setTimeout(() => send.call(this, body), body.includes('value=100') ? 1000 : 0);
+                };
+                document.querySelector('.syslog-actionbar [data-action="100"]').click();
+                JS);
+            $browser->waitUntil('window.saves.started === 1');
+            $browser->script('document.querySelector(\'.syslog-actionbar [data-action="250"]\').click()');
+            $browser->waitUntil('window.saves.finished === 2');
+
+            $this->assertSame(250, UserPref::getPref($user->fresh(), 'syslog_per_page'));
+        });
+    }
+
     private function assertTodayStartsAtMidnightIn(string $timezone, User $user): void
     {
         UserPref::setPref($user, 'syslog_from', 'today');

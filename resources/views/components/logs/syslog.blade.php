@@ -47,7 +47,13 @@
         from = Math.floor(new Date().setHours(0, 0, 0, 0) / 1000); // the session may not have the timezone of the browser yet
 @endif
         let perPage = @js($perPage);
-        const savePreference = (pref, value) => $.ajax({url: @js(route('preferences.store')), type: 'POST', timeout: 5000, data: {pref: pref, value: value}});
+        let lastSave = $.when();
+        // one at a time, so the last choice is the one that stays
+        const savePreference = function (pref, value) {
+            const save = () => $.ajax({url: @js(route('preferences.store')), type: 'POST', timeout: 5000, data: {pref: pref, value: value}});
+
+            return lastSave = lastSave.then(save, save);
+        };
 
         $("#syslog").on('initialize.rs.jquery.bootgrid', function () {
             $(this).data('.rs.jquery.bootgrid').rowCount = perPage;
