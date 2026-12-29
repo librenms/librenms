@@ -89,8 +89,8 @@ class VlanPortsController extends TableController
             'port' => Url::portLink($model, $model->getFullLabel()),
             // left joined columns
             'untagged' => $model['untagged'],
-            'state' => $model['state'],
-            'cost' => $model['cost'],
+            'state' => e($model['state']),
+            'cost' => e($model['cost']),
         ];
     }
 }

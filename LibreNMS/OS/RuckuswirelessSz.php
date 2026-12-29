@@ -36,7 +36,7 @@ class RuckuswirelessSz extends OS implements
         // licenses are pooled across all nodes in the cluster
         $ap_count = $sz->value('RUCKUS-SZ-SYSTEM-MIB::ruckusSZSystemStatsNumAP.0');
         $licenses = array_column($nodes, 'RUCKUS-CTRL-MIB::ruckusCtrlSystemNodeNumApLicense');
-        $ap_license = empty($licenses) ? '?' : array_sum($licenses);
+        $ap_license = $licenses === [] ? '?' : array_sum($licenses);
         $device->features = "Licenses: $ap_count/$ap_license";
 
         $ruckuscountry = SnmpQuery::next('RUCKUS-CTRL-MIB::ruckusCtrlZoneCountryCode')->value();
@@ -45,6 +45,9 @@ class RuckuswirelessSz extends OS implements
         }
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessClients(): array
     {
         // clients - Discover Per SSID Client Count
@@ -79,6 +82,9 @@ class RuckuswirelessSz extends OS implements
         return $sensors;
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessApCount(): array
     {
         $apstatus = [];

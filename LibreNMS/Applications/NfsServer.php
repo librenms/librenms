@@ -63,7 +63,7 @@ class NfsServer extends ApplicationDefinition
 
     protected function buildDevicePage(ApplicationPage $page, Application $application): void
     {
-        $sections = array_filter(self::SECTIONS, fn (string $section) => $this->hasRrd($application, $section), ARRAY_FILTER_USE_KEY);
+        $sections = array_filter(self::SECTIONS, fn (string $section): bool => $this->hasRrd($application, $section), ARRAY_FILTER_USE_KEY);
         $section = $page->option('app_section');
         if ($section === null || ! isset($sections[$section])) {
             $section = array_key_first($sections);

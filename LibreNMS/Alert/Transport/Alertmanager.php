@@ -67,7 +67,7 @@ class Alertmanager extends Transport
                 // Dynamic label: try to resolve value from alert data, faults, or fall back to literal
                 $resolved = $alert_data[$value] ?? current(array_filter(
                     array_column($alert_data['faults'] ?? [], $value),
-                    fn ($v) => ! empty($v)
+                    fn ($v): bool => ! empty($v)
                 )) ?: $value;
 
                 $data[0]['labels'][$label] = strip_tags((string) $resolved);
@@ -82,7 +82,7 @@ class Alertmanager extends Transport
 
         $client = Http::client()->timeout(2);
 
-        $responses = $client->pool(fn (Pool $pool) => array_map(function (string $baseUrl) use ($pool, $username, $password, $data) {
+        $responses = $client->pool(fn (Pool $pool): array => array_map(function (string $baseUrl) use ($pool, $username, $password, $data) {
             $req = $pool;
             if ($username !== '' && $password !== '') {
                 $req = $req->withBasicAuth($username, $password);

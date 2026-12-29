@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Models\Component;
@@ -241,7 +243,7 @@ final class LoadBalancerTabTest extends TestCase
             ->assertOk()
             ->assertSee('Virtual Servers (1)');
 
-        $countQueries = collect(DB::getQueryLog())->filter(fn (array $query) => str_contains($query['query'], 'count(*) as total'));
+        $countQueries = collect(DB::getQueryLog())->filter(fn (array $query): bool => str_contains($query['query'], 'count(*) as total'));
         $this->assertCount(1, $countQueries);
     }
 

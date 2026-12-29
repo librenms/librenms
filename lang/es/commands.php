@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'errors' => [
         'db_connect' => 'Error al conectar con la base de datos. Verifique que el servicio de base de datos esté en ejecución y revise la configuración de conexión.',
@@ -24,7 +26,7 @@ return [
         'arguments' => [
             'search' => 'Buscar una configuración por nombre o descripción',
         ],
-        'not_found' => 'No se encontraron configuraciones que coincidan con \':search\'',
+        'not_found' => "No se encontraron configuraciones que coincidan con ':search'",
     ],
     'config:set' => [
         'description' => 'Establecer valor de configuración (o eliminar)',

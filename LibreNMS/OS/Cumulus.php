@@ -61,7 +61,7 @@ class Cumulus extends \LibreNMS\OS
 
     public function discoverOS(Device $device): void
     {
-        $response = \SnmpQuery::next([
+        $response = SnmpQuery::next([
             'ENTITY-MIB::entPhysicalDescr',
             'ENTITY-MIB::entPhysicalSoftwareRev',
             'ENTITY-MIB::entPhysicalSerialNum',
@@ -77,11 +77,11 @@ class Cumulus extends \LibreNMS\OS
      */
     public function discoverVrfs(): Collection
     {
-        return SnmpQuery::hideMib()->walk('CUMULUS-BGPVRF-MIB::bgpVrfName')->throwIfConnectionError()->mapTable(fn ($data, $vrfId) => new Vrf([
+        return SnmpQuery::hideMib()->walk('CUMULUS-BGPVRF-MIB::bgpVrfName')->throwIfConnectionError()->mapTable(fn ($data, $vrfId): Vrf => new Vrf([
             'vrf_oid' => (string) $vrfId,
             'vrf_name' => $data['bgpVrfName'] ?? '',
             'mplsVpnVrfDescription' => '',
-        ]))->filter(fn (Vrf $vrf) => $vrf->vrf_name !== '')->values();
+        ]))->filter(fn (Vrf $vrf): bool => $vrf->vrf_name !== '')->values();
     }
 
     public function discoverVrfPorts(Collection $vrfs): Collection
@@ -131,12 +131,12 @@ class Cumulus extends \LibreNMS\OS
      *
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors(SensorType::State)]
+    #[DiscoversSensors('cumulus-hardware-state', SensorType::State)]
     protected function discoverHardwareStateSensors(): Collection
     {
         $sensors = new Collection;
 
-        foreach (SnmpQuery::walk('ENTITY-SENSOR-MIB::entPhySensorOperStatus')->pluck() as $index => $status) {
+        foreach (SnmpQuery::walk('ENTITY-SENSOR-MIB::entPhySensorOperStatus')->throwIfConnectionError()->pluck() as $index => $status) {
             if (preg_match('/^1100000\d{2}$/', (string) $index)) {
                 $kind = 'Power Supply';
             } elseif (preg_match('/^1000110\d{2}$/', (string) $index)) {

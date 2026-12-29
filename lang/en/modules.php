@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'slas' => [
         'types' => [
@@ -30,8 +32,10 @@ return [
             'rtp' => 'RTP',
             'script' => 'Script',
             'tcpConnect' => 'TCP Connect',
+            'TcpConnect' => 'TCP Connect',
             'twamp' => 'TWAMP',
             'udpEcho' => 'UDP Ping',
+            'UdpEcho' => 'UDP Ping',
             'UdpTimestamp' => 'UDP Timestamp',
             'voip' => 'VoIP',
         ],

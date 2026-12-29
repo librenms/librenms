@@ -15,6 +15,9 @@ class UptimeGraph extends DeviceGraph
         return $this->device()->display;
     }
 
+    /**
+     * @return DataSeries[]
+     */
     public function getSeries(): array
     {
         return [

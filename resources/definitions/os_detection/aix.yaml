@@ -4,6 +4,9 @@ type: server
 icon: aix
 group: unix
 mib_dir: ibm
+sensors:
+    sources:
+        lm-sensors: true
 over:
     - { graph: device_bits, text: 'Device Traffic' }
     - { graph: device_processor, text: 'CPU Usage' }

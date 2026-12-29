@@ -34,6 +34,9 @@ use Illuminate\Support\Str;
 
 class GraphAggregateController extends Controller
 {
+    /**
+     * @var array<string, string>
+     */
     private array $rules = [
         'limit' => 'int',
         'page' => 'int',
@@ -59,12 +62,12 @@ class GraphAggregateController extends Controller
 
         // handle search
         if ($search = strtolower((string) $request->input('term'))) {
-            $types = array_filter($types, fn ($type) => ! Str::contains(strtolower((string) $type), $search));
+            $types = array_filter($types, fn ($type): bool => ! Str::contains(strtolower((string) $type), $search));
         }
 
         // format results
         return response()->json([
-            'results' => array_map(fn ($type) => [
+            'results' => array_map(fn ($type): array => [
                 'id' => $type,
                 'text' => ucwords((string) $type),
             ], $types),

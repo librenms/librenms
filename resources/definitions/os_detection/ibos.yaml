@@ -7,11 +7,13 @@ over:
     - { graph: device_bits, text: 'Device Traffic' }
     - { graph: device_processor, text: 'CPU Usage' }
     - { graph: device_mempool, text: 'Memory Usage' }
-bad_if:
-    - downstream0
-    - Lo0
-    - Null0
-    - system0
+ports:
+    exclude:
+        ifDescr:
+            - downstream0
+            - Lo0
+            - Null0
+            - system0
 discovery:
     -
         sysObjectID:

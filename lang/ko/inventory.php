@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'purge' => '존재하지 않는 항목 제거',
     'name' => '부품 이름',

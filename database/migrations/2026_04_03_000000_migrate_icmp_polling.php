@@ -10,7 +10,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        $globalIcmpCheck = (bool) \App\Facades\LibrenmsConfig::get('icmp_check', true);
+        $globalIcmpCheck = (bool) App\Facades\LibrenmsConfig::get('icmp_check', true);
 
         // Small chunks, each in a short transaction, to avoid holding locks for long
         DB::table('devices')
@@ -58,7 +58,7 @@ return new class extends Migration
                         ];
                     }
 
-                    if (! empty($pollingMethods)) {
+                    if ($pollingMethods !== []) {
                         DB::table('device_polling_methods')->insert($pollingMethods);
                     }
                 });
@@ -77,7 +77,7 @@ return new class extends Migration
 
         $failed = array_filter(array_map(trim(...), explode(',', (string) $device->status_reason)));
 
-        return ! empty($failed) && ! in_array($source, $failed, true);
+        return $failed !== [] && ! in_array($source, $failed, true);
     }
 
     /**

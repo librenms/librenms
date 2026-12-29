@@ -1,6 +1,6 @@
 modules:
     os:
-        features: RADLAN-Physicaldescription-MIB::rlPhdUnitGenParamSoftwareVersion.1
+        version: RADLAN-Physicaldescription-MIB::rlPhdUnitGenParamSoftwareVersion.1
         hardware: RADLAN-Physicaldescription-MIB::rlPhdUnitGenParamModelName.1
         serial: RADLAN-Physicaldescription-MIB::rlPhdUnitGenParamSerialNum.1
     processors:
@@ -58,7 +58,7 @@ modules:
                         - { value: 1, descr: 'True', generic: 2 }
                     skip_values:
                         -
-                            oid: RADLAN-PHY-MIB::index
+                            oid: index
                             op: 'not_ends'
                             value: '.11' # rlPhyTestTableLOS
         temperature:

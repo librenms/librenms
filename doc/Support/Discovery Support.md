@@ -79,6 +79,7 @@ the web interface at Device -> Settings -> Modules.
     lnms config:set discovery_modules.os true
     lnms config:set discovery_modules.ports true
     lnms config:set discovery_modules.ports-stack true
+    lnms config:set discovery_modules.ports-poe true
     lnms config:set discovery_modules.entity-physical true
     lnms config:set discovery_modules.entity-state false
     lnms config:set discovery_modules.processors true
@@ -141,6 +142,9 @@ module for the Linux OS, use these commands:
 ports that the configuration options ignore.
 
 `ports-stack`: the same as `ports`, but for stacks.
+
+`ports-poe`: finds the ports that supply Power over Ethernet. The
+`ports-poe` poller module only polls devices with discovered PoE ports.
 
 `xdsl`: this module collects more metrics for xDSL interfaces.
 

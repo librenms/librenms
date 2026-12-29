@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * PluginManager.php
  *
@@ -31,7 +33,7 @@ use LibreNMS\Interfaces\Plugins\PluginManagerInterface;
 
 class PluginManager extends Facade
 {
-    protected static function getFacadeAccessor()
+    protected static function getFacadeAccessor(): string
     {
         return PluginManagerInterface::class;
     }

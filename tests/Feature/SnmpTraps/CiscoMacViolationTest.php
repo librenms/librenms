@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * CiscoPortSecurity.php
  *
@@ -29,8 +31,6 @@ final class CiscoMacViolationTest extends SnmpTrapTestCase
 {
     /**
      * Test CiscoMacViolation trap handle
-     *
-     * @return void
      */
     public function testMacViolation(): void
     {

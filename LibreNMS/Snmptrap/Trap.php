@@ -56,7 +56,7 @@ class Trap
         $this->ip = $matches[1] ?? '';
 
         // parse the oid data
-        $this->oid_data = new Collection($lines)->mapWithKeys(function ($line) {
+        $this->oid_data = new Collection($lines)->mapWithKeys(function ($line): array {
             [$oid, $data] = explode(' ', $line, 2);
 
             return [$oid => trim($data, '"')];
@@ -67,7 +67,6 @@ class Trap
      * Find the first in this trap by substring
      *
      * @param  string|string[]  $search
-     * @return string
      */
     public function findOid(array|string $search): string
     {
@@ -78,7 +77,6 @@ class Trap
      * Find all oids that match the given string
      *
      * @param  string|string[]  $search
-     * @return array
      */
     public function findOids(array|string $search): array
     {
@@ -106,9 +104,6 @@ class Trap
 
     /**
      * Render the Trap for debugging purpose
-     *
-     * @param  bool  $detailed
-     * @return string
      */
     public function toString(bool $detailed = false): string
     {

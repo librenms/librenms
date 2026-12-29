@@ -39,7 +39,7 @@ foreach ($oids as $index => $data) {
         $divisor = 10;
         $value = $data['DOCS-IF-MIB::docsIfSigQSignalNoise'];
         if (preg_match('/.0$/', (string) $port?->ifName)) {
-            app('sensor-discovery')->discover(new \App\Models\Sensor([
+            app('sensor-discovery')->discover(new App\Models\Sensor([
                 'poller_type' => 'snmp',
                 'sensor_class' => 'snr',
                 'sensor_oid' => $oid,

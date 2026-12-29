@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 $unit_text = 'blocks/sec';
 
 if (isset($app->data['backend']) && $app->data['backend'] == 'cgroups') {

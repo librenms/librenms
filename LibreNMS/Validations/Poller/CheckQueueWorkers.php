@@ -44,7 +44,7 @@ class CheckQueueWorkers implements Validation
             }
 
             $unworked = array_diff(array_keys($intervals), $worked);
-            if (! empty($unworked)) {
+            if ($unworked !== []) {
                 return ValidationResult::fail(trans('validation.validations.poller.CheckQueueWorkers.unworked'))
                     ->setList('Queues', array_values($unworked));
             }
@@ -57,8 +57,8 @@ class CheckQueueWorkers implements Validation
                 return ValidationResult::warn(trans('validation.validations.poller.CheckQueueWorkers.behind'))
                     ->setList('Queues', $behind->values()->all());
             }
-        } catch (Exception $e) {
-            return ValidationResult::fail(trans('validation.validations.poller.CheckQueueWorkers.unavailable', ['message' => $e->getMessage()]));
+        } catch (Exception $exception) {
+            return ValidationResult::fail(trans('validation.validations.poller.CheckQueueWorkers.unavailable', ['message' => $exception->getMessage()]));
         }
 
         return ValidationResult::ok(trans('validation.validations.poller.CheckQueueWorkers.ok'));

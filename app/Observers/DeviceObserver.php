@@ -23,9 +23,6 @@ class DeviceObserver
 
     /**
      * Handle the device "created" event.
-     *
-     * @param  Device  $device
-     * @return void
      */
     public function created(Device $device): void
     {
@@ -35,9 +32,6 @@ class DeviceObserver
 
     /**
      * Handle the device "updated" event.
-     *
-     * @param  Device  $device
-     * @return void
      */
     public function updated(Device $device): void
     {
@@ -56,7 +50,7 @@ class DeviceObserver
         // key attribute changes
         foreach (['os', 'sysName', 'version', 'hardware', 'features', 'serial', 'icon', 'type', 'ip'] as $attribute) {
             if ($device->isDirty($attribute)) {
-                Eventlog::log(self::attributeChangedMessage($attribute, $device->$attribute, $device->getOriginal($attribute)), $device, 'system', Severity::Notice);
+                Eventlog::log(self::attributeChangedMessage($attribute, $device->{$attribute}, $device->getOriginal($attribute)), $device, 'system', Severity::Notice);
             }
         }
         if ($device->isDirty('location_id')) {
@@ -134,9 +128,6 @@ class DeviceObserver
 
     /**
      * Handle the device "deleting" event.
-     *
-     * @param  Device  $device
-     * @return void
      */
     public function deleting(Device $device): void
     {

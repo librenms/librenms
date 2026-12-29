@@ -21,7 +21,7 @@ if ($oidsEnv[0]['ipmEnvEmdStatusEmdType'] != 'disabled') {
         $oid = '.1.3.6.1.4.1.2468.1.4.2.1.5.1.1.2.0';
         $descr = trim(str_replace('"', '', $descr));
 
-        app('sensor-discovery')->discover(new \App\Models\Sensor([
+        app('sensor-discovery')->discover(new App\Models\Sensor([
             'poller_type' => 'snmp',
             'sensor_class' => 'temperature',
             'sensor_oid' => $oid,

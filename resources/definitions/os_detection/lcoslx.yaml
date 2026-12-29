@@ -3,8 +3,11 @@ text: 'Lancom Systems LCOS LX'
 type: wireless
 icon: lancom
 mib_dir: lancom
-empty_ifdescr: true
-ifname: true
+ports:
+    label:
+        source: ifName
+    exclude:
+        empty_ifDescr: false
 over:
     - { graph: device_bits, text: 'Device Traffic' }
     - { graph: device_mempool, text: 'Memory Usage' }

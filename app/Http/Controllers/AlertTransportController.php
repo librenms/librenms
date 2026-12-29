@@ -70,7 +70,7 @@ class AlertTransportController extends Controller
         return response()->json(['message' => __('Alert transport :name updated', ['name' => $transport->transport_name])]);
     }
 
-    public function test(Request $request, AlertTransport $transport): \Illuminate\Http\JsonResponse
+    public function test(Request $request, AlertTransport $transport): JsonResponse
     {
         $this->authorize('update', $transport);
 
@@ -81,7 +81,7 @@ class AlertTransportController extends Controller
         try {
             $result = $transport->instance()->deliverAlert($alert_data);
 
-            if ($result === true) {
+            if ($result) {
                 return response()->json(['status' => 'ok']);
             }
         } catch (AlertTransportDeliveryException $e) {
@@ -136,9 +136,14 @@ class AlertTransportController extends Controller
         ]);
 
         $template = Transport::getClass($validated['type'])::configTemplate();
-        $input = $request->input('config', []);
-        if ($validated['type'] === 'mail' && ($input['mail-contact'] ?? null) !== 'role' && in_array($input['role'] ?? null, [null, ''], true)) {
-            unset($input['role']);
+        // blank fields arrive as null, drop them so optional fields are not validated
+        $input = array_filter($validated['config'] ?? [], fn ($value): bool => $value !== null);
+        foreach ($template['config'] as $field) {
+            foreach ($field['visible_if'] ?? [] as $name => $value) {
+                if (($input[$name] ?? null) !== $value) {
+                    unset($input[$field['name']]);
+                }
+            }
         }
         Validator::make($input, $template['validation'] ?? [])->validate();
 

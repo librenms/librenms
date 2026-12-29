@@ -28,7 +28,7 @@ foreach ($oids as $index => $ciscosb_data) {
         $voltage = $value['rlPhyTestTableTransceiverSupply'] / $divisor;
 
         if (is_numeric($voltage) && ($value['rlPhyTestTableTransceiverTemp'] != 0)) {
-            app('sensor-discovery')->discover(new \App\Models\Sensor([
+            app('sensor-discovery')->discover(new App\Models\Sensor([
                 'poller_type' => 'snmp',
                 'sensor_class' => 'voltage',
                 'sensor_oid' => $oid,

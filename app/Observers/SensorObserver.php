@@ -9,9 +9,9 @@ use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\Enum\Severity;
 
-class SensorObserver
+readonly class SensorObserver
 {
-    private readonly bool $consoleOutputEnabled;
+    private bool $consoleOutputEnabled;
 
     public function __construct(Application $app)
     {
@@ -32,9 +32,6 @@ class SensorObserver
 
     /**
      * Handle the service "created" event.
-     *
-     * @param  Sensor  $sensor
-     * @return void
      */
     public function created(Sensor $sensor): void
     {

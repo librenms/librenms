@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * UserPrefTest.php
  *
@@ -28,6 +30,7 @@ namespace LibreNMS\Tests\Feature;
 use App\Models\User;
 use App\Models\UserPref;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Support\Facades\DB;
 use LibreNMS\Tests\DBTestCase;
 
 final class UserPrefTest extends DBTestCase
@@ -121,5 +124,28 @@ final class UserPrefTest extends DBTestCase
         $pref = UserPref::setPref($user, 'test_pref', 'test_value');
 
         $this->assertEquals($user->user_id, $pref->user->user_id);
+    }
+
+    public function testGetPrefLoadsPreferencesOncePerUser(): void
+    {
+        $user = User::factory()->create();
+
+        DB::enableQueryLog();
+        DB::flushQueryLog();
+
+        $this->assertNull(UserPref::getPref($user, 'temp_units'));
+        $this->assertNull(UserPref::getPref($user, 'temp_units'));
+        $this->assertNull(UserPref::getPref($user, 'hide_dashboard_editor'));
+
+        $queries = DB::getQueryLog();
+        DB::disableQueryLog();
+
+        $this->assertCount(1, $queries);
+
+        UserPref::setPref($user, 'temp_units', 'f');
+        $this->assertSame('f', UserPref::getPref($user, 'temp_units'));
+
+        UserPref::forgetPref($user, 'temp_units');
+        $this->assertNull(UserPref::getPref($user, 'temp_units'));
     }
 }

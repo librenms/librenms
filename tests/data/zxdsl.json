@@ -51640,6 +51640,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.3902.1004.3.1.2.1.0",
                     "sensor_index": "0",
                     "sensor_type": "zxdsl",
+                    "sensor_source": "legacy",
                     "sensor_descr": "System Temperature",
                     "group": null,
                     "category": null,

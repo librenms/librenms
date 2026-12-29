@@ -25,7 +25,7 @@ readonly class DiscoverDeviceMetadata
     public function execute(Device $device, Collection $pollingMethods): void
     {
         $successfulMethods = $pollingMethods->filter(
-            fn (DevicePollingMethod $deviceMethod) => $deviceMethod->enabled && $deviceMethod->last_check_successful
+            fn (DevicePollingMethod $deviceMethod): bool => $deviceMethod->enabled && $deviceMethod->last_check_successful
         );
 
         foreach ($successfulMethods as $deviceMethod) {

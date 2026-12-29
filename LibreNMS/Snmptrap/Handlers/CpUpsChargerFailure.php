@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * CpUpsChargerFailure.php
  *
@@ -38,12 +40,8 @@ class CpUpsChargerFailure implements SnmptrapHandler
     /**
      * Handle snmptrap.
      * Data is pre-parsed and delivered as a Trap.
-     *
-     * @param  Device  $device
-     * @param  Trap  $trap
-     * @return void
      */
-    public function handle(Device $device, Trap $trap)
+    public function handle(Device $device, Trap $trap): void
     {
         $chargeInfo = CyberPowerUtil::getMessage($trap);
         $trap->log("$chargeInfo", Severity::Warning);

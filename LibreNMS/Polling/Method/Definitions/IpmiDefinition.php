@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Polling\Method\Definitions;
 
 use App\View\FieldSchema\FieldDefinition;
@@ -11,11 +13,14 @@ final class IpmiDefinition extends PollingMethodDefinition
         return 'fa-microchip';
     }
 
+    /**
+     * @return array<string, FieldDefinition>
+     */
     public function fields(): array
     {
         return [
             'hostname' => FieldDefinition::make('hostname', 'text')
-                ->placeholder('Default: device\'s hostname'),
+                ->placeholder("Default: device's hostname"),
 
             'port' => FieldDefinition::make('port', 'number')
                 ->min(1)

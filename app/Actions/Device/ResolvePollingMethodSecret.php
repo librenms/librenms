@@ -29,7 +29,7 @@ readonly class ResolvePollingMethodSecret
     {
         $method = $this->pollingMethods->get($type);
         $secretTypes = $method->secretTypes();
-        if (empty($secretTypes)) {
+        if ($secretTypes === []) {
             return null;
         }
 
@@ -50,7 +50,7 @@ readonly class ResolvePollingMethodSecret
 
         if ($mode === SecretMode::New) {
             $secretType = $method->secretTypeFrom($input['secret_type'] ?? null);
-            if ($secretType === null) {
+            if (! $secretType instanceof \LibreNMS\Enum\SecretType) {
                 throw ValidationException::withMessages([$errorKeyPrefix . 'secret_type' => __('poller.credential_type_mismatch')]);
             }
 

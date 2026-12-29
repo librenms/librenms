@@ -49,14 +49,15 @@ abstract class BaseDatastore implements DatastoreContract
 
     /**
      * Record statistics for operation
-     *
-     * @param  Measurement  $stat
      */
     protected function recordStatistic(Measurement $stat): void
     {
         $this->stats->record($stat);
     }
 
+    /**
+     * @param  array<string, mixed>  $meta
+     */
     protected function getDevice(array $meta): Device
     {
         if (isset($meta['device']) && $meta['device'] instanceof Device) {

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * HostUnreachableException.php
  *
@@ -59,8 +61,6 @@ class HostUnreachableException extends \Exception
     }
 
     /**
-     * Get the reasons
-     *
      * @return array
      */
     public function getReasons()

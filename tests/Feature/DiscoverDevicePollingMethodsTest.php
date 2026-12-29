@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature;
 
 use App\Actions\Device\BuildDefaultPollingMethods;
@@ -65,8 +67,8 @@ final class DiscoverDevicePollingMethodsTest extends DBTestCase
 
         try {
             app(DiscoverDevicePollingMethods::class)->execute($device, $pollingMethods);
-        } catch (HostUnreachableException $e) {
-            return $e->getReasons();
+        } catch (HostUnreachableException $hostUnreachableException) {
+            return $hostUnreachableException->getReasons();
         }
 
         $this->fail('Expected HostUnreachableException');

@@ -1,7 +1,9 @@
 os: toshiba-tec
 group: printer
 text: 'Toshiba Printer'
-ifname: true
+ports:
+    label:
+        source: ifName
 type: printer
 icon: toshiba
 over:

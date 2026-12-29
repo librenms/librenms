@@ -2,7 +2,6 @@ os: boss
 text: 'Extreme BOSS'
 type: network
 icon: extremeboss
-ifname: true
 mib_dir: nortel
 over:
     - { graph: device_bits, text: 'Device Traffic' }
@@ -17,5 +16,9 @@ discovery:
             - 'ERS'
             - 'Virtual Services Platform 7024XLS'
             - 'Virtual Services Platform 7024XT'
-good_if:
-    - 'Virtual Services Platform'
+ports:
+    label:
+        source: ifName
+    include:
+        ifDescr:
+            - 'Virtual Services Platform'

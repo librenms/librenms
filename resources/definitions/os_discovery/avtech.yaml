@@ -427,7 +427,7 @@ modules:
                     descr: '{{ ROOMALERT3E-MIB::switch-label }}'
                     state_name: switch
                     states:
-                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 0, generic: 3, descr: Off }
                         - { value: 1, generic: 0, descr: On }
 
                 - # RoomAlert 4E switch
@@ -437,7 +437,7 @@ modules:
                     descr: '{{ ROOMALERT4E-MIB::switch-label }}'
                     state_name: switch
                     states:
-                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 0, generic: 3, descr: Off }
                         - { value: 1, generic: 0, descr: On }
 
                 - # RoomAlert 12E switch 1
@@ -447,7 +447,7 @@ modules:
                     descr: '{{ ROOMALERT12E-MIB::switch-sen1-2 }}'
                     state_name: switch
                     states:
-                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 0, generic: 3, descr: Off }
                         - { value: 1, generic: 0, descr: On }
                 - # RoomAlert 12E switch 2
                     oid: ROOMALERT12E-MIB::switch-sen2
@@ -456,7 +456,7 @@ modules:
                     descr: '{{ ROOMALERT12E-MIB::switch-sen2-2 }}'
                     state_name: switch
                     states:
-                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 0, generic: 3, descr: Off }
                         - { value: 1, generic: 0, descr: On }
                 - # RoomAlert 12E switch 3
                     oid: ROOMALERT12E-MIB::switch-sen3
@@ -465,7 +465,7 @@ modules:
                     descr: '{{ ROOMALERT12E-MIB::switch-sen3-2 }}'
                     state_name: switch
                     states:
-                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 0, generic: 3, descr: Off }
                         - { value: 1, generic: 0, descr: On }
                 - # RoomAlert 12E switch 4
                     oid: ROOMALERT12E-MIB::switch-sen4
@@ -474,7 +474,7 @@ modules:
                     descr: '{{ ROOMALERT12E-MIB::switch-sen4-2 }}'
                     state_name: switch
                     states:
-                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 0, generic: 3, descr: Off }
                         - { value: 1, generic: 0, descr: On }
                 - # RoomAlert 12E relay
                     oid: ROOMALERT12E-MIB::relay-1
@@ -502,7 +502,7 @@ modules:
                     descr: '{{ ROOMALERT12S-MIB::labels-switch-sen1 }}'
                     state_name: switch
                     states:
-                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 0, generic: 3, descr: Off }
                         - { value: 1, generic: 0, descr: On }
                 - # RoomAlert 12S switch 2
                     oid: ROOMALERT12S-MIB::switch-sen2
@@ -511,7 +511,7 @@ modules:
                     descr: '{{ ROOMALERT12S-MIB::labels-switch-sen2 }}'
                     state_name: switch
                     states:
-                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 0, generic: 3, descr: Off }
                         - { value: 1, generic: 0, descr: On }
                 - # RoomAlert 12S switch 3
                     oid: ROOMALERT12S-MIB::switch-sen3
@@ -520,7 +520,7 @@ modules:
                     descr: '{{ ROOMALERT12S-MIB::labels-switch-sen3 }}'
                     state_name: switch
                     states:
-                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 0, generic: 3, descr: Off }
                         - { value: 1, generic: 0, descr: On }
                 - # RoomAlert 12S switch 4
                     oid: ROOMALERT12S-MIB::switch-sen4
@@ -529,7 +529,7 @@ modules:
                     descr: '{{ ROOMALERT12S-MIB::labels-switch-sen4 }}'
                     state_name: switch
                     states:
-                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 0, generic: 3, descr: Off }
                         - { value: 1, generic: 0, descr: On }
 
                 - # RoomAlert 3S switch
@@ -539,7 +539,7 @@ modules:
                     descr: '{{ ROOMALERT3S-MIB::labels-switch-sen1 }}'
                     state_name: switch
                     states:
-                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 0, generic: 3, descr: Off }
                         - { value: 1, generic: 0, descr: On }
 
                 - # RoomAlert 32E/W power
@@ -585,7 +585,7 @@ modules:
                     descr: '{{ ROOMALERT32S-MIB::labels-switch-sen1 }}'
                     state_name: switch
                     states:
-                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 0, generic: 3, descr: Off }
                         - { value: 1, generic: 0, descr: On }
                 - # RoomAlert 32S switch 2
                     oid: ROOMALERT32S-MIB::switch-sen2
@@ -594,7 +594,7 @@ modules:
                     descr: '{{ ROOMALERT32S-MIB::labels-switch-sen2 }}'
                     state_name: switch
                     states:
-                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 0, generic: 3, descr: Off }
                         - { value: 1, generic: 0, descr: On }
                 - # RoomAlert 32S switch 3
                     oid: ROOMALERT32S-MIB::switch-sen3
@@ -603,7 +603,7 @@ modules:
                     descr: '{{ ROOMALERT32S-MIB::labels-switch-sen3 }}'
                     state_name: switch
                     states:
-                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 0, generic: 3, descr: Off }
                         - { value: 1, generic: 0, descr: On }
                 - # RoomAlert 32S switch 4
                     oid: ROOMALERT32S-MIB::switch-sen4
@@ -612,7 +612,7 @@ modules:
                     descr: '{{ ROOMALERT32S-MIB::labels-switch-sen4 }}'
                     state_name: switch
                     states:
-                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 0, generic: 3, descr: Off }
                         - { value: 1, generic: 0, descr: On }
                 - # RoomAlert 32S switch 5
                     oid: ROOMALERT32S-MIB::switch-sen5
@@ -621,7 +621,7 @@ modules:
                     descr: '{{ ROOMALERT32S-MIB::labels-switch-sen5 }}'
                     state_name: switch
                     states:
-                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 0, generic: 3, descr: Off }
                         - { value: 1, generic: 0, descr: On }
                 - # RoomAlert 32S switch 6
                     oid: ROOMALERT32S-MIB::switch-sen6
@@ -630,7 +630,7 @@ modules:
                     descr: '{{ ROOMALERT32S-MIB::labels-switch-sen6 }}'
                     state_name: switch
                     states:
-                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 0, generic: 3, descr: Off }
                         - { value: 1, generic: 0, descr: On }
                 - # RoomAlert 32S switch 7
                     oid: ROOMALERT32S-MIB::switch-sen7
@@ -639,7 +639,7 @@ modules:
                     descr: '{{ ROOMALERT32S-MIB::labels-switch-sen7 }}'
                     state_name: switch
                     states:
-                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 0, generic: 3, descr: Off }
                         - { value: 1, generic: 0, descr: On }
                 - # RoomAlert 32S switch 8
                     oid: ROOMALERT32S-MIB::switch-sen8
@@ -648,7 +648,7 @@ modules:
                     descr: '{{ ROOMALERT32S-MIB::labels-switch-sen8 }}'
                     state_name: switch
                     states:
-                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 0, generic: 3, descr: Off }
                         - { value: 1, generic: 0, descr: On }
                 - # RoomAlert 32S switch 9
                     oid: ROOMALERT32S-MIB::switch-sen9
@@ -657,7 +657,7 @@ modules:
                     descr: '{{ ROOMALERT32S-MIB::labels-switch-sen9 }}'
                     state_name: switch
                     states:
-                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 0, generic: 3, descr: Off }
                         - { value: 1, generic: 0, descr: On }
                 - # RoomAlert 32S switch 10
                     oid: ROOMALERT32S-MIB::switch-sen10
@@ -666,7 +666,7 @@ modules:
                     descr: '{{ ROOMALERT32S-MIB::labels-switch-sen10 }}'
                     state_name: switch
                     states:
-                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 0, generic: 3, descr: Off }
                         - { value: 1, generic: 0, descr: On }
                 - # RoomAlert 32S switch 11
                     oid: ROOMALERT32S-MIB::switch-sen11
@@ -675,7 +675,7 @@ modules:
                     descr: '{{ ROOMALERT32S-MIB::labels-switch-sen11 }}'
                     state_name: switch
                     states:
-                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 0, generic: 3, descr: Off }
                         - { value: 1, generic: 0, descr: On }
                 - # RoomAlert 32S switch 12
                     oid: ROOMALERT32S-MIB::switch-sen12
@@ -684,7 +684,7 @@ modules:
                     descr: '{{ ROOMALERT32S-MIB::labels-switch-sen12 }}'
                     state_name: switch
                     states:
-                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 0, generic: 3, descr: Off }
                         - { value: 1, generic: 0, descr: On }
                 - # RoomAlert 32S switch 13
                     oid: ROOMALERT32S-MIB::switch-sen13
@@ -693,7 +693,7 @@ modules:
                     descr: '{{ ROOMALERT32S-MIB::labels-switch-sen13 }}'
                     state_name: switch
                     states:
-                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 0, generic: 3, descr: Off }
                         - { value: 1, generic: 0, descr: On }
                 - # RoomAlert 32S switch 14
                     oid: ROOMALERT32S-MIB::switch-sen14
@@ -702,7 +702,7 @@ modules:
                     descr: '{{ ROOMALERT32S-MIB::labels-switch-sen14 }}'
                     state_name: switch
                     states:
-                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 0, generic: 3, descr: Off }
                         - { value: 1, generic: 0, descr: On }
                 - # RoomAlert 32S switch 15
                     oid: ROOMALERT32S-MIB::switch-sen15
@@ -711,7 +711,7 @@ modules:
                     descr: '{{ ROOMALERT32S-MIB::labels-switch-sen15 }}'
                     state_name: switch
                     states:
-                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 0, generic: 3, descr: Off }
                         - { value: 1, generic: 0, descr: On }
                 - # RoomAlert 32S switch 16
                     oid: ROOMALERT32S-MIB::switch-sen16
@@ -720,5 +720,5 @@ modules:
                     descr: '{{ ROOMALERT32S-MIB::labels-switch-sen16 }}'
                     state_name: switch
                     states:
-                        - { value: 0, generic: -1, descr: Off }
+                        - { value: 0, generic: 3, descr: Off }
                         - { value: 1, generic: 0, descr: On }

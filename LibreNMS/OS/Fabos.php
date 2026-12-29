@@ -167,7 +167,7 @@ class Fabos extends OS implements OSDiscovery, TransceiverDiscovery
 
         Log::info('Transceivers discovery started');
 
-        return $snmpData->mapTable(function ($data, $unit, $portIndex) {
+        return $snmpData->mapTable(function ($data, $unit, $portIndex): ?Transceiver {
             $ifIndex = $portIndex + 0x3FFFFFFF; // 0x3FFFFFFF is the const (until we find it's not) to move from portIndex to ifIndex
             $port_id = PortCache::getIdFromIfIndex($ifIndex, $this->getDeviceId());
             if (is_null($port_id)) {
@@ -191,5 +191,18 @@ class Fabos extends OS implements OSDiscovery, TransceiverDiscovery
                 // using concatenation instead of maths to allow YAML discovery of the sensors (YAML cannot do maths ...)
             ]);
         })->filter();  // Filter out null values
+    }
+
+    protected function modifyPortData(array $rows): array
+    {
+        $names = SnmpQuery::walk('SW-MIB::swFCPortName')->throwIfFailed()->pluck();
+        foreach ($names as $index => $name) {
+            $index = (int) $index + 1073741823;
+            if (isset($rows[$index])) {
+                $rows[$index]['ifAlias'] = $name;
+            }
+        }
+
+        return $rows;
     }
 }

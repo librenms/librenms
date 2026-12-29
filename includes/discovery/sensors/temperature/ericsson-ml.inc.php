@@ -21,6 +21,6 @@ $descr = 'Internal Temp';
 $divisor = 1;
 $temperature = (float) SnmpQuery::get($oid)->value();
 
-if ($temperature != 0.0) {
+if ($temperature !== 0.0) {
     discover_sensor(null, SensorType::Temperature, $device, $oid, $index, $sensor_type, $descr, $divisor, 1, null, null, null, null, $temperature);
 }

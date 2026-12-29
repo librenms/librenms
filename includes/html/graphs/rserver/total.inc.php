@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 $scale_min = 0;
 
 require 'includes/html/graphs/common.inc.php';

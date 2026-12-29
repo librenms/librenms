@@ -46,7 +46,7 @@ CISCO-CEF-MIB DEFINITIONS ::= BEGIN
         FROM INET-ADDRESS-MIB
       SnmpAdminString
         FROM SNMP-FRAMEWORK-MIB
-      MplsVpnId 
+      MplsVpnName 
         FROM MPLS-VPN-MIB
       EntPhysicalIndexOrZero
         FROM CISCO-TC
@@ -808,7 +808,7 @@ CISCO-CEF-MIB DEFINITIONS ::= BEGIN
       cefPathType               CefPathType,     
       cefPathInterface          InterfaceIndexOrZero, 
       cefPathNextHopAddr        InetAddress,
-      cefPathRecurseVrfName     MplsVpnId
+      cefPathRecurseVrfName     MplsVpnName
    }
     
    cefPathId OBJECT-TYPE
@@ -858,7 +858,7 @@ CISCO-CEF-MIB DEFINITIONS ::= BEGIN
       ::= { cefPathEntry 4 }
 
    cefPathRecurseVrfName OBJECT-TYPE
-      SYNTAX        MplsVpnId
+      SYNTAX        MplsVpnName
       MAX-ACCESS    read-only
       STATUS        current
       DESCRIPTION
@@ -1210,7 +1210,7 @@ CISCO-CEF-MIB DEFINITIONS ::= BEGIN
       cefFESelectionAdjNextHopAddrType  InetAddressType,
       cefFESelectionAdjNextHopAddr      InetAddress,
       cefFESelectionAdjConnId           Unsigned32,
-      cefFESelectionVrfName             MplsVpnId,
+      cefFESelectionVrfName             MplsVpnName,
       cefFESelectionWeight              Unsigned32 
    }
     
@@ -1338,7 +1338,7 @@ CISCO-CEF-MIB DEFINITIONS ::= BEGIN
       ::= { cefFESelectionEntry 9 }
 
    cefFESelectionVrfName OBJECT-TYPE
-       SYNTAX        MplsVpnId
+       SYNTAX        MplsVpnName
        MAX-ACCESS    read-only
        STATUS        current
        DESCRIPTION
@@ -2455,7 +2455,7 @@ CISCO-CEF-MIB DEFINITIONS ::= BEGIN
       cefInconsistencyPrefixType     InetAddressType,
       cefInconsistencyPrefixAddr     InetAddress,
       cefInconsistencyPrefixLen      InetAddressPrefixLength, 
-      cefInconsistencyVrfName        MplsVpnId,
+      cefInconsistencyVrfName        MplsVpnName,
       cefInconsistencyCCType         CefCCType,
       cefInconsistencyEntity         EntPhysicalIndexOrZero,
       cefInconsistencyReason         INTEGER
@@ -2500,7 +2500,7 @@ CISCO-CEF-MIB DEFINITIONS ::= BEGIN
       ::= { cefInconsistencyRecordEntry 4 }
 
    cefInconsistencyVrfName OBJECT-TYPE
-      SYNTAX      MplsVpnId
+      SYNTAX      MplsVpnName
       MAX-ACCESS  read-only
       STATUS      current
       DESCRIPTION

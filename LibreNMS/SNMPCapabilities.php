@@ -69,6 +69,9 @@ class SNMPCapabilities
         return array_keys(array_filter(self::cryptoAlgoritms()));
     }
 
+    /**
+     * @return array<string, bool>
+     */
     public static function authAlgorithms(): array
     {
         $sha2 = self::supportsSHA2();
@@ -83,6 +86,9 @@ class SNMPCapabilities
         ];
     }
 
+    /**
+     * @return array<string, bool>
+     */
     public static function cryptoAlgoritms(): array
     {
         $aes256 = self::supportsAES256();

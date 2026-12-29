@@ -2,7 +2,7 @@
 
 use App\Models\Sensor;
 
-/** @var \LibreNMS\OS\Routeros $os */
+/** @var LibreNMS\OS\Routeros $os */
 
 /*
  * Active PPPoE sessions, RouterOS answers CISCO-AAA-SESSION-MIB::casnActiveTableEntries.

@@ -38,7 +38,7 @@ class Vos extends OS
      */
     public function discoverVrfs(): Collection
     {
-        return collect($this->vrfNamesByIfIndex())->unique()->map(fn (string $name) => new Vrf([
+        return collect($this->vrfNamesByIfIndex())->unique()->map(fn (string $name): Vrf => new Vrf([
             'vrf_oid' => $name,
             'vrf_name' => $name,
             'mplsVpnVrfDescription' => '',
@@ -55,6 +55,6 @@ class Vos extends OS
      */
     private function vrfNamesByIfIndex(): array
     {
-        return array_filter(SnmpQuery::cache()->hideMib()->walk('VERSA-IF-MIB::versaIfVIfVrfName')->throwIfConnectionError()->pluck('versaIfVIfVrfName'), fn ($name) => $name !== '');
+        return array_filter(SnmpQuery::cache()->hideMib()->walk('VERSA-IF-MIB::versaIfVIfVrfName')->throwIfConnectionError()->pluck('versaIfVIfVrfName'), fn ($name): bool => $name !== '');
     }
 }

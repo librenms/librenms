@@ -46,8 +46,8 @@ class OpenTSDB extends BaseDatastore
             if (self::isEnabled() && $host && $port) {
                 $this->connection = $socketFactory->createClient("$host:$port");
             }
-        } catch (\Socket\Raw\Exception $e) {
-            Log::debug('OpenTSDB Error: ' . $e->getMessage());
+        } catch (\Socket\Raw\Exception $exception) {
+            Log::debug('OpenTSDB Error: ' . $exception->getMessage());
         }
 
         if ($this->connection) {
@@ -77,13 +77,13 @@ class OpenTSDB extends BaseDatastore
         $tmp_tags = [];
         foreach ($this->seriesTags($tags, $meta) as $k => $v) {
             $v = str_replace([' ', ',', '='], '_', (string) $v);
-            if (! empty($v)) {
+            if ($v !== '') {
                 $tmp_tags[] = $k . '=' . $v;
             }
         }
         $tmp_tags = implode(' ', $tmp_tags);
 
-        if ($measurement == 'ports') {
+        if ($measurement === 'ports') {
             foreach ($fields as $k => $v) {
                 $measurement = $k;
 
@@ -97,18 +97,18 @@ class OpenTSDB extends BaseDatastore
         }
     }
 
-    private function putData($measurement, $timestamp, $value, $tags)
+    private function putData(string $measurement, $timestamp, $value, string $tags): void
     {
         try {
             $stat = Measurement::start('put');
 
-            $line = sprintf('put net.%s %d %f %s', strtolower((string) $measurement), $timestamp, $value, $tags);
+            $line = sprintf('put net.%s %d %f %s', strtolower($measurement), $timestamp, $value, $tags);
             Log::debug("Sending to OpenTSDB: $line\n");
             $this->connection->write("$line\n"); // send $line into OpenTSDB
 
             $this->recordStatistic($stat->end());
-        } catch (\Socket\Raw\Exception $e) {
-            Log::error('OpenTSDB Error: ' . $e->getMessage());
+        } catch (\Socket\Raw\Exception $exception) {
+            Log::error('OpenTSDB Error: ' . $exception->getMessage());
         }
     }
 

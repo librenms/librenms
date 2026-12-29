@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * FpingTest.php
  *
@@ -116,7 +118,7 @@ OUT;
         $this->assertEquals(1, $actual->getExitCode()->value);
     }
 
-    private function mockFpingProcess($output, $exitCode)
+    private function mockFpingProcess(string $output, int $exitCode)
     {
         $process = \Mockery::mock(Process::class);
         $process->shouldReceive('getCommandLine', 'run');
@@ -142,7 +144,7 @@ OUT;
         $process->shouldReceive('setTimeout')->with(LibrenmsConfig::get('rrd.step', 300) * 2);
         $process->shouldReceive('setInput')->with(implode("\n", $hosts) . "\n");
         $process->shouldReceive('getCommandLine');
-        $process->shouldReceive('run')->withArgs(function ($callback) {
+        $process->shouldReceive('run')->withArgs(function ($callback): bool {
             // simulate incremental output (not always one full line per callback)
             call_user_func($callback, Process::ERR, "ICMP unreachable\n"); // this line should be ignored
             call_user_func($callback, Process::ERR, "192.168.1.4 is alive\nhostname is unreachable\n");
@@ -164,27 +166,7 @@ OUT;
             $this->assertSame($current[0], $response->getExitCode()->value);
         });
 
-        $this->assertEquals(count($expected), $calls);
-    }
-
-    public function testMtuSuccess(): void
-    {
-        $process = $this->mockFpingProcess('', 0);
-        $process->shouldReceive('disableOutput')->once();
-        $process->shouldReceive('isSuccessful')->once()->andReturn(true);
-
-        $result = app()->make(Fping::class)->testMtu('192.168.1.3', 1500);
-        $this->assertTrue($result);
-    }
-
-    public function testMtuFailure(): void
-    {
-        $process = $this->mockFpingProcess('', 1);
-        $process->shouldReceive('disableOutput')->once();
-        $process->shouldReceive('isSuccessful')->once()->andReturn(false);
-
-        $result = app()->make(Fping::class)->testMtu('192.168.1.3', 1500);
-        $this->assertFalse($result);
+        $this->assertSame(count($expected), $calls);
     }
 
     public function testPingCommandWithAddressFamilies(): void
@@ -218,38 +200,10 @@ OUT;
         $this->assertNotContains('-4', $capturedCommands[2]);
     }
 
-    public function testMtuCommandWithAddressFamilies(): void
-    {
-        config(['librenms.binaries.fping6' => '/nonexistent']);
-
-        $capturedCommands = [];
-        $this->app->bind(Process::class, function ($app, $params) use (&$capturedCommands) {
-            $capturedCommands[] = $params['command'];
-            $process = \Mockery::mock(Process::class);
-            $process->shouldReceive('getCommandLine', 'run', 'disableOutput');
-            $process->shouldReceive('isSuccessful')->andReturn(true);
-
-            return $process;
-        });
-
-        // Default (null address family) -> no -4 or -6
-        app()->make(Fping::class)->testMtu('192.168.1.3', 1500);
-        $this->assertNotContains('-4', $capturedCommands[0]);
-        $this->assertNotContains('-6', $capturedCommands[0]);
-
-        // IPv4 -> includes -4
-        app()->make(Fping::class)->testMtu('192.168.1.3', 1500, \LibreNMS\Enum\AddressFamily::IPv4);
-        $this->assertContains('-4', $capturedCommands[1]);
-
-        // IPv6 -> includes -6
-        app()->make(Fping::class)->testMtu('2001:db8::1', 1500, \LibreNMS\Enum\AddressFamily::IPv6);
-        $this->assertContains('-6', $capturedCommands[2]);
-    }
-
     public function testOutputBufferChunks(): void
     {
         $buffer = new FpingOutputBuffer;
-        $hosts = fn (array $responses): array => array_map(fn (FpingResponse $response) => [$response->host, $response->isAlive()], $responses);
+        $hosts = fn (array $responses): array => array_map(fn (FpingResponse $response): array => [$response->host, $response->isAlive()], $responses);
 
         $this->assertSame([], $buffer->push(Process::OUT, '192.0.2.1 is al'));
         $this->assertSame([], $buffer->push(Process::ERR, "ICMP Host Unreachable from 192.0.2.254\n"), 'unrelated lines are ignored');

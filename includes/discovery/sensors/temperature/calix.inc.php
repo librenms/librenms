@@ -24,7 +24,7 @@ if (strstr((string) $device['sysObjectID'], '.1.3.6.1.4.1.6321.1.2.3')) { // E5-
         $oids = str_replace('.1.3.6.1.4.1.6321.1.2.3.4.98.2.3.1.2.', '', $oids);
         foreach (explode("\n", $oids) as $data) {
             $data = trim($data);
-            if ($data != '') {
+            if ($data !== '') {
                 [$oid] = explode(' ', $data);
                 $temperature_oid = ".1.3.6.1.4.1.6321.1.2.3.4.98.2.3.1.2.$oid";
                 $descr_oid = ".1.3.6.1.4.1.6321.1.2.3.4.98.2.3.1.6.$oid";
@@ -44,7 +44,7 @@ if (strstr((string) $device['sysObjectID'], '.1.3.6.1.4.1.6321.1.2.3')) { // E5-
         $oids = str_replace('.1.3.6.1.4.1.6321.1.2.3.3.98.2.3.1.2.', '', $oids);
         foreach (explode("\n", $oids) as $data) {
             $data = trim($data);
-            if ($data != '') {
+            if ($data !== '') {
                 [$oid] = explode(' ', $data);
                 $temperature_oid = ".1.3.6.1.4.1.6321.1.2.3.3.98.2.3.1.2.$oid";
                 $descr_oid = ".1.3.6.1.4.1.6321.1.2.3.3.98.2.3.1.6.$oid";
@@ -64,7 +64,7 @@ if (strstr((string) $device['sysObjectID'], '.1.3.6.1.4.1.6321.1.2.3')) { // E5-
         $oids = str_replace('.1.3.6.1.4.1.6321.1.2.3.2.98.2.3.1.2.', '', $oids);
         foreach (explode("\n", $oids) as $data) {
             $data = trim($data);
-            if ($data != '') {
+            if ($data !== '') {
                 [$oid] = explode(' ', $data);
                 $temperature_oid = ".1.3.6.1.4.1.6321.1.2.3.2.98.2.3.1.2.$oid";
                 $descr_oid = ".1.3.6.1.4.1.6321.1.2.3.2.98.2.3.1.6.$oid";
@@ -84,7 +84,7 @@ if (strstr((string) $device['sysObjectID'], '.1.3.6.1.4.1.6321.1.2.3')) { // E5-
         $oids = str_replace('.1.3.6.1.4.1.6321.1.2.3.1.98.2.3.1.2.', '', $oids);
         foreach (explode("\n", $oids) as $data) {
             $data = trim($data);
-            if ($data != '') {
+            if ($data !== '') {
                 [$oid] = explode(' ', $data);
                 $temperature_oid = ".1.3.6.1.4.1.6321.1.2.3.1.98.2.3.1.2.$oid";
                 $descr_oid = ".1.3.6.1.4.1.6321.1.2.3.1.98.2.3.1.6.$oid";

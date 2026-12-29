@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * DiscoverMacAccounting.php
  *
@@ -34,7 +36,7 @@ interface MacAccountingDiscovery
      * Discover a Collection of IsIsAdjacency models.
      * Will be keyed by ifIndex
      *
-     * @return \Illuminate\Support\Collection<\App\Models\MacAccounting>
+     * @return Collection<\App\Models\MacAccounting>
      */
     public function discoverMacAccounting(): Collection;
 }

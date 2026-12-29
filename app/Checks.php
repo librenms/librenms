@@ -42,7 +42,7 @@ class Checks
     /**
      * Post boot Toast messages
      */
-    public static function postAuth()
+    public static function postAuth(): void
     {
         // limit popup messages frequency
         if (! Auth::check() || Cache::get('checks_popup_timeout')) {

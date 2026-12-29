@@ -29,6 +29,9 @@ class Syslog extends Transport
         return $this->contactSyslog($alert_data);
     }
 
+    /**
+     * @param  array<string, mixed>  $alert_data
+     */
     public function contactSyslog(array $alert_data): bool
     {
         $syslog_host = '127.0.0.1';

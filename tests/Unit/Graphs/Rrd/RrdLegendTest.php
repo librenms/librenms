@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\Graphs\Rrd;
 
 use App\Data\Graphing\DataSeries;
@@ -11,7 +13,7 @@ use App\Graphs\Rrd\RrdLegend;
 use LibreNMS\Tests\TestCase;
 use PHPUnit\Framework\Attributes\TestWith;
 
-class RrdLegendTest extends TestCase
+final class RrdLegendTest extends TestCase
 {
     /**
      * @param  array<string, mixed>  $params
@@ -21,7 +23,7 @@ class RrdLegendTest extends TestCase
         $series = ['in' => new DataSeries(new MetricIdentity('port', ['id' => 1]), 'INOCTETS', $label, 'bps')];
 
         return new RrdLegend(new GraphParameters($params), new GraphOptions(legendTitle: 'bps', traffic: $traffic, percentiles: [95]), $series,
-            fn (string $id, int $index) => "{$id}p$index");
+            fn (string $id, int $index): string => "{$id}p$index");
     }
 
     /**
@@ -29,7 +31,7 @@ class RrdLegendTest extends TestCase
      */
     private function columns(RrdLegend $legend): array
     {
-        return array_map(fn (string $value) => preg_replace('/^GPRINT:(\w+(:[A-Z]+)?):.*/', '$1', $value), $legend->values('ds0', 'bps'));
+        return array_map(fn (string $value): ?string => preg_replace('/^GPRINT:(\w+(:[A-Z]+)?):.*/', '$1', $value), $legend->values('ds0', 'bps'));
     }
 
     /**

@@ -51,6 +51,9 @@ class PortsStack implements Module
         return ['ports'];
     }
 
+    /**
+     * @return PollingMethodType[]
+     */
     public function pollingMethods(Device $device): array
     {
         return [PollingMethodType::Snmp];
@@ -65,7 +68,7 @@ class PortsStack implements Module
         $data = \SnmpQuery::enumStrings()->walk('IF-MIB::ifStackStatus');
 
         if ($data->isValid()) {
-            $portStacks = $data->mapTable(function ($data, $lowIfIndex, $highIfIndex = null) use ($device) {
+            $portStacks = $data->mapTable(function ($data, $lowIfIndex, $highIfIndex = null) use ($device): ?PortStack {
                 if ($highIfIndex === null) {
                     Log::debug('Skipping ' . $lowIfIndex . ' due to bad table index from the device');
 
@@ -89,7 +92,7 @@ class PortsStack implements Module
             if (! $data->isValid()) {
                 return;
             }
-            $portStacks = $data->mapTable(function ($row, $memberIfIndex) use ($device) {
+            $portStacks = $data->mapTable(function ($row, $memberIfIndex) use ($device): ?PortStack {
                 $aggregator = (int) ($row['IEEE8023-LAG-MIB::dot3adAggPortSelectedAggID'] ?? 0);
                 if ($aggregator === 0) {
                     return null;

@@ -1,7 +1,9 @@
 os: ons
 group: cisco
 text: 'Cisco ONS'
-ifname: true
+ports:
+    label:
+        source: ifName
 type: network
 icon: cisco
 over:

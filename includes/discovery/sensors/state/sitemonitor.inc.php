@@ -47,10 +47,6 @@ if ($switch) {
         $state_name,
         'Switch Input',
         1,
-        1,
-        null,
-        null,
-        null,
-        null
+        1
     );
 }

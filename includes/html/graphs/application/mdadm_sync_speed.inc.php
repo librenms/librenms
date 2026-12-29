@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 $unit_text = 'Sync Speed (Byte/s)';
 $unitlen = 20;
 $bigdescrlen = 15;

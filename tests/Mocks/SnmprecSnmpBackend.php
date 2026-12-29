@@ -206,11 +206,11 @@ class SnmprecSnmpBackend implements SnmpBackendInterface
                 $parts = explode('|', $line, 3);
                 if (count($parts) === 3) {
                     [$oid, $type, $itemData] = $parts;
-                    if ($type == '4') {
+                    if ($type === '4') {
                         $itemData = trim($itemData);
-                    } elseif ($type == '6') {
+                    } elseif ($type === '6') {
                         $itemData = trim($itemData, '.');
-                    } elseif ($type == '4x') {
+                    } elseif ($type === '4x') {
                         // MacAddress type is stored as hex string, but we don't understand mibs
                         if (
                             str_starts_with($oid, '1.3.6.1.2.1.2.2.1.6') // IF-MIB::ifPhysAddress

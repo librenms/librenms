@@ -298,7 +298,7 @@ foreach ($snmp_data as $sensor_oid => $sensor_current) {
 
     $oid_info = $count_oids[$num_oid];
 
-    app('sensor-discovery')->discover(new \App\Models\Sensor([
+    app('sensor-discovery')->discover(new App\Models\Sensor([
         'poller_type' => 'snmp',
         'sensor_class' => 'count',
         'sensor_oid' => $sensor_oid,
