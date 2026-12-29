@@ -30,7 +30,7 @@ if ($print_total) {
 }
 
 if ($percentile) {
-    $rrd_options[] = 'VDEF:' . $ds . '_percentile=' . $ds . ',' . $percentile . ',PERCENT';
+    $rrd_options[] = 'VDEF:' . $ds . '_percentile=' . $ds . ',' . $percentile . ',PERCENTNAN';
 }
 
 if ($previous) {

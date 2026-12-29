@@ -127,7 +127,7 @@ final class LegacyGraphTest extends TestCase
     {
         $options = $this->customOidOptions(showPercentile: true);
 
-        $this->assertContains('VDEF:oid_value_percentile=oid_value,95,PERCENT', $options);
+        $this->assertContains('VDEF:oid_value_percentile=oid_value,95,PERCENTNAN', $options);
         $this->assertContains('LINE1:oid_value_percentile#aa0000', $options);
     }
 

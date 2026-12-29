@@ -142,7 +142,7 @@ final class DeviceEditSectionsTest extends TestCase
             ->assertSee('Temp &lt;A&gt;', false)
             ->assertSee('.1.3.6.1')
             ->assertSee('Add New OID')
-            ->assertSee('Show 95th percentile');
+            ->assertSee('Show percentile line (95%)');
     }
 
     public function testCustomoidPercentileCanBeEnabledAndDisabled(): void

@@ -124,7 +124,7 @@
                     </div>
                     <div class="form-group">
                         <div class="col-sm-offset-3 col-sm-9">
-                            <div class="checkbox"><label><input type="checkbox" x-model="form.show_percentile"> {{ __('Show :percentileth percentile', ['percentile' => (int) \App\Facades\LibrenmsConfig::get('percentile_value', 95)]) }}</label></div>
+                            <div class="checkbox"><label><input type="checkbox" x-model="form.show_percentile"> {{ __('Show percentile line (:percentile%)', ['percentile' => (int) \App\Facades\LibrenmsConfig::get('percentile_value', 95)]) }}</label></div>
                             <div class="checkbox"><label><input type="checkbox" x-model="form.alerts"> {{ __('Alerts Enabled') }}</label></div>
                             <div class="checkbox"><label><input type="checkbox" x-model="form.passed" disabled> {{ __('Passed Check') }}</label></div>
                             <p class="help-block">{{ __('The OID will not be polled until a test completes successfully.') }}</p>
