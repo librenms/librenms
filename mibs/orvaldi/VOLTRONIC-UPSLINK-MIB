@@ -1,0 +1,80 @@
+VOLTRONIC-UPSLINK-MIB DEFINITIONS ::= BEGIN
+
+--
+-- UPSlink branch (products 6) of the Voltronic Power companyMIB, used by the
+-- SNMP card of APC Easy UPS On-Line units.
+--
+-- The APC edition of companyMIB has the same module and object names as the
+-- edition with the ups branch (products 1) and does not parse, so its
+-- identification objects are defined here with their own names.
+--
+
+IMPORTS
+    MODULE-IDENTITY, OBJECT-TYPE, Integer32, enterprises
+        FROM SNMPv2-SMI
+    DisplayString
+        FROM SNMPv2-TC;
+
+voltronicUpslinkMIB MODULE-IDENTITY
+    LAST-UPDATED "202612280000Z"
+    ORGANIZATION "Voltronic Power / OEM"
+    CONTACT-INFO
+        "OEM UPS SNMP card (enterprise 21111)"
+    DESCRIPTION
+        "Identification objects of the UPSlink branch,
+         enterprises.21111.1.6 (products.UPSlink)."
+    ::= { enterprises 21111 1 6 99 }
+
+upslink         OBJECT IDENTIFIER ::= { enterprises 21111 1 6 }
+upslinkIdent    OBJECT IDENTIFIER ::= { upslink 1 }
+
+upslinkIdManufacturer OBJECT-TYPE
+    SYNTAX      DisplayString (SIZE (0..31))
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "The name of the UPS manufacturer."
+    ::= { upslinkIdent 1 }
+
+upslinkIdProtocol OBJECT-TYPE
+    SYNTAX      Integer32
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "The UPS protocol id."
+    ::= { upslinkIdent 2 }
+
+upslinkIdModelName OBJECT-TYPE
+    SYNTAX      DisplayString (SIZE (0..15))
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "The UPS model designation."
+    ::= { upslinkIdent 3 }
+
+upslinkIdSerialNumber OBJECT-TYPE
+    SYNTAX      DisplayString (SIZE (0..31))
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "The UPS serial number."
+    ::= { upslinkIdent 4 }
+
+upslinkIdName OBJECT-TYPE
+    SYNTAX      DisplayString (SIZE (0..31))
+    MAX-ACCESS  read-write
+    STATUS      current
+    DESCRIPTION
+        "A string identifying the UPS. This object should be set by
+         the administrator."
+    ::= { upslinkIdent 5 }
+
+upslinkIdFWVersion OBJECT-TYPE
+    SYNTAX      DisplayString (SIZE (0..31))
+    MAX-ACCESS  read-only
+    STATUS      current
+    DESCRIPTION
+        "Main CPU firmware version."
+    ::= { upslinkIdent 6 }
+
+END

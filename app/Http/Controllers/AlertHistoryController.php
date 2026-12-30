@@ -49,7 +49,7 @@ class AlertHistoryController extends Controller
 
         // legacy severity[] values were 1 based enum indexes
         $severities = array_filter(array_map(fn ($s): ?string => AlertLog::SEVERITIES[(int) $s - 1] ?? null, (array) $request->query('severity', [])));
-        if (! empty($severities)) {
+        if ($severities !== []) {
             $filters['rule.severity'] = ['in' => implode(',', $severities)];
         }
 
