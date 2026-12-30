@@ -24,9 +24,11 @@
 namespace LibreNMS\OS;
 
 use App\Models\Sensor;
+use App\Models\StateTranslation;
 use Illuminate\Support\Collection;
 use LibreNMS\Discovery\DiscoversSensors;
 use LibreNMS\Enum\SensorType;
+use LibreNMS\Enum\Severity;
 use LibreNMS\OS;
 use LibreNMS\Util\StringHelpers;
 use SnmpQuery;
@@ -54,8 +56,8 @@ class Innovaphone extends OS
                 'sensor_current' => $state,
                 'entPhysicalIndex' => $index,
             ])->withStates([
-                ['value' => 0, 'generic' => 2, 'descr' => 'down'],
-                ['value' => 1, 'generic' => 0, 'descr' => 'up'],
+                StateTranslation::define('down', 0, Severity::Error),
+                StateTranslation::define('up', 1, Severity::Ok),
             ]));
         }
 
