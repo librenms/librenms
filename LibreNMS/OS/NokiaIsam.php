@@ -337,7 +337,7 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery, OspfContext, Tr
             return new Collection;
         }
 
-        return SnmpQuery::enumStrings()->get($oids->all())->throwIfConnectionError()->mapTable(function (array $row, string $slot, int $cage): Transceiver {
+        return SnmpQuery::enumStrings()->get($oids->all())->throwIfFailed()->mapTable(function (array $row, string $slot, int $cage): Transceiver {
             $row = array_diff($row, ['', 'not-available', 'not-applicable', 'sfpUnknown']);
             $date = DateTime::createFromFormat('!d/m/Y', $row['SFP-MIB::sfpInvMfgDate'] ?? '');
 
