@@ -103,7 +103,7 @@ class Syslog extends Transport implements AlertTransport
             throw new AlertTransportDeliveryException($alert_data, 0, 'socket_create() failed: reason: ' . socket_strerror(socket_last_error()));
         }
 
-        if (! empty($alert_data->faults)) {
+        if ($alert_data->faults !== []) {
             foreach ($alert_data->faults as $fault) {
                 $syslog_msg = $syslog_prefix . ' - ' . $fault['string'];
                 socket_sendto($socket, $syslog_msg, strlen($syslog_msg), 0, $syslog_host, $syslog_port);

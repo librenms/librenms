@@ -72,7 +72,7 @@ class Splunk extends Transport implements AlertTransport
             throw new AlertTransportDeliveryException($alert_data, 0, 'socket_create() failed: reason: ' . socket_strerror(socket_last_error()));
         }
 
-        if (! empty($alert_data->faults)) {
+        if ($alert_data->faults !== []) {
             foreach ($alert_data->faults as $fault) {
                 $splunk_msg = $splunk_prefix . ' - ' . $fault['string'];
                 socket_sendto($socket, $splunk_msg, strlen($splunk_msg), 0, $splunk_host, $splunk_port);
