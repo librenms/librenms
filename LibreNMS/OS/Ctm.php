@@ -29,9 +29,11 @@ declare(strict_types=1);
 namespace LibreNMS\OS;
 
 use App\Models\Sensor;
+use App\Models\StateTranslation;
 use Illuminate\Database\Eloquent\Collection;
 use LibreNMS\Discovery\DiscoversSensors;
 use LibreNMS\Enum\SensorType;
+use LibreNMS\Enum\Severity;
 use LibreNMS\OS;
 use SnmpQuery;
 
@@ -45,15 +47,6 @@ class Ctm extends OS
     #[DiscoversSensors('ctm-port-state', SensorType::State)]
     protected function discoverPortStateSensors(): Collection
     {
-        $powerStates = [
-            ['value' => 1, 'generic' => 0, 'descr' => 'Power On'],
-            ['value' => 0, 'generic' => 1, 'descr' => 'Power Off'],
-        ];
-        $syncStates = [
-            ['value' => 1, 'generic' => 0, 'descr' => 'Sync Enabled'],
-            ['value' => 0, 'generic' => 1, 'descr' => 'Sync Off'],
-        ];
-
         $response = SnmpQuery::get([
             'CTMMIBCUSTOM::portOnM.0',
             'CTMMIBCUSTOM::portSyncM.0',
@@ -73,7 +66,10 @@ class Ctm extends OS
                 'sensor_descr' => "Master Port Enabled $port",
                 'sensor_current' => $state,
                 'entPhysicalIndex' => $port,
-            ])->withStates($powerStates));
+            ])->withStates([
+                StateTranslation::define('Power On', 1, Severity::Ok),
+                StateTranslation::define('Power Off', 0, Severity::Warning),
+            ]));
         }
 
         foreach (array_filter(explode(',', $response->value('CTMMIBCUSTOM::portSyncM.0')), is_numeric(...)) as $index => $state) {
@@ -86,7 +82,10 @@ class Ctm extends OS
                 'sensor_descr' => "Master Port Sync Status $port",
                 'sensor_current' => $state,
                 'entPhysicalIndex' => $port,
-            ])->withStates($syncStates));
+            ])->withStates([
+                StateTranslation::define('Sync Enabled', 1, Severity::Ok),
+                StateTranslation::define('Sync Off', 0, Severity::Warning),
+            ]));
         }
 
         foreach (array_filter(explode(',', $response->value('CTMMIBCUSTOM::portOnS.0')), is_numeric(...)) as $index => $state) {
@@ -99,7 +98,10 @@ class Ctm extends OS
                 'sensor_descr' => "Slave Port Enabled $port",
                 'sensor_current' => $state,
                 'entPhysicalIndex' => $port,
-            ])->withStates($powerStates));
+            ])->withStates([
+                StateTranslation::define('Power On', 1, Severity::Ok),
+                StateTranslation::define('Power Off', 0, Severity::Warning),
+            ]));
         }
 
         foreach (array_filter(explode(',', $response->value('CTMMIBCUSTOM::portSyncS.0')), is_numeric(...)) as $index => $state) {
@@ -112,7 +114,10 @@ class Ctm extends OS
                 'sensor_descr' => "Slave Port Sync Status $port",
                 'sensor_current' => $state,
                 'entPhysicalIndex' => $port,
-            ])->withStates($syncStates));
+            ])->withStates([
+                StateTranslation::define('Sync Enabled', 1, Severity::Ok),
+                StateTranslation::define('Sync Off', 0, Severity::Warning),
+            ]));
         }
 
         return $sensors;
