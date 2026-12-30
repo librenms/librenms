@@ -144,6 +144,18 @@ final class DeviceEditSectionsTest extends TestCase
             ->assertSee('Add New OID');
     }
 
+    public function testCustomoidNameMustBeUsableAsGraphType(): void
+    {
+        $device = Device::factory()->create();
+        $data = ['device_id' => $device->device_id, 'oid' => '.1.3.6.1', 'datatype' => 'GAUGE'];
+
+        $this->actingAs($this->admin())
+            ->postJson(route('customoid.store'), $data + ['name' => 'in/out'])
+            ->assertUnprocessable()->assertJsonValidationErrors('name');
+        $this->postJson(route('customoid.store'), $data + ['name' => 'Uplink 1.2_in-out'])
+            ->assertOk()->assertJsonPath('status', 'ok');
+    }
+
     private function admin(): User
     {
         $admin = User::factory()->create(['enabled' => 1]);

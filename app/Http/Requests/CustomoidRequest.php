@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Data\Graphing\GraphParameters;
 use App\Models\Customoid;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -28,7 +29,7 @@ class CustomoidRequest extends FormRequest
     public function rules(): array
     {
         $rules = [
-            'name' => 'required|string|max:200',
+            'name' => ['required', 'string', 'max:200', 'regex:' . GraphParameters::SUBTYPE_PATTERN], // graphs are requested by name
             'oid' => 'required|string|max:255',
             'datatype' => 'required|string|in:COUNTER,GAUGE',
             'unit' => 'nullable|string|max:10',
@@ -49,5 +50,13 @@ class CustomoidRequest extends FormRequest
         }
 
         return $rules;
+    }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return ['name.regex' => __('The name may only contain letters, numbers, spaces, dots, dashes and underscores.')];
     }
 }
