@@ -6,10 +6,7 @@ namespace LibreNMS\Tests\Unit\Discovery;
 
 use App\Facades\DeviceCache;
 use App\Models\Device;
-use App\Models\DevicePollingMethod;
-use App\Models\Secret;
 use App\Models\Sensor;
-use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use LibreNMS\Data\Source\Snmp\RawSnmpResponse;
@@ -18,8 +15,6 @@ use LibreNMS\Data\Source\Snmp\SnmpQueryOptions;
 use LibreNMS\Data\Source\Snmp\SnmpResponse;
 use LibreNMS\Discovery\SensorYamlDiscoveryDefinition;
 use LibreNMS\Discovery\YamlDiscoveryDefinition;
-use LibreNMS\Enum\PollingMethodType;
-use LibreNMS\Enum\SecretType;
 use LibreNMS\Enum\SensorType;
 use LibreNMS\Enum\SnmpOidOutput;
 use LibreNMS\Exceptions\SnmpConnectionException;
@@ -156,7 +151,7 @@ final class SensorYamlDiscoveryTest extends TestCase
         $fetched = YamlDiscoveryDefinition::walkAll($sections);
 
         $this->assertCount(1, $getCalls);
-        $this->assertSame([
+        $this->assertEqualsCanonicalizing([
             'ACME-MIB::chassisTemp.0',
             'ACME-MIB::ambientTemp.1',
             'ACME-MIB::missingTemp.0',
@@ -166,7 +161,7 @@ final class SensorYamlDiscoveryTest extends TestCase
         $this->assertSame(SnmpOidOutput::Module, $getCalls[0]['oidFormat']);
         $this->assertFalse($getCalls[0]['displayHints']);
 
-        $temps = $this->discoverRaw(SensorType::Temperature, $sections['temperature']['data'], $fetched);
+        $temps = $this->discover(SensorType::Temperature, $sections['temperature']['data'], $fetched);
         $this->assertCount(3, $temps);
 
         $this->assertSame([
@@ -175,7 +170,7 @@ final class SensorYamlDiscoveryTest extends TestCase
             'sub.5.0' => ['.1.3.6.1.4.1.99999.3.5.5.0', 'Sub Scalar', 120],
         ], $temps->mapWithKeys(fn (Sensor $s): array => [$s->sensor_index => [$s->sensor_oid, $s->sensor_descr, $s->sensor_current]])->all());
 
-        $states = $this->discoverRaw(SensorType::State, $sections['state']['data'], $fetched);
+        $states = $this->discover(SensorType::State, $sections['state']['data'], $fetched);
         $this->assertCount(1, $states);
         $this->assertSame('acmePsuStatus', $states->first()->sensor_type);
         $this->assertSame(0, $states->first()->sensor_index);
@@ -269,20 +264,20 @@ final class SensorYamlDiscoveryTest extends TestCase
         $this->assertSame(['ACME-MIB::textTemp.0'], $getCalls[1]['oids']);
         $this->assertSame(SnmpOidOutput::Module, $getCalls[1]['oidFormat']);
 
-        $temps = $this->discoverRaw(SensorType::Temperature, $sections['temperature']['data'], $fetched);
+        $temps = $this->discover(SensorType::Temperature, $sections['temperature']['data'], $fetched);
         $this->assertSame([
             '1' => ['.1.3.6.1.4.1.89.53.15.1.9.1', 'alcatel-device', 35],
             'board' => ['.1.3.6.1.4.1.99999.3.2.0', 'test-os', 24],
             'text' => ['.1.3.6.1.4.1.99999.3.9.0', 'test-os', 25],
         ], $temps->mapWithKeys(fn (Sensor $s): array => [$s->sensor_index => [$s->sensor_oid, $s->sensor_type, $s->sensor_current]])->all());
 
-        $states = $this->discoverRaw(SensorType::State, $sections['state']['data'], $fetched);
+        $states = $this->discover(SensorType::State, $sections['state']['data'], $fetched);
         $this->assertCount(1, $states);
         $this->assertSame('.1.3.6.1.4.1.99999.4.1.0', $states->first()->sensor_oid);
         $this->assertSame('.1.3.6.1.4.1.99999.4.1.0', $states->first()->sensor_type);
         $this->assertSame(2, $states->first()->sensor_current);
 
-        $fans = $this->discoverRaw(SensorType::Fanspeed, $sections['fanspeed']['data'], $fetched);
+        $fans = $this->discover(SensorType::Fanspeed, $sections['fanspeed']['data'], $fetched);
         $this->assertCount(1, $fans);
         $this->assertSame(1200, $fans->first()->sensor_current);
     }
@@ -365,27 +360,26 @@ final class SensorYamlDiscoveryTest extends TestCase
             ['.1.3.6.1.4.1.99999.1.1.0', '.1.3.6.1.4.1.99999.2.1.0', '.1.3.6.1.4.1.99999.9.1.0'],
             ['ACME-MIB::zeroTemp.0'],
             ['.1.3.6.1.4.1.99999.1.2.0', '.1.3.6.1.4.1.99999.1.3.0', '.1.3.6.1.4.1.99999.1.4.0', '.1.3.6.1.4.1.99999.2.4.0'],
-            ['ACME-MIB::zeroName.0', 'ACME-MIB::zeroLimit.0', 'ACME-MIB::zeroEnabled.0'],
+            ['ACME-MIB::zeroEnabled.0', 'ACME-MIB::zeroLimit.0', 'ACME-MIB::zeroName.0'],
         ], $getCalls);
 
-        $sensors = $this->discoverRaw(SensorType::Temperature, $sections['temperature']['data'], $fetched);
+        $sensors = $this->discover(SensorType::Temperature, $sections['temperature']['data'], $fetched);
         $this->assertSame([
             'intake' => ['Intake Temp', 30, 60],
             'freezer' => ['Freezer', 0, 10],
         ], $sensors->mapWithKeys(fn (Sensor $s): array => [$s->sensor_index => [$s->sensor_descr, $s->sensor_current, $s->sensor_limit]])->all());
     }
 
-    public function testScalarGetGroupsBySnmpFlagsAndMapsSuffixOutputKeys(): void
+    public function testScalarGetGroupsBySnmpFlagsAndIgnoresTheirOidFormat(): void
     {
         $getCalls = [];
         $backend = $this->fakeSnmpBackend(function (string $target, array $oids, SnmpConfig $config, SnmpQueryOptions $options) use (&$getCalls): SnmpResponse {
             $getCalls[] = ['oids' => $oids, 'oidFormat' => $options->oidFormat];
 
-            if ($options->oidFormat === SnmpOidOutput::Suffix) {
-                return new SnmpResponse(['customTemp.0' => '55']);
-            }
-
-            return new SnmpResponse(['ACME-MIB::defaultTemp.0' => '40']);
+            return new SnmpResponse(array_intersect_key([
+                'ACME-MIB::defaultTemp.0' => '40',
+                'ACME-MIB::customTemp.0' => '55',
+            ], array_flip($oids)));
         });
         $backend->shouldNotReceive('walk');
 
@@ -413,9 +407,9 @@ final class SensorYamlDiscoveryTest extends TestCase
 
         $this->assertCount(2, $getCalls);
         $this->assertSame(SnmpOidOutput::Module, $getCalls[0]['oidFormat']);
-        $this->assertSame(SnmpOidOutput::Suffix, $getCalls[1]['oidFormat']);
+        $this->assertSame(SnmpOidOutput::Module, $getCalls[1]['oidFormat']);
 
-        $sensors = $this->discoverRaw(SensorType::Temperature, $sections['temperature']['data'], $fetched);
+        $sensors = $this->discover(SensorType::Temperature, $sections['temperature']['data'], $fetched);
         $this->assertSame(['default' => 40, 'custom' => 55], $sensors->pluck('sensor_current', 'sensor_index')->all());
     }
 
@@ -462,22 +456,6 @@ final class SensorYamlDiscoveryTest extends TestCase
     }
 
     /**
-     * @param  list<array<string, mixed>>  $items
-     * @param  array<string, array<int|string, mixed>|string>  $fetched
-     * @return Collection<int, Sensor>
-     */
-    private function discoverRaw(SensorType $type, array $items, array $fetched): Collection
-    {
-        $items = array_map(fn (array $item): array => isset($item['oid']) ? $item + ['value' => $item['oid']] : $item, $items);
-
-        return new SensorYamlDiscoveryDefinition($type)->discover(['data' => $items], [
-            'poller_type' => 'snmp',
-            'sensor_class' => $type->value,
-            'sensor_type' => 'test-os',
-        ], $fetched);
-    }
-
-    /**
      * @param  \Closure(string, string[], SnmpConfig, SnmpQueryOptions): SnmpResponse  $onGet
      */
     private function fakeSnmpBackend(\Closure $onGet): Mockery\MockInterface&SnmpBackendInterface
@@ -486,40 +464,23 @@ final class SensorYamlDiscoveryTest extends TestCase
 
         $device = new Device(['hostname' => '192.0.2.1']);
         $device->device_id = 1;
-        $device->setRelation('attribs', new EloquentCollection);
-
-        $secret = new Secret([
-            'secret_type' => SecretType::SnmpCommunity,
-            'data' => ['community' => 'public'],
-        ]);
-        $method = new DevicePollingMethod([
-            'method_type' => PollingMethodType::Snmp,
-            'enabled' => true,
-            'affects_availability' => true,
-            'settings' => ['timeout' => 1, 'retries' => 0],
-        ]);
-        $method->setRelation('device', $device);
-        $method->setRelation('secret', $secret);
-        $device->setRelation('pollingMethods', collect([$method]));
-
         DeviceCache::fake($device);
         DeviceCache::setPrimary($device->device_id);
 
-        $backend = Mockery::mock(SnmpBackendInterface::class);
+        $backend = $this->mock(SnmpBackendInterface::class);
         $backend->shouldReceive('get')->andReturnUsing($onGet);
-        $this->app->instance(SnmpBackendInterface::class, $backend);
 
         return $backend;
     }
 
     /**
      * @param  list<array<string, mixed>>  $items
-     * @param  array<string, array<int|string, array<string, mixed>>>  $walked
+     * @param  array<string, array<int|string, mixed>|string>  $walked
      * @return Collection<int, Sensor>
      */
     private function discover(SensorType $type, array $items, array $walked): Collection
     {
-        $items = array_map(fn (array $item): array => $item + ['value' => $item['oid']], $items);
+        $items = array_map(fn (array $item): array => $item + ['value' => $item['oid'] ?? null], $items);
 
         return new SensorYamlDiscoveryDefinition($type)->discover(['data' => $items], [
             'poller_type' => 'snmp',

@@ -454,16 +454,14 @@
                     "required": ["value", "num_oid"],
                     "properties": {
                         "oid": {"type": "null"},
-                        "value": {"$ref": "oid_types.json#/$defs/scalar_mib_oid"},
-                        "num_oid": {"$ref": "#/$defs/scalar_num_oid"}
+                        "value": {"$ref": "oid_types.json#/$defs/scalar_mib_oid"}
                     }
                 },
                 {
                     "required": ["value"],
                     "properties": {
                         "oid": {"type": "null"},
-                        "value": {"$ref": "oid_types.json#/$defs/numeric_oid"},
-                        "num_oid": {"$ref": "#/$defs/scalar_num_oid"}
+                        "value": {"$ref": "oid_types.json#/$defs/numeric_oid"}
                     }
                 }
             ]

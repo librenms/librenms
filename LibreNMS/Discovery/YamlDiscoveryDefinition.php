@@ -31,6 +31,7 @@ use App\View\SimpleTemplate;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use LibreNMS\Data\Source\Snmp\SnmpQueryInterface;
 use LibreNMS\Device\YamlDiscovery;
 use LibreNMS\Discovery\Yaml\YamlDiscoveryField;
@@ -172,62 +173,54 @@ class YamlDiscoveryDefinition
     public static function walkAll(iterable $sections, array $knownOids = []): array
     {
         $walked = [];
-        $queried = [];
         $items = [];
-        $scalarBatches = [];
+        $scalars = [];
 
         foreach ($sections as $section) {
             foreach ($section['data'] ?? [] as $item) {
                 $items[] = $item;
                 if (self::isScalarItem($item)) {
-                    self::queueScalarGet($scalarBatches, (string) $item['value'], $item);
-                } else {
-                    foreach (Arr::wrap($item['oid'] ?? []) as $oid) {
-                        self::walkOid($walked, $oid, $item);
-                    }
+                    $scalars[$item['value']] ??= $item;
+                    continue;
+                }
+
+                foreach (Arr::wrap($item['oid'] ?? []) as $oid) {
+                    self::walkOid($walked, $oid, $item);
                 }
             }
         }
 
-        self::fetchScalarBatches($walked, $scalarBatches, $queried);
-
         $columns = [];
         foreach ($walked as $rows) {
-            if (! is_array($rows)) {
-                continue;
-            }
             foreach ($rows as $row) {
                 $columns += array_flip(array_keys((array) $row));
             }
         }
 
-        $referencedScalars = [];
+        self::getScalars($walked, $scalars);
 
+        $referencedScalars = [];
         foreach ($items as $item) {
+            $sources = Arr::wrap($item['oid'] ?? $item['value'] ?? []);
+
             // without rows there is nothing to reference
-            if (self::isScalarItem($item)) {
-                if (! isset($walked[$item['value']])) {
-                    continue;
-                }
-            } elseif (isset($item['oid']) && array_all(Arr::wrap($item['oid']), fn (string $oid): bool => empty($walked[$oid]))) {
+            if ($sources !== [] && array_all($sources, fn (string $oid): bool => $walked[$oid] === [])) {
                 continue;
             }
 
             foreach (self::references($item) as $oid) {
-                if (isset($walked[$oid]) || isset($queried[$oid]) || isset($columns[$oid])) {
+                if (isset($walked[$oid]) || isset($columns[$oid])) {
                     continue;
                 }
 
-                if (self::isNumericOid($oid)) {
-                    Log::debug("Getting $oid, it is referenced by the yaml");
-                    self::queueScalarGet($referencedScalars, $oid, []);
-                } elseif (preg_match('/^[\w-]+::[\w-]+\.\d+(\.\d+)*$/', $oid)) {
+                if (self::isScalarOid($oid)) {
+                    // items without an oid or value (mempools) get their numeric oids themselves
+                    $fetchedByItem = $sources === [] && Oid::of($oid)->isNumeric();
                     $base = explode('.', $oid, 2)[0];
-                    if (isset($walked[$base]) || isset($columns[$base])) {
-                        continue;
+                    if (! $fetchedByItem && ! isset($walked[$base]) && ! isset($columns[$base])) {
+                        Log::debug("Getting $oid, it is referenced by the yaml");
+                        $referencedScalars[$oid] = [];
                     }
-                    Log::debug("Getting $oid, it is referenced by the yaml");
-                    self::queueScalarGet($referencedScalars, $oid, []);
                 } elseif (str_contains($oid, '::') || in_array($oid, $knownOids)) {
                     Log::debug("Walking $oid, it is referenced by the yaml");
                     self::walkOid($walked, $oid, []);
@@ -235,7 +228,7 @@ class YamlDiscoveryDefinition
             }
         }
 
-        self::fetchScalarBatches($walked, $referencedScalars, $queried);
+        self::getScalars($walked, $referencedScalars);
 
         return $walked;
     }
@@ -257,55 +250,31 @@ class YamlDiscoveryDefinition
     }
 
     /**
-     * @param  array<string, array{flags: string[], numeric: bool, oids: string[]}>  $batches
-     * @param  array<string, mixed>  $item
-     */
-    private static function queueScalarGet(array &$batches, string $oid, array $item): void
-    {
-        $numeric = self::isNumericOid($oid);
-        $flags = self::snmpFlags($oid, $item);
-        $key = ($numeric ? '1' : '0') . '|' . implode("\0", $flags);
-
-        $batches[$key] ??= ['flags' => $flags, 'numeric' => $numeric, 'oids' => []];
-        if (! in_array($oid, $batches[$key]['oids'], true)) {
-            $batches[$key]['oids'][] = $oid;
-        }
-    }
-
-    /**
-     * @param  array<string, array<int|string, mixed>|string>  $walked
-     * @param  array<string, array{flags: string[], numeric: bool, oids: string[]}>  $batches
-     * @param  array<string, bool>  $queried
+     * Get scalar oids, with one query for all oids that use the same options. Like walks, oids without data are set to [].
+     *
+     * @param  array<string, mixed>  $walked
+     * @param  array<string, array<string, mixed>>  $scalars  the item that defines the snmp options of each oid
      *
      * @throws SnmpConnectionException
      */
-    private static function fetchScalarBatches(array &$walked, array $batches, array &$queried): void
+    private static function getScalars(array &$walked, array $scalars): void
     {
-        foreach ($batches as $batch) {
-            $oids = array_values(array_filter(
-                $batch['oids'],
-                fn (string $oid): bool => ! array_key_exists($oid, $walked) && ! isset($queried[$oid]),
-            ));
-            if ($oids === []) {
-                continue;
-            }
+        $batches = [];
+        foreach (array_diff_key($scalars, $walked) as $oid => $item) {
+            $numeric = Oid::of($oid)->isNumeric();
+            $flags = self::snmpFlags($oid, $item);
+            $key = implode(' ', [...$flags, $numeric ? 'numeric' : 'textual']);
 
-            $query = SnmpQuery::cache()->options($batch['flags']);
-            if ($batch['numeric']) {
-                $query->numeric();
-            }
+            $batches[$key] ??= ['flags' => $flags, 'numeric' => $numeric, 'oids' => []];
+            $batches[$key]['oids'][] = $oid;
+        }
 
-            $values = $query->get($oids)->throwIfConnectionError()->values();
+        foreach ($batches as ['flags' => $flags, 'numeric' => $numeric, 'oids' => $oids]) {
+            sort($oids); // the query cache depends on the order
+            $values = SnmpQuery::cache()->options($flags)->numeric($numeric)->get($oids)->throwIfConnectionError()->values();
+
             foreach ($oids as $oid) {
-                $queried[$oid] = true;
-                if (array_key_exists($oid, $values)) {
-                    $walked[$oid] = (string) $values[$oid];
-                } elseif (str_contains($oid, '::')) {
-                    $suffix = explode('::', $oid, 2)[1];
-                    if (array_key_exists($suffix, $values)) {
-                        $walked[$oid] = (string) $values[$suffix];
-                    }
-                }
+                $walked[$oid] = $values[$oid] ?? [];
             }
         }
     }
@@ -318,8 +287,6 @@ class YamlDiscoveryDefinition
     {
         if (isset($item['snmp_flags'])) {
             $flags = Arr::wrap($item['snmp_flags']);
-        } elseif (self::isNumericOid($oid)) {
-            $flags = ['-OteQUnab', '-Pu'];
         } else {
             // mib names are kept in the output when the oid includes one
             $flags = [str_contains($oid, '::') ? '-OteQUSab' : '-OteQUsab', '-Pu'];
@@ -340,22 +307,12 @@ class YamlDiscoveryDefinition
         return ! isset($item['oid']) && isset($item['value']);
     }
 
-    private static function isNumericOid(string $oid): bool
+    /**
+     * A numeric oid or a textual oid with a numeric instance suffix
+     */
+    private static function isScalarOid(string $oid): bool
     {
-        return (bool) preg_match('/^\.\d+(\.\d+)+$/', $oid);
-    }
-
-    private static function scalarIndex(string $oid): string
-    {
-        if (self::isNumericOid($oid)) {
-            return substr($oid, strrpos($oid, '.') + 1);
-        }
-
-        if (str_contains($oid, '.')) {
-            return explode('.', $oid, 2)[1];
-        }
-
-        return '0';
+        return (bool) preg_match('/^([\w-]+::[\w-]+|\.\d+)(\.\d+)+$/', $oid);
     }
 
     /**
@@ -367,13 +324,9 @@ class YamlDiscoveryDefinition
     private static function references(array $item): array
     {
         $references = [];
-        $ignored = ['oid', 'num_oid', 'states', 'snmp_flags'];
-        if (self::isScalarItem($item)) {
-            $ignored[] = 'value';
-        }
 
         foreach ($item as $key => $value) {
-            if (in_array($key, $ignored, true)) {
+            if (in_array($key, ['oid', 'num_oid', 'states', 'snmp_flags'], true)) {
                 continue;
             }
 
@@ -381,12 +334,8 @@ class YamlDiscoveryDefinition
                 foreach (Arr::wrap($value) as $skip) {
                     if (is_array($skip) && isset($skip['oid']) && $skip['oid'] !== 'index') {
                         $skipOid = (string) $skip['oid'];
-                        if (self::isNumericOid($skipOid) || preg_match('/^[\w-]+::[\w-]+\.\d+(\.\d+)*$/', $skipOid)) {
-                            $references[] = $skipOid;
-                        } else {
-                            // an oid with a non-numeric or templated index is walked by its base name
-                            $references[] = explode('.', $skipOid, 2)[0];
-                        }
+                        // an oid with a non-numeric or templated index is walked by its base name
+                        $references[] = self::isScalarOid($skipOid) ? $skipOid : explode('.', $skipOid, 2)[0];
                     }
                 }
 
@@ -403,7 +352,7 @@ class YamlDiscoveryDefinition
                         $references[] = $name;
                     }
                 }
-            } elseif (preg_match('/^[\w-]+::[\w.-]+(:\d+(-\d+)?)?$/', $value) || self::isNumericOid($value)) {
+            } elseif (preg_match('/^[\w-]+::[\w.-]+(:\d+(-\d+)?)?$/', $value) || self::isScalarOid($value)) {
                 $references[] = $value;
             }
         }
@@ -452,7 +401,7 @@ class YamlDiscoveryDefinition
 
     /**
      * The rows of a yaml item from walked/fetched data, the rows of all oids of the item are merged.
-     * Scalar items (without oid) produce a single row keyed by their instance suffix (or '0').
+     * Scalar items (without oid) produce a single row keyed by their instance suffix.
      *
      * @param  array<string, mixed>  $yamlItem
      * @param  array<string, array<int|string, mixed>|string>  $walked
@@ -461,25 +410,20 @@ class YamlDiscoveryDefinition
     private function walkedRows(array $yamlItem, array $walked): array
     {
         if (self::isScalarItem($yamlItem)) {
-            $oid = (string) $yamlItem['value'];
-            if (! array_key_exists($oid, $walked)) {
+            $oid = $yamlItem['value'];
+            if (! is_string($walked[$oid] ?? null)) {
                 return [];
             }
 
-            $value = $walked[$oid];
+            $index = Oid::of($oid)->isNumeric() ? Str::afterLast($oid, '.') : Str::after($oid, '.');
 
-            return is_array($value)
-                ? $value
-                : [self::scalarIndex($oid) => [$oid => $value]];
+            return [$index => [$oid => $walked[$oid]]];
         }
 
         $rows = [];
 
         foreach (Arr::wrap($yamlItem['oid'] ?? []) as $oid) {
-            if (! is_array($walked[$oid] ?? null)) {
-                continue;
-            }
-            foreach ($walked[$oid] as $index => $row) {
+            foreach ($walked[$oid] ?? [] as $index => $row) {
                 $rows[$index] = array_merge($rows[$index] ?? [], (array) $row);
             }
         }
