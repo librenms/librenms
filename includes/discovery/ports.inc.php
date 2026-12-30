@@ -102,7 +102,7 @@ if ($device['os'] == 'wavence') {
 
 // Get Infinera Groove client ports, it has no IF-MIB
 if ($os instanceof InfineraGroove) {
-    $port_stats = $os->modifyPortData($port_stats);
+    $port_stats = $os->addClientPorts($port_stats);
 }
 
 // End Building SNMP Cache Array

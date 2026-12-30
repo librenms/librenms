@@ -74,8 +74,8 @@ class GenericGraph extends AbstractSeriesGraph
 
         $thresholds = [];
         foreach (self::THRESHOLDS as $field => [$label, $role]) {
-            if ($sensor->$field !== null) {
-                $thresholds[] = new Threshold($sensor->$field * $scale + $offset, __($label, ['value' => $sensor->formatValue($field)]), $role);
+            if ($sensor->{$field} !== null) {
+                $thresholds[] = new Threshold($sensor->{$field} * $scale + $offset, __($label, ['value' => $sensor->formatValue($field)]), $role);
             }
         }
 
