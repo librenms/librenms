@@ -31,16 +31,12 @@ use Symfony\Component\Yaml\Yaml;
 
 class OsDiscoveryDefinition
 {
-    public const string SHARED_DIR = 'shared';
-
-    private const string FRAGMENT_NAME_PATTERN = '/^[a-z0-9][a-z0-9_-]*(?:\/[a-z0-9][a-z0-9_-]*)*$/';
-
     /**
      * Check whether a shared fragment name is valid and cannot escape the shared directory.
      */
     public static function isValidFragmentName(string $name): bool
     {
-        return preg_match(self::FRAGMENT_NAME_PATTERN, $name) === 1;
+        return preg_match('/^[a-z0-9][a-z0-9_-]*(?:\/[a-z0-9][a-z0-9_-]*)*$/', $name) === 1;
     }
 
     /**
@@ -54,7 +50,7 @@ class OsDiscoveryDefinition
 
         $directory ??= resource_path('definitions/os_discovery');
 
-        return "$directory/" . self::SHARED_DIR . "/$fragment.yaml";
+        return "$directory/shared/$fragment.yaml";
     }
 
     /**
@@ -65,7 +61,7 @@ class OsDiscoveryDefinition
     public static function listSharedFragments(?string $directory = null): array
     {
         $directory ??= resource_path('definitions/os_discovery');
-        $sharedDir = "$directory/" . self::SHARED_DIR;
+        $sharedDir = "$directory/shared";
 
         if (! is_dir($sharedDir)) {
             return [];

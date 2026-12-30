@@ -32,7 +32,6 @@ use Symfony\Component\Process\Process;
 class FileCategorizer extends Categorizer
 {
     private const string TESTS_REGEX = '#^tests/(snmpsim|data)/(([0-9a-z\-]+)(_[0-9a-z\-]+)?)(_[0-9a-z\-]+)?\.(json|snmprec)$#';
-    private const string SHARED_DISCOVERY_REGEX = '#^resources/definitions/os_discovery/shared/(.+)\.yaml$#';
 
     private readonly string $discoveryDir;
 
@@ -99,7 +98,7 @@ class FileCategorizer extends Categorizer
     {
         $fragmentFiles = [];
         foreach ($files as $file) {
-            if (preg_match(self::SHARED_DISCOVERY_REGEX, (string) $file, $matches)) {
+            if (preg_match('#^resources/definitions/os_discovery/shared/(.+)\.yaml$#', (string) $file, $matches)) {
                 $fragmentFiles[$matches[1]] = $file;
             }
         }
@@ -168,7 +167,7 @@ class FileCategorizer extends Categorizer
     private function osFromFile($file): string|array|null
     {
         if (Str::startsWith($file, 'resources/definitions/os_')) {
-            if (preg_match(self::SHARED_DISCOVERY_REGEX, (string) $file)) {
+            if (Str::startsWith($file, 'resources/definitions/os_discovery/shared/')) {
                 return null;
             }
 
