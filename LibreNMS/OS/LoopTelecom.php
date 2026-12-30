@@ -76,15 +76,13 @@ class LoopTelecom extends Generic
         ];
 
         $sensors = new Collection;
-        $slots = SnmpQuery::enumStrings()->numericIndex()->walk('L-AM3440-A-Private::slotModelTable')->throwIfConnectionError()->valuesByIndex();
 
-        foreach ($slots as $index => $slot) {
+        foreach (SnmpQuery::enumStrings()->numericIndex()->walk('L-AM3440-A-Private::slotModelTable')->throwIfConnectionError()->valuesByIndex() as $index => $slot) {
             if (! isset($slot['L-AM3440-A-Private::ccSlotIndex'], $slot['L-AM3440-A-Private::ccCardState'])) {
                 continue;
             }
 
             $name = $slot['L-AM3440-A-Private::ccSlotIndex'];
-            $model = $slot['L-AM3440-A-Private::ccModelType'] ?? '';
             $state = $slot['L-AM3440-A-Private::ccCardState'];
 
             $sensors->push(new Sensor([
@@ -92,7 +90,7 @@ class LoopTelecom extends Generic
                 'sensor_oid' => ".1.3.6.1.4.1.823.34441.1.9.1.9.$index",
                 'sensor_index' => $name,
                 'sensor_type' => 'ccCardState',
-                'sensor_descr' => "$name ($model)",
+                'sensor_descr' => $name . ' (' . ($slot['L-AM3440-A-Private::ccModelType'] ?? '') . ')',
                 'sensor_current' => $states[$state]['value'] ?? $state,
                 'group' => 'Line cards',
             ])->withStates($states));
