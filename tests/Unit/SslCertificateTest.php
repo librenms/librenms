@@ -9,7 +9,7 @@ use App\Models\SslCertificate;
 use Illuminate\Support\Carbon;
 use LibreNMS\Tests\TestCase;
 
-class SslCertificateTest extends TestCase
+final class SslCertificateTest extends TestCase
 {
     protected function setUp(): void
     {

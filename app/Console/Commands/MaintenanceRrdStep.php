@@ -138,6 +138,6 @@ class MaintenanceRrdStep extends LnmsCommand
             return $files;
         }
 
-        return array_map(fn ($file): string => "$hostname/$file", $files);
+        return array_map(fn (string $file): string => "$hostname/$file", $files);
     }
 }

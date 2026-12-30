@@ -3,7 +3,9 @@ text: 'ADVA FSP150CC'
 type: network
 icon: adva
 group: ADVA
-ifname: true
+ports:
+    label:
+        source: ifName
 mib_dir: adva
 over:
     - { graph: device_bits, text: Traffic }

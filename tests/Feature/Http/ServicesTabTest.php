@@ -11,7 +11,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use LibreNMS\Tests\TestCase;
 use Spatie\Permission\Models\Role;
 
-class ServicesTabTest extends TestCase
+final class ServicesTabTest extends TestCase
 {
     use DatabaseTransactions;
 

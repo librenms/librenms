@@ -141,7 +141,7 @@ function check_service($command, ?callable $parser = null): array
 
     if ($parser) {
         $metrics = $parser($response_string, $metrics);
-    } elseif (empty($metrics)) {
+    } elseif ($metrics === []) {
         $metrics = LibreNMS\Services::parseStats($response_string);
     }
 

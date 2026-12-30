@@ -37,8 +37,7 @@ use Illuminate\Support\Facades\Log;
 use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Enum\SensorType;
 use LibreNMS\Enum\Severity;
-use LibreNMS\Exceptions\IpmiConnectionFailed;
-use LibreNMS\Exceptions\SnmpConnectionException;
+use LibreNMS\Exceptions\DataSourceUnavailable;
 use LibreNMS\Interfaces\Data\WriteInterface;
 use LibreNMS\Interfaces\Discovery\SensorsDiscovery;
 use LibreNMS\Interfaces\Module;
@@ -46,6 +45,7 @@ use LibreNMS\Interfaces\Polling\SensorsPolling;
 use LibreNMS\Interfaces\RemovesMethodData;
 use LibreNMS\Interfaces\SupportsSubmodules;
 use LibreNMS\OS;
+use LibreNMS\Polling\Method\PollingMethodRegistry;
 use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\Traits\RequiresPollingMethod;
 use LibreNMS\Util\Number;
@@ -53,7 +53,7 @@ use LibreNMS\Util\ProgressList;
 use LibreNMS\Util\UserFuncHelper;
 
 /**
- * Sensors of the SNMP, IPMI and unix agent polling methods, each method has its own sensors (poller_type).
+ * Sensors of SNMP and the polling methods with a sensors data source, each method has its own sensors (poller_type).
  * Submodules are sensor classes.
  */
 class Sensors implements Module, RemovesMethodData, SupportsSubmodules
@@ -76,7 +76,7 @@ class Sensors implements Module, RemovesMethodData, SupportsSubmodules
      */
     public function pollingMethods(Device $device): array
     {
-        return [PollingMethodType::Snmp, PollingMethodType::Ipmi, PollingMethodType::UnixAgent];
+        return [PollingMethodType::Snmp, ...app(PollingMethodRegistry::class)->providing(SensorsDiscovery::class)];
     }
 
     public function setSubmodules(?array $submodules): void
@@ -85,9 +85,8 @@ class Sensors implements Module, RemovesMethodData, SupportsSubmodules
     }
 
     /**
-     * Each available method replaces its sensors of the selected classes, the sensors of a method that is not available are kept.
-     * IPMI and the unix agent report no sensors when their tool is not responding, their sensors are kept then too,
-     * as are the sensors of a method that throws because the device did not answer.
+     * Each available method replaces its sensors of the selected classes. The sensors of a method are kept when it
+     * is not available, it throws because the device did not answer, or it reports none (except SNMP).
      * The OS keeps the sensors of an SNMP source that throws, see OS::discoverSensors().
      */
     public function discover(OS $os): void
@@ -106,7 +105,7 @@ class Sensors implements Module, RemovesMethodData, SupportsSubmodules
             Log::info($method->label() . ':');
             try {
                 $reported = $source->discoverSensors($types);
-            } catch (SnmpConnectionException|IpmiConnectionFailed $e) {
+            } catch (DataSourceUnavailable $e) {
                 Log::warning('Device did not answer, ' . $method->label() . ' sensors were not updated: ' . $e->getMessage());
 
                 continue;
@@ -154,7 +153,7 @@ class Sensors implements Module, RemovesMethodData, SupportsSubmodules
 
             try {
                 $values += $source->pollSensors($methodSensors);
-            } catch (SnmpConnectionException $e) {
+            } catch (DataSourceUnavailable $e) {
                 Log::warning('Device did not answer, ' . $method->label() . ' sensors were not polled: ' . $e->getMessage());
 
                 continue;

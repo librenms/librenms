@@ -147,7 +147,7 @@ class QueryBuilderParser implements \JsonSerializable
      */
     public function toSql(bool $expand = true): ?string
     {
-        if (empty($this->builder) || ! array_key_exists('condition', $this->builder)) {
+        if ($this->builder === [] || ! array_key_exists('condition', $this->builder)) {
             return null;
         }
 
@@ -194,8 +194,6 @@ class QueryBuilderParser implements \JsonSerializable
     }
 
     /**
-     * Parse a rule
-     *
      * @param  array{field: string, operator: string, value: mixed}  $rule
      * @param  bool  $expand  Expand macros?
      */
@@ -264,7 +262,7 @@ class QueryBuilderParser implements \JsonSerializable
         $subject = preg_replace('/%([^%.]+)\./', '$1.', (string) $subject);
 
         // wrap entire macro result in parenthesis if needed
-        if (! (Str::startsWith($subject, '(') && Str::endsWith($subject, ')'))) {
+        if (! Str::startsWith($subject, '(') || ! Str::endsWith($subject, ')')) {
             $subject = "($subject)";
         }
 
@@ -366,7 +364,7 @@ class QueryBuilderParser implements \JsonSerializable
      * @since 5.4.0
      */
     #[\ReturnTypeWillChange]
-    public function jsonSerialize()
+    public function jsonSerialize(): mixed
     {
         return $this->builder;
     }

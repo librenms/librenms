@@ -57,7 +57,7 @@ class CheckSchemaStructure implements Validation, ValidationFixer
 
         $this->checkSchema();
 
-        if (empty($this->schema_update)) {
+        if ($this->schema_update === []) {
             return ValidationResult::ok('Database schema correct');
         }
 

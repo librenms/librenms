@@ -8,7 +8,7 @@ use LibreNMS\OS\Routeros;
 use LibreNMS\Tests\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-class RouterosLteStateTest extends TestCase
+final class RouterosLteStateTest extends TestCase
 {
     #[DataProvider('states')]
     public function testNormalizeLteState(string $column, string $value, int $expected): void

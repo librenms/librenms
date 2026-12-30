@@ -38,7 +38,7 @@ class Purestorage extends \LibreNMS\OS implements OSPolling
             }
         }
 
-        if (empty($data)) {
+        if ($data === []) {
             echo "[Purestorage] No valid metrics returned from SNMP\n";
 
             return;

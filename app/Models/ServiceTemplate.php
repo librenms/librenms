@@ -58,7 +58,7 @@ class ServiceTemplate extends BaseModel
         'disabled' => '0',
     ];
 
-    public static function boot(): void
+    protected static function boot(): void
     {
         parent::boot();
 
@@ -68,13 +68,13 @@ class ServiceTemplate extends BaseModel
         });
 
         static::saving(function (ServiceTemplate $template): void {
-            if ($template->type == 'dynamic' and $template->isDirty('rules')) {
+            if ($template->type == 'dynamic' && $template->isDirty('rules')) {
                 $template->rules = $template->getDeviceParser()->generateJoins()->toArray();
             }
         });
 
         static::saved(function (ServiceTemplate $template): void {
-            if ($template->type == 'dynamic' and $template->isDirty('rules')) {
+            if ($template->type == 'dynamic' && $template->isDirty('rules')) {
                 $template->updateDevices();
             }
         });

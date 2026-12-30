@@ -41,7 +41,7 @@ class Datastore implements WriteInterface, DataStorageInterface
     /**
      * Legacy factory method to initialize and create the Datastore(s)
      */
-    public static function init(array $options = []): Datastore
+    public static function init(array $options = []): self
     {
         $opts = [
             'r' => 'rrd.enable',
@@ -61,8 +61,6 @@ class Datastore implements WriteInterface, DataStorageInterface
     }
 
     /**
-     * Datastore constructor.
-     *
      * @param  DatastoreContract[]  $stores
      */
     public function __construct(protected array $stores, private readonly MetricNames $metricNames = new MetricNames)

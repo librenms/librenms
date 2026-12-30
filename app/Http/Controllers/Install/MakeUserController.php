@@ -35,7 +35,7 @@ use LibreNMS\Interfaces\InstallerStep;
 
 class MakeUserController extends InstallationController implements InstallerStep
 {
-    protected $step = 'user';
+    protected string $step = 'user';
 
     public function index(Request $request)
     {

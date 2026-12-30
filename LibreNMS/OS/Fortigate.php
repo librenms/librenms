@@ -176,7 +176,7 @@ class Fortigate extends OS implements
             ? $this->wtpStationCounts()
             : array_filter($states, fn ($state): bool => $state !== 'offLine');
 
-        if (empty($states) && empty($sessions)) {
+        if (empty($states) && $sessions === []) {
             return $scalar;
         }
 
@@ -188,7 +188,7 @@ class Fortigate extends OS implements
         $scalar = $this->wirelessScalar('FORTINET-FORTIGATE-MIB::fgWcInfoStationCount.0');
         $stations = $this->wtpStationCounts();
 
-        if (empty($stations)) {
+        if ($stations === []) {
             return $scalar;
         }
 

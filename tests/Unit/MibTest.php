@@ -39,9 +39,6 @@ use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use SplFileInfo;
 
-/**
- * Class MibTest
- */
 final class MibTest extends TestCase
 {
     /**

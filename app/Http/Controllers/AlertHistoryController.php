@@ -15,7 +15,7 @@ class AlertHistoryController extends Controller
         $this->authorize('viewAny', AlertLog::class);
 
         $legacyFilters = $this->parseLegacyUrls($request);
-        if (! empty($legacyFilters)) {
+        if ($legacyFilters !== []) {
             return redirect()->route('alert-log', ['filter' => array_merge($request->array('filter'), $legacyFilters)]);
         }
 
@@ -49,7 +49,7 @@ class AlertHistoryController extends Controller
 
         // legacy severity[] values were 1 based enum indexes
         $severities = array_filter(array_map(fn ($s): ?string => AlertLog::SEVERITIES[(int) $s - 1] ?? null, (array) $request->query('severity', [])));
-        if (! empty($severities)) {
+        if ($severities !== []) {
             $filters['rule.severity'] = ['in' => implode(',', $severities)];
         }
 

@@ -289,6 +289,7 @@ nav:
       - Validating Code: Developing/Validating-Code.md
       - Code Structure: Developing/Code-Structure.md
       - Fetching SNMP Data: Developing/Using-SnmpQuery.md
+      - Polling Methods: Developing/Polling-Methods.md
       - Creating Documentation: Developing/Creating-Documentation.md
       - Component: Extensions/Component.md
     - Device OS Support:

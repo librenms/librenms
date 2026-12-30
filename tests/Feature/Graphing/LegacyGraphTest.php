@@ -21,7 +21,7 @@ use LibreNMS\Tests\TestCase;
 use LibreNMS\Util\Graph;
 use Mockery;
 
-class LegacyGraphTest extends TestCase
+final class LegacyGraphTest extends TestCase
 {
     use RefreshDatabase;
 

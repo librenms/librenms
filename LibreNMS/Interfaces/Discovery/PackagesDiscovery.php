@@ -28,12 +28,16 @@ declare(strict_types=1);
 
 namespace LibreNMS\Interfaces\Discovery;
 
+use LibreNMS\Exceptions\DataSourceUnavailable;
+
 interface PackagesDiscovery
 {
     /**
      * The installed software packages of this source.
      *
      * @return \Illuminate\Support\Collection<int, \App\Models\Package>
+     *
+     * @throws DataSourceUnavailable when the packages could not all be read, existing packages are kept
      */
     public function discoverPackages();
 }

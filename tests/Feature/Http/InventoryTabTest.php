@@ -12,7 +12,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use LibreNMS\Tests\TestCase;
 use Spatie\Permission\Models\Role;
 
-class InventoryTabTest extends TestCase
+final class InventoryTabTest extends TestCase
 {
     use DatabaseTransactions;
 

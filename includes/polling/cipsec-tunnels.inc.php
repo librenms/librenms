@@ -132,7 +132,7 @@ if ($device['os_group'] == 'cisco') {
         }
     }//end foreach
 
-    if (! empty($valid_tunnels)) {
+    if ($valid_tunnels !== []) {
         d_echo($valid_tunnels);
         App\Models\IpsecTunnel::whereNotIn('tunnel_id', $valid_tunnels)
             ->where('device_id', $device['device_id'])
@@ -211,7 +211,7 @@ if ($device['os_group'] == 'firebrick') {
         }
     }
 
-    if (! empty($valid_tunnels)) {
+    if ($valid_tunnels !== []) {
         d_echo($valid_tunnels);
         App\Models\IpsecTunnel::where('device_id', $device['device_id'])
             ->whereNotIn('tunnel_id', $valid_tunnels)

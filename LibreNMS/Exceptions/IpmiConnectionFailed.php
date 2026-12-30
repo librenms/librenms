@@ -28,6 +28,6 @@ declare(strict_types=1);
 
 namespace LibreNMS\Exceptions;
 
-class IpmiConnectionFailed extends \Exception
+class IpmiConnectionFailed extends DataSourceUnavailable
 {
 }

@@ -16,7 +16,7 @@ use App\Models\Port;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use LibreNMS\Tests\TestCase;
 
-class PoeGraphTest extends TestCase
+final class PoeGraphTest extends TestCase
 {
     use RefreshDatabase;
 

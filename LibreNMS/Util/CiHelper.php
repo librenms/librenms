@@ -354,7 +354,7 @@ class CiHelper
     private function runCheck(int|string $type): int
     {
         if ($method = $this->canCheck($type)) {
-            $ret = $this->$method();
+            $ret = $this->{$method}();
             $this->completedChecks[$type] = true;
 
             return $ret;
@@ -416,7 +416,7 @@ class CiHelper
         $space = strrpos($name, ' ');
         $type = substr($name, $space ? $space + 1 : 0);
         $quiet = ($this->flags['ci'] && isset($this->ciDefaults['quiet'][$type])) ? $this->ciDefaults['quiet'][$type] : $this->flags['quiet'];
-        $streamOutput = ! ($silence || $quiet);
+        $streamOutput = ! $silence && ! $quiet;
 
         $proc->setTimeout(7200)->setIdleTimeout(3600);
         if ($streamOutput) {

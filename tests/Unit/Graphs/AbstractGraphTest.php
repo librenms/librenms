@@ -13,7 +13,7 @@ use LibreNMS\Exceptions\NoGraphData;
 use LibreNMS\Tests\TestCase;
 use RuntimeException;
 
-class AbstractGraphTest extends TestCase
+final class AbstractGraphTest extends TestCase
 {
     public function test_errors_from_drawing_become_graph_errors(): void
     {

@@ -32,6 +32,7 @@ use LibreNMS\Interfaces\Discovery\Sensors\WirelessRateDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessRssiDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessSnrDiscovery;
 use LibreNMS\OS;
+use LibreNMS\Ports\IfMibParser;
 use SnmpQuery;
 
 class Tachyon extends OS implements
@@ -44,8 +45,6 @@ class Tachyon extends OS implements
     WirelessDistanceDiscovery
 {
     /**
-     * Discover wireless clients.
-     *
      * @return WirelessSensor[]
      */
     public function discoverWirelessClients(): array
@@ -69,8 +68,6 @@ class Tachyon extends OS implements
     }
 
     /**
-     * Discover wireless frequency.
-     *
      * @return WirelessSensor[]
      */
     public function discoverWirelessFrequency(): array
@@ -235,7 +232,6 @@ class Tachyon extends OS implements
     }
 
     /**
-     * Discover wireless SNR.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered.
      *
      * @return WirelessSensor[]
@@ -263,5 +259,30 @@ class Tachyon extends OS implements
         }
 
         return $sensors;
+    }
+
+    protected function modifyPortData(array $rows): array
+    {
+        $peers = [];
+        SnmpQuery::walk('TACHYON-MIB::wirelessPeersTable')->throwIfFailed()
+            ->mapTable(function (array $values, string ...$indexes) use (&$peers): void {
+                $status = ($values['TACHYON-MIB::wirelessPeerLinkUptime'] ?? 0) > 0 ? 'up' : 'down';
+                $peers[1000 + (int) filter_var(implode('', $indexes), FILTER_SANITIZE_NUMBER_INT)] = IfMibParser::map($values, [
+                    'ifName' => 'TACHYON-MIB::wirelessPeerName',
+                    'ifDescr' => 'TACHYON-MIB::wirelessPeerName',
+                    'ifInOctets' => 'TACHYON-MIB::wirelessPeerRxBytes',
+                    'ifOutOctets' => 'TACHYON-MIB::wirelessPeerTxBytes',
+                    'ifInUcastPkts' => 'TACHYON-MIB::wirelessPeerRxPackets',
+                    'ifOutUcastPkts' => 'TACHYON-MIB::wirelessPeerTxPackets',
+                ]) + [
+                    'ifType' => 'ieee80211',
+                    'ifSpeed' => ($values['TACHYON-MIB::wirelessPeerTxRate'] ?? 0) * 1000000,
+                    'ifPhysAddress' => $values['TACHYON-MIB::wirelessPeerMac'] ?? '',
+                    'ifOperStatus' => $status,
+                    'ifAdminStatus' => $status,
+                ];
+            });
+
+        return array_replace($rows, $peers);
     }
 }

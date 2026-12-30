@@ -70,7 +70,7 @@ trait MplsVpnMib
                 $members[$ifIndex] = implode('.', $parts); // VRF name index, ifIndex
             }
 
-            if (! empty($members)) {
+            if ($members !== []) {
                 return $this->vrfMemberPorts($members, $vrfs);
             }
         }

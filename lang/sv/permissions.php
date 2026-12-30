@@ -3,584 +3,390 @@
 declare(strict_types=1);
 
 return [
-    'device' => [
-        'title' => 'Enheter',
-        'viewAll' => [
-            'label' => 'Visa alla enheter',
-            'description' => 'Visa alla enheter',
-        ],
-        'view' => [
-            'label' => 'Visa enhetsdetaljer',
-            'description' => 'Visa enheter som användaren kan komma åt',
-        ],
-        'create' => [
-            'label' => 'Lägg till enheter',
-            'description' => 'Lägg till nya enheter till LibreNMS',
-        ],
-        'update' => [
-            'label' => 'Redigera enheter',
-            'description' => 'Ändra enhetsinställningar',
-        ],
-        'delete' => [
-            'label' => 'Ta bort enheter',
-            'description' => 'Ta bort enheter från LibreNMS',
-        ],
-        'debug' => [
-            'label' => 'Felsöka enheter',
-            'description' => 'Kör snmpwalk och andra felsökningskommandon på enheter',
-        ],
-        'showConfig' => [
-            'label' => 'Visa enhetskonfiguration',
-            'description' => 'Visa enhetskonfiguration',
-        ],
-        'updateNotes' => [
-            'label' => 'Uppdatera enhetsanteckningar',
-            'description' => 'Uppdatera enhetsanteckningar',
-        ],
-    ],
     'alert' => [
-        'title' => 'Varningar',
-        'viewAll' => [
-            'label' => 'Visa alla varningar',
-            'description' => 'Visa alla varningar',
-        ],
-        'view' => [
-            'label' => 'Visa varningsdetaljer',
-            'description' => 'Visa varningar för enheter som användaren kan komma åt',
-        ],
-        'detail' => [
-            'label' => 'Visa varningsdetaljer',
-            'description' => 'Visa detaljerad varningsinformation',
-        ],
-        'update' => [
-            'label' => 'Redigera varningar',
-            'description' => 'Bekräfta eller ändra varningar',
-        ],
-        'delete' => [
-            'label' => 'Ta bort varningar',
-            'description' => 'Radera varningshistorik',
-        ],
+        'title' => 'Larm',
+        'viewAll' => ['label' => 'Visa alla larm', 'description' => 'Visa larm för varje enhet.'],
+        'view' => ['label' => 'Visa larm', 'description' => 'Visa larm för enheter som användaren har åtkomst till.'],
+        'detail' => ['label' => 'Visa larmdetaljer', 'description' => 'Visa fullständig information om ett larm.'],
+        'update' => ['label' => 'Kvittera larm', 'description' => 'Kvittera, ta bort kvittering och lägg till anteckningar på larm.'],
+        'delete' => ['label' => 'Ta bort larm', 'description' => 'Ta bort larm från larmhistoriken.'],
     ],
+
+    'alert-log' => [
+        'title' => 'Larmlogg',
+        'viewAll' => ['label' => 'Visa hela larmloggen', 'description' => 'Visa larmhistorik för varje enhet.'],
+        'view' => ['label' => 'Visa larmloggen', 'description' => 'Visa larmhistorik för enheter som användaren har åtkomst till.'],
+    ],
+
     'alert-rule' => [
-        'title' => 'Varningsregler',
-        'viewAll' => [
-            'label' => 'Visa alla varningsregler',
-            'description' => 'Se alla varningsregler',
-        ],
-        'view' => [
-            'label' => 'Visa varningsregel',
-            'description' => 'Visa varningsregeldetaljer för enheter som användaren kan komma åt',
-        ],
-        'create' => [
-            'label' => 'Skapa varningsregler',
-            'description' => 'Skapa nya varningsregler',
-        ],
-        'update' => [
-            'label' => 'Redigera varningsregler',
-            'description' => 'Ändra befintliga varningsregler',
-        ],
-        'delete' => [
-            'label' => 'Ta bort varningsregler',
-            'description' => 'Ta bort varningsregler',
-        ],
+        'title' => 'Larmregler',
+        'viewAll' => ['label' => 'Visa alla larmregler', 'description' => 'Visa varje larmregel.'],
+        'view' => ['label' => 'Visa larmregler', 'description' => 'Visa larmregler för enheter som användaren har åtkomst till.'],
+        'create' => ['label' => 'Skapa larmregler', 'description' => 'Lägg till nya larmregler.', 'risk' => 'Regler kan innehålla rå SQL som körs mot databasen.'],
+        'update' => ['label' => 'Redigera larmregler', 'description' => 'Ändra befintliga larmregler.', 'risk' => 'Regler kan innehålla rå SQL som körs mot databasen.'],
+        'delete' => ['label' => 'Ta bort larmregler', 'description' => 'Ta bort larmregler.'],
     ],
+
     'alert-schedule' => [
-        'title' => 'Varningsscheman',
-        'view' => [
-            'label' => 'Visa varningsschema',
-            'description' => 'Visa information om varningsschema',
-        ],
-        'create' => [
-            'label' => 'Skapa varningsscheman',
-            'description' => 'Skapa nya varningsscheman',
-        ],
-        'update' => [
-            'label' => 'Redigera varningsscheman',
-            'description' => 'Ändra befintliga varningsscheman',
-        ],
-        'delete' => [
-            'label' => 'Ta bort varningsscheman',
-            'description' => 'Ta bort varningsscheman',
-        ],
+        'title' => 'Larmscheman',
+        'view' => ['label' => 'Visa underhållsfönster', 'description' => 'Visa schemalagt underhåll.'],
+        'create' => ['label' => 'Skapa underhållsfönster', 'description' => 'Schemalägg underhåll för att tysta larm.'],
+        'update' => ['label' => 'Redigera underhållsfönster', 'description' => 'Ändra schemalagt underhåll.'],
+        'delete' => ['label' => 'Ta bort underhållsfönster', 'description' => 'Ta bort schemalagt underhåll.'],
     ],
+
     'alert-template' => [
-        'title' => 'Varningsmallar',
-        'view' => [
-            'label' => 'Visa varningsmallar',
-            'description' => 'Visa varningsmallar',
-        ],
-        'create' => [
-            'label' => 'Skapa varningsmallar',
-            'description' => 'Skapa nya varningsmallar',
-        ],
-        'update' => [
-            'label' => 'Redigera varningsmallar',
-            'description' => 'Ändra befintliga varningsmallar',
-        ],
-        'delete' => [
-            'label' => 'Ta bort varningsmallar',
-            'description' => 'Ta bort varningsmallar',
-        ],
+        'title' => 'Larmmallar',
+        'view' => ['label' => 'Visa larmmallar', 'description' => 'Visa mallarna som används för larmmeddelanden.'],
+        'create' => ['label' => 'Skapa larmmallar', 'description' => 'Lägg till nya larmmallar.', 'risk' => 'Mallar innehåller Blade-kod och kan köra PHP på servern.'],
+        'update' => ['label' => 'Redigera larmmallar', 'description' => 'Ändra befintliga larmmallar.', 'risk' => 'Mallar innehåller Blade-kod och kan köra PHP på servern.'],
+        'delete' => ['label' => 'Ta bort larmmallar', 'description' => 'Ta bort larmmallar.'],
     ],
+
     'alert-transport' => [
-        'title' => 'Varna Transporter',
-        'view' => [
-            'label' => 'Se Alert Transports',
-            'description' => 'Se varningstransporter',
-        ],
-        'create' => [
-            'label' => 'Skapa varningstransporter',
-            'description' => 'Skapa nya varningstransporter',
-        ],
-        'update' => [
-            'label' => 'Redigera varningstransporter',
-            'description' => 'Ändra befintliga varningstransporter',
-        ],
-        'delete' => [
-            'label' => 'Ta bort Alert Transports',
-            'description' => 'Ta bort varningstransporter',
-        ],
+        'title' => 'Larmtransporter',
+        'view' => ['label' => 'Visa larmtransporter', 'description' => 'Visa vart larm skickas, inklusive lagrade inloggningsuppgifter.'],
+        'create' => ['label' => 'Skapa larmtransporter', 'description' => 'Lägg till nya mål att skicka larm till.', 'risk' => 'Transporter kan köra program på servern och skicka data till valfri adress.'],
+        'update' => ['label' => 'Redigera larmtransporter', 'description' => 'Ändra vart larm skickas.', 'risk' => 'Transporter kan köra program på servern och skicka data till valfri adress.'],
+        'delete' => ['label' => 'Ta bort larmtransporter', 'description' => 'Ta bort larmtransporter.'],
     ],
+
     'api' => [
-        'title' => 'API-åtkomst',
-        'access' => [
-            'label' => 'API-åtkomst',
-            'description' => 'Få åtkomst till LibreNMS REST API',
-        ],
+        'title' => 'API',
+        'access' => ['label' => 'Använd API:et', 'description' => 'Använd API-tokens. API:et kontrollerar fortfarande övriga behörigheter.'],
     ],
+
     'application' => [
-        'title' => 'Ansökningar',
-        'update' => [
-            'label' => 'Uppdatera applikation',
-            'description' => 'Uppdatera applikationsdata',
-        ],
+        'title' => 'Applikationer',
+        'viewAll' => ['label' => 'Visa alla applikationer', 'description' => 'Visa applikationer på varje enhet.'],
+        'view' => ['label' => 'Visa applikationer', 'description' => 'Visa applikationer på enheter som användaren har åtkomst till.'],
+        'update' => ['label' => 'Redigera applikationer', 'description' => 'Ändra applikationsdata.'],
     ],
+
     'auth-log' => [
-        'title' => 'Autentiseringsloggar',
-        'view' => [
-            'label' => 'Visa autentiseringsloggar',
-            'description' => 'Visa autentiseringsloggar',
-        ],
+        'title' => 'Autentiseringslogg',
+        'view' => ['label' => 'Visa autentiseringsloggen', 'description' => 'Visa vem som loggade in, varifrån och när.'],
     ],
+
     'bill' => [
-        'title' => 'Räkningar',
-        'viewAll' => [
-            'label' => 'Visa alla räkningar',
-            'description' => 'Visa alla faktureringsuppgifter',
-        ],
-        'view' => [
-            'label' => 'Visa räkningsinformation',
-            'description' => 'Visa faktureringsdetaljer och diagram för räkningar som användaren kan komma åt',
-        ],
-        'create' => [
-            'label' => 'Skapa räkningar',
-            'description' => 'Skapa nya faktureringsposter',
-        ],
-        'update' => [
-            'label' => 'Redigera räkningar',
-            'description' => 'Ändra faktureringsinställningar',
-        ],
-        'delete' => [
-            'label' => 'Ta bort räkningar',
-            'description' => 'Ta bort faktureringsuppgifter',
-        ],
+        'title' => 'Fakturor',
+        'viewAll' => ['label' => 'Visa alla fakturor', 'description' => 'Visa varje faktura.'],
+        'view' => ['label' => 'Visa fakturor', 'description' => 'Visa fakturor som användaren har åtkomst till.'],
+        'create' => ['label' => 'Skapa fakturor', 'description' => 'Lägg till nya fakturor.'],
+        'update' => ['label' => 'Redigera fakturor', 'description' => 'Ändra fakturainställningar.'],
+        'delete' => ['label' => 'Ta bort fakturor', 'description' => 'Ta bort fakturor och deras historik.'],
     ],
+
     'component' => [
         'title' => 'Komponenter',
-        'update' => [
-            'label' => 'Uppdatera komponent',
-            'description' => 'Uppdatera komponentdata',
-        ],
+        'viewAll' => ['label' => 'Visa alla komponenter', 'description' => 'Visa komponenter på varje enhet.'],
+        'view' => ['label' => 'Visa komponenter', 'description' => 'Visa komponenter på enheter som användaren har åtkomst till.'],
+        'create' => ['label' => 'Skapa komponenter', 'description' => 'Lägg till nya komponenter.'],
+        'update' => ['label' => 'Redigera komponenter', 'description' => 'Ändra komponentdata.'],
+        'delete' => ['label' => 'Ta bort komponenter', 'description' => 'Ta bort komponenter.'],
     ],
+
+    'config-backup' => [
+        'title' => 'Konfigurationssäkerhetskopior',
+        'view' => ['label' => 'Visa enhetskonfigurationer', 'description' => 'Visa säkerhetskopierade enhetskonfigurationer.', 'risk' => 'Konfigurationer innehåller ofta lösenord och nycklar.'],
+        'refresh' => ['label' => 'Uppdatera enhetskonfigurationer', 'description' => 'Starta en ny säkerhetskopiering av konfigurationen nu.'],
+    ],
+
     'custom-map' => [
-        'title' => 'Kartor',
-        'viewAll' => [
-            'label' => 'Visa alla kartor',
-            'description' => 'Visa alla nätverkskartor',
-        ],
-        'view' => [
-            'label' => 'Visa karta',
-            'description' => 'Visa nätverkskartor som innehåller enheter som användaren kan komma åt',
-        ],
-        'create' => [
-            'label' => 'Skapa kartor',
-            'description' => 'Skapa nya nätverkskartor',
-        ],
-        'update' => [
-            'label' => 'Redigera kartor',
-            'description' => 'Ändra befintliga nätverkskartor',
-        ],
-        'delete' => [
-            'label' => 'Ta bort kartor',
-            'description' => 'Ta bort nätverkskartor',
-        ],
+        'title' => 'Anpassade kartor',
+        'viewAll' => ['label' => 'Visa alla kartor', 'description' => 'Visa varje anpassad karta.'],
+        'view' => ['label' => 'Visa kartor', 'description' => 'Visa kartor med enheter som användaren har åtkomst till.'],
+        'create' => ['label' => 'Skapa kartor', 'description' => 'Lägg till nya anpassade kartor.'],
+        'update' => ['label' => 'Redigera kartor', 'description' => 'Ändra anpassade kartor.'],
+        'delete' => ['label' => 'Ta bort kartor', 'description' => 'Ta bort anpassade kartor.'],
     ],
+
+    'customoid' => [
+        'title' => 'Anpassade OID:er',
+        'viewAll' => ['label' => 'Visa alla anpassade OID:er', 'description' => 'Visa anpassade OID:er på varje enhet.'],
+        'view' => ['label' => 'Visa anpassade OID:er', 'description' => 'Visa anpassade OID:er på enheter som användaren har åtkomst till.'],
+        'create' => ['label' => 'Skapa anpassade OID:er', 'description' => 'Lägg till nya anpassade OID:er.'],
+        'update' => ['label' => 'Redigera anpassade OID:er', 'description' => 'Ändra anpassade OID:er.'],
+        'delete' => ['label' => 'Ta bort anpassade OID:er', 'description' => 'Ta bort anpassade OID:er.'],
+    ],
+
     'dashboard' => [
-        'title' => 'Instrumentbrädor',
-        'copy' => [
-            'label' => 'Kopiera instrumentpanelen',
-            'description' => 'Kopiera instrumentpaneler från andra användare',
-        ],
+        'title' => 'Instrumentpaneler',
+        'update' => ['label' => 'Redigera delade instrumentpaneler', 'description' => 'Ändra instrumentpaneler som andra användare delat för redigering.'],
+        'delete' => ['label' => 'Ta bort valfri instrumentpanel', 'description' => 'Ta bort instrumentpaneler som ägs av andra användare.'],
+        'copy' => ['label' => 'Kopiera instrumentpaneler', 'description' => 'Kopiera instrumentpaneler till andra användare.'],
     ],
+
+    'device' => [
+        'title' => 'Enheter',
+        'viewAll' => ['label' => 'Visa alla enheter', 'description' => 'Visa varje enhet.'],
+        'view' => ['label' => 'Visa enheter', 'description' => 'Visa enheter som användaren har åtkomst till.'],
+        'create' => ['label' => 'Lägg till enheter', 'description' => 'Lägg till nya enheter.'],
+        'update' => ['label' => 'Redigera enheter', 'description' => 'Ändra enhetsinställningar.'],
+        'delete' => ['label' => 'Ta bort enheter', 'description' => 'Ta bort enheter och all deras data.'],
+        'debug' => ['label' => 'Felsök enheter', 'description' => 'Kör snmpwalk, polling och upptäckt på begäran.', 'risk' => 'Felsökningsutdata kan visa SNMP-inloggningsuppgifter.'],
+        'updateNotes' => ['label' => 'Redigera enhetsanteckningar', 'description' => 'Ändra anteckningarna för en enhet.'],
+    ],
+
     'device-group' => [
         'title' => 'Enhetsgrupper',
-        'viewAll' => [
-            'label' => 'Visa alla enhetsgrupper',
-            'description' => 'Visa alla enhetsgrupper',
-        ],
-        'view' => [
-            'label' => 'Visa enhetsgrupp',
-            'description' => 'Visa enhetsgrupper som innehåller enheter som användaren kan komma åt',
-        ],
-        'create' => [
-            'label' => 'Skapa enhetsgrupper',
-            'description' => 'Skapa nya enhetsgrupper',
-        ],
-        'update' => [
-            'label' => 'Redigera enhetsgrupper',
-            'description' => 'Ändra befintliga enhetsgrupper',
-        ],
-        'delete' => [
-            'label' => 'Ta bort enhetsgrupper',
-            'description' => 'Ta bort enhetsgrupper',
-        ],
+        'viewAll' => ['label' => 'Visa alla enhetsgrupper', 'description' => 'Visa varje enhetsgrupp.'],
+        'view' => ['label' => 'Visa enhetsgrupper', 'description' => 'Visa grupper med enheter som användaren har åtkomst till.'],
+        'create' => ['label' => 'Skapa enhetsgrupper', 'description' => 'Lägg till nya enhetsgrupper.'],
+        'update' => ['label' => 'Redigera enhetsgrupper', 'description' => 'Ändra enhetsgrupper.'],
+        'delete' => ['label' => 'Ta bort enhetsgrupper', 'description' => 'Ta bort enhetsgrupper.'],
     ],
+
+    'diskio' => [
+        'title' => 'Disk-I/O',
+        'viewAll' => ['label' => 'Visa all disk-I/O', 'description' => 'Visa disk-I/O på varje enhet.'],
+        'view' => ['label' => 'Visa disk-I/O', 'description' => 'Visa disk-I/O på enheter som användaren har åtkomst till.'],
+    ],
+
+    'eventlog' => [
+        'title' => 'Händelselogg',
+        'viewAll' => ['label' => 'Visa hela händelseloggen', 'description' => 'Visa händelser för varje enhet.'],
+        'view' => ['label' => 'Visa händelseloggen', 'description' => 'Visa händelser för enheter som användaren har åtkomst till.'],
+        'create' => ['label' => 'Lägg till händelseloggposter', 'description' => 'Lägg till händelser via API:et för enheter som användaren har åtkomst till.'],
+    ],
+
+    'inventory' => [
+        'title' => 'Inventarier',
+        'viewAll' => ['label' => 'Visa alla inventarier', 'description' => 'Visa hårdvaruinventarier för varje enhet.'],
+        'view' => ['label' => 'Visa inventarier', 'description' => 'Visa hårdvaruinventarier för enheter som användaren har åtkomst till.'],
+        'purge' => ['label' => 'Rensa inventarier', 'description' => 'Ta bort inventarier som blivit kvar från borttagna enheter.'],
+    ],
+
+    'irc' => [
+        'title' => 'IRC-bot',
+        'join' => ['label' => 'Låt boten ansluta', 'description' => 'Be IRC-boten att gå med i en kanal.'],
+        'quit' => ['label' => 'Låt boten avsluta', 'description' => 'Be IRC-boten att koppla från.'],
+        'reload' => ['label' => 'Ladda om boten', 'description' => 'Be IRC-boten att läsa in sina inställningar på nytt.'],
+    ],
+
     'link' => [
         'title' => 'Länkar',
-        'viewAll' => [
-            'label' => 'Visa alla länkar',
-            'description' => 'Visa information om nätverkslänkar',
-        ],
+        'viewAll' => ['label' => 'Visa alla länkar', 'description' => 'Visa varje grannlänk (CDP, LLDP, ...).'],
+        'view' => ['label' => 'Visa länkar', 'description' => 'Visa länkar på enheter som användaren har åtkomst till.'],
     ],
+
     'location' => [
         'title' => 'Platser',
-        'viewAll' => [
-            'label' => 'Visa alla platser',
-            'description' => 'Visa alla platser',
-        ],
-        'view' => [
-            'label' => 'Visa plats',
-            'description' => 'Visa plats relaterad till enheter som användaren kan komma åt',
-        ],
-        'create' => [
-            'label' => 'Skapa platser',
-            'description' => 'Skapa nya platser',
-        ],
-        'update' => [
-            'label' => 'Redigera platser',
-            'description' => 'Ändra befintliga platser',
-        ],
-        'delete' => [
-            'label' => 'Ta bort platser',
-            'description' => 'Ta bort platser',
-        ],
+        'viewAll' => ['label' => 'Visa alla platser', 'description' => 'Visa varje plats.'],
+        'view' => ['label' => 'Visa platser', 'description' => 'Visa platser för enheter som användaren har åtkomst till.'],
+        'create' => ['label' => 'Skapa platser', 'description' => 'Lägg till nya platser.'],
+        'update' => ['label' => 'Redigera platser', 'description' => 'Ändra platser och deras koordinater.'],
+        'delete' => ['label' => 'Ta bort platser', 'description' => 'Ta bort platser.'],
     ],
+
     'mempool' => [
-        'title' => 'Minnespooler',
-        'update' => [
-            'label' => 'Uppdatera minnespool',
-            'description' => 'Uppdatera minnespooldata',
-        ],
+        'title' => 'Minne',
+        'viewAll' => ['label' => 'Visa allt minne', 'description' => 'Visa minnesanvändning på varje enhet.'],
+        'view' => ['label' => 'Visa minne', 'description' => 'Visa minnesanvändning på enheter som användaren har åtkomst till.'],
+        'update' => ['label' => 'Redigera minne', 'description' => 'Ändra tröskelvärden för minne.'],
     ],
+
     'notification' => [
         'title' => 'Aviseringar',
-        'create' => [
-            'label' => 'Skapa meddelanden',
-            'description' => 'Skapa nya aviseringar',
-        ],
-        'update' => [
-            'label' => 'Redigera aviseringar',
-            'description' => 'Ändra befintliga meddelanden',
-        ],
+        'create' => ['label' => 'Skapa aviseringar', 'description' => 'Publicera aviseringar för alla användare.'],
+        'update' => ['label' => 'Redigera aviseringar', 'description' => 'Ändra aviseringar.'],
+        'delete' => ['label' => 'Ta bort aviseringar', 'description' => 'Ta bort aviseringar.'],
     ],
+
+    'outage' => [
+        'title' => 'Driftstopp',
+        'viewAll' => ['label' => 'Visa alla driftstopp', 'description' => 'Visa driftstoppshistorik för varje enhet.'],
+        'view' => ['label' => 'Visa driftstopp', 'description' => 'Visa driftstoppshistorik för enheter som användaren har åtkomst till.'],
+    ],
+
     'oxidized' => [
-        'title' => 'Oxiderat',
-        'view' => [
-            'label' => 'Visa Oxiderad',
-            'description' => 'Visa säkerhetskopior av enhetskonfiguration',
-        ],
-        'refresh' => [
-            'label' => 'Uppdatera Oxiderad',
-            'description' => 'Utlösa en återhämtning av konfigurationen för en enhet',
-        ],
-        'search' => [
-            'label' => 'Sök Oxiderad',
-            'description' => 'Sök igenom säkerhetskopior av oxiderad konfiguration',
-        ],
+        'title' => 'Oxidized',
+        'search' => ['label' => 'Sök konfigurationer', 'description' => 'Sök i texten i konfigurationssäkerhetskopior från Oxidized.'],
     ],
+
     'peering-db' => [
         'title' => 'PeeringDB',
-        'view' => [
-            'label' => 'Se PeeringDB',
-            'description' => 'Visa PeeringDB-information',
-        ],
+        'view' => ['label' => 'Visa PeeringDB', 'description' => 'Visa data från PeeringDB.'],
     ],
+
     'plugin' => [
-        'title' => 'Plugins',
-        'admin' => [
-            'label' => 'Plugin Admin',
-            'description' => 'Hantera plugininställningar och status',
-        ],
+        'title' => 'Insticksprogram',
+        'admin' => ['label' => 'Hantera insticksprogram', 'description' => 'Aktivera eller inaktivera insticksprogram och ändra deras inställningar.', 'risk' => 'Insticksprogram kör PHP-kod på servern.'],
     ],
+
     'poller' => [
         'title' => 'Pollers',
-        'view' => [
-            'label' => 'Visa Pollers',
-            'description' => 'Visa pollerinformation och status',
-        ],
-        'update' => [
-            'label' => 'Redigera pollare',
-            'description' => 'Ändra pollerinställningar',
-        ],
-        'delete' => [
-            'label' => 'Ta bort Pollers',
-            'description' => 'Ta bort pollers från LibreNMS',
-        ],
+        'view' => ['label' => 'Visa pollers', 'description' => 'Visa pollers och deras status.'],
+        'update' => ['label' => 'Redigera pollers', 'description' => 'Ändra pollerinställningar.'],
+        'delete' => ['label' => 'Ta bort pollers', 'description' => 'Ta bort pollers.'],
     ],
+
     'poller-group' => [
         'title' => 'Pollergrupper',
-        'create' => [
-            'label' => 'Skapa pollargrupper',
-            'description' => 'Skapa nya pollargrupper',
-        ],
-        'update' => [
-            'label' => 'Redigera pollargrupper',
-            'description' => 'Ändra befintliga pollargrupper',
-        ],
-        'delete' => [
-            'label' => 'Ta bort pollargrupper',
-            'description' => 'Ta bort pollargrupper',
-        ],
+        'create' => ['label' => 'Skapa pollergrupper', 'description' => 'Lägg till nya pollergrupper.'],
+        'update' => ['label' => 'Redigera pollergrupper', 'description' => 'Ändra pollergrupper.'],
+        'delete' => ['label' => 'Ta bort pollergrupper', 'description' => 'Ta bort pollergrupper.'],
     ],
+
     'port' => [
-        'title' => 'Hamnar',
-        'viewAll' => [
-            'label' => 'Visa alla hamnar',
-            'description' => 'Visa alla hamnar',
-        ],
-        'view' => [
-            'label' => 'Visa portdetaljer',
-            'description' => 'Visa portar för enheter eller portar som användaren kan komma åt',
-        ],
-        'update' => [
-            'label' => 'Redigera portar',
-            'description' => 'Ändra portbeskrivningar och inställningar',
-        ],
-        'delete' => [
-            'label' => 'Ta bort portar',
-            'description' => 'Ta bort portar och deras data permanent',
-        ],
+        'title' => 'Portar',
+        'viewAll' => ['label' => 'Visa alla portar', 'description' => 'Visa varje port tillsammans med dess adresser, VLAN och FDB.'],
+        'view' => ['label' => 'Visa portar', 'description' => 'Visa portar som användaren har åtkomst till, tillsammans med adresser, VLAN och FDB.'],
+        'update' => ['label' => 'Redigera portar', 'description' => 'Ändra portbeskrivningar och inställningar.'],
+        'delete' => ['label' => 'Ta bort portar', 'description' => 'Ta bort portar och all deras data.'],
     ],
+
     'port-group' => [
-        'title' => 'Hamngrupper',
-        'viewAll' => [
-            'label' => 'Visa alla hamngrupper',
-            'description' => 'Visa alla portgrupper',
-        ],
-        'view' => [
-            'label' => 'Visa hamngrupp',
-            'description' => 'Visa portgrupper som innehåller portar som användaren kan komma åt',
-        ],
-        'create' => [
-            'label' => 'Skapa portgrupper',
-            'description' => 'Skapa nya portgrupper',
-        ],
-        'update' => [
-            'label' => 'Redigera portgrupper',
-            'description' => 'Ändra befintliga portgrupper',
-        ],
-        'delete' => [
-            'label' => 'Ta bort portgrupper',
-            'description' => 'Ta bort portgrupper',
-        ],
+        'title' => 'Portgrupper',
+        'viewAll' => ['label' => 'Visa alla portgrupper', 'description' => 'Visa varje portgrupp.'],
+        'view' => ['label' => 'Visa portgrupper', 'description' => 'Visa grupper med portar som användaren har åtkomst till.'],
+        'create' => ['label' => 'Skapa portgrupper', 'description' => 'Lägg till nya portgrupper.'],
+        'update' => ['label' => 'Redigera portgrupper', 'description' => 'Ändra portgrupper.'],
+        'delete' => ['label' => 'Ta bort portgrupper', 'description' => 'Ta bort portgrupper.'],
     ],
+
     'processor' => [
         'title' => 'Processorer',
-        'viewAll' => [
-            'label' => 'Visa alla processorer',
-            'description' => 'Visa alla processorer',
-        ],
-        'view' => [
-            'label' => 'Visa processor',
-            'description' => 'Visa processorer för enheter som användaren kan komma åt',
-        ],
-        'update' => [
-            'label' => 'Uppdatera processor',
-            'description' => 'Uppdatera processordata',
-        ],
+        'viewAll' => ['label' => 'Visa alla processorer', 'description' => 'Visa CPU-användning på varje enhet.'],
+        'view' => ['label' => 'Visa processorer', 'description' => 'Visa CPU-användning på enheter som användaren har åtkomst till.'],
+        'update' => ['label' => 'Redigera processorer', 'description' => 'Ändra tröskelvärden för processorer.'],
     ],
+
     'reporting' => [
         'title' => 'Rapportering',
-        'update' => [
-            'label' => 'Uppdatera rapportering',
-            'description' => 'Uppdatera rapporteringsinställningar',
-        ],
+        'update' => ['label' => 'Ändra användningsrapportering', 'description' => 'Aktivera eller inaktivera anonym användningsrapportering.'],
     ],
+
     'role' => [
         'title' => 'Roller',
-        'update' => [
-            'label' => 'Redigera roller',
-            'description' => 'Ändra rollbehörigheter och inställningar',
-        ],
+        'view' => ['label' => 'Visa roller', 'description' => 'Visa roller och deras behörigheter.'],
+        'create' => ['label' => 'Skapa roller', 'description' => 'Lägg till nya roller.', 'risk' => 'Kan skapa en roll med valfria behörigheter.'],
+        'update' => ['label' => 'Redigera roller', 'description' => 'Ändra behörigheterna i en roll.', 'risk' => 'Kan ge valfri roll, inklusive den egna, valfria behörigheter.'],
+        'delete' => ['label' => 'Ta bort roller', 'description' => 'Ta bort roller.'],
     ],
+
     'routing' => [
-        'title' => 'Routing',
-        'viewAll' => [
-            'label' => 'Visa alla routing',
-            'description' => 'Visa all ruttinformation',
-        ],
-        'view' => [
-            'label' => 'Visa routing',
-            'description' => 'Visa specifika ruttdetaljer',
-        ],
-        'update' => [
-            'label' => 'Uppdatera routing',
-            'description' => 'Uppdatera routingdata',
-        ],
+        'title' => 'Routning',
+        'viewAll' => ['label' => 'Visa all routning', 'description' => 'Visa BGP, OSPF, MPLS, VRF:er och rutter på varje enhet.'],
+        'view' => ['label' => 'Visa routning', 'description' => 'Visa BGP, OSPF, MPLS, VRF:er och rutter på enheter som användaren har åtkomst till.'],
+        'update' => ['label' => 'Redigera routning', 'description' => 'Ändra routningsdata, till exempel beskrivningar av BGP-peers.'],
     ],
+
+    'secret' => [
+        'title' => 'Hemligheter',
+        'viewAll' => ['label' => 'Visa alla hemligheter', 'description' => 'Visa alla hemligheter'],
+        'view' => ['label' => 'Visa hemligheter', 'description' => 'Visa hemligheter som används av enheter som användaren har åtkomst till'],
+        'create' => ['label' => 'Lägg till hemligheter', 'description' => 'Lägg till nya hemligheter'],
+        'update' => ['label' => 'Redigera hemligheter', 'description' => 'Ändra hemligheter'],
+        'delete' => ['label' => 'Ta bort hemligheter', 'description' => 'Ta bort oanvända hemligheter'],
+        'unmask' => ['label' => 'Avslöja hemligheter', 'description' => 'Visa hemlighetsvärden som lösenord och SNMP-communities', 'risk' => 'Visar inloggningsuppgifter i klartext.'],
+    ],
+
+    'sensor' => [
+        'title' => 'Sensorer',
+        'viewAll' => ['label' => 'Visa alla sensorer', 'description' => 'Visa hälsosensorer på varje enhet.'],
+        'view' => ['label' => 'Visa sensorer', 'description' => 'Visa hälsosensorer på enheter som användaren har åtkomst till.'],
+        'update' => ['label' => 'Redigera sensorer', 'description' => 'Ändra sensorgränser och larm.'],
+    ],
+
     'service' => [
         'title' => 'Tjänster',
-        'viewAll' => [
-            'label' => 'Visa alla tjänster',
-            'description' => 'Se alla tjänster',
-        ],
-        'view' => [
-            'label' => 'Visa tjänster',
-            'description' => 'Visa tjänst för enheter som användaren kan komma åt',
-        ],
-        'create' => [
-            'label' => 'Lägg till tjänster',
-            'description' => 'Lägg till nya tjänster till enheter',
-        ],
-        'update' => [
-            'label' => 'Redigera tjänster',
-            'description' => 'Ändra inställningar för servicekontroll',
-        ],
-        'delete' => [
-            'label' => 'Ta bort tjänster',
-            'description' => 'Ta bort tjänster från enheter',
-        ],
+        'viewAll' => ['label' => 'Visa alla tjänster', 'description' => 'Visa varje tjänstekontroll.'],
+        'view' => ['label' => 'Visa tjänster', 'description' => 'Visa tjänstekontroller på enheter som användaren har åtkomst till.'],
+        'create' => ['label' => 'Lägg till tjänster', 'description' => 'Lägg till tjänstekontroller på enheter.', 'risk' => 'Tjänstekontroller kör kommandon på pollern.'],
+        'update' => ['label' => 'Redigera tjänster', 'description' => 'Ändra tjänstekontroller.', 'risk' => 'Tjänstekontroller kör kommandon på pollern.'],
+        'delete' => ['label' => 'Ta bort tjänster', 'description' => 'Ta bort tjänstekontroller.'],
     ],
+
     'service-template' => [
-        'title' => 'Servicemallar',
-        'view' => [
-            'label' => 'Visa servicemallar',
-            'description' => 'Visa servicemallar',
-        ],
-        'create' => [
-            'label' => 'Skapa servicemallar',
-            'description' => 'Skapa nya servicemallar',
-        ],
-        'update' => [
-            'label' => 'Redigera servicemallar',
-            'description' => 'Ändra befintliga servicemallar',
-        ],
-        'delete' => [
-            'label' => 'Ta bort tjänstmallar',
-            'description' => 'Ta bort tjänstmallar',
-        ],
+        'title' => 'Tjänstemallar',
+        'view' => ['label' => 'Visa tjänstemallar', 'description' => 'Visa tjänstemallar.'],
+        'create' => ['label' => 'Skapa tjänstemallar', 'description' => 'Lägg till nya tjänstemallar.', 'risk' => 'Tjänstekontroller kör kommandon på pollern.'],
+        'update' => ['label' => 'Redigera tjänstemallar', 'description' => 'Ändra tjänstemallar.', 'risk' => 'Tjänstekontroller kör kommandon på pollern.'],
+        'delete' => ['label' => 'Ta bort tjänstemallar', 'description' => 'Ta bort tjänstemallar.'],
     ],
+
     'settings' => [
         'title' => 'Inställningar',
-        'view' => [
-            'label' => 'Visa inställningar',
-            'description' => 'Visa globala LibreNMS-inställningar',
-        ],
-        'update' => [
-            'label' => 'Redigera inställningar',
-            'description' => 'Ändra globala LibreNMS-inställningar',
-        ],
+        'view' => ['label' => 'Visa inställningar', 'description' => 'Visa globala inställningar.'],
+        'update' => ['label' => 'Redigera inställningar', 'description' => 'Ändra globala inställningar.', 'risk' => 'Inställningarna omfattar programsökvägar och inloggningsuppgifter, vilket ligger nära full kontroll.'],
     ],
+
+    'ssl-certificate' => [
+        'title' => 'SSL-certifikat',
+        'viewAll' => ['label' => 'Visa alla certifikat', 'description' => 'Visa varje övervakat SSL-certifikat.'],
+        'view' => ['label' => 'Visa certifikat', 'description' => 'Visa certifikat på enheter som användaren har åtkomst till samt certifikat som inte är knutna till en enhet.'],
+        'create' => ['label' => 'Lägg till certifikat', 'description' => 'Börja övervaka ett SSL-certifikat.'],
+        'update' => ['label' => 'Redigera certifikat', 'description' => 'Ändra övervakade SSL-certifikat.'],
+        'delete' => ['label' => 'Ta bort certifikat', 'description' => 'Sluta övervaka ett SSL-certifikat.'],
+    ],
+
+    'storage' => [
+        'title' => 'Lagring',
+        'viewAll' => ['label' => 'Visa all lagring', 'description' => 'Visa diskanvändning på varje enhet.'],
+        'view' => ['label' => 'Visa lagring', 'description' => 'Visa diskanvändning på enheter som användaren har åtkomst till.'],
+        'update' => ['label' => 'Redigera lagring', 'description' => 'Ändra tröskelvärden för lagring.'],
+    ],
+
     'syslog' => [
         'title' => 'Syslog',
-        'delete' => [
-            'label' => 'Ta bort Syslog',
-            'description' => 'Ta bort sysloghistorik',
-        ],
+        'viewAll' => ['label' => 'Visa all syslog', 'description' => 'Visa syslog för varje enhet.'],
+        'view' => ['label' => 'Visa syslog', 'description' => 'Visa syslog för enheter som användaren har åtkomst till.'],
+        'delete' => ['label' => 'Ta bort syslog', 'description' => 'Ta bort syslog-historik.'],
     ],
+
+    'tools' => [
+        'title' => 'Verktyg',
+        'oui' => ['label' => 'MAC-tillverkarsökning', 'description' => 'Slå upp tillverkaren för en MAC-adress.'],
+        'ripe' => ['label' => 'RIPE-uppslagning', 'description' => 'Slå upp IP- och ASN-uppgifter i RIPE-databasen.'],
+    ],
+
     'user' => [
         'title' => 'Användare',
-        'view' => [
-            'label' => 'Visa användare',
-            'description' => 'Visa användarkontodetaljer',
-        ],
-        'create' => [
-            'label' => 'Skapa användare',
-            'description' => 'Skapa nya användarkonton',
-        ],
-        'update' => [
-            'label' => 'Redigera användare',
-            'description' => 'Ändra användarkonton, roller och behörigheter',
-        ],
-        'delete' => [
-            'label' => 'Ta bort användare',
-            'description' => 'Ta bort användarkonton',
-        ],
-        'manage' => [
-            'label' => 'Hantera behörigheter',
-            'description' => 'Hantera användarbehörigheter',
-        ],
-        'updatePassword' => [
-            'label' => 'Uppdatera lösenord',
-            'description' => 'Uppdatera användarlösenord',
-        ],
+        'view' => ['label' => 'Visa användare', 'description' => 'Visa användarkonton.'],
+        'create' => ['label' => 'Skapa användare', 'description' => 'Lägg till nya användarkonton.', 'risk' => 'Kan skapa konton med valfri roll.'],
+        'update' => ['label' => 'Redigera användare', 'description' => 'Ändra användarkonton och deras roller.', 'risk' => 'Kan ge valfri användare, inklusive sig själv, valfri roll.'],
+        'delete' => ['label' => 'Ta bort användare', 'description' => 'Ta bort användarkonton.'],
+        'manage' => ['label' => 'Hantera användaråtkomst', 'description' => 'Välj vilka enheter, portar och fakturor en användare har åtkomst till.', 'risk' => 'Kan ge valfri användare, inklusive sig själv, åtkomst till allt.'],
+        'updatePassword' => ['label' => 'Byt lösenord', 'description' => 'Ändra lösenordet för andra användare.', 'risk' => 'Kan ta över andra konton.'],
     ],
+
     'vlan' => [
         'title' => 'VLAN',
-        'viewAll' => [
-            'label' => 'Visa alla VLAN',
-            'description' => 'Visa all VLAN-information',
-        ],
+        'viewAll' => ['label' => 'Visa alla VLAN', 'description' => 'Visa VLAN på varje enhet.'],
     ],
+
     'vminfo' => [
         'title' => 'Virtuella maskiner',
-        'viewAll' => [
-            'label' => 'Visa alla virtuella maskiner',
-            'description' => 'Visa all information om virtuell maskin',
-        ],
-        'view' => [
-            'label' => 'Visa virtuell maskin',
-            'description' => 'Visa information om virtuell maskin för enheter som användaren kan komma åt',
-        ],
-        'update' => [
-            'label' => 'Uppdatera virtuell maskin',
-            'description' => 'Uppdatera virtuell maskindata',
-        ],
+        'viewAll' => ['label' => 'Visa alla virtuella maskiner', 'description' => 'Visa virtuella maskiner på varje enhet.'],
+        'view' => ['label' => 'Visa virtuella maskiner', 'description' => 'Visa virtuella maskiner på enheter som användaren har åtkomst till.'],
+        'update' => ['label' => 'Redigera virtuella maskiner', 'description' => 'Ändra data för virtuella maskiner.'],
     ],
+
+    'vulnerability' => [
+        'title' => 'Sårbarheter',
+        'view' => ['label' => 'Visa sårbarheter', 'description' => 'Visa kända CVE:er på sårbarhetssidan och för enheter som användaren har åtkomst till.'],
+    ],
+
     'wireless-sensor' => [
         'title' => 'Trådlösa sensorer',
-        'update' => [
-            'label' => 'Uppdatera trådlös sensor',
-            'description' => 'Uppdatera trådlösa sensordata',
-        ],
-        'delete' => [
-            'label' => 'Ta bort trådlös sensor',
-            'description' => 'Radera trådlösa sensordata',
-        ],
+        'viewAll' => ['label' => 'Visa alla trådlösa sensorer', 'description' => 'Visa trådlösa sensorer på varje enhet.'],
+        'view' => ['label' => 'Visa trådlösa sensorer', 'description' => 'Visa trådlösa sensorer på enheter som användaren har åtkomst till.'],
+        'update' => ['label' => 'Redigera trådlösa sensorer', 'description' => 'Ändra gränsvärden för trådlösa sensorer.'],
+        'delete' => ['label' => 'Ta bort trådlösa sensorer', 'description' => 'Ta bort trådlösa sensorer.'],
     ],
-    'customoid' => [
-        'title' => 'Anpassade OID',
-        'view' => [
-            'label' => 'Visa anpassade OID',
-            'description' => 'Visa anpassade OID-data',
-        ],
-        'create' => [
-            'label' => 'Skapa anpassade OID',
-            'description' => 'Skapa nya anpassade OID',
-        ],
-        'update' => [
-            'label' => 'Redigera anpassade OID',
-            'description' => 'Ändra befintliga anpassade OID',
-        ],
-        'delete' => [
-            'label' => 'Ta bort anpassade OID',
-            'description' => 'Ta bort anpassade OID',
-        ],
+
+    'worker' => [
+        'title' => 'Köarbetare',
+        'view' => ['label' => 'Visa köer', 'description' => 'Visa köer, arbetare och misslyckade pollings- och upptäcktsjobb.'],
+        'update' => ['label' => 'Hantera köjobb', 'description' => 'Försök igen eller ta bort misslyckade jobb samt spela in en enhets jobb.'],
+        'horizon' => ['label' => 'Använd Horizon', 'description' => 'Öppna instrumentpanelen för Horizon för att visa och hantera alla köjobb.'],
     ],
+
     'rbac' => [
         'title' => 'Roller och behörigheter',
         'beta_warning_title' => 'Betafunktion',
-        'beta_warning_message' => 'Detta är en betafunktion. Behörigheterna kanske inte tillämpas korrekt ännu. Rapportera eventuella problem du stöter på.',
+        'beta_warning_message' => 'Det här är en betafunktion. Behörigheter kan tillämpas felaktigt. Rapportera gärna eventuella problem du hittar.',
         'manage_users' => 'Hantera användare',
         'manage_roles' => 'Hantera roller',
         'add_role' => 'Lägg till roll',
@@ -596,27 +402,29 @@ return [
         'view_permissions' => 'Visa behörigheter',
         'no_permissions' => 'Inga behörigheter tilldelade',
         'confirm_delete' => 'Är du säker på att du vill ta bort den här rollen?',
-        'role_name_placeholder' => 't.ex. nätverkstekniker',
-        'search_permissions' => 'Sökbehörigheter...',
-        'select_all' => 'Välj Alla',
+        'role_name_placeholder' => 't.ex. drift-admin',
+        'search_permissions' => 'Sök behörigheter...',
+        'select_all' => 'Markera alla',
         'clear_all' => 'Rensa alla',
         'save_role' => 'Spara roll',
         'update_role' => 'Uppdatera roll',
-        'created' => 'Rollen :name skapades framgångsrikt',
+        'created' => 'Rollen :name har skapats',
         'updated' => 'Rollen :name har uppdaterats',
         'deleted' => 'Rollen :name har tagits bort',
-        'role_name_regex' => 'Rollnamn får bara innehålla små bokstäver och bindestreck (-).',
+        'role_name_regex' => 'Rollnamn får endast innehålla små bokstäver (a–z) och bindestreck (-).',
+        'risky' => 'Riskfylld',
+        'required_by_update' => 'Krävs för redigering eller borttagning',
     ],
     'permissions' => [
-        'user_permissons' => ':name Behörigheter',
-        'bill_access' => 'Faktureringsåtkomst (:count)',
+        'user_permissons' => 'Behörigheter för :name',
+        'bill_access' => 'Fakturaåtkomst (:count)',
         'device_access' => 'Enhetsåtkomst (:count)',
-        'device_group_access' => 'Åtkomst till enhetsgrupp (:count)',
+        'device_group_access' => 'Åtkomst till enhetsgrupper (:count)',
         'port_access' => 'Portåtkomst (:count)',
-        'bill_all' => 'Alla räkningar',
+        'bill_all' => 'Alla fakturor',
         'device_all' => 'Alla enheter',
         'device_group_all' => 'Alla enhetsgrupper',
-        'port_all' => 'Alla hamnar',
+        'port_all' => 'Alla portar',
         'none_configured' => 'Ingen konfigurerad',
     ],
 ];

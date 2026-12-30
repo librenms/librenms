@@ -2,7 +2,6 @@ os: qnap
 type: storage
 group: unix
 text: 'QNAP TurboNAS'
-ifXmcbc: true
 sensors:
     sources:
         lm-sensors: true
