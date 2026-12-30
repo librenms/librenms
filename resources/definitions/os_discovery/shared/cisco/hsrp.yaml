@@ -17,3 +17,8 @@ modules:
                         - { value:  4, generic: 1, descr: 'speak' }
                         - { value:  5, generic: 0, descr: 'standby' }
                         - { value:  6, generic: 0, descr: 'active' }
+                    skip_values:
+                        -
+                            oid: CISCO-HSRP-MIB::cHsrpGrpVirtualIpAddr
+                            op: '='
+                            value: '0.0.0.0'

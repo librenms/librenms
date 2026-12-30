@@ -39,7 +39,8 @@ use Illuminate\Support\Str;
 use LibreNMS\Data\Source\Snmp\SnmpQueryOptions;
 use LibreNMS\Device\WirelessSensor;
 use LibreNMS\Discovery\DiscoversSensors;
-use LibreNMS\Discovery\YamlDiscoveryDefinition;
+use LibreNMS\Discovery\Yaml\YamlSnmpData;
+use LibreNMS\Discovery\Yaml\YamlSnmpFetcher;
 use LibreNMS\Enum\IntegerType;
 use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Enum\ProcessType;
@@ -76,6 +77,7 @@ use LibreNMS\Interfaces\Polling\Netstats\IpNetstatsPolling;
 use LibreNMS\Interfaces\Polling\Netstats\SnmpNetstatsPolling;
 use LibreNMS\Interfaces\Polling\Netstats\TcpNetstatsPolling;
 use LibreNMS\Interfaces\Polling\Netstats\UdpNetstatsPolling;
+use LibreNMS\Interfaces\Polling\PortDataSource;
 use LibreNMS\Interfaces\Polling\PrinterSuppliesPolling;
 use LibreNMS\Interfaces\Polling\SensorsPolling;
 use LibreNMS\Interfaces\Polling\StpInstancePolling;
@@ -86,11 +88,10 @@ use LibreNMS\OS\Traits\BridgeMib;
 use LibreNMS\OS\Traits\EntityMib;
 use LibreNMS\OS\Traits\EntitySensorMib;
 use LibreNMS\OS\Traits\HostResources;
+use LibreNMS\OS\Traits\IfMib;
 use LibreNMS\OS\Traits\IpMib;
 use LibreNMS\OS\Traits\LegacySensorDiscovery;
 use LibreNMS\OS\Traits\LegacySensorPolling;
-use LibreNMS\Interfaces\Polling\PortDataSource;
-use LibreNMS\OS\Traits\IfMib;
 use LibreNMS\OS\Traits\LldpMib;
 use LibreNMS\OS\Traits\LmSensorsMib;
 use LibreNMS\OS\Traits\MefUniEvcMib;
@@ -107,8 +108,8 @@ use LibreNMS\OS\Traits\YamlSensorDiscovery;
 use LibreNMS\OS\Traits\YamlStorageDiscovery;
 use LibreNMS\Polling\PerDeviceMethodResults;
 use LibreNMS\Util\ModuleList;
-use LibreNMS\Util\OsDiscoveryDefinition;
 use LibreNMS\Util\Number;
+use LibreNMS\Util\OsDiscoveryDefinition;
 use LibreNMS\Util\StringHelpers;
 use ReflectionClass;
 use Throwable;
@@ -677,9 +678,10 @@ class OS implements
     /**
      * The legacy pre-cache data is available to the yaml until the pre-cache includes are converted.
      */
-    protected function walkSensorYaml(array $yaml): array
+    protected function walkSensorYaml(array $yaml): YamlSnmpData
     {
-        return $this->legacySensorPreCache() + YamlDiscoveryDefinition::walkAll($yaml, $this->yamlOids());
+        return new YamlSnmpFetcher()->fetch($yaml, $this->yamlOids(), data: $this->legacyYamlData)
+            ->merge(YamlSnmpData::fromArray($this->legacySensorPreCache()));
     }
 
     /**

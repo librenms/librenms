@@ -17,3 +17,105 @@ modules:
                 num_oid: '.1.3.6.1.4.1.368.4.1.100.3.1.{{ $index }}'
                 index: 0
                 descr: 'CPU'
+    sensors:
+        temperature:
+            data:
+                -
+                    oid: AXIS-VIDEO-MIB::tempSensorTable
+                    value: AXIS-VIDEO-MIB::tempSensorValue
+                    num_oid: '.1.3.6.1.4.1.368.4.1.3.1.4.{{ $index }}'
+                    index: '{{ $index|replace("1.", "")|replace("2.", "housing.")|replace("3.", "rack.")|replace("4.", "cpu.") }}'
+                    descr: 'Temperature Sensor {{ $index|replace("1.", "")|replace("2.", "housing.")|replace("3.", "rack.")|replace("4.", "cpu.") }}'
+                    low_limit: -10
+                    low_warn_limit: -5
+                    warn_limit: 50
+                    high_limit: 55
+                    skip_values:
+                        -
+                            device: sysDescr
+                            op: not_contains
+                            value: 'P1375'
+                -
+                    oid: AXIS-VIDEO-MIB::tempSensorTable
+                    value: AXIS-VIDEO-MIB::tempSensorValue
+                    num_oid: '.1.3.6.1.4.1.368.4.1.3.1.4.{{ $index }}'
+                    index: '{{ $index|replace("1.", "")|replace("2.", "housing.")|replace("3.", "rack.")|replace("4.", "cpu.") }}'
+                    descr: 'Temperature Sensor {{ $index|replace("1.", "")|replace("2.", "housing.")|replace("3.", "rack.")|replace("4.", "cpu.") }}'
+                    low_limit: -30
+                    low_warn_limit: -20
+                    warn_limit: 40
+                    high_limit: 50
+                    skip_values:
+                        -
+                            device: sysDescr
+                            op: not_contains
+                            value: ['P1425-LE', 'P5676-LE']
+                -
+                    oid: AXIS-VIDEO-MIB::tempSensorTable
+                    value: AXIS-VIDEO-MIB::tempSensorValue
+                    num_oid: '.1.3.6.1.4.1.368.4.1.3.1.4.{{ $index }}'
+                    index: '{{ $index|replace("1.", "")|replace("2.", "housing.")|replace("3.", "rack.")|replace("4.", "cpu.") }}'
+                    descr: 'Temperature Sensor {{ $index|replace("1.", "")|replace("2.", "housing.")|replace("3.", "rack.")|replace("4.", "cpu.") }}'
+                    low_limit: -30
+                    low_warn_limit: -20
+                    warn_limit: 50
+                    high_limit: 60
+                    skip_values:
+                        -
+                            device: sysDescr
+                            op: not_contains
+                            value: 'P1435-LE'
+                -
+                    oid: AXIS-VIDEO-MIB::tempSensorTable
+                    value: AXIS-VIDEO-MIB::tempSensorValue
+                    num_oid: '.1.3.6.1.4.1.368.4.1.3.1.4.{{ $index }}'
+                    index: '{{ $index|replace("1.", "")|replace("2.", "housing.")|replace("3.", "rack.")|replace("4.", "cpu.") }}'
+                    descr: 'Temperature Sensor {{ $index|replace("1.", "")|replace("2.", "housing.")|replace("3.", "rack.")|replace("4.", "cpu.") }}'
+                    low_limit: -40
+                    low_warn_limit: -30
+                    warn_limit: 50
+                    high_limit: 60
+                    skip_values:
+                        -
+                            device: sysDescr
+                            op: not_contains
+                            value: 'P1455-LE'
+                -
+                    oid: AXIS-VIDEO-MIB::tempSensorTable
+                    value: AXIS-VIDEO-MIB::tempSensorValue
+                    num_oid: '.1.3.6.1.4.1.368.4.1.3.1.4.{{ $index }}'
+                    index: '{{ $index|replace("1.", "")|replace("2.", "housing.")|replace("3.", "rack.")|replace("4.", "cpu.") }}'
+                    descr: 'Temperature Sensor {{ $index|replace("1.", "")|replace("2.", "housing.")|replace("3.", "rack.")|replace("4.", "cpu.") }}'
+                    low_limit: 0
+                    low_warn_limit: 5
+                    warn_limit: 45
+                    high_limit: 50
+                    skip_values:
+                        -
+                            device: sysDescr
+                            op: contains
+                            value: ['P1375', 'P1425-LE', 'P1435-LE', 'P1455-LE', 'P5676-LE']
+        state:
+            data:
+                -
+                    oid: AXIS-VIDEO-MIB::tempSensorTable
+                    value: AXIS-VIDEO-MIB::tempSensorStatus
+                    num_oid: '.1.3.6.1.4.1.368.4.1.3.1.3.{{ $index }}'
+                    index: '{{ $index|replace("1.", "")|replace("2.", "housing.")|replace("3.", "rack.")|replace("4.", "cpu.") }}'
+                    descr: 'Temperature Sensor {{ $index|replace("1.", "")|replace("2.", "housing.")|replace("3.", "rack.")|replace("4.", "cpu.") }}'
+                    entPhysicalIndex: '{{ $index|replace("1.", "")|replace("2.", "housing.")|replace("3.", "rack.")|replace("4.", "cpu.") }}'
+                    state_name: tempSensorStatusState
+                    states:
+                        - { value: 1, descr: Normal, generic: 0 }
+                        - { value: 2, descr: Failed, generic: 2 }
+                        - { value: 3, descr: 'Out Of Boundary', generic: 2 }
+                -
+                    oid: AXIS-VIDEO-MIB::storageTable
+                    value: AXIS-VIDEO-MIB::storageDisruptionDetected
+                    num_oid: '.1.3.6.1.4.1.368.4.1.8.1.3.{{ $index }}'
+                    descr: 'Storage Status: {{ AXIS-VIDEO-MIB::storageName }}'
+                    entPhysicalIndex: '{{ $index }}'
+                    state_name: storageDisruptionDetectedState
+                    states:
+                        - { value: 1, descr: Normal, generic: 0 }
+                        - { value: 2, descr: Failed, generic: 2 }
