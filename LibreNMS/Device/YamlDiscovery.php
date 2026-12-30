@@ -146,6 +146,14 @@ class YamlDiscovery
             return $value;
         }
 
+        // direct scalar value fetched by get()
+        if (isset($pre_fetched[$name]) && ! is_array($pre_fetched[$name]) && ! is_numeric($name)) {
+            $value = $pre_fetched[$name];
+            Log::debug("Using $value from \$pre_cache[$name] for $name");
+
+            return $value;
+        }
+
         // if index is 0 and this is a scalar value, remove the scalar .0
         if ($index == 0 && str_ends_with((string) $name, '.0') && ! Oid::of($name)->isNumeric()) {
             $name = substr((string) $name, 0, -2);
@@ -243,7 +251,7 @@ class YamlDiscovery
                 } else {
                     // oid previously fetched from the device
                     $tmp_value = static::getValueFromData($skip_value['oid'], $index, $yaml_item_data, $pre_fetched);
-                    if (str_contains((string) $skip_value['oid'], '.')) {
+                    if ($tmp_value === null && ! Oid::of((string) $skip_value['oid'])->isNumeric() && str_contains((string) $skip_value['oid'], '.')) {
                         [$skip_value['oid'], $targeted_index] = explode('.', (string) $skip_value['oid'], 2);
                         $tmp_value = static::getValueFromData($skip_value['oid'], $targeted_index, $yaml_item_data, $pre_fetched);
                     }

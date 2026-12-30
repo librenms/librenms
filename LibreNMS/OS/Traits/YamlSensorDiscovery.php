@@ -78,10 +78,10 @@ trait YamlSensorDiscovery
     }
 
     /**
-     * Walk the oids of the sensor yaml, the OS may add data for the yaml to use.
+     * Walk the oids and get the scalars of the sensor yaml, the OS may add data for the yaml to use.
      *
      * @param  array<string, array{data?: list<array<string, mixed>>}>  $yaml
-     * @return array<string, array<int|string, mixed>>
+     * @return array<string, array<int|string, mixed>|string>
      */
     protected function walkSensorYaml(array $yaml): array
     {

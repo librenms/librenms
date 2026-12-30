@@ -38,7 +38,7 @@ use LibreNMS\Util\Number;
 use LibreNMS\Util\UserFuncHelper;
 
 /**
- * Yaml items always read from walked data: rows of the item oid, the value defaults to the oid.
+ * Yaml items read from walked table data (when oid is set, value defaults to oid) or batched scalar gets (when only value is set).
  * Limits from templates are scaled like the value, unless skip_limits_calc is set.
  */
 class SensorYamlDiscoveryDefinition extends YamlDiscoveryDefinition
@@ -109,7 +109,7 @@ class SensorYamlDiscoveryDefinition extends YamlDiscoveryDefinition
 
         $value = $sensor->sensor_current;
         if ($this->type === SensorType::State) {
-            $sensor->sensor_type = $yaml['state_name'] ?? $yaml['oid'];
+            $sensor->sensor_type = $yaml['state_name'] ?? $yaml['oid'] ?? $yaml['value'];
             $sensor->withStates($yaml['states'] ?? []);
         } else {
             $sensor->sensor_type = $yaml['sensor_type'] ?? $sensor->sensor_type;

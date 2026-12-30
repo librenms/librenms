@@ -52,19 +52,25 @@ class SensorValueField extends OidField
      */
     public function calculateValue(array $yaml, array $data, string $index, int $count): void
     {
-        $this->raw = self::raw($yaml, $data[$yaml['oid'] ?? ''][$index] ?? []);
+        $source = $data[$yaml['oid'] ?? $yaml['value'] ?? ''] ?? [];
+        $row = is_array($source) ? ($source[$index] ?? []) : $source;
+        $this->raw = self::raw($yaml, $row);
         [$value, $this->userFunc] = self::parse($this->raw, $this->type, $yaml);
         $this->value = $value === null ? null : Number::cast($value);
     }
 
     /**
-     * The value of a yaml item in a walked row
+     * The value of a yaml item in a walked row or scalar response
      *
      * @param  array<string, mixed>  $yaml
      */
     public static function raw(array $yaml, mixed $row): mixed
     {
-        return is_array($row) ? ($row[$yaml['value'] ?? $yaml['oid'] ?? ''] ?? '') : '';
+        if (! is_array($row)) {
+            return $row;
+        }
+
+        return $row[$yaml['value'] ?? $yaml['oid'] ?? ''] ?? '';
     }
 
     /**

@@ -106,7 +106,7 @@ class YamlDiscoveryDefinition
      *
      * @param  array<string, mixed>  $yaml
      * @param  array<string, mixed>  $attributes  default attributes of the models
-     * @param  array<string, array<int|string, mixed>>|null  $walked
+     * @param  array<string, array<int|string, mixed>|string>|null  $walked
      */
     public function discover($yaml, $attributes = [], ?array $walked = null): Collection
     {
@@ -156,65 +156,95 @@ class YamlDiscoveryDefinition
     }
 
     /**
-     * Walk the oids of every item of the given yaml sections once, so items can use the data of other items and sections.
-     * Oids that items reference (in templates, fields or skip_values) are walked too when they are not in the walked data:
-     * oids that include a MIB name and the given oids other parts of the yaml walk.
+     * Fetch the oids of every item of the given yaml sections once, so items can use the data of other items and sections.
+     * Table items (with an oid) are walked; scalar items (with a value and no oid) are fetched in batched gets.
+     * Oids that items reference (in templates, fields or skip_values) are fetched too when they are not already present:
+     * scalar references (numeric oids or textual oids with an instance suffix) are batched into gets, others are walked.
      * Oids are fetched as snmp_flags of the item define, by default with numeric indexes and enums, without display hints.
-     * Walks are cached for the device, so sections can be walked separately.
+     * Queries are cached for the device, so sections can be fetched separately.
      *
      * @param  iterable<array{data?: list<array<string, mixed>>}>  $sections
      * @param  string[]  $knownOids  oids other parts of the yaml walk, they may be referenced without a MIB name
-     * @return array<string, array<int|string, mixed>> the walked data of each oid, by index
+     * @return array<string, array<int|string, mixed>|string> the fetched data of each oid (walked tables by index, scalars by value)
      *
      * @throws SnmpConnectionException when the device did not answer
      */
     public static function walkAll(iterable $sections, array $knownOids = []): array
     {
         $walked = [];
+        $queried = [];
         $items = [];
+        $scalarBatches = [];
 
         foreach ($sections as $section) {
             foreach ($section['data'] ?? [] as $item) {
                 $items[] = $item;
-                foreach (Arr::wrap($item['oid'] ?? []) as $oid) {
-                    self::walkOid($walked, $oid, $item);
+                if (self::isScalarItem($item)) {
+                    self::queueScalarGet($scalarBatches, (string) $item['value'], $item);
+                } else {
+                    foreach (Arr::wrap($item['oid'] ?? []) as $oid) {
+                        self::walkOid($walked, $oid, $item);
+                    }
                 }
             }
         }
 
+        self::fetchScalarBatches($walked, $scalarBatches, $queried);
+
         $columns = [];
         foreach ($walked as $rows) {
+            if (! is_array($rows)) {
+                continue;
+            }
             foreach ($rows as $row) {
                 $columns += array_flip(array_keys((array) $row));
             }
         }
 
+        $referencedScalars = [];
+
         foreach ($items as $item) {
             // without rows there is nothing to reference
-            if (isset($item['oid']) && array_all(Arr::wrap($item['oid']), fn (string $oid): bool => empty($walked[$oid]))) {
+            if (self::isScalarItem($item)) {
+                if (! isset($walked[$item['value']])) {
+                    continue;
+                }
+            } elseif (isset($item['oid']) && array_all(Arr::wrap($item['oid']), fn (string $oid): bool => empty($walked[$oid]))) {
                 continue;
             }
 
             foreach (self::references($item) as $oid) {
-                if (! isset($walked[$oid]) && ! isset($columns[$oid]) && (str_contains($oid, '::') || in_array($oid, $knownOids))) {
+                if (isset($walked[$oid]) || isset($queried[$oid]) || isset($columns[$oid])) {
+                    continue;
+                }
+
+                if (self::isNumericOid($oid)) {
+                    Log::debug("Getting $oid, it is referenced by the yaml");
+                    self::queueScalarGet($referencedScalars, $oid, []);
+                } elseif (preg_match('/^[\w-]+::[\w-]+\.\d+(\.\d+)*$/', $oid)) {
+                    $base = explode('.', $oid, 2)[0];
+                    if (isset($walked[$base]) || isset($columns[$base])) {
+                        continue;
+                    }
+                    Log::debug("Getting $oid, it is referenced by the yaml");
+                    self::queueScalarGet($referencedScalars, $oid, []);
+                } elseif (str_contains($oid, '::') || in_array($oid, $knownOids)) {
                     Log::debug("Walking $oid, it is referenced by the yaml");
                     self::walkOid($walked, $oid, []);
                 }
             }
         }
 
+        self::fetchScalarBatches($walked, $referencedScalars, $queried);
+
         return $walked;
     }
 
     /**
-     * @param  array<string, array<int|string, mixed>>  $walked
-     * @param  array<string, mixed>  $item
-     */
-    /**
-     * @throws SnmpConnectionException
-     *
      * @param  array<string, mixed>  $walked
      * @param  array<string, mixed>  $item
+     *
+     * @throws SnmpConnectionException
      */
     private static function walkOid(array &$walked, string $oid, array $item): void
     {
@@ -222,8 +252,74 @@ class YamlDiscoveryDefinition
             return;
         }
 
+        $walked[$oid] = [];
+        SnmpQuery::cache()->options(self::snmpFlags($oid, $item))->bulk($item['snmp_bulk'] ?? true)->walk($oid)->throwIfConnectionError()->valuesByIndex($walked[$oid]);
+    }
+
+    /**
+     * @param  array<string, array{flags: string[], numeric: bool, oids: string[]}>  $batches
+     * @param  array<string, mixed>  $item
+     */
+    private static function queueScalarGet(array &$batches, string $oid, array $item): void
+    {
+        $numeric = self::isNumericOid($oid);
+        $flags = self::snmpFlags($oid, $item);
+        $key = ($numeric ? '1' : '0') . '|' . implode("\0", $flags);
+
+        $batches[$key] ??= ['flags' => $flags, 'numeric' => $numeric, 'oids' => []];
+        if (! in_array($oid, $batches[$key]['oids'], true)) {
+            $batches[$key]['oids'][] = $oid;
+        }
+    }
+
+    /**
+     * @param  array<string, array<int|string, mixed>|string>  $walked
+     * @param  array<string, array{flags: string[], numeric: bool, oids: string[]}>  $batches
+     * @param  array<string, bool>  $queried
+     *
+     * @throws SnmpConnectionException
+     */
+    private static function fetchScalarBatches(array &$walked, array $batches, array &$queried): void
+    {
+        foreach ($batches as $batch) {
+            $oids = array_values(array_filter(
+                $batch['oids'],
+                fn (string $oid): bool => ! array_key_exists($oid, $walked) && ! isset($queried[$oid]),
+            ));
+            if ($oids === []) {
+                continue;
+            }
+
+            $query = SnmpQuery::cache()->options($batch['flags']);
+            if ($batch['numeric']) {
+                $query->numeric();
+            }
+
+            $values = $query->get($oids)->throwIfConnectionError()->values();
+            foreach ($oids as $oid) {
+                $queried[$oid] = true;
+                if (array_key_exists($oid, $values)) {
+                    $walked[$oid] = (string) $values[$oid];
+                } elseif (str_contains($oid, '::')) {
+                    $suffix = explode('::', $oid, 2)[1];
+                    if (array_key_exists($suffix, $values)) {
+                        $walked[$oid] = (string) $values[$suffix];
+                    }
+                }
+            }
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $item
+     * @return string[]
+     */
+    private static function snmpFlags(string $oid, array $item): array
+    {
         if (isset($item['snmp_flags'])) {
             $flags = Arr::wrap($item['snmp_flags']);
+        } elseif (self::isNumericOid($oid)) {
+            $flags = ['-OteQUnab', '-Pu'];
         } else {
             // mib names are kept in the output when the oid includes one
             $flags = [str_contains($oid, '::') ? '-OteQUSab' : '-OteQUsab', '-Pu'];
@@ -233,8 +329,33 @@ class YamlDiscoveryDefinition
             $flags[] = '-Ih';
         }
 
-        $walked[$oid] = [];
-        SnmpQuery::cache()->options($flags)->bulk($item['snmp_bulk'] ?? true)->walk($oid)->throwIfConnectionError()->valuesByIndex($walked[$oid]);
+        return $flags;
+    }
+
+    /**
+     * @param  array<string, mixed>  $item
+     */
+    private static function isScalarItem(array $item): bool
+    {
+        return ! isset($item['oid']) && isset($item['value']);
+    }
+
+    private static function isNumericOid(string $oid): bool
+    {
+        return (bool) preg_match('/^\.\d+(\.\d+)+$/', $oid);
+    }
+
+    private static function scalarIndex(string $oid): string
+    {
+        if (self::isNumericOid($oid)) {
+            return substr($oid, strrpos($oid, '.') + 1);
+        }
+
+        if (str_contains($oid, '.')) {
+            return explode('.', $oid, 2)[1];
+        }
+
+        return '0';
     }
 
     /**
@@ -246,17 +367,26 @@ class YamlDiscoveryDefinition
     private static function references(array $item): array
     {
         $references = [];
+        $ignored = ['oid', 'num_oid', 'states', 'snmp_flags'];
+        if (self::isScalarItem($item)) {
+            $ignored[] = 'value';
+        }
 
         foreach ($item as $key => $value) {
-            if (in_array($key, ['oid', 'num_oid', 'states', 'snmp_flags'], true)) {
+            if (in_array($key, $ignored, true)) {
                 continue;
             }
 
             if ($key === 'skip_values') {
                 foreach (Arr::wrap($value) as $skip) {
                     if (is_array($skip) && isset($skip['oid']) && $skip['oid'] !== 'index') {
-                        // an oid with an index is looked up by the index
-                        $references[] = explode('.', (string) $skip['oid'], 2)[0];
+                        $skipOid = (string) $skip['oid'];
+                        if (self::isNumericOid($skipOid) || preg_match('/^[\w-]+::[\w-]+\.\d+(\.\d+)*$/', $skipOid)) {
+                            $references[] = $skipOid;
+                        } else {
+                            // an oid with a non-numeric or templated index is walked by its base name
+                            $references[] = explode('.', $skipOid, 2)[0];
+                        }
                     }
                 }
 
@@ -273,7 +403,7 @@ class YamlDiscoveryDefinition
                         $references[] = $name;
                     }
                 }
-            } elseif (preg_match('/^[\w-]+::[\w.-]+(:\d+(-\d+)?)?$/', $value)) {
+            } elseif (preg_match('/^[\w-]+::[\w.-]+(:\d+(-\d+)?)?$/', $value) || self::isNumericOid($value)) {
                 $references[] = $value;
             }
         }
@@ -321,18 +451,35 @@ class YamlDiscoveryDefinition
     }
 
     /**
-     * The rows of a yaml item from walked data, the rows of all oids of the item are merged.
+     * The rows of a yaml item from walked/fetched data, the rows of all oids of the item are merged.
+     * Scalar items (without oid) produce a single row keyed by their instance suffix (or '0').
      *
      * @param  array<string, mixed>  $yamlItem
-     * @param  array<string, array<int|string, mixed>>  $walked
+     * @param  array<string, array<int|string, mixed>|string>  $walked
      * @return array<int|string, array<string, mixed>>
      */
     private function walkedRows(array $yamlItem, array $walked): array
     {
+        if (self::isScalarItem($yamlItem)) {
+            $oid = (string) $yamlItem['value'];
+            if (! array_key_exists($oid, $walked)) {
+                return [];
+            }
+
+            $value = $walked[$oid];
+
+            return is_array($value)
+                ? $value
+                : [self::scalarIndex($oid) => [$oid => $value]];
+        }
+
         $rows = [];
 
         foreach (Arr::wrap($yamlItem['oid'] ?? []) as $oid) {
-            foreach ($walked[$oid] ?? [] as $index => $row) {
+            if (! is_array($walked[$oid] ?? null)) {
+                continue;
+            }
+            foreach ($walked[$oid] as $index => $row) {
                 $rows[$index] = array_merge($rows[$index] ?? [], (array) $row);
             }
         }
@@ -416,8 +563,11 @@ class YamlDiscoveryDefinition
                         } else {
                             Log::debug("$field_name should be added to the discovery yaml to increase discovery performance");
                             try {
-                                // if index is numeric, exclude it so we can cache the translation
-                                if (Oid::of($index)->isNumeric()) {
+                                // scalar textual oid already includes its instance suffix
+                                if (! isset($yaml['oid']) && str_ends_with((string) $yaml[$field->key], '.' . $index)) {
+                                    $num_oid = Oid::of($yaml[$field->key])->toNumeric();
+                                } elseif (Oid::of($index)->isNumeric()) {
+                                    // if index is numeric, exclude it so we can cache the translation
                                     $num_oid = Oid::of($yaml[$field->key])->toNumeric() . '.' . $index;
                                 } else {
                                     $num_oid = Oid::of($yaml[$field->key] . '.' . $index)->toNumeric();

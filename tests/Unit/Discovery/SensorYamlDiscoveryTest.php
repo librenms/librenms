@@ -4,11 +4,28 @@ declare(strict_types=1);
 
 namespace LibreNMS\Tests\Unit\Discovery;
 
+use App\Facades\DeviceCache;
+use App\Models\Device;
+use App\Models\DevicePollingMethod;
+use App\Models\Secret;
 use App\Models\Sensor;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
+use LibreNMS\Data\Source\Snmp\RawSnmpResponse;
+use LibreNMS\Data\Source\Snmp\SnmpBackendInterface;
+use LibreNMS\Data\Source\Snmp\SnmpQueryOptions;
+use LibreNMS\Data\Source\Snmp\SnmpResponse;
 use LibreNMS\Discovery\SensorYamlDiscoveryDefinition;
+use LibreNMS\Discovery\YamlDiscoveryDefinition;
+use LibreNMS\Enum\PollingMethodType;
+use LibreNMS\Enum\SecretType;
 use LibreNMS\Enum\SensorType;
+use LibreNMS\Enum\SnmpOidOutput;
+use LibreNMS\Exceptions\SnmpConnectionException;
+use LibreNMS\Polling\Method\Config\SnmpConfig;
 use LibreNMS\Tests\TestCase;
+use Mockery;
 use Symfony\Component\Yaml\Yaml;
 
 final class SensorYamlDiscoveryTest extends TestCase
@@ -77,6 +94,350 @@ final class SensorYamlDiscoveryTest extends TestCase
         $this->assertSame([], $this->discoverApc($walked, [SensorType::Temperature]));
     }
 
+    public function testTextualScalarSensorsAreFetchedInASingleBatchedGet(): void
+    {
+        $getCalls = [];
+        $backend = $this->fakeSnmpBackend(function (string $target, array $oids, SnmpConfig $config, SnmpQueryOptions $options) use (&$getCalls): SnmpResponse {
+            $getCalls[] = ['oids' => $oids, 'oidFormat' => $options->oidFormat, 'displayHints' => $options->applyDisplayHints];
+
+            return new SnmpResponse([
+                'ACME-MIB::chassisTemp.0' => '425',
+                'ACME-MIB::ambientTemp.1' => '0',
+                'ACME-MIB::missingTemp.0' => 'No Such Instance currently exists at this OID',
+                'ACME-MIB::psuStatus.0' => '1',
+                'ACME-MIB::subScalar.5.0' => '120',
+            ]);
+        });
+        $backend->shouldNotReceive('walk');
+
+        $sections = [
+            'temperature' => [
+                'data' => [
+                    [
+                        'value' => 'ACME-MIB::chassisTemp.0',
+                        'num_oid' => '.1.3.6.1.4.1.99999.3.2.0',
+                        'descr' => 'Chassis Temperature',
+                        'divisor' => 10,
+                    ],
+                    [
+                        'value' => 'ACME-MIB::ambientTemp.1',
+                        'num_oid' => '.1.3.6.1.4.1.99999.3.3.1',
+                        'descr' => 'Ambient Temperature',
+                    ],
+                    [
+                        'value' => 'ACME-MIB::missingTemp.0',
+                        'num_oid' => '.1.3.6.1.4.1.99999.3.4.0',
+                        'descr' => 'Missing Temperature',
+                    ],
+                    [
+                        'value' => 'ACME-MIB::subScalar.5.0',
+                        'num_oid' => '.1.3.6.1.4.1.99999.3.5.5.0',
+                        'descr' => 'Sub Scalar',
+                        'index' => 'sub.{{ $index }}',
+                    ],
+                ],
+            ],
+            'state' => [
+                'data' => [
+                    [
+                        'value' => 'ACME-MIB::psuStatus.0',
+                        'num_oid' => '.1.3.6.1.4.1.99999.4.1.0',
+                        'descr' => 'PSU Status',
+                        'state_name' => 'acmePsuStatus',
+                        'states' => [
+                            ['value' => 1, 'descr' => 'ok', 'generic' => 0],
+                            ['value' => 2, 'descr' => 'fault', 'generic' => 2],
+                        ],
+                    ],
+                ],
+            ],
+        ];
+
+        $fetched = YamlDiscoveryDefinition::walkAll($sections);
+
+        $this->assertCount(1, $getCalls);
+        $this->assertSame([
+            'ACME-MIB::chassisTemp.0',
+            'ACME-MIB::ambientTemp.1',
+            'ACME-MIB::missingTemp.0',
+            'ACME-MIB::subScalar.5.0',
+            'ACME-MIB::psuStatus.0',
+        ], $getCalls[0]['oids']);
+        $this->assertSame(SnmpOidOutput::Module, $getCalls[0]['oidFormat']);
+        $this->assertFalse($getCalls[0]['displayHints']);
+
+        $temps = $this->discoverRaw(SensorType::Temperature, $sections['temperature']['data'], $fetched);
+        $this->assertCount(3, $temps);
+
+        $this->assertSame([
+            '0' => ['.1.3.6.1.4.1.99999.3.2.0', 'Chassis Temperature', 42.5],
+            '1' => ['.1.3.6.1.4.1.99999.3.3.1', 'Ambient Temperature', 0],
+            'sub.5.0' => ['.1.3.6.1.4.1.99999.3.5.5.0', 'Sub Scalar', 120],
+        ], $temps->mapWithKeys(fn (Sensor $s): array => [$s->sensor_index => [$s->sensor_oid, $s->sensor_descr, $s->sensor_current]])->all());
+
+        $states = $this->discoverRaw(SensorType::State, $sections['state']['data'], $fetched);
+        $this->assertCount(1, $states);
+        $this->assertSame('acmePsuStatus', $states->first()->sensor_type);
+        $this->assertSame(0, $states->first()->sensor_index);
+        $this->assertSame('.1.3.6.1.4.1.99999.4.1.0', $states->first()->sensor_oid);
+        $this->assertSame(1, $states->first()->sensor_current);
+    }
+
+    public function testNumericScalarSensorsBatchWithNumericOutputAndInferNumOid(): void
+    {
+        $getCalls = [];
+        $walkCalls = [];
+        $backend = $this->fakeSnmpBackend(function (string $target, array $oids, SnmpConfig $config, SnmpQueryOptions $options) use (&$getCalls): SnmpResponse {
+            $getCalls[] = ['oids' => $oids, 'oidFormat' => $options->oidFormat];
+
+            if ($options->oidFormat === SnmpOidOutput::Numeric) {
+                return new SnmpResponse([
+                    '.1.3.6.1.4.1.89.53.15.1.9.1' => '35',
+                    '.1.3.6.1.4.1.99999.3.2.0' => '240',
+                    '.1.3.6.1.4.1.99999.4.1.0' => '2',
+                ]);
+            }
+
+            return new SnmpResponse([
+                'ACME-MIB::textTemp.0' => '25',
+            ]);
+        });
+        $backend->shouldReceive('walk')->once()->andReturnUsing(function (string $target, string $oid) use (&$walkCalls): SnmpResponse {
+            $walkCalls[] = $oid;
+
+            return new SnmpResponse([
+                'ACME-MIB::fanRpm.1' => '1200',
+            ]);
+        });
+
+        $sections = [
+            'temperature' => [
+                'data' => [
+                    [
+                        'value' => '.1.3.6.1.4.1.89.53.15.1.9.1',
+                        'descr' => 'Chassis Temperature',
+                        'sensor_type' => 'alcatel-device',
+                    ],
+                    [
+                        'value' => '.1.3.6.1.4.1.99999.3.2.0',
+                        'descr' => 'Board Temperature',
+                        'index' => 'board',
+                        'divisor' => 10,
+                    ],
+                    [
+                        'value' => 'ACME-MIB::textTemp.0',
+                        'num_oid' => '.1.3.6.1.4.1.99999.3.9.0',
+                        'descr' => 'Textual Scalar',
+                        'index' => 'text',
+                    ],
+                ],
+            ],
+            'state' => [
+                'data' => [
+                    [
+                        'value' => '.1.3.6.1.4.1.99999.4.1.0',
+                        'descr' => 'Numeric State',
+                        'states' => [
+                            ['value' => 1, 'descr' => 'ok', 'generic' => 0],
+                            ['value' => 2, 'descr' => 'warn', 'generic' => 1],
+                        ],
+                    ],
+                ],
+            ],
+            'fanspeed' => [
+                'data' => [
+                    [
+                        'oid' => 'ACME-MIB::fanTable',
+                        'value' => 'ACME-MIB::fanRpm',
+                        'num_oid' => '.1.3.6.1.4.1.99999.5.1.1.2.{{ $index }}',
+                        'descr' => 'Fan {{ $index }}',
+                    ],
+                ],
+            ],
+        ];
+
+        $fetched = YamlDiscoveryDefinition::walkAll($sections);
+
+        $this->assertSame(['ACME-MIB::fanTable'], $walkCalls);
+        $this->assertCount(2, $getCalls);
+        $this->assertSame([
+            '.1.3.6.1.4.1.89.53.15.1.9.1',
+            '.1.3.6.1.4.1.99999.3.2.0',
+            '.1.3.6.1.4.1.99999.4.1.0',
+        ], $getCalls[0]['oids']);
+        $this->assertSame(SnmpOidOutput::Numeric, $getCalls[0]['oidFormat']);
+        $this->assertSame(['ACME-MIB::textTemp.0'], $getCalls[1]['oids']);
+        $this->assertSame(SnmpOidOutput::Module, $getCalls[1]['oidFormat']);
+
+        $temps = $this->discoverRaw(SensorType::Temperature, $sections['temperature']['data'], $fetched);
+        $this->assertSame([
+            '1' => ['.1.3.6.1.4.1.89.53.15.1.9.1', 'alcatel-device', 35],
+            'board' => ['.1.3.6.1.4.1.99999.3.2.0', 'test-os', 24],
+            'text' => ['.1.3.6.1.4.1.99999.3.9.0', 'test-os', 25],
+        ], $temps->mapWithKeys(fn (Sensor $s): array => [$s->sensor_index => [$s->sensor_oid, $s->sensor_type, $s->sensor_current]])->all());
+
+        $states = $this->discoverRaw(SensorType::State, $sections['state']['data'], $fetched);
+        $this->assertCount(1, $states);
+        $this->assertSame('.1.3.6.1.4.1.99999.4.1.0', $states->first()->sensor_oid);
+        $this->assertSame('.1.3.6.1.4.1.99999.4.1.0', $states->first()->sensor_type);
+        $this->assertSame(2, $states->first()->sensor_current);
+
+        $fans = $this->discoverRaw(SensorType::Fanspeed, $sections['fanspeed']['data'], $fetched);
+        $this->assertCount(1, $fans);
+        $this->assertSame(1200, $fans->first()->sensor_current);
+    }
+
+    public function testScalarReferencesAreBatchedAndSkippedWhenPrimaryScalarIsAbsent(): void
+    {
+        $getCalls = [];
+        $backend = $this->fakeSnmpBackend(function (string $target, array $oids, SnmpConfig $config, SnmpQueryOptions $options) use (&$getCalls): SnmpResponse {
+            $getCalls[] = $oids;
+
+            $map = [
+                '.1.3.6.1.4.1.99999.1.1.0' => '300',
+                '.1.3.6.1.4.1.99999.1.2.0' => 'Intake',
+                '.1.3.6.1.4.1.99999.1.3.0' => '600',
+                '.1.3.6.1.4.1.99999.1.4.0' => '1',
+                '.1.3.6.1.4.1.99999.2.1.0' => '200',
+                '.1.3.6.1.4.1.99999.2.4.0' => '0',
+                'ACME-MIB::zeroTemp.0' => '0',
+                'ACME-MIB::zeroName.0' => 'Freezer',
+                'ACME-MIB::zeroLimit.0' => '100',
+                'ACME-MIB::zeroEnabled.0' => '1',
+            ];
+
+            $response = [];
+            foreach ($oids as $oid) {
+                $response[$oid] = $map[$oid] ?? 'No Such Instance currently exists at this OID';
+            }
+
+            return new SnmpResponse($response);
+        });
+        $backend->shouldNotReceive('walk');
+
+        $sections = [
+            'temperature' => [
+                'data' => [
+                    [
+                        'value' => '.1.3.6.1.4.1.99999.1.1.0',
+                        'index' => 'intake',
+                        'descr' => '{{ .1.3.6.1.4.1.99999.1.2.0 }} Temp',
+                        'divisor' => 10,
+                        'high_limit' => '.1.3.6.1.4.1.99999.1.3.0',
+                        'skip_values' => [
+                            ['oid' => '.1.3.6.1.4.1.99999.1.4.0', 'op' => '!=', 'value' => 1],
+                        ],
+                    ],
+                    [
+                        'value' => '.1.3.6.1.4.1.99999.2.1.0',
+                        'index' => 'disabled',
+                        'descr' => 'Disabled Sensor',
+                        'skip_values' => [
+                            ['oid' => '.1.3.6.1.4.1.99999.2.4.0', 'op' => '!=', 'value' => 1],
+                        ],
+                    ],
+                    [
+                        'value' => '.1.3.6.1.4.1.99999.9.1.0',
+                        'index' => 'absent',
+                        'descr' => '{{ .1.3.6.1.4.1.99999.9.2.0 }}',
+                        'high_limit' => '.1.3.6.1.4.1.99999.9.3.0',
+                    ],
+                    [
+                        'value' => 'ACME-MIB::zeroTemp.0',
+                        'num_oid' => '.1.3.6.1.4.1.99999.3.1.0',
+                        'index' => 'freezer',
+                        'descr' => 'ACME-MIB::zeroName.0',
+                        'divisor' => 10,
+                        'high_limit' => 'ACME-MIB::zeroLimit.0',
+                        'skip_values' => [
+                            ['oid' => 'ACME-MIB::zeroEnabled.0', 'op' => '!=', 'value' => 1],
+                        ],
+                    ],
+                ],
+            ],
+        ];
+
+        $fetched = YamlDiscoveryDefinition::walkAll($sections);
+
+        // Pass 1: primary numeric batch + primary textual batch
+        // Pass 2: referenced numeric batch (excluding absent sensor's refs) + referenced textual batch (including zero-valued sensor's refs)
+        $this->assertSame([
+            ['.1.3.6.1.4.1.99999.1.1.0', '.1.3.6.1.4.1.99999.2.1.0', '.1.3.6.1.4.1.99999.9.1.0'],
+            ['ACME-MIB::zeroTemp.0'],
+            ['.1.3.6.1.4.1.99999.1.2.0', '.1.3.6.1.4.1.99999.1.3.0', '.1.3.6.1.4.1.99999.1.4.0', '.1.3.6.1.4.1.99999.2.4.0'],
+            ['ACME-MIB::zeroName.0', 'ACME-MIB::zeroLimit.0', 'ACME-MIB::zeroEnabled.0'],
+        ], $getCalls);
+
+        $sensors = $this->discoverRaw(SensorType::Temperature, $sections['temperature']['data'], $fetched);
+        $this->assertSame([
+            'intake' => ['Intake Temp', 30, 60],
+            'freezer' => ['Freezer', 0, 10],
+        ], $sensors->mapWithKeys(fn (Sensor $s): array => [$s->sensor_index => [$s->sensor_descr, $s->sensor_current, $s->sensor_limit]])->all());
+    }
+
+    public function testScalarGetGroupsBySnmpFlagsAndMapsSuffixOutputKeys(): void
+    {
+        $getCalls = [];
+        $backend = $this->fakeSnmpBackend(function (string $target, array $oids, SnmpConfig $config, SnmpQueryOptions $options) use (&$getCalls): SnmpResponse {
+            $getCalls[] = ['oids' => $oids, 'oidFormat' => $options->oidFormat];
+
+            if ($options->oidFormat === SnmpOidOutput::Suffix) {
+                return new SnmpResponse(['customTemp.0' => '55']);
+            }
+
+            return new SnmpResponse(['ACME-MIB::defaultTemp.0' => '40']);
+        });
+        $backend->shouldNotReceive('walk');
+
+        $sections = [
+            'temperature' => [
+                'data' => [
+                    [
+                        'value' => 'ACME-MIB::defaultTemp.0',
+                        'num_oid' => '.1.3.6.1.4.1.99999.1.0',
+                        'index' => 'default',
+                        'descr' => 'Default',
+                    ],
+                    [
+                        'value' => 'ACME-MIB::customTemp.0',
+                        'num_oid' => '.1.3.6.1.4.1.99999.2.0',
+                        'index' => 'custom',
+                        'descr' => 'Custom',
+                        'snmp_flags' => '-OteQUsab',
+                    ],
+                ],
+            ],
+        ];
+
+        $fetched = YamlDiscoveryDefinition::walkAll($sections);
+
+        $this->assertCount(2, $getCalls);
+        $this->assertSame(SnmpOidOutput::Module, $getCalls[0]['oidFormat']);
+        $this->assertSame(SnmpOidOutput::Suffix, $getCalls[1]['oidFormat']);
+
+        $sensors = $this->discoverRaw(SensorType::Temperature, $sections['temperature']['data'], $fetched);
+        $this->assertSame(['default' => 40, 'custom' => 55], $sensors->pluck('sensor_current', 'sensor_index')->all());
+    }
+
+    public function testScalarGetThrowsOnConnectionError(): void
+    {
+        $backend = $this->fakeSnmpBackend(fn (): SnmpResponse => new RawSnmpResponse('', 'Timeout: No Response from 192.0.2.1', 1));
+        $backend->shouldNotReceive('walk');
+
+        $this->expectException(SnmpConnectionException::class);
+
+        YamlDiscoveryDefinition::walkAll([
+            'temperature' => [
+                'data' => [
+                    [
+                        'value' => '.1.3.6.1.4.1.99999.1.0',
+                        'descr' => 'Chassis Temp',
+                    ],
+                ],
+            ],
+        ]);
+    }
+
     /**
      * Discover the apc.yaml items that set a legacy sensor_type
      *
@@ -98,6 +459,57 @@ final class SensorYamlDiscoveryTest extends TestCase
         }
 
         return $result;
+    }
+
+    /**
+     * @param  list<array<string, mixed>>  $items
+     * @param  array<string, array<int|string, mixed>|string>  $fetched
+     * @return Collection<int, Sensor>
+     */
+    private function discoverRaw(SensorType $type, array $items, array $fetched): Collection
+    {
+        $items = array_map(fn (array $item): array => isset($item['oid']) ? $item + ['value' => $item['oid']] : $item, $items);
+
+        return new SensorYamlDiscoveryDefinition($type)->discover(['data' => $items], [
+            'poller_type' => 'snmp',
+            'sensor_class' => $type->value,
+            'sensor_type' => 'test-os',
+        ], $fetched);
+    }
+
+    /**
+     * @param  \Closure(string, string[], SnmpConfig, SnmpQueryOptions): SnmpResponse  $onGet
+     */
+    private function fakeSnmpBackend(\Closure $onGet): Mockery\MockInterface&SnmpBackendInterface
+    {
+        Cache::driver('device')->flush();
+
+        $device = new Device(['hostname' => '192.0.2.1']);
+        $device->device_id = 1;
+        $device->setRelation('attribs', new EloquentCollection);
+
+        $secret = new Secret([
+            'secret_type' => SecretType::SnmpCommunity,
+            'data' => ['community' => 'public'],
+        ]);
+        $method = new DevicePollingMethod([
+            'method_type' => PollingMethodType::Snmp,
+            'enabled' => true,
+            'affects_availability' => true,
+            'settings' => ['timeout' => 1, 'retries' => 0],
+        ]);
+        $method->setRelation('device', $device);
+        $method->setRelation('secret', $secret);
+        $device->setRelation('pollingMethods', collect([$method]));
+
+        DeviceCache::fake($device);
+        DeviceCache::setPrimary($device->device_id);
+
+        $backend = Mockery::mock(SnmpBackendInterface::class);
+        $backend->shouldReceive('get')->andReturnUsing($onGet);
+        $this->app->instance(SnmpBackendInterface::class, $backend);
+
+        return $backend;
     }
 
     /**

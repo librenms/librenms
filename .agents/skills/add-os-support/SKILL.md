@@ -130,14 +130,15 @@ modules:
 ```
 
 #### Scalar Sensors
+Omit `oid` and set `value` to the scalar OID (with its instance suffix, or a numeric OID where `num_oid` may be omitted). Scalar sensors are fetched in batched `get` requests instead of being walked.
 ```yaml
 modules:
     sensors:
         temperature:
             data:
                 -
-                    oid: ACME-SYSTEM-MIB::acmeChassisTemp
-                    num_oid: '.1.3.6.1.4.1.99999.3.2.{{ $index }}'
+                    value: ACME-SYSTEM-MIB::acmeChassisTemp.0
+                    num_oid: '.1.3.6.1.4.1.99999.3.2.0'
                     descr: 'Chassis Temperature'
 ```
 

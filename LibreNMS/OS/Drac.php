@@ -33,7 +33,7 @@ class Drac extends OS
 
     /**
      * @param  array<string, array{data?: list<array<string, mixed>>}>  $yaml
-     * @return array<string, array<int|string, mixed>>
+     * @return array<string, array<int|string, mixed>|string>
      */
     protected function walkSensorYaml(array $yaml): array
     {
