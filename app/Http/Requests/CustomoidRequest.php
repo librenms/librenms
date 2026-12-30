@@ -29,7 +29,7 @@ class CustomoidRequest extends FormRequest
     public function rules(): array
     {
         $rules = [
-            'name' => ['required', 'string', 'max:200', 'regex:' . GraphParameters::SUBTYPE_PATTERN], // graphs are requested by name
+            'name' => ['required', 'string', 'max:200', 'regex:' . GraphParameters::SUBTYPE_PATTERN, 'not_in:auth', 'not_regex:/\.\./'], // graphs are requested by name
             'oid' => 'required|string|max:255',
             'datatype' => 'required|string|in:COUNTER,GAUGE',
             'unit' => 'nullable|string|max:10',

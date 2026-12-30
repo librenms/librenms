@@ -151,7 +151,10 @@ final class DeviceEditSectionsTest extends TestCase
 
         $this->actingAs($this->admin())
             ->postJson(route('customoid.store'), $data + ['name' => 'in/out'])
-            ->assertUnprocessable()->assertJsonValidationErrors('name');
+            ->assertUnprocessable()->assertJsonValidationErrors(['name' => 'The name may only contain letters, numbers, spaces, dots, dashes and underscores.']);
+        foreach (['auth', 'a..b'] as $name) {
+            $this->postJson(route('customoid.store'), $data + ['name' => $name])->assertUnprocessable()->assertJsonValidationErrors('name');
+        }
         $this->postJson(route('customoid.store'), $data + ['name' => 'Uplink 1.2_in-out'])
             ->assertOk()->assertJsonPath('status', 'ok');
     }
