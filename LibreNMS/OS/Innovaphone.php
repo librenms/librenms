@@ -42,10 +42,9 @@ class Innovaphone extends OS
     protected function discoverVoiceInterfaceSensors(): Collection
     {
         $sensors = new Collection;
-        $states = SnmpQuery::walk('INNO-MIB::voiceIfState')->throwIfConnectionError()->pluck();
         $names = SnmpQuery::walk('INNO-MIB::voiceIfName')->pluck();
 
-        foreach ($states as $index => $state) {
+        foreach (SnmpQuery::walk('INNO-MIB::voiceIfState')->throwIfConnectionError()->pluck() as $index => $state) {
             $sensors->push(new Sensor([
                 'sensor_class' => 'state',
                 'sensor_oid' => ".1.3.6.1.4.1.6666.2.1.1.1.4.$index",
