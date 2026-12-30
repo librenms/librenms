@@ -39,8 +39,8 @@ final class NetworkSearchPageTest extends DuskTestCase
             $this->assertPageSizeAfter($browser, 'forward', '50', '?q=10.72.9.1');
             $this->assertPageSizeAfter($browser, 'forward', '100', '?q=10.72.9.1');
 
-            // a refreshed page starts with the new preference
-            $browser->refresh()
+            $browser->waitUsing(5, 100, fn (): bool => UserPref::getPref($user->fresh(), 'network_search_per_page') === 100)
+                ->refresh()
                 ->waitUntil("document.querySelector('#per-page')?.value === '100'");
             $this->assertPageSizeAfter($browser, 'back', '50', '?q=10.72.9.1');
             $this->assertPageSizeAfter($browser, 'back', '50', '');
@@ -49,7 +49,6 @@ final class NetworkSearchPageTest extends DuskTestCase
                 ->keys('input[name=q]', '{enter}')
                 ->waitUntil("location.search.includes('per_page=50')");
 
-            // a new visit has the last choice
             $browser->visitRoute('preferences.index')
                 ->visitRoute('search')
                 ->waitUntil("document.querySelector('#per-page').value === '100'");
@@ -59,9 +58,7 @@ final class NetworkSearchPageTest extends DuskTestCase
     private function assertPageSizeAfter(Browser $browser, string $direction, string $size, string $search): void
     {
         $browser->script("history.$direction()");
-        $browser->pause(500);
-
-        [$actual] = $browser->script("return [location.search.split('&')[0], document.querySelector('#per-page').value]");
-        $this->assertSame([$search, $size], $actual, "after going $direction");
+        $browser->waitUntil("location.search.split('&')[0] === '$search' && document.querySelector('#per-page').value === '$size'", message: "Expected '$search' with $size per page after going $direction")
+            ->assertScript("document.querySelector('#per-page').value", $size);
     }
 }
