@@ -191,7 +191,7 @@ trait CiscoEntitySensorMib
      */
     private function fillCiscoEntitySensorLimits(Sensor $sensor, SensorType $class, array $thresholds): void
     {
-        $limits = [];
+        $limits = array_fill_keys(Sensor::LIMITS, null);
 
         foreach ($thresholds as $threshold) {
             $value = $threshold['CISCO-ENTITY-SENSOR-MIB::entSensorThresholdValue'] ?? null;
@@ -214,6 +214,14 @@ trait CiscoEntitySensorMib
             }
 
             $limits[$limit] = $value * $sensor->sensor_multiplier / $sensor->sensor_divisor;
+        }
+
+        // equal thresholds put every reading in alarm, the low one is not set and at 0 neither is
+        foreach (['sensor_limit_low' => 'sensor_limit', 'sensor_limit_low_warn' => 'sensor_limit_warn'] as $low => $high) {
+            if ($limits[$low] !== null && $limits[$low] === $limits[$high]) {
+                $limits[$low] = null;
+                $limits[$high] = $limits[$high] ?: null;
+            }
         }
 
         // some platforms (ISR) only have the other severity, use it as the critical limit
