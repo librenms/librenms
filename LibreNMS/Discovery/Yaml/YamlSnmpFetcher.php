@@ -46,17 +46,18 @@ class YamlSnmpFetcher
     /**
      * Fetch the OIDs of every item across the given YAML sections once, so items can share walked tables
      * and scalar values. Table OIDs are walked; scalar OIDs are fetched in batched gets grouped by SNMP options
-     * and MIB. Queries are cached for the device so sections can be fetched separately.
+     * and MIB.
      *
      * @param  iterable<array<string, mixed>>  $sections
      * @param  string[]  $knownOids  OIDs other parts of the YAML walk (may be referenced without a MIB name)
      * @param  string[]  $oidFieldKeys  item keys that hold OIDs when the item has no `oid` (e.g. `value`, `used`, `total`)
+     * @param  YamlSnmpData|null  $data  previously fetched data to reuse and extend without re-querying
      *
      * @throws SnmpConnectionException when throwOnConnectionError is true and the device did not answer
      */
-    public function fetch(iterable $sections, array $knownOids = [], array $oidFieldKeys = ['value']): YamlSnmpData
+    public function fetch(iterable $sections, array $knownOids = [], array $oidFieldKeys = ['value'], ?YamlSnmpData $data = null): YamlSnmpData
     {
-        $data = new YamlSnmpData;
+        $data = $data ? clone $data : new YamlSnmpData;
         $items = [];
         $scalars = [];
 
@@ -197,8 +198,7 @@ class YamlSnmpFetcher
             return;
         }
 
-        $response = SnmpQuery::cache()
-            ->options($this->snmpFlags($oid, $item))
+        $response = SnmpQuery::options($this->snmpFlags($oid, $item))
             ->bulk($item['snmp_bulk'] ?? true)
             ->walk($oid);
 
@@ -231,8 +231,8 @@ class YamlSnmpFetcher
         }
 
         foreach ($batches as ['flags' => $flags, 'numeric' => $numeric, 'oids' => $oids]) {
-            sort($oids); // the query cache depends on the order
-            $response = $this->checkConnection(SnmpQuery::cache()->options($flags)->numeric($numeric)->get($oids));
+            sort($oids);
+            $response = $this->checkConnection(SnmpQuery::options($flags)->numeric($numeric)->get($oids));
             $values = $response->values();
 
             // one unresolvable textual oid makes net-snmp abort the whole batch before sending anything
@@ -240,7 +240,7 @@ class YamlSnmpFetcher
                 Log::warning('SNMP scalar batch failed, retrying missing oids individually: ' . trim($response->stderr));
                 foreach ($oids as $oid) {
                     if (! isset($values[$oid]) && ! isset($values["$oid.0"])) {
-                        $values += $this->checkConnection(SnmpQuery::cache()->options($flags)->numeric(false)->get($oid))->values();
+                        $values += $this->checkConnection(SnmpQuery::options($flags)->numeric(false)->get($oid))->values();
                     }
                 }
             }
