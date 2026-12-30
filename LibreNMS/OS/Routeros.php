@@ -36,10 +36,12 @@ use App\Models\Qos;
 use App\Models\Sensor;
 use App\Models\Vlan;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use LibreNMS\Device\WirelessSensor;
 use LibreNMS\Discovery\DiscoversSensors;
 use LibreNMS\Discovery\Neighbors\Neighbor;
 use LibreNMS\Discovery\Neighbors\NeighborParser;
+use LibreNMS\Enum\IfOperStatus;
 use LibreNMS\Enum\SensorType;
 use LibreNMS\Enum\WirelessSensorType;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
@@ -730,62 +732,90 @@ class Routeros extends OS implements
     #[DiscoversSensors('lte', SensorType::State)]
     protected function discoverLteStates(): Collection
     {
-        $columns = [
-            'mtxrLTEModemUICC' => ['num' => 13, 'descr' => 'SIM card', 'states' => [
-                ['value' => 0, 'generic' => 2, 'descr' => 'not detected'],
-                ['value' => 1, 'generic' => 0, 'descr' => 'present'],
-            ]],
-            'mtxrLTEModemRAT' => ['num' => 14, 'descr' => 'Access technology', 'states' => [
-                ['value' => 0, 'generic' => 3, 'descr' => 'unknown'],
-                ['value' => 2, 'generic' => 0, 'descr' => '2G'],
-                ['value' => 3, 'generic' => 0, 'descr' => '3G'],
-                ['value' => 4, 'generic' => 0, 'descr' => 'LTE'],
-                ['value' => 5, 'generic' => 0, 'descr' => '5G NSA'],
-                ['value' => 6, 'generic' => 0, 'descr' => '5G SA'],
-            ]],
-            'mtxrLTEModemRegStatus' => ['num' => 17, 'descr' => 'Registration', 'states' => [
-                ['value' => 0, 'generic' => 3, 'descr' => 'unknown'],
-                ['value' => 1, 'generic' => 0, 'descr' => 'registered'],
-                ['value' => 2, 'generic' => 0, 'descr' => 'roaming'],
-                ['value' => 3, 'generic' => 1, 'descr' => 'searching'],
-                ['value' => 4, 'generic' => 2, 'descr' => 'denied'],
-                ['value' => 5, 'generic' => 2, 'descr' => 'not registered'],
-            ]],
-            'mtxrLTEModemPinStatus' => ['num' => 18, 'descr' => 'SIM PIN status', 'states' => [
-                ['value' => 0, 'generic' => 2, 'descr' => 'SIM not inserted'],
-                ['value' => 1, 'generic' => 0, 'descr' => 'ok'],
-                ['value' => 2, 'generic' => 2, 'descr' => 'PIN required'],
-                ['value' => 3, 'generic' => 2, 'descr' => 'PUK required'],
-                ['value' => 4, 'generic' => 3, 'descr' => 'unknown'],
-            ]],
-        ];
-
         $sensors = new Collection;
         $modems = SnmpQuery::cache()->walk(['MIKROTIK-MIB::mtxrLTEModemTable', 'MIKROTIK-MIB::mtxrInterfaceStatsName'])->throwIfConnectionError()->table(1);
 
         foreach ($modems as $ifIndex => $modem) {
             $name = $modem['MIKROTIK-MIB::mtxrInterfaceStatsName'] ?? "lte$ifIndex";
 
-            foreach ($columns as $column => $definition) {
-                $value = $modem["MIKROTIK-MIB::$column"] ?? null;
-                // SIM presence is derived from the ICCID, which works on every RouterOS version. It is empty without a SIM.
-                $isSim = $column === 'mtxrLTEModemUICC';
-
-                if ($value === null || (! $isSim && trim($value) === '')) {
-                    continue;
-                }
-
+            // the ICCID works on every RouterOS version, it is empty without a SIM
+            if (isset($modem['MIKROTIK-MIB::mtxrLTEModemUICC'])) {
                 $sensors->push(new Sensor([
-                    'sensor_class' => SensorType::State->value,
-                    'sensor_oid' => ".1.3.6.1.4.1.14988.1.1.16.1.1.{$definition['num']}.$ifIndex",
-                    'sensor_index' => "$column.$ifIndex",
-                    'sensor_type' => $column,
-                    'sensor_descr' => "$name: {$definition['descr']}",
-                    'sensor_current' => self::normalizeLteState($column, $value),
+                    'sensor_class' => 'state',
+                    'sensor_oid' => ".1.3.6.1.4.1.14988.1.1.16.1.1.13.$ifIndex",
+                    'sensor_index' => "mtxrLTEModemUICC.$ifIndex",
+                    'sensor_type' => 'mtxrLTEModemUICC',
+                    'sensor_descr' => "$name: SIM card",
+                    'sensor_current' => self::normalizeLteState('mtxrLTEModemUICC', $modem['MIKROTIK-MIB::mtxrLTEModemUICC']),
                     'group' => 'LTE',
                     'user_func' => self::class . '::pollLteState',
-                    'entPhysicalIndex' => self::lteEntityIndex($ifIndex, $isSim),
-                ])->withStates($definition['states']));
+                    'entPhysicalIndex' => self::lteEntityIndex($ifIndex, true),
+                ])->withStates([
+                    ['value' => 0, 'generic' => 2, 'descr' => 'not detected'],
+                    ['value' => 1, 'generic' => 0, 'descr' => 'present'],
+                ]));
+            }
+
+            if (trim($modem['MIKROTIK-MIB::mtxrLTEModemRAT'] ?? '') !== '') {
+                $sensors->push(new Sensor([
+                    'sensor_class' => 'state',
+                    'sensor_oid' => ".1.3.6.1.4.1.14988.1.1.16.1.1.14.$ifIndex",
+                    'sensor_index' => "mtxrLTEModemRAT.$ifIndex",
+                    'sensor_type' => 'mtxrLTEModemRAT',
+                    'sensor_descr' => "$name: Access technology",
+                    'sensor_current' => self::normalizeLteState('mtxrLTEModemRAT', $modem['MIKROTIK-MIB::mtxrLTEModemRAT']),
+                    'group' => 'LTE',
+                    'user_func' => self::class . '::pollLteState',
+                    'entPhysicalIndex' => self::lteEntityIndex($ifIndex),
+                ])->withStates([
+                    ['value' => 0, 'generic' => 3, 'descr' => 'unknown'],
+                    ['value' => 2, 'generic' => 0, 'descr' => '2G'],
+                    ['value' => 3, 'generic' => 0, 'descr' => '3G'],
+                    ['value' => 4, 'generic' => 0, 'descr' => 'LTE'],
+                    ['value' => 5, 'generic' => 0, 'descr' => '5G NSA'],
+                    ['value' => 6, 'generic' => 0, 'descr' => '5G SA'],
+                ]));
+            }
+
+            if (trim($modem['MIKROTIK-MIB::mtxrLTEModemRegStatus'] ?? '') !== '') {
+                $sensors->push(new Sensor([
+                    'sensor_class' => 'state',
+                    'sensor_oid' => ".1.3.6.1.4.1.14988.1.1.16.1.1.17.$ifIndex",
+                    'sensor_index' => "mtxrLTEModemRegStatus.$ifIndex",
+                    'sensor_type' => 'mtxrLTEModemRegStatus',
+                    'sensor_descr' => "$name: Registration",
+                    'sensor_current' => self::normalizeLteState('mtxrLTEModemRegStatus', $modem['MIKROTIK-MIB::mtxrLTEModemRegStatus']),
+                    'group' => 'LTE',
+                    'user_func' => self::class . '::pollLteState',
+                    'entPhysicalIndex' => self::lteEntityIndex($ifIndex),
+                ])->withStates([
+                    ['value' => 0, 'generic' => 3, 'descr' => 'unknown'],
+                    ['value' => 1, 'generic' => 0, 'descr' => 'registered'],
+                    ['value' => 2, 'generic' => 0, 'descr' => 'roaming'],
+                    ['value' => 3, 'generic' => 1, 'descr' => 'searching'],
+                    ['value' => 4, 'generic' => 2, 'descr' => 'denied'],
+                    ['value' => 5, 'generic' => 2, 'descr' => 'not registered'],
+                ]));
+            }
+
+            if (trim($modem['MIKROTIK-MIB::mtxrLTEModemPinStatus'] ?? '') !== '') {
+                $sensors->push(new Sensor([
+                    'sensor_class' => 'state',
+                    'sensor_oid' => ".1.3.6.1.4.1.14988.1.1.16.1.1.18.$ifIndex",
+                    'sensor_index' => "mtxrLTEModemPinStatus.$ifIndex",
+                    'sensor_type' => 'mtxrLTEModemPinStatus',
+                    'sensor_descr' => "$name: SIM PIN status",
+                    'sensor_current' => self::normalizeLteState('mtxrLTEModemPinStatus', $modem['MIKROTIK-MIB::mtxrLTEModemPinStatus']),
+                    'group' => 'LTE',
+                    'user_func' => self::class . '::pollLteState',
+                    'entPhysicalIndex' => self::lteEntityIndex($ifIndex),
+                ])->withStates([
+                    ['value' => 0, 'generic' => 2, 'descr' => 'SIM not inserted'],
+                    ['value' => 1, 'generic' => 0, 'descr' => 'ok'],
+                    ['value' => 2, 'generic' => 2, 'descr' => 'PIN required'],
+                    ['value' => 3, 'generic' => 2, 'descr' => 'PUK required'],
+                    ['value' => 4, 'generic' => 3, 'descr' => 'unknown'],
+                ]));
             }
         }
 
@@ -803,27 +833,35 @@ class Routeros extends OS implements
     #[DiscoversSensors('vrrp', SensorType::State)]
     protected function discoverVrrpStates(): Collection
     {
+        $sensors = new Collection;
         $ports = $this->getDevice()->ports()->where('deleted', 0)->get();
 
         // ifPhysAddress is filled by the ports poller, fetch it for ports that were not polled yet (new device)
-        $unpolledPorts = $ports->whereNull('ifPhysAddress');
-        if ($unpolledPorts->isNotEmpty()) {
-            $macs = SnmpQuery::get($unpolledPorts->map(fn (Port $port): string => "IF-MIB::ifPhysAddress.$port->ifIndex")->values()->all())->throwIfConnectionError()->values();
-            foreach ($unpolledPorts as $port) {
-                $port->ifPhysAddress = Mac::parse($macs["IF-MIB::ifPhysAddress[$port->ifIndex]"] ?? null)->hex() ?: null;
+        $unpolledOids = $ports->whereNull('ifPhysAddress')->map(fn (Port $port): string => "IF-MIB::ifPhysAddress.$port->ifIndex");
+        $macs = $unpolledOids->isEmpty() ? [] : SnmpQuery::get($unpolledOids->values()->all())->throwIfConnectionError()->values();
+
+        foreach ($ports as $port) {
+            $mac = $port->ifPhysAddress ?? $macs["IF-MIB::ifPhysAddress[$port->ifIndex]"] ?? null;
+            if (! Str::startsWith(Mac::parse($mac)->hex(), ['00005e0001', '00005e0002'])) {
+                continue;
             }
-        }
 
-        $operStatus = ['up' => 1, 'down' => 2, 'testing' => 3, 'unknown' => 4, 'dormant' => 5, 'notPresent' => 6, 'lowerLayerDown' => 7];
-
-        return $ports->filter(fn (Port $port): bool => (bool) preg_match('/^00005e000[12]/', Mac::parse($port->ifPhysAddress)->hex()))
-            ->toBase()->map(fn (Port $port): Sensor => new Sensor([
-                'sensor_class' => SensorType::State->value,
+            $sensors->push(new Sensor([
+                'sensor_class' => 'state',
                 'sensor_oid' => ".1.3.6.1.2.1.2.2.1.8.$port->ifIndex",
                 'sensor_index' => "vrrp.$port->ifIndex",
                 'sensor_type' => 'routerosVrrpState',
                 'sensor_descr' => "VRRP $port->ifDescr",
-                'sensor_current' => $operStatus[$port->ifOperStatus?->value] ?? null,
+                'sensor_current' => match ($port->ifOperStatus) {
+                    IfOperStatus::Up => 1,
+                    IfOperStatus::Down => 2,
+                    IfOperStatus::Testing => 3,
+                    IfOperStatus::Unknown => 4,
+                    IfOperStatus::Dormant => 5,
+                    IfOperStatus::NotPresent => 6,
+                    IfOperStatus::LowerLayerDown => 7,
+                    null => null,
+                },
                 'group' => 'VRRP',
                 'entPhysicalIndex' => $port->ifIndex,
                 'entPhysicalIndex_measured' => 'ports',
@@ -837,7 +875,10 @@ class Routeros extends OS implements
                 ['value' => 5, 'generic' => 1, 'descr' => 'dormant'],
                 ['value' => 6, 'generic' => 1, 'descr' => 'notPresent'],
                 ['value' => 7, 'generic' => 1, 'descr' => 'lowerLayerDown'],
-            ]))->values();
+            ]));
+        }
+
+        return $sensors;
     }
 
     /**
@@ -850,24 +891,22 @@ class Routeros extends OS implements
     protected function discoverPppoeSessions(): Collection
     {
         $sessions = SnmpQuery::mibDir('cisco')->get('CISCO-AAA-SESSION-MIB::casnActiveTableEntries.0')->throwIfConnectionError()->value();
-        $sensor = [
-            'sensor_class' => SensorType::Count->value,
-            'sensor_type' => 'routeros',
-            'sensor_index' => 'casnActiveTableEntries.0',
-        ];
 
-        if (! is_numeric($sessions) || ($sessions <= 0 && $this->getDevice()->sensors()->where($sensor)->doesntExist())) {
+        if (! is_numeric($sessions)) {
             return new Collection;
         }
 
-        return new Collection([new Sensor($sensor + [
+        if ($sessions == 0 && $this->getDevice()->sensors()->where('sensor_index', 'casnActiveTableEntries.0')->doesntExist()) {
+            return new Collection;
+        }
+
+        return new Collection([new Sensor([
+            'sensor_class' => 'count',
             'sensor_oid' => '.1.3.6.1.4.1.9.9.150.1.1.1.0',
+            'sensor_index' => 'casnActiveTableEntries.0',
+            'sensor_type' => 'routeros',
             'sensor_descr' => 'PPPoE Session Count',
             'sensor_current' => $sessions,
-            'sensor_limit_low' => null,
-            'sensor_limit_low_warn' => null,
-            'sensor_limit_warn' => null,
-            'sensor_limit' => null,
         ])]);
     }
 
@@ -886,7 +925,7 @@ class Routeros extends OS implements
             return isset($sensor['sensor_id']) ? (int) $sensor['sensor_current'] : 2;
         }
 
-        return self::firmwareState($raw, $upgrade);
+        return version_compare($upgrade, $raw, '>') ? 1 : 0;
     }
 
     /**
@@ -910,21 +949,6 @@ class Routeros extends OS implements
         }
 
         return self::normalizeLteState($sensor['sensor_type'], $raw) ?? (int) $sensor['sensor_current'];
-    }
-
-    /**
-     * RouterBOARD firmware (RouterBOOT) state: 0 up to date, 1 upgrade available, 2 unknown
-     */
-    public static function firmwareState(?string $current, ?string $upgrade): int
-    {
-        $current = trim((string) $current);
-        $upgrade = trim((string) $upgrade);
-
-        if ($current === '' || $upgrade === '') {
-            return 2;
-        }
-
-        return version_compare($upgrade, $current, '>') ? 1 : 0;
     }
 
     /**
