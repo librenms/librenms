@@ -123,9 +123,7 @@ class Eurostor extends OS implements OSDiscovery
         }
 
         for ($i = 1; $i <= 8; $i++) {
-            $disks = SnmpQuery::walk("proware-SNMP-MIB::hddEnclosure0{$i}InfoTable")->throwIfConnectionError()->table(1);
-
-            foreach ($disks as $slot => $disk) {
+            foreach (SnmpQuery::walk("proware-SNMP-MIB::hddEnclosure0{$i}InfoTable")->throwIfConnectionError()->table(1) as $slot => $disk) {
                 $sensors->push(new Sensor([
                     'sensor_class' => SensorType::State->value,
                     'sensor_oid' => ".1.3.6.1.4.1.14752.1.3.3.$i.4.1.8.$slot",
