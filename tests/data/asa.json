@@ -11496,19 +11496,6 @@
         },
         "poller": "matches discovery"
     },
-    "cipsec-tunnels": {
-        "poller": {
-            "ipsec_tunnels": [
-                {
-                    "peer_port": 0,
-                    "peer_addr": "<private>",
-                    "local_port": 0,
-                    "tunnel_name": "<private>",
-                    "tunnel_status": ""
-                }
-            ]
-        }
-    },
     "ipv4-addresses": {
         "discovery": {
             "ipv4_addresses": [
@@ -11738,5 +11725,21 @@
                 }
             ]
         }
+    },
+    "vpn-tunnels": {
+        "discovery": {
+            "vpn_tunnels": [
+                {
+                    "tunnel_index": "<private>",
+                    "peer_port": null,
+                    "peer_addr": "196.44.140.214",
+                    "local_addr": "149.217.99.5",
+                    "local_port": null,
+                    "tunnel_name": "<private>",
+                    "tunnel_status": "active"
+                }
+            ]
+        },
+        "poller": "matches discovery"
     }
 }
