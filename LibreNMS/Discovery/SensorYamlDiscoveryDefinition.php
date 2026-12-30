@@ -84,14 +84,14 @@ class SensorYamlDiscoveryDefinition extends YamlDiscoveryDefinition
     /**
      * Skip rules are checked against the converted value, values without a number are skipped.
      *
-     * @param  array<string, mixed>|string  $row
+     * @param  array<string, mixed>  $row
      * @param  array<string, mixed>  $yamlItem
      * @param  array<string, mixed>  $yaml
-     * @param  YamlSnmpData|array<int|string, mixed>  $fetchedData
+     * @param  YamlSnmpData  $fetchedData
      */
-    protected function canSkipItem(array|string $row, int|string $index, array $yamlItem, array $yaml, YamlSnmpData|array $fetchedData): bool
+    protected function canSkipItem(array $row, int|string $index, array $yamlItem, array $yaml, YamlSnmpData $fetchedData): bool
     {
-        [$value] = SensorValueField::parse(SensorValueField::raw($yamlItem, $row), $this->type, $yamlItem);
+        [$value] = SensorValueField::parse($fetchedData->valueFor($yamlItem, $index), $this->type, $yamlItem);
 
         return $value === null || YamlDiscovery::canSkipItem($value, $index, $yamlItem, $yaml['options'] ?? [], $fetchedData);
     }

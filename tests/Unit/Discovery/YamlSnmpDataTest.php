@@ -4,11 +4,7 @@ declare(strict_types=1);
 
 namespace LibreNMS\Tests\Unit\Discovery;
 
-use App\Facades\DeviceCache;
-use App\Models\Device;
 use App\Models\Mempool;
-use Illuminate\Support\Facades\Cache;
-use LibreNMS\Data\Source\Snmp\SnmpBackendInterface;
 use LibreNMS\Data\Source\Snmp\SnmpQueryOptions;
 use LibreNMS\Data\Source\Snmp\SnmpResponse;
 use LibreNMS\Discovery\Yaml\IndexField;
@@ -20,9 +16,24 @@ use LibreNMS\Discovery\YamlDiscoveryDefinition;
 use LibreNMS\Enum\SnmpOidOutput;
 use LibreNMS\Polling\Method\Config\SnmpConfig;
 use LibreNMS\Tests\TestCase;
+use LibreNMS\Tests\Traits\FakesSnmpBackend;
 
 final class YamlSnmpDataTest extends TestCase
 {
+    use FakesSnmpBackend;
+
+    public function testLegacyColumnsAreReadByIndex(): void
+    {
+        $data = YamlSnmpData::fromArray([
+            'slotName' => [4353 => 'nt-a:', 4355 => 'lt:1/1/1:'],
+            'product' => 'Shelf:',
+        ]);
+
+        $this->assertSame('lt:1/1/1:', $data->get('slotName', 4355));
+        $this->assertSame('lt:1/1/1:', $data->get('slotName:0', '4355.2'));
+        $this->assertSame('Shelf:', $data->get('product', 4355));
+    }
+
     public function testGetResolvesTablesScalarsSubindexesAndFixedInstances(): void
     {
         $data = new YamlSnmpData(
@@ -84,17 +95,8 @@ final class YamlSnmpDataTest extends TestCase
 
     public function testMempoolDiscoveryBatchesMultipleNumericScalarsIntoOneGetAndOneRow(): void
     {
-        Cache::driver('device')->flush();
-
-        $device = new Device(['hostname' => '192.0.2.1']);
-        $device->device_id = 1;
-        DeviceCache::fake($device);
-        DeviceCache::setPrimary($device->device_id);
-
         $getCalls = [];
-        $backend = $this->mock(SnmpBackendInterface::class);
-        $backend->shouldNotReceive('walk');
-        $backend->shouldReceive('get')->once()->andReturnUsing(
+        $backend = $this->fakeSnmpBackend(
             function (string $target, array $oids, SnmpConfig $config, SnmpQueryOptions $options) use (&$getCalls): SnmpResponse {
                 $getCalls[] = ['oids' => $oids, 'oidFormat' => $options->oidFormat];
 
@@ -104,6 +106,7 @@ final class YamlSnmpDataTest extends TestCase
                 ]);
             }
         );
+        $backend->shouldNotReceive('walk');
 
         $def = YamlDiscoveryDefinition::make(Mempool::class)
             ->addField(new IndexField('index', 'mempool_index'))
@@ -144,17 +147,8 @@ final class YamlSnmpDataTest extends TestCase
 
     public function testMempoolDiscoveryBatchesTextualScalarsIntoOneGet(): void
     {
-        Cache::driver('device')->flush();
-
-        $device = new Device(['hostname' => '192.0.2.1']);
-        $device->device_id = 1;
-        DeviceCache::fake($device);
-        DeviceCache::setPrimary($device->device_id);
-
         $getCalls = [];
-        $backend = $this->mock(SnmpBackendInterface::class);
-        $backend->shouldNotReceive('walk');
-        $backend->shouldReceive('get')->once()->andReturnUsing(
+        $backend = $this->fakeSnmpBackend(
             function (string $target, array $oids, SnmpConfig $config, SnmpQueryOptions $options) use (&$getCalls): SnmpResponse {
                 $getCalls[] = ['oids' => $oids, 'numericEnums' => $options->numericEnums];
 
@@ -164,6 +158,7 @@ final class YamlSnmpDataTest extends TestCase
                 ]);
             }
         );
+        $backend->shouldNotReceive('walk');
 
         $def = YamlDiscoveryDefinition::make(Mempool::class)
             ->addField(new IndexField('index', 'mempool_index'))

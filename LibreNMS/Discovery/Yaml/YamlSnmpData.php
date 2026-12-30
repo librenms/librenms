@@ -26,9 +26,9 @@
 
 namespace LibreNMS\Discovery\Yaml;
 
-use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use LibreNMS\Util\Debug;
 use LibreNMS\Util\Oid;
 
 class YamlSnmpData
@@ -58,35 +58,21 @@ class YamlSnmpData
     }
 
     /**
-     * Build from a legacy pre-cache / walked array where entries may be walked tables or scalar values.
+     * Build from legacy pre-cache data where entries may be tables, columns of values by index, or scalar values.
      *
-     * @param  array<int|string, mixed>  $data
+     * @param  array<string, mixed>  $data
      */
     public static function fromArray(array $data): self
     {
         $instance = new self;
 
         foreach ($data as $key => $value) {
-            $key = (string) $key;
             if (! is_array($value)) {
-                if (is_string($value) || is_int($value) || is_float($value) || $value === null) {
-                    $instance->setScalar($key, $value);
-                }
-
-                continue;
-            }
-
-            if ($value === []) {
-                $instance->setTable($key, []);
-
-                continue;
-            }
-
-            if (is_array(current($value))) {
+                $instance->setScalar($key, $value);
+            } elseif (is_array(current($value))) {
                 $instance->setTable($key, $value);
             } else {
-                // index-keyed row (e.g. ['13' => ['MIB::oid' => 'value']])
-                $instance->addTableRow('', $key, $value);
+                $instance->setTable($key, array_map(fn ($cell): array => [$key => $cell], $value));
             }
         }
 
@@ -96,7 +82,7 @@ class YamlSnmpData
     /**
      * @param  array<int|string, array<string, mixed>>  $rows
      */
-    public function setTable(string $oid, array $rows): self
+    public function setTable(string $oid, array $rows): void
     {
         $this->tables[$oid] = $rows;
 
@@ -105,29 +91,23 @@ class YamlSnmpData
                 $this->columns[(string) $column] = true;
             }
         }
-
-        return $this;
     }
 
     /**
      * @param  array<string, mixed>  $row
      */
-    public function addTableRow(string $oid, int|string $index, array $row): self
+    public function addTableRow(string $oid, int|string $index, array $row): void
     {
         $this->tables[$oid][$index] = array_merge($this->tables[$oid][$index] ?? [], $row);
 
         foreach (array_keys($row) as $column) {
             $this->columns[(string) $column] = true;
         }
-
-        return $this;
     }
 
-    public function setScalar(string $oid, int|float|string|null $value): self
+    public function setScalar(string $oid, int|float|string|null $value): void
     {
         $this->scalars[$oid] = $value;
-
-        return $this;
     }
 
     /**
@@ -135,20 +115,11 @@ class YamlSnmpData
      */
     public function merge(self $override): self
     {
-        foreach ($override->tables as $oid => $rows) {
-            $this->setTable($oid, $rows);
-        }
-
-        foreach ($override->scalars as $oid => $value) {
-            $this->setScalar($oid, $value);
-        }
+        $this->tables = array_replace($this->tables, $override->tables);
+        $this->scalars = array_replace($this->scalars, $override->scalars);
+        $this->columns += $override->columns;
 
         return $this;
-    }
-
-    public function isEmpty(): bool
-    {
-        return $this->tables === [] && $this->scalars === [];
     }
 
     public function hasTable(string $oid): bool
@@ -177,14 +148,6 @@ class YamlSnmpData
     public function hasData(string $oid): bool
     {
         return isset($this->scalars[$oid]) || ! empty($this->tables[$oid]);
-    }
-
-    /**
-     * @return array<int|string, array<string, mixed>>
-     */
-    public function table(string $oid): array
-    {
-        return $this->tables[$oid] ?? [];
     }
 
     public function scalar(string $oid): int|float|string|null
@@ -218,22 +181,14 @@ class YamlSnmpData
     {
         // table or numeric oid item
         if (isset($item['oid'])) {
-            $oids = Arr::wrap($item['oid']);
-            if (count($oids) === 1 && Oid::of((string) $oids[0])->isNumeric()) {
-                $oid = (string) $oids[0];
-                $value = $this->scalar($oid);
-
-                return $value !== null ? [Str::afterLast($oid, '.') => [$oid => $value]] : [];
+            $oid = (string) $item['oid'];
+            if (! Oid::of($oid)->isNumeric()) {
+                return $this->tables[$oid] ?? [];
             }
 
-            $rows = [];
-            foreach ($oids as $oid) {
-                foreach ($this->tables[$oid] ?? [] as $index => $row) {
-                    $rows[$index] = array_merge($rows[$index] ?? [], $row);
-                }
-            }
+            $value = $this->scalar($oid);
 
-            return $rows;
+            return $value !== null ? [Str::afterLast($oid, '.') => [$oid => $value]] : [];
         }
 
         // single-value scalar item (sensors)
@@ -307,26 +262,12 @@ class YamlSnmpData
 
         // same-table column lookup
         if (isset($item['oid']) && is_string($item['oid']) && isset($this->tables[$item['oid']][$index][$name])) {
-            $value = $this->tables[$item['oid']][$index][$name];
-            Log::debug("Using $value from \$pre_cache[\$discovery_data['oid']][$index][$name] for $name");
-
-            return $value;
+            return $this->found($this->tables[$item['oid']][$index][$name], "{$item['oid']}[$index]", $name);
         }
 
         // direct scalar value fetched by get()
         if (isset($this->scalars[$name]) && ! is_numeric($name)) {
-            $value = $this->scalars[$name];
-            Log::debug("Using $value from \$pre_cache[$name] for $name");
-
-            return $value;
-        }
-
-        // anonymous index-keyed rows (from legacy arrays)
-        if (isset($this->tables[''][$index][$name])) {
-            $value = $this->tables[''][$index][$name];
-            Log::debug("Using $value from \$pre_cache[$index][$name] for $name");
-
-            return $value;
+            return $this->found($this->scalars[$name], 'scalars', $name);
         }
 
         // parse sub_index notation (name:pos or name:start-end)
@@ -344,23 +285,15 @@ class YamlSnmpData
         }
 
         // direct table match
-        if (isset($this->tables[$name][$index])) {
-            if (isset($this->tables[$name][$index][$name])) {
-                $value = $this->tables[$name][$index][$name];
-                Log::debug("Using $value from \$pre_cache[$name][$index][$name] for $name");
-
-                return $value;
-            }
+        if (isset($this->tables[$name][$index][$name])) {
+            return $this->found($this->tables[$name][$index][$name], "{$name}[$index]", $name);
         }
 
         // search walked tables when this column exists in any walked table
         if (isset($this->columns[$name])) {
             foreach ($this->tables as $tableName => $table) {
                 if (isset($table[$index][$name])) {
-                    $value = $table[$index][$name];
-                    Log::debug("Using $value from walked {$tableName}[$index][$name] for $name");
-
-                    return $value;
+                    return $this->found($table[$index][$name], "{$tableName}[$index]", $name);
                 }
             }
         }
@@ -373,6 +306,16 @@ class YamlSnmpData
         }
 
         return $default;
+    }
+
+    private function found(mixed $value, string $source, string $name): mixed
+    {
+        // this runs for every field of every row, only build the message when it is shown
+        if (Debug::isEnabled()) {
+            Log::debug("Using $value from $source for $name");
+        }
+
+        return $value;
     }
 
     /**

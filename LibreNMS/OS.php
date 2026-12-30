@@ -674,10 +674,8 @@ class OS implements
      */
     protected function walkSensorYaml(array $yaml): YamlSnmpData
     {
-        $fetched = new YamlSnmpFetcher()->fetch($yaml, $this->yamlOids());
-        $legacy = $this->legacySensorPreCache();
-
-        return $legacy === [] ? $fetched : $fetched->merge(YamlSnmpData::fromArray($legacy));
+        return new YamlSnmpFetcher()->fetch($yaml, $this->yamlOids())
+            ->merge(YamlSnmpData::fromArray($this->legacySensorPreCache()));
     }
 
     /**

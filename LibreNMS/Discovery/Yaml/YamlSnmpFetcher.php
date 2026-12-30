@@ -29,6 +29,7 @@ namespace LibreNMS\Discovery\Yaml;
 use App\Models\Eventlog;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
+use LibreNMS\Data\Source\Snmp\SnmpResponse;
 use LibreNMS\Exceptions\SnmpConnectionException;
 use LibreNMS\Util\Oid;
 use SnmpQuery;
@@ -71,7 +72,7 @@ class YamlSnmpFetcher
         $this->getScalars($data, $scalars);
 
         if ($this->resolveReferences) {
-            $this->fetchReferences($data, $items, $knownOids, $oidFieldKeys);
+            $this->fetchReferences($data, $items, $knownOids);
         }
 
         return $data;
@@ -80,7 +81,7 @@ class YamlSnmpFetcher
     /**
      * A numeric OID or a textual OID with a numeric instance suffix.
      */
-    public static function isScalarOid(string $oid): bool
+    private static function isScalarOid(string $oid): bool
     {
         return (bool) preg_match('/^([\w-]+::[\w-]+|\.\d+)(\.\d+)+$/', $oid);
     }
@@ -150,16 +151,15 @@ class YamlSnmpFetcher
      *
      * @param  list<array<string, mixed>>  $items
      * @param  string[]  $knownOids
-     * @param  string[]  $oidFieldKeys
      *
      * @throws SnmpConnectionException
      */
-    private function fetchReferences(YamlSnmpData $data, array $items, array $knownOids, array $oidFieldKeys): void
+    private function fetchReferences(YamlSnmpData $data, array $items, array $knownOids): void
     {
         $referencedScalars = [];
 
         foreach ($items as $item) {
-            $sources = self::itemSources($item, $oidFieldKeys);
+            $sources = Arr::wrap($item['oid'] ?? $item['value'] ?? []);
 
             // without rows there is nothing to reference
             if ($sources !== [] && array_all($sources, fn (string $oid): bool => ! $data->hasData($oid))) {
@@ -203,13 +203,7 @@ class YamlSnmpFetcher
             ->bulk($item['snmp_bulk'] ?? true)
             ->walk($oid);
 
-        if ($this->throwOnConnectionError) {
-            $response->throwIfConnectionError();
-        }
-
-        $rows = [];
-        $response->valuesByIndex($rows);
-        $data->setTable($oid, $rows);
+        $data->setTable($oid, $this->checkConnection($response)->valuesByIndex());
     }
 
     /**
@@ -239,11 +233,7 @@ class YamlSnmpFetcher
 
         foreach ($batches as ['flags' => $flags, 'numeric' => $numeric, 'oids' => $oids]) {
             sort($oids); // the query cache depends on the order
-            $response = SnmpQuery::cache()->options($flags)->numeric($numeric)->get($oids);
-            if ($this->throwOnConnectionError) {
-                $response->throwIfConnectionError();
-            }
-
+            $response = $this->checkConnection(SnmpQuery::cache()->options($flags)->numeric($numeric)->get($oids));
             $values = $response->values();
 
             // one unresolvable textual oid makes net-snmp abort the whole batch before sending anything
@@ -251,11 +241,7 @@ class YamlSnmpFetcher
                 Log::warning('SNMP scalar batch failed, retrying missing oids individually: ' . trim($response->stderr));
                 foreach ($oids as $oid) {
                     if (! isset($values[$oid]) && ! isset($values["$oid.0"])) {
-                        $single = SnmpQuery::cache()->options($flags)->numeric(false)->get($oid);
-                        if ($this->throwOnConnectionError) {
-                            $single->throwIfConnectionError();
-                        }
-                        $values += $single->values();
+                        $values += $this->checkConnection(SnmpQuery::cache()->options($flags)->numeric(false)->get($oid))->values();
                     }
                 }
             }
@@ -265,6 +251,14 @@ class YamlSnmpFetcher
                 $data->setScalar($oid, $value === null ? null : (string) $value);
             }
         }
+    }
+
+    /**
+     * @throws SnmpConnectionException
+     */
+    private function checkConnection(SnmpResponse $response): SnmpResponse
+    {
+        return $this->throwOnConnectionError ? $response->throwIfConnectionError() : $response;
     }
 
     /**
@@ -288,30 +282,6 @@ class YamlSnmpFetcher
         }
 
         return $flags;
-    }
-
-    /**
-     * Primary OIDs that determine whether an item produced rows.
-     *
-     * @param  array<string, mixed>  $item
-     * @param  string[]  $oidFieldKeys
-     * @return string[]
-     */
-    private static function itemSources(array $item, array $oidFieldKeys): array
-    {
-        if (isset($item['oid'])) {
-            return Arr::wrap($item['oid']);
-        }
-
-        $sources = [];
-        foreach ($oidFieldKeys as $key) {
-            $oid = $item[$key] ?? null;
-            if (is_string($oid) && (self::isScalarOid($oid) || str_contains($oid, '::'))) {
-                $sources[] = $oid;
-            }
-        }
-
-        return $sources;
     }
 
     /**
@@ -357,9 +327,6 @@ class YamlSnmpFetcher
         }
 
         // sub index references (name:1-3) are walked by name
-        return array_values(array_unique(array_filter(array_map(
-            fn (string $reference): ?string => preg_replace('/:\d+(-\d+)?$/', '', $reference),
-            $references,
-        ))));
+        return array_unique(array_map(fn (string $reference): string => (string) preg_replace('/:\d+(-\d+)?$/', '', $reference), $references));
     }
 }

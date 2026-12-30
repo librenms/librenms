@@ -31,7 +31,6 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use LibreNMS\Discovery\SensorYamlDiscoveryDefinition;
 use LibreNMS\Discovery\Yaml\YamlSnmpData;
-use LibreNMS\Discovery\Yaml\YamlSnmpFetcher;
 use LibreNMS\Enum\SensorType;
 
 trait YamlSensorDiscovery
@@ -80,10 +79,7 @@ trait YamlSensorDiscovery
      *
      * @param  array<string, array{data?: list<array<string, mixed>>}>  $yaml
      */
-    protected function walkSensorYaml(array $yaml): YamlSnmpData
-    {
-        return new YamlSnmpFetcher()->fetch($yaml, $this->yamlOids());
-    }
+    abstract protected function walkSensorYaml(array $yaml): YamlSnmpData;
 
     /**
      * The oids all modules of the discovery yaml walk

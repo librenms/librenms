@@ -35,9 +35,9 @@ class IndexField extends YamlDiscoveryField
 {
     /**
      * @param  array<string, mixed>  $yaml
-     * @param  YamlSnmpData|array<int|string, mixed>  $data
+     * @param  YamlSnmpData  $data
      */
-    public function calculateValue(array $yaml, YamlSnmpData|array $data, string $index, int $count): void
+    public function calculateValue(array $yaml, YamlSnmpData $data, string $index, int $count): void
     {
         if (array_key_exists($this->key, $yaml)) {
             parent::calculateValue($yaml, $data, $index, $count);

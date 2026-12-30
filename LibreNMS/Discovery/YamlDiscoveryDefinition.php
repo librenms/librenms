@@ -104,31 +104,24 @@ class YamlDiscoveryDefinition
      *
      * @param  array<string, mixed>  $yaml
      * @param  array<string, mixed>  $attributes  default attributes of the models
-     * @param  YamlSnmpData|array<string, mixed>|null  $data
      */
-    public function discover($yaml, $attributes = [], YamlSnmpData|array|null $data = null): Collection
+    public function discover($yaml, $attributes = [], ?YamlSnmpData $data = null): Collection
     {
         $models = new Collection;
         $oidFieldKeys = array_keys(array_filter($this->fields, fn (YamlDiscoveryField $field): bool => $field->isOid));
 
-        if ($data === null) {
-            $fetchedData = new YamlSnmpFetcher(
-                numericEnums: false,
-                throwOnConnectionError: false,
-                resolveReferences: false,
-            )->fetch([$yaml], oidFieldKeys: $oidFieldKeys);
-        } elseif (is_array($data)) {
-            $fetchedData = YamlSnmpData::fromArray($data);
-        } else {
-            $fetchedData = $data;
-        }
+        $data ??= new YamlSnmpFetcher(
+            numericEnums: false,
+            throwOnConnectionError: false,
+            resolveReferences: false,
+        )->fetch([$yaml], oidFieldKeys: $oidFieldKeys);
 
         foreach ($yaml['data'] ?? [] as $yamlItem) {
-            $snmp_data = $fetchedData->rowsFor($yamlItem, $oidFieldKeys);
+            $snmp_data = $data->rowsFor($yamlItem, $oidFieldKeys);
             $count = 0;
 
             foreach ($snmp_data as $index => $snmpItem) {
-                if ($this->canSkipItem($snmpItem, $index, $yamlItem, $yaml, $fetchedData)) {
+                if ($this->canSkipItem($snmpItem, $index, $yamlItem, $yaml, $data)) {
                     Log::debug('Data at index ' . $index . ' skipped due to skip_values');
                     Log::info('x');
                     continue;
@@ -141,7 +134,7 @@ class YamlDiscoveryDefinition
                 foreach ($this->fields as $field) {
                     // fill attributes
                     if ($field->model_column !== null) {
-                        $field->calculateValue($yamlItem, $fetchedData, (string) $index, $count);
+                        $field->calculateValue($yamlItem, $data, (string) $index, $count);
                         $modelAttributes[$field->model_column] = $field->value;
                     }
                 }
@@ -168,14 +161,14 @@ class YamlDiscoveryDefinition
     /**
      * Check the skip rules of the yaml against the value of a row.
      *
-     * @param  array<string, mixed>|string  $row
+     * @param  array<string, mixed>  $row
      * @param  array<string, mixed>  $yamlItem
      * @param  array<string, mixed>  $yaml
-     * @param  YamlSnmpData|array<int|string, mixed>  $fetchedData
+     * @param  YamlSnmpData  $fetchedData
      */
-    protected function canSkipItem(array|string $row, int|string $index, array $yamlItem, array $yaml, YamlSnmpData|array $fetchedData): bool
+    protected function canSkipItem(array $row, int|string $index, array $yamlItem, array $yaml, YamlSnmpData $fetchedData): bool
     {
-        $value = is_array($row) ? $row[$yamlItem['value'] ?? $yamlItem['oid'] ?? ''] ?? null : null;
+        $value = $row[$yamlItem['value'] ?? $yamlItem['oid'] ?? ''] ?? null;
 
         return YamlDiscovery::canSkipItem($value, $index, $yamlItem, $yaml, $fetchedData);
     }
