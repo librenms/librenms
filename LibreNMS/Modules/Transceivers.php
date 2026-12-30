@@ -27,6 +27,7 @@
 namespace LibreNMS\Modules;
 
 use App\Models\Device;
+use App\Models\Sensor;
 use App\Models\Transceiver;
 use App\Observers\ModuleModelObserver;
 use LibreNMS\DB\SyncsModels;
@@ -77,13 +78,13 @@ class Transceivers implements Module
                 ->map(fn (Transceiver $transceiver): string => (string) $transceiver->entity_physical_index)
                 ->filter();
 
-            // a replacement optic may not report all limits, do not keep the limits of the previous optic
+            // a replacement optic may not report all limits, do not keep the limits and value of the previous optic
             if ($replaced->isNotEmpty()) {
                 $os->getDevice()->sensors()
                     ->where('group', 'transceiver')
                     ->whereIn('entPhysicalIndex', $replaced)
                     ->where('sensor_custom', 'No') // keep limits set by users
-                    ->update(['sensor_custom' => 'Reset']);
+                    ->update(['sensor_custom' => 'Reset', 'sensor_current' => null] + array_fill_keys(Sensor::LIMITS, null));
                 $os->getDevice()->unsetRelation('sensors');
             }
         }

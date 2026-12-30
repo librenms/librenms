@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace LibreNMS\Tests\Feature\Modules;
 
+use App\Discovery\Sensor as SensorDiscovery;
 use App\Models\Device;
 use App\Models\Port;
 use App\Models\Sensor;
@@ -43,6 +44,25 @@ final class TransceiversTest extends DBTestCase
         $this->assertSame('No', $otherPort->refresh()->sensor_custom);
     }
 
+    public function testLimitsTheNewOpticDoesNotReportAreNotKept(): void
+    {
+        $limits = ['sensor_limit' => 5, 'sensor_limit_warn' => 4, 'sensor_limit_low_warn' => -4, 'sensor_limit_low' => -5];
+        $custom = $this->sensor(507, $limits + ['sensor_custom' => 'Yes', 'sensor_class' => 'dbm']);
+        $sensor = $this->sensor(507, $limits + ['sensor_class' => 'temperature', 'poller_type' => 'snmp', 'sensor_current' => 34]);
+
+        $this->replaceOptic('SERIAL-A', 'SERIAL-B');
+        (new SensorDiscovery($this->device))
+            ->discover($sensor->replicate([...array_keys($limits), 'sensor_custom']))
+            ->sync(sensor_class: 'temperature', poller_type: 'snmp');
+
+        // guessed from the temperature, which is the same as before the swap
+        $this->assertEquals(
+            ['sensor_limit' => 54, 'sensor_limit_warn' => null, 'sensor_limit_low_warn' => null, 'sensor_limit_low' => 24, 'sensor_custom' => 'No'],
+            $sensor->refresh()->only([...array_keys($limits), 'sensor_custom']),
+        );
+        $this->assertEquals($limits, $custom->refresh()->only(array_keys($limits)));
+    }
+
     #[TestWith(['SERIAL-A', 'SERIAL-A'])]
     #[TestWith([null, 'SERIAL-B'])]
     #[TestWith(['SERIAL-A', null])]
@@ -73,7 +93,7 @@ final class TransceiversTest extends DBTestCase
     }
 
     /**
-     * @param  array<string, string>  $attributes
+     * @param  array<string, string|int>  $attributes
      */
     private function sensor(int $entPhysicalIndex, array $attributes = []): Sensor
     {
