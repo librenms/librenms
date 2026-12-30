@@ -714,7 +714,7 @@ class OS implements
     {
         if (! array_key_exists('dynamic_discovery', $this->device)) {
             $definition = OsDiscoveryDefinition::load($this->getName());
-            if (! empty($definition)) {
+            if ($definition !== []) {
                 $this->device['dynamic_discovery'] = $definition;
             }
         }

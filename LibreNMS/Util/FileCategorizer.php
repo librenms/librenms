@@ -165,7 +165,7 @@ class FileCategorizer extends Categorizer
                 return null;
             }
 
-            return basename((string) $file, '.yaml');
+            return basename($file, '.yaml');
         }
         if (Str::startsWith($file, ['includes/polling', 'includes/discovery'])) {
             return $this->validateOs(basename($file, '.inc.php'));
