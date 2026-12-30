@@ -214,10 +214,8 @@ class YamlDiscoveryDefinition
                 }
 
                 if (self::isScalarOid($oid)) {
-                    // items without an oid or value (mempools) get their numeric oids themselves
-                    $fetchedByItem = $sources === [] && Oid::of($oid)->isNumeric();
-                    $base = explode('.', $oid, 2)[0];
-                    if (! $fetchedByItem && ! isset($walked[$base]) && ! isset($columns[$base])) {
+                    $base = Oid::of($oid)->isNumeric() ? null : explode('.', $oid, 2)[0];
+                    if ($base === null || (! isset($walked[$base]) && ! isset($columns[$base]))) {
                         Log::debug("Getting $oid, it is referenced by the yaml");
                         $referencedScalars[$oid] = [];
                     }
@@ -436,7 +434,10 @@ class YamlDiscoveryDefinition
         $rows = [];
 
         foreach (Arr::wrap($yamlItem['oid'] ?? []) as $oid) {
-            foreach ($walked[$oid] ?? [] as $index => $row) {
+            if (! is_array($walked[$oid] ?? null)) {
+                continue;
+            }
+            foreach ($walked[$oid] as $index => $row) {
                 $rows[$index] = array_merge($rows[$index] ?? [], (array) $row);
             }
         }
@@ -509,25 +510,27 @@ class YamlDiscoveryDefinition
                 [$field_name, $column_name] = $field->getNumericNames();
 
                 if (call_user_func($field->should_poll, $this)) {
+                    $oidValue = $yaml[$field->key] ?? ($field->key === 'value' ? ($yaml['oid'] ?? null) : null);
+
                     if (isset($yaml[$field_name])) {
                         $num_oid = SimpleTemplate::parse($yaml[$field_name], ['index' => $index]);
                         $num_oid_found = true;
-                    } elseif (isset($yaml[$field->key])) {
-                        if (Oid::of($yaml[$field->key])->isNumeric()) {
+                    } elseif (is_string($oidValue)) {
+                        if (Oid::of($oidValue)->isNumeric()) {
                             // if numeric, assume it is a scalar, not a table
-                            $num_oid = $yaml[$field->key];
+                            $num_oid = $oidValue;
                             $num_oid_found = true;
                         } else {
                             Log::debug("$field_name should be added to the discovery yaml to increase discovery performance");
                             try {
                                 // scalar textual oid already includes its instance suffix
-                                if (! isset($yaml['oid']) && str_ends_with((string) $yaml[$field->key], '.' . $index)) {
-                                    $num_oid = Oid::of($yaml[$field->key])->toNumeric();
+                                if (! isset($yaml['oid']) && str_ends_with($oidValue, '.' . $index)) {
+                                    $num_oid = Oid::of($oidValue)->toNumeric();
                                 } elseif (Oid::of($index)->isNumeric()) {
                                     // if index is numeric, exclude it so we can cache the translation
-                                    $num_oid = Oid::of($yaml[$field->key])->toNumeric() . '.' . $index;
+                                    $num_oid = Oid::of($oidValue)->toNumeric() . '.' . $index;
                                 } else {
-                                    $num_oid = Oid::of($yaml[$field->key] . '.' . $index)->toNumeric();
+                                    $num_oid = Oid::of($oidValue . '.' . $index)->toNumeric();
                                 }
 
                                 $num_oid_found = true;
