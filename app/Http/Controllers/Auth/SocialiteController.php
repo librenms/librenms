@@ -179,7 +179,7 @@ class SocialiteController extends Controller
             $roles = array_merge($roles, $claims[$value]['roles'] ?? []);
         }
 
-        if (empty($roles)) {
+        if ($roles === []) {
             return false;
         }
 

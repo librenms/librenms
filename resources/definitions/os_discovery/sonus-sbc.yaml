@@ -1,7 +1,21 @@
 modules:
     os:
         sysDescr_regex: '/^Sonus (?<hardware>SBC \d+) version sbc[_-]V?(?<version>\d[\w.]*-R\d+)/'
-    sensors:
+    processors:
+        data:
+            -
+                oid: SONUS-SYSTEM-MIB::sonusSystemCpuUtilCurrentStatisticsTable
+                value: SONUS-SYSTEM-MIB::sonusSystemCpuUtilCurrentStatisticsAverage
+                num_oid: '.1.3.6.1.4.1.2879.2.8.5.1.17.1.3.{{ $index }}'
+                index: "{{ $index_string }}.{{ $index|slice(-2)|trim('.') }}"
+                descr: "{{ $index_string }} core {{ $index|slice(-2)|trim('.') }}"
+    mempools:
+        data:
+            -
+                oid: SONUS-SYSTEM-MIB::sonusSystemMemoryUtilCurrentStatisticsTable
+                percent_used: SONUS-SYSTEM-MIB::sonusSystemMemoryUtilCurrentStatisticsAverage
+                descr: '{{ $index_string }} memory'
+    sensors: # indexed by names of up to 64 characters, too long for sensor_index as a numeric index
         state:
             data:
                 -
@@ -17,8 +31,97 @@ modules:
                         - { value: 2, generic: 0, descr: standby }
                         - { value: 3, generic: 0, descr: active }
                         - { value: 4, generic: 1, descr: switchoverPending }
+                -
+                    oid: SONUS-SYSTEM-MIB::sonusSystemServerStatusTable
+                    value: SONUS-SYSTEM-MIB::sonusSystemServerStatusSyncStatus
+                    num_oid: '.1.3.6.1.4.1.2879.2.8.5.1.12.1.12.{{ $index }}'
+                    index: 'srvsync.{{ $index_string }}'
+                    descr: '{{ $index_string }} HA sync'
+                    state_name: sonusSrvrSyncStatus
+                    states: &syncStates
+                        - { value: 1, generic: 1, descr: syncInProgress }
+                        - { value: 2, generic: 0, descr: syncCompleted }
+                        - { value: 3, generic: 2, descr: unprotected }
+                        - { value: 4, generic: 2, descr: unprotectedRunningStandby }
+                        - { value: 5, generic: 3, descr: na }
+                -
+                    oid: SONUS-SYSTEM-MIB::sonusSystemSyncStatusTable
+                    value: SONUS-SYSTEM-MIB::sonusSystemSyncStatusStatus
+                    num_oid: '.1.3.6.1.4.1.2879.2.8.5.1.10.1.2.{{ $index }}'
+                    index: 'modsync.{{ $index }}'
+                    descr: 'Sync: {{ $index_string }}'
+                    state_name: sonusSrvrSyncStatus
+                    states: *syncStates
+                -
+                    oid: SONUS-SYSTEM-MIB::sonusSystemHardDiskStatusTable
+                    value: SONUS-SYSTEM-MIB::sonusSystemHardDiskStatusDiskStatus
+                    num_oid: '.1.3.6.1.4.1.2879.2.8.5.1.5.1.7.{{ $index }}'
+                    index: "disk.{{ $index_string }}.{{ $index|slice(-2)|trim('.') }}"
+                    descr: '{{ $index_string }} disk'
+                    state_name: sonusDiskStatus
+                    states:
+                        - { value: 1, generic: 0, descr: online }
+                        - { value: 2, generic: 2, descr: missing }
+                        - { value: 3, generic: 2, descr: failed }
+                        - { value: 4, generic: 3, descr: unknown }
+                -
+                    oid: SONUS-HA-MIB::sonusHighAvailabilityPortStatusTable
+                    value: SONUS-HA-MIB::sonusHighAvailabilityPortStatusOosReason
+                    num_oid: '.1.3.6.1.4.1.2879.2.8.10.1.1.1.6.{{ $index }}'
+                    index: 'haport.{{ $index_string }}.{{ $index_string:ss }}'
+                    descr: '{{ $index_string }} HA port {{ $index_string:ss }}'
+                    state_name: sonusHaPortOosReason
+                    states:
+                        - { value: 1, generic: 0, descr: na }
+                        - { value: 4, generic: 2, descr: noSignal }
+                        - { value: 5, generic: 2, descr: noRemoteResponse }
+                -
+                    oid: SONUS-ADDRESS-CONTEXT::sonusAddressContextIpInterfaceGroupIpInterfaceStatusTable
+                    value: SONUS-ADDRESS-CONTEXT::sonusAddressContextIpInterfaceGroupIpInterfaceStatusOperState
+                    num_oid: '.1.3.6.1.4.1.2879.2.10.2.10.1.3.{{ $index }}'
+                    index: 'pktif.{{ $index_string }}.{{ $index_string:ss }}.{{ $index_string:sss }}'
+                    descr: 'Packet interface {{ $index_string:sss }}'
+                    state_name: sonusPktIfOperState
+                    states:
+                        - { value: 0, generic: 3, descr: 'null' }
+                        - { value: 1, generic: 1, descr: admnEnabled }
+                        - { value: 2, generic: 1, descr: admnDisabled }
+                        - { value: 3, generic: 1, descr: remoteCreating }
+                        - { value: 4, generic: 1, descr: remoteCreated }
+                        - { value: 5, generic: 1, descr: resAllocating }
+                        - { value: 6, generic: 0, descr: resAllocated }
+                        - { value: 7, generic: 1, descr: deallocDryup }
+                        - { value: 8, generic: 2, descr: deallocForce1 }
+                        - { value: 9, generic: 2, descr: deallocForce2 }
+                        - { value: 10, generic: 2, descr: admnDisabledNoLicense }
+                -
+                    oid: SONUS-ADDRESS-CONTEXT::sonusAddressContextZoneTrunkGroupStatusTable
+                    value: SONUS-ADDRESS-CONTEXT::sonusAddressContextZoneTrunkGroupStatusState
+                    num_oid: '.1.3.6.1.4.1.2879.2.10.2.14.1.2.{{ $index }}'
+                    index: 'tg.{{ $index_string }}.{{ $index_string:ss }}.{{ $index_string:sss }}'
+                    descr: 'Trunk group {{ $index_string:sss }}'
+                    group: 'Trunk groups'
+                    state_name: sonusTgOperState
+                    states:
+                        - { value: 1, generic: 0, descr: inService }
+                        - { value: 2, generic: 2, descr: outOfService }
+                        - { value: 3, generic: 1, descr: oosPending }
         count:
             data:
+                -
+                    oid: SONUS-ADDRESS-CONTEXT::sonusAddressContextZoneStatusTable
+                    value: SONUS-ADDRESS-CONTEXT::sonusAddressContextZoneStatusInboundCallsUsage
+                    num_oid: '.1.3.6.1.4.1.2879.2.10.2.26.1.3.{{ $index }}'
+                    index: 'zin.{{ $index_string }}.{{ $index_string:ss }}'
+                    descr: 'Zone {{ $index_string:ss }} inbound calls'
+                    group: 'Active calls'
+                -
+                    oid: SONUS-ADDRESS-CONTEXT::sonusAddressContextZoneStatusTable
+                    value: SONUS-ADDRESS-CONTEXT::sonusAddressContextZoneStatusOutboundCallsUsage
+                    num_oid: '.1.3.6.1.4.1.2879.2.10.2.26.1.4.{{ $index }}'
+                    index: 'zout.{{ $index_string }}.{{ $index_string:ss }}'
+                    descr: 'Zone {{ $index_string:ss }} outbound calls'
+                    group: 'Active calls'
                 -
                     oid: SONUS-PORT::sonusEthernetPortPacketPortStatusTable
                     value: SONUS-PORT::sonusEthernetPortPacketPortStatusBwAlarmThreshExceeded
@@ -26,4 +129,3 @@ modules:
                     descr: '{{ $index_string:s }}/{{ $index_string:ss }} - Bandwidth alarm passed'
                     group: Bandwidth alarm
                     index: 'bwAlarm.{{ $index_string:s }}.{{ $index_string:ss }}'
-
