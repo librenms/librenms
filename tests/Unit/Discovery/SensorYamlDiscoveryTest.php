@@ -41,7 +41,7 @@ final class SensorYamlDiscoveryTest extends TestCase
             'PowerNet-MIB::upsPhaseOutputPercentLoad' => ['1.1.1' => ['PowerNet-MIB::upsPhaseOutputPercentLoad' => 40], '1.1.2' => ['PowerNet-MIB::upsPhaseOutputPercentLoad' => 41], '1.1.3' => ['PowerNet-MIB::upsPhaseOutputPercentLoad' => -1]],
             'PowerNet-MIB::upsPhaseOutputCurrent' => ['1.1.1' => ['PowerNet-MIB::upsPhaseOutputCurrent' => 125], '1.1.3' => ['PowerNet-MIB::upsPhaseOutputCurrent' => 127]],
             'PowerNet-MIB::upsPhaseInputVoltage' => ['1.1.1' => ['PowerNet-MIB::upsPhaseInputVoltage' => 230], '1.1.2' => ['PowerNet-MIB::upsPhaseInputVoltage' => 229], '2.1.2' => ['PowerNet-MIB::upsPhaseInputVoltage' => 231], '3.1.1' => ['PowerNet-MIB::upsPhaseInputVoltage' => 232]],
-            'PowerNet-MIB::upsHighPrecOutputCurrent' => [0 => ['PowerNet-MIB::upsHighPrecOutputCurrent' => 50]],
+            'PowerNet-MIB::upsHighPrecOutputCurrent.0' => '50',
         ];
 
         $this->assertSame([
@@ -59,7 +59,7 @@ final class SensorYamlDiscoveryTest extends TestCase
     {
         $walked = [
             'PowerNet-MIB::upsPhaseOutputPercentLoad' => ['1.1' => ['PowerNet-MIB::upsPhaseOutputPercentLoad' => 40]],
-            'PowerNet-MIB::upsHighPrecOutputCurrent' => [0 => ['PowerNet-MIB::upsHighPrecOutputCurrent' => 50]],
+            'PowerNet-MIB::upsHighPrecOutputCurrent.0' => '50',
         ];
 
         $this->assertSame(['current 0 Phase 0 Output' => 5], $this->discoverApc($walked, [SensorType::Load, SensorType::Voltage, SensorType::Current]));
@@ -68,9 +68,9 @@ final class SensorYamlDiscoveryTest extends TestCase
     public function testApcInRowChillerTemperatures(): void
     {
         $walked = [
-            'PowerNet-MIB::airIRRCGroupSetpointsCoolMetric' => [0 => ['PowerNet-MIB::airIRRCGroupSetpointsCoolMetric' => 240]],
-            'PowerNet-MIB::airIRRCUnitStatusRackInletTempMetric' => [0 => ['PowerNet-MIB::airIRRCUnitStatusRackInletTempMetric' => 221]],
-            'PowerNet-MIB::airIRRCUnitStatusLeavingFluidTemperatureMetric' => [0 => ['PowerNet-MIB::airIRRCUnitStatusLeavingFluidTemperatureMetric' => 135]],
+            'PowerNet-MIB::airIRRCGroupSetpointsCoolMetric.0' => '240',
+            'PowerNet-MIB::airIRRCUnitStatusRackInletTempMetric.0' => '221',
+            'PowerNet-MIB::airIRRCUnitStatusLeavingFluidTemperatureMetric.0' => '135',
         ];
 
         $this->assertSame([
@@ -82,7 +82,7 @@ final class SensorYamlDiscoveryTest extends TestCase
     public function testApcInRowChillerTemperaturesNeedTheCoolSetpoint(): void
     {
         $walked = [
-            'PowerNet-MIB::airIRRCUnitStatusRackInletTempMetric' => [0 => ['PowerNet-MIB::airIRRCUnitStatusRackInletTempMetric' => 221]],
+            'PowerNet-MIB::airIRRCUnitStatusRackInletTempMetric.0' => '221',
         ];
 
         $this->assertSame([], $this->discoverApc($walked, [SensorType::Temperature]));
@@ -602,7 +602,7 @@ final class SensorYamlDiscoveryTest extends TestCase
     /**
      * Discover the apc.yaml items that set a legacy sensor_type
      *
-     * @param  array<string, array<int|string, array<string, mixed>>>  $walked
+     * @param  array<string, array<int|string, array<string, mixed>>|string>  $walked
      * @param  list<SensorType>  $types
      * @return array<string, int|float>
      */
