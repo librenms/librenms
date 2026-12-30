@@ -1114,8 +1114,8 @@ return [
             'mac-accounting' => [
                 'description' => 'MAC Accounting',
             ],
-            'cipsec-tunnels' => [
-                'description' => 'Cipsec Tunnels',
+            'vpn-tunnels' => [
+                'description' => 'VPN Tunnels',
             ],
             'cisco-ace-loadbalancer' => [
                 'description' => 'Cisco ACE Loadbalancer',
