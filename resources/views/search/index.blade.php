@@ -170,7 +170,6 @@
                 error: false,
                 listPage: 1,
                 listPerPage: options.perPage,
-                savedPerPage: options.perPage,
                 preferenceSave: Promise.resolve(),
                 sort: {key: null, dir: 'asc'},
                 macFormat: options.macFormat,
@@ -191,6 +190,9 @@
                     this.readListOptions();
                     if (options.hasQuery || this.hasFilters()) {
                         this.submit(false);
+                    } else {
+                        // the URL has no page size until there is a search
+                        history.replaceState({perPage: this.listPerPage}, '');
                     }
                 },
                 hasFilters() {
@@ -237,7 +239,6 @@
                 },
                 // remembered for the next visit
                 setPerPage() {
-                    this.savedPerPage = this.listPerPage;
                     this.savePreference('network_search_per_page', this.listPerPage);
                     this.showFirstPage();
                 },
@@ -261,8 +262,8 @@
                 readListOptions() {
                     const params = new URLSearchParams(window.location.search);
                     this.listPage = parseInt(params.get('page')) || 1;
-                    const perPage = parseInt(params.get('per_page'));
-                    this.listPerPage = options.perPageOptions.includes(perPage) ? perPage : this.savedPerPage;
+                    const perPage = parseInt(params.get('per_page') ?? history.state?.perPage);
+                    this.listPerPage = options.perPageOptions.includes(perPage) ? perPage : options.perPage;
                     this.sort = {key: params.get('sort'), dir: params.get('dir') || 'asc'};
                 },
                 fetchResults() {
