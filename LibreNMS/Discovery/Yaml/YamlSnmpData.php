@@ -188,12 +188,16 @@ class YamlSnmpData
 
             $value = $this->scalar($oid);
 
-            return $value !== null ? [Str::afterLast($oid, '.') => [$oid => $value]] : [];
+            return $value !== null ? ['0' => [$oid => $value]] : [];
         }
 
-        // single-value scalar item (sensors)
+        // single-value item (scalar sensor, or walked column without oid)
         if (isset($item['value']) && is_string($item['value'])) {
             $oid = $item['value'];
+            if (! str_contains($oid, '.')) {
+                return $this->tables[$oid] ?? [];
+            }
+
             $index = Oid::of($oid)->isNumeric() ? Str::afterLast($oid, '.') : Str::after($oid, '.');
             $value = $this->scalarValue($oid, $index);
 
@@ -220,7 +224,13 @@ class YamlSnmpData
         }
 
         if ($rows === [] && $scalarValues !== []) {
-            return ['0' => $scalarValues];
+            $textualIndexes = array_unique(array_map(
+                fn (string $oid): string => Str::after($oid, '.'),
+                array_filter(array_keys($scalarValues), fn (string $oid): bool => ! Oid::of($oid)->isNumeric() && str_contains($oid, '.')),
+            ));
+            $index = count($textualIndexes) === 1 ? reset($textualIndexes) : '0';
+
+            return [$index => $scalarValues];
         }
 
         return $rows;
@@ -243,7 +253,12 @@ class YamlSnmpData
         }
 
         if (isset($item['value']) && is_string($item['value'])) {
-            return $this->scalarValue($item['value'], $index) ?? '';
+            $oid = $item['value'];
+            if (! str_contains($oid, '.')) {
+                return $this->tables[$oid][$index][$oid] ?? '';
+            }
+
+            return $this->scalarValue($oid, $index) ?? '';
         }
 
         return '';

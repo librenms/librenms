@@ -81,7 +81,7 @@ class YamlSnmpFetcher
     /**
      * A numeric OID or a textual OID with a numeric instance suffix.
      */
-    private static function isScalarOid(string $oid): bool
+    public static function isScalarOid(string $oid): bool
     {
         return (bool) preg_match('/^([\w-]+::[\w-]+|\.\d+)(\.\d+)+$/', $oid);
     }
@@ -140,7 +140,7 @@ class YamlSnmpFetcher
 
             if (self::isScalarOid($oid)) {
                 $scalars[$oid] ??= $item;
-            } elseif (str_contains($oid, '::') || in_array($oid, $knownOids, true)) {
+            } elseif ($oid !== '' && ! is_numeric($oid) && ! str_contains($oid, '{{')) {
                 $this->walkOid($data, $oid, $item);
             }
         }

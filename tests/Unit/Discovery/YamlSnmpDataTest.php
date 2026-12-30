@@ -5,8 +5,10 @@ declare(strict_types=1);
 namespace LibreNMS\Tests\Unit\Discovery;
 
 use App\Models\Mempool;
+use App\Models\Processor;
 use LibreNMS\Data\Source\Snmp\SnmpQueryOptions;
 use LibreNMS\Data\Source\Snmp\SnmpResponse;
+use LibreNMS\Data\Source\Snmp\SnmpTranslatorInterface;
 use LibreNMS\Discovery\Yaml\IndexField;
 use LibreNMS\Discovery\Yaml\LiteralField;
 use LibreNMS\Discovery\Yaml\OidField;
@@ -190,5 +192,113 @@ final class YamlSnmpDataTest extends TestCase
         $this->assertCount(1, $mempools);
         $this->assertSame('0', $mempools->first()->mempool_index);
         $this->assertSame(25.0, $mempools->first()->mempool_perc);
+    }
+
+    public function testMempoolWithNonZeroTextualScalarInstanceKeepsInstanceAndPollingOid(): void
+    {
+        $backend = $this->fakeSnmpBackend(fn (): SnmpResponse => new SnmpResponse([
+            'IF-MIB::ifInOctets.3' => '42',
+        ]));
+        $backend->shouldNotReceive('walk');
+
+        $translator = $this->mock(SnmpTranslatorInterface::class);
+        $translator->shouldReceive('translate')
+            ->with('IF-MIB::ifInOctets.3', \Mockery::type(SnmpQueryOptions::class))
+            ->once()
+            ->andReturn('.1.3.6.1.2.1.2.2.1.10.3');
+
+        $def = YamlDiscoveryDefinition::make(Mempool::class)
+            ->addField(new IndexField('index', 'mempool_index'))
+            ->addField(new LiteralField('type', 'mempool_type', 'test'))
+            ->addField(new OidField('percent_used', 'mempool_perc'));
+
+        $mempools = $def->discover([
+            'data' => [
+                ['percent_used' => 'IF-MIB::ifInOctets.3'],
+            ],
+        ]);
+
+        $this->assertCount(1, $mempools);
+        $this->assertSame('3', $mempools->first()->mempool_index);
+        $this->assertSame('.1.3.6.1.2.1.2.2.1.10.3', $mempools->first()->mempool_perc_oid);
+        $this->assertSame(42.0, $mempools->first()->mempool_perc);
+    }
+
+    public function testValueOnlyTableColumnWithoutOidDiscoversAllRows(): void
+    {
+        $backend = $this->fakeSnmpBackend();
+        $backend->shouldReceive('walk')
+            ->once()
+            ->withArgs(fn (string $target, string $oid): bool => $oid === 'ACME-MIB::cpuLoad')
+            ->andReturn(new SnmpResponse([
+                'ACME-MIB::cpuLoad.1' => '15',
+                'ACME-MIB::cpuLoad.2' => '35',
+            ]));
+
+        $def = YamlDiscoveryDefinition::make(Processor::class)
+            ->addField(new OidField('value', 'processor_usage'))
+            ->addField(new IndexField('index', 'processor_index'));
+
+        $processors = $def->discover([
+            'data' => [
+                ['value' => 'ACME-MIB::cpuLoad', 'num_oid' => '.1.3.6.1.4.1.99999.1.{{ $index }}'],
+            ],
+        ]);
+
+        $this->assertSame(['1' => 15, '2' => 35], $processors->pluck('processor_usage', 'processor_index')->all());
+    }
+
+    public function testUnqualifiedOidFieldsAreWalked(): void
+    {
+        $walked = [];
+        $backend = $this->fakeSnmpBackend();
+        $backend->shouldReceive('walk')->andReturnUsing(function (string $target, string $oid) use (&$walked): SnmpResponse {
+            $walked[] = $oid;
+
+            return new SnmpResponse(match ($oid) {
+                'hrMemorySize' => ['hrMemorySize.0' => '1000'],
+                'someUsedOid' => ['someUsedOid.0' => '400'],
+                default => [],
+            });
+        });
+
+        $def = YamlDiscoveryDefinition::make(Mempool::class)
+            ->addField(new IndexField('index', 'mempool_index'))
+            ->addField(new OidField('total', 'mempool_total', should_poll: false))
+            ->addField(new OidField('used', 'mempool_used'));
+
+        $mempools = $def->discover([
+            'data' => [
+                ['total' => 'hrMemorySize', 'used' => 'someUsedOid', 'used_num_oid' => '.1.3.6.1.4.1.99999.2.{{ $index }}'],
+            ],
+        ]);
+
+        $this->assertSame(['hrMemorySize', 'someUsedOid'], $walked);
+        $this->assertCount(1, $mempools);
+        $this->assertSame(1000, $mempools->first()->mempool_total);
+        $this->assertSame(400, $mempools->first()->mempool_used);
+    }
+
+    public function testNumericScalarOidKeepsIndexZero(): void
+    {
+        $backend = $this->fakeSnmpBackend(fn (): SnmpResponse => new SnmpResponse([
+            '.1.3.6.1.4.1.99999.1.5' => '22',
+        ]));
+        $backend->shouldNotReceive('walk');
+
+        $def = YamlDiscoveryDefinition::make(Processor::class)
+            ->addField(new OidField('value', 'processor_usage'))
+            ->addField(new IndexField('index', 'processor_index'));
+
+        $processors = $def->discover([
+            'data' => [
+                ['oid' => '.1.3.6.1.4.1.99999.1.5'],
+            ],
+        ]);
+
+        $this->assertCount(1, $processors);
+        $this->assertSame('0', $processors->first()->processor_index);
+        $this->assertSame('.1.3.6.1.4.1.99999.1.5', $processors->first()->processor_oid);
+        $this->assertSame(22, $processors->first()->processor_usage);
     }
 }

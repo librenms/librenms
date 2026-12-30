@@ -200,7 +200,7 @@ class YamlDiscoveryDefinition
                             Log::debug("$field_name should be added to the discovery yaml to increase discovery performance");
                             try {
                                 // scalar textual oid already includes its instance suffix
-                                if (! isset($yaml['oid']) && str_ends_with($oidValue, '.' . $index)) {
+                                if (! isset($yaml['oid']) && YamlSnmpFetcher::isScalarOid($oidValue)) {
                                     $num_oid = Oid::of($oidValue)->toNumeric();
                                 } elseif (Oid::of((string) $index)->isNumeric()) {
                                     // if index is numeric, exclude it so we can cache the translation
