@@ -14,6 +14,7 @@ use LibreNMS\Discovery\Yaml\LiteralField;
 use LibreNMS\Discovery\Yaml\OidField;
 use LibreNMS\Discovery\Yaml\YamlDiscoveryField;
 use LibreNMS\Discovery\Yaml\YamlSnmpData;
+use LibreNMS\Discovery\Yaml\YamlSnmpFetcher;
 use LibreNMS\Discovery\YamlDiscoveryDefinition;
 use LibreNMS\Enum\SnmpOidOutput;
 use LibreNMS\Polling\Method\Config\SnmpConfig;
@@ -301,5 +302,35 @@ final class YamlSnmpDataTest extends TestCase
         $this->assertSame('0', $processors->first()->processor_index);
         $this->assertSame('.1.3.6.1.4.1.99999.1.5', $processors->first()->processor_oid);
         $this->assertSame(22, $processors->first()->processor_usage);
+    }
+
+    public function testFetcherDoesNotUseSnmpQueryCacheAndReusesPassedData(): void
+    {
+        $backend = $this->fakeSnmpBackend();
+        $backend->shouldReceive('get')
+            ->twice()
+            ->andReturn(new SnmpResponse(['ACME-MIB::temp.0' => '42']));
+        $backend->shouldReceive('walk')
+            ->twice()
+            ->andReturn(new SnmpResponse(['ACME-MIB::fanTable.1' => '1200']));
+
+        $sections = [[
+            'data' => [
+                ['value' => 'ACME-MIB::temp.0', 'num_oid' => '.1.3.6.1.4.1.99999.1.0'],
+                ['oid' => 'ACME-MIB::fanTable', 'num_oid' => '.1.3.6.1.4.1.99999.2.{{ $index }}'],
+            ],
+        ]];
+
+        $fetcher = new YamlSnmpFetcher;
+        $first = $fetcher->fetch($sections);
+
+        // Fetching again without passing data hits SNMP again (no SnmpQuery::cache() entries left behind)
+        $fetcher->fetch($sections);
+
+        // Passing previously fetched data skips already-fetched scalars and tables without mutating it
+        $reused = $fetcher->fetch($sections, data: $first);
+        $this->assertNotSame($first, $reused);
+        $this->assertSame('42', $reused->scalar('ACME-MIB::temp.0'));
+        $this->assertSame('1200', $reused->get('ACME-MIB::fanTable', '1', ['oid' => 'ACME-MIB::fanTable']));
     }
 }
