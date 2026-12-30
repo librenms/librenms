@@ -118,7 +118,7 @@ final class PrinterSuppliesTest extends InMemoryDbTestCase
     public function testBrotherTraysArePolledWithoutAskingForMaintenanceInfo(): void
     {
         $os = $this->brother();
-        PrinterSupply::factory()->for($os->getDevice())->create(['supply_type' => 'input', 'supply_oid' => '.1.3.6.1.2.1.43.8.2.1.10.1.1']);
+        PrinterSupply::factory()->for($os->getDevice())->create(['supply_type' => 'input', 'supply_descr' => 'Tray 1', 'supply_oid' => '.1.3.6.1.2.1.43.8.2.1.10.1.1']);
 
         $query = Mockery::mock(SnmpQueryBuilder::class);
         $query->shouldReceive('context', 'device', 'numeric')->andReturnSelf();
