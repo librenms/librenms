@@ -28,6 +28,7 @@ namespace LibreNMS\Device;
 
 use App\View\SimpleTemplate;
 use Illuminate\Support\Facades\Log;
+use LibreNMS\Discovery\Yaml\YamlSnmpData;
 use LibreNMS\Util\Compare;
 use LibreNMS\Util\IP;
 use LibreNMS\Util\Oid;
@@ -37,12 +38,12 @@ class YamlDiscovery
     /**
      * @param  string  $name  The oid of the value we are searching for
      * @param  int|string  $index  The index of the current entity we are searching from
-     * @param  array  $discovery_data  The yaml discovery data
+     * @param  array<string, mixed>  $discovery_data  The yaml discovery data
      * @param  int  $count  The count of where we are in the discovery data
-     * @param  array  $pre_cache  Data that has been previously fetched (should contain all snmp data)
+     * @param  YamlSnmpData|array<int|string, mixed>  $pre_cache  Data that has been previously fetched (should contain all snmp data)
      * @param  int|string|null  $value  The current value of the data that we might need to transform (or return as is)
      */
-    public static function fillValues($name, $index, $discovery_data, $count, $pre_cache, $value): mixed
+    public static function fillValues($name, $index, $discovery_data, $count, YamlSnmpData|array $pre_cache, $value): mixed
     {
         if (str_contains((string) $value, '{{')) {
             // replace embedded values
@@ -60,11 +61,11 @@ class YamlDiscovery
      * @param  string  $name  Name of the field in yaml
      * @param  string  $index  index in the snmp table
      * @param  int  $count  current count of snmp table entries
-     * @param  array  $def  yaml definition
-     * @param  array  $pre_cache  snmp data fetched from device
+     * @param  array<string, mixed>  $def  yaml definition
+     * @param  YamlSnmpData|array<int|string, mixed>  $pre_cache  snmp data fetched from device
      * @return mixed|string|string[]|null
      */
-    public static function replaceValues($name, $index, $count, $def, $pre_cache = [])
+    public static function replaceValues($name, $index, $count, $def, YamlSnmpData|array $pre_cache = [])
     {
         $value = static::getValueFromData($name, $index, $def, $pre_cache);
 
@@ -79,7 +80,9 @@ class YamlDiscovery
             }
 
             // try simple replacement first
-            if (isset($def['oid']) && isset($pre_cache[$def['oid']][$index]) && is_array($pre_cache[$def['oid']][$index])) {
+            if ($pre_cache instanceof YamlSnmpData) {
+                $variables = array_merge($variables, $pre_cache->rowFor($def, $index));
+            } elseif (isset($def['oid']) && isset($pre_cache[$def['oid']][$index]) && is_array($pre_cache[$def['oid']][$index])) {
                 $variables = array_merge($variables, $pre_cache[$def['oid']][$index]);
             }
 
@@ -128,13 +131,17 @@ class YamlDiscovery
      *
      * @param  string  $name  The name of the field from the discovery data or just an oid
      * @param  string|int  $index  The index of the current sensor
-     * @param  array  $discovery_data  The discovery data for the current sensor
-     * @param  array  $pre_fetched  all pre-fetched snmp data
+     * @param  array<string, mixed>  $discovery_data  The discovery data for the current sensor
+     * @param  YamlSnmpData|array<int|string, mixed>  $pre_fetched  all pre-fetched snmp data
      * @param  mixed  $default  The default value to return if data is not found
      * @return mixed
      */
-    public static function getValueFromData($name, $index, $discovery_data, $pre_fetched, $default = null)
+    public static function getValueFromData($name, $index, $discovery_data, YamlSnmpData|array $pre_fetched, $default = null)
     {
+        if ($pre_fetched instanceof YamlSnmpData) {
+            return $pre_fetched->get((string) $name, $index, $discovery_data, $default);
+        }
+
         if (isset($discovery_data[$name])) {
             $name = $discovery_data[$name];
         }
@@ -230,14 +237,15 @@ class YamlDiscovery
      * @param  int|string  $index
      * @param  array<string, mixed>  $yaml_item_data  The data key from this item
      * @param  array<string, mixed>  $group_options  The options key from this group of items
-     * @param  array  $pre_fetched  The pre-fetched data array
+     * @param  YamlSnmpData|array<int|string, mixed>  $pre_fetched  The pre-fetched data
      */
-    public static function canSkipItem($value, $index, array $yaml_item_data, array $group_options, array $pre_fetched = []): bool
+    public static function canSkipItem($value, $index, array $yaml_item_data, array $group_options, YamlSnmpData|array $pre_fetched = []): bool
     {
         $skip_values = array_replace((array) ($group_options['skip_values'] ?? []), (array) ($yaml_item_data['skip_values'] ?? []));
+        $hasData = $pre_fetched instanceof YamlSnmpData ? ! $pre_fetched->isEmpty() : $pre_fetched !== [];
 
         foreach ($skip_values as $skip_value) {
-            if (is_array($skip_value) && $pre_fetched) {
+            if (is_array($skip_value) && $hasData) {
                 // Dynamic skipping of data
                 $op = $skip_value['op'] ?? '!=';
 

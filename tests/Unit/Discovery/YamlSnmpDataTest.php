@@ -1,0 +1,199 @@
+<?php
+
+declare(strict_types=1);
+
+namespace LibreNMS\Tests\Unit\Discovery;
+
+use App\Facades\DeviceCache;
+use App\Models\Device;
+use App\Models\Mempool;
+use Illuminate\Support\Facades\Cache;
+use LibreNMS\Data\Source\Snmp\SnmpBackendInterface;
+use LibreNMS\Data\Source\Snmp\SnmpQueryOptions;
+use LibreNMS\Data\Source\Snmp\SnmpResponse;
+use LibreNMS\Discovery\Yaml\IndexField;
+use LibreNMS\Discovery\Yaml\LiteralField;
+use LibreNMS\Discovery\Yaml\OidField;
+use LibreNMS\Discovery\Yaml\YamlDiscoveryField;
+use LibreNMS\Discovery\Yaml\YamlSnmpData;
+use LibreNMS\Discovery\YamlDiscoveryDefinition;
+use LibreNMS\Enum\SnmpOidOutput;
+use LibreNMS\Polling\Method\Config\SnmpConfig;
+use LibreNMS\Tests\TestCase;
+
+final class YamlSnmpDataTest extends TestCase
+{
+    public function testGetResolvesTablesScalarsSubindexesAndFixedInstances(): void
+    {
+        $data = new YamlSnmpData(
+            tables: [
+                'ACME-MIB::sensorTable' => [
+                    '1.2' => ['ACME-MIB::temp' => '42', 'ACME-MIB::name' => 'Core 2'],
+                ],
+                'ACME-MIB::limitTable' => [
+                    '1' => ['ACME-MIB::limit' => '80'],
+                ],
+                'ACME-MIB::walkedScalar' => [
+                    '0' => ['ACME-MIB::walkedScalar' => '99'],
+                ],
+            ],
+            scalars: [
+                'ACME-MIB::globalMax.0' => '100',
+                '.1.3.6.1.4.1.99999.1.0' => '55',
+            ],
+        );
+
+        $item = ['oid' => 'ACME-MIB::sensorTable', 'high_limit' => 'ACME-MIB::limit.1'];
+
+        $this->assertSame('42', $data->get('ACME-MIB::temp', '1.2', $item));
+        $this->assertSame('100', $data->get('ACME-MIB::globalMax.0', '1.2', $item));
+        $this->assertSame('55', $data->get('.1.3.6.1.4.1.99999.1.0', '1.2', $item));
+        $this->assertSame('80', $data->get('high_limit', '1.2', $item));
+        $this->assertSame('80', $data->get('ACME-MIB::limit:0', '1.2', $item));
+        $this->assertSame('99', $data->get('ACME-MIB::walkedScalar.0', '0'));
+        $this->assertSame('fallback', $data->get('ACME-MIB::missing', '1.2', $item, 'fallback'));
+    }
+
+    public function testMergeOverridesMatchingTablesAndScalarsAndToArrayExportsLegacyShape(): void
+    {
+        $base = new YamlSnmpData(
+            tables: ['ACME-MIB::t' => ['1' => ['ACME-MIB::c' => 'old']]],
+            scalars: ['ACME-MIB::s.0' => '10', 'ACME-MIB::absent.0' => null],
+        );
+
+        $override = new YamlSnmpData(
+            tables: ['ACME-MIB::t' => ['1' => ['ACME-MIB::c' => 'new']]],
+            scalars: ['ACME-MIB::s.0' => '20', 'ACME-MIB::extra.0' => '30'],
+        );
+
+        $base->merge($override);
+
+        $this->assertSame('new', $base->get('ACME-MIB::c', '1', ['oid' => 'ACME-MIB::t']));
+        $this->assertSame('20', $base->scalar('ACME-MIB::s.0'));
+        $this->assertSame('30', $base->scalar('ACME-MIB::extra.0'));
+        $this->assertFalse($base->hasData('ACME-MIB::absent.0'));
+        $this->assertTrue($base->hasScalar('ACME-MIB::absent.0'));
+
+        $this->assertSame([
+            'ACME-MIB::t' => ['1' => ['ACME-MIB::c' => 'new']],
+            'ACME-MIB::s.0' => '20',
+            'ACME-MIB::absent.0' => [],
+            'ACME-MIB::extra.0' => '30',
+        ], $base->toArray());
+    }
+
+    public function testMempoolDiscoveryBatchesMultipleNumericScalarsIntoOneGetAndOneRow(): void
+    {
+        Cache::driver('device')->flush();
+
+        $device = new Device(['hostname' => '192.0.2.1']);
+        $device->device_id = 1;
+        DeviceCache::fake($device);
+        DeviceCache::setPrimary($device->device_id);
+
+        $getCalls = [];
+        $backend = $this->mock(SnmpBackendInterface::class);
+        $backend->shouldNotReceive('walk');
+        $backend->shouldReceive('get')->once()->andReturnUsing(
+            function (string $target, array $oids, SnmpConfig $config, SnmpQueryOptions $options) use (&$getCalls): SnmpResponse {
+                $getCalls[] = ['oids' => $oids, 'oidFormat' => $options->oidFormat];
+
+                return new SnmpResponse([
+                    '.1.3.6.1.4.1.24693.100.4.1.1' => '1000',
+                    '.1.3.6.1.4.1.24693.100.4.1.2' => '400',
+                ]);
+            }
+        );
+
+        $def = YamlDiscoveryDefinition::make(Mempool::class)
+            ->addField(new IndexField('index', 'mempool_index'))
+            ->addField(new LiteralField('type', 'mempool_type', 'firebrick'))
+            ->addField(new LiteralField('class', 'mempool_class', 'system'))
+            ->addField(new YamlDiscoveryField('precision', 'mempool_precision', 1))
+            ->addField(new YamlDiscoveryField('descr', 'mempool_descr', 'Memory'))
+            ->addField(new OidField('used', 'mempool_used'))
+            ->addField(new OidField('free', 'mempool_free'))
+            ->addField(new OidField('total', 'mempool_total', should_poll: false))
+            ->afterEach(function (Mempool $mempool): void {
+                $mempool->fillUsage($mempool->mempool_used, $mempool->mempool_total, $mempool->mempool_free);
+            });
+
+        $mempools = $def->discover([
+            'data' => [
+                [
+                    'total' => '.1.3.6.1.4.1.24693.100.4.1.1',
+                    'free' => '.1.3.6.1.4.1.24693.100.4.1.2',
+                    'precision' => 1024,
+                ],
+            ],
+        ]);
+
+        $this->assertCount(1, $getCalls);
+        $this->assertSame(['.1.3.6.1.4.1.24693.100.4.1.1', '.1.3.6.1.4.1.24693.100.4.1.2'], $getCalls[0]['oids']);
+        $this->assertSame(SnmpOidOutput::Numeric, $getCalls[0]['oidFormat']);
+
+        // produces a single mempool row (not duplicated per numeric oid) with index '0'
+        $this->assertCount(1, $mempools);
+        $mempool = $mempools->first();
+        $this->assertSame('0', $mempool->mempool_index);
+        $this->assertSame('.1.3.6.1.4.1.24693.100.4.1.2', $mempool->mempool_free_oid);
+        $this->assertSame(1024000, $mempool->mempool_total);
+        $this->assertSame(409600, $mempool->mempool_free);
+        $this->assertSame(60.0, $mempool->mempool_perc);
+    }
+
+    public function testMempoolDiscoveryBatchesTextualScalarsIntoOneGet(): void
+    {
+        Cache::driver('device')->flush();
+
+        $device = new Device(['hostname' => '192.0.2.1']);
+        $device->device_id = 1;
+        DeviceCache::fake($device);
+        DeviceCache::setPrimary($device->device_id);
+
+        $getCalls = [];
+        $backend = $this->mock(SnmpBackendInterface::class);
+        $backend->shouldNotReceive('walk');
+        $backend->shouldReceive('get')->once()->andReturnUsing(
+            function (string $target, array $oids, SnmpConfig $config, SnmpQueryOptions $options) use (&$getCalls): SnmpResponse {
+                $getCalls[] = ['oids' => $oids, 'numericEnums' => $options->numericEnums];
+
+                return new SnmpResponse([
+                    'AXIS-VIDEO-MIB::deviceMemoryTotal.0' => '1000',
+                    'AXIS-VIDEO-MIB::deviceMemoryUsed.0' => '250',
+                ]);
+            }
+        );
+
+        $def = YamlDiscoveryDefinition::make(Mempool::class)
+            ->addField(new IndexField('index', 'mempool_index'))
+            ->addField(new LiteralField('type', 'mempool_type', 'axiscam'))
+            ->addField(new LiteralField('class', 'mempool_class', 'system'))
+            ->addField(new YamlDiscoveryField('precision', 'mempool_precision', 1))
+            ->addField(new YamlDiscoveryField('descr', 'mempool_descr', 'Memory'))
+            ->addField(new OidField('used', 'mempool_used'))
+            ->addField(new OidField('total', 'mempool_total', should_poll: false))
+            ->afterEach(function (Mempool $mempool): void {
+                $mempool->fillUsage($mempool->mempool_used, $mempool->mempool_total);
+            });
+
+        $mempools = $def->discover([
+            'data' => [
+                [
+                    'used' => 'AXIS-VIDEO-MIB::deviceMemoryUsed.0',
+                    'used_num_oid' => '.1.3.6.1.4.1.368.4.1.100.1.3.0',
+                    'total' => 'AXIS-VIDEO-MIB::deviceMemoryTotal.0',
+                    'precision' => 1024,
+                ],
+            ],
+        ]);
+
+        $this->assertCount(1, $getCalls);
+        $this->assertSame(['AXIS-VIDEO-MIB::deviceMemoryTotal.0', 'AXIS-VIDEO-MIB::deviceMemoryUsed.0'], $getCalls[0]['oids']);
+        $this->assertFalse($getCalls[0]['numericEnums']);
+
+        $this->assertCount(1, $mempools);
+        $this->assertSame('0', $mempools->first()->mempool_index);
+        $this->assertSame(25.0, $mempools->first()->mempool_perc);
+    }
+}

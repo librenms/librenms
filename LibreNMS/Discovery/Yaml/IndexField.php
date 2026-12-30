@@ -33,7 +33,11 @@ use LibreNMS\Util\Oid;
 
 class IndexField extends YamlDiscoveryField
 {
-    public function calculateValue(array $yaml, array $data, string $index, int $count): void
+    /**
+     * @param  array<string, mixed>  $yaml
+     * @param  YamlSnmpData|array<int|string, mixed>  $data
+     */
+    public function calculateValue(array $yaml, YamlSnmpData|array $data, string $index, int $count): void
     {
         if (array_key_exists($this->key, $yaml)) {
             parent::calculateValue($yaml, $data, $index, $count);

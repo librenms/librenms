@@ -23,6 +23,7 @@
 
 namespace LibreNMS\OS;
 
+use LibreNMS\Discovery\Yaml\YamlSnmpData;
 use LibreNMS\OS;
 use SnmpQuery;
 
@@ -33,9 +34,8 @@ class Drac extends OS
 
     /**
      * @param  array<string, array{data?: list<array<string, mixed>>}>  $yaml
-     * @return array<string, array<int|string, mixed>|string>
      */
-    protected function walkSensorYaml(array $yaml): array
+    protected function walkSensorYaml(array $yaml): YamlSnmpData
     {
         // a rack iDRAC has no chassis status and it can take longer than the timeout to say so
         if ($this->isIdrac()) {

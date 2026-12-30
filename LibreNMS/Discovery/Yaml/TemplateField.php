@@ -38,9 +38,9 @@ class TemplateField extends YamlDiscoveryField
 {
     /**
      * @param  array<string, mixed>  $yaml
-     * @param  array<int|string, mixed>  $data
+     * @param  YamlSnmpData|array<int|string, mixed>  $data
      */
-    public function calculateValue(array $yaml, array $data, string $index, int $count): void
+    public function calculateValue(array $yaml, YamlSnmpData|array $data, string $index, int $count): void
     {
         $value = $yaml[$this->key] ?? $this->default;
 

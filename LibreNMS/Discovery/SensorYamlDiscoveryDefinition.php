@@ -32,6 +32,7 @@ use LibreNMS\Discovery\Yaml\LiteralField;
 use LibreNMS\Discovery\Yaml\SensorValueField;
 use LibreNMS\Discovery\Yaml\TemplateField;
 use LibreNMS\Discovery\Yaml\YamlDiscoveryField;
+use LibreNMS\Discovery\Yaml\YamlSnmpData;
 use LibreNMS\Enum\SensorCategory;
 use LibreNMS\Enum\SensorType;
 use LibreNMS\Util\Number;
@@ -86,9 +87,9 @@ class SensorYamlDiscoveryDefinition extends YamlDiscoveryDefinition
      * @param  array<string, mixed>|string  $row
      * @param  array<string, mixed>  $yamlItem
      * @param  array<string, mixed>  $yaml
-     * @param  array<int|string, mixed>  $fetchedData
+     * @param  YamlSnmpData|array<int|string, mixed>  $fetchedData
      */
-    protected function canSkipItem(array|string $row, int|string $index, array $yamlItem, array $yaml, array $fetchedData): bool
+    protected function canSkipItem(array|string $row, int|string $index, array $yamlItem, array $yaml, YamlSnmpData|array $fetchedData): bool
     {
         [$value] = SensorValueField::parse(SensorValueField::raw($yamlItem, $row), $this->type, $yamlItem);
 
