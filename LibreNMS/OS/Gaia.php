@@ -90,43 +90,21 @@ class Gaia extends \LibreNMS\OS implements OSPolling
     {
         $ips = parent::discoverIpv4Addresses();
 
-        $vsids = SnmpQuery::walk('CHECKPOINT-MIB::svnNetIfVsid')->throwIfConnectionError()->values();
-        if (collect($vsids)->min() < 1) {
+        // on VSID 0 the cluster IPs are shared VIPs, keep the own addresses of the member
+        if (collect(SnmpQuery::walk('CHECKPOINT-MIB::svnNetIfVsid')->throwIfConnectionError()->values())->min() < 1) {
             return $ips;
         }
 
-        $clusterIps = $this->discoverClusterIps();
-        $clusterPortIds = $clusterIps->pluck('port_id')->all();
+        $clusterIps = SnmpQuery::walk('CHECKPOINT-MIB::haClusterIpTable')->throwIfConnectionError()
+            ->mapTable(fn (array $data): Ipv4Address => new Ipv4Address([
+                'port_id' => PortCache::getIdFromIfName($data['CHECKPOINT-MIB::haClusterIpIfName'] ?? '', $this->getDevice()),
+                'ipv4_address' => $data['CHECKPOINT-MIB::haClusterIpAddr'] ?? '0.0.0.0',
+                'ipv4_prefixlen' => $data['CHECKPOINT-MIB::haClusterIpNetMask'] ?? '',
+                'context_name' => '',
+            ]))
+            ->filter(fn (Ipv4Address $ip): bool => $ip->port_id && $ip->ipv4_address !== '0.0.0.0');
 
-        return $ips->reject(fn (Ipv4Address $ip): bool => $ip->context_name === '' && in_array($ip->port_id, $clusterPortIds, true))
+        return $ips->reject(fn (Ipv4Address $ip): bool => $ip->context_name === '' && $clusterIps->contains('port_id', $ip->port_id))
             ->merge($clusterIps);
-    }
-
-    /**
-     * @return Collection<int, Ipv4Address>
-     */
-    private function discoverClusterIps(): Collection
-    {
-        return SnmpQuery::walk('CHECKPOINT-MIB::haClusterIpTable')
-            ->throwIfConnectionError()
-            ->mapTable(function (array $data): ?Ipv4Address {
-                $ifName = $data['CHECKPOINT-MIB::haClusterIpIfName'] ?? null;
-                $addr = $data['CHECKPOINT-MIB::haClusterIpAddr'] ?? null;
-                if (! $ifName || ! $addr || $addr === '0.0.0.0') {
-                    return null;
-                }
-
-                $port_id = PortCache::getIdFromIfName($ifName, $this->getDevice());
-                if (! $port_id) {
-                    return null;
-                }
-
-                return new Ipv4Address([
-                    'port_id' => $port_id,
-                    'ipv4_address' => $addr,
-                    'ipv4_prefixlen' => $data['CHECKPOINT-MIB::haClusterIpNetMask'] ?? '',
-                    'context_name' => '',
-                ]);
-            })->filter();
     }
 }
