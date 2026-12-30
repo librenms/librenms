@@ -18,13 +18,13 @@ modules:
             -
                 oid: TB-MIB::tbHostTable
                 percent_used: TB-MIB::tbHostMemoryUsedPercentage
-                descr: 'Memory'
+                descr: 'Host {{ TB-MIB::tbHostName }} Memory'
             -
                 oid: TB-MIB::tbHostTable
                 percent_used: TB-MIB::tbHostSwapUsedPercentage
                 index: 'swap.{{ $index }}'
                 class: swap
-                descr: 'Swap'
+                descr: 'Host {{ TB-MIB::tbHostName }} Swap'
     sensors:
         temperature:
             data:

@@ -11,15 +11,18 @@ use SnmpQuery;
 class Toolpack extends OS
 {
     /** Part number prefix => model */
-    private const MODELS = [
+    private const array MODELS = [
         '500-0810' => 'Tmedia TMG800',
     ];
 
+    /**
+     * Hardware and serial come from the first entry of tbHwIdentTable. Its index
+     * is <unit serial>.<n>, so yaml can not fetch it with a fixed oid.
+     */
     public function discoverOS(Device $device): void
     {
-        parent::discoverOS($device); // yaml
+        parent::discoverOS($device);
 
-        // indexed by <unit serial>.<n>, yaml can not fetch it with a fixed oid
         $ident = SnmpQuery::walk('TB-MIB::tbHwIdentTable')->table(2);
 
         foreach ($ident as $unit) {
@@ -35,7 +38,7 @@ class Toolpack extends OS
                     $device->serial = (string) $serial;
                 }
 
-                return; // first unit
+                return;
             }
         }
     }
