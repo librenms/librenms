@@ -1,0 +1,92 @@
+-- *****************************************************************
+-- ORION-SMI.mib: ORION-SMI
+--                Orion Enterprise Structure of Management Information
+--
+-- March 2002, Wuzg
+-- 
+-- Copyright (c) 2002 by NAG LLC.
+-- All rights reserved.
+-- 
+-- *****************************************************************
+--
+
+ORION-SMI DEFINITIONS ::= BEGIN
+
+IMPORTS
+        MODULE-IDENTITY,
+        OBJECT-IDENTITY,
+        enterprises
+                FROM SNMPv2-SMI;
+
+-- Orion Snmpagent Enterprise Specific Objects
+   orion          OBJECT IDENTIFIER ::= { enterprises 41970 }
+
+   products        OBJECT IDENTIFIER ::= { orion 1 }
+
+   switch          OBJECT IDENTIFIER ::= { products 1 }
+   
+switchMib MODULE-IDENTITY
+        LAST-UPDATED "200203190000Z"
+        ORGANIZATION "NAG LLC."
+        CONTACT-INFO
+                " 
+                Tel: +7 (343) 379-98-38 
+
+                E-mail: support@nag.ru"
+        DESCRIPTION
+                "The Structure of Management Information for the
+                 Orion enterprise."
+        REVISION      "200203190000Z"
+        DESCRIPTION
+                "Initial version of this MIB module."
+        ::= { switch 10 }        
+
+orionSwitchProducts OBJECT-IDENTITY
+        STATUS  current
+        DESCRIPTION
+                "orionSwitchProducts is the root OBJECT IDENTIFIER from
+                which sysObjectID values are assigned for switch.  Actual
+                values are defined in ORION-PRODUCTS-MIB."
+        ::= { switchMib 1 }
+
+orionMgmt OBJECT-IDENTITY
+        STATUS  current
+        DESCRIPTION
+                "orionMgmt is the main subtree for those functional mib."
+        ::= { switchMib 2 }
+
+orionAgentCapability OBJECT-IDENTITY
+        STATUS  current
+        DESCRIPTION
+                "orionAgentCapability provides a root object identifier
+                from which AGENT-CAPABILITIES values may be assigned."
+        ::= { switchMib 3 }
+
+orionModules OBJECT-IDENTITY
+        STATUS  current
+        DESCRIPTION
+                "orionModules provides a root object identifier
+                from which MODULE-IDENTITY values may be assigned."
+        ::= { switchMib 4 }
+        
+orionExperiment OBJECT-IDENTITY
+        STATUS  current
+        DESCRIPTION
+                "orionExperiment provides a root object identifier
+                from which experimental mibs may be temporarily
+                based.  mibs are typicially based here if they
+                fall in one of two categories
+                1) are IETF work-in-process mibs which have not
+                been assigned a permanent object identifier by
+                the IANA.
+                2) are orion work-in-process which has not been
+                assigned a permanent object identifier by the
+                orion assigned number authority, typicially because
+                the mib is not ready for deployment.
+
+                NOTE WELL:  support for mibs in the orionExperiment
+                subtree will be deleted when a permanent object
+                identifier assignment is made."
+        ::= { switchMib 5 }
+ 
+END

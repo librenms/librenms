@@ -6,10 +6,18 @@
             "type": "string",
             "pattern": "^[A-Za-z][\\w-]+::[a-zA-Z][\\w-]*(\\.\"?\\w[\\w-]*\"?)*$"
         },
+        "scalar_mib_oid": {
+            "type": "string",
+            "pattern": "^[A-Za-z][\\w-]+::[a-zA-Z][\\w-]*(\\.\\d+)+$"
+        },
+        "numeric_oid": {
+            "type": "string",
+            "pattern": "^\\.\\d+(\\.\\d+)+$"
+        },
         "oid": {
             "oneOf": [
                 {"$ref": "#/$defs/mib_oid"},
-                {"type": "string", "pattern": "^\\.\\d+(\\.\\d+)+$"}
+                {"$ref": "#/$defs/numeric_oid"}
             ]
         }
     }

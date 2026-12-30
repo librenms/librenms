@@ -199,7 +199,7 @@ class Schema
         $relationships = $this->getTableRelationships();
 
         d_echo('Starting Tables: ' . json_encode($tables) . PHP_EOL);
-        if (! empty($history)) {
+        if ($history !== []) {
             $tables = array_diff($tables, $history);
             d_echo('Filtered Tables: ' . json_encode($tables) . PHP_EOL);
         }

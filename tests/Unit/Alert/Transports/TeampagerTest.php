@@ -48,7 +48,7 @@ final class TeampagerTest extends TestCase
         /** @var Device $mock_device */
         $mock_device = Device::factory()->make();
 
-        $this->transport()->deliverAlert(AlertData::testData($mock_device));
+        $this->transport()->deliver(AlertData::testData($mock_device));
 
         Http::assertSent(fn (Request $request): bool => $request->url() === self::URL
             && $request->method() === 'POST'
@@ -56,7 +56,7 @@ final class TeampagerTest extends TestCase
             && $request->data() === [
                 'summary' => 'Testing transport from LibreNMS',
                 'message' => 'This is a test alert',
-                'dedupKey' => 'librenms-000',
+                'dedupKey' => 'librenms-0',
                 'status' => 'firing',
             ]);
     }
@@ -69,13 +69,12 @@ final class TeampagerTest extends TestCase
 
         /** @var Device $mock_device */
         $mock_device = Device::factory()->make();
-        $alert_data = AlertData::testData($mock_device);
-        $alert_data['state'] = AlertState::RECOVERED;
+        $alert_data = AlertData::testData($mock_device, ['state' => AlertState::RECOVERED]);
 
-        $this->transport()->deliverAlert($alert_data);
+        $this->transport()->deliver($alert_data);
 
         Http::assertSent(fn (Request $request): bool => $request->data()['status'] === 'resolved'
-            && $request->data()['dedupKey'] === 'librenms-000');
+            && $request->data()['dedupKey'] === 'librenms-0');
     }
 
     public function testAcknowledgedIsNotSent(): void
@@ -84,10 +83,9 @@ final class TeampagerTest extends TestCase
 
         /** @var Device $mock_device */
         $mock_device = Device::factory()->make();
-        $alert_data = AlertData::testData($mock_device);
-        $alert_data['state'] = AlertState::ACKNOWLEDGED;
+        $alert_data = AlertData::testData($mock_device, ['state' => AlertState::ACKNOWLEDGED]);
 
-        $this->assertTrue($this->transport()->deliverAlert($alert_data));
+        $this->assertTrue($this->transport()->deliver($alert_data));
 
         Http::assertNothingSent();
     }
@@ -103,7 +101,7 @@ final class TeampagerTest extends TestCase
         /** @var Device $mock_device */
         $mock_device = Device::factory()->make();
 
-        $this->transport()->deliverAlert(AlertData::testData($mock_device));
+        $this->transport()->deliver(AlertData::testData($mock_device));
     }
 
     private function transport(): Transport\Teampager
