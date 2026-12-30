@@ -3,10 +3,12 @@
 namespace LibreNMS\OS;
 
 use App\Models\Sensor;
+use App\Models\StateTranslation;
 use Illuminate\Support\Collection;
 use LibreNMS\Device\WirelessSensor;
 use LibreNMS\Discovery\DiscoversSensors;
 use LibreNMS\Enum\SensorType;
+use LibreNMS\Enum\Severity;
 use LibreNMS\Enum\WirelessSensorType;
 use LibreNMS\Interfaces\Discovery\OSDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessDistanceDiscovery;
@@ -152,15 +154,6 @@ class AirosAfLtu extends OS implements
         }
 
         $station = $stations[$index];
-        $states = [
-            ['value' => 1, 'generic' => 2, 'descr' => '1X (QPSK+SFBC)'],
-            ['value' => 2, 'generic' => 2, 'descr' => '2X (QPSK)'],
-            ['value' => 4, 'generic' => 1, 'descr' => '4X (16QAM)'],
-            ['value' => 6, 'generic' => 1, 'descr' => '6X (64QAM)'],
-            ['value' => 8, 'generic' => 0, 'descr' => '8X (256QAM)'],
-            ['value' => 10, 'generic' => 0, 'descr' => '10X (1024QAM)'],
-            ['value' => 12, 'generic' => 0, 'descr' => '12X (4096QAM)'],
-        ];
 
         if (isset($station['UBNT-AFLTU-MIB::afLTUStaTxRate'])) {
             $sensors->push(new Sensor([
@@ -170,7 +163,15 @@ class AirosAfLtu extends OS implements
                 'sensor_type' => 'afLTUStaTxRate',
                 'sensor_descr' => 'TX Modulation Rate',
                 'sensor_current' => $station['UBNT-AFLTU-MIB::afLTUStaTxRate'],
-            ])->withStates($states));
+            ])->withStates([
+                StateTranslation::define('1X (QPSK+SFBC)', 1, Severity::Error),
+                StateTranslation::define('2X (QPSK)', 2, Severity::Error),
+                StateTranslation::define('4X (16QAM)', 4, Severity::Warning),
+                StateTranslation::define('6X (64QAM)', 6, Severity::Warning),
+                StateTranslation::define('8X (256QAM)', 8, Severity::Ok),
+                StateTranslation::define('10X (1024QAM)', 10, Severity::Ok),
+                StateTranslation::define('12X (4096QAM)', 12, Severity::Ok),
+            ]));
         }
 
         if (isset($station['UBNT-AFLTU-MIB::afLTUStaRxRate'])) {
@@ -181,7 +182,15 @@ class AirosAfLtu extends OS implements
                 'sensor_type' => 'afLTUStaRxRate',
                 'sensor_descr' => 'RX Modulation Rate',
                 'sensor_current' => $station['UBNT-AFLTU-MIB::afLTUStaRxRate'],
-            ])->withStates($states));
+            ])->withStates([
+                StateTranslation::define('1X (QPSK+SFBC)', 1, Severity::Error),
+                StateTranslation::define('2X (QPSK)', 2, Severity::Error),
+                StateTranslation::define('4X (16QAM)', 4, Severity::Warning),
+                StateTranslation::define('6X (64QAM)', 6, Severity::Warning),
+                StateTranslation::define('8X (256QAM)', 8, Severity::Ok),
+                StateTranslation::define('10X (1024QAM)', 10, Severity::Ok),
+                StateTranslation::define('12X (4096QAM)', 12, Severity::Ok),
+            ]));
         }
 
         return $sensors;
