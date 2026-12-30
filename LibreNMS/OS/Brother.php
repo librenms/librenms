@@ -79,9 +79,7 @@ class Brother extends Shared\Printer implements OSDiscovery
     public function discoverPrinterSupplies(): Collection
     {
         $supplies = parent::discoverPrinterSupplies();
-        $levels = $this->getMaintenanceLevels($supplies)
-            ?? $this->getDevice()->printerSupplies->filter(fn (PrinterSupply $supply): bool => $this->getMaintenanceCode($supply) !== null)
-                ->mapWithKeys(fn (PrinterSupply $supply): array => [$supply->getCompositeKey() => $supply->supply_current])->all();
+        $levels = $this->getMaintenanceLevels($supplies) ?? $this->getStoredLevels();
 
         return $this->fillLevels($supplies, $levels);
     }
@@ -90,10 +88,25 @@ class Brother extends Shared\Printer implements OSDiscovery
     {
         $levels = $this->getMaintenanceLevels($supplies);
         if ($levels === null) {
-            return parent::pollPrinterSupplies($supplies->filter(fn (PrinterSupply $supply): bool => $this->getMaintenanceCode($supply) === null));
+            $supplies = $supplies->reject($this->hasMaintenanceCode(...));
         }
 
-        return $this->fillLevels(parent::pollPrinterSupplies($supplies), $levels);
+        return $this->fillLevels(parent::pollPrinterSupplies($supplies), $levels ?? []);
+    }
+
+    protected function getTonerLevel(?string $raw_value, int $capacity): int|float|false
+    {
+        if (Str::contains($this->getDevice()->hardware ?? '', 'MFC-L8850')) {
+            return parent::getTonerLevel($raw_value, $capacity);
+        }
+
+        return match ($raw_value) {
+            '0' => 100,
+            '1' => 5,
+            '2' => 0,
+            '3' => 1,
+            default => parent::getTonerLevel($raw_value, $capacity),
+        };
     }
 
     /**
@@ -123,6 +136,22 @@ class Brother extends Shared\Printer implements OSDiscovery
         return $codes->intersect(array_keys($values))
             ->map(fn (string $code): float => Number::calculatePercent(hexdec($values[$code]), 10000, 0))
             ->all();
+    }
+
+    /**
+     * @return array<string, int> by the composite key of the supply
+     */
+    private function getStoredLevels(): array
+    {
+        return $this->getDevice()->printerSupplies
+            ->filter($this->hasMaintenanceCode(...))
+            ->mapWithKeys(fn (PrinterSupply $supply): array => [$supply->getCompositeKey() => $supply->supply_current])
+            ->all();
+    }
+
+    private function hasMaintenanceCode(PrinterSupply $supply): bool
+    {
+        return $this->getMaintenanceCode($supply) !== null;
     }
 
     private function getMaintenanceCode(PrinterSupply $supply): ?string

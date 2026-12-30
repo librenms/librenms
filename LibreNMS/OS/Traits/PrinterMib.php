@@ -118,11 +118,7 @@ trait PrinterMib
             // Ricoh - TONERCurLevel
             if (empty($raw_toner)) {
                 $supply_oid = ".1.3.6.1.4.1.367.3.2.1.2.24.1.1.5.$last_index";
-                $raw_toner = SnmpQuery::context($context)->get($supply_oid)->value();
-                if ($raw_toner === '' && $this->getName() === 'brother') {
-                    // Preserve legacy Brother handling when this vendor fallback OID is absent.
-                    $raw_toner = '0';
-                }
+                $raw_toner = SnmpQuery::context($context)->get($supply_oid)->value() ?: '0';
             }
 
             // Ricoh - TONERNameLocal
@@ -217,11 +213,11 @@ trait PrinterMib
     }
 
     /**
-     * @param  int|string  $raw_value  The value returned from snmp
+     * @param  string|null  $raw_value  The value returned from snmp
      * @param  int  $capacity  the normalized capacity
-     * @return int|float|bool the toner level as a percentage
+     * @return int|float|false the toner level as a percentage, false when unknown
      */
-    private function getTonerLevel($raw_value, $capacity): int|bool|float
+    protected function getTonerLevel(?string $raw_value, int $capacity): int|float|false
     {
         // -3 means some toner is left
         if ($raw_value == '-3') {
@@ -243,35 +239,22 @@ trait PrinterMib
             if ($raw_value == '-100') {
                 return 0;
             }
-        } elseif ($this->getName() == 'brother') {
-            if (! Str::contains($this->getDevice()->hardware ?? '', 'MFC-L8850')) {
-                switch ($raw_value) {
-                    case '0':
-                        return 100;
-                    case '1':
-                        return 5;
-                    case '2':
-                        return 0;
-                    case '3':
-                        return 1;
-                }
-            }
         }
 
-        return Number::calculatePercent($raw_value, $capacity, 0);
+        return Number::calculatePercent((int) $raw_value, $capacity, 0);
     }
 
     /**
-     * @param  int  $raw_capacity  The value return from snmp
+     * @param  string  $raw_capacity  The value returned from snmp
      * @return int normalized capacity value
      */
-    private static function getTonerCapacity($raw_capacity)
+    private static function getTonerCapacity(string $raw_capacity): int
     {
         // unknown or unrestricted capacity, assume 100
-        if (empty($raw_capacity) || $raw_capacity < 0) {
+        if ($raw_capacity <= 0) {
             return 100;
         }
 
-        return $raw_capacity;
+        return (int) $raw_capacity;
     }
 }
