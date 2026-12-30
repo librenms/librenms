@@ -28,7 +28,10 @@ namespace LibreNMS\OS;
 
 use App\Models\Device;
 use App\Models\EntPhysical;
+use App\Models\Sensor;
 use Illuminate\Support\Collection;
+use LibreNMS\Discovery\DiscoversSensors;
+use LibreNMS\Enum\SensorType;
 use SnmpQuery;
 
 class Schleifenbauer extends \LibreNMS\OS
@@ -52,6 +55,81 @@ class Schleifenbauer extends \LibreNMS\OS
         if (! empty($data[$oids['build']])) {
             $device->version = trim("$device->version ({$data[$oids['build']]})");
         }
+    }
+
+    /**
+     * The metered outlets of the first unit, the inputs are in the yaml.
+     * In PHP because the yaml would walk the outlets of all units, that can crash the discovery of a large databus ring.
+     *
+     * @return Collection<int, Sensor>
+     */
+    #[DiscoversSensors('metered-outlets', SensorType::Current, SensorType::Power, SensorType::PowerConsumed, SensorType::PowerFactor, SensorType::Voltage)]
+    protected function discoverMeteredOutletSensors(): Collection
+    {
+        $sensors = new Collection;
+        $unit = array_first(SnmpQuery::walk('SCHLEIFENBAUER-DATABUS-MIB::sdbMgmtCtrlDevUnitAddress')->throwIfConnectionError()->values());
+        if (! is_numeric($unit)) {
+            return $sensors;
+        }
+
+        // numeric, the MIB rejects the unit address 0 that some devices have
+        $base = '.1.3.6.1.4.1.31034.12.1.1.2';
+        $outlets = SnmpQuery::numeric()->walk([
+            "$base.7.2.1.2.$unit", // sdbDevOutMtKWhTotal
+            "$base.7.2.1.4.$unit", // sdbDevOutMtPowerFactor
+            "$base.7.2.1.5.$unit", // sdbDevOutMtActualCurrent
+            "$base.7.2.1.7.$unit", // sdbDevOutMtActualVoltage
+            "$base.7.2.1.10.$unit", // sdbDevOutMtPowerVoltAmpere
+        ])->throwIfConnectionError()->groupByIndex();
+        if (empty($outlets)) {
+            return $sensors;
+        }
+
+        $serial = SnmpQuery::numeric()->get("$base.1.1.1.6.$unit")->throwIfConnectionError()->value(); // sdbDevIdSerialNumber
+        $maximumLoad = SnmpQuery::numeric()->get("$base.2.1.1.6.$unit")->value(); // sdbDevCfMaximumLoad
+        $details = SnmpQuery::numeric()->walk([
+            "$base.7.1.1.2.$unit", // sdbDevOutName
+            "$base.7.2.1.8.$unit", // sdbDevOutMtMaxAmps
+        ])->values();
+
+        foreach ($outlets as $outlet => $values) {
+            $name = $details["$base.7.1.1.2.$unit.$outlet"] ?? '';
+            $maxAmps = $details["$base.7.2.1.8.$unit.$outlet"] ?? null;
+
+            // class, oid, descr, divisor, entPhysicalIndex suffix, low limit, high warning limit, high limit
+            foreach ([
+                [SensorType::Voltage, "$base.7.2.1.7.$unit.$outlet", 'Voltage', 100, 110, null, null, null],
+                [SensorType::Current, "$base.7.2.1.5.$unit.$outlet", 'RMS Current', 100, 120, null, is_numeric($maxAmps) ? $maxAmps / 100 : null, is_numeric($maximumLoad) ? $maximumLoad : null],
+                [SensorType::Power, "$base.7.2.1.10.$unit.$outlet", 'Apparent Power', 1, 130, null, null, null],
+                [SensorType::PowerConsumed, "$base.7.2.1.2.$unit.$outlet", 'Lifetime kWh Total', 1, 140, 0, null, 16777215],
+                [SensorType::PowerFactor, "$base.7.2.1.4.$unit.$outlet", 'Power Factor', 10000, 150, 0, null, 1],
+            ] as [$type, $oid, $descr, $divisor, $entitySuffix, $lowLimit, $warnLimit, $highLimit]) {
+                $value = $values[$oid] ?? null;
+                if (! is_numeric($value)) {
+                    continue;
+                }
+
+                $sensors->push(new Sensor([
+                    'poller_type' => 'snmp',
+                    'sensor_class' => $type->value,
+                    'sensor_oid' => $oid,
+                    'sensor_index' => "$serial Outlet $outlet",
+                    'sensor_type' => 'schleifenbauer',
+                    'sensor_descr' => $name ?: "$serial Outlet $outlet $descr",
+                    'sensor_divisor' => $divisor,
+                    'sensor_multiplier' => 1,
+                    'sensor_limit_low' => $lowLimit,
+                    'sensor_limit_low_warn' => null,
+                    'sensor_limit_warn' => $warnLimit,
+                    'sensor_limit' => $highLimit,
+                    'sensor_current' => $value / $divisor,
+                    // the index discoverEntityPhysical() gives the sensor
+                    'entPhysicalIndex' => $unit * 1000000 + 200000 + $outlet * 1000 + $entitySuffix,
+                ]));
+            }
+        }
+
+        return $sensors;
     }
 
     public function discoverEntityPhysical(): Collection
