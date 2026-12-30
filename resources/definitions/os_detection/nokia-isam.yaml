@@ -13,6 +13,9 @@ discovery:
             - .1.3.6.1.4.1.637.61
 mib_dir: nokia
 ports:
+    include:
+        ifName:
+            - '/^system$/'
     exclude:
         ifType:
             - aluGponOnu
