@@ -44,13 +44,9 @@ class Luminato extends Generic
             ? ['TELESTE-LUMINATO-MIB::transBitrate', '.1.3.6.1.4.1.3715.17.3.3.1.2']
             : ['TELESTE-LUMINATO-MIB::transBitrateMax', '.1.3.6.1.4.1.3715.17.3.3.1.4'];
 
-        $interfaces = SnmpQuery::enumStrings()->walk([
-            'TELESTE-LUMINATO-MIB::ifExtTable',
-            $bitrate,
-        ])->throwIfConnectionError()->valuesByIndex();
         $modules = SnmpQuery::walk('ENTITY-MIB::entPhysicalDescr')->throwIfConnectionError()->pluck();
 
-        foreach ($interfaces as $index => $interface) {
+        foreach (SnmpQuery::enumStrings()->walk(['TELESTE-LUMINATO-MIB::ifExtTable', $bitrate])->throwIfConnectionError()->valuesByIndex() as $index => $interface) {
             if (($interface['TELESTE-LUMINATO-MIB::ifExtDirection'] ?? null) !== 'output') {
                 continue;
             }
