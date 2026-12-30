@@ -29,6 +29,7 @@ namespace LibreNMS\OS;
 use App\Facades\PortCache;
 use App\Models\Ipv4Address;
 use App\Models\Sensor;
+use App\Models\StateTranslation;
 use App\Models\Transceiver;
 use Brick\Math\BigInteger;
 use DateTime;
@@ -36,6 +37,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\Discovery\DiscoversSensors;
 use LibreNMS\Enum\SensorType;
+use LibreNMS\Enum\Severity;
 use LibreNMS\Exceptions\DataSourceUnavailable;
 use LibreNMS\Exceptions\SnmpConnectionException;
 use LibreNMS\Exceptions\SnmpException;
@@ -175,31 +177,95 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery, OspfContext, Tr
     }
 
     /**
-     * Adds the CLI names of the slots and the shelf of the boards for the yaml, by slot id.
+     * In PHP because the CLI names of the slots and the name of the shelf are not in the MIB.
      *
-     * @param  array<string, array{data?: list<array<string, mixed>>}>  $yaml
-     * @return array<string, array<int|string, mixed>>
+     * @return Collection<int, Sensor>
      */
-    protected function walkSensorYaml(array $yaml): array
+    #[DiscoversSensors('boards', SensorType::State, SensorType::Temperature)]
+    protected function discoverBoardSensors(): Collection
     {
-        $walked = parent::walkSensorYaml($yaml);
-
+        $boards = SnmpQuery::walk('ASAM-EQUIP-MIB::eqptBoardTable')->throwIfConnectionError()->valuesByIndex();
+        $temperatures = SnmpQuery::walk('ASAM-EQUIP-MIB::eqptBoardThermalSensorTable')->throwIfConnectionError()->valuesByIndex();
         $slotNames = $this->slotNames();
-        $shelf = $this->shelfName();
-        $boards = SnmpQuery::walk([
-            'ASAM-EQUIP-MIB::eqptBoardContainerId',
-            'ASAM-EQUIP-MIB::eqptBoardIfSlotId',
-        ])->throwIfConnectionError()->table(1);
+        $states = $this->boardStates();
+        $sensors = new Collection;
+
         foreach ($boards as $slot => $board) {
-            $walked['nokiaIsamSlot'][$slot] = $slotNames[$slot] ?? $slot;
-            $walked['nokiaIsamBoardGroup'][$slot] = '';
-            if (isset($board['ASAM-EQUIP-MIB::eqptBoardContainerId'])) {
-                $rack = $board['ASAM-EQUIP-MIB::eqptBoardContainerId'] >> 4; // holder id: rack << 4 | shelf
-                $walked['nokiaIsamBoardGroup'][$slot] = $rack > 1 ? "Remote Shelf: $rack" : $shelf;
+            $planned = $board['ASAM-EQUIP-MIB::eqptSlotPlannedType'] ?? '';
+            $actual = $board['ASAM-EQUIP-MIB::eqptSlotActualType'] ?? '';
+            $error = $board['ASAM-EQUIP-MIB::eqptBoardOperError'] ?? 0;
+            if ($error == 0 || ($planned === 'NOT_PLANNED' && $actual === 'EMPTY')) {
+                continue;
             }
+
+            $rack = ($board['ASAM-EQUIP-MIB::eqptBoardContainerId'] ?? 0) >> 4; // holder id: rack << 4 | shelf
+
+            $sensors->push(new Sensor([
+                'sensor_class' => 'state',
+                'sensor_oid' => ".1.3.6.1.4.1.637.61.1.23.3.1.7.$slot",
+                'sensor_index' => $slot,
+                'sensor_type' => 'eqptBoardOperError',
+                'sensor_descr' => ($slotNames[$slot] ?? $slot) . " $actual ($planned)",
+                'sensor_current' => $error,
+                'group' => match ($rack) {
+                    0 => null,
+                    1 => $this->shelfName(),
+                    default => "Remote Shelf: $rack",
+                },
+            ])->withStates($states));
         }
 
-        return $walked;
+        foreach ($temperatures as $index => $temperature) {
+            if (! isset($temperature['ASAM-EQUIP-MIB::eqptBoardThermalSensorActualTemperature'])) {
+                continue;
+            }
+
+            [$slot, $number] = explode('.', (string) $index);
+            $slotName = $slotNames[$slot] ?? $slot;
+
+            $sensors->push(new Sensor([
+                'sensor_class' => 'temperature',
+                'sensor_oid' => ".1.3.6.1.4.1.637.61.1.23.10.1.2.$index",
+                'sensor_index' => "$slotName.$number-temp",
+                'sensor_type' => 'nokia-isam',
+                'sensor_descr' => "$slotName Sensor $number",
+                'sensor_limit_warn' => $temperature['ASAM-EQUIP-MIB::eqptBoardThermalSensorTcaThresholdHigh'] ?? null,
+                'sensor_limit' => $temperature['ASAM-EQUIP-MIB::eqptBoardThermalSensorShutdownThresholdHigh'] ?? null,
+                'sensor_current' => $temperature['ASAM-EQUIP-MIB::eqptBoardThermalSensorActualTemperature'],
+            ]));
+        }
+
+        return $sensors;
+    }
+
+    /**
+     * @return list<StateTranslation>
+     */
+    private function boardStates(): array
+    {
+        return [
+            StateTranslation::define('no-error', 1, Severity::Ok),
+            StateTranslation::define('type-mismatch', 2, Severity::Warning),
+            StateTranslation::define('board-missing', 3, Severity::Error),
+            StateTranslation::define('board-installation-missing', 4, Severity::Error),
+            StateTranslation::define('no-planned-board', 5, Severity::Warning),
+            StateTranslation::define('waiting-for-sw', 6, Severity::Warning),
+            StateTranslation::define('init-boot-failed', 7, Severity::Error),
+            StateTranslation::define('init-download-failed', 8, Severity::Error),
+            StateTranslation::define('init-connection-failed', 9, Severity::Error),
+            StateTranslation::define('init-configuration-failed', 10, Severity::Error),
+            StateTranslation::define('board-reset-protection', 11, Severity::Warning),
+            StateTranslation::define('invalid-parameter', 12, Severity::Error),
+            StateTranslation::define('temperature-alarm', 13, Severity::Warning),
+            StateTranslation::define('tempshutdown', 14, Severity::Error),
+            StateTranslation::define('defense', 15, Severity::Warning),
+            StateTranslation::define('board-not-licensed', 16, Severity::Warning),
+            StateTranslation::define('sem-power-fail', 17, Severity::Error),
+            StateTranslation::define('sem-ups-fail', 18, Severity::Error),
+            StateTranslation::define('board-in-incompatible-slot', 19, Severity::Error),
+            StateTranslation::define('download-ongoing', 21, Severity::Warning),
+            StateTranslation::define('unknown-error', 255, Severity::Error),
+        ];
     }
 
     /**
@@ -241,14 +307,11 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery, OspfContext, Tr
                 ])->valuesByIndex()[$index] ?? [];
 
                 $sensors->push(new Sensor([
-                    'poller_type' => 'snmp',
                     'sensor_class' => 'dbm',
                     'sensor_oid' => ".1.3.6.1.4.1.637.61.1.56.5.1.$column.$index",
                     'sensor_index' => "$slotName$cageIndex-" . strtolower($direction),
                     'sensor_type' => 'nokia-isam',
                     'sensor_descr' => $slotName . ($positionBased ? $cageName : $cageIndex) . " $direction Power",
-                    'sensor_divisor' => 1,
-                    'sensor_multiplier' => 1,
                     'sensor_limit_low' => self::parseDbm($thresholds["{$threshold}AlmLow"] ?? null),
                     'sensor_limit_low_warn' => self::parseDbm($thresholds["{$threshold}WarnLow"] ?? null),
                     'sensor_limit_warn' => self::parseDbm($thresholds["{$threshold}WarnHigh"] ?? null),
