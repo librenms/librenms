@@ -4,33 +4,32 @@ declare(strict_types=1);
 
 namespace LibreNMS\Tests\Unit\Discovery;
 
-use App\Facades\DeviceCache;
-use App\Models\Device;
 use App\Models\Sensor;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Cache;
 use LibreNMS\Data\Source\Snmp\RawSnmpResponse;
-use LibreNMS\Data\Source\Snmp\SnmpBackendInterface;
 use LibreNMS\Data\Source\Snmp\SnmpQueryOptions;
 use LibreNMS\Data\Source\Snmp\SnmpResponse;
 use LibreNMS\Discovery\SensorYamlDiscoveryDefinition;
-use LibreNMS\Discovery\YamlDiscoveryDefinition;
+use LibreNMS\Discovery\Yaml\YamlSnmpData;
+use LibreNMS\Discovery\Yaml\YamlSnmpFetcher;
 use LibreNMS\Enum\SensorType;
 use LibreNMS\Enum\SnmpOidOutput;
 use LibreNMS\Exceptions\SnmpConnectionException;
 use LibreNMS\Polling\Method\Config\SnmpConfig;
 use LibreNMS\Tests\TestCase;
-use Mockery;
+use LibreNMS\Tests\Traits\FakesSnmpBackend;
 use Symfony\Component\Yaml\Yaml;
 
 final class SensorYamlDiscoveryTest extends TestCase
 {
+    use FakesSnmpBackend;
+
     public function testSensorTypeReplacesTheOsName(): void
     {
         $sensors = $this->discover(SensorType::Current, [
             ['oid' => 'TEST-MIB::current', 'value' => 'TEST-MIB::current', 'num_oid' => '.1.2.{{ $index }}', 'descr' => 'Legacy', 'sensor_type' => 'legacy'],
             ['oid' => 'TEST-MIB::current', 'value' => 'TEST-MIB::current', 'num_oid' => '.1.3.{{ $index }}', 'index' => 'b{{ $index }}', 'descr' => 'Yaml'],
-        ], ['TEST-MIB::current' => [1 => ['TEST-MIB::current' => 5]]]);
+        ], new YamlSnmpData(['TEST-MIB::current' => [1 => ['TEST-MIB::current' => 5]]]));
 
         $this->assertSame(['Legacy' => 'legacy', 'Yaml' => 'test-os'], $sensors->pluck('sensor_type', 'sensor_descr')->all());
     }
@@ -148,7 +147,7 @@ final class SensorYamlDiscoveryTest extends TestCase
             ],
         ];
 
-        $fetched = YamlDiscoveryDefinition::walkAll($sections);
+        $fetched = new YamlSnmpFetcher()->fetch($sections);
 
         $this->assertCount(1, $getCalls);
         $this->assertEqualsCanonicalizing([
@@ -251,7 +250,7 @@ final class SensorYamlDiscoveryTest extends TestCase
             ],
         ];
 
-        $fetched = YamlDiscoveryDefinition::walkAll($sections);
+        $fetched = new YamlSnmpFetcher()->fetch($sections);
 
         $this->assertSame(['ACME-MIB::fanTable'], $walkCalls);
         $this->assertCount(2, $getCalls);
@@ -352,7 +351,7 @@ final class SensorYamlDiscoveryTest extends TestCase
             ],
         ];
 
-        $fetched = YamlDiscoveryDefinition::walkAll($sections);
+        $fetched = new YamlSnmpFetcher()->fetch($sections);
 
         // Pass 1: primary numeric batch + primary textual batch
         // Pass 2: referenced numeric batch (excluding absent sensor's refs) + referenced textual batch (including zero-valued sensor's refs)
@@ -403,7 +402,7 @@ final class SensorYamlDiscoveryTest extends TestCase
             ],
         ];
 
-        $fetched = YamlDiscoveryDefinition::walkAll($sections);
+        $fetched = new YamlSnmpFetcher()->fetch($sections);
 
         $this->assertCount(2, $getCalls);
         $this->assertSame(SnmpOidOutput::Module, $getCalls[0]['oidFormat']);
@@ -420,7 +419,7 @@ final class SensorYamlDiscoveryTest extends TestCase
 
         $this->expectException(SnmpConnectionException::class);
 
-        YamlDiscoveryDefinition::walkAll([
+        new YamlSnmpFetcher()->fetch([
             'temperature' => [
                 'data' => [
                     [
@@ -459,7 +458,7 @@ final class SensorYamlDiscoveryTest extends TestCase
             ],
         ];
 
-        $fetched = YamlDiscoveryDefinition::walkAll($sections);
+        $fetched = new YamlSnmpFetcher()->fetch($sections);
 
         $this->assertSame([
             ['MIB-A::broken.0', 'MIB-A::good.0'],
@@ -506,7 +505,7 @@ final class SensorYamlDiscoveryTest extends TestCase
             ],
         ];
 
-        $fetched = YamlDiscoveryDefinition::walkAll($sections);
+        $fetched = new YamlSnmpFetcher()->fetch($sections);
 
         $this->assertSame([['ACME-MIB::temp.0']], $getCalls);
 
@@ -543,7 +542,7 @@ final class SensorYamlDiscoveryTest extends TestCase
             ],
         ];
 
-        $fetched = YamlDiscoveryDefinition::walkAll($sections);
+        $fetched = new YamlSnmpFetcher()->fetch($sections);
         $sensors = $this->discover(SensorType::Temperature, $sections['temperature']['data'], $fetched);
 
         $this->assertSame(['walked' => 42, 'scalar' => 42], $sensors->pluck('sensor_current', 'sensor_index')->all());
@@ -567,7 +566,7 @@ final class SensorYamlDiscoveryTest extends TestCase
             ],
         ];
 
-        $fetched = YamlDiscoveryDefinition::walkAll($sections);
+        $fetched = new YamlSnmpFetcher()->fetch($sections);
         $sensors = $this->discover(SensorType::Temperature, $sections['temperature']['data'], $fetched);
 
         $this->assertCount(1, $sensors);
@@ -594,7 +593,7 @@ final class SensorYamlDiscoveryTest extends TestCase
             ],
         ];
 
-        $fetched = YamlDiscoveryDefinition::walkAll($sections);
+        $fetched = new YamlSnmpFetcher()->fetch($sections);
         $sensors = $this->discover(SensorType::Load, $sections['load']['data'], $fetched);
 
         $this->assertSame(['.1.3.6.1.4.1.318.1.1.1.4.2.3.0' => 50], $sensors->pluck('sensor_current', 'sensor_index')->all());
@@ -614,7 +613,7 @@ final class SensorYamlDiscoveryTest extends TestCase
 
         foreach ($types as $type) {
             $items = array_values(array_filter($yaml[$type->value]['data'], fn (array $item): bool => isset($item['sensor_type'])));
-            foreach ($this->discover($type, $items, $walked) as $sensor) {
+            foreach ($this->discover($type, $items, YamlSnmpData::fromArray($walked)) as $sensor) {
                 $key = $sensor->sensor_type === 'apcUPS' ? '' : "$sensor->sensor_type ";
                 $result["$sensor->sensor_class $key$sensor->sensor_index $sensor->sensor_descr"] = $sensor->sensor_current;
             }
@@ -624,33 +623,10 @@ final class SensorYamlDiscoveryTest extends TestCase
     }
 
     /**
-     * @param  ?\Closure(string, string[], SnmpConfig, SnmpQueryOptions): SnmpResponse  $onGet
-     */
-    private function fakeSnmpBackend(?\Closure $onGet = null): Mockery\MockInterface&SnmpBackendInterface
-    {
-        Cache::driver('device')->flush();
-
-        $device = new Device(['hostname' => '192.0.2.1']);
-        $device->device_id = 1;
-        DeviceCache::fake($device);
-        DeviceCache::setPrimary($device->device_id);
-
-        $backend = $this->mock(SnmpBackendInterface::class);
-        if (! $onGet instanceof \Closure) {
-            $backend->shouldNotReceive('get');
-        } else {
-            $backend->shouldReceive('get')->andReturnUsing($onGet);
-        }
-
-        return $backend;
-    }
-
-    /**
      * @param  list<array<string, mixed>>  $items
-     * @param  array<string, array<int|string, mixed>|string>  $walked
      * @return Collection<int, Sensor>
      */
-    private function discover(SensorType $type, array $items, array $walked): Collection
+    private function discover(SensorType $type, array $items, YamlSnmpData $walked): Collection
     {
         return new SensorYamlDiscoveryDefinition($type)->discover(['data' => $items], [
             'poller_type' => 'snmp',

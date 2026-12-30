@@ -30,6 +30,7 @@ use App\Models\Sensor;
 use Illuminate\Support\Collection;
 use LibreNMS\Data\Source\Snmp\SnmpQueryOptions;
 use LibreNMS\Discovery\DiscoversSensors;
+use LibreNMS\Discovery\Yaml\YamlSnmpData;
 use LibreNMS\Enum\SensorType;
 use LibreNMS\Enum\SnmpQuickPrint;
 use LibreNMS\Enum\SnmpStringOutput;
@@ -43,9 +44,8 @@ class Avtech extends OS
 
     /**
      * @param  array<string, array{data?: list<array<string, mixed>>}>  $yaml
-     * @return array<string, array<int|string, mixed>|string>
      */
-    protected function walkSensorYaml(array $yaml): array
+    protected function walkSensorYaml(array $yaml): YamlSnmpData
     {
         // only load the mibs of the device's product
         $mibs = [];
@@ -61,7 +61,7 @@ class Avtech extends OS
         }
 
         if ($mibs === []) {
-            return [];
+            return new YamlSnmpData;
         }
 
         // some agents (RoomAlert 32S) return nothing when a walk starts at a scalar, so walk all products at once
@@ -81,15 +81,15 @@ class Avtech extends OS
             ->throwIfConnectionError()
             ->valuesByIndex();
 
-        $walked = [];
+        $data = new YamlSnmpData;
         foreach ($rows as $index => $row) {
             foreach ($row as $oid => $value) {
-                $walked[$oid][$index] = [$oid => $value];
-                $walked["$oid.$index"] = $value;
+                $data->addTableRow($oid, $index, [$oid => $value]);
+                $data->setScalar("$oid.$index", (string) $value);
             }
         }
 
-        return $walked;
+        return $data;
     }
 
     private function isProduct(int $product): bool

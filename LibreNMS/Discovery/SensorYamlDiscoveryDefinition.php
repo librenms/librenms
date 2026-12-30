@@ -32,6 +32,7 @@ use LibreNMS\Discovery\Yaml\LiteralField;
 use LibreNMS\Discovery\Yaml\SensorValueField;
 use LibreNMS\Discovery\Yaml\TemplateField;
 use LibreNMS\Discovery\Yaml\YamlDiscoveryField;
+use LibreNMS\Discovery\Yaml\YamlSnmpData;
 use LibreNMS\Enum\SensorCategory;
 use LibreNMS\Enum\SensorType;
 use LibreNMS\Util\Number;
@@ -83,14 +84,13 @@ class SensorYamlDiscoveryDefinition extends YamlDiscoveryDefinition
     /**
      * Skip rules are checked against the converted value, values without a number are skipped.
      *
-     * @param  array<string, mixed>|string  $row
+     * @param  array<string, mixed>  $row
      * @param  array<string, mixed>  $yamlItem
      * @param  array<string, mixed>  $yaml
-     * @param  array<int|string, mixed>  $fetchedData
      */
-    protected function canSkipItem(array|string $row, int|string $index, array $yamlItem, array $yaml, array $fetchedData): bool
+    protected function canSkipItem(array $row, int|string $index, array $yamlItem, array $yaml, YamlSnmpData $fetchedData): bool
     {
-        [$value] = SensorValueField::parse(SensorValueField::raw($yamlItem, $row), $this->type, $yamlItem);
+        [$value] = SensorValueField::parse($fetchedData->valueFor($yamlItem, $index), $this->type, $yamlItem);
 
         return $value === null || YamlDiscovery::canSkipItem($value, $index, $yamlItem, $yaml['options'] ?? [], $fetchedData);
     }

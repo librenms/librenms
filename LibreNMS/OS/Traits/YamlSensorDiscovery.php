@@ -30,7 +30,7 @@ use App\Models\Sensor;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use LibreNMS\Discovery\SensorYamlDiscoveryDefinition;
-use LibreNMS\Discovery\YamlDiscoveryDefinition;
+use LibreNMS\Discovery\Yaml\YamlSnmpData;
 use LibreNMS\Enum\SensorType;
 
 trait YamlSensorDiscovery
@@ -78,12 +78,8 @@ trait YamlSensorDiscovery
      * Walk the oids and get the scalars of the sensor yaml, the OS may add data for the yaml to use.
      *
      * @param  array<string, array{data?: list<array<string, mixed>>}>  $yaml
-     * @return array<string, array<int|string, mixed>|string>
      */
-    protected function walkSensorYaml(array $yaml): array
-    {
-        return YamlDiscoveryDefinition::walkAll($yaml, $this->yamlOids());
-    }
+    abstract protected function walkSensorYaml(array $yaml): YamlSnmpData;
 
     /**
      * The oids all modules of the discovery yaml walk
