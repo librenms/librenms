@@ -229,7 +229,7 @@ modules:
                     descr: '{{ HP-ICF-CHASSIS::hpicfSensorDescr }}'
                     index: 'icfPowerSupplySensor.{{ $index }}'
                     state_name: icfPowerSupplySensor
-                    states:
+                    states: &hpicfSensorStatus
                         - { descr: unknown, value: 1, generic: 3 }
                         - { descr: bad, value: 2, generic: 2 }
                         - { descr: warning, value: 3, generic: 1 }
@@ -247,12 +247,7 @@ modules:
                     descr: '{{ HP-ICF-CHASSIS::hpicfSensorDescr }}'
                     index: 'icfFanSensor.{{ $index }}'
                     state_name: icfFanSensor
-                    states:
-                        - { descr: unknown, value: 1, generic: 3 }
-                        - { descr: bad, value: 2, generic: 2 }
-                        - { descr: warning, value: 3, generic: 1 }
-                        - { descr: good, value: 4, generic: 0 }
-                        - { descr: notPresent, value: 5, generic: 3 }
+                    states: *hpicfSensorStatus
                     skip_values:
                         -
                             oid: HP-ICF-CHASSIS::hpicfSensorObjectId
@@ -265,12 +260,7 @@ modules:
                     descr: '{{ HP-ICF-CHASSIS::hpicfSensorDescr }}'
                     index: 'icfTemperatureSensor.{{ $index }}'
                     state_name: icfTemperatureSensor
-                    states:
-                        - { descr: unknown, value: 1, generic: 3 }
-                        - { descr: bad, value: 2, generic: 2 }
-                        - { descr: warning, value: 3, generic: 1 }
-                        - { descr: good, value: 4, generic: 0 }
-                        - { descr: notPresent, value: 5, generic: 3 }
+                    states: *hpicfSensorStatus
                     skip_values:
                         -
                             oid: HP-ICF-CHASSIS::hpicfSensorObjectId
@@ -283,12 +273,7 @@ modules:
                     descr: '{{ HP-ICF-CHASSIS::hpicfSensorDescr }}'
                     index: 'icfFutureSlotSensor.{{ $index }}'
                     state_name: icfFutureSlotSensor
-                    states:
-                        - { descr: unknown, value: 1, generic: 3 }
-                        - { descr: bad, value: 2, generic: 2 }
-                        - { descr: warning, value: 3, generic: 1 }
-                        - { descr: good, value: 4, generic: 0 }
-                        - { descr: notPresent, value: 5, generic: 3 }
+                    states: *hpicfSensorStatus
                     skip_values:
                         -
                             oid: HP-ICF-CHASSIS::hpicfSensorObjectId

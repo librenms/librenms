@@ -169,48 +169,59 @@ class Procurve extends \LibreNMS\OS implements OSPolling, NacPolling, Transceive
     #[DiscoversSensors('procurve-transceiver-power', SensorType::Dbm)]
     protected function discoverTransceiverPowerSensors(): Collection
     {
-        return SnmpQuery::cache()->walk('HP-ICF-TRANSCEIVER-MIB::hpicfXcvrInfoTable')->throwIfConnectionError()
-            ->mapTable(fn (array $data, $ifIndex): array => [
-                $this->transceiverPowerSensor($data, $ifIndex, 'Rx', 'RcvPwr', '.1.3.6.1.4.1.11.2.14.11.5.1.82.1.1.1.1.15', "hpicfXcvrRxPower.$ifIndex"),
-                $this->transceiverPowerSensor($data, $ifIndex, 'Tx', 'PwrOut', '.1.3.6.1.4.1.11.2.14.11.5.1.82.1.1.1.1.14', "hpicfXcvrTxPower.-$ifIndex"),
-            ])->flatten()->filter()->values();
-    }
+        $sensors = new Collection;
+        $transceivers = SnmpQuery::cache()->walk('HP-ICF-TRANSCEIVER-MIB::hpicfXcvrInfoTable')->throwIfConnectionError()->table(1);
+        $toDbm = fn (?string $value): ?float => is_numeric($value) ? round(new UserFuncHelper($value / 10)->uwToDbm(), 2) : null;
 
-    /**
-     * @param  array<string, string>  $data
-     */
-    private function transceiverPowerSensor(array $data, int|string $ifIndex, string $direction, string $threshold, string $oid, string $index): ?Sensor
-    {
-        $power = $data["HP-ICF-TRANSCEIVER-MIB::hpicfXcvr{$direction}Power"] ?? null;
+        foreach ($transceivers as $ifIndex => $data) {
+            if (! isset($data['HP-ICF-TRANSCEIVER-MIB::hpicfXcvrDiagnosticsUpdate'])) {
+                continue;
+            }
 
-        // -99999999 is no power (0 microwatts)
-        if (! is_numeric($power) || $power == -99999999 || ! isset($data['HP-ICF-TRANSCEIVER-MIB::hpicfXcvrDiagnosticsUpdate'])) {
-            return null;
+            $port = Rewrite::shortenIfName($data['HP-ICF-TRANSCEIVER-MIB::hpicfXcvrPortDesc'] ?? '');
+            $rxPower = $data['HP-ICF-TRANSCEIVER-MIB::hpicfXcvrRxPower'] ?? null;
+            $txPower = $data['HP-ICF-TRANSCEIVER-MIB::hpicfXcvrTxPower'] ?? null;
+
+            // -99999999 is no power (0 microwatts)
+            if (is_numeric($rxPower) && $rxPower != -99999999) {
+                $sensors->push(new Sensor([
+                    'sensor_class' => 'dbm',
+                    'sensor_oid' => ".1.3.6.1.4.1.11.2.14.11.5.1.82.1.1.1.1.15.$ifIndex",
+                    'sensor_index' => "hpicfXcvrRxPower.$ifIndex",
+                    'sensor_type' => 'procurve',
+                    'sensor_descr' => "$port Rx Power",
+                    'sensor_divisor' => 1000,
+                    'sensor_limit_low' => $toDbm($data['HP-ICF-TRANSCEIVER-MIB::hpicfXcvrRcvPwrLoAlarm'] ?? null),
+                    'sensor_limit_low_warn' => $toDbm($data['HP-ICF-TRANSCEIVER-MIB::hpicfXcvrRcvPwrLoWarn'] ?? null),
+                    'sensor_limit_warn' => $toDbm($data['HP-ICF-TRANSCEIVER-MIB::hpicfXcvrRcvPwrHiWarn'] ?? null),
+                    'sensor_limit' => $toDbm($data['HP-ICF-TRANSCEIVER-MIB::hpicfXcvrRcvPwrHiAlarm'] ?? null),
+                    'sensor_current' => $rxPower / 1000,
+                    'entPhysicalIndex' => $ifIndex,
+                    'entPhysicalIndex_measured' => 'ports',
+                    'group' => 'transceiver',
+                ]));
+            }
+
+            if (is_numeric($txPower) && $txPower != -99999999) {
+                $sensors->push(new Sensor([
+                    'sensor_class' => 'dbm',
+                    'sensor_oid' => ".1.3.6.1.4.1.11.2.14.11.5.1.82.1.1.1.1.14.$ifIndex",
+                    'sensor_index' => "hpicfXcvrTxPower.-$ifIndex",
+                    'sensor_type' => 'procurve',
+                    'sensor_descr' => "$port Tx Power",
+                    'sensor_divisor' => 1000,
+                    'sensor_limit_low' => $toDbm($data['HP-ICF-TRANSCEIVER-MIB::hpicfXcvrPwrOutLoAlarm'] ?? null),
+                    'sensor_limit_low_warn' => $toDbm($data['HP-ICF-TRANSCEIVER-MIB::hpicfXcvrPwrOutLoWarn'] ?? null),
+                    'sensor_limit_warn' => $toDbm($data['HP-ICF-TRANSCEIVER-MIB::hpicfXcvrPwrOutHiWarn'] ?? null),
+                    'sensor_limit' => $toDbm($data['HP-ICF-TRANSCEIVER-MIB::hpicfXcvrPwrOutHiAlarm'] ?? null),
+                    'sensor_current' => $txPower / 1000,
+                    'entPhysicalIndex' => $ifIndex,
+                    'entPhysicalIndex_measured' => 'ports',
+                    'group' => 'transceiver',
+                ]));
+            }
         }
 
-        $limit = function (string $name) use ($data, $threshold): ?float {
-            $value = $data["HP-ICF-TRANSCEIVER-MIB::hpicfXcvr$threshold$name"] ?? null;
-
-            return is_numeric($value) ? round(UserFuncHelper::apply('uw_to_dbm', $value / 10), 2) : null;
-        };
-
-        return new Sensor([
-            'poller_type' => 'snmp',
-            'sensor_class' => 'dbm',
-            'sensor_oid' => "$oid.$ifIndex",
-            'sensor_index' => $index,
-            'sensor_type' => 'procurve',
-            'sensor_descr' => Rewrite::shortenIfName($data['HP-ICF-TRANSCEIVER-MIB::hpicfXcvrPortDesc'] ?? '') . " $direction Power",
-            'sensor_divisor' => 1000,
-            'sensor_multiplier' => 1,
-            'sensor_limit_low' => $limit('LoAlarm'),
-            'sensor_limit_low_warn' => $limit('LoWarn'),
-            'sensor_limit_warn' => $limit('HiWarn'),
-            'sensor_limit' => $limit('HiAlarm'),
-            'sensor_current' => $power / 1000,
-            'entPhysicalIndex' => $ifIndex,
-            'entPhysicalIndex_measured' => 'ports',
-            'group' => 'transceiver',
-        ]);
+        return $sensors;
     }
 }
