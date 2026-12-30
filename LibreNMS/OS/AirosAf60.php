@@ -3,10 +3,12 @@
 namespace LibreNMS\OS;
 
 use App\Models\Sensor;
+use App\Models\StateTranslation;
 use Illuminate\Support\Collection;
 use LibreNMS\Device\WirelessSensor;
 use LibreNMS\Discovery\DiscoversSensors;
 use LibreNMS\Enum\SensorType;
+use LibreNMS\Enum\Severity;
 use LibreNMS\Enum\WirelessSensorType;
 use LibreNMS\Interfaces\Discovery\OSDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessDistanceDiscovery;
@@ -47,17 +49,6 @@ class AirosAf60 extends OS implements
         }
 
         $station = $stations[$index];
-        $mcsStates = [
-            ['value' => 1, 'generic' => 2, 'descr' => '1X'],
-            ['value' => 2, 'generic' => 2, 'descr' => '2X'],
-            ['value' => 3, 'generic' => 1, 'descr' => '3X'],
-            ['value' => 4, 'generic' => 1, 'descr' => '4X'],
-            ['value' => 5, 'generic' => 0, 'descr' => '5X'],
-            ['value' => 6, 'generic' => 0, 'descr' => '6X'],
-            ['value' => 7, 'generic' => 0, 'descr' => '7X'],
-            ['value' => 8, 'generic' => 0, 'descr' => '8X'],
-            ['value' => 9, 'generic' => 0, 'descr' => '9X'],
-        ];
 
         if (isset($station['UI-AF60-MIB::af60StaActiveLink'])) {
             $sensors->push(new Sensor([
@@ -68,8 +59,8 @@ class AirosAf60 extends OS implements
                 'sensor_descr' => 'Active link',
                 'sensor_current' => $station['UI-AF60-MIB::af60StaActiveLink'] === 'main' ? 1 : 2,
             ])->withStates([
-                ['value' => 1, 'generic' => 0, 'descr' => 'Main'],
-                ['value' => 2, 'generic' => 1, 'descr' => 'Backup'],
+                StateTranslation::define('Main', 1, Severity::Ok),
+                StateTranslation::define('Backup', 2, Severity::Warning),
             ]));
         }
 
@@ -81,7 +72,17 @@ class AirosAf60 extends OS implements
                 'sensor_type' => 'af60StaTxMCS',
                 'sensor_descr' => 'TX MCS Rate',
                 'sensor_current' => Number::cast($station['UI-AF60-MIB::af60StaTxMCS']),
-            ])->withStates($mcsStates));
+            ])->withStates([
+                StateTranslation::define('1X', 1, Severity::Error),
+                StateTranslation::define('2X', 2, Severity::Error),
+                StateTranslation::define('3X', 3, Severity::Warning),
+                StateTranslation::define('4X', 4, Severity::Warning),
+                StateTranslation::define('5X', 5, Severity::Ok),
+                StateTranslation::define('6X', 6, Severity::Ok),
+                StateTranslation::define('7X', 7, Severity::Ok),
+                StateTranslation::define('8X', 8, Severity::Ok),
+                StateTranslation::define('9X', 9, Severity::Ok),
+            ]));
         }
 
         if (isset($station['UI-AF60-MIB::af60StaRxMCS'])) {
@@ -92,7 +93,17 @@ class AirosAf60 extends OS implements
                 'sensor_type' => 'af60StaRxMCS',
                 'sensor_descr' => 'RX MCS Rate',
                 'sensor_current' => Number::cast($station['UI-AF60-MIB::af60StaRxMCS']),
-            ])->withStates($mcsStates));
+            ])->withStates([
+                StateTranslation::define('1X', 1, Severity::Error),
+                StateTranslation::define('2X', 2, Severity::Error),
+                StateTranslation::define('3X', 3, Severity::Warning),
+                StateTranslation::define('4X', 4, Severity::Warning),
+                StateTranslation::define('5X', 5, Severity::Ok),
+                StateTranslation::define('6X', 6, Severity::Ok),
+                StateTranslation::define('7X', 7, Severity::Ok),
+                StateTranslation::define('8X', 8, Severity::Ok),
+                StateTranslation::define('9X', 9, Severity::Ok),
+            ]));
         }
 
         return $sensors;
