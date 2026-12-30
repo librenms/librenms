@@ -6416,6 +6416,27 @@
                     "vlan_state": 1
                 },
                 {
+                    "vlan_vlan": 1220,
+                    "vlan_domain": 1,
+                    "vlan_name": "Sieć dla pracowników",
+                    "vlan_type": "commonVlan",
+                    "vlan_state": 1
+                },
+                {
+                    "vlan_vlan": 1221,
+                    "vlan_domain": 1,
+                    "vlan_name": "Księgowość",
+                    "vlan_type": "commonVlan",
+                    "vlan_state": 1
+                },
+                {
+                    "vlan_vlan": 1222,
+                    "vlan_domain": 1,
+                    "vlan_name": "Very long VLAN description which does not fit into the vlan_name",
+                    "vlan_type": "commonVlan",
+                    "vlan_state": 1
+                },
+                {
                     "vlan_vlan": 2941,
                     "vlan_domain": 1,
                     "vlan_name": "VLAN 2941",

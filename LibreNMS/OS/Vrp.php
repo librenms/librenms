@@ -685,7 +685,8 @@ class Vrp extends OS implements
             // 'HUAWEI-L2VLAN-MIB::hwL2VlanRowStatus', // for filtering only active vlans
             'HUAWEI-L2VLAN-MIB::hwL2VlanType',
         ])->mapTable(fn ($vlanArray, $vlanId): Vlan => new Vlan([
-            'vlan_name' => $vlanArray['HUAWEI-L2VLAN-MIB::hwL2VlanDescr'] ?? '',
+            // OCTET STRING (0..80): net-snmp outputs non-ASCII names (UTF-8) as Hex-STRING, vlan_name is varchar(64)
+            'vlan_name' => mb_substr(StringHelpers::decodeSnmpHexText((string) ($vlanArray['HUAWEI-L2VLAN-MIB::hwL2VlanDescr'] ?? '')), 0, 64),
             'vlan_vlan' => $vlanId,
             'vlan_domain' => 1,
             'vlan_type' => $vlanArray['HUAWEI-L2VLAN-MIB::hwL2VlanType'] ?? '',
