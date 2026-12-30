@@ -43,15 +43,12 @@ class Mib
         $dirs = [$base];
 
         if ($os) {
-            // include the MIB directories of imported OS so their discovery definitions resolve
-            foreach (OsDiscoveryDefinition::importChain($os) as $name) {
-                if ($osGroup = LibrenmsConfig::getOsSetting($name, 'group')) {
-                    $dirs[] = "$base/$osGroup";
-                }
-
-                $dirs[] = "$base/$name";
-                $dirs[] = $base . '/' . LibrenmsConfig::getOsSetting($name, 'mib_dir');
+            if ($osGroup = LibrenmsConfig::getOsSetting($os, 'group')) {
+                $dirs[] = "$base/$osGroup";
             }
+
+            $dirs[] = "$base/$os";
+            $dirs[] = $base . '/' . LibrenmsConfig::getOsSetting($os, 'mib_dir');
         }
 
         foreach ($extraDirs as $mibDir) {

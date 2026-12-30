@@ -4,9 +4,14 @@ declare(strict_types=1);
 
 namespace LibreNMS\Tests\Unit\Util;
 
-use App\Facades\LibrenmsConfig;
+use JsonSchema\Constraints\Constraint;
+use JsonSchema\Validator;
 use LibreNMS\Tests\TestCase;
 use LibreNMS\Util\OsDiscoveryDefinition;
+use RecursiveDirectoryIterator;
+use RecursiveIteratorIterator;
+use SplFileInfo;
+use Symfony\Component\Yaml\Yaml;
 
 final class OsDiscoveryDefinitionTest extends TestCase
 {
@@ -16,125 +21,320 @@ final class OsDiscoveryDefinitionTest extends TestCase
     {
         parent::setUp();
 
-        $this->directory = sys_get_temp_dir() . '/librenms-os-discovery-' . uniqid();
-        mkdir($this->directory);
+        $this->directory = sys_get_temp_dir() . '/librenms-os-discovery-' . uniqid('', true);
+        mkdir("$this->directory/shared/vendor", 0777, true);
     }
 
     protected function tearDown(): void
     {
-        array_map(unlink(...), glob("$this->directory/*.yaml"));
-        rmdir($this->directory);
+        if (is_dir($this->directory)) {
+            $iterator = new RecursiveIteratorIterator(
+                new RecursiveDirectoryIterator($this->directory, RecursiveDirectoryIterator::SKIP_DOTS),
+                RecursiveIteratorIterator::CHILD_FIRST
+            );
+
+            /** @var SplFileInfo $item */
+            foreach ($iterator as $item) {
+                $item->isDir() ? rmdir($item->getPathname()) : unlink($item->getPathname());
+            }
+
+            rmdir($this->directory);
+        }
 
         parent::tearDown();
     }
 
-    public function testImportedDefinitionIsMergedWithImporterTakingPrecedence(): void
+    public function testIncludedFragmentsMergeInOrderWithOsPrecedence(): void
     {
-        LibrenmsConfig::set('os.template-parent', ['os' => 'template-parent']);
-        LibrenmsConfig::set('os.template-child', ['os' => 'template-child', 'import' => 'template-parent']);
-
-        file_put_contents("$this->directory/template-parent.yaml", <<<'YAML'
+        file_put_contents("$this->directory/shared/base.yaml", <<<'YAML'
             modules:
                 os:
-                    hardware: PARENT-MIB::hardware.0
-                    version: PARENT-MIB::version.0
+                    hardware: BASE-MIB::hardware.0
+                    version: BASE-MIB::version.0
                     serial:
-                        - PARENT-MIB::serial.0
+                        - BASE-MIB::serial.0
                         - ENTITY-MIB::entPhysicalSerialNum.1
                 processors:
+                    additional_oids:
+                        oids: BASE-MIB::cpuDesc
                     data:
-                        - { oid: PARENT-MIB::cpu, num_oid: '.1.3.6.1.4.1.1.1.{{ $index }}' }
+                        - { oid: BASE-MIB::cpu, num_oid: '.1.3.6.1.4.1.1.1.{{ $index }}' }
                 sensors:
+                    additional_oids:
+                        data:
+                            - { oid: BASE-MIB::entityTable }
                     temperature:
                         data:
-                            - { oid: PARENT-MIB::temp, num_oid: '.1.3.6.1.4.1.1.2.{{ $index }}' }
-                            - { oid: PARENT-MIB::temp2, num_oid: '.1.3.6.1.4.1.1.3.{{ $index }}' }
+                            - { oid: BASE-MIB::temp, num_oid: '.1.3.6.1.4.1.1.2.{{ $index }}', descr: Base Temp }
             YAML);
-        file_put_contents("$this->directory/template-child.yaml", <<<'YAML'
+
+        file_put_contents("$this->directory/shared/vendor/extra.yaml", <<<'YAML'
             modules:
                 os:
-                    version: CHILD-MIB::version.0
-                    serial:
-                        - CHILD-MIB::serial.0
-                        - ENTITY-MIB::entPhysicalSerialNum.1
+                    version: EXTRA-MIB::version.0
+                    features: EXTRA-MIB::features.0
                 sensors:
                     temperature:
                         data:
-                            - { oid: CHILD-MIB::temp, num_oid: '.1.3.6.1.4.1.2.2.{{ $index }}' }
-                            - { oid: CHILD-MIB::tempOverride, num_oid: '.1.3.6.1.4.1.1.3.{{ $index }}' }
+                            - { oid: EXTRA-MIB::temp, num_oid: '.1.3.6.1.4.1.2.2.{{ $index }}', descr: Extra Temp }
+            YAML);
+
+        file_put_contents("$this->directory/example-os.yaml", <<<'YAML'
+            include:
+                - base
+                - vendor/extra
+            modules:
+                os:
+                    version: OS-MIB::version.0
+                    serial: OS-MIB::serial.0
+                processors:
+                    additional_oids:
+                        oids:
+                            - BASE-MIB::cpuDesc
+                            - OS-MIB::cpuName
+                    data:
+                        - { oid: BASE-MIB::cpu, num_oid: '.1.3.6.1.4.1.1.1.{{ $index }}' }
+                        - { oid: OS-MIB::cpu, num_oid: '.1.3.6.1.4.1.3.1.{{ $index }}' }
+                sensors:
+                    additional_oids:
+                        data:
+                            - { oid: BASE-MIB::entityTable }
+                            - { oid: OS-MIB::extraTable }
+                    temperature:
+                        data:
+                            - { oid: OS-MIB::temp, num_oid: '.1.3.6.1.4.1.3.2.{{ $index }}', descr: OS Temp }
                     fanspeed:
                         data:
-                            - { oid: CHILD-MIB::fan, num_oid: '.1.3.6.1.4.1.2.3.{{ $index }}' }
+                            - { oid: OS-MIB::fan, num_oid: '.1.3.6.1.4.1.3.3.{{ $index }}', descr: OS Fan }
             YAML);
 
-        $definition = OsDiscoveryDefinition::load('template-child', $this->directory);
+        $definition = OsDiscoveryDefinition::load('example-os', $this->directory);
 
+        $this->assertArrayNotHasKey('include', $definition);
         $this->assertSame([
-            'hardware' => 'PARENT-MIB::hardware.0',
-            'version' => 'CHILD-MIB::version.0',
-            // importer entries first, then imported entries not already present
-            'serial' => ['CHILD-MIB::serial.0', 'ENTITY-MIB::entPhysicalSerialNum.1', 'PARENT-MIB::serial.0'],
+            'hardware' => 'BASE-MIB::hardware.0',
+            'version' => 'OS-MIB::version.0',
+            'serial' => 'OS-MIB::serial.0',
+            'features' => 'EXTRA-MIB::features.0',
         ], $definition['modules']['os']);
-        $this->assertSame('PARENT-MIB::cpu', $definition['modules']['processors']['data'][0]['oid']);
-        // an importer entry with the same num_oid replaces the imported entry
+
         $this->assertSame(
-            ['CHILD-MIB::temp', 'CHILD-MIB::tempOverride', 'PARENT-MIB::temp'],
+            ['BASE-MIB::cpuDesc', 'OS-MIB::cpuName'],
+            $definition['modules']['processors']['additional_oids']['oids']
+        );
+        $this->assertSame(
+            ['BASE-MIB::cpu', 'OS-MIB::cpu'],
+            array_column($definition['modules']['processors']['data'], 'oid')
+        );
+        $this->assertSame(
+            ['BASE-MIB::entityTable', 'OS-MIB::extraTable'],
+            array_column($definition['modules']['sensors']['additional_oids']['data'], 'oid')
+        );
+        $this->assertSame(
+            ['BASE-MIB::temp', 'EXTRA-MIB::temp', 'OS-MIB::temp'],
             array_column($definition['modules']['sensors']['temperature']['data'], 'oid')
         );
-        $this->assertSame(['CHILD-MIB::fan'], array_column($definition['modules']['sensors']['fanspeed']['data'], 'oid'));
-    }
-
-    public function testEntriesSharingNumOidAreMatchedByIndexAndStateName(): void
-    {
-        LibrenmsConfig::set('os.template-parent', ['os' => 'template-parent']);
-        LibrenmsConfig::set('os.template-child', ['os' => 'template-child', 'import' => 'template-parent']);
-
-        file_put_contents("$this->directory/template-parent.yaml", <<<'YAML'
-            modules:
-                sensors:
-                    state:
-                        data:
-                            - { oid: PARENT-MIB::psu, num_oid: '.1.3.6.1.4.1.1.4.{{ $index }}', index: 'psu.{{ $index }}', state_name: psuStatus, descr: Parent PSU }
-                            - { oid: PARENT-MIB::psu, num_oid: '.1.3.6.1.4.1.1.4.{{ $index }}', index: 'psu-alarm.{{ $index }}', state_name: psuAlarm, descr: Parent PSU alarm }
-                            - { oid: PARENT-MIB::psu, num_oid: '.1.3.6.1.4.1.1.4.{{ $index }}', index: 'psu.{{ $index }}', state_name: psuHealth, descr: Parent PSU health }
-            YAML);
-        file_put_contents("$this->directory/template-child.yaml", <<<'YAML'
-            modules:
-                sensors:
-                    state:
-                        data:
-                            - { oid: PARENT-MIB::psu, num_oid: '.1.3.6.1.4.1.1.4.{{ $index }}', index: 'psu.{{ $index }}', state_name: psuStatus, descr: Child PSU }
-            YAML);
-
-        $definition = OsDiscoveryDefinition::load('template-child', $this->directory);
-
-        // same num_oid, index and state_name replaces; a different index or state_name is another sensor
         $this->assertSame(
-            ['Child PSU', 'Parent PSU alarm', 'Parent PSU health'],
-            array_column($definition['modules']['sensors']['state']['data'], 'descr')
+            ['OS-MIB::fan'],
+            array_column($definition['modules']['sensors']['fanspeed']['data'], 'oid')
         );
     }
 
-    public function testImportsAreFollowedThroughChainAndStopAtLoop(): void
+    public function testIncludeOnlyOsDefinitionLoadsSharedModules(): void
     {
-        LibrenmsConfig::set('os.template-a', ['os' => 'template-a', 'import' => 'template-b']);
-        LibrenmsConfig::set('os.template-b', ['os' => 'template-b', 'import' => 'template-c']);
-        LibrenmsConfig::set('os.template-c', ['os' => 'template-c', 'import' => 'template-a']);
+        file_put_contents("$this->directory/shared/power-ethernet-mib.yaml", <<<'YAML'
+            modules:
+                sensors:
+                    power:
+                        data:
+                            - { oid: POWER-ETHERNET-MIB::pethMainPseConsumptionPower, num_oid: '.1.3.6.1.2.1.105.1.3.1.1.4.{{ $index }}', descr: 'PoE Power' }
+            YAML);
 
-        file_put_contents("$this->directory/template-a.yaml", "modules:\n    os:\n        version: A-MIB::version.0\n");
-        file_put_contents("$this->directory/template-c.yaml", "modules:\n    os:\n        version: C-MIB::version.0\n        serial: C-MIB::serial.0\n");
+        file_put_contents("$this->directory/include-only.yaml", <<<'YAML'
+            include:
+                - power-ethernet-mib
+            YAML);
 
-        $this->assertSame(['template-a', 'template-b', 'template-c'], OsDiscoveryDefinition::importChain('template-a'));
-        $this->assertSame([
-            'version' => 'A-MIB::version.0',
-            'serial' => 'C-MIB::serial.0',
-        ], OsDiscoveryDefinition::load('template-a', $this->directory)['modules']['os']);
+        $definition = OsDiscoveryDefinition::load('include-only', $this->directory);
+
+        $this->assertArrayNotHasKey('include', $definition);
+        $this->assertSame(
+            ['POWER-ETHERNET-MIB::pethMainPseConsumptionPower'],
+            array_column($definition['modules']['sensors']['power']['data'], 'oid')
+        );
     }
 
-    public function testImportOfUnknownOsIsIgnored(): void
+    public function testSensorOptionsDoNotLeakAcrossFiles(): void
     {
-        LibrenmsConfig::set('os.template-orphan', ['os' => 'template-orphan', 'import' => 'template-missing']);
+        file_put_contents("$this->directory/shared/shared-temps.yaml", <<<'YAML'
+            modules:
+                sensors:
+                    temperature:
+                        options:
+                            divisor: 10
+                            skip_values: 0
+                        data:
+                            - { oid: FRAG-MIB::tempA, num_oid: '.1.3.6.1.4.1.1.1.{{ $index }}', descr: 'Frag Temp A' }
+                            - { oid: FRAG-MIB::tempB, num_oid: '.1.3.6.1.4.1.1.2.{{ $index }}', descr: 'Frag Temp B', divisor: 1, skip_values: [99] }
+                    state:
+                        options:
+                            divisor: 10
+                            skip_value_lt: 0
+                        data:
+                            -
+                                oid: FRAG-MIB::psuState
+                                num_oid: '.1.3.6.1.4.1.1.3.{{ $index }}'
+                                descr: 'Frag PSU'
+                                states:
+                                    - { value: 1, generic: 0, descr: OK }
+            YAML);
 
-        $this->assertSame(['template-orphan'], OsDiscoveryDefinition::importChain('template-orphan'));
+        file_put_contents("$this->directory/local-options.yaml", <<<'YAML'
+            include:
+                - shared-temps
+            modules:
+                sensors:
+                    temperature:
+                        options:
+                            divisor: 100
+                            skip_value_lt: -50
+                        data:
+                            - { oid: LOCAL-MIB::temp, num_oid: '.1.3.6.1.4.1.2.1.{{ $index }}', descr: 'Local Temp' }
+            YAML);
+
+        $definition = OsDiscoveryDefinition::load('local-options', $this->directory);
+        $tempSection = $definition['modules']['sensors']['temperature'];
+        $stateSection = $definition['modules']['sensors']['state'];
+
+        $this->assertArrayNotHasKey('options', $tempSection);
+        $this->assertArrayNotHasKey('options', $stateSection);
+
+        $this->assertSame(10, $tempSection['data'][0]['divisor']);
+        $this->assertSame(0, $tempSection['data'][0]['skip_values']);
+        $this->assertArrayNotHasKey('skip_value_lt', $tempSection['data'][0]);
+
+        $this->assertSame(1, $tempSection['data'][1]['divisor']);
+        $this->assertSame([99], $tempSection['data'][1]['skip_values']);
+
+        $this->assertSame(100, $tempSection['data'][2]['divisor']);
+        $this->assertSame(-50, $tempSection['data'][2]['skip_value_lt']);
+        $this->assertArrayNotHasKey('skip_values', $tempSection['data'][2]);
+
+        $this->assertArrayNotHasKey('divisor', $stateSection['data'][0]);
+        $this->assertSame(0, $stateSection['data'][0]['skip_value_lt']);
+    }
+
+    public function testOnlySharedFragmentsCanBeIncluded(): void
+    {
+        file_put_contents("$this->directory/other-os.yaml", <<<'YAML'
+            modules:
+                os:
+                    hardware: OTHER-MIB::hardware.0
+            YAML);
+
+        file_put_contents("$this->directory/consumer.yaml", <<<'YAML'
+            include:
+                - other-os
+                - ../other-os
+                - /etc/passwd
+                - other-os.yaml
+            modules:
+                os:
+                    version: CONSUMER-MIB::version.0
+            YAML);
+
+        $definition = OsDiscoveryDefinition::load('consumer', $this->directory);
+
+        $this->assertSame(['version' => 'CONSUMER-MIB::version.0'], $definition['modules']['os']);
+    }
+
+    public function testNestedIncludesInSharedFragmentsAreIgnored(): void
+    {
+        file_put_contents("$this->directory/shared/inner.yaml", <<<'YAML'
+            modules:
+                os:
+                    hardware: INNER-MIB::hardware.0
+            YAML);
+
+        file_put_contents("$this->directory/shared/outer.yaml", <<<'YAML'
+            include:
+                - inner
+            modules:
+                os:
+                    version: OUTER-MIB::version.0
+            YAML);
+
+        file_put_contents("$this->directory/consumer.yaml", <<<'YAML'
+            include:
+                - outer
+            YAML);
+
+        $definition = OsDiscoveryDefinition::load('consumer', $this->directory);
+
+        $this->assertSame(['version' => 'OUTER-MIB::version.0'], $definition['modules']['os']);
+    }
+
+    public function testOsIncludingMatchesParsedYamlIncludes(): void
+    {
+        file_put_contents("$this->directory/os-block.yaml", "include:\n    - power-ethernet-mib\n");
+        file_put_contents("$this->directory/os-quoted.yaml", "'include':\n    - vendor/extra\n    - power-ethernet-mib\n");
+        file_put_contents("$this->directory/os-inline.yaml", "include: [vendor/extra]\n");
+        file_put_contents("$this->directory/os-comment.yaml", "# include: power-ethernet-mib\nmodules:\n    os:\n        version: FOO::bar.0\n");
+
+        $this->assertSame(
+            ['os-block', 'os-quoted'],
+            OsDiscoveryDefinition::osIncluding(['power-ethernet-mib'], $this->directory)
+        );
+        $this->assertSame(
+            ['os-inline', 'os-quoted'],
+            OsDiscoveryDefinition::osIncluding(['vendor/extra'], $this->directory)
+        );
+        $this->assertSame(
+            [],
+            OsDiscoveryDefinition::osIncluding(['unused'], $this->directory)
+        );
+    }
+
+    public function testDiscoverySchemaAcceptsValidIncludesAndMergedOutput(): void
+    {
+        file_put_contents("$this->directory/shared/common.yaml", <<<'YAML'
+            modules:
+                sensors:
+                    temperature:
+                        options:
+                            divisor: 10
+                        data:
+                            -
+                                oid: FRAG-MIB::tempTable
+                                value: FRAG-MIB::tempValue
+                                num_oid: '.1.3.6.1.4.1.1.1.{{ $index }}'
+                                descr: 'Temp {{ $index }}'
+            YAML);
+
+        file_put_contents("$this->directory/os-with-include.yaml", <<<'YAML'
+            include:
+                - common
+            YAML);
+
+        $schema = (object) ['$ref' => 'file://' . resource_path('definitions/schema/discovery_schema.json')];
+        $validator = new Validator;
+
+        foreach ([
+            Yaml::parseFile("$this->directory/os-with-include.yaml"),
+            Yaml::parseFile("$this->directory/shared/common.yaml"),
+            OsDiscoveryDefinition::load('os-with-include', $this->directory),
+        ] as $data) {
+            $validator->validate($data, $schema, Constraint::CHECK_MODE_TYPE_CAST | Constraint::CHECK_MODE_VALIDATE_SCHEMA);
+            $this->assertTrue($validator->isValid(), json_encode($validator->getErrors()));
+        }
+
+        foreach ([
+            ['include' => ['../ios']],
+            ['include' => []],
+            ['include' => ['common', 'common']],
+        ] as $invalid) {
+            $validator->validate($invalid, $schema, Constraint::CHECK_MODE_TYPE_CAST | Constraint::CHECK_MODE_VALIDATE_SCHEMA);
+            $this->assertFalse($validator->isValid());
+        }
     }
 }

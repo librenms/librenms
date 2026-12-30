@@ -34,6 +34,7 @@ use JsonSchema\Exception\JsonDecodingException;
 use JsonSchema\Exception\ValidationException;
 use JsonSchema\Validator;
 use LibreNMS\Tests\TestCase;
+use LibreNMS\Util\OsDiscoveryDefinition;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\TestDox;
 use PHPUnit\Framework\ExpectationFailedException;
@@ -77,39 +78,76 @@ final class YamlSchemaTest extends TestCase
         }
     }
 
-    #[TestDox('OS imports an existing OS without a loop')]
-    public function testOSImportTargetsExist(): void
+    public function testDiscoveryDefinitionSchema(): void
     {
-        $definitions = [];
-        foreach ($this->listFiles(resource_path('definitions/os_detection/*.yaml')) as $file) {
-            $definition = Yaml::parseFile($file);
-            $definitions[$definition['os']] = $definition['import'] ?? null;
-        }
+        $this->validateYamlFilesAgainstSchema(resource_path('definitions/os_discovery'), resource_path('definitions/schema/discovery_schema.json'));
+    }
 
+    #[TestDox('Shared discovery fragments conform to schema and do not nest includes')]
+    public function testSharedDiscoveryFragmentsSchema(): void
+    {
+        $schemaFile = resource_path('definitions/schema/discovery_schema.json');
+        $validator = new Validator;
         $errors = [];
-        foreach (array_filter($definitions) as $os => $import) {
-            if (! array_key_exists($import, $definitions)) {
-                $errors[] = "OS '$os' imports '$import', which does not exist";
+
+        foreach (OsDiscoveryDefinition::listSharedFragments() as $name => $file) {
+            if (! OsDiscoveryDefinition::isValidFragmentName($name)) {
+                $errors[] = "Shared discovery fragment '$name' has an invalid name";
+            }
+
+            $error = $this->validateFileAgainstSchema($file, $schemaFile, $validator);
+            if ($error) {
+                $errors[] = $error;
                 continue;
             }
 
-            $seen = [$os];
-            while ($import !== null) {
-                if (in_array($import, $seen, true)) {
-                    $errors[] = "OS '$os' has an import loop: " . implode(' -> ', [...$seen, $import]);
-                    break;
-                }
-                $seen[] = $import;
-                $import = $definitions[$import] ?? null;
+            $parsed = Yaml::parseFile($file);
+            if (isset($parsed['include'])) {
+                $errors[] = "Shared discovery fragment '$name' must not contain nested 'include' entries";
+            }
+            if (! isset($parsed['modules'])) {
+                $errors[] = "Shared discovery fragment '$name' must define 'modules'";
             }
         }
 
         $this->assertEmpty($errors, implode("\n", $errors));
     }
 
-    public function testDiscoveryDefinitionSchema(): void
+    #[TestDox('OS discovery includes reference existing fragments and merge to valid schema')]
+    public function testDiscoveryIncludesResolveToValidSchema(): void
     {
-        $this->validateYamlFilesAgainstSchema(resource_path('definitions/os_discovery'), resource_path('definitions/schema/discovery_schema.json'));
+        $schemaFile = resource_path('definitions/schema/discovery_schema.json');
+        $validator = new Validator;
+        $errors = [];
+
+        foreach ($this->listFiles(resource_path('definitions/os_discovery/*.yaml')) as $filename => $file) {
+            $os = substr((string) $filename, 0, -5);
+            $includes = OsDiscoveryDefinition::includes($os);
+            if ($includes === []) {
+                continue;
+            }
+
+            $missing = false;
+            foreach ($includes as $fragment) {
+                $fragmentFile = OsDiscoveryDefinition::fragmentPath($fragment);
+                if ($fragmentFile === null || ! is_file($fragmentFile)) {
+                    $errors[] = "OS discovery '$os' includes '$fragment', which does not exist in os_discovery/shared/";
+                    $missing = true;
+                }
+            }
+
+            if ($missing) {
+                continue;
+            }
+
+            $resolved = OsDiscoveryDefinition::load($os);
+            $error = $this->validateDataAgainstSchema($resolved, "$filename (resolved)", $schemaFile, $validator);
+            if ($error) {
+                $errors[] = $error;
+            }
+        }
+
+        $this->assertEmpty($errors, implode("\n", $errors));
     }
 
     private function validateYamlFilesAgainstSchema(string $dir, string $schema_file): void
@@ -150,7 +188,6 @@ final class YamlSchemaTest extends TestCase
      */
     private function validateFileAgainstSchema(string $filePath, string $schema_file, Validator $validator): ?string
     {
-        $schema = (object) ['$ref' => 'file://' . $schema_file];
         $filename = basename($filePath);
 
         try {
@@ -160,6 +197,13 @@ final class YamlSchemaTest extends TestCase
         } catch (ParseException $parseException) {
             throw new ExpectationFailedException("$filePath Could not be parsed", null, $parseException);
         }
+
+        return $this->validateDataAgainstSchema($data, $filename, $schema_file, $validator);
+    }
+
+    private function validateDataAgainstSchema(mixed $data, string $label, string $schema_file, Validator $validator): ?string
+    {
+        $schema = (object) ['$ref' => 'file://' . $schema_file];
 
         try {
             $validator->validate(
@@ -174,14 +218,14 @@ final class YamlSchemaTest extends TestCase
                 $error = 'Discovery must contain an identifier sysObjectID or sysDescr';
             }
 
-            return "$filename failed to validate against $schema_file\n\n$error";
+            return "$label failed to validate against $schema_file\n\n$error";
         }
 
         if (! $validator->isValid()) {
             $errors = collect($validator->getErrors())
                 ->reduce(fn ($out, $error): string => sprintf("%s[%s] %s\n", $out, $error['property'], $error['message']), '');
 
-            return "$filename failed to validate against $schema_file\n\n$errors";
+            return "$label failed to validate against $schema_file\n\n$errors";
         }
 
         return null;

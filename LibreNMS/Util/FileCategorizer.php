@@ -32,10 +32,14 @@ use Symfony\Component\Process\Process;
 class FileCategorizer extends Categorizer
 {
     private const string TESTS_REGEX = '#^tests/(snmpsim|data)/(([0-9a-z\-]+)(_[0-9a-z\-]+)?)(_[0-9a-z\-]+)?\.(json|snmprec)$#';
+    private const string SHARED_DISCOVERY_REGEX = '#^resources/definitions/os_discovery/shared/(.+)\.yaml$#';
 
-    public function __construct($items = [])
+    private readonly string $discoveryDir;
+
+    public function __construct($items = [], ?string $discoveryDir = null)
     {
         parent::__construct($items);
+        $this->discoveryDir = $discoveryDir ?? 'resources/definitions/os_discovery';
 
         if (getenv('CIHELPER_DEBUG')) {
             $this->setSkippable(fn ($item): bool => in_array($item, [
@@ -67,47 +71,50 @@ class FileCategorizer extends Categorizer
     {
         // This can't be a normal addCategory() function since it returns multiple results
         $this->osFromMibs();
+        $this->resolveSharedDiscoveryFiles($this->items);
         parent::categorize();
 
         // split out os
-        $this->categorized['os'] = $this->withImportingOs(array_unique(array_column($this->categorized['os-files'], 'os')));
-        $this->categorized['os-files'] = array_column($this->categorized['os-files'], 'file');
+        $this->categorized['os'] = array_values(array_unique(array_column($this->categorized['os-files'], 'os')));
+        $this->categorized['os-files'] = array_values(array_unique(array_column($this->categorized['os-files'], 'file')));
 
         // If we have more than 4 (arbitrary number) of OS' then blank them out
         // Unit tests may take longer to run in a loop so fall back to all.
         if (count($this->categorized['os']) > 4) {
             $this->categorized['full-checks'] = [true];
+        } else {
+            $this->categorized['full-checks'] = array_values(array_unique($this->categorized['full-checks']));
         }
 
         return $this->categorized;
     }
 
     /**
-     * Add every OS that imports one of the given OS, directly or through another import,
-     * so changes to a template OS also test the OS built on it.
+     * Resolve shared discovery fragments to every OS that includes them so changes
+     * to a fragment test all affected OS definitions.
      *
-     * @param  array<int, string>  $osList
-     * @return array<int, string>
+     * @param  array<int, string>  $files
      */
-    private function withImportingOs(array $osList): array
+    private function resolveSharedDiscoveryFiles(array $files): void
     {
-        if (empty($osList)) {
-            return $osList;
-        }
-
-        $imports = [];
-        foreach (glob('resources/definitions/os_detection/*.yaml') ?: [] as $file) {
-            if (preg_match('/^import:\s*[\'"]?([\w-]+)/m', (string) file_get_contents($file), $matches)) {
-                $imports[basename($file, '.yaml')] = $matches[1];
+        $fragmentFiles = [];
+        foreach ($files as $file) {
+            if (preg_match(self::SHARED_DISCOVERY_REGEX, (string) $file, $matches)) {
+                $fragmentFiles[$matches[1]] = $file;
             }
         }
 
-        do {
-            $added = array_keys(array_filter($imports, fn ($import, $os): bool => in_array($import, $osList) && ! in_array($os, $osList), ARRAY_FILTER_USE_BOTH));
-            $osList = [...$osList, ...$added];
-        } while (! empty($added));
+        foreach ($fragmentFiles as $fragment => $file) {
+            $osList = OsDiscoveryDefinition::osIncluding([$fragment], $this->discoveryDir);
+            if ($osList === []) {
+                $this->categorized['full-checks'][] = $file;
+                continue;
+            }
 
-        return array_values(array_unique($osList));
+            foreach ($osList as $os) {
+                $this->categorized['os-files'][] = ['os' => $os, 'file' => $file];
+            }
+        }
     }
 
     private function validateOs(string|array|null $os): string|array|null
@@ -149,17 +156,23 @@ class FileCategorizer extends Categorizer
 
         $grep->run();
 
-        foreach (explode("\n", trim($grep->getOutput())) as $item) {
+        $matchedFiles = array_values(array_filter(explode("\n", trim($grep->getOutput()))));
+        foreach ($matchedFiles as $item) {
             if (($os_name = $this->osFromFile($item)) !== null) {
                 $this->categorized['os-files'][] = ['os' => $os_name, 'file' => $item];
             }
         }
+        $this->resolveSharedDiscoveryFiles($matchedFiles);
     }
 
     private function osFromFile($file): string|array|null
     {
         if (Str::startsWith($file, 'resources/definitions/os_')) {
-            return basename($file, '.yaml');
+            if (preg_match(self::SHARED_DISCOVERY_REGEX, (string) $file)) {
+                return null;
+            }
+
+            return basename((string) $file, '.yaml');
         }
         if (Str::startsWith($file, ['includes/polling', 'includes/discovery'])) {
             return $this->validateOs(basename($file, '.inc.php'));

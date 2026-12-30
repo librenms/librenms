@@ -83,37 +83,6 @@ the OS name (for example, `mib_dir: juniper`). Give only one directory. An array
 mib_dir: juniper
 ```
 
-`import`: it uses the discovery definition of another OS as a template. Use it
-when a device is a rebadge or close relative of an OS that LibreNMS already
-supports. LibreNMS loads `os_discovery/<imported os>.yaml` first, then merges
-`os_discovery/<this os>.yaml` over it. The settings of this OS take precedence:
-
-- Maps (keys such as `modules`, `os`, `sensors` and `temperature`) merge key by key.
-- Single values from this OS replace the imported ones.
-- Lists (such as the `data` entries of a sensor class) are combined. The
-  entries of this OS come first, followed by the imported entries. An entry
-  of this OS with the same `num_oid`, `index` and `state_name` as an imported
-  entry replaces it, so you can change one imported sensor or processor by
-  redefining it. Entries that share a `num_oid` but have a different `index`
-  or `state_name` are separate sensors and are all kept. Identical entries
-  appear once.
-
-This OS does not need its own `os_discovery` file if the imported definition
-is enough. An imported OS can import another OS. The MIB directories of the
-imported OS are added to the MIB search path. Only the discovery definition
-is imported: set the detection settings (such as `text`, `type`, `icon` and
-`over`) in this OS, and PHP code in the imported OS class is not used.
-
-```yaml
-os: acme-switch
-text: 'Acme Switch'
-type: network
-import: arista_eos
-discovery:
-    - sysObjectID:
-        - .1.3.6.1.4.1.99999.1.
-```
-
 `nvd`: maps the OS to an NVD CPE (`vendor:product`) so LibreNMS can look
 up known CVEs for a device's version. See
 [CVE Matching](../../Extensions/CVE-Matching.md) for the user-facing
@@ -239,6 +208,50 @@ modules:
         version: ENTITY-MIB::entPhysicalSoftwareRev.1
         version_regex: '/V(?<version>.*)/'
 ```
+
+##### Shared discovery fragments
+
+Multiple OS discovery files can reuse common YAML definitions via top-level
+`include:` entries referencing fragments under
+`resources/definitions/os_discovery/shared/` (subdirectories are allowed, for
+example `cisco/hsrp` resolves to
+`resources/definitions/os_discovery/shared/cisco/hsrp.yaml`):
+
+```yaml
+include:
+    - power-ethernet-mib
+    - cisco/hsrp
+modules:
+    sensors:
+        temperature:
+            data:
+                -
+                    oid: ACME-SYSTEM-MIB::acmeTempTable
+                    value: ACME-SYSTEM-MIB::acmeTempValue
+                    num_oid: '.1.3.6.1.4.1.99999.1.1.{{ $index }}'
+                    descr: '{{ ACME-SYSTEM-MIB::acmeTempDescr }}'
+```
+
+Rules for shared fragments:
+
+- Only fragments in `resources/definitions/os_discovery/shared/` can be
+  included—other OS definitions cannot be included directly.
+- Includes are flat: fragments cannot contain `include:` entries.
+- Fragments are merged in listed order, followed by the OS file itself:
+  - `modules.os` keys merge key-by-key, with later fragments and the OS file
+    taking precedence.
+  - `data` lists (`sensors`, `processors`, `mempools`, `storage`, and
+    `sensors.additional_oids`) are concatenated (included first, OS-local
+    appended) with exact duplicates removed, and `additional_oids.oids` lists
+    are merged and deduplicated.
+  - Per-section sensor `options` apply only to items in the file where they are
+    defined and do not carry over to other files.
+  - Merging is additive only (no item-level patching or deletion). If an OS
+    only needs part of a fragment, split the fragment finer or keep that
+    section in the OS file.
+- An OS discovery file may omit `modules:` when `include:` provides all of its
+  YAML discovery. Set `mib_dir` in `resources/definitions/os_detection/<os>.yaml`
+  if any included fragment relies on vendor MIBs outside `mibs/`.
 
 ##### PHP based OS discovery
 

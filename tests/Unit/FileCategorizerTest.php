@@ -218,6 +218,50 @@ final class FileCategorizerTest extends TestCase
         $this->assertEquals($expected, new FileCategorizer($files)->categorize(), $message);
     }
 
+    public function testSharedDiscoveryFragments(): void
+    {
+        $discoveryDir = sys_get_temp_dir() . '/librenms-file-categorizer-' . uniqid('', true);
+        mkdir("$discoveryDir/shared/cisco", 0777, true);
+
+        try {
+            file_put_contents("$discoveryDir/os-one.yaml", "include:\n    - power-ethernet-mib\n    - cisco/hsrp\n");
+            file_put_contents("$discoveryDir/os-two.yaml", "'include': [power-ethernet-mib]\n");
+            file_put_contents("$discoveryDir/os-three.yaml", "include:\n    - wide-fragment\n");
+            file_put_contents("$discoveryDir/os-four.yaml", "include:\n    - wide-fragment\n");
+            file_put_contents("$discoveryDir/os-five.yaml", "include:\n    - wide-fragment\n");
+            file_put_contents("$discoveryDir/os-six.yaml", "include:\n    - wide-fragment\n");
+            file_put_contents("$discoveryDir/os-seven.yaml", "include:\n    - wide-fragment\n");
+
+            $shared = 'resources/definitions/os_discovery/shared/power-ethernet-mib.yaml';
+            $result = new FileCategorizer([$shared], $discoveryDir)->categorize();
+            $this->assertSame(['os-one', 'os-two'], $result['os']);
+            $this->assertSame([$shared], $result['os-files']);
+            $this->assertSame([], $result['full-checks']);
+
+            $nested = 'resources/definitions/os_discovery/shared/cisco/hsrp.yaml';
+            $nestedResult = new FileCategorizer([$nested], $discoveryDir)->categorize();
+            $this->assertSame(['os-one'], $nestedResult['os']);
+            $this->assertSame([$nested], $nestedResult['os-files']);
+            $this->assertSame([], $nestedResult['full-checks']);
+
+            $wide = 'resources/definitions/os_discovery/shared/wide-fragment.yaml';
+            $wideResult = new FileCategorizer([$wide], $discoveryDir)->categorize();
+            $this->assertSame(['os-five', 'os-four', 'os-seven', 'os-six', 'os-three'], $wideResult['os']);
+            $this->assertSame([true], $wideResult['full-checks']);
+
+            $unused = 'resources/definitions/os_discovery/shared/unused.yaml';
+            $unusedResult = new FileCategorizer([$unused], $discoveryDir)->categorize();
+            $this->assertSame([], $unusedResult['os']);
+            $this->assertSame([], $unusedResult['os-files']);
+            $this->assertSame([$unused], $unusedResult['full-checks']);
+        } finally {
+            array_map(unlink(...), glob("$discoveryDir/*.yaml") ?: []);
+            rmdir("$discoveryDir/shared/cisco");
+            rmdir("$discoveryDir/shared");
+            rmdir($discoveryDir);
+        }
+    }
+
     /**
      * @return array<string, array{}>
      */
