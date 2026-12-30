@@ -24,7 +24,6 @@
 namespace LibreNMS\Util;
 
 use Illuminate\Support\Str;
-use LibreNMS\Enum\IntegerType;
 use LibreNMS\Exceptions\UserFunctionExistException;
 
 class UserFuncHelper
@@ -106,14 +105,6 @@ class UserFuncHelper
     public function kelvinToCelsius(): float
     {
         return round($this->value - 273.15, 2);
-    }
-
-    /**
-     * Net-SNMP reports negative readings in Gauge32 objects, they wrap around to large positive values
-     */
-    public function signedGauge32(): int|float
-    {
-        return Number::constrainInteger((int) $this->value_raw, IntegerType::Int32) * $this->sensor['sensor_multiplier'] / $this->sensor['sensor_divisor'];
     }
 
     public function stringToFloat(): float

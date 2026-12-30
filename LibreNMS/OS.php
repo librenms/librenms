@@ -702,7 +702,7 @@ class OS implements
             }
         }
 
-        return $this->pollLegacySensors($sensors, $values, $data);
+        return $this->pollLegacySensors($sensors, $this->signLmSensorsValues($sensors, $values), $data);
     }
 
     public function getDiscovery($module = null)
