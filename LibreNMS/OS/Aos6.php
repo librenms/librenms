@@ -34,9 +34,13 @@ namespace LibreNMS\OS;
 use App\Facades\PortCache;
 use App\Models\PortsNac;
 use App\Models\PortVlan;
+use App\Models\Sensor;
 use App\Models\Transceiver;
 use App\Models\Vlan;
 use Illuminate\Support\Collection;
+use LibreNMS\Discovery\DiscoversSensors;
+use LibreNMS\Enum\SensorCategory;
+use LibreNMS\Enum\SensorType;
 use LibreNMS\Interfaces\Discovery\TransceiverDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanPortDiscovery;
@@ -311,6 +315,59 @@ class Aos6 extends OS implements VlanDiscovery, VlanPortDiscovery, TransceiverDi
     }
 
     /**
+     * Stacking links of switches in a stack
+     *
+     * @return Collection<int, Sensor>
+     */
+    #[DiscoversSensors('stack-links', SensorType::State)]
+    protected function discoverStackLinkSensors(): Collection
+    {
+        $sensors = new Collection;
+        $mib = 'ALCATEL-IND1-STACK-MANAGER-MIB::alaStackMgr';
+        $stack = SnmpQuery::walk([
+            $mib . 'ChasRole',
+            $mib . 'LocalLinkStateA',
+            $mib . 'LocalLinkStateB',
+        ])->throwIfConnectionError()->valuesByIndex();
+
+        if (empty($stack)) {
+            return $sensors;
+        }
+
+        // a single switch is not stacked when its role is standalone(4) or passthrough(5), or when 7 slots are free
+        $freeSlots = SnmpQuery::walk('ALCATEL-IND1-CHASSIS-MIB::chasFreeSlots')->throwIfConnectionError()->values();
+        if ((count($stack) === 1 && (array_first($stack)[$mib . 'ChasRole'] ?? 0) >= 4)
+            || (count($freeSlots) === 1 && array_first($freeSlots) >= 7)) {
+            return $sensors;
+        }
+
+        foreach (['A' => 4, 'B' => 7] as $port => $column) {
+            foreach ($stack as $slot => $row) {
+                $state = "LocalLinkState$port";
+                if (! isset($row[$mib . $state])) {
+                    continue;
+                }
+
+                $sensors->push(new Sensor([
+                    'sensor_class' => SensorType::State->value,
+                    'sensor_oid' => ".1.3.6.1.4.1.6486.800.1.2.1.24.1.1.1.1.$column.$slot",
+                    'sensor_index' => $slot,
+                    'sensor_type' => "alaStackMgr$state",
+                    'sensor_descr' => "Stack Port $port Chassis-$slot",
+                    'sensor_current' => $row[$mib . $state],
+                    'group' => "Chassis $slot",
+                    'category' => SensorCategory::Stack,
+                ])->withStates([
+                    ['value' => 1, 'generic' => 0, 'descr' => 'Connected'],
+                    ['value' => 2, 'generic' => 2, 'descr' => 'Disconnected'],
+                ]));
+            }
+        }
+
+        return $sensors;
+    }
+
+    /**
      * AOS6 exposes configured RADIUS servers, not the server used by each session.
      *
      * @param  string[]  $serverOids
@@ -338,7 +395,7 @@ class Aos6 extends OS implements VlanDiscovery, VlanPortDiscovery, TransceiverDi
             }
         }
 
-        if (empty($servers)) {
+        if ($servers === []) {
             return 'RADIUS';
         }
 

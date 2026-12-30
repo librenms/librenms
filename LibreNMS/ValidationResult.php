@@ -39,8 +39,6 @@ class ValidationResult
     private ?string $fixer = null;
 
     /**
-     * ValidationResult constructor.
-     *
      * @param  string  $message  The message to describe this result
      * @param  int  $status  The status of this result FAILURE, WARNING, or SUCCESS
      * @param  string|null  $fix  a suggested fix to highlight for the user

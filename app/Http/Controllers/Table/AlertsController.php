@@ -297,7 +297,7 @@ class AlertsController extends TableController
                     $rows[] = $row;
                 }
             }
-            if (! empty($rows)) {
+            if ($rows !== []) {
                 $details = ['rule' => $rows] + $details;
             }
         }
@@ -308,7 +308,7 @@ class AlertsController extends TableController
     private function renderFaultDetail(AlertFault $fault): string
     {
         $details = $this->faultDetails($fault);
-        if (empty($details)) {
+        if ($details === []) {
             return '';
         }
 

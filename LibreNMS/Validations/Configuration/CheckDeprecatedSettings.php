@@ -119,7 +119,7 @@ class CheckDeprecatedSettings implements Validation
         }
 
         $oldAlerting = array_values(array_filter(self::OLD_ALERTING, fn (string $setting): bool => ! empty(LibrenmsConfig::get($setting))));
-        if (! empty($oldAlerting)) {
+        if ($oldAlerting !== []) {
             array_push($items, ...$oldAlerting);
             array_push($fixes, ...$this->oldAlertingHints($oldAlerting));
         }
@@ -192,7 +192,7 @@ class CheckDeprecatedSettings implements Validation
         // without alert.transports.mail, the old alerting does not send any emails
         $contactTypes = LibrenmsConfig::get('alert.transports.mail') === true ? $this->contactTypes() : [];
 
-        if (empty($contactTypes)) {
+        if ($contactTypes === []) {
             return [
                 $this->trans('mail_unused'),
                 ...$this->indent($removeHints),

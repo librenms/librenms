@@ -41,7 +41,7 @@ class SyslogController extends TableController
 {
     protected bool $countTotal = false;
 
-    public function rules(): array
+    protected function rules(): array
     {
         return [
             'device' => 'nullable|int',
@@ -55,12 +55,12 @@ class SyslogController extends TableController
         ];
     }
 
-    public function searchFields(Request $request): array
+    protected function searchFields(Request $request): array
     {
         return ['msg'];
     }
 
-    public function filterFields(Request $request): array
+    protected function filterFields(Request $request): array
     {
         return [
             'device_id' => 'device',
@@ -69,7 +69,7 @@ class SyslogController extends TableController
         ];
     }
 
-    public function sortFields(Request $request): array
+    protected function sortFields(Request $request): array
     {
         return ['label', 'timestamp', 'level', 'device_id', 'program', 'msg', 'priority'];
     }
@@ -77,7 +77,7 @@ class SyslogController extends TableController
     /**
      * Defines the base query for this resource
      */
-    public function baseQuery(Request $request): Builder
+    protected function baseQuery(Request $request): Builder
     {
         $this->authorize('viewAny', Syslog::class);
 

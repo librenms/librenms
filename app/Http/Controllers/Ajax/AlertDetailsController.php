@@ -73,7 +73,7 @@ class AlertDetailsController
 
                         return true;
                     });
-                if (! empty($rows)) {
+                if ($rows !== []) {
                     $details = $rows;
                 }
             }

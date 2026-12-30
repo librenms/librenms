@@ -45,8 +45,6 @@ class Tachyon extends OS implements
     WirelessDistanceDiscovery
 {
     /**
-     * Discover wireless clients.
-     *
      * @return WirelessSensor[]
      */
     public function discoverWirelessClients(): array
@@ -70,8 +68,6 @@ class Tachyon extends OS implements
     }
 
     /**
-     * Discover wireless frequency.
-     *
      * @return WirelessSensor[]
      */
     public function discoverWirelessFrequency(): array
@@ -236,7 +232,6 @@ class Tachyon extends OS implements
     }
 
     /**
-     * Discover wireless SNR.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered.
      *
      * @return WirelessSensor[]

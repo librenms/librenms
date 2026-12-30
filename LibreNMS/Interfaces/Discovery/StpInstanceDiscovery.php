@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace LibreNMS\Interfaces\Discovery;
 
 use Illuminate\Support\Collection;
+use LibreNMS\Exceptions\SnmpConnectionException;
 
 interface StpInstanceDiscovery
 {
@@ -37,6 +38,8 @@ interface StpInstanceDiscovery
      *
      * @param  string  $vlan  Vlan ID of the instance to discover (or null for default)
      * @return Collection<\App\Models\Stp>
+     *
+     * @throws SnmpConnectionException when the device did not answer, the discovered STP data is kept
      */
     public function discoverStpInstances(?string $vlan = null): Collection;
 }

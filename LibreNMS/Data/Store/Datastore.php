@@ -61,8 +61,6 @@ class Datastore implements WriteInterface, DataStorageInterface
     }
 
     /**
-     * Datastore constructor.
-     *
      * @param  DatastoreContract[]  $stores
      */
     public function __construct(protected array $stores, private readonly MetricNames $metricNames = new MetricNames)
@@ -141,6 +139,7 @@ class Datastore implements WriteInterface, DataStorageInterface
             // stored under the names it always had
             $measurement = $legacy->measurement;
             $tags = $legacy->tagsOf($metric);
+            $fields = $legacy->fieldsOf($fields);
             unset($meta['metric']);
 
             if ($rrdName = $legacy->rrdNameOf($metric)) {

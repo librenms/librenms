@@ -401,6 +401,11 @@ return [
         'delete' => 'Cleared syslog entries older than :days days (:count rows)',
         'disabled' => 'Syslog cleanup is disabled, because days <= 0',
     ],
+    'maintenance:cleanup-vpn-tunnels' => [
+        'description' => 'Delete VPN tunnels that were removed from their device longer ago than the vpn_tunnels_purge setting',
+        'delete' => 'Deleted VPN tunnels removed more than :days days ago (:count rows)',
+        'disabled' => 'VPN tunnel cleanup is disabled, because vpn_tunnels_purge <= 0',
+    ],
     'maintenance:submit-stats' => [
         'description' => 'Submit anonymous usage statistics, if enabled',
         'failed' => 'Could not submit stats: :error',

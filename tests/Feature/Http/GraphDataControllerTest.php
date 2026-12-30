@@ -151,7 +151,7 @@ final class GraphDataControllerTest extends TestCase
         $device = Device::factory()->create();
 
         $this->actingAs($this->adminUser())
-            ->getJson("/graph-data?type=device_poller_perf&device=$device->device_id")
+            ->getJson("/graph-data?type=device_ucd_load&device=$device->device_id")
             ->assertNotFound();
     }
 

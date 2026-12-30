@@ -121,7 +121,7 @@ class Stats
             'os' => $this->selectTotal('devices', ['os']),
             'type' => $this->selectTotal('devices', ['type']),
             'hardware' => $this->selectTotal('devices', ['hardware']),
-            'ipsec' => $this->selectTotal('ipsec_tunnels'),
+            'ipsec' => $this->selectTotal(DB::table('vpn_tunnels')->whereNull('deleted_at')),
             'ipv4_addresses' => $this->selectTotal('ipv4_addresses'),
             'ipv4_macaddress' => $this->selectTotal('ipv4_mac'),
             'ipv4_networks' => $this->selectTotal('ipv4_networks'),
@@ -228,7 +228,7 @@ class Stats
     {
         $query = $table instanceof Builder ? $table : DB::table($table);
 
-        if (! empty($groups)) {
+        if ($groups !== []) {
             $query->groupBy($groups);
         }
 

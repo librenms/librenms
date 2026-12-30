@@ -58,6 +58,7 @@ use App\Models\Service;
 use App\Models\Syslog;
 use App\Models\UserPref;
 use App\Models\Vlan;
+use App\Models\VpnTunnel;
 use App\Models\Vrf;
 use App\Models\WirelessSensor;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -1492,7 +1493,7 @@ function add_edit_alert_template(Request $request)
         ];
         $test_device = new Device(['hostname' => 'test']);
         $test_device->device_id = 0;
-        $test_data['alert'] = new AlertData(AlertData::testData($test_device));
+        $test_data['alert'] = AlertData::testData($test_device);
 
         Blade::render($vars['template'], $test_data);
         Blade::render($vars['title'], $test_data);
@@ -2210,7 +2211,7 @@ function list_oxidized(Request $request)
                 } elseif ($field_type == 'location') {
                     $value = $device->location?->location;
                 } else {
-                    $value = $device->$field_type;
+                    $value = $device->{$field_type};
                 }
 
                 foreach ($fields as $field) {
@@ -3221,10 +3222,15 @@ function list_ipsec(Request $request)
         return api_error(400, 'No valid hostname or device ID provided');
     }
 
-    return check_device_permission($device->device_id, function ($device_id): JsonResponse {
-        $ipsec = dbFetchRows('SELECT `D`.`hostname`, `I`.* FROM `ipsec_tunnels` AS `I`, `devices` AS `D` WHERE `I`.`device_id`=? AND `D`.`device_id` = `I`.`device_id`', [$device_id]);
+    return check_device_permission($device->device_id, function () use ($device): JsonResponse {
+        $ipsec = $device->vpnTunnels->map(fn (VpnTunnel $tunnel): array => [
+            'hostname' => $device->hostname,
+            ...$tunnel->toArray(),
+            'peer_port' => (int) $tunnel->peer_port,
+            'local_port' => (int) $tunnel->local_port,
+        ]);
 
-        return api_success($ipsec, 'ipsec');
+        return api_success($ipsec, 'ipsec', count: $ipsec->count());
     });
 }
 
