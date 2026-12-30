@@ -653,10 +653,10 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
             //create SAP graphs
             $rrd_name = \LibreNMS\Data\Store\Rrd::safeName('sap-' . $traffic_id);
             $rrd_def = RrdDefinition::make()
-                ->addDataset('sapIngressBits', 'COUNTER', 0)
-                ->addDataset('sapEgressBits', 'COUNTER', 0)
-                ->addDataset('sapIngressDroppedBits', 'COUNTER', 0)
-                ->addDataset('sapEgressDroppedBits', 'COUNTER', 0);
+                ->addDataset('sapIngressBits', 'DERIVE', 0)
+                ->addDataset('sapEgressBits', 'DERIVE', 0)
+                ->addDataset('sapIngressDroppedBits', 'DERIVE', 0)
+                ->addDataset('sapEgressDroppedBits', 'DERIVE', 0);
 
             $fields = [
                 'sapIngressBits' => self::sapIngressOctets($value, $this->getDevice()->hardware) * 8,

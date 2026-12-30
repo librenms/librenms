@@ -176,7 +176,7 @@ class Fortigate extends OS implements
             ? $this->wtpStationCounts()
             : array_filter($states, fn ($state): bool => $state !== 'offLine');
 
-        if (empty($states) && empty($sessions)) {
+        if (empty($states) && $sessions === []) {
             return $scalar;
         }
 

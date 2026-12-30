@@ -42,7 +42,7 @@ class AlertTransportController extends SelectController
         return ['transport_type', 'transport_name'];
     }
 
-    public function baseQuery(Request $request): Builder
+    protected function baseQuery(Request $request): Builder
     {
         $this->authorize('viewAny', AlertTransport::class);
 
