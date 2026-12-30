@@ -58,7 +58,7 @@ modules:
                         - { value: 1, descr: 'True', generic: 2 }
                     skip_values:
                         -
-                            oid: RADLAN-PHY-MIB::index
+                            oid: index
                             op: 'not_ends'
                             value: '.11' # rlPhyTestTableLOS
         temperature:

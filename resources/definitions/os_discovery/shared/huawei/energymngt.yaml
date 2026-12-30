@@ -1,0 +1,48 @@
+modules:
+    sensors:
+        power:
+            data:
+                -
+                    oid: HUAWEI-ENERGYMNGT-MIB::hwAveragePower
+                    num_oid: '.1.3.6.1.4.1.2011.6.157.1.3.{{ $index }}'
+                    descr: 'Average Power Consumption'
+                    index: 0
+                    divisor: 1000
+                -
+                    oid: HUAWEI-ENERGYMNGT-MIB::hwCurrentPower
+                    num_oid: '.1.3.6.1.4.1.2011.6.157.1.6.{{ $index }}'
+                    descr: 'Current Power Consumption'
+                    index: 1
+                    divisor: 1000
+                -
+                    oid: HUAWEI-ENERGYMNGT-MIB::hwBoardPowerMngtTable
+                    value: HUAWEI-ENERGYMNGT-MIB::hwBoardCurrentPower
+                    num_oid: '.1.3.6.1.4.1.2011.6.157.2.1.1.4.{{ $index }}'
+                    descr: '{{ ENTITY-MIB::entPhysicalName }}'
+                    index: '{{ $index }}'
+                    divisor: 1000
+                    skip_values:
+                        -
+                            oid: HUAWEI-ENERGYMNGT-MIB::hwBoardCurrentPower
+                            op: '='
+                            value: '-1'
+                        -
+                            oid: ENTITY-MIB::entPhysicalName
+                            op: '='
+                            value: ''
+                -
+                    oid: HUAWEI-ENERGYMNGT-MIB::hwBoardPowerMngtTable
+                    value: HUAWEI-ENERGYMNGT-MIB::hwBoardCurrentPower
+                    num_oid: '.1.3.6.1.4.1.2011.6.157.2.1.1.4.{{ $index }}'
+                    descr: '{{ HUAWEI-ENERGYMNGT-MIB::hwBoardType }} {{ HUAWEI-ENERGYMNGT-MIB::hwBoardName }}'
+                    index: '{{ $index }}'
+                    divisor: 1000
+                    skip_values:
+                        -
+                            oid: HUAWEI-ENERGYMNGT-MIB::hwBoardCurrentPower
+                            op: '='
+                            value: '-1'
+                        -
+                            oid: ENTITY-MIB::entPhysicalName
+                            op: '!='
+                            value: ''

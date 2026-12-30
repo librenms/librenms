@@ -56,7 +56,7 @@ class CveController extends TableController
     /**
      * @return array<string, mixed>
      */
-    public function rules(): array
+    protected function rules(): array
     {
         return [
             ...Cve::filterValidationRules(),
@@ -118,7 +118,7 @@ class CveController extends TableController
         return parent::sort($request, $query);
     }
 
-    public function baseQuery(Request $request): Builder
+    protected function baseQuery(Request $request): Builder
     {
         abort_if(Gate::denies('vulnerability.view'), 403);
 

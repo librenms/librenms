@@ -41,7 +41,7 @@ class PrintSnmpDebugOutput
             return;
         }
 
-        $commandStr = ! empty($event->response->command)
+        $commandStr = $event->response->command !== []
             ? implode(' ', array_map(escapeshellarg(...), $event->response->command))
             : sprintf('%s %s', $event->method, implode(' ', $event->oids));
 

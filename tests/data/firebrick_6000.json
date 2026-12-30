@@ -1923,26 +1923,6 @@
         },
         "poller": "matches discovery"
     },
-    "cipsec-tunnels": {
-        "poller": {
-            "ipsec_tunnels": [
-                {
-                    "peer_port": 0,
-                    "peer_addr": "0.0.0.0",
-                    "local_port": 0,
-                    "tunnel_name": "House",
-                    "tunnel_status": "waiting"
-                },
-                {
-                    "peer_port": 0,
-                    "peer_addr": "10.2.3.4",
-                    "local_port": 0,
-                    "tunnel_name": "ToToothless",
-                    "tunnel_status": "waiting"
-                }
-            ]
-        }
-    },
     "vrf": {
         "discovery": {
             "vrfs": [
@@ -2009,6 +1989,40 @@
                     "processor_descr": "Processor",
                     "processor_precision": 100,
                     "processor_perc_warn": 75
+                }
+            ]
+        },
+        "poller": "matches discovery"
+    },
+    "vpn-tunnels": {
+        "discovery": {
+            "vpn_tunnels": [
+                {
+                    "tunnel_index": "House",
+                    "peer_port": null,
+                    "peer_addr": "0.0.0.0",
+                    "local_addr": null,
+                    "local_port": null,
+                    "tunnel_name": "House",
+                    "tunnel_status": "idle"
+                },
+                {
+                    "tunnel_index": "JamesIKE",
+                    "peer_port": null,
+                    "peer_addr": "0.0.0.0",
+                    "local_addr": null,
+                    "local_port": null,
+                    "tunnel_name": "JamesIKE",
+                    "tunnel_status": "idle"
+                },
+                {
+                    "tunnel_index": "ToToothless",
+                    "peer_port": null,
+                    "peer_addr": "10.2.3.4",
+                    "local_addr": null,
+                    "local_port": null,
+                    "tunnel_name": "ToToothless",
+                    "tunnel_status": "idle"
                 }
             ]
         },
