@@ -1,0 +1,40 @@
+modules:
+    sensors:
+        state:
+            data:
+                -
+                    oid: HUAWEI-WLAN-CONFIGURATION-MIB::hwWlanClusterSynConfig
+                    value: HUAWEI-WLAN-CONFIGURATION-MIB::hwWlanClusterSynConfigScheduleEnable
+                    num_oid: '.1.3.6.1.4.1.2011.6.139.11.1.83.5.4.{{ $index }}'
+                    descr: 'Configuration Sync'
+                    group: Redundancy
+                    state_name: hwWlanClusterSynConfigScheduleEnable
+                    states:
+                        - { descr: disable, value: 1, generic: 3 }
+                        - { descr: enable, value: 2, generic: 0 }
+                -
+                    oid: HUAWEI-WLAN-CONFIGURATION-MIB::hwWlanClusterACListInfoTable
+                    value: HUAWEI-WLAN-CONFIGURATION-MIB::hwWlanClusterACStatus
+                    num_oid: '.1.3.6.1.4.1.2011.6.139.11.1.83.6.1.7.{{ $index }}'
+                    descr: 'Current Redundancy Status'
+                    group: Redundancy
+                    state_name: hwWlanClusterACStatus
+                    states:
+                        - { descr: down, value: 1, generic: 2 }
+                        - { descr: up, value: 2, generic: 0 }
+                        - { descr: pskmismatch, value: 3, generic: 2 }
+                        - { descr: vermismatch, value: 4, generic: 2 }
+                        - { descr: cfgmismatch, value: 5, generic: 2 }
+                        - { descr: devmismatch, value: 6, generic: 2 }
+                        - { descr: initial, value: 7, generic: 3 }
+                -
+                    oid: HUAWEI-WLAN-CONFIGURATION-MIB::hwWlanClusterACListInfoTable
+                    value: HUAWEI-WLAN-CONFIGURATION-MIB::hwWlanClusterACRole
+                    num_oid: '.1.3.6.1.4.1.2011.6.139.11.1.83.6.1.4.{{ $index }}'
+                    descr: 'Peer Redundancy Role'
+                    group: Redundancy
+                    state_name: hwWlanClusterACRole
+                    states:
+                        - { descr: Master, value: 1, generic: 0 }
+                        - { descr: Slave, value: 2, generic: 0 }
+                        - { descr: Backup, value: 3, generic: 0 }

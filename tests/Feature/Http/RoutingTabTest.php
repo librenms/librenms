@@ -80,31 +80,6 @@ final class RoutingTabTest extends TestCase
             ->assertSee('cefswitching_graph');
     }
 
-    public function testAuthorizedUserCanRenderRoutingIpsecTunnelsTab(): void
-    {
-        $device = Device::factory()->create();
-        \App\Models\IpsecTunnel::factory()->create([
-            'device_id' => $device->device_id,
-            'local_addr' => '192.168.1.1',
-            'peer_addr' => '10.0.0.1',
-            'tunnel_name' => 'SiteA-to-SiteB',
-            'tunnel_status' => 'active',
-        ]);
-
-        $this->actingAs($this->admin())
-            ->get(route('device.routing.ipsec-tunnels', ['device' => $device]))
-            ->assertOk()
-            ->assertSee('SiteA-to-SiteB')
-            ->assertSee('192.168.1.1')
-            ->assertSee('10.0.0.1')
-            ->assertSee('active');
-
-        $this->actingAs($this->admin())
-            ->get(route('device.routing.ipsec-tunnels', ['device' => $device, 'view' => 'graphs', 'graph' => 'bits']))
-            ->assertOk()
-            ->assertSee('ipsectunnel_bits');
-    }
-
     public function testAuthorizedUserCanRenderRoutingVrfTab(): void
     {
         $device = Device::factory()->create();

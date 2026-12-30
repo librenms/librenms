@@ -37,9 +37,6 @@ use RecursiveIteratorIterator;
 use RecursiveRegexIterator;
 use RegexIterator;
 
-/**
- * Class SVGTest
- */
 #[Group('svg')]
 final class SVGTest extends TestCase
 {

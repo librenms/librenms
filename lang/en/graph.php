@@ -246,6 +246,9 @@ return [
             'in_errors' => 'In Errors',
             'no_ports' => 'No Ports',
         ],
+        'poller_perf' => [
+            'time' => 'Poller Time',
+        ],
         'processor' => [
             'load' => 'Load %',
         ],
@@ -277,6 +280,10 @@ return [
             'jitter' => 'Jitter',
             'noise' => 'Noise',
         ],
+    ],
+    'global' => [
+        'device_avg' => 'Device Avg',
+        'poller_module' => 'Poller Time :: :module',
     ],
     'mempool' => [
         'subtitle' => ' :: Memory Pool :: :descr',
@@ -321,5 +328,8 @@ return [
         'used_memory' => 'Used Memory',
         'total_memory' => 'Total Memory',
         'ops' => 'Ops/sec',
+    ],
+    'vpntunnel' => [
+        'subtitle' => ' :: VPN Tunnel :: :name',
     ],
 ];

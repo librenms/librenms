@@ -62,6 +62,7 @@ class EditHealthController
             return $this->unauthorized();
         }
 
+        /** @var array<model-property<Sensor>, mixed> $validated */
         $validated = $request->validate([
             'sensor_limit' => 'sometimes|nullable|numeric',
             'sensor_limit_warn' => 'sometimes|nullable|numeric',

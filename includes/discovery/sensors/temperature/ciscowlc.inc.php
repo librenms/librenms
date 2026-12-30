@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * LibreNMS Cisco wireless controller temperature monitoring module
  *

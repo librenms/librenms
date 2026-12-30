@@ -54,6 +54,7 @@ use LibreNMS\Interfaces\Data\WriteInterface;
 use LibreNMS\Interfaces\Discovery\SensorsDiscovery;
 use LibreNMS\Modules\Sensors;
 use LibreNMS\OS;
+use LibreNMS\OS\Linux;
 use LibreNMS\Polling\Method\Methods\SnmpPollingMethod;
 use LibreNMS\Polling\Method\Methods\UnixAgentPollingMethod;
 use LibreNMS\RRD\Backend\RrdBackendInterface;
@@ -239,6 +240,7 @@ EOT;
         $existing('temperature', 'broken', 'broken');
         $existing('temperature', 'working', 'working');
         $existing('temperature', 'untagged', null);
+        $existing('temperature', 'converted', 'legacy');
         $existing('voltage', 'untagged', null);
         $state = $existing('state', 'broken', 'broken');
         $stateIndex = StateIndex::create(['state_name' => 'test']);
@@ -255,7 +257,7 @@ EOT;
         $module->discover($this->sourcesOs());
 
         // the untagged voltage is not of a class of the failed source
-        $this->assertSame(['state-broken', 'temperature-broken', 'temperature-new', 'temperature-untagged'], $this->device->sensors()->orderBy('sensor_class')->orderBy('sensor_index')->get()
+        $this->assertSame(['state-broken', 'temperature-broken', 'temperature-converted', 'temperature-new', 'temperature-untagged'], $this->device->sensors()->orderBy('sensor_class')->orderBy('sensor_index')->get()
             ->map(fn (Sensor $sensor): string => "$sensor->sensor_class-$sensor->sensor_index")->all());
         $this->assertSame('working', $this->device->sensors()->where('sensor_index', 'new')->value('sensor_source'));
         $this->assertSame(1, SensorToStateIndex::where('sensor_id', $state->sensor_id)->count());
@@ -464,6 +466,26 @@ EOT;
         (new Sensors)->poll($os, $datastore);
 
         $this->assertEquals(37, Sensor::where('device_id', $os->getDeviceId())->value('sensor_current'));
+    }
+
+    public function testLmSensorsTemperatureBelowZero(): void
+    {
+        $os = $this->makeOs([PollingMethodType::Snmp]);
+        $this->assertInstanceOf(Linux::class, $os);
+        $oid = '.1.3.6.1.4.1.2021.13.16.2.1.3.2';
+        $this->fakeSnmp(
+            fn (array $oids): ?RawSnmpResponse => in_array($oid, $oids) ? new RawSnmpResponse("$oid = 4294966609", '', 0) : null,
+            new RawSnmpResponse("LM-SENSORS-MIB::lmTempSensorsDevice[2] = w1_slave_virtual-0:temp1\nLM-SENSORS-MIB::lmTempSensorsValue[2] = 4294967171", '', 0),
+        );
+
+        $sensor = $os->discoverLmSensors()->sole();
+        $this->assertEquals(-0.125, $sensor->sensor_current);
+
+        $os->getDevice()->sensors()->save($sensor);
+        $datastore = Mockery::mock(WriteInterface::class);
+        $datastore->shouldReceive('write')->once();
+        (new Sensors)->poll($os, $datastore);
+        $this->assertEquals(-0.687, $sensor->refresh()->sensor_current);
     }
 
     #[TestWith([false, true, false, 'Receive Power', '1085', '1085'], 'legacy index key')]

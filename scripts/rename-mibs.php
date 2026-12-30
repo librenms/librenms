@@ -26,7 +26,7 @@
  */
 array_shift($argv); // remove script name
 
-if (empty($argv)) {
+if ($argv === []) {
     echo "You must specify one or more files or folders containing files to rename.\n";
 }
 

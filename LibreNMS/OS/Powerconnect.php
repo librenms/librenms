@@ -47,7 +47,6 @@ class Powerconnect extends OS implements ProcessorDiscovery, ProcessorPolling, N
     }
 
     /**
-     * Discover processors.
      * Returns a Collection of Processor models that have been discovered
      *
      * @return Collection<Processor>

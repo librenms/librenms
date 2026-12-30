@@ -5,7 +5,6 @@ declare(strict_types=1);
 use Rector\CodeQuality\Rector\Catch_\ThrowWithPreviousExceptionRector;
 use Rector\CodeQuality\Rector\ClassMethod\ExplicitReturnNullRector;
 use Rector\CodeQuality\Rector\ClassMethod\LocallyCalledStaticMethodToNonStaticRector;
-use Rector\CodeQuality\Rector\Empty_\SimplifyEmptyCheckOnEmptyArrayRector;
 use Rector\CodeQuality\Rector\FuncCall\ChangeArrayPushToArrayAssignRector;
 use Rector\CodeQuality\Rector\FuncCall\CompactToVariablesRector;
 use Rector\CodeQuality\Rector\FuncCall\SortCallLikeNamedArgsRector;
@@ -15,7 +14,6 @@ use Rector\CodeQuality\Rector\Include_\AbsolutizeRequireAndIncludePathRector;
 use Rector\CodeQuality\Rector\Isset_\IssetOnPropertyObjectToPropertyExistsRector;
 use Rector\CodeQuality\Rector\Ternary\NumberCompareToMaxFuncCallRector;
 use Rector\CodingStyle\Rector\ClassLike\NewlineBetweenClassLikeStmtsRector;
-use Rector\CodingStyle\Rector\ClassMethod\MakeInheritedMethodVisibilitySameAsParentRector;
 use Rector\CodingStyle\Rector\ClassMethod\NewlineBeforeNewAssignSetRector;
 use Rector\CodingStyle\Rector\FuncCall\StrictArraySearchRector;
 use Rector\CodingStyle\Rector\FuncCall\StrictInArrayRector;
@@ -66,7 +64,6 @@ use Rector\TypeDeclaration\Rector\Closure\AddClosureNeverReturnTypeRector;
 use Rector\TypeDeclaration\Rector\FuncCall\AddArrayAnyAllClosureParamTypeRector;
 use Rector\TypeDeclaration\Rector\FunctionLike\AddClosureParamTypeForArrayMapRector;
 use Rector\TypeDeclaration\Rector\Property\TypedPropertyFromStrictConstructorRector;
-use Rector\TypeDeclaration\Rector\StmtsAwareInterface\SafeDeclareStrictTypesRector;
 
 return RectorConfig::configure()
     ->withPaths([
@@ -173,7 +170,6 @@ return RectorConfig::configure()
         DocblockVarArrayFromPropertyDefaultsRector::class,
         ExplicitReturnNullRector::class,
         FuncCallToConstFetchRector::class,
-        MakeInheritedMethodVisibilitySameAsParentRector::class,
         NumberCompareToMaxFuncCallRector::class,
         PrivatizeFinalClassPropertyRector::class,
         RemoveDeadZeroAndOneOperationRector::class,
@@ -183,8 +179,6 @@ return RectorConfig::configure()
         RemoveUnusedNonEmptyArrayBeforeForeachRector::class,
         RemoveUselessTernaryRector::class,
         RemoveUselessUnionReturnDocblockRector::class,
-        SafeDeclareStrictTypesRector::class,
-        SimplifyEmptyCheckOnEmptyArrayRector::class,
         SortCallLikeNamedArgsRector::class,
         StringCastAssertStringContainsStringRector::class,
         TypedPropertyFromStrictConstructorRector::class,
@@ -202,5 +196,6 @@ return RectorConfig::configure()
         phpunitNarrowAsserts: true,
         phpunitMockToStub: true,
     )
-    ->withComposerBased()
+    // Laravel set is bundled since Rector 2.9, not applied yet
+    ->withComposerBased(phpunit: true, symfony: true)
     ->withAttributesSets();

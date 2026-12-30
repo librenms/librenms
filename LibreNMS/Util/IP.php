@@ -49,7 +49,8 @@ abstract class IP implements \IteratorAggregate, \Stringable
      */
     public static function fromHexString($hex, $ignore_errors = false)
     {
-        $hex = str_replace([' ', '"'], '', $hex);
+        $raw = (string) $hex;
+        $hex = str_replace([' ', '"'], '', $raw);
 
         try {
             return self::parse($hex);
@@ -60,8 +61,9 @@ abstract class IP implements \IteratorAggregate, \Stringable
         $hex = str_replace([':', '.'], '', $hex);
 
         // check if hex was incorrectly converted to ascii
-        $len = strlen($hex);
-        if (($len === 4 || $len === 16) && preg_match('/[^0-9a-fA-F]/', $hex)) {
+        if (in_array(strlen($raw), [4, 16]) && preg_match('/[^\w.:\- "]/', $raw)) {
+            $hex = StringHelpers::asciiToHex($raw); // not text, so the separators are part of the address
+        } elseif (in_array(strlen($hex), [4, 16]) && preg_match('/[^0-9a-fA-F]/', $hex)) {
             $hex = StringHelpers::asciiToHex($hex);
         }
 
@@ -108,7 +110,7 @@ abstract class IP implements \IteratorAggregate, \Stringable
             )
         );
 
-        return IP::fromHexString($hex, $ignore_errors);
+        return self::fromHexString($hex, $ignore_errors);
     }
 
     /**
@@ -204,7 +206,7 @@ abstract class IP implements \IteratorAggregate, \Stringable
     /**
      * Check if this network yields every address the other network yields.
      */
-    public function includes(IP $network): bool
+    public function includes(self $network): bool
     {
         [$first, $last] = $this->range();
         [$otherFirst, $otherLast] = $network->range();

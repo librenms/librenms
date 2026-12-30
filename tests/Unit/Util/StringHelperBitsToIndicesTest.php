@@ -99,9 +99,6 @@ final class StringHelperBitsToIndicesTest extends TestCase
         $this->assertEquals([1, 4, 5, 7], $result);
     }
 
-    /**
-     * Test with mixed whitespace
-     */
     public function testWithMixedWhitespace(): void
     {
         $result = StringHelpers::bitsToIndices("9a \n 00");
