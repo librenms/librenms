@@ -40,6 +40,7 @@ use LibreNMS\Data\Source\Snmp\SnmpQueryOptions;
 use LibreNMS\Device\WirelessSensor;
 use LibreNMS\Discovery\DiscoversSensors;
 use LibreNMS\Discovery\YamlDiscoveryDefinition;
+use LibreNMS\Enum\IntegerType;
 use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Enum\ProcessType;
 use LibreNMS\Enum\SensorType;
@@ -103,6 +104,8 @@ use LibreNMS\OS\Traits\YamlSensorDiscovery;
 use LibreNMS\OS\Traits\YamlStorageDiscovery;
 use LibreNMS\Polling\PerDeviceMethodResults;
 use LibreNMS\Util\ModuleList;
+use LibreNMS\Util\OsDiscoveryDefinition;
+use LibreNMS\Util\Number;
 use LibreNMS\Util\StringHelpers;
 use ReflectionClass;
 use Throwable;
@@ -698,7 +701,9 @@ class OS implements
         foreach ($sensors as $sensor) {
             $value = $data[$sensor->sensor_oid] ?? $data["$sensor->sensor_oid.0"] ?? null;
             if ($value !== null) {
-                $values[$sensor->sensor_id] = trim(str_replace('"', '', (string) $value));
+                $value = trim(str_replace('"', '', (string) $value));
+                // Net-SNMP reports negative lm-sensors values as large unsigned numbers
+                $values[$sensor->sensor_id] = $sensor->sensor_type === 'lmsensors' ? Number::constrainInteger((int) $value, IntegerType::Int32) : $value;
             }
         }
 
@@ -708,9 +713,9 @@ class OS implements
     public function getDiscovery($module = null)
     {
         if (! array_key_exists('dynamic_discovery', $this->device)) {
-            $file = resource_path('definitions/os_discovery/' . $this->getName() . '.yaml');
-            if (file_exists($file)) {
-                $this->device['dynamic_discovery'] = \Symfony\Component\Yaml\Yaml::parse(file_get_contents($file));
+            $definition = OsDiscoveryDefinition::load($this->getName());
+            if ($definition !== []) {
+                $this->device['dynamic_discovery'] = $definition;
             }
         }
 

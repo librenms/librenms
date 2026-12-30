@@ -67,13 +67,16 @@ use LibreNMS\Interfaces\Discovery\StpInstanceDiscovery;
 use LibreNMS\Interfaces\Discovery\TransceiverDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanPortDiscovery;
+use LibreNMS\Interfaces\Discovery\VpnTunnelDiscovery;
 use LibreNMS\Interfaces\Polling\MacAccountingPolling;
 use LibreNMS\Interfaces\Polling\NacPolling;
 use LibreNMS\Interfaces\Polling\QosPolling;
 use LibreNMS\Interfaces\Polling\SlaPolling;
+use LibreNMS\Interfaces\Polling\VpnTunnelPolling;
 use LibreNMS\OS;
 use LibreNMS\OS\Traits\CiscoCdpMib;
 use LibreNMS\OS\Traits\CiscoEntitySensorMib;
+use LibreNMS\OS\Traits\CiscoVpnTunnels;
 use LibreNMS\OS\Traits\YamlOSDiscovery;
 use LibreNMS\Ports\IfMibParser;
 use LibreNMS\RRD\RrdDefinition;
@@ -100,10 +103,13 @@ class Cisco extends OS implements
     StorageDiscovery,
     TransceiverDiscovery,
     VlanDiscovery,
-    VlanPortDiscovery
+    VlanPortDiscovery,
+    VpnTunnelDiscovery,
+    VpnTunnelPolling
 {
     use CiscoCdpMib;
     use CiscoEntitySensorMib;
+    use CiscoVpnTunnels;
     use YamlOSDiscovery {
         YamlOSDiscovery::discoverOS as discoverYamlOS;
     }
@@ -1334,7 +1340,7 @@ class Cisco extends OS implements
                 'bgpPeerOutUpdates' => 'cbgpPeer2OutUpdates',
                 'bgpPeerInTotalMessages' => 'cbgpPeer2InTotalMessages',
                 'bgpPeerOutTotalMessages' => 'cbgpPeer2OutTotalMessages',
-            ]))->map(function (array $row, int|string $index) use ($context, $vrfId): ?BgpPeer {
+            ], 'CISCO-BGP4-MIB::cbgpPeer2Table'))->map(function (array $row, int|string $index) use ($context, $vrfId): ?BgpPeer {
                 $parts = explode('.', (string) $index);
                 $address = Bgp::shiftInetAddress($parts, 0, $zone);
 
@@ -1462,7 +1468,7 @@ class Cisco extends OS implements
             'AdvertisedPrefixes' => "{$table}AdvertisedPrefixes",
             'SuppressedPrefixes' => "{$table}SuppressedPrefixes",
             'WithdrawnPrefixes' => "{$table}WithdrawnPrefixes",
-        ]);
+        ], $typedAddress ? 'CISCO-BGP4-MIB::cbgpPeer2AddrFamilyPrefixTable' : 'CISCO-BGP4-MIB::cbgpPeerAddrFamilyPrefixTable');
 
         $families = new Collection;
         foreach ($rows as $index => $counters) {

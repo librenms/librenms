@@ -47,7 +47,6 @@ use Carbon\Carbon;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
 use LibreNMS\DB\SyncsModels;
 use LibreNMS\Device\WirelessSensor;
 use LibreNMS\Enum\PoeStatus;
@@ -224,31 +223,33 @@ class Vrp extends OS implements
 
     public function discoverMempools(): Collection
     {
-        $mempools = new Collection();
-        $mempools_array = snmpwalk_cache_multi_oid($this->getDeviceArray(), 'hwEntityMemUsage', [], 'HUAWEI-ENTITY-EXTENT-MIB', 'huawei');
-        $mempools_array = snmpwalk_cache_multi_oid($this->getDeviceArray(), 'hwEntityMemSize', $mempools_array, 'HUAWEI-ENTITY-EXTENT-MIB', 'huawei');
-        $mempools_array = snmpwalk_cache_multi_oid($this->getDeviceArray(), 'hwEntityBomEnDesc', $mempools_array, 'HUAWEI-ENTITY-EXTENT-MIB', 'huawei');
-        $mempools_array = snmpwalk_cache_multi_oid($this->getDeviceArray(), 'hwEntityMemSizeMega', $mempools_array, 'HUAWEI-ENTITY-EXTENT-MIB', 'huawei');
-        $mempools_array = snmpwalk_cache_multi_oid($this->getDeviceArray(), 'entPhysicalName', $mempools_array, 'HUAWEI-ENTITY-EXTENT-MIB', 'huawei');
+        return SnmpQuery::walk([
+            'HUAWEI-ENTITY-EXTENT-MIB::hwEntityMemUsage',
+            'HUAWEI-ENTITY-EXTENT-MIB::hwEntityMemSize',
+            'HUAWEI-ENTITY-EXTENT-MIB::hwEntityMemSizeMega',
+            'HUAWEI-ENTITY-EXTENT-MIB::hwEntityBomEnDesc',
+            'ENTITY-MIB::entPhysicalName',
+        ])->throwIfConnectionError()->mapTable(function (array $entry, int|string $index): ?Mempool {
+            $usage = $entry['HUAWEI-ENTITY-EXTENT-MIB::hwEntityMemUsage'] ?? null;
+            $sizeMega = $entry['HUAWEI-ENTITY-EXTENT-MIB::hwEntityMemSizeMega'] ?? null;
+            $size = $sizeMega ?: $entry['HUAWEI-ENTITY-EXTENT-MIB::hwEntityMemSize'] ?? null;
+            $descr = ($entry['ENTITY-MIB::entPhysicalName'] ?? null) ?: $entry['HUAWEI-ENTITY-EXTENT-MIB::hwEntityBomEnDesc'] ?? null;
 
-        foreach (Arr::wrap($mempools_array) as $index => $entry) {
-            $size = empty($entry['hwEntityMemSizeMega']) ? ($entry['hwEntityMemSize'] ?? null) : $entry['hwEntityMemSizeMega'];
-            $descr = empty($entry['entPhysicalName']) ? ($entry['hwEntityBomEnDesc'] ?? null) : $entry['entPhysicalName'];
-
-            if ($size != 0 && $descr && ! Str::contains($descr, 'No') && ! Str::contains($entry['hwEntityMemUsage'], 'No')) {
-                $mempools->push(new Mempool([
-                    'mempool_index' => $index,
-                    'mempool_type' => 'vrp',
-                    'mempool_class' => 'system',
-                    'mempool_precision' => empty($entry['hwEntityMemSizeMega']) ? 1 : 1048576,
-                    'mempool_descr' => substr("$descr Memory", 0, 64),
-                    'mempool_perc_oid' => ".1.3.6.1.4.1.2011.5.25.31.1.1.1.1.7.$index",
-                    'mempool_perc_warn' => 90,
-                ])->fillUsage(null, $size, null, $entry['hwEntityMemUsage']));
+            // some devices (NE40E-M2K) report usage without a size, entities without memory report 0 for both
+            if (! $descr || ! is_numeric($usage) || (! $size && ! $usage)) {
+                return null;
             }
-        }
 
-        return $mempools;
+            return new Mempool([
+                'mempool_index' => $index,
+                'mempool_type' => 'vrp',
+                'mempool_class' => 'system',
+                'mempool_precision' => $sizeMega ? 1048576 : 1,
+                'mempool_descr' => substr("$descr Memory", 0, 64),
+                'mempool_perc_oid' => ".1.3.6.1.4.1.2011.5.25.31.1.1.1.1.7.$index",
+                'mempool_perc_warn' => 90,
+            ])->fillUsage(null, $size ?: null, null, $usage);
+        })->filter()->values();
     }
 
     public function discoverOS(Device $device): void

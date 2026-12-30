@@ -27,7 +27,6 @@ poller_modules:
     cisco-remote-access-monitor: true
     slas: true
     cisco-ipsec-flow-monitor: true
-    cipsec-tunnels: true
     cisco-otv: true
 discovery_modules:
     cisco-cef: true

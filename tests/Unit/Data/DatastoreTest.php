@@ -118,6 +118,16 @@ final class DatastoreTest extends TestCase
         new Datastore([$store])->write($metric->measurement, ['usage' => 5], $metric->tags, ['metric' => $metric, 'rrd_def' => 'def']);
     }
 
+    public function testVpnTunnelsAreWrittenWithTheFieldNamesTheyHad(): void
+    {
+        $metric = new MetricIdentity('vpn_tunnel', ['hostname' => 'localhost', 'index' => '192.0.2.1']);
+        $store = Mockery::mock(DatastoreContract::class);
+        $store->shouldReceive('write')->once()
+            ->with('ipsectunnel', ['cipSecTunInOctets' => 5], ['address' => '192.0.2.1'], ['rrd_name' => ['ipsectunnel', '192.0.2.1']]);
+
+        new Datastore([$store])->write($metric->measurement, ['TunInOctets' => 5], $metric->tags, ['metric' => $metric]);
+    }
+
     public function testCanonicalMetricsAreWrittenAsIdentified(): void
     {
         LibrenmsConfig::set('datastore.canonical_metrics', true);

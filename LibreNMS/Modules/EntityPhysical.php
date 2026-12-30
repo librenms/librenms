@@ -42,8 +42,8 @@ class EntityPhysical implements Module
     {
         try {
             $inventory = $os->discoverEntityPhysical();
-        } catch (SnmpConnectionException $e) {
-            Log::warning('Device did not answer, keeping the discovered inventory: ' . $e->getMessage());
+        } catch (SnmpConnectionException $snmpConnectionException) {
+            Log::warning('Device did not answer, keeping the discovered inventory: ' . $snmpConnectionException->getMessage());
 
             return;
         }
