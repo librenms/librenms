@@ -26,6 +26,7 @@
 
 namespace LibreNMS\Discovery\Yaml;
 
+use Illuminate\Support\Str;
 use LibreNMS\Enum\SensorType;
 use LibreNMS\Util\Number;
 
@@ -52,7 +53,8 @@ class SensorValueField extends OidField
      */
     public function calculateValue(array $yaml, array $data, string $index, int $count): void
     {
-        $this->raw = self::raw($yaml, $data[$yaml['oid'] ?? ''][$index] ?? []);
+        $source = $data[$yaml['oid'] ?? $yaml['value'] ?? ''] ?? [];
+        $this->raw = is_array($source) ? self::raw($yaml, $source[$index] ?? []) : $source;
         [$value, $this->userFunc] = self::parse($this->raw, $this->type, $yaml);
         $this->value = $value === null ? null : Number::cast($value);
     }
@@ -64,7 +66,13 @@ class SensorValueField extends OidField
      */
     public static function raw(array $yaml, mixed $row): mixed
     {
-        return is_array($row) ? ($row[$yaml['value'] ?? $yaml['oid'] ?? ''] ?? '') : '';
+        if (! is_array($row)) {
+            return '';
+        }
+
+        $key = $yaml['value'] ?? $yaml['oid'] ?? '';
+
+        return $row[$key] ?? (! isset($yaml['oid']) ? ($row[Str::before($key, '.')] ?? '') : '');
     }
 
     /**

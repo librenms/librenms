@@ -146,8 +146,8 @@ class YamlDiscovery
             return $value;
         }
 
-        // if index is 0 and this is a scalar value, remove the scalar .0
-        if ($index == 0 && str_ends_with((string) $name, '.0') && ! Oid::of($name)->isNumeric()) {
+        // if index is 0 and this is a scalar value, remove the scalar .0 (unless it was fetched by that name)
+        if ($index == 0 && is_array($pre_fetched[$name] ?? []) && str_ends_with((string) $name, '.0') && ! Oid::of($name)->isNumeric()) {
             $name = substr((string) $name, 0, -2);
         }
 
@@ -211,6 +211,13 @@ class YamlDiscovery
                     return $value;
                 }
             }
+
+            // resolve a fixed-instance textual oid (e.g. MIB::col.1) from walked data
+            if (str_contains(explode('::', (string) $name, 2)[1], '.')) {
+                [$base, $targetIndex] = explode('.', (string) $name, 2);
+
+                return static::getValueFromData($base, $targetIndex, $discovery_data, $pre_fetched, $default);
+            }
         }
 
         return $default;
@@ -243,7 +250,7 @@ class YamlDiscovery
                 } else {
                     // oid previously fetched from the device
                     $tmp_value = static::getValueFromData($skip_value['oid'], $index, $yaml_item_data, $pre_fetched);
-                    if (str_contains((string) $skip_value['oid'], '.')) {
+                    if ($tmp_value === null && ! str_contains((string) $skip_value['oid'], '::') && ! Oid::of((string) $skip_value['oid'])->isNumeric() && str_contains((string) $skip_value['oid'], '.')) {
                         [$skip_value['oid'], $targeted_index] = explode('.', (string) $skip_value['oid'], 2);
                         $tmp_value = static::getValueFromData($skip_value['oid'], $targeted_index, $yaml_item_data, $pre_fetched);
                     }

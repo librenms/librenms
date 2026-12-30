@@ -239,7 +239,7 @@
                                             "skip_value_gt": {
                                                 "type": "number"
                                             },
-                                            "num_oid": {"$ref": "#/$defs/num_oid"},
+                                            "num_oid": {"$ref": "#/$defs/scalar_num_oid"},
                                             "descr": {
                                                 "type": "string"
                                             },
@@ -305,9 +305,10 @@
                                         "additionalProperties": false,
                                         "required": [
                                             "descr",
-                                            "num_oid",
-                                            "oid",
                                             "states"
+                                        ],
+                                        "allOf": [
+                                            {"$ref": "#/$defs/sensor_oid_rules"}
                                         ]
                                     }
                                 },
@@ -435,6 +436,36 @@
             "type": "string",
             "pattern": "^(\\.\\d+)+(\\.\\{\\{ \\$(index|subindex\\d) }}|\\{\\{ \\$noindex }})$"
         },
+        "scalar_num_oid": {
+            "oneOf": [
+                {"$ref": "#/$defs/num_oid"},
+                {"$ref": "oid_types.json#/$defs/numeric_oid"}
+            ]
+        },
+        "sensor_oid_rules": {
+            "oneOf": [
+                {
+                    "required": ["oid", "num_oid"],
+                    "properties": {
+                        "num_oid": {"$ref": "#/$defs/num_oid"}
+                    }
+                },
+                {
+                    "required": ["value", "num_oid"],
+                    "properties": {
+                        "oid": {"type": "null"},
+                        "value": {"$ref": "oid_types.json#/$defs/scalar_mib_oid"}
+                    }
+                },
+                {
+                    "required": ["value"],
+                    "properties": {
+                        "oid": {"type": "null"},
+                        "value": {"$ref": "oid_types.json#/$defs/numeric_oid"}
+                    }
+                }
+            ]
+        },
         "oids": {
             "type": ["string", "array"],
             "items": {
@@ -496,7 +527,7 @@
                         "type": "object",
                         "properties": {
                             "oid": {"$ref": "oid_types.json#/$defs/oid"},
-                            "num_oid": {"$ref": "#/$defs/num_oid"},
+                            "num_oid": {"$ref": "#/$defs/scalar_num_oid"},
                             "index": {
                                 "type": ["integer", "string"]
                             },
@@ -576,9 +607,10 @@
                         },
                         "additionalProperties": false,
                         "required": [
-                            "descr",
-                            "num_oid",
-                            "oid"
+                            "descr"
+                        ],
+                        "allOf": [
+                            {"$ref": "#/$defs/sensor_oid_rules"}
                         ]
                     }
                 },

@@ -43,7 +43,7 @@ class Avtech extends OS
 
     /**
      * @param  array<string, array{data?: list<array<string, mixed>>}>  $yaml
-     * @return array<string, array<int|string, mixed>>
+     * @return array<string, array<int|string, mixed>|string>
      */
     protected function walkSensorYaml(array $yaml): array
     {
@@ -51,8 +51,11 @@ class Avtech extends OS
         $mibs = [];
         foreach ($yaml as $section) {
             foreach ($section['data'] ?? [] as $item) {
-                if (preg_match(self::PRODUCT_OID, $item['num_oid'] ?? '', $matches) && $this->isProduct((int) $matches[1])) {
-                    $mibs[] = explode('::', (string) $item['oid'])[0];
+                if (preg_match(self::PRODUCT_OID, (string) ($item['num_oid'] ?? $item['value'] ?? ''), $matches) && $this->isProduct((int) $matches[1])) {
+                    $oid = (string) ($item['oid'] ?? $item['value'] ?? '');
+                    if (str_contains($oid, '::')) {
+                        $mibs[] = explode('::', $oid)[0];
+                    }
                 }
             }
         }
@@ -82,6 +85,7 @@ class Avtech extends OS
         foreach ($rows as $index => $row) {
             foreach ($row as $oid => $value) {
                 $walked[$oid][$index] = [$oid => $value];
+                $walked["$oid.$index"] = $value;
             }
         }
 

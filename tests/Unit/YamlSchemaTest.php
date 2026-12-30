@@ -83,6 +83,94 @@ final class YamlSchemaTest extends TestCase
         $this->validateYamlFilesAgainstSchema(resource_path('definitions/os_discovery'), resource_path('definitions/schema/discovery_schema.json'));
     }
 
+    public function testScalarSensorDiscoverySchema(): void
+    {
+        $schemaFile = resource_path('definitions/schema/discovery_schema.json');
+        $validator = new Validator;
+
+        $valid = [
+            'modules' => [
+                'sensors' => [
+                    'temperature' => [
+                        'data' => [
+                            [
+                                'value' => 'ACME-MIB::chassisTemp.0',
+                                'num_oid' => '.1.3.6.1.4.1.99999.3.2.0',
+                                'descr' => 'Chassis Temperature',
+                            ],
+                            [
+                                'value' => '.1.3.6.1.4.1.99999.3.3.0',
+                                'descr' => 'Numeric Scalar Temperature',
+                            ],
+                            [
+                                'value' => '.1.3.6.1.4.1.99999.3.4.1',
+                                'num_oid' => '.1.3.6.1.4.1.99999.3.4.1',
+                                'descr' => 'Numeric Scalar With Explicit Num Oid',
+                            ],
+                        ],
+                    ],
+                    'state' => [
+                        'data' => [
+                            [
+                                'value' => 'ACME-MIB::psuStatus.0',
+                                'num_oid' => '.1.3.6.1.4.1.99999.4.1.0',
+                                'descr' => 'PSU Status',
+                                'state_name' => 'psuStatus',
+                                'states' => [
+                                    ['value' => 1, 'descr' => 'ok', 'generic' => 0],
+                                ],
+                            ],
+                            [
+                                'value' => '.1.3.6.1.4.1.99999.4.2.0',
+                                'descr' => 'Numeric PSU Status',
+                                'state_name' => 'numericPsuStatus',
+                                'states' => [
+                                    ['value' => 1, 'descr' => 'ok', 'generic' => 0],
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+        ];
+
+        $this->assertNull($this->validateDataAgainstSchema($valid, 'valid-scalar-sensors', $schemaFile, $validator));
+
+        $invalidCases = [
+            'textual scalar missing instance suffix' => [
+                'value' => 'ACME-MIB::chassisTemp',
+                'num_oid' => '.1.3.6.1.4.1.99999.3.2.0',
+                'descr' => 'Chassis Temperature',
+            ],
+            'textual scalar with string instance suffix' => [
+                'value' => 'ACME-MIB::chassisTemp."cpu"',
+                'num_oid' => '.1.3.6.1.4.1.99999.3.2.3.99.112.117',
+                'descr' => 'Chassis Temperature',
+            ],
+            'textual scalar missing num_oid' => [
+                'value' => 'ACME-MIB::chassisTemp.0',
+                'descr' => 'Chassis Temperature',
+            ],
+            'missing both oid and value' => [
+                'num_oid' => '.1.3.6.1.4.1.99999.3.2.0',
+                'descr' => 'Missing Oid',
+            ],
+            'table sensor with fixed num_oid instead of index template' => [
+                'oid' => 'ACME-MIB::tempTable',
+                'num_oid' => '.1.3.6.1.4.1.99999.3.2.0',
+                'descr' => 'Table Temp',
+            ],
+        ];
+
+        foreach ($invalidCases as $label => $item) {
+            $data = ['modules' => ['sensors' => ['temperature' => ['data' => [$item]]]]];
+            $this->assertNotNull(
+                $this->validateDataAgainstSchema($data, $label, $schemaFile, $validator),
+                "Expected schema validation to reject: $label"
+            );
+        }
+    }
+
     #[TestDox('Shared discovery fragments conform to schema and do not nest includes')]
     public function testSharedDiscoveryFragmentsSchema(): void
     {

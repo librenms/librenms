@@ -33,7 +33,7 @@ class Drac extends OS
 
     /**
      * @param  array<string, array{data?: list<array<string, mixed>>}>  $yaml
-     * @return array<string, array<int|string, mixed>>
+     * @return array<string, array<int|string, mixed>|string>
      */
     protected function walkSensorYaml(array $yaml): array
     {
@@ -42,7 +42,7 @@ class Drac extends OS
             foreach ($yaml as $class => $section) {
                 $yaml[$class]['data'] = array_values(array_filter(
                     $section['data'] ?? [],
-                    fn (array $item): bool => ! str_starts_with((string) ($item['num_oid'] ?? ''), self::CHASSIS_STATUS_OID),
+                    fn (array $item): bool => ! str_starts_with((string) ($item['num_oid'] ?? $item['value'] ?? ''), self::CHASSIS_STATUS_OID),
                 ));
             }
         }

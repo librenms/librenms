@@ -64,9 +64,6 @@ trait YamlSensorDiscovery
                 continue;
             }
 
-            // the value of an item defaults to its oid
-            $section['data'] = array_map(fn (array $item): array => isset($item['oid']) ? $item + ['value' => $item['oid']] : $item, $section['data']);
-
             $sensors = $sensors->merge(new SensorYamlDiscoveryDefinition($type, $section['options'] ?? [])->discover($section, [
                 'poller_type' => 'snmp',
                 'sensor_class' => $type->value,
@@ -78,10 +75,10 @@ trait YamlSensorDiscovery
     }
 
     /**
-     * Walk the oids of the sensor yaml, the OS may add data for the yaml to use.
+     * Walk the oids and get the scalars of the sensor yaml, the OS may add data for the yaml to use.
      *
      * @param  array<string, array{data?: list<array<string, mixed>>}>  $yaml
-     * @return array<string, array<int|string, mixed>>
+     * @return array<string, array<int|string, mixed>|string>
      */
     protected function walkSensorYaml(array $yaml): array
     {
