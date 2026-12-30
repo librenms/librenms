@@ -7,7 +7,6 @@ namespace LibreNMS\Tests\Feature\Discovery;
 use App\Facades\DeviceCache;
 use App\Models\Device;
 use App\Models\DevicePollingMethod;
-use App\Models\Port;
 use App\Models\Sensor;
 use LibreNMS\Data\Source\Snmp\RawSnmpResponse;
 use LibreNMS\Data\Source\Snmp\SnmpBackendInterface;
@@ -34,23 +33,14 @@ final class VrpOpticalSensorsTest extends InMemoryDbTestCase
         $this->assertSame([], $this->discover(['BiasCurrent' => 2147483647, 'RxPower' => 0, 'TxPower' => 0, 'LaneRxPower' => '', 'LaneTxPower' => '']));
     }
 
-    public function testAnInactiveLaserOnlyHasSensorsWhenThePortIsNotShutDown(): void
-    {
-        $laserOff = ['BiasCurrent' => 0, 'RxPower' => 0, 'TxPower' => 0, 'LaneRxPower' => '-4000.00', 'LaneTxPower' => '-4000.00'];
-
-        $this->assertSame([], $this->discover($laserOff, 'down'));
-        $this->assertEquals(['rx-7' => -40, 'tx-7' => -40], array_map(fn (Sensor $sensor) => $sensor->sensor_current, $this->discover($laserOff, 'up')));
-    }
-
     /**
      * @param  array<string, int|string>  $optical  hwOpticalModuleInfoTable columns without their hwEntityOptical prefix
      * @return array<string, Sensor>
      */
-    private function discover(array $optical, string $ifAdminStatus = 'up'): array
+    private function discover(array $optical): array
     {
         $device = Device::factory()->create(['os' => 'vrp']);
         DevicePollingMethod::factory()->for($device)->create(['method_type' => PollingMethodType::Snmp]);
-        Port::factory()->for($device)->create(['ifIndex' => 3, 'ifAdminStatus' => $ifAdminStatus]);
         DeviceCache::setPrimary($device->device_id);
 
         $table = '';
@@ -59,11 +49,9 @@ final class VrpOpticalSensorsTest extends InMemoryDbTestCase
         }
 
         $backend = $this->createStub(SnmpBackendInterface::class);
-        $backend->method('walk')->willReturnCallback(fn (string $target, string $oid): RawSnmpResponse => new RawSnmpResponse(match ($oid) {
-            'HUAWEI-ENTITY-EXTENT-MIB::hwOpticalModuleInfoTable' => $table,
-            'ENTITY-MIB::entAliasMappingIdentifier' => 'ENTITY-MIB::entAliasMappingIdentifier[7][0] = IF-MIB::ifIndex.3',
-            default => '',
-        }));
+        $backend->method('walk')->willReturnCallback(fn (string $target, string $oid): RawSnmpResponse => new RawSnmpResponse(
+            $oid === 'HUAWEI-ENTITY-EXTENT-MIB::hwOpticalModuleInfoTable' ? $table : '',
+        ));
         $this->app->instance(SnmpBackendInterface::class, $backend);
 
         $deviceArray = $device->toArray();

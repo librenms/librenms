@@ -221,47 +221,6 @@ class Vrp extends OS implements
         })->filter();  // Filter out null values
     }
 
-    /**
-     * Remove optical thresholds and power readings that are not real, the yaml sees them as missing
-     */
-    protected function walkSensorYaml(array $yaml): array
-    {
-        $walked = parent::walkSensorYaml($yaml);
-        $table = 'HUAWEI-ENTITY-EXTENT-MIB::hwOpticalModuleInfoTable';
-
-        if (empty($walked[$table])) {
-            return $walked;
-        }
-
-        $ifIndexes = $this->getIfIndexEntPhysicalMap();
-        $shutdownIfIndexes = $this->getDevice()->ports()->where('ifAdminStatus', 'down')->pluck('ifIndex');
-
-        foreach ($walked[$table] as $index => $row) {
-            // a transceiver without a threshold reports -1 or -5000
-            $row = array_filter(
-                (array) $row,
-                fn ($value, $column): bool => ! str_ends_with((string) $column, 'Threshold') || ! in_array($value, [-1, -5000]),
-                ARRAY_FILTER_USE_BOTH,
-            );
-
-            $isEmptyCage = ($row['HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalVoltage'] ?? 0) <= 0;
-            $hasNoDiagnostics = ($row['HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalBiasCurrent'] ?? null) == 2147483647;
-            $isShutdown = $shutdownIfIndexes->contains($ifIndexes[$index] ?? null);
-
-            if ($isEmptyCage || $hasNoDiagnostics || $isShutdown) {
-                unset($row['HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalRxPower'], $row['HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalTxPower']);
-            }
-
-            if ($isShutdown) {
-                unset($row['HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalLaneRxPower'], $row['HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalLaneTxPower']);
-            }
-
-            $walked[$table][$index] = $row;
-        }
-
-        return $walked;
-    }
-
     public function discoverMempools(): Collection
     {
         return SnmpQuery::walk([
