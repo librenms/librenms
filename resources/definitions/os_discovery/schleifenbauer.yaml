@@ -39,7 +39,7 @@ modules:
                     descr: '{{ SCHLEIFENBAUER-DATABUS-MIB::sdbDevInName }}'
                     divisor: 100
                     entPhysicalIndex: "{{ $subindex0 }}1{{ $subindex1|pad(2, '0') }}110"
-                    skip_values:
+                    skip_values: &namedInputs
                         -
                             oid: SCHLEIFENBAUER-DATABUS-MIB::sdbDevInName
                             op: '='
@@ -52,7 +52,7 @@ modules:
                     descr: '{{ SCHLEIFENBAUER-DATABUS-MIB::sdbDevIdSerialNumber:0 }}-L{{ $subindex1 }} Voltage'
                     divisor: 100
                     entPhysicalIndex: "{{ $subindex0 }}1{{ $subindex1|pad(2, '0') }}110"
-                    skip_values:
+                    skip_values: &unnamedInputs
                         -
                             oid: SCHLEIFENBAUER-DATABUS-MIB::sdbDevInName
                             op: '!='
@@ -70,11 +70,7 @@ modules:
                     # in A, e2 undoes the divisor
                     high_limit: '{{ SCHLEIFENBAUER-DATABUS-MIB::sdbDevCfMaximumLoad:0 }}e2'
                     entPhysicalIndex: "{{ $subindex0 }}1{{ $subindex1|pad(2, '0') }}120"
-                    skip_values:
-                        -
-                            oid: SCHLEIFENBAUER-DATABUS-MIB::sdbDevInName
-                            op: '='
-                            value: ''
+                    skip_values: *namedInputs
                 -
                     oid: SCHLEIFENBAUER-DATABUS-MIB::sdbDevInTable
                     value: SCHLEIFENBAUER-DATABUS-MIB::sdbDevInActualCurrent
@@ -86,11 +82,7 @@ modules:
                     # in A, e2 undoes the divisor
                     high_limit: '{{ SCHLEIFENBAUER-DATABUS-MIB::sdbDevCfMaximumLoad:0 }}e2'
                     entPhysicalIndex: "{{ $subindex0 }}1{{ $subindex1|pad(2, '0') }}120"
-                    skip_values:
-                        -
-                            oid: SCHLEIFENBAUER-DATABUS-MIB::sdbDevInName
-                            op: '!='
-                            value: ''
+                    skip_values: *unnamedInputs
         power:
             data:
                 -
@@ -100,11 +92,7 @@ modules:
                     index: '{{ SCHLEIFENBAUER-DATABUS-MIB::sdbDevIdSerialNumber:0 }}-L{{ $subindex1 }}'
                     descr: '{{ SCHLEIFENBAUER-DATABUS-MIB::sdbDevInName }}'
                     entPhysicalIndex: "{{ $subindex0 }}1{{ $subindex1|pad(2, '0') }}130"
-                    skip_values:
-                        -
-                            oid: SCHLEIFENBAUER-DATABUS-MIB::sdbDevInName
-                            op: '='
-                            value: ''
+                    skip_values: *namedInputs
                 -
                     oid: SCHLEIFENBAUER-DATABUS-MIB::sdbDevInTable
                     value: SCHLEIFENBAUER-DATABUS-MIB::sdbDevInPowerVoltAmpere
@@ -112,11 +100,7 @@ modules:
                     index: '{{ SCHLEIFENBAUER-DATABUS-MIB::sdbDevIdSerialNumber:0 }}-L{{ $subindex1 }}'
                     descr: '{{ SCHLEIFENBAUER-DATABUS-MIB::sdbDevIdSerialNumber:0 }}-L{{ $subindex1 }} Apparent Power'
                     entPhysicalIndex: "{{ $subindex0 }}1{{ $subindex1|pad(2, '0') }}130"
-                    skip_values:
-                        -
-                            oid: SCHLEIFENBAUER-DATABUS-MIB::sdbDevInName
-                            op: '!='
-                            value: ''
+                    skip_values: *unnamedInputs
         power_consumed:
             data:
                 -
@@ -128,11 +112,7 @@ modules:
                     low_limit: 0
                     high_limit: 16777215
                     entPhysicalIndex: "{{ $subindex0 }}1{{ $subindex1|pad(2, '0') }}140"
-                    skip_values:
-                        -
-                            oid: SCHLEIFENBAUER-DATABUS-MIB::sdbDevInName
-                            op: '='
-                            value: ''
+                    skip_values: *namedInputs
                 -
                     oid: SCHLEIFENBAUER-DATABUS-MIB::sdbDevInTable
                     value: SCHLEIFENBAUER-DATABUS-MIB::sdbDevInKWhTotal
@@ -142,11 +122,7 @@ modules:
                     low_limit: 0
                     high_limit: 16777215
                     entPhysicalIndex: "{{ $subindex0 }}1{{ $subindex1|pad(2, '0') }}140"
-                    skip_values:
-                        -
-                            oid: SCHLEIFENBAUER-DATABUS-MIB::sdbDevInName
-                            op: '!='
-                            value: ''
+                    skip_values: *unnamedInputs
         power_factor:
             data:
                 -
@@ -159,11 +135,7 @@ modules:
                     low_limit: 0
                     high_limit: 1
                     entPhysicalIndex: "{{ $subindex0 }}1{{ $subindex1|pad(2, '0') }}150"
-                    skip_values:
-                        -
-                            oid: SCHLEIFENBAUER-DATABUS-MIB::sdbDevInName
-                            op: '='
-                            value: ''
+                    skip_values: *namedInputs
                 -
                     oid: SCHLEIFENBAUER-DATABUS-MIB::sdbDevInTable
                     value: SCHLEIFENBAUER-DATABUS-MIB::sdbDevInPowerFactor
@@ -174,8 +146,4 @@ modules:
                     low_limit: 0
                     high_limit: 1
                     entPhysicalIndex: "{{ $subindex0 }}1{{ $subindex1|pad(2, '0') }}150"
-                    skip_values:
-                        -
-                            oid: SCHLEIFENBAUER-DATABUS-MIB::sdbDevInName
-                            op: '!='
-                            value: ''
+                    skip_values: *unnamedInputs
