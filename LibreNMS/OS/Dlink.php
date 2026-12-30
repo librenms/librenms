@@ -73,10 +73,12 @@ class Dlink extends \LibreNMS\OS implements PoeDiscovery, PoePolling
             return $ports;
         }
 
-        $table = SnmpQuery::numericIndex()->walk([
+        $table = SnmpQuery::options('-OQUSbx')->walk([
             'DLINK-DGS-1210-Fx-SERIES-MIB::dot1qVlanEgressPorts',
             'DLINK-DGS-1210-Fx-SERIES-MIB::dot1qVlanUntaggedPorts',
         ])->throwIfConnectionError()->valuesByIndex();
+
+        $ifIndexes = SnmpQuery::cache()->walk('BRIDGE-MIB::dot1dBasePortIfIndex')->throwIfConnectionError()->pluck();
 
         foreach ($table as $vlan_id => $data) {
             $untagged = StringHelpers::bitsToIndices($data['DLINK-DGS-1210-Fx-SERIES-MIB::dot1qVlanUntaggedPorts'] ?? '');
@@ -86,7 +88,7 @@ class Dlink extends \LibreNMS\OS implements PoeDiscovery, PoePolling
                     'vlan' => $vlan_id,
                     'baseport' => $baseport,
                     'untagged' => in_array($baseport, $untagged) ? 1 : 0,
-                    'port_id' => PortCache::getIdFromIfIndex($this->ifIndexFromBridgePort($baseport), $this->getDevice()),
+                    'port_id' => PortCache::getIdFromIfIndex($ifIndexes[$baseport] ?? null, $this->getDevice()),
                 ]));
             }
         }
@@ -95,6 +97,8 @@ class Dlink extends \LibreNMS\OS implements PoeDiscovery, PoePolling
     }
 
     /**
+     * The PoE table is indexed by group (always 1) and port, which is the ifIndex.
+     *
      * @return Collection<int, PortPoe>
      */
     public function discoverPoe(): Collection
@@ -103,7 +107,6 @@ class Dlink extends \LibreNMS\OS implements PoeDiscovery, PoePolling
             return new Collection;
         }
 
-        // indexed by group (always 1) and port, which is the ifIndex
         return $this->pollPoe()->map(fn (PortPoe $poe, int|string $index) => $poe->fill([
             'port_id' => PortCache::getIdFromIfIndex(Str::afterLast((string) $index, '.'), $this->getDevice()),
             'poe_index' => (string) $index,
@@ -112,6 +115,7 @@ class Dlink extends \LibreNMS\OS implements PoeDiscovery, PoePolling
 
     /**
      * pethPsePortDetectionStatus is wrong on these switches: ports that deliver power are searching(2).
+     * poePortClassification is N/A, Class 2 or 20.2(User Defined).
      *
      * @return Collection<int|string, PortPoe>
      */
@@ -126,7 +130,6 @@ class Dlink extends \LibreNMS\OS implements PoeDiscovery, PoePolling
 
         return collect($ports)->map(fn (array $port): PortPoe => new PortPoe([
             'consumption' => $port['DLINK-DGS-1210-Fx-SERIES-MIB::poePortPower'] ?? null,
-            // N/A, Class 2 or 20.2(User Defined)
             'class' => preg_match('/^Class (\d)/', $port['DLINK-DGS-1210-Fx-SERIES-MIB::poePortClassification'] ?? '', $matches) ? (int) $matches[1] : null,
             'status' => match ($port['DLINK-DGS-1210-Fx-SERIES-MIB::poePortStatus'] ?? null) {
                 null => null,
