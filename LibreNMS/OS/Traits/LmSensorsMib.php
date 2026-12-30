@@ -28,7 +28,6 @@ namespace LibreNMS\OS\Traits;
 
 use App\Facades\LibrenmsConfig;
 use App\Models\Sensor;
-use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use LibreNMS\Discovery\DiscoversSensors;
 use LibreNMS\Enum\IntegerType;
@@ -65,7 +64,7 @@ trait LmSensorsMib
                         'sensor_descr' => $row['LM-SENSORS-MIB::lmTempSensorsDevice'],
                         'sensor_divisor' => 1000,
                         'sensor_multiplier' => 1,
-                        'sensor_current' => self::signedLmSensorsValue($row['LM-SENSORS-MIB::lmTempSensorsValue']) / 1000,
+                        'sensor_current' => Number::constrainInteger((int) $row['LM-SENSORS-MIB::lmTempSensorsValue'], IntegerType::Int32) / 1000,
                         'group' => 'lmsensors',
                         'rrd_type' => 'GAUGE',
                     ]);
@@ -97,7 +96,7 @@ trait LmSensorsMib
                         'sensor_descr' => $row['LM-SENSORS-MIB::lmVoltSensorsDevice'],
                         'sensor_divisor' => 1000,
                         'sensor_multiplier' => 1,
-                        'sensor_current' => self::signedLmSensorsValue($row['LM-SENSORS-MIB::lmVoltSensorsValue']) / 1000,
+                        'sensor_current' => Number::constrainInteger((int) $row['LM-SENSORS-MIB::lmVoltSensorsValue'], IntegerType::Int32) / 1000,
                         'group' => 'lmsensors',
                         'rrd_type' => 'GAUGE',
                     ]);
@@ -105,29 +104,5 @@ trait LmSensorsMib
 
                 return $sensors;
             })->collapse();
-    }
-
-    /**
-     * @param  EloquentCollection<int, Sensor>  $sensors
-     * @param  array<int, string>  $values  by sensor_id
-     * @return array<int, int|string>
-     */
-    private function signLmSensorsValues(EloquentCollection $sensors, array $values): array
-    {
-        foreach ($sensors->where('sensor_type', 'lmsensors')->whereIn('sensor_class', ['temperature', 'voltage']) as $sensor) {
-            if (isset($values[$sensor->sensor_id])) {
-                $values[$sensor->sensor_id] = self::signedLmSensorsValue($values[$sensor->sensor_id]);
-            }
-        }
-
-        return $values;
-    }
-
-    /**
-     * Net-SNMP reports negative temperatures and voltages as Gauge32, they wrap around to large positive values
-     */
-    private static function signedLmSensorsValue(string $value): int
-    {
-        return Number::constrainInteger((int) $value, IntegerType::Int32);
     }
 }
