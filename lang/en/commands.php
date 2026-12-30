@@ -350,6 +350,9 @@ return [
     'maintenance:cache-peeringdb' => [
         'description' => 'Cache PeeringDB exchange and peer data for the local ASNs',
     ],
+    'maintenance:cleanup' => [
+        'description' => 'Run all cleanup commands',
+    ],
     'maintenance:cleanup-database' => [
         'description' => 'Database cleanup of orphaned items.',
     ],
@@ -400,6 +403,13 @@ return [
         'bad_days_setting' => 'Syslog cleanup is disabled because the syslog_purge setting is invalid',
         'delete' => 'Cleared syslog entries older than :days days (:count rows)',
         'disabled' => 'Syslog cleanup is disabled, because days <= 0',
+    ],
+    'maintenance:cleanup-rrd' => [
+        'description' => 'Cleanup RRD files older than a specified number of days',
+        'disabled' => 'RRD cleanup is disabled, because rrd_purge is not a positive whole number',
+        'invalid_dir' => 'The rrd_dir does not exist: :dir',
+        'find_failed' => 'Failed to purge old RRD files: :error',
+        'purged' => 'Purged the following RRD files due to old age (over :days days old):',
     ],
     'maintenance:submit-stats' => [
         'description' => 'Submit anonymous usage statistics, if enabled',

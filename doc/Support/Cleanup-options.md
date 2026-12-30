@@ -6,9 +6,6 @@ the eventlog, the syslog, and the performance data. A large install
 therefore needs a cleanup of these entries. The cleanup options give
 you this control.
 
-These options need `daily.sh` in cron, as in the installation
-instructions.
-
 !!! setting "system/cleanup"
     ```bash
     lnms config:set eventlog_purge 30
@@ -53,4 +50,10 @@ ports.
 If you add and remove subnets, the database can hold subnets without IP
 addresses. The `networks_purge` option removes these unused networks
 from the database.
+
+## Run All Cleanups
+
+The individual cleanup commands are scheduled by the Laravel scheduler.
+To run them all on demand, use `lnms maintenance:cleanup`. This command
+is not scheduled itself.
 
