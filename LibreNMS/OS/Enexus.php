@@ -172,7 +172,7 @@ class Enexus extends OS implements OSDiscovery
         foreach ($sensors as $sensor) {
             if (($sensor->sensor_class == 'percent' && $sensor->sensor_type === 'batteryTestQuality')
                 || ($sensor->sensor_class == 'runtime' && $sensor->sensor_type === 'batteryTestDuration')) {
-                $values[$sensor->sensor_id] = Arr::last(SnmpQuery::walk($sensor->sensor_oid)->values());
+                $values[$sensor->sensor_id] = Arr::last(SnmpQuery::walk($sensor->sensor_oid)->throwIfConnectionError()->values());
             }
         }
 
