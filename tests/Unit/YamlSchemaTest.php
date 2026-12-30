@@ -142,6 +142,11 @@ final class YamlSchemaTest extends TestCase
                 'num_oid' => '.1.3.6.1.4.1.99999.3.2.0',
                 'descr' => 'Chassis Temperature',
             ],
+            'textual scalar with string instance suffix' => [
+                'value' => 'ACME-MIB::chassisTemp."cpu"',
+                'num_oid' => '.1.3.6.1.4.1.99999.3.2.3.99.112.117',
+                'descr' => 'Chassis Temperature',
+            ],
             'textual scalar missing num_oid' => [
                 'value' => 'ACME-MIB::chassisTemp.0',
                 'descr' => 'Chassis Temperature',

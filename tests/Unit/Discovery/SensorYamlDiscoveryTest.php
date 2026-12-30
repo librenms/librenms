@@ -432,6 +432,174 @@ final class SensorYamlDiscoveryTest extends TestCase
         ]);
     }
 
+    public function testTextualScalarsBatchPerMibAndRetryOnUnknownOid(): void
+    {
+        $getCalls = [];
+        $backend = $this->fakeSnmpBackend(function (string $target, array $oids) use (&$getCalls): SnmpResponse {
+            $getCalls[] = $oids;
+
+            if (in_array('MIB-A::broken.0', $oids, true)) {
+                return new RawSnmpResponse('', 'MIB-A::broken.0: Unknown Object Identifier (Sub-id not found)', 2);
+            }
+
+            return new SnmpResponse(array_intersect_key([
+                'MIB-A::good.0' => '42',
+                'MIB-B::other.0' => '33',
+            ], array_flip($oids)));
+        });
+        $backend->shouldNotReceive('walk');
+
+        $sections = [
+            'temperature' => [
+                'data' => [
+                    ['value' => 'MIB-A::good.0', 'num_oid' => '.1.3.6.1.4.1.99999.1.0', 'index' => 'a-good', 'descr' => 'Good'],
+                    ['value' => 'MIB-A::broken.0', 'num_oid' => '.1.3.6.1.4.1.99999.2.0', 'index' => 'a-broken', 'descr' => 'Broken'],
+                    ['value' => 'MIB-B::other.0', 'num_oid' => '.1.3.6.1.4.1.99999.3.0', 'index' => 'b-other', 'descr' => 'Other'],
+                ],
+            ],
+        ];
+
+        $fetched = YamlDiscoveryDefinition::walkAll($sections);
+
+        $this->assertSame([
+            ['MIB-A::broken.0', 'MIB-A::good.0'],
+            ['MIB-A::broken.0'],
+            ['MIB-A::good.0'],
+            ['MIB-B::other.0'],
+        ], $getCalls);
+
+        $sensors = $this->discover(SensorType::Temperature, $sections['temperature']['data'], $fetched);
+        $this->assertSame(['a-good' => 42, 'b-other' => 33], $sensors->pluck('sensor_current', 'sensor_index')->all());
+    }
+
+    public function testFixedInstanceReferencesResolveFromWalkedTables(): void
+    {
+        $getCalls = [];
+        $backend = $this->fakeSnmpBackend(function (string $target, array $oids) use (&$getCalls): SnmpResponse {
+            $getCalls[] = $oids;
+
+            return new SnmpResponse(['ACME-MIB::temp.0' => '40']);
+        });
+        $backend->shouldReceive('walk')->once()->andReturn(new SnmpResponse([
+            'ACME-MIB::limitValue.1' => '80',
+            'ACME-MIB::limitLabel.1' => 'Board',
+        ]));
+
+        $sections = [
+            'temperature' => [
+                'data' => [
+                    [
+                        'oid' => 'ACME-MIB::limitTable',
+                        'value' => 'ACME-MIB::limitValue',
+                        'num_oid' => '.1.3.6.1.4.1.99999.1.1.2.{{ $index }}',
+                        'index' => 'table.{{ $index }}',
+                        'descr' => 'Table Temp',
+                    ],
+                    [
+                        'value' => 'ACME-MIB::temp.0',
+                        'num_oid' => '.1.3.6.1.4.1.99999.2.0',
+                        'index' => 'scalar',
+                        'descr' => '{{ ACME-MIB::limitLabel.1 }} Temp',
+                        'high_limit' => 'ACME-MIB::limitValue.1',
+                    ],
+                ],
+            ],
+        ];
+
+        $fetched = YamlDiscoveryDefinition::walkAll($sections);
+
+        $this->assertSame([['ACME-MIB::temp.0']], $getCalls);
+
+        $sensors = $this->discover(SensorType::Temperature, $sections['temperature']['data'], $fetched);
+        $scalar = $sensors->firstWhere('sensor_index', 'scalar');
+        $this->assertSame('Board Temp', $scalar->sensor_descr);
+        $this->assertSame(80, $scalar->sensor_limit);
+    }
+
+    public function testScalarSensorReadsFromAlreadyWalkedOid(): void
+    {
+        $backend = $this->fakeSnmpBackend();
+        $backend->shouldReceive('walk')->once()->andReturn(new SnmpResponse([
+            'ACME-MIB::sharedTemp.0' => '42',
+        ]));
+
+        $sections = [
+            'temperature' => [
+                'data' => [
+                    [
+                        'oid' => 'ACME-MIB::sharedTemp.0',
+                        'value' => 'ACME-MIB::sharedTemp',
+                        'num_oid' => '.1.3.6.1.4.1.99999.1.{{ $index }}',
+                        'index' => 'walked',
+                        'descr' => 'Walked Temp',
+                    ],
+                    [
+                        'value' => 'ACME-MIB::sharedTemp.0',
+                        'num_oid' => '.1.3.6.1.4.1.99999.1.0',
+                        'index' => 'scalar',
+                        'descr' => 'Scalar Temp',
+                    ],
+                ],
+            ],
+        ];
+
+        $fetched = YamlDiscoveryDefinition::walkAll($sections);
+        $sensors = $this->discover(SensorType::Temperature, $sections['temperature']['data'], $fetched);
+
+        $this->assertSame(['walked' => 42, 'scalar' => 42], $sensors->pluck('sensor_current', 'sensor_index')->all());
+    }
+
+    public function testScalarGetAcceptsTrailingDotZeroResponse(): void
+    {
+        $backend = $this->fakeSnmpBackend(fn (): SnmpResponse => new SnmpResponse([
+            '.1.3.6.1.4.1.89.53.15.1.9.1.0' => '35',
+        ]));
+        $backend->shouldNotReceive('walk');
+
+        $sections = [
+            'temperature' => [
+                'data' => [
+                    [
+                        'value' => '.1.3.6.1.4.1.89.53.15.1.9.1',
+                        'descr' => 'Chassis Temperature',
+                    ],
+                ],
+            ],
+        ];
+
+        $fetched = YamlDiscoveryDefinition::walkAll($sections);
+        $sensors = $this->discover(SensorType::Temperature, $sections['temperature']['data'], $fetched);
+
+        $this->assertCount(1, $sensors);
+        $this->assertSame(35, $sensors->first()->sensor_current);
+    }
+
+    public function testLiteralNumericOidIndexDoesNotTriggerNeedlessGet(): void
+    {
+        $backend = $this->fakeSnmpBackend();
+        $backend->shouldReceive('walk')->once()->andReturn(new SnmpResponse([
+            'ACME-MIB::load.0' => '50',
+        ]));
+
+        $sections = [
+            'load' => [
+                'data' => [
+                    [
+                        'oid' => 'ACME-MIB::load',
+                        'num_oid' => '.1.3.6.1.4.1.318.1.1.1.4.2.3.{{ $index }}',
+                        'index' => '.1.3.6.1.4.1.318.1.1.1.4.2.3.0',
+                        'descr' => 'UPS Load',
+                    ],
+                ],
+            ],
+        ];
+
+        $fetched = YamlDiscoveryDefinition::walkAll($sections);
+        $sensors = $this->discover(SensorType::Load, $sections['load']['data'], $fetched);
+
+        $this->assertSame(['.1.3.6.1.4.1.318.1.1.1.4.2.3.0' => 50], $sensors->pluck('sensor_current', 'sensor_index')->all());
+    }
+
     /**
      * Discover the apc.yaml items that set a legacy sensor_type
      *
@@ -456,9 +624,9 @@ final class SensorYamlDiscoveryTest extends TestCase
     }
 
     /**
-     * @param  \Closure(string, string[], SnmpConfig, SnmpQueryOptions): SnmpResponse  $onGet
+     * @param  ?\Closure(string, string[], SnmpConfig, SnmpQueryOptions): SnmpResponse  $onGet
      */
-    private function fakeSnmpBackend(\Closure $onGet): Mockery\MockInterface&SnmpBackendInterface
+    private function fakeSnmpBackend(?\Closure $onGet = null): Mockery\MockInterface&SnmpBackendInterface
     {
         Cache::driver('device')->flush();
 
@@ -468,7 +636,11 @@ final class SensorYamlDiscoveryTest extends TestCase
         DeviceCache::setPrimary($device->device_id);
 
         $backend = $this->mock(SnmpBackendInterface::class);
-        $backend->shouldReceive('get')->andReturnUsing($onGet);
+        if ($onGet === null) {
+            $backend->shouldNotReceive('get');
+        } else {
+            $backend->shouldReceive('get')->andReturnUsing($onGet);
+        }
 
         return $backend;
     }

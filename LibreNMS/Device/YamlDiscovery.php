@@ -211,6 +211,13 @@ class YamlDiscovery
                     return $value;
                 }
             }
+
+            // resolve a fixed-instance textual oid (e.g. MIB::col.1) from walked data
+            if (str_contains(explode('::', (string) $name, 2)[1], '.')) {
+                [$base, $targetIndex] = explode('.', (string) $name, 2);
+
+                return static::getValueFromData($base, $targetIndex, $discovery_data, $pre_fetched, $default);
+            }
         }
 
         return $default;
@@ -243,7 +250,7 @@ class YamlDiscovery
                 } else {
                     // oid previously fetched from the device
                     $tmp_value = static::getValueFromData($skip_value['oid'], $index, $yaml_item_data, $pre_fetched);
-                    if ($tmp_value === null && str_contains((string) $skip_value['oid'], '.')) {
+                    if ($tmp_value === null && ! Oid::of((string) $skip_value['oid'])->isNumeric() && str_contains((string) $skip_value['oid'], '.')) {
                         [$skip_value['oid'], $targeted_index] = explode('.', (string) $skip_value['oid'], 2);
                         $tmp_value = static::getValueFromData($skip_value['oid'], $targeted_index, $yaml_item_data, $pre_fetched);
                     }

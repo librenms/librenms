@@ -26,6 +26,7 @@
 
 namespace LibreNMS\Discovery\Yaml;
 
+use Illuminate\Support\Str;
 use LibreNMS\Enum\SensorType;
 use LibreNMS\Util\Number;
 
@@ -65,7 +66,13 @@ class SensorValueField extends OidField
      */
     public static function raw(array $yaml, mixed $row): mixed
     {
-        return is_array($row) ? ($row[$yaml['value'] ?? $yaml['oid'] ?? ''] ?? '') : '';
+        if (! is_array($row)) {
+            return '';
+        }
+
+        $key = $yaml['value'] ?? $yaml['oid'] ?? '';
+
+        return $row[$key] ?? (! isset($yaml['oid']) ? ($row[Str::before($key, '.')] ?? '') : '');
     }
 
     /**

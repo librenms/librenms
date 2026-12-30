@@ -263,7 +263,9 @@ class YamlDiscoveryDefinition
         foreach (array_diff_key($scalars, $walked) as $oid => $item) {
             $numeric = Oid::of($oid)->isNumeric();
             $flags = self::snmpFlags($oid, $item);
-            $key = implode(' ', [...$flags, $numeric ? 'numeric' : 'textual']);
+            // batch textual oids per MIB so overlapping subtrees in different MIBs do not collide
+            $group = $numeric ? 'numeric' : (Oid::of($oid)->getMib() ?: 'textual');
+            $key = implode(' ', [...$flags, $group]);
 
             $batches[$key] ??= ['flags' => $flags, 'numeric' => $numeric, 'oids' => []];
             $batches[$key]['oids'][] = $oid;
@@ -271,10 +273,21 @@ class YamlDiscoveryDefinition
 
         foreach ($batches as ['flags' => $flags, 'numeric' => $numeric, 'oids' => $oids]) {
             sort($oids); // the query cache depends on the order
-            $values = SnmpQuery::cache()->options($flags)->numeric($numeric)->get($oids)->throwIfConnectionError()->values();
+            $response = SnmpQuery::cache()->options($flags)->numeric($numeric)->get($oids)->throwIfConnectionError();
+            $values = $response->values();
+
+            // one unresolvable textual oid makes net-snmp abort the whole batch before sending anything
+            if (! $numeric && count($oids) > 1 && $response->getExitCode() !== 0 && preg_match('/Unknown Object Identifier|Cannot find module/', $response->stderr)) {
+                Log::warning('SNMP scalar batch failed, retrying missing oids individually: ' . trim($response->stderr));
+                foreach ($oids as $oid) {
+                    if (! isset($values[$oid]) && ! isset($values["$oid.0"])) {
+                        $values += SnmpQuery::cache()->options($flags)->numeric(false)->get($oid)->throwIfConnectionError()->values();
+                    }
+                }
+            }
 
             foreach ($oids as $oid) {
-                $walked[$oid] = $values[$oid] ?? [];
+                $walked[$oid] = $values[$oid] ?? $values["$oid.0"] ?? [];
             }
         }
     }
@@ -352,7 +365,7 @@ class YamlDiscoveryDefinition
                         $references[] = $name;
                     }
                 }
-            } elseif (preg_match('/^[\w-]+::[\w.-]+(:\d+(-\d+)?)?$/', $value) || self::isScalarOid($value)) {
+            } elseif ($key !== 'index' && (preg_match('/^[\w-]+::[\w.-]+(:\d+(-\d+)?)?$/', $value) || self::isScalarOid($value))) {
                 $references[] = $value;
             }
         }
@@ -411,13 +424,13 @@ class YamlDiscoveryDefinition
     {
         if (self::isScalarItem($yamlItem)) {
             $oid = $yamlItem['value'];
-            if (! is_string($walked[$oid] ?? null)) {
-                return [];
+            $index = Oid::of($oid)->isNumeric() ? Str::afterLast($oid, '.') : Str::after($oid, '.');
+            $value = $walked[$oid] ?? null;
+            if (is_array($value)) {
+                $value = $value[$index][$oid] ?? $value[$index][Str::before($oid, '.')] ?? null;
             }
 
-            $index = Oid::of($oid)->isNumeric() ? Str::afterLast($oid, '.') : Str::after($oid, '.');
-
-            return [$index => [$oid => $walked[$oid]]];
+            return is_scalar($value) ? [$index => [$oid => $value]] : [];
         }
 
         $rows = [];

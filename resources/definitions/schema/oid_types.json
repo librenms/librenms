@@ -8,7 +8,7 @@
         },
         "scalar_mib_oid": {
             "type": "string",
-            "pattern": "^[A-Za-z][\\w-]+::[a-zA-Z][\\w-]*(\\.\"?\\w[\\w-]*\"?)+$"
+            "pattern": "^[A-Za-z][\\w-]+::[a-zA-Z][\\w-]*(\\.\\d+)+$"
         },
         "numeric_oid": {
             "type": "string",
