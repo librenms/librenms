@@ -1,20 +1,12 @@
 modules:
     sensors:
-        additional_oids:
-            data:
-                -
-                    oid:
-                        - PowerNet-MIB::airIRG2RDT2ThresholdsRackInletHighTempMetric
-                        - PowerNet-MIB::airIRG2RDT2ThresholdsSupplyAirHighTempMetric
-                        - PowerNet-MIB::airIRG2RDT2ThresholdsReturnAirHighTempMetric
         state:
             data:
                 -
-                    oid: PowerNet-MIB::upsBasicOutputStatus
-                    value: PowerNet-MIB::upsBasicOutputStatus
-                    num_oid: '.1.3.6.1.4.1.318.1.1.1.4.1.1.{{ $index }}'
+                    value: PowerNet-MIB::upsBasicOutputStatus.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.4.1.1.0'
                     descr: Output Status
-                    index: '{{ $index }}'
+                    index: '0'
                     state_name: upsBasicOutputStatus
                     states:
                         - { descr: unknown, value: 1, generic: 3 }
@@ -63,10 +55,9 @@ modules:
                         - { descr: Alarm, value: 2, generic: 1 }
                         - { descr: Critical, value: 3, generic: 2 }
                 -
-                    oid: PowerNet-MIB::airIRRP100UnitStatusOperateMode
-                    value: PowerNet-MIB::airIRRP100UnitStatusOperateMode
+                    value: PowerNet-MIB::airIRRP100UnitStatusOperateMode.0
                     state_name: airIRRP100UnitStatusOperateMode
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.1.2.2.1.{{ $index }}'
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.1.2.2.1.0'
                     descr: Unit Status
                     states:
                         - { descr: standby, value: 1, generic: 1 }
@@ -77,28 +68,25 @@ modules:
                         - { descr: backup, value: 6, generic: 1 }
                         - { descr: assist, value: 7, generic: 1 }
                 -
-                    oid: PowerNet-MIB::airIRRP100UnitStatusInputState
-                    value: PowerNet-MIB::airIRRP100UnitStatusInputState
+                    value: PowerNet-MIB::airIRRP100UnitStatusInputState.0
                     state_name: airIRRP100UnitStatusInputState
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.1.2.2.21.{{ $index }}'
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.1.2.2.21.0'
                     descr: Input State
                     states:
                         - { descr: open, value: 1, generic: 0 }
                         - { descr: closed, value: 2, generic: 2 }
                 -
-                    oid: PowerNet-MIB::airIRRP100UnitStatusOutputState
-                    value: PowerNet-MIB::airIRRP100UnitStatusOutputState
+                    value: PowerNet-MIB::airIRRP100UnitStatusOutputState.0
                     state_name: airIRRP100UnitStatusOutputState
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.1.2.2.22.{{ $index }}'
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.1.2.2.22.0'
                     descr: Output State
                     states:
                         - { descr: open, value: 1, generic: 0 }
                         - { descr: closed, value: 2, generic: 2 }
                 -
-                    oid: PowerNet-MIB::airIRRP500UnitStatusOperateMode
-                    value: PowerNet-MIB::airIRRP500UnitStatusOperateMode
+                    value: PowerNet-MIB::airIRRP500UnitStatusOperateMode.0
                     state_name: airIRRP500UnitStatusOperateMode
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.2.2.2.1.{{ $index }}'
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.2.2.2.1.0'
                     descr: Unit Status
                     states:
                         - { descr: standby, value: 1, generic: 1 }
@@ -108,19 +96,17 @@ modules:
                         - { descr: backup, value: 5, generic: 1 }
                         - { descr: assist, value: 6, generic: 1 }
                 -
-                    oid: PowerNet-MIB::airIRRP500UnitStatusInputState
-                    value: PowerNet-MIB::airIRRP500UnitStatusInputState
+                    value: PowerNet-MIB::airIRRP500UnitStatusInputState.0
                     state_name: airIRRP500UnitStatusInputState
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.2.2.2.21.{{ $index }}'
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.2.2.2.21.0'
                     descr: Input State
                     states:
                         - { descr: open, value: 1, generic: 0 }
                         - { descr: closed, value: 2, generic: 2 }
                 -
-                    oid: PowerNet-MIB::airIRRP500UnitStatusOutputState
-                    value: PowerNet-MIB::airIRRP500UnitStatusOutputState
+                    value: PowerNet-MIB::airIRRP500UnitStatusOutputState.0
                     state_name: airIRRP500UnitStatusOutputState
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.2.2.2.22.{{ $index }}'
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.2.2.2.22.0'
                     descr: Output State
                     states:
                         - { descr: open, value: 1, generic: 0 }
@@ -200,61 +186,55 @@ modules:
                             op: '='
                             value: 1
                 -
-                    oid: PowerNet-MIB::atsStatusSourceAStatus
-                    value: PowerNet-MIB::atsStatusSourceAStatus
+                    value: PowerNet-MIB::atsStatusSourceAStatus.0
                     state_name: atsStatusSourceAStatus
-                    num_oid: '.1.3.6.1.4.1.318.1.1.8.5.1.12.{{ $index }}'
-                    index: 'atsStatusSourceAStatus.{{ $index }}'
+                    num_oid: '.1.3.6.1.4.1.318.1.1.8.5.1.12.0'
+                    index: 'atsStatusSourceAStatus.0'
                     descr: Source A Status
                     states:
                         - { descr: Fail, value: 1, generic: 2 }
                         - { descr: OK, value: 2, generic: 0 }
                 -
-                    oid: PowerNet-MIB::atsStatusSourceBStatus
-                    value: PowerNet-MIB::atsStatusSourceBStatus
+                    value: PowerNet-MIB::atsStatusSourceBStatus.0
                     state_name: atsStatusSourceBStatus
-                    num_oid: '.1.3.6.1.4.1.318.1.1.8.5.1.13.{{ $index }}'
-                    index: 'atsStatusSourceBStatus.{{ $index }}'
+                    num_oid: '.1.3.6.1.4.1.318.1.1.8.5.1.13.0'
+                    index: 'atsStatusSourceBStatus.0'
                     descr: Source B Status
                     states:
                         - { descr: Fail, value: 1, generic: 2 }
                         - { descr: OK, value: 2, generic: 0 }
                 -
-                    oid: PowerNet-MIB::atsStatusSwitchStatus
-                    value: PowerNet-MIB::atsStatusSwitchStatus
+                    value: PowerNet-MIB::atsStatusSwitchStatus.0
                     state_name: atsStatusSwitchStatus
-                    num_oid: '.1.3.6.1.4.1.318.1.1.8.5.1.10.{{ $index }}'
-                    index: 'atsStatusSwitchStatus.{{ $index }}'
+                    num_oid: '.1.3.6.1.4.1.318.1.1.8.5.1.10.0'
+                    index: 'atsStatusSwitchStatus.0'
                     descr: Global Switch Status
                     states:
                         - { descr: Fail, value: 1, generic: 2 }
                         - { descr: OK, value: 2, generic: 0 }
                 -
-                    oid: PowerNet-MIB::atsStatusSelectedSource
-                    value: PowerNet-MIB::atsStatusSelectedSource
+                    value: PowerNet-MIB::atsStatusSelectedSource.0
                     state_name: atsStatusSelectedSource
-                    num_oid: '.1.3.6.1.4.1.318.1.1.8.5.1.2.{{ $index }}'
-                    index: 'atsStatusSelectedSource.{{ $index }}'
+                    num_oid: '.1.3.6.1.4.1.318.1.1.8.5.1.2.0'
+                    index: 'atsStatusSelectedSource.0'
                     descr: Selected Source
                     states:
                         - { descr: Source A, value: 1, generic: 3 }
                         - { descr: Source B, value: 2, generic: 3 }
                 -
-                    oid: PowerNet-MIB::atsStatusRedundancyState
-                    value: PowerNet-MIB::atsStatusRedundancyState
+                    value: PowerNet-MIB::atsStatusRedundancyState.0
                     state_name: atsStatusRedundancyState
-                    num_oid: '.1.3.6.1.4.1.318.1.1.8.5.1.3.{{ $index }}'
-                    index: 'atsStatusRedundancyState.{{ $index }}'
+                    num_oid: '.1.3.6.1.4.1.318.1.1.8.5.1.3.0'
+                    index: 'atsStatusRedundancyState.0'
                     descr: Redundancy State
                     states:
                         - { descr: Redundancy Lost, value: 1, generic: 2 }
                         - { descr: Fully Redundant, value: 2, generic: 0 }
                 -
-                    oid: PowerNet-MIB::atsStatusPhaseSyncStatus
-                    value: PowerNet-MIB::atsStatusPhaseSyncStatus
+                    value: PowerNet-MIB::atsStatusPhaseSyncStatus.0
                     state_name: atsStatusPhaseSyncStatus
-                    num_oid: '.1.3.6.1.4.1.318.1.1.8.5.1.14.{{ $index }}'
-                    index: 'atsStatusPhaseSyncStatus.{{ $index }}'
+                    num_oid: '.1.3.6.1.4.1.318.1.1.8.5.1.14.0'
+                    index: 'atsStatusPhaseSyncStatus.0'
                     descr: Phase Sync Status
                     states:
                         - { descr: In Sync, value: 1, generic: 0 }
@@ -275,11 +255,10 @@ modules:
                         - { value: 6, generic: 3, descr: outletOffWithDelay }
                         - { value: 7, generic: 1, descr: outletRebootWithDelay }
                 -
-                    oid: PowerNet-MIB::airFMGroup
-                    value: PowerNet-MIB::airFMGroupSysStatus
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.1.3.1.{{ $index }}'
+                    value: PowerNet-MIB::airFMGroupSysStatus.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.1.3.1.0'
                     descr: 'airFM Group Status'
-                    index: 'airFMGroupSysStatus.{{ $index }}'
+                    index: 'airFMGroupSysStatus.0'
                     state_name: airFMGroupSysStatus
                     states:
                         - { value: 1, generic: 0, descr: Online }
@@ -312,55 +291,50 @@ modules:
                         - { value: 2, generic: 0, descr: On }
                         - { value: 3, generic: 0, descr: Off }
                 -
-                    oid: PowerNet-MIB::airFMSysCoolState
-                    value: PowerNet-MIB::airFMSysCoolState
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.1.4.5.8.{{ $index }}'
+                    value: PowerNet-MIB::airFMSysCoolState.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.1.4.5.8.0'
                     descr: 'Cooling'
-                    index: 'airFMSysCoolState.{{ $index }}'
+                    index: 'airFMSysCoolState.0'
                     state_name: airFMSysCoolState
                     skip_values: 1
                     states:
                         - { value: 2, generic: 0, descr: Disabled }
                         - { value: 3, generic: 0, descr: Enabled }
                 -
-                    oid: PowerNet-MIB::airFMSysHumState
-                    value: PowerNet-MIB::airFMSysHumState
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.1.4.6.1.{{ $index }}'
+                    value: PowerNet-MIB::airFMSysHumState.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.1.4.6.1.0'
                     descr: 'Humidifier'
-                    index: 'airFMSysHumState.{{ $index }}'
+                    index: 'airFMSysHumState.0'
                     state_name: airFMSysHumState
                     skip_values: 1
                     states:
                         - { value: 2, generic: 0, descr: Disabled }
                         - { value: 3, generic: 0, descr: Enabled }
                 -
-                    oid: PowerNet-MIB::airFMSysDehumState
-                    value: PowerNet-MIB::airFMSysDehumState
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.1.4.7.1.{{ $index }}'
+                    value: PowerNet-MIB::airFMSysDehumState.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.1.4.7.1.0'
                     descr: 'Dehumidifier'
-                    index: 'airFMSysDehumState.{{ $index }}'
+                    index: 'airFMSysDehumState.0'
                     state_name: airFMSysDehumState
                     skip_values: 1
                     states:
                         - { value: 2, generic: 0, descr: Disabled }
                         - { value: 3, generic: 0, descr: Enabled }
                 -
-                    oid: PowerNet-MIB::airFMSysReheatState
-                    value: PowerNet-MIB::airFMSysReheatState
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.1.4.8.1.{{ $index }}'
+                    value: PowerNet-MIB::airFMSysReheatState.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.1.4.8.1.0'
                     descr: 'Heating'
-                    index: 'airFMSysReheatState.{{ $index }}'
+                    index: 'airFMSysReheatState.0'
                     state_name: airFMSysReheatState
                     skip_values: 1
                     states:
                         - { value: 2, generic: 0, descr: Disabled }
                         - { value: 3, generic: 0, descr: Enabled }
                 -
-                    oid: PowerNet-MIB::xATSSwitchStatusSelectedSource
-                    value: PowerNet-MIB::xATSSwitchStatusSelectedSource
-                    num_oid: '.1.3.6.1.4.1.318.1.1.17.3.1.1.{{ $index }}'
+                    value: PowerNet-MIB::xATSSwitchStatusSelectedSource.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.17.3.1.1.0'
                     descr: 'ATS Source'
-                    index: 'xATSSwitchStatusSelectedSource.{{ $index }}'
+                    index: 'xATSSwitchStatusSelectedSource.0'
                     state_name: xATSSwitchStatusSelectedSource
                     states:
                         - { value: 1, generic: 2, descr: none }
@@ -369,11 +343,10 @@ modules:
                         - { value: 4, generic: 2, descr: fault }
                         - { value: 5, generic: 3, descr: unknown }
                 -
-                    oid: PowerNet-MIB::xATSSwitchStatusOperationalMode
-                    value: PowerNet-MIB::xATSSwitchStatusOperationalMode
-                    num_oid: '.1.3.6.1.4.1.318.1.1.17.3.1.2.{{ $index }}'
+                    value: PowerNet-MIB::xATSSwitchStatusOperationalMode.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.17.3.1.2.0'
                     descr: 'ATS Operation Mode'
-                    index: 'xATSSwitchStatusOperationalMode.{{ $index }}'
+                    index: 'xATSSwitchStatusOperationalMode.0'
                     state_name: xATSSwitchStatusOperationalMode
                     states:
                         - { value: 1, generic: 0, descr: automatic }
@@ -381,22 +354,20 @@ modules:
                         - { value: 3, generic: 1, descr: notInAuto }
                         - { value: 4, generic: 3, descr: unknown }
                 -
-                    oid: PowerNet-MIB::xATSSwitchStatusEngineStartSignal
-                    value: PowerNet-MIB::xATSSwitchStatusEngineStartSignal
-                    num_oid: '.1.3.6.1.4.1.318.1.1.17.3.1.4.{{ $index }}'
+                    value: PowerNet-MIB::xATSSwitchStatusEngineStartSignal.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.17.3.1.4.0'
                     descr: 'Engine Start Signal'
-                    index: 'xATSSwitchStatusEngineStartSignal.{{ $index }}'
+                    index: 'xATSSwitchStatusEngineStartSignal.0'
                     state_name: xATSSwitchStatusEngineStartSignal
                     states:
                         - { value: 1, generic: 1, descr: run }
                         - { value: 2, generic: 0, descr: stop }
                         - { value: 3, generic: 3, descr: unknown }
                 -
-                    oid: PowerNet-MIB::xATSSource1Position
-                    value: PowerNet-MIB::xATSSource1Position
-                    num_oid: '.1.3.6.1.4.1.318.1.1.17.4.1.2.{{ $index }}'
+                    value: PowerNet-MIB::xATSSource1Position.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.17.4.1.2.0'
                     descr: 'Source1 Switch Position'
-                    index: 'xATSSource1Position.{{ $index }}'
+                    index: 'xATSSource1Position.0'
                     state_name: xATSSource1Position
                     states:
                         - { value: 1, generic: 0, descr: open }
@@ -404,11 +375,10 @@ modules:
                         - { value: 3, generic: 2, descr: tripped }
                         - { value: 4, generic: 3, descr: unknown }
                 -
-                    oid: PowerNet-MIB::xATSSource2Position
-                    value: PowerNet-MIB::xATSSource2Position
-                    num_oid: '.1.3.6.1.4.1.318.1.1.17.4.2.2.{{ $index }}'
+                    value: PowerNet-MIB::xATSSource2Position.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.17.4.2.2.0'
                     descr: 'Source2 Switch Position'
-                    index: 'xATSSource2Position.{{ $index }}'
+                    index: 'xATSSource2Position.0'
                     state_name: xATSSource2Position
                     states:
                         - { value: 1, generic: 0, descr: open }
@@ -416,11 +386,10 @@ modules:
                         - { value: 3, generic: 2, descr: tripped }
                         - { value: 4, generic: 3, descr: unknown }
                 -
-                    oid: PowerNet-MIB::xATSSource1Quality
-                    value: PowerNet-MIB::xATSSource1Quality
-                    num_oid: '.1.3.6.1.4.1.318.1.1.17.4.1.4.{{ $index }}'
+                    value: PowerNet-MIB::xATSSource1Quality.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.17.4.1.4.0'
                     descr: 'Source1 Quality'
-                    index: 'xATSSource1Quality.{{ $index }}'
+                    index: 'xATSSource1Quality.0'
                     state_name: xATSSource1Quality
                     states:
                         - { value: 1, generic: 0, descr: sourceGood }
@@ -431,11 +400,10 @@ modules:
                         - { value: 6, generic: 1, descr: badRotation }
                         - { value: 7, generic: 3, descr: unknown }
                 -
-                    oid: PowerNet-MIB::xATSSource2Quality
-                    value: PowerNet-MIB::xATSSource2Quality
-                    num_oid: '.1.3.6.1.4.1.318.1.1.17.4.2.4.{{ $index }}'
+                    value: PowerNet-MIB::xATSSource2Quality.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.17.4.2.4.0'
                     descr: 'Source2 Quality'
-                    index: 'xATSSource2Quality.{{ $index }}'
+                    index: 'xATSSource2Quality.0'
                     state_name: xATSSource2Quality
                     states:
                         - { value: 1, generic: 0, descr: sourceGood }
@@ -446,11 +414,10 @@ modules:
                         - { value: 6, generic: 1, descr: badRotation }
                         - { value: 7, generic: 3, descr: unknown }
                 -
-                    oid: PowerNet-MIB::xATSTestingStatusTestStatus
-                    value: PowerNet-MIB::xATSTestingStatusTestStatus
-                    num_oid: '.1.3.6.1.4.1.318.1.1.17.5.1.2.{{ $index }}'
+                    value: PowerNet-MIB::xATSTestingStatusTestStatus.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.17.5.1.2.0'
                     descr: 'Test Status'
-                    index: 'xATSTestingStatusTestStatus.{{ $index }}'
+                    index: 'xATSTestingStatusTestStatus.0'
                     state_name: xATSTestingStatusTestStatus
                     group: Test
                     states:
@@ -465,11 +432,10 @@ modules:
                         - { value: 9, generic: 0, descr: stoppingEngine }
                         - { value: 10, generic: 0, descr: holdingOnGenerator }
                 -
-                    oid: PowerNet-MIB::xATSTestingResultsLastResult
-                    value: PowerNet-MIB::xATSTestingResultsLastResult
-                    num_oid: '.1.3.6.1.4.1.318.1.1.17.5.2.2.{{ $index }}'
+                    value: PowerNet-MIB::xATSTestingResultsLastResult.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.17.5.2.2.0'
                     descr: 'Last Test Result'
-                    index: 'xATSTestingResultsLastResult.{{ $index }}'
+                    index: 'xATSTestingResultsLastResult.0'
                     state_name: xATSTestingResultsLastResult
                     group: Test
                     states:
@@ -493,11 +459,10 @@ modules:
                         - { value: 18, generic: 3, descr: canceledManualTest }
                         - { value: 19, generic: 3, descr: canceledScheduledTest }
                 -
-                    oid: PowerNet-MIB::xATSGeneratorStatusOperational
-                    value: PowerNet-MIB::xATSGeneratorStatusOperational
-                    num_oid: '.1.3.6.1.4.1.318.1.1.18.1.2.2.{{ $index }}'
+                    value: PowerNet-MIB::xATSGeneratorStatusOperational.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.18.1.2.2.0'
                     descr: 'Generator Status'
-                    index: 'xATSGeneratorStatusOperational.{{ $index }}'
+                    index: 'xATSGeneratorStatusOperational.0'
                     state_name: xATSGeneratorStatusOperational
                     group: Generator
                     states:
@@ -513,11 +478,10 @@ modules:
                         - { value: 10, generic: 1, descr: shutdown }
                         - { value: 11, generic: 3, descr: unknown }
                 -
-                    oid: PowerNet-MIB::xATSGeneratorStatusModeSwitchPosition
-                    value: PowerNet-MIB::xATSGeneratorStatusModeSwitchPosition
-                    num_oid: '.1.3.6.1.4.1.318.1.1.18.1.2.2.{{ $index }}'
+                    value: PowerNet-MIB::xATSGeneratorStatusModeSwitchPosition.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.18.1.2.2.0'
                     descr: 'Mode Switch'
-                    index: 'xATSGeneratorStatusModeSwitchPosition.{{ $index }}'
+                    index: 'xATSGeneratorStatusModeSwitchPosition.0'
                     state_name: xATSGeneratorStatusModeSwitchPosition
                     group: Generator
                     states:
@@ -526,11 +490,10 @@ modules:
                         - { value: 3, generic: 0, descr: automatic }
                         - { value: 4, generic: 3, descr: unknown }
                 -
-                    oid: PowerNet-MIB::xATSGeneratorAdvStatusOilLevel
-                    value: PowerNet-MIB::xATSGeneratorAdvStatusOilLevel
-                    num_oid: '.1.3.6.1.4.1.318.1.1.18.1.3.5.{{ $index }}'
+                    value: PowerNet-MIB::xATSGeneratorAdvStatusOilLevel.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.18.1.3.5.0'
                     descr: 'Oil Level'
-                    index: 'xATSGeneratorAdvStatusOilLevel.{{ $index }}'
+                    index: 'xATSGeneratorAdvStatusOilLevel.0'
                     state_name: xATSGeneratorAdvStatusOilLevel
                     group: Generator
                     states:
@@ -538,11 +501,10 @@ modules:
                         - { value: 2, generic: 1, descr: low }
                         - { value: 3, generic: 3, descr: unknown }
                 -
-                    oid: PowerNet-MIB::xATSGeneratorAdvStatusCoolantLevel
-                    value: PowerNet-MIB::xATSGeneratorAdvStatusCoolantLevel
-                    num_oid: '.1.3.6.1.4.1.318.1.1.18.1.3.5.{{ $index }}'
+                    value: PowerNet-MIB::xATSGeneratorAdvStatusCoolantLevel.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.18.1.3.5.0'
                     descr: 'Coolant Level'
-                    index: 'xATSGeneratorAdvStatusCoolantLevel.{{ $index }}'
+                    index: 'xATSGeneratorAdvStatusCoolantLevel.0'
                     state_name: xATSGeneratorAdvStatusCoolantLevel
                     group: Generator
                     states:
@@ -561,22 +523,20 @@ modules:
                         - { descr: closed, value: 2, generic: 0 }
                         - { descr: unknown, value: 3, generic: 3 }
                 -
-                    oid: PowerNet-MIB::xPDUEPOMode
-                    value: PowerNet-MIB::xPDUEPOMode
-                    num_oid: '.1.3.6.1.4.1.318.1.1.15.7.1.{{ $index }}'
+                    value: PowerNet-MIB::xPDUEPOMode.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.15.7.1.0'
                     descr: 'Emergency Power Off (EPO)'
-                    index: 'xPDUEPOMode.{{ $index }}'
+                    index: 'xPDUEPOMode.0'
                     state_name: xPDUEPOMode
                     states:
                         - { descr: armed, value: 1, generic: 0 }
                         - { descr: disarmed, value: 2, generic: 1 }
                         - { descr: unknown, value: 3, generic: 3 }
                 -
-                    oid: PowerNet-MIB::xPDUTransformTempStatus
-                    value: PowerNet-MIB::xPDUTransformTempStatus
-                    num_oid: '.1.3.6.1.4.1.318.1.1.15.7.2.{{ $index }}'
+                    value: PowerNet-MIB::xPDUTransformTempStatus.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.15.7.2.0'
                     descr: 'Transformer Temperature'
-                    index: 'xPDUTransformTempStatus.{{ $index }}'
+                    index: 'xPDUTransformTempStatus.0'
                     state_name: xPDUTransformTempStatus
                     states:
                         - { descr: normal, value: 1, generic: 0 }
@@ -585,11 +545,10 @@ modules:
                         - { descr: unknown, value: 4, generic: 3 }
                     skip_values: 3
                 -
-                    oid: PowerNet-MIB::xPDUCoolingFanStatus
-                    value: PowerNet-MIB::xPDUCoolingFanStatus
-                    num_oid: '.1.3.6.1.4.1.318.1.1.15.7.3.{{ $index }}'
+                    value: PowerNet-MIB::xPDUCoolingFanStatus.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.15.7.3.0'
                     descr: 'Cooling Fan'
-                    index: 'xPDUCoolingFanStatus.{{ $index }}'
+                    index: 'xPDUCoolingFanStatus.0'
                     state_name: xPDUCoolingFanStatus
                     states:
                         - { descr: normal, value: 1, generic: 0 }
@@ -598,11 +557,10 @@ modules:
                         - { descr: unknown, value: 4, generic: 3 }
                     skip_values: 3
                 -
-                    oid: PowerNet-MIB::upsAdvInputLineFailCause
-                    value: PowerNet-MIB::upsAdvInputLineFailCause
-                    num_oid: '.1.3.6.1.4.1.318.1.1.1.3.2.5.{{ $index }}'
+                    value: PowerNet-MIB::upsAdvInputLineFailCause.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.3.2.5.0'
                     descr: 'Last failure cause'
-                    index: 'upsAdvInputLineFailCause.{{ $index }}'
+                    index: 'upsAdvInputLineFailCause.0'
                     state_name: upsAdvInputLineFailCause
                     states:
                         - { descr: noTransfer, value: 1, generic: 0 }
@@ -616,10 +574,9 @@ modules:
                         - { descr: selfTest, value: 9, generic: 0 }
                         - { descr: rateOfVoltageChange, value: 10, generic: 0 }
                 -
-                    oid: PowerNet-MIB::upsAdvTestDiagnosticsResults
-                    value: PowerNet-MIB::upsAdvTestDiagnosticsResults
+                    value: PowerNet-MIB::upsAdvTestDiagnosticsResults.0
                     state_name: upsAdvTestDiagnosticsResults
-                    num_oid: '.1.3.6.1.4.1.318.1.1.1.7.2.3.{{ $index }}'
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.7.2.3.0'
                     descr: UPS diagnostics status
                     states:
                         - { descr: ok, value: 1, generic: 0 }
@@ -675,8 +632,8 @@ modules:
                             op: '!='
                             value: 1
                 -
-                    oid: PowerNet-MIB::upsAdvBatteryReplaceIndicator
-                    num_oid: '.1.3.6.1.4.1.318.1.1.1.2.2.4.{{ $index }}'
+                    value: PowerNet-MIB::upsAdvBatteryReplaceIndicator.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.2.2.4.0'
                     descr: UPS Battery Replacement Status
                     state_name: upsAdvBatteryReplaceIndicator
                     states:
@@ -750,8 +707,8 @@ modules:
         temperature:
             data:
                 -
-                    oid: PowerNet-MIB::airIRRCUnitStatusRackInletTempMetric
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.2.2.2.7.{{ $index }}'
+                    value: PowerNet-MIB::airIRRCUnitStatusRackInletTempMetric.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.2.2.2.7.0'
                     index: '0'
                     descr: Rack Inlet
                     sensor_type: Ra # matches legacy discovery
@@ -762,8 +719,8 @@ modules:
                             op: exists
                             value: false
                 -
-                    oid: PowerNet-MIB::airIRRCUnitStatusSupplyAirTempMetric
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.2.2.2.9.{{ $index }}'
+                    value: PowerNet-MIB::airIRRCUnitStatusSupplyAirTempMetric.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.2.2.2.9.0'
                     index: '0'
                     descr: Supply Air
                     sensor_type: Su # matches legacy discovery
@@ -774,8 +731,8 @@ modules:
                             op: exists
                             value: false
                 -
-                    oid: PowerNet-MIB::airIRRCUnitStatusReturnAirTempMetric
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.2.2.2.11.{{ $index }}'
+                    value: PowerNet-MIB::airIRRCUnitStatusReturnAirTempMetric.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.2.2.2.11.0'
                     index: '0'
                     descr: Return Air
                     sensor_type: Re # matches legacy discovery
@@ -786,8 +743,8 @@ modules:
                             op: exists
                             value: false
                 -
-                    oid: PowerNet-MIB::airIRRCUnitStatusEnteringFluidTemperatureMetric
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.2.2.2.24.{{ $index }}'
+                    value: PowerNet-MIB::airIRRCUnitStatusEnteringFluidTemperatureMetric.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.2.2.2.24.0'
                     index: '0'
                     descr: Entering Fluid
                     sensor_type: En # matches legacy discovery
@@ -798,8 +755,8 @@ modules:
                             op: exists
                             value: false
                 -
-                    oid: PowerNet-MIB::airIRRCUnitStatusLeavingFluidTemperatureMetric
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.2.2.2.26.{{ $index }}'
+                    value: PowerNet-MIB::airIRRCUnitStatusLeavingFluidTemperatureMetric.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.2.2.2.26.0'
                     index: '0'
                     descr: Leaving Fluid
                     sensor_type: Le # matches legacy discovery
@@ -810,8 +767,8 @@ modules:
                             op: exists
                             value: false
                 -
-                    oid: PowerNet-MIB::upsAdvBatteryTemperature
-                    num_oid: '.1.3.6.1.4.1.318.1.1.1.2.2.2.{{ $index }}'
+                    value: PowerNet-MIB::upsAdvBatteryTemperature.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.2.2.2.0'
                     descr: Internal Temperature
                     skip_values:
                         -
@@ -819,8 +776,8 @@ modules:
                             op: exists
                             value: true
                 -
-                    oid: PowerNet-MIB::upsHighPrecBatteryTemperature
-                    num_oid: '.1.3.6.1.4.1.318.1.1.1.2.3.2.{{ $index }}'
+                    value: PowerNet-MIB::upsHighPrecBatteryTemperature.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.2.3.2.0'
                     descr: Internal Temperature
                     divisor: 10
                 -
@@ -838,19 +795,19 @@ modules:
                             op: '='
                             value: 1
                 -
-                    oid: PowerNet-MIB::airPASupplyTempC
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.2.2.10.{{ $index }}'
+                    value: PowerNet-MIB::airPASupplyTempC.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.2.2.10.0'
                     descr: Supply Temperature
                     divisor: 10
                 -
-                    oid: PowerNet-MIB::airPAReturnTempC
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.2.2.12.{{ $index }}'
+                    value: PowerNet-MIB::airPAReturnTempC.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.2.2.12.0'
                     index: 1
                     descr: Return Temperature
                     divisor: 10
                 -
-                    oid: PowerNet-MIB::airPARemoteTempC
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.2.2.14.{{ $index }}'
+                    value: PowerNet-MIB::airPARemoteTempC.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.2.2.14.0'
                     index: 2
                     descr: Remote Temperature
                     divisor: 10
@@ -912,125 +869,108 @@ modules:
                             op: '!='
                             value: 2
                 -
-                    oid: PowerNet-MIB::airIRRP100UnitStatusRackInletTempMetric
-                    value: PowerNet-MIB::airIRRP100UnitStatusRackInletTempMetric
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.1.2.2.3.{{ $index }}'
-                    index: 'airIRRP100UnitStatusRackInletTempMetric.{{ $index }}'
+                    value: PowerNet-MIB::airIRRP100UnitStatusRackInletTempMetric.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.1.2.2.3.0'
+                    index: 'airIRRP100UnitStatusRackInletTempMetric.0'
                     descr: Rack Inlet
                     divisor: 10
                 -
-                    oid: PowerNet-MIB::airIRRP100UnitStatusSupplyAirTempMetric
-                    value: PowerNet-MIB::airIRRP100UnitStatusSupplyAirTempMetric
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.1.2.2.5.{{ $index }}'
-                    index: 'airIRRP100UnitStatusSupplyAirTempMetric.{{ $index }}'
+                    value: PowerNet-MIB::airIRRP100UnitStatusSupplyAirTempMetric.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.1.2.2.5.0'
+                    index: 'airIRRP100UnitStatusSupplyAirTempMetric.0'
                     descr: Supply Air
                     divisor: 10
                 -
-                    oid: PowerNet-MIB::airIRRP100UnitStatusReturnAirTempMetric
-                    value: PowerNet-MIB::airIRRP100UnitStatusReturnAirTempMetric
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.1.2.2.7.{{ $index }}'
-                    index: 'airIRRP100UnitStatusReturnAirTempMetric.{{ $index }}'
+                    value: PowerNet-MIB::airIRRP100UnitStatusReturnAirTempMetric.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.1.2.2.7.0'
+                    index: 'airIRRP100UnitStatusReturnAirTempMetric.0'
                     descr: Return Air
                     divisor: 10
                 -
-                    oid: PowerNet-MIB::airIRRP100UnitStatusRackInletTemperature1Metric
-                    value: PowerNet-MIB::airIRRP100UnitStatusRackInletTemperature1Metric
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.1.2.2.24.{{ $index }}'
-                    index: 'airIRRP100UnitStatusRackInletTemperature1Metric.{{ $index }}'
+                    value: PowerNet-MIB::airIRRP100UnitStatusRackInletTemperature1Metric.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.1.2.2.24.0'
+                    index: 'airIRRP100UnitStatusRackInletTemperature1Metric.0'
                     descr: 'Inlet #1'
                     divisor: 10
                 -
-                    oid: PowerNet-MIB::airIRRP100UnitStatusRackInletTemperature2Metric
-                    value: PowerNet-MIB::airIRRP100UnitStatusRackInletTemperature2Metric
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.1.2.2.26.{{ $index }}'
-                    index: 'airIRRP100UnitStatusRackInletTemperature2Metric.{{ $index }}'
+                    value: PowerNet-MIB::airIRRP100UnitStatusRackInletTemperature2Metric.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.1.2.2.26.0'
+                    index: 'airIRRP100UnitStatusRackInletTemperature2Metric.0'
                     descr: 'Inlet #2'
                     divisor: 10
                 -
-                    oid: PowerNet-MIB::airIRRP100UnitStatusRackInletTemperature3Metric
-                    value: PowerNet-MIB::airIRRP100UnitStatusRackInletTemperature3Metric
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.1.2.2.28.{{ $index }}'
-                    index: 'airIRRP100UnitStatusRackInletTemperature3Metric.{{ $index }}'
+                    value: PowerNet-MIB::airIRRP100UnitStatusRackInletTemperature3Metric.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.1.2.2.28.0'
+                    index: 'airIRRP100UnitStatusRackInletTemperature3Metric.0'
                     descr: 'Inlet #3'
                     divisor: 10
                 -
-                    oid: PowerNet-MIB::airIRRP100UnitStatusCompressorDriveHeatSinkTempMetric
-                    value: PowerNet-MIB::airIRRP100UnitStatusCompressorDriveHeatSinkTempMetric
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.1.2.2.41.{{ $index }}'
-                    index: 'airIRRP100UnitStatusCompressorDriveHeatSinkTempMetric.{{ $index }}'
+                    value: PowerNet-MIB::airIRRP100UnitStatusCompressorDriveHeatSinkTempMetric.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.1.2.2.41.0'
+                    index: 'airIRRP100UnitStatusCompressorDriveHeatSinkTempMetric.0'
                     descr: 'Compressor Drive Heatsink'
                     divisor: 10
                 -
-                    oid: PowerNet-MIB::airIRRP100UnitStatusCompressorDriveControlCardTempMetric
-                    value: PowerNet-MIB::airIRRP100UnitStatusCompressorDriveControlCardTempMetric
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.1.2.2.43.{{ $index }}'
-                    index: 'airIRRP100UnitStatusCompressorDriveControlCardTempMetric.{{ $index }}'
+                    value: PowerNet-MIB::airIRRP100UnitStatusCompressorDriveControlCardTempMetric.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.1.2.2.43.0'
+                    index: 'airIRRP100UnitStatusCompressorDriveControlCardTempMetric.0'
                     descr: 'Compressor Drive Control Card'
                     divisor: 10
                 -
-                    oid: PowerNet-MIB::airIRRP500UnitStatusSupplyAirTempMetric
-                    value: PowerNet-MIB::airIRRP500UnitStatusSupplyAirTempMetric
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.2.2.2.5.{{ $index }}'
-                    index: 'airIRRP500UnitStatusSupplyAirTempMetric.{{ $index }}'
+                    value: PowerNet-MIB::airIRRP500UnitStatusSupplyAirTempMetric.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.2.2.2.5.0'
+                    index: 'airIRRP500UnitStatusSupplyAirTempMetric.0'
                     descr: Supply Air
                     divisor: 10
                 -
-                    oid: PowerNet-MIB::airIRRP500UnitStatusReturnAirTempMetric
-                    value: PowerNet-MIB::airIRRP500UnitStatusReturnAirTempMetric
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.2.2.2.7.{{ $index }}'
-                    index: 'airIRRP500UnitStatusReturnAirTempMetric.{{ $index }}'
+                    value: PowerNet-MIB::airIRRP500UnitStatusReturnAirTempMetric.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.2.2.2.7.0'
+                    index: 'airIRRP500UnitStatusReturnAirTempMetric.0'
                     descr: Return Air
                     divisor: 10
                 -
-                    oid: PowerNet-MIB::airIRRP500UnitStatusRackInletTemperature1Metric
-                    value: PowerNet-MIB::airIRRP500UnitStatusRackInletTemperature1Metric
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.2.2.2.24.{{ $index }}'
-                    index: 'airIRRP500UnitStatusRackInletTemperature1Metric.{{ $index }}'
+                    value: PowerNet-MIB::airIRRP500UnitStatusRackInletTemperature1Metric.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.2.2.2.24.0'
+                    index: 'airIRRP500UnitStatusRackInletTemperature1Metric.0'
                     descr: 'Inlet #1'
                     divisor: 10
                 -
-                    oid: PowerNet-MIB::airIRRP500UnitStatusRackInletTemperature2Metric
-                    value: PowerNet-MIB::airIRRP500UnitStatusRackInletTemperature2Metric
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.2.2.2.26.{{ $index }}'
-                    index: 'airIRRP500UnitStatusRackInletTemperature2Metric.{{ $index }}'
+                    value: PowerNet-MIB::airIRRP500UnitStatusRackInletTemperature2Metric.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.2.2.2.26.0'
+                    index: 'airIRRP500UnitStatusRackInletTemperature2Metric.0'
                     descr: 'Inlet #2'
                     divisor: 10
                 -
-                    oid: PowerNet-MIB::airIRRP500UnitStatusRackInletTemperature3Metric
-                    value: PowerNet-MIB::airIRRP500UnitStatusRackInletTemperature3Metric
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.2.2.2.28.{{ $index }}'
-                    index: 'airIRRP500UnitStatusRackInletTemperature3Metric.{{ $index }}'
+                    value: PowerNet-MIB::airIRRP500UnitStatusRackInletTemperature3Metric.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.2.2.2.28.0'
+                    index: 'airIRRP500UnitStatusRackInletTemperature3Metric.0'
                     descr: 'Inlet #3'
                     divisor: 10
                 -
-                    oid: PowerNet-MIB::airIRG2RDT2StatusRackInletTempMetric
-                    value: PowerNet-MIB::airIRG2RDT2StatusRackInletTempMetric
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.4.5.2.1.7.{{ $index }}'
-                    index: 'airIRG2RDT2StatusRackInletTempMetric.{{ $index }}'
+                    value: PowerNet-MIB::airIRG2RDT2StatusRackInletTempMetric.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.4.5.2.1.7.0'
+                    index: 'airIRG2RDT2StatusRackInletTempMetric.0'
                     descr: 'Rack Inlet'
                     divisor: 10
-                    high_limit: PowerNet-MIB::airIRG2RDT2ThresholdsRackInletHighTempMetric
+                    high_limit: PowerNet-MIB::airIRG2RDT2ThresholdsRackInletHighTempMetric.0
                 -
-                    oid: PowerNet-MIB::airIRG2RDT2StatusSupplyAirTempMetric
-                    value: PowerNet-MIB::airIRG2RDT2StatusSupplyAirTempMetric
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.4.5.2.1.9.{{ $index }}'
-                    index: 'airIRG2RDT2StatusSupplyAirTempMetric.{{ $index }}'
+                    value: PowerNet-MIB::airIRG2RDT2StatusSupplyAirTempMetric.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.4.5.2.1.9.0'
+                    index: 'airIRG2RDT2StatusSupplyAirTempMetric.0'
                     descr: 'Supply Air'
                     divisor: 10
-                    high_limit: PowerNet-MIB::airIRG2RDT2ThresholdsSupplyAirHighTempMetric
+                    high_limit: PowerNet-MIB::airIRG2RDT2ThresholdsSupplyAirHighTempMetric.0
                 -
-                    oid: PowerNet-MIB::airIRG2RDT2StatusReturnAirTempMetric
-                    value: PowerNet-MIB::airIRG2RDT2StatusReturnAirTempMetric
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.4.5.2.1.11.{{ $index }}'
-                    index: 'airIRG2RDT2StatusReturnAirTempMetric.{{ $index }}'
+                    value: PowerNet-MIB::airIRG2RDT2StatusReturnAirTempMetric.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.4.5.2.1.11.0'
+                    index: 'airIRG2RDT2StatusReturnAirTempMetric.0'
                     descr: 'Return Air'
                     divisor: 10
-                    high_limit: PowerNet-MIB::airIRG2RDT2ThresholdsReturnAirHighTempMetric
+                    high_limit: PowerNet-MIB::airIRG2RDT2ThresholdsReturnAirHighTempMetric.0
                 -
-                    oid: PowerNet-MIB::airIRG2RDT2StatusSuctionTempMetric
-                    value: PowerNet-MIB::airIRG2RDT2StatusSuctionTempMetric
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.4.5.2.1.13.{{ $index }}'
-                    index: 'airIRG2RDT2StatusSuctionTempMetric.{{ $index }}'
+                    value: PowerNet-MIB::airIRG2RDT2StatusSuctionTempMetric.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.4.5.2.1.13.0'
+                    index: 'airIRG2RDT2StatusSuctionTempMetric.0'
                     descr: 'Suction'
                     divisor: 10
                 -
@@ -1062,18 +1002,16 @@ modules:
                     divisor: 10
                     skip_values: -2147483648
                 -
-                    oid: PowerNet-MIB::airFMSysCoolSetpointC
-                    value: PowerNet-MIB::airFMSysCoolSetpointC
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.1.4.5.10.{{ $index }}'
-                    index: 'airFMSysCoolSetpointC.{{ $index }}'
+                    value: PowerNet-MIB::airFMSysCoolSetpointC.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.1.4.5.10.0'
+                    index: 'airFMSysCoolSetpointC.0'
                     descr: 'Cooling Setpoint'
                     divisor: 10
                     skip_values: -2147483648
                 -
-                    oid: PowerNet-MIB::airFMSysReheatSetpointC
-                    value: PowerNet-MIB::airFMSysReheatSetpointC
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.1.4.8.3.{{ $index }}'
-                    index: 'airFMSysReheatSetpointC.{{ $index }}'
+                    value: PowerNet-MIB::airFMSysReheatSetpointC.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.1.4.8.3.0'
+                    index: 'airFMSysReheatSetpointC.0'
                     descr: 'Heating Setpoint'
                     divisor: 10
                     skip_values: -2147483648
@@ -1092,31 +1030,27 @@ modules:
         humidity:
             data:
                 -
-                    oid: PowerNet-MIB::airIRRP100UnitStatusSupplyHumidity
-                    value: PowerNet-MIB::airIRRP100UnitStatusSupplyHumidity
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.1.2.2.8.{{ $index }}'
-                    index: 'airIRRP100UnitStatusSupplyHumidity.{{ $index }}'
+                    value: PowerNet-MIB::airIRRP100UnitStatusSupplyHumidity.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.1.2.2.8.0'
+                    index: 'airIRRP100UnitStatusSupplyHumidity.0'
                     descr: Supply
                     divisor: 10
                 -
-                    oid: PowerNet-MIB::airIRRP100UnitStatusReturnHumidity
-                    value: PowerNet-MIB::airIRRP100UnitStatusReturnHumidity
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.1.2.2.8.{{ $index }}'
-                    index: 'airIRRP100UnitStatusReturnHumidity.{{ $index }}'
+                    value: PowerNet-MIB::airIRRP100UnitStatusReturnHumidity.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.1.2.2.8.0'
+                    index: 'airIRRP100UnitStatusReturnHumidity.0'
                     descr: Return
                     divisor: 10
                 -
-                    oid: PowerNet-MIB::airIRRP500UnitStatusSupplyHumidity
-                    value: PowerNet-MIB::airIRRP500UnitStatusSupplyHumidity
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.2.2.2.8.{{ $index }}'
-                    index: 'airIRRP500UnitStatusSupplyHumidity.{{ $index }}'
+                    value: PowerNet-MIB::airIRRP500UnitStatusSupplyHumidity.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.2.2.2.8.0'
+                    index: 'airIRRP500UnitStatusSupplyHumidity.0'
                     descr: Supply
                     divisor: 10
                 -
-                    oid: PowerNet-MIB::airIRRP500UnitStatusReturnHumidity
-                    value: PowerNet-MIB::airIRRP500UnitStatusReturnHumidity
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.2.2.2.8.{{ $index }}'
-                    index: 'airIRRP500UnitStatusSupplyHumidity.{{ $index }}'
+                    value: PowerNet-MIB::airIRRP500UnitStatusReturnHumidity.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.2.2.2.8.0'
+                    index: 'airIRRP500UnitStatusSupplyHumidity.0'
                     descr: Return
                     divisor: 10
                 -
@@ -1151,18 +1085,16 @@ modules:
                     divisor: 10
                     skip_values: -2147483648
                 -
-                    oid: PowerNet-MIB::airFMSysHumSetpoint
-                    value: PowerNet-MIB::airFMSysHumSetpoint
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.1.4.6.3.{{ $index }}'
-                    index: 'airFMSysHumSetpoint.{{ $index }}'
+                    value: PowerNet-MIB::airFMSysHumSetpoint.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.1.4.6.3.0'
+                    index: 'airFMSysHumSetpoint.0'
                     descr: 'Humidifier Setpoint'
                     divisor: 10
                     skip_values: -2147483648
                 -
-                    oid: PowerNet-MIB::airFMSysDehumSetpoint
-                    value: PowerNet-MIB::airFMSysDehumSetpoint
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.1.4.7.3.{{ $index }}'
-                    index: 'airFMSysDehumSetpoint.{{ $index }}'
+                    value: PowerNet-MIB::airFMSysDehumSetpoint.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.1.4.7.3.0'
+                    index: 'airFMSysDehumSetpoint.0'
                     descr: 'Dehumidifier Setpoint'
                     divisor: 10
                     skip_values: -2147483648
@@ -1204,24 +1136,21 @@ modules:
         airflow:
             data:
                 -
-                    oid: PowerNet-MIB::airIRRP100UnitStatusAirFlowMetric
-                    value: PowerNet-MIB::airIRRP100UnitStatusAirFlowMetric
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.1.2.2.11.{{ $index }}'
-                    index: 'airIRRP100UnitStatusAirFlowMetric.{{ $index }}'
+                    value: PowerNet-MIB::airIRRP100UnitStatusAirFlowMetric.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.1.2.2.11.0'
+                    index: 'airIRRP100UnitStatusAirFlowMetric.0'
                     descr: Air Flow
                     divisor: 10
                 -
-                    oid: PowerNet-MIB::airIRRP500UnitStatusAirFlowMetric
-                    value: PowerNet-MIB::airIRRP500UnitStatusAirFlowMetric
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.2.2.2.11.{{ $index }}'
-                    index: 'airIRRP500UnitStatusAirFlowMetric.{{ $index }}'
+                    value: PowerNet-MIB::airIRRP500UnitStatusAirFlowMetric.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.2.2.2.11.0'
+                    index: 'airIRRP500UnitStatusAirFlowMetric.0'
                     descr: Air Flow
                     divisor: 10
                 -
-                    oid: PowerNet-MIB::airIRG2RDT2StatusAirFlowMetric
-                    value: PowerNet-MIB::airIRG2RDT2StatusAirFlowMetric
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.4.5.2.1.5.{{ $index }}'
-                    index: 'airIRG2RDT2StatusAirFlowMetric.{{ $index }}'
+                    value: PowerNet-MIB::airIRG2RDT2StatusAirFlowMetric.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.4.5.2.1.5.0'
+                    index: 'airIRG2RDT2StatusAirFlowMetric.0'
                     descr: Air Flow
                 -
                     oid: PowerNet-MIB::coolingUnitStatusAnalogTable
@@ -1287,8 +1216,8 @@ modules:
                             op: not_starts
                             value: '2.'
                 -
-                    oid: PowerNet-MIB::upsAdvBatteryActualVoltage
-                    num_oid: '.1.3.6.1.4.1.318.1.1.1.2.2.8.{{ $index }}'
+                    value: PowerNet-MIB::upsAdvBatteryActualVoltage.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.2.2.8.0'
                     index: '2.2.8.0'
                     descr: Battery Bus
                     skip_values:
@@ -1297,14 +1226,14 @@ modules:
                             op: exists
                             value: true
                 -
-                    oid: PowerNet-MIB::upsHighPrecBatteryActualVoltage
-                    num_oid: '.1.3.6.1.4.1.318.1.1.1.2.3.4.{{ $index }}'
+                    value: PowerNet-MIB::upsHighPrecBatteryActualVoltage.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.2.3.4.0'
                     index: '2.3.4.0'
                     descr: Battery Bus
                     divisor: 10
                 -
-                    oid: PowerNet-MIB::upsAdvInputLineVoltage
-                    num_oid: '.1.3.6.1.4.1.318.1.1.1.3.2.1.{{ $index }}'
+                    value: PowerNet-MIB::upsAdvInputLineVoltage.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.3.2.1.0'
                     index: '3.2.1.0'
                     descr: Input
                     skip_values:
@@ -1317,8 +1246,8 @@ modules:
                             op: '>'
                             value: 2
                 -
-                    oid: PowerNet-MIB::upsHighPrecInputLineVoltage
-                    num_oid: '.1.3.6.1.4.1.318.1.1.1.3.3.1.{{ $index }}'
+                    value: PowerNet-MIB::upsHighPrecInputLineVoltage.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.3.3.1.0'
                     index: '3.3.1.0'
                     descr: Input
                     divisor: 10
@@ -1328,8 +1257,8 @@ modules:
                             op: '>'
                             value: 2
                 -
-                    oid: PowerNet-MIB::upsAdvOutputVoltage
-                    num_oid: '.1.3.6.1.4.1.318.1.1.1.4.2.1.{{ $index }}'
+                    value: PowerNet-MIB::upsAdvOutputVoltage.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.4.2.1.0'
                     index: '4.2.1.0'
                     descr: Output
                     skip_values:
@@ -1342,8 +1271,8 @@ modules:
                             op: '>'
                             value: 2
                 -
-                    oid: PowerNet-MIB::upsHighPrecOutputVoltage
-                    num_oid: '.1.3.6.1.4.1.318.1.1.1.4.3.1.{{ $index }}'
+                    value: PowerNet-MIB::upsHighPrecOutputVoltage.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.4.3.1.0'
                     index: '4.3.1.0'
                     descr: Output
                     divisor: 10
@@ -1397,8 +1326,8 @@ modules:
                             op: '!='
                             value: '1.1'
                 -
-                    oid: PowerNet-MIB::rPDUIdentDeviceLinetoLineVoltage
-                    num_oid: '.1.3.6.1.4.1.318.1.1.12.1.15.{{ $index }}'
+                    value: PowerNet-MIB::rPDUIdentDeviceLinetoLineVoltage.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.12.1.15.0'
                     index: 1
                     descr: Input
                     skip_value_lt: 0
@@ -1415,17 +1344,15 @@ modules:
                             op: '!='
                             value: 1
                 -
-                    oid: PowerNet-MIB::airIRRP100UnitStatusCompressorDriveVoltage
-                    value: PowerNet-MIB::airIRRP100UnitStatusCompressorDriveVoltage
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.1.2.2.37.{{ $index }}'
-                    index: 'airIRRP100UnitStatusCompressorDriveVoltage.{{ $index }}'
+                    value: PowerNet-MIB::airIRRP100UnitStatusCompressorDriveVoltage.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.1.2.2.37.0'
+                    index: 'airIRRP100UnitStatusCompressorDriveVoltage.0'
                     descr: Compressor Drive
                     divisor: 10
                 -
-                    oid: PowerNet-MIB::airIRRP100UnitStatusCompressorDriveDCLinkVoltage
-                    value: PowerNet-MIB::airIRRP100UnitStatusCompressorDriveDCLinkVoltage
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.1.2.2.39.{{ $index }}'
-                    index: 'airIRRP100UnitStatusCompressorDriveDCLinkVoltage.{{ $index }}'
+                    value: PowerNet-MIB::airIRRP100UnitStatusCompressorDriveDCLinkVoltage.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.1.2.2.39.0'
+                    index: 'airIRRP100UnitStatusCompressorDriveDCLinkVoltage.0'
                     descr: Compressor Drive DC Link
                     divisor: 10
                 -
@@ -1491,10 +1418,9 @@ modules:
                     divisor: 10
                     skip_values: -1
                 -
-                    oid: PowerNet-MIB::xATSGeneratorAdvStatusBatteryVoltage
-                    value: PowerNet-MIB::xATSGeneratorAdvStatusBatteryVoltage
-                    num_oid: '.1.3.6.1.4.1.318.1.1.18.1.3.1.{{ $index }}'
-                    index: 'xATSGeneratorAdvStatusBatteryVoltage.{{ $index }}'
+                    value: PowerNet-MIB::xATSGeneratorAdvStatusBatteryVoltage.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.18.1.3.1.0'
+                    index: 'xATSGeneratorAdvStatusBatteryVoltage.0'
                     descr: 'Generator Battery'
                     divisor: 10
                     skip_values: -1
@@ -1592,8 +1518,8 @@ modules:
                             op: not_starts
                             value: '2.'
                 -
-                    oid: PowerNet-MIB::upsHighPrecOutputCurrent
-                    num_oid: '.1.3.6.1.4.1.318.1.1.1.4.3.4.{{ $index }}'
+                    value: PowerNet-MIB::upsHighPrecOutputCurrent.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.4.3.4.0'
                     index: '0'
                     descr: 'Phase 0 Output'
                     sensor_type: apcUPS # matches legacy discovery
@@ -1627,24 +1553,21 @@ modules:
                             op: '!='
                             value: '1.1'
                 -
-                    oid: PowerNet-MIB::airIRRP100UnitStatusHumidifierCurrent
-                    value: PowerNet-MIB::airIRRP100UnitStatusHumidifierCurrent
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.1.2.2.33.{{ $index }}'
-                    index: 'airIRRP100UnitStatusHumidifierCurrent.{{ $index }}'
+                    value: PowerNet-MIB::airIRRP100UnitStatusHumidifierCurrent.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.1.2.2.33.0'
+                    index: 'airIRRP100UnitStatusHumidifierCurrent.0'
                     descr: Humidifier
                     divisor: 10
                 -
-                    oid: PowerNet-MIB::airIRRP100UnitStatusCompressorDriveCurrent
-                    value: PowerNet-MIB::airIRRP100UnitStatusCompressorDriveCurrent
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.1.2.2.38.{{ $index }}'
-                    index: 'airIRRP100UnitStatusCompressorDriveCurrent.{{ $index }}'
+                    value: PowerNet-MIB::airIRRP100UnitStatusCompressorDriveCurrent.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.1.2.2.38.0'
+                    index: 'airIRRP100UnitStatusCompressorDriveCurrent.0'
                     descr: Compressor Drive
                     divisor: 10
                 -
-                    oid: PowerNet-MIB::airIRRP500UnitStatusHumidifierCurrent
-                    value: PowerNet-MIB::airIRRP500UnitStatusHumidifierCurrent
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.2.2.2.33.{{ $index }}'
-                    index: 'airIRRP100UnitStatusHumidifierCurrent.{{ $index }}'
+                    value: PowerNet-MIB::airIRRP500UnitStatusHumidifierCurrent.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.2.2.2.33.0'
+                    index: 'airIRRP100UnitStatusHumidifierCurrent.0'
                     descr: Humidifier
                     divisor: 10
                 -
@@ -1664,27 +1587,24 @@ modules:
                     divisor: 10
                     skip_values: -1
                 -
-                    oid: PowerNet-MIB::xPDUSystemOutput
-                    value: PowerNet-MIB::xPDUSystemOutputNeutralCurrent
-                    num_oid: '.1.3.6.1.4.1.318.1.1.15.3.4.2.{{ $index }}'
-                    index: 'xPDUSystemOutputNeutralCurrent.{{ $index }}'
+                    value: PowerNet-MIB::xPDUSystemOutputNeutralCurrent.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.15.3.4.2.0'
+                    index: 'xPDUSystemOutputNeutralCurrent.0'
                     descr: 'Neutral Current'
                     divisor: 10
                     skip_values: -1
         fanspeed:
             data:
                 -
-                    oid: PowerNet-MIB::airIRRP100UnitStatusFanSpeed
-                    value: PowerNet-MIB::airIRRP100UnitStatusFanSpeed
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.1.2.2.12.{{ $index }}'
-                    index: 'airIRRP100UnitStatusFanSpeed.{{ $index }}'
+                    value: PowerNet-MIB::airIRRP100UnitStatusFanSpeed.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.1.2.2.12.0'
+                    index: 'airIRRP100UnitStatusFanSpeed.0'
                     descr: 'Fan Speed (%)'
                     divisor: 10
                 -
-                    oid: PowerNet-MIB::airIRRP500UnitStatusFanSpeed
-                    value: PowerNet-MIB::airIRRP500UnitStatusFanSpeed
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.2.2.2.12.{{ $index }}'
-                    index: 'airIRRP500UnitStatusFanSpeed.{{ $index }}'
+                    value: PowerNet-MIB::airIRRP500UnitStatusFanSpeed.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.2.2.2.12.0'
+                    index: 'airIRRP500UnitStatusFanSpeed.0'
                     descr: 'Fan Speed (%)'
                     divisor: 10
                 -
@@ -1707,8 +1627,8 @@ modules:
         frequency:
             data:
                 -
-                    oid: PowerNet-MIB::upsAdvInputFrequency
-                    num_oid: '.1.3.6.1.4.1.318.1.1.1.3.2.4.{{ $index }}'
+                    value: PowerNet-MIB::upsAdvInputFrequency.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.3.2.4.0'
                     index: '3.2.4.0'
                     descr: Input
                     skip_values:
@@ -1717,14 +1637,14 @@ modules:
                             op: exists
                             value: true
                 -
-                    oid: PowerNet-MIB::upsHighPrecInputFrequency
-                    num_oid: '.1.3.6.1.4.1.318.1.1.1.3.3.4.{{ $index }}'
+                    value: PowerNet-MIB::upsHighPrecInputFrequency.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.3.3.4.0'
                     index: '3.3.4.0'
                     descr: Input
                     divisor: 10
                 -
-                    oid: PowerNet-MIB::upsAdvOutputFrequency
-                    num_oid: '.1.3.6.1.4.1.318.1.1.1.4.2.2.{{ $index }}'
+                    value: PowerNet-MIB::upsAdvOutputFrequency.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.4.2.2.0'
                     index: '4.2.2.0'
                     descr: Output
                     skip_values:
@@ -1733,8 +1653,8 @@ modules:
                             op: exists
                             value: true
                 -
-                    oid: PowerNet-MIB::upsHighPrecOutputFrequency
-                    num_oid: '.1.3.6.1.4.1.318.1.1.1.4.3.2.{{ $index }}'
+                    value: PowerNet-MIB::upsHighPrecOutputFrequency.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.4.3.2.0'
                     index: '4.3.2.0'
                     descr: Output
                     divisor: 10
@@ -1775,10 +1695,9 @@ modules:
                     index: '4.2.1.4.{{ $index }}'
                     descr: Output Feed
                 -
-                    oid: PowerNet-MIB::airIRRP100UnitStatusCompressorDriveSpeed
-                    value: PowerNet-MIB::airIRRP100UnitStatusCompressorDriveSpeed
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.1.2.2.35.{{ $index }}'
-                    index: 'airIRRP100UnitStatusCompressorDriveSpeed.{{ $index }}'
+                    value: PowerNet-MIB::airIRRP100UnitStatusCompressorDriveSpeed.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.1.2.2.35.0'
+                    index: 'airIRRP100UnitStatusCompressorDriveSpeed.0'
                     descr: 'Drive Speed'
                     divisor: 10
                 -
@@ -1814,10 +1733,9 @@ modules:
                     divisor: 10
                     skip_values: -2147483648
                 -
-                    oid: PowerNet-MIB::xPDUSystemOutput
-                    value: PowerNet-MIB::xPDUSystemOutputFrequency
-                    num_oid: '.1.3.6.1.4.1.318.1.1.15.3.4.1.{{ $index }}'
-                    index: 'xPDUSystemOutputFrequency.{{ $index }}'
+                    value: PowerNet-MIB::xPDUSystemOutputFrequency.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.15.3.4.1.0'
+                    index: 'xPDUSystemOutputFrequency.0'
                     descr: 'System Output'
                     divisor: 10
                     skip_values: -1
@@ -1836,44 +1754,38 @@ modules:
         power:
             data:
                 -
-                    oid: PowerNet-MIB::upsAdvOutputActivePower
-                    value: PowerNet-MIB::upsAdvOutputActivePower
-                    num_oid: '.1.3.6.1.4.1.318.1.1.1.4.2.8.{{ $index }}'
-                    index: 'PowerNet-MIB::upsAdvOutputActivePower.{{ $index }}'
+                    value: PowerNet-MIB::upsAdvOutputActivePower.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.4.2.8.0'
+                    index: 'PowerNet-MIB::upsAdvOutputActivePower.0'
                     descr: 'Active Power'
                 -
-                    oid: PowerNet-MIB::airIRRP100UnitStatusCompressorDrivePower
-                    value: PowerNet-MIB::airIRRP100UnitStatusCompressorDrivePower
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.1.2.2.35.{{ $index }}'
-                    index: 'airIRRP100UnitStatusCompressorDrivePower.{{ $index }}'
+                    value: PowerNet-MIB::airIRRP100UnitStatusCompressorDrivePower.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.1.2.2.35.0'
+                    index: 'airIRRP100UnitStatusCompressorDrivePower.0'
                     descr: 'Drive Power'
                     multiplier: 10
                 -
-                    oid: PowerNet-MIB::airIRRP100UnitStatusCoolDemand
-                    value: PowerNet-MIB::airIRRP100UnitStatusCoolDemand
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.1.2.2.13.{{ $index }}'
-                    index: 'airIRRP100UnitStatusCoolDemand.{{ $index }}'
+                    value: PowerNet-MIB::airIRRP100UnitStatusCoolDemand.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.1.2.2.13.0'
+                    index: 'airIRRP100UnitStatusCoolDemand.0'
                     descr: 'Cooling Demand'
                     multiplier: 100
                 -
-                    oid: PowerNet-MIB::airIRRP100UnitStatusCoolOutput
-                    value: PowerNet-MIB::airIRRP100UnitStatusCoolOutput
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.1.2.2.14.{{ $index }}'
-                    index: 'airIRRP100UnitStatusCoolOutput.{{ $index }}'
+                    value: PowerNet-MIB::airIRRP100UnitStatusCoolOutput.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.1.2.2.14.0'
+                    index: 'airIRRP100UnitStatusCoolOutput.0'
                     descr: 'Cooling Output'
                     multiplier: 100
                 -
-                    oid: PowerNet-MIB::airIRRP500UnitStatusCoolDemand
-                    value: PowerNet-MIB::airIRRP500UnitStatusCoolDemand
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.2.2.2.13.{{ $index }}'
-                    index: 'airIRRP500UnitStatusCoolDemand.{{ $index }}'
+                    value: PowerNet-MIB::airIRRP500UnitStatusCoolDemand.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.2.2.2.13.0'
+                    index: 'airIRRP500UnitStatusCoolDemand.0'
                     descr: 'Cooling Demand'
                     multiplier: 100
                 -
-                    oid: PowerNet-MIB::airIRRP500UnitStatusCoolOutput
-                    value: PowerNet-MIB::airIRRP500UnitStatusCoolOutput
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.2.2.2.14.{{ $index }}'
-                    index: 'airIRRP500UnitStatusCoolOutput.{{ $index }}'
+                    value: PowerNet-MIB::airIRRP500UnitStatusCoolOutput.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.3.3.2.2.2.14.0'
+                    index: 'airIRRP500UnitStatusCoolOutput.0'
                     descr: 'Cooling Output'
                     multiplier: 100
                 -
@@ -1885,18 +1797,16 @@ modules:
                     descr: 'Power, Total'
                     skip_value_lt: 0
                 -
-                    oid: PowerNet-MIB::xPDUSystemOutput
-                    value: PowerNet-MIB::xPDUSystemOutputTotalPower
-                    num_oid: '.1.3.6.1.4.1.318.1.1.15.3.4.3.{{ $index }}'
-                    index: 'xPDUSystemOutputTotalPower.{{ $index }}'
+                    value: PowerNet-MIB::xPDUSystemOutputTotalPower.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.15.3.4.3.0'
+                    index: 'xPDUSystemOutputTotalPower.0'
                     descr: 'Real Power - Total'
                     multiplier: 100
                     skip_values: -1
                 -
-                    oid: PowerNet-MIB::xPDUSystemOutput
-                    value: PowerNet-MIB::xPDUSystemOutputTotalApparentPower
-                    num_oid: '.1.3.6.1.4.1.318.1.1.15.3.4.4.{{ $index }}'
-                    index: 'xPDUSystemOutputTotalApparentPower.{{ $index }}'
+                    value: PowerNet-MIB::xPDUSystemOutputTotalApparentPower.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.15.3.4.4.0'
+                    index: 'xPDUSystemOutputTotalApparentPower.0'
                     descr: 'Apparent Power - Total'
                     multiplier: 100
                     skip_values: -1
@@ -1917,10 +1827,9 @@ modules:
                     multiplier: 100
                     skip_values: -1
                 -
-                    oid: PowerNet-MIB::rPDUIdentDevicePowerWatts
-                    value: PowerNet-MIB::rPDUIdentDevicePowerWatts
-                    num_oid: '.1.3.6.1.4.1.318.1.1.12.1.16.{{ $index }}'
-                    index: 'rPDUIdentDevicePowerWatts.{{ $index }}'
+                    value: PowerNet-MIB::rPDUIdentDevicePowerWatts.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.12.1.16.0'
+                    index: 'rPDUIdentDevicePowerWatts.0'
                     descr: 'Total power'
                     skip_values:
                         -
@@ -1947,8 +1856,8 @@ modules:
         charge:
             data:
                 -
-                    oid: PowerNet-MIB::upsAdvBatteryCapacity
-                    num_oid: '.1.3.6.1.4.1.318.1.1.1.2.2.1.{{ $index }}'
+                    value: PowerNet-MIB::upsAdvBatteryCapacity.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.2.2.1.0'
                     descr: Battery Charge
                     low_limit: 0
                     low_warn_limit: 10
@@ -1958,8 +1867,8 @@ modules:
                             op: exists
                             value: true
                 -
-                    oid: PowerNet-MIB::upsHighPrecBatteryCapacity
-                    num_oid: '.1.3.6.1.4.1.318.1.1.1.2.3.1.{{ $index }}'
+                    value: PowerNet-MIB::upsHighPrecBatteryCapacity.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.2.3.1.0'
                     descr: Battery Charge
                     divisor: 10
                     low_limit: 0
@@ -1979,8 +1888,8 @@ modules:
                             op: '<'
                             value: 2
                 -
-                    oid: PowerNet-MIB::upsAdvOutputLoad
-                    num_oid: '.1.3.6.1.4.1.318.1.1.1.4.2.3.{{ $index }}'
+                    value: PowerNet-MIB::upsAdvOutputLoad.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.4.2.3.0'
                     index: '.1.3.6.1.4.1.318.1.1.1.4.2.3.0'
                     descr: Load(VA)
                     skip_values:
@@ -1993,8 +1902,8 @@ modules:
                             op: '>'
                             value: 1
                 -
-                    oid: PowerNet-MIB::upsHighPrecOutputLoad
-                    num_oid: '.1.3.6.1.4.1.318.1.1.1.4.3.3.{{ $index }}'
+                    value: PowerNet-MIB::upsHighPrecOutputLoad.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.4.3.3.0'
                     index: '.1.3.6.1.4.1.318.1.1.1.4.3.3.0'
                     descr: Load(VA)
                     divisor: 10
@@ -2016,16 +1925,14 @@ modules:
         pressure:
             data:
                 -
-                    oid: PowerNet-MIB::airIRG2RDT2StatusSuctionPressureMetric
-                    value: PowerNet-MIB::airIRG2RDT2StatusSuctionPressureMetric
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.4.5.2.1.19.{{ $index }}'
-                    index: 'airIRG2RDT2StatusSuctionPressureMetric.{{ $index }}'
+                    value: PowerNet-MIB::airIRG2RDT2StatusSuctionPressureMetric.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.4.5.2.1.19.0'
+                    index: 'airIRG2RDT2StatusSuctionPressureMetric.0'
                     descr: Suction Pressure
                 -
-                    oid: PowerNet-MIB::airIRG2RDT2StatusDischargePressureMetric
-                    value: PowerNet-MIB::airIRG2RDT2StatusDischargePressureMetric
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.4.5.2.1.21.{{ $index }}'
-                    index: 'airIRG2RDT2StatusDischargePressureMetric.{{ $index }}'
+                    value: PowerNet-MIB::airIRG2RDT2StatusDischargePressureMetric.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.4.5.2.1.21.0'
+                    index: 'airIRG2RDT2StatusDischargePressureMetric.0'
                     descr: Discharge Pressure
                 -
                     oid: PowerNet-MIB::airFMModFilterDiffPresPa
@@ -2060,17 +1967,15 @@ modules:
         cooling:
             data:
                 -
-                    oid: PowerNet-MIB::airIRG2RDT2StatusCoolOutput
-                    value: PowerNet-MIB::airIRG2RDT2StatusCoolOutput
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.4.5.2.1.2.{{ $index }}'
-                    index: 'airIRG2RDT2StatusCoolOutput.{{ $index }}'
+                    value: PowerNet-MIB::airIRG2RDT2StatusCoolOutput.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.4.5.2.1.2.0'
+                    index: 'airIRG2RDT2StatusCoolOutput.0'
                     descr: Output
                     multiplier: 100
                 -
-                    oid: PowerNet-MIB::airIRG2RDT2StatusCoolDemand
-                    value: PowerNet-MIB::airIRG2RDT2StatusCoolDemand
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.4.5.2.1.3.{{ $index }}'
-                    index: 'airIRG2RDT2StatusCoolDemand.{{ $index }}'
+                    value: PowerNet-MIB::airIRG2RDT2StatusCoolDemand.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.4.5.2.1.3.0'
+                    index: 'airIRG2RDT2StatusCoolDemand.0'
                     descr: Demand
                     multiplier: 100
         percent:
@@ -2083,45 +1988,39 @@ modules:
                     descr: 'Humidifier Output'
                     skip_values: -2147483648
                 -
-                    oid: PowerNet-MIB::airFMSysDXCoolingDmd
-                    value: PowerNet-MIB::airFMSysDXCoolingDmd
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.1.4.2.1.{{ $index }}'
-                    index: 'airFMSysDXCoolingDmd.{{ $index }}'
+                    value: PowerNet-MIB::airFMSysDXCoolingDmd.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.1.4.2.1.0'
+                    index: 'airFMSysDXCoolingDmd.0'
                     descr: 'Cooling Demand'
                     skip_values: -2147483648
                 -
-                    oid: PowerNet-MIB::airFMSysDXDehumDmd
-                    value: PowerNet-MIB::airFMSysDXDehumDmd
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.1.4.2.2.{{ $index }}'
-                    index: 'airFMSysDXDehumDmd.{{ $index }}'
+                    value: PowerNet-MIB::airFMSysDXDehumDmd.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.1.4.2.2.0'
+                    index: 'airFMSysDXDehumDmd.0'
                     descr: 'Dehumidification Demand'
                     skip_values: -2147483648
                 -
-                    oid: PowerNet-MIB::airFMSysDXActualCoolDehum
-                    value: PowerNet-MIB::airFMSysDXActualCoolDehum
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.1.4.2.3.{{ $index }}'
-                    index: 'airFMSysDXActualCoolDehum.{{ $index }}'
+                    value: PowerNet-MIB::airFMSysDXActualCoolDehum.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.1.4.2.3.0'
+                    index: 'airFMSysDXActualCoolDehum.0'
                     descr: 'Cooling/Dehumidification Output'
                     skip_values: -2147483648
                 -
-                    oid: PowerNet-MIB::airFMSysElectricReheatDmd
-                    value: PowerNet-MIB::airFMSysElectricReheatDmd
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.1.4.2.7.{{ $index }}'
-                    index: 'airFMSysElectricReheatDmd.{{ $index }}'
+                    value: PowerNet-MIB::airFMSysElectricReheatDmd.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.1.4.2.7.0'
+                    index: 'airFMSysElectricReheatDmd.0'
                     descr: 'Heating Demand'
                     skip_values: -2147483648
                 -
-                    oid: PowerNet-MIB::airFMSysActualElectricReheat
-                    value: PowerNet-MIB::airFMSysActualElectricReheat
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.1.4.2.8.{{ $index }}'
-                    index: 'airFMSysActualElectricReheat.{{ $index }}'
+                    value: PowerNet-MIB::airFMSysActualElectricReheat.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.1.4.2.8.0'
+                    index: 'airFMSysActualElectricReheat.0'
                     descr: 'Heating Output'
                     skip_values: -2147483648
                 -
-                    oid: PowerNet-MIB::airFMSysSteamElectrodeHumDmd
-                    value: PowerNet-MIB::airFMSysSteamElectrodeHumDmd
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.1.4.2.11.{{ $index }}'
-                    index: 'airFMSysSteamElectrodeHumDmd.{{ $index }}'
+                    value: PowerNet-MIB::airFMSysSteamElectrodeHumDmd.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.1.4.2.11.0'
+                    index: 'airFMSysSteamElectrodeHumDmd.0'
                     descr: 'Humidification Demand'
                     skip_values: -2147483648
                 -
@@ -2177,32 +2076,29 @@ modules:
         count:
             data:
                 -
-                    oid: PowerNet-MIB::airFMAlarmConditionsTableSize
-                    value: PowerNet-MIB::airFMAlarmConditionsTableSize
-                    num_oid: '.1.3.6.1.4.1.318.1.1.13.1.6.3.{{ $index }}'
-                    index: 'airFMAlarmConditionsTableSize.{{ $index }}'
+                    value: PowerNet-MIB::airFMAlarmConditionsTableSize.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.13.1.6.3.0'
+                    index: 'airFMAlarmConditionsTableSize.0'
                     descr: 'Active Alarms'
                     warn_limit: 1
                     high_limit: 3
                 -
-                    oid: PowerNet-MIB::upsAdvBatteryNumOfBattPacks
-                    value: PowerNet-MIB::upsAdvBatteryNumOfBattPacks
-                    num_oid: '.1.3.6.1.4.1.318.1.1.1.2.2.5.{{ $index }}'
-                    index: 'upsAdvBatteryNumOfBattPacks.{{ $index }}'
+                    value: PowerNet-MIB::upsAdvBatteryNumOfBattPacks.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.2.2.5.0'
+                    index: 'upsAdvBatteryNumOfBattPacks.0'
                     descr: 'Installed batteries'
                     low_limit: 0
                 -
-                    oid: PowerNet-MIB::upsAdvBatteryNumOfBadBattPacks
-                    value: PowerNet-MIB::upsAdvBatteryNumOfBadBattPacks
-                    num_oid: '.1.3.6.1.4.1.318.1.1.1.2.2.6.{{ $index }}'
-                    index: 'upsAdvBatteryNumOfBadBattPacks.{{ $index }}'
+                    value: PowerNet-MIB::upsAdvBatteryNumOfBadBattPacks.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.2.2.6.0'
+                    index: 'upsAdvBatteryNumOfBadBattPacks.0'
                     descr: 'Bad batteries'
                     high_limit: 1
         runtime:
             data:
                 -
-                    oid: PowerNet-MIB::upsAdvBatteryRunTimeRemaining
-                    num_oid: '.1.3.6.1.4.1.318.1.1.1.2.2.3.{{ $index }}'
+                    value: PowerNet-MIB::upsAdvBatteryRunTimeRemaining.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.2.2.3.0'
                     index: upsAdvBatteryRunTimeRemaining.0
                     descr: Runtime
                     divisor: 6000
@@ -2211,18 +2107,16 @@ modules:
                     warn_limit: 2000
                     high_limit: 3000
                 -
-                    oid: PowerNet-MIB::upsAdvBatteryRecommendedReplaceDate
-                    value: PowerNet-MIB::upsAdvBatteryRecommendedReplaceDate
-                    num_oid: '.1.3.6.1.4.1.318.1.1.1.2.2.21.{{ $index }}'
-                    index: 'upsAdvBatteryRecommendedReplaceDate.{{ $index }}'
+                    value: PowerNet-MIB::upsAdvBatteryRecommendedReplaceDate.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.2.2.21.0'
+                    index: 'upsAdvBatteryRecommendedReplaceDate.0'
                     descr: 'Battery Recommended Days Remaining'
                     user_func: dateToRuntime
                     low_warn_limit: 43200  # 30 Days
                     low_limit: 0
                 -
-                    oid: PowerNet-MIB::upsBasicBatteryLastReplaceDate
-                    value: PowerNet-MIB::upsBasicBatteryLastReplaceDate
-                    num_oid: '.1.3.6.1.4.1.318.1.1.1.2.1.3.{{ $index }}'
-                    index: 'upsBasicBatteryLastReplaceDate.{{ $index }}'
+                    value: PowerNet-MIB::upsBasicBatteryLastReplaceDate.0
+                    num_oid: '.1.3.6.1.4.1.318.1.1.1.2.1.3.0'
+                    index: 'upsBasicBatteryLastReplaceDate.0'
                     descr: 'Last Battery Replacement'
                     user_func: dateToRuntime
