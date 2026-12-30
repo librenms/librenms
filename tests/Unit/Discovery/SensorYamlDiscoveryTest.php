@@ -636,7 +636,7 @@ final class SensorYamlDiscoveryTest extends TestCase
         DeviceCache::setPrimary($device->device_id);
 
         $backend = $this->mock(SnmpBackendInterface::class);
-        if ($onGet === null) {
+        if (! $onGet instanceof \Closure) {
             $backend->shouldNotReceive('get');
         } else {
             $backend->shouldReceive('get')->andReturnUsing($onGet);
