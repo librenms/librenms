@@ -184,6 +184,10 @@ class SnmprecSnmpBackend implements SnmpBackendInterface
             $oid = $this->translate($oidObj->oid, $options);
         }
 
+        if ($options->oidFormat === SnmpOidOutput::Suffix && $oidObj->hasMib()) {
+            $oid = substr($oid, strpos($oid, '::') + 2);
+        }
+
         return ["$oid$indexSuffix", $data];
     }
 

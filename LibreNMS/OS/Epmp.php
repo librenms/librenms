@@ -365,7 +365,7 @@ class Epmp extends OS implements
                 }
             }
 
-            if (! empty($sensors)) {
+            if ($sensors !== []) {
                 return $sensors;
             }
         }
@@ -424,7 +424,7 @@ class Epmp extends OS implements
                 }
             }
 
-            if (! empty($sensors)) {
+            if ($sensors !== []) {
                 return $sensors;
             }
         }

@@ -29,7 +29,7 @@ namespace LibreNMS\OS\Traits;
 use App\Discovery\Sensor as SensorCollector;
 use App\Models\Sensor;
 use Illuminate\Support\Collection;
-use LibreNMS\Discovery\YamlDiscoveryDefinition;
+use LibreNMS\Discovery\Yaml\YamlSnmpFetcher;
 use LibreNMS\Enum\SensorType;
 use LibreNMS\Exceptions\SnmpConnectionException;
 use LibreNMS\Util\Debug;
@@ -123,7 +123,7 @@ trait LegacySensorDiscovery
                 }
             }
 
-            $pre_cache += YamlDiscoveryDefinition::walkAll($sections);
+            $pre_cache += new YamlSnmpFetcher()->fetch($sections)->toArray();
         }
 
         return $pre_cache;

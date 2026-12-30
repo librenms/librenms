@@ -1,0 +1,2362 @@
+-- *****************************************************************
+-- ORION-SYSTEM-MIB.mib:  Orion System MIB file
+--
+-- March 2002, Wuzg
+--
+-- Copyright (c) 2002 by NAG LLC.
+-- All rights reserved.
+-- 
+-- *****************************************************************
+--
+
+ORION-SYSTEM-MIB DEFINITIONS ::= BEGIN
+
+IMPORTS
+        MODULE-IDENTITY,
+        OBJECT-TYPE,
+        NOTIFICATION-TYPE,
+        Integer32,
+        TimeTicks,
+        Unsigned32
+                FROM SNMPv2-SMI
+        DisplayString,
+        MacAddress
+                FROM SNMPv2-TC
+        Gauge
+                FROM RFC1155-SMI
+        MODULE-COMPLIANCE,
+        OBJECT-GROUP
+                FROM SNMPv2-CONF
+        orionApMacAddr   
+                FROM ORION-AC-MGMT-MIB
+        orionMemoryPoolCurrentUtilization
+                FROM ORION-MEMORY-MIB
+        orionCPUUtilization1Min,
+        Percent
+                FROM ORION-PROCESS-MIB
+        orionMgmt
+                FROM ORION-SMI;
+
+orionSystemMIB MODULE-IDENTITY
+        LAST-UPDATED "200203200000Z"
+        ORGANIZATION "NAG LLC."
+        CONTACT-INFO
+                " 
+                Tel: +7 (343) 379-98-38 
+
+                E-mail: support@nag.ru"
+        DESCRIPTION
+                "This module defines orion system mibs."
+        REVISION      "200203200000Z"
+        DESCRIPTION
+                "Initial version of this MIB module."
+        ::= { orionMgmt 1}
+
+orionSystemMIBObjects OBJECT IDENTIFIER ::= { orionSystemMIB 1 }
+
+orionSystemHwVersion OBJECT-TYPE
+        SYNTAX DisplayString(SIZE (1..32))
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+          "Return the string of the Revision number of hardware resides
+          on the FastSwitch."
+        ::= { orionSystemMIBObjects 1 }
+
+orionSystemSwVersion OBJECT-TYPE
+        SYNTAX DisplayString(SIZE (1..32))
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+          "Return the string of the Revision number of software resides
+          on the FastSwitch."
+        ::= { orionSystemMIBObjects 2 }
+        
+orionSystemBootVersion OBJECT-TYPE
+        SYNTAX DisplayString(SIZE (1..32))
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+          "Return the string of the Revision number of BOOT software resides
+          on the FastSwitch."
+        ::= { orionSystemMIBObjects 3 }
+        
+orionSystemSysCtrlVersion OBJECT-TYPE
+        SYNTAX DisplayString(SIZE (1..32))
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+          "Return the string of the Revision number of CTRL software resides
+          on the FastSwitch."
+        ::= { orionSystemMIBObjects 4 }       
+
+orionSystemParametersSave OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "Save all parameters changed in configuration by setting 
+            this object to any value but 0, set its value to 0 will
+            cause no action of agent, otherwise all changes of 
+            prarameters will be saved for retrive when system is 
+            reset, if parameter is changed but not saved all changes
+            will come to their original value when system down and up
+            again, when query always return value 0."
+        ::= { orionSystemMIBObjects 5 }
+
+orionSystemOutBandRate OBJECT-TYPE
+   	  SYNTAX  INTEGER {
+                baud9600  (1),
+                baud19200 (2),
+                baud38400 (3),
+                baud57600 (4),
+                baud115200 (5)
+             }
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+   	    "Determine the console(OutBand) baud rate :
+             9600 - 1,19200 - 2, 38300 - 3, 57600 - 4, 115200 - 5, 
+             when the console baud rate is other value will return value 0."
+   	::=  { orionSystemMIBObjects 6 }
+        
+orionSystemReset OBJECT-TYPE
+        SYNTAX INTEGER {
+            normal(0),
+            restart(1)
+        } 
+        MAX-ACCESS read-write
+        STATUS current
+        DESCRIPTION
+            "This Object allow perform soft reset of system by setting its
+            value to none zero. if a soft resetis performed, after this 
+            having completed a warm start trap will send to declare the state
+            and when queried will always return 0."
+        ::= { orionSystemMIBObjects 7 }
+
+orionSwitchLayer OBJECT-TYPE
+   	  SYNTAX  INTEGER {
+                layer2 (1), -- Layer 2 Switch
+                layer3 (2), -- Layer 3 Switch
+                router(3)  -- Router
+             }
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+   		"Which layer's device the switch in system "
+   	     ::=  { orionSystemMIBObjects 8 }
+
+orionSystemHwPower OBJECT-TYPE
+        SYNTAX INTEGER{
+        	rpsNoLink(1),
+        	rpsLinkAndNoPower(2),
+        	rpsLinkAndReadyForPower(3),
+        	rpsLinkAndPower(4)
+        }
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+          "The state of power."
+        ::= { orionSystemMIBObjects 9 }
+
+orionSystemHwFan OBJECT-TYPE
+        SYNTAX INTEGER{
+        	work(1),
+        	stop(2)
+        }
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+          "The state of fan."
+        ::= { orionSystemMIBObjects 10 }
+
+--The orionSystemOutBandTimeout is obsoleted after 2007.9
+orionSystemOutBandTimeout OBJECT-TYPE
+        SYNTAX     Integer32(0..3600)
+        UNITS      "seconds"
+        MAX-ACCESS read-write
+        STATUS obsolete
+        DESCRIPTION
+          "The timeout of console.0 indicate that timeout function is disabled."
+        ::= { orionSystemMIBObjects 11 }
+
+--The orionSystemTelnetTimeout is obsoleted after 2007.9
+orionSystemTelnetTimeout OBJECT-TYPE
+        SYNTAX     Integer32(0..3600)
+        UNITS      "seconds"
+        MAX-ACCESS read-write
+        STATUS obsolete
+        DESCRIPTION
+          "The timeout of telnet.0 indicate that timeout function is disabled."
+        ::= { orionSystemMIBObjects 12 }
+      
+orionSystemMainFile OBJECT-TYPE
+        SYNTAX DisplayString(SIZE (1..255))
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+          "Return the string of the name of main file on the FastSwitch."
+        ::= { orionSystemMIBObjects 13 }
+        
+orionSystemCurrentPower OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+          "Return the current power of the FastSwitch."
+        ::= { orionSystemMIBObjects 14 }
+
+orionSystemRemainPower OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+          "Return the remain power of the FastSwitch."
+        ::= { orionSystemMIBObjects 15 }
+
+orionSystemTemperature OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+          "Return the temperature of the FastSwitch."
+        ::= { orionSystemMIBObjects 16 }
+
+orionSystemElectricalSourceNum OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+          "Return the electrical source number of the FastSwitch."
+        ::= { orionSystemMIBObjects 17 }
+
+orionSystemElectricalSourceIsNormalTable OBJECT-TYPE
+  SYNTAX      SEQUENCE OF OrionSystemElectricalSourceIsNormalEntry
+  MAX-ACCESS  not-accessible
+  STATUS      current
+  DESCRIPTION
+    "A table of electrical source entries. Each object displays 
+     whether different electrical sources are normal or not."
+  ::= { orionSystemMIBObjects 18 }
+
+orionSystemElectricalSourceIsNormalEntry OBJECT-TYPE
+  SYNTAX      OrionSystemElectricalSourceIsNormalEntry
+  MAX-ACCESS  not-accessible
+  STATUS      current
+  DESCRIPTION
+    "An entry displays whether different electrical sources are normal or not."
+  INDEX { orionSystemElectricalSourceIsNormalIndex }
+  ::= { orionSystemElectricalSourceIsNormalTable 1 }
+
+OrionSystemElectricalSourceIsNormalEntry ::=
+  SEQUENCE {
+    orionSystemElectricalSourceIsNormalIndex  Integer32,
+    orionSystemElectricalSourceIsNormal  INTEGER,
+    orionSystemElectricalSourceName   DisplayString
+  }
+    
+orionSystemElectricalSourceIsNormalIndex OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "An index that uniquely represents a electrical source."
+    ::= { orionSystemElectricalSourceIsNormalEntry 1 }
+
+orionSystemElectricalSourceIsNormal OBJECT-TYPE
+   	SYNTAX  INTEGER {
+                noexist (1),          --no exist
+                existnopower (2),     -- exist no power
+                existreadypower (3),  --exist ready power
+                normal (4),           --normal
+                powerbutabnormal (5), --power but abnormal
+                unknow (6)            --unknow
+             }
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "This object displays whether an electrical source is normal or not."
+    ::= { orionSystemElectricalSourceIsNormalEntry 2 }
+    
+orionSystemElectricalSourceName OBJECT-TYPE
+    SYNTAX        DisplayString
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "The name of electrical source"
+    ::= { orionSystemElectricalSourceIsNormalEntry 3 }  
+    
+orionSystemCurrentVoltage OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+          "Return the current voltage of the FastSwitch."
+        ::= { orionSystemMIBObjects 19 }
+        
+orionSystemFanNUM OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+          "Return the number of fan on the FastSwitch."
+        ::= { orionSystemMIBObjects 20 }  
+        
+orionSystemFanIsNormalTable OBJECT-TYPE
+  SYNTAX      SEQUENCE OF OrionSystemFanIsNormalEntry
+  MAX-ACCESS  not-accessible
+  STATUS      current
+  DESCRIPTION
+    "A table of fan entries. Each object displays 
+     whether different fans are normal or not."
+  ::= { orionSystemMIBObjects 21 }
+
+orionSystemFanIsNormalEntry OBJECT-TYPE
+  SYNTAX      OrionSystemFanIsNormalEntry
+  MAX-ACCESS  not-accessible
+  STATUS      current
+  DESCRIPTION
+    "An entry displays whether different fans are normal or not."
+  INDEX { orionSystemFanIsNormalIndex }
+  ::= { orionSystemFanIsNormalTable 1 }
+
+OrionSystemFanIsNormalEntry ::=
+  SEQUENCE {
+    orionSystemFanIsNormalIndex  Integer32,
+    orionSystemFanIsNormal  INTEGER,
+    orionSystemFanName   DisplayString,
+    orionSystemFanSpeed  Integer32
+  }
+    
+orionSystemFanIsNormalIndex OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "An index that uniquely represents a fan."
+    ::= { orionSystemFanIsNormalEntry 1 }
+
+orionSystemFanIsNormal OBJECT-TYPE
+   	SYNTAX  INTEGER {
+                noexist (1),          --no exist
+                existnopower (2),     -- exist no power
+                existreadypower (3),  --exist ready power
+                normal (4),           --normal
+                powerbutabnormal (5), --power but abnormal
+                unknow (6)            --unknow
+             }
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "This object displays whether an fan is normal or not."
+    ::= { orionSystemFanIsNormalEntry 2 }   
+        
+orionSystemFanName OBJECT-TYPE
+    SYNTAX        DisplayString
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "The name of fan"
+    ::= { orionSystemFanIsNormalEntry 3 }     
+
+orionSystemFanSpeed OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "This object displays the fan's speed."
+    ::= { orionSystemFanIsNormalEntry 4 }   
+
+orionSystemReloadTimeRemain OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+          "Return the remain time of reloading on the FastSwitch."
+        ::= { orionSystemMIBObjects 22 }      
+        
+orionSystemTemperatureTable OBJECT-TYPE
+  SYNTAX      SEQUENCE OF OrionSystemTemperatureEntry
+  MAX-ACCESS  not-accessible
+  STATUS      current
+  DESCRIPTION
+    "A table of temperature entries. Each object displays 
+     the temperature information."
+  ::= { orionSystemMIBObjects 23 }
+
+orionSystemTemperatureEntry OBJECT-TYPE
+  SYNTAX      OrionSystemTemperatureEntry
+  MAX-ACCESS  not-accessible
+  STATUS      current
+  DESCRIPTION
+    "An entry displays the temperature information."
+  INDEX { orionSystemTemperatureIndex }
+  ::= { orionSystemTemperatureTable 1 }
+
+OrionSystemTemperatureEntry ::=
+  SEQUENCE {
+    orionSystemTemperatureIndex    Integer32,
+    orionSystemTemperatureName     DisplayString,
+    orionSystemTemperatureCurrent  Integer32,
+    orionSystemTemperatureWarningVaule Integer32,
+    orionSystemTemperatureCritialVaule Integer32
+  }
+    
+orionSystemTemperatureIndex OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "An index that uniquely represents a device's temperature information."
+    ::= { orionSystemTemperatureEntry 1 }
+
+orionSystemTemperatureName OBJECT-TYPE
+    SYNTAX        DisplayString
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "A textual name assigned to a temperature chip"
+    ::= { orionSystemTemperatureEntry 2 }          
+                    
+orionSystemTemperatureCurrent OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the current temperature of the FastSwitch.The temperature display
+         is not supported for the current temperature returns to 0."
+    ::= { orionSystemTemperatureEntry 3 }        
+        
+orionSystemTemperatureWarningVaule OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-write
+    STATUS        current
+    DESCRIPTION
+        "The first warning of temperature of the device CPU."
+    ::= { orionSystemTemperatureEntry 4 }       
+        
+orionSystemTemperatureCritialVaule OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-write
+    STATUS        current
+    DESCRIPTION
+        "The second warning of temperature of the device CPU."
+    ::= { orionSystemTemperatureEntry 5 }           
+        
+orionSystemSerialno OBJECT-TYPE
+        SYNTAX DisplayString 
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+          "Return the string of the serial number resides
+          on the FastSwitch."
+        ::= { orionSystemMIBObjects 24 }    
+    
+orionSystemVersionTable OBJECT-TYPE
+  SYNTAX      SEQUENCE OF OrionSystemVersionEntry
+  MAX-ACCESS  not-accessible
+  STATUS      current
+  DESCRIPTION
+    "A table of system version entries. Each object displays 
+     the system version information."
+  ::= { orionSystemMIBObjects 25 }
+
+orionSystemVersionEntry OBJECT-TYPE
+  SYNTAX      OrionSystemVersionEntry
+  MAX-ACCESS  not-accessible
+  STATUS      current
+  DESCRIPTION
+    "An entry displays the system version information."
+  INDEX { orionSystemVersionIndex }
+  ::= { orionSystemVersionTable 1 }
+
+OrionSystemVersionEntry ::=
+  SEQUENCE {
+    orionSystemVersionIndex    Unsigned32,
+    orionSystemVersionName     DisplayString,
+    orionSystemVersionSwBoot   DisplayString,
+    orionSystemVersionSwCtrl   DisplayString,
+    orionSystemVersionSwMain   DisplayString,
+    orionSystemVersionHw       DisplayString,
+    orionSystemVersionSerialno DisplayString
+  }
+    
+orionSystemVersionIndex OBJECT-TYPE
+    SYNTAX        Unsigned32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "An index that uniquely represents a device's system version information."
+    ::= { orionSystemVersionEntry 1 }
+
+orionSystemVersionName OBJECT-TYPE
+    SYNTAX        DisplayString
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "A textual name assigned to a system version chip"
+    ::= { orionSystemVersionEntry 2 }          
+                    
+orionSystemVersionSwBoot OBJECT-TYPE
+    SYNTAX        DisplayString
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the software boot system version of the FastSwitch."
+    ::= { orionSystemVersionEntry 3 }        
+        
+orionSystemVersionSwCtrl OBJECT-TYPE
+    SYNTAX        DisplayString
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the software ctrl system version of the FastSwitch."
+    ::= { orionSystemVersionEntry 4 }       
+        
+orionSystemVersionSwMain OBJECT-TYPE
+    SYNTAX        DisplayString
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the software main system version of the FastSwitch."
+    ::= { orionSystemVersionEntry 5 }      
+        
+orionSystemVersionHw OBJECT-TYPE
+    SYNTAX        DisplayString
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the hardware system version of the FastSwitch."
+    ::= { orionSystemVersionEntry 6 }      
+                
+orionSystemVersionSerialno OBJECT-TYPE
+    SYNTAX        DisplayString
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the serial number of the FastSwitch."
+    ::= { orionSystemVersionEntry 7 }               
+
+--System models added 2010-05
+orionSystemSysModel OBJECT-TYPE
+    SYNTAX        DisplayString
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the SysModel of equipment."
+    ::={ orionSystemMIBObjects 26 }
+    
+orionSystemUptime OBJECT-TYPE
+    SYNTAX        INTEGER
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the SysUptime of equipment,unit is seconds."
+    ::={ orionSystemMIBObjects 27 }
+    
+--System Sample Time 2010-05
+orionSystemSampleTime OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-write
+    STATUS        current
+    DESCRIPTION
+        "Sampling duration."
+    ::={ orionSystemMIBObjects 28 }
+    
+orionSystemStatWindowTime OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-write
+    STATUS        current
+    DESCRIPTION
+        "Stating duration."
+    ::={ orionSystemMIBObjects 29 }
+    
+orionSystemManufacturer OBJECT-TYPE
+    SYNTAX DisplayString 
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+      "Return the string of the manufacturer."
+    ::= { orionSystemMIBObjects 30 }    
+    
+orionSystemCurrentTime OBJECT-TYPE
+    SYNTAX DisplayString 
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+      "Return the current time of the system."
+    ::= { orionSystemMIBObjects 31 }    
+    
+orionSystemWarnResendTime OBJECT-TYPE
+    SYNTAX Integer32
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+      "Return the resending time of warn trap of the system."
+    ::= { orionSystemMIBObjects 32 }    
+    
+orionSystemSoftwareName OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+      "Return the software name of the system."
+    ::= { orionSystemMIBObjects 33 }    
+    
+orionSystemSoftwareManufacturer OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+      "Return the software manufacturer of the system."
+    ::= { orionSystemMIBObjects 34 }    
+    
+orionSystemCpuType OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+      "Return the cpu type infomation of the system."
+    ::= { orionSystemMIBObjects 35 }    
+    
+orionSystemMemoryType OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+      "Return the memory type of the system."
+    ::= { orionSystemMIBObjects 36 }    
+    
+orionSystemMemorySize OBJECT-TYPE
+    SYNTAX Gauge
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+      "Return the memory card storage of the system."
+    ::= { orionSystemMIBObjects 37 }    
+    
+orionSystemFlashSize OBJECT-TYPE
+    SYNTAX Gauge
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+      "Return the flash size of the system."
+    ::= { orionSystemMIBObjects 38 }    
+    
+ --lank ap 2010-7    
+orionSystemLankApTable OBJECT-TYPE
+  SYNTAX      SEQUENCE OF OrionSystemLankApEntry
+  MAX-ACCESS  not-accessible
+  STATUS      current
+  DESCRIPTION
+    "A table of lank ap system entries. Each object displays 
+     the lank ap system information."
+  ::= { orionSystemMIBObjects 39 }
+
+orionSystemLankApEntry OBJECT-TYPE
+  SYNTAX      OrionSystemLankApEntry
+  MAX-ACCESS  not-accessible
+  STATUS      current
+  DESCRIPTION
+    "An entry displays the lank ap system information."
+  INDEX { orionSystemLankApMacAddr }
+  ::= { orionSystemLankApTable 1 }
+
+OrionSystemLankApEntry ::=
+  SEQUENCE {
+    orionSystemLankApMacAddr              MacAddress,
+    orionSystemLankApStatWindowTime       Integer32,
+    orionSystemLankApSampleTime           Integer32,
+    orionSystemLankApReset                INTEGER,
+    orionSystemLankApSoftwareName         DisplayString,
+    orionSystemLankApSwVersion            DisplayString,
+    orionSystemLankApSoftwareManufacturer DisplayString,
+    orionSystemLankApCpuType              DisplayString,
+    orionSystemLankApMemoryType           DisplayString,
+    orionSystemLankApMemorySize           Gauge,
+    orionSystemLankAPFlashSize            Gauge,
+    orionSystemLankApManufacturer         DisplayString,
+    orionSystemLankApSerialno             DisplayString,
+    orionSystemLankApSysModel             DisplayString,
+    orionSystemLankApUptime               INTEGER,
+    orionSystemLankApAccurateUptime       TimeTicks,
+    orionSystemLankApHwVersion            DisplayString
+  }
+    
+orionSystemLankApMacAddr OBJECT-TYPE
+    SYNTAX        MacAddress
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "An index that uniquely represents lank ap system information."
+    ::= { orionSystemLankApEntry 1 }    
+    
+orionSystemLankApStatWindowTime OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-write
+    STATUS        current
+    DESCRIPTION
+        "Stating duration of lank ap."
+    ::={ orionSystemLankApEntry 2 }   
+
+orionSystemLankApSampleTime OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-write
+    STATUS        current
+    DESCRIPTION
+        "Sampling duration of lank ap."
+    ::={ orionSystemLankApEntry 3 }    
+    
+orionSystemLankApReset OBJECT-TYPE
+    SYNTAX INTEGER {
+        normal(0),
+        restart(1)
+    }
+    MAX-ACCESS read-write
+    STATUS current
+    DESCRIPTION
+        "This Object allow perform soft reset of lank ap system by setting 
+         its value to none zero. if a soft resetis performed, after this 
+         having completed a warm start trap will send to declare the state
+         and when queried will always return 0."
+    ::= { orionSystemLankApEntry 4 }
+        
+orionSystemLankApSoftwareName OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+      "Return the software name of the lank ap system."
+    ::= { orionSystemLankApEntry 5 }    
+
+orionSystemLankApSwVersion OBJECT-TYPE
+    SYNTAX DisplayString(SIZE (1..32))
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Return the string of the Revision number of software resides
+         on the lank ap FastSwitch."
+    ::= { orionSystemLankApEntry 6 }   
+    
+orionSystemLankApSoftwareManufacturer OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+      "Return the software manufacturer of the lank ap system."
+    ::= { orionSystemLankApEntry 7 } 
+  
+orionSystemLankApCpuType OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+      "Return the cpu type infomation of the lank ap system."
+    ::= { orionSystemLankApEntry 8 }  
+   
+orionSystemLankApMemoryType OBJECT-TYPE
+    SYNTAX DisplayString
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+      "Return the memory type of the lank ap system."
+    ::= { orionSystemLankApEntry 9 }    
+ 
+orionSystemLankApMemorySize OBJECT-TYPE
+    SYNTAX Gauge
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+      "Return the memory card storage of the lank ap system."
+    ::= { orionSystemLankApEntry 10 }    
+
+orionSystemLankAPFlashSize OBJECT-TYPE
+    SYNTAX Gauge
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+      "Return the flash size of the lank ap system."
+    ::= { orionSystemLankApEntry 11 }   
+    
+orionSystemLankApManufacturer OBJECT-TYPE
+    SYNTAX DisplayString 
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+      "Return the string of the manufacturer of lank ap."
+    ::= { orionSystemLankApEntry 12} 
+    
+orionSystemLankApSerialno OBJECT-TYPE
+        SYNTAX DisplayString 
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+          "Return the string of the serial number resides
+          on the lank ap FastSwitch."
+        ::= { orionSystemLankApEntry 13 }    
+        
+orionSystemLankApSysModel OBJECT-TYPE
+    SYNTAX        DisplayString
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the SysModel of lank ap equipment."
+    ::={ orionSystemLankApEntry 14 }
+      
+orionSystemLankApUptime OBJECT-TYPE
+    SYNTAX        INTEGER
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the SysUptime of lank ap equipment."
+    ::={ orionSystemLankApEntry 15 }
+    
+orionSystemLankApAccurateUptime OBJECT-TYPE
+    SYNTAX        TimeTicks
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the accurate system Uptime of ap equipment,unit is ticks"
+    ::={ orionSystemLankApEntry 16 }
+
+orionSystemLankApHwVersion OBJECT-TYPE
+    SYNTAX DisplayString(SIZE (1..32))
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Return the string of the Revision number of hardware resides
+         on the lank ap FastSwitch."
+    ::= { orionSystemLankApEntry 17 }   
+    
+
+orionSystemBoardTemperatureTable OBJECT-TYPE
+  SYNTAX      SEQUENCE OF OrionSystemBoardTemperatureEntry
+  MAX-ACCESS  not-accessible
+  STATUS      current
+  DESCRIPTION
+    "A table of board temperature entries. Each object displays 
+     the board temperature information."
+  ::= { orionSystemMIBObjects 40 }
+
+orionSystemBoardTemperatureEntry OBJECT-TYPE
+  SYNTAX      OrionSystemBoardTemperatureEntry
+  MAX-ACCESS  not-accessible
+  STATUS      current
+  DESCRIPTION
+    "An entry displays the board temperature information."
+  INDEX { orionSystemBoardTemperatureIndex }
+  ::= { orionSystemBoardTemperatureTable 1 }
+
+OrionSystemBoardTemperatureEntry ::=
+  SEQUENCE {
+    orionSystemBoardTemperatureIndex    Integer32,
+    orionSystemBoardTemperatureName     DisplayString,
+    orionSystemBoardTemperatureCurrent  Integer32
+  }
+    
+orionSystemBoardTemperatureIndex OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "An index that uniquely represents a device's board temperature information."
+    ::= { orionSystemBoardTemperatureEntry 1 }
+
+orionSystemBoardTemperatureName OBJECT-TYPE
+    SYNTAX        DisplayString
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "A textual name assigned to a board temperature chip"
+    ::= { orionSystemBoardTemperatureEntry 2 }          
+                    
+orionSystemBoardTemperatureCurrent OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the current board temperature of the FastSwitch.The temperature display
+         is not supported for the current temperature returns to 0."
+    ::= { orionSystemBoardTemperatureEntry 3 }    
+
+orionSystemElectricalInformationTable OBJECT-TYPE
+  SYNTAX      SEQUENCE OF OrionSystemElectricalInformationEntry
+  MAX-ACCESS  not-accessible
+  STATUS      current
+  DESCRIPTION
+    "A table of electrical entries. Each object displays the electrical information."
+  ::= { orionSystemMIBObjects 41 }
+
+orionSystemElectricalInformationEntry OBJECT-TYPE
+  SYNTAX      OrionSystemElectricalInformationEntry
+  MAX-ACCESS  not-accessible
+  STATUS      current
+  DESCRIPTION
+    "An entry displays the electrical information."
+  INDEX {orionSystemElectricalInformationDeviceIndex, orionSystemElectricalInformationIndex }
+  ::= { orionSystemElectricalInformationTable 1 }
+
+OrionSystemElectricalInformationEntry ::=
+  SEQUENCE {
+    orionSystemElectricalInformationDeviceIndex      Integer32,
+    orionSystemElectricalInformationIndex            Integer32,
+    orionSystemElectricalInformationStatus           INTEGER,
+    orionSystemElectricalInformationType             DisplayString,
+    orionSystemElectricalInformationAttribute        DisplayString,
+    orionSystemElectricalInformationSofeVersion      DisplayString,
+    orionSystemElectricalInformationHardwareVersion  DisplayString,
+    orionSystemElectricalInformationSerial           DisplayString,
+    orionSystemElectricalInformationProductionDate   DisplayString,
+    orionSystemElectricalInformationRatedPower       Integer32,
+    orionSystemElectricalInformationInVoltage        Integer32,
+    orionSystemElectricalInformationInCurrent        Integer32,
+    orionSystemElectricalInformationOutVoltage       Integer32,
+    orionSystemElectricalInformationOutCurrent       Integer32,
+    orionSystemElectricalInformationOutPower         Integer32,
+    orionSystemElectricalInformationTemperature      Integer32,
+    orionSystemElectricalInformationAirflowCoexist   DisplayString,
+    orionSystemElectricalInformationWarningStatus    DisplayString
+  }
+
+orionSystemElectricalInformationDeviceIndex OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "An index that uniquely represents a device."
+    ::= { orionSystemElectricalInformationEntry 1 }
+
+orionSystemElectricalInformationIndex OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "An index that uniquely represents a electriacl."
+    ::= { orionSystemElectricalInformationEntry 2 }
+
+orionSystemElectricalInformationStatus OBJECT-TYPE
+   	SYNTAX  INTEGER {
+                noexist (1),          --no exist
+                existnopower (2),     -- exist no power
+                existreadypower (3),  --exist ready power
+                normal (4),           --normal
+                powerbutabnormal (5), --power but abnormal
+                unknow (6)            --unknow
+             }
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "This object displays whether an electrical source is normal or not.
+         If the electrical is no exist, the other of electrical information maybe 
+         return nothing information and 0."
+    ::= { orionSystemElectricalInformationEntry 3 }
+
+orionSystemElectricalInformationType OBJECT-TYPE
+    SYNTAX        DisplayString
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "This object displays the type of the electrical. If the device is no support this information,
+         This object will return nothing information."
+    ::= { orionSystemElectricalInformationEntry 4 }
+
+orionSystemElectricalInformationAttribute OBJECT-TYPE
+    SYNTAX        DisplayString
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "This object displays attribute of the electrical. If the device is no support
+         this information, This object will return nothing information."
+    ::= { orionSystemElectricalInformationEntry 5 }
+
+orionSystemElectricalInformationSofeVersion OBJECT-TYPE
+    SYNTAX        DisplayString
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "This object displays the sofe version of the electrical. If the device is no support
+         this information, This object will return nothing information."
+    ::= { orionSystemElectricalInformationEntry 6}
+
+orionSystemElectricalInformationHardwareVersion OBJECT-TYPE
+    SYNTAX        DisplayString
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "This object displays the hardware version of the electrical. If the device is no support
+         this information, This object will return nothing information."
+    ::= { orionSystemElectricalInformationEntry 7 }
+
+orionSystemElectricalInformationSerial OBJECT-TYPE
+    SYNTAX        DisplayString
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "This object displays the serial of the electrical. If the device is no support
+         this information, This object will return nothing information."
+    ::= { orionSystemElectricalInformationEntry 8 }
+
+orionSystemElectricalInformationProductionDate OBJECT-TYPE
+    SYNTAX        DisplayString
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "This object displays the productiron date of the electrical. If the device is no support
+         this information, This object will return nothing information."
+    ::= { orionSystemElectricalInformationEntry 9 }
+
+orionSystemElectricalInformationRatedPower OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "This object displays the rated power(Unit: W) of the electrical. If the device is no support
+         this information, This object will return 0."
+    ::= { orionSystemElectricalInformationEntry 10 }
+
+orionSystemElectricalInformationInVoltage OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "This object displays the input voltage(Unit: V) of the electrical. If the device is no support
+         this information, This object will return 0."
+    ::= { orionSystemElectricalInformationEntry 11 }
+
+orionSystemElectricalInformationInCurrent OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "This object displays the input current(Unit: mA) of the electrical. If the device is no support
+         this information, This object will return 0."
+    ::= { orionSystemElectricalInformationEntry 12 }
+
+orionSystemElectricalInformationOutVoltage OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "This object displays the output voltage(Unit: V) of the electrical. If the device is no support
+         this information, This object will return 0."
+    ::= { orionSystemElectricalInformationEntry 13 }
+
+orionSystemElectricalInformationOutCurrent OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "This object displays the output current(Unit: mA) of the electrical. If the device is no support
+         this information, This object will return 0."
+    ::= { orionSystemElectricalInformationEntry 14 }
+
+orionSystemElectricalInformationOutPower OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "This object displays the output power(Unit: W) of the electrical. If the device is no support
+         this information, This object will return 0."
+    ::= { orionSystemElectricalInformationEntry 15 }
+
+orionSystemElectricalInformationTemperature OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "This object displays the temperature(Unit: C) of the electrical. If the device is no support
+         this information, This object will return -255."
+    ::= { orionSystemElectricalInformationEntry 16 }
+
+orionSystemElectricalInformationAirflowCoexist OBJECT-TYPE
+    SYNTAX        DisplayString
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "This object displays the airflow coexist of the electrical. If the device is no support
+         this information, This object will return nothing information."
+    ::= { orionSystemElectricalInformationEntry 17 }
+
+orionSystemElectricalInformationWarningStatus OBJECT-TYPE
+    SYNTAX        DisplayString
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "This object displays the warning status of the electrical. If the device is no support
+         this information, This object will return nothing information."
+    ::= { orionSystemElectricalInformationEntry 18 }	
+
+orionSystemFanInformationTable OBJECT-TYPE
+  SYNTAX      SEQUENCE OF OrionSystemFanInformationEntry
+  MAX-ACCESS  not-accessible
+  STATUS      current
+  DESCRIPTION
+    "A table of fan entries. Each object displays the fan information."
+  ::= { orionSystemMIBObjects 42 }
+
+orionSystemFanInformationEntry OBJECT-TYPE
+  SYNTAX      OrionSystemFanInformationEntry
+  MAX-ACCESS  not-accessible
+  STATUS      current
+  DESCRIPTION
+    "An entry displays the fan information."
+  INDEX { orionSystemFanInformationDeviceIndex ,  orionSystemFanInformationFanIndex}
+  ::= {orionSystemFanInformationTable 1 }
+
+OrionSystemFanInformationEntry ::=
+  SEQUENCE {
+    orionSystemFanInformationDeviceIndex      Integer32,
+    orionSystemFanInformationFanIndex         Integer32,
+    orionSystemFanInformationStatus           INTEGER,
+    orionSystemFanInformationType             DisplayString,
+    orionSystemFanInformationAttribute        DisplayString,
+    orionSystemFanInformationSofeVersion      DisplayString,
+    orionSystemFanInformationFirmwareVersion  DisplayString,
+    orionSystemFanInformationHardwareVersion  DisplayString,
+    orionSystemFanInformationSerial           DisplayString,
+    orionSystemFanInformationProductionDate   DisplayString,
+    orionSystemFanInformationTemperature      Integer32,
+    orionSystemFanInformationNumber           Integer32,
+    orionSystemFanInformationAirflowCoexist   DisplayString,
+    orionSystemFanInformationWarningStatus    DisplayString
+  }
+
+orionSystemFanInformationDeviceIndex  OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "An index that uniquely represents a device."
+    ::= { orionSystemFanInformationEntry 1 }
+
+orionSystemFanInformationFanIndex OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "An index that uniquely represents a fan device."
+    ::= { orionSystemFanInformationEntry 2 }
+
+orionSystemFanInformationStatus OBJECT-TYPE
+   	SYNTAX  INTEGER {
+                noexist (1),          --no exist
+                existnopower (2),     --exist no power
+                existreadypower (3),  --exist ready power
+                normal (4),           --normal
+                powerbutabnormal (5), --power but abnormal
+                unknow (6)            --unknow
+             }
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "This object displays whether an fan device source is exist or not.
+         If the fan device is no exist, the other of fan information maybe 
+         return nothing information and 0."
+    ::= { orionSystemFanInformationEntry 3 }
+
+orionSystemFanInformationType OBJECT-TYPE
+    SYNTAX        DisplayString
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "This object displays the type of the fan. If the device is no support this information,
+         This object will return nothing information."
+    ::= { orionSystemFanInformationEntry 4 }
+
+orionSystemFanInformationAttribute OBJECT-TYPE
+    SYNTAX        DisplayString
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "This object displays attribute of the fan. If the device is no support
+         this information, This object will return nothing information."
+    ::= { orionSystemFanInformationEntry 5 }
+
+orionSystemFanInformationSofeVersion OBJECT-TYPE
+    SYNTAX        DisplayString
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "This object displays the sofe version of the fan. If the device is no support
+         this information, This object will return nothing information."
+    ::= { orionSystemFanInformationEntry 6}
+
+orionSystemFanInformationFirmwareVersion OBJECT-TYPE
+    SYNTAX        DisplayString
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "This object displays the firmware version of the fan. If the device is no support
+         this information, This object will return nothing information."
+    ::= { orionSystemFanInformationEntry 7 }
+
+orionSystemFanInformationHardwareVersion OBJECT-TYPE
+    SYNTAX        DisplayString
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "This object displays the hardware version of the fan. If the device is no support
+         this information, This object will return nothing information."
+    ::= { orionSystemFanInformationEntry 8 }
+
+orionSystemFanInformationSerial OBJECT-TYPE
+    SYNTAX        DisplayString
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "This object displays the serial of the fan. If the device is no support
+         this information, This object will return nothing information."
+    ::= { orionSystemFanInformationEntry 9 }
+
+orionSystemFanInformationProductionDate OBJECT-TYPE
+    SYNTAX        DisplayString
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "This object displays the productiron date of the fan. If the device is no support
+         this information, This object will return nothing information."
+    ::= { orionSystemFanInformationEntry 10 }
+
+orionSystemFanInformationTemperature OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "This object displays the temperature of the fan device. If the device is no support
+         this information, This object will return -255."
+    ::= { orionSystemFanInformationEntry 11 }
+
+orionSystemFanInformationNumber OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "This object displays the number of the fan device. If the device is no support
+         this information, This object will return 0."
+    ::= { orionSystemFanInformationEntry 12 }
+
+orionSystemFanInformationAirflowCoexist OBJECT-TYPE
+    SYNTAX        DisplayString
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "This object displays the airflow coexist of the fan device. If the device is no support
+         this information, This object will return nothing information."
+    ::= { orionSystemFanInformationEntry 13 }
+
+orionSystemFanInformationWarningStatus OBJECT-TYPE
+    SYNTAX        DisplayString
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "This object displays the warning status of the fan device. If the device is no support
+         this information, This object will return nothing information."
+    ::= { orionSystemFanInformationEntry 14 }
+
+orionSystemFanStatusTable OBJECT-TYPE
+  SYNTAX      SEQUENCE OF OrionSystemFanStatusEntry
+  MAX-ACCESS  not-accessible
+  STATUS      current
+  DESCRIPTION
+    "A table of fan status entries. Each object displays the fan status information."
+  ::= { orionSystemMIBObjects 43 }
+
+orionSystemFanStatusEntry OBJECT-TYPE
+  SYNTAX      OrionSystemFanStatusEntry
+  MAX-ACCESS  not-accessible
+  STATUS      current
+  DESCRIPTION
+    "An entry displays the fan status information."
+  INDEX { orionSystemFanStatusDeviceIndex,
+          orionSystemFanStatusFanIndex,
+          orionSystemFanStatusIndex }
+  ::= {orionSystemFanStatusTable 1 }
+
+OrionSystemFanStatusEntry ::=
+  SEQUENCE {
+    orionSystemFanStatusDeviceIndex      Integer32,
+    orionSystemFanStatusFanIndex         Integer32,
+    orionSystemFanStatusIndex            Integer32,
+    orionSystemFanStatus                 INTEGER,
+    orionSystemFanStatusLevel            Integer32,
+    orionSystemFanStatusSpeed            Integer32
+  }
+
+orionSystemFanStatusDeviceIndex  OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "An index that uniquely represents a device."
+    ::= { orionSystemFanStatusEntry 1 }
+
+orionSystemFanStatusFanIndex OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "An index that uniquely represents a fan device."
+    ::= { orionSystemFanStatusEntry 2 }
+
+orionSystemFanStatusIndex OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "An index that uniquely represents a fan."
+    ::= { orionSystemFanStatusEntry 3 }
+
+orionSystemFanStatus OBJECT-TYPE
+   	SYNTAX  INTEGER {
+                noexist (1),          --no exist
+                existnopower (2),     --exist no power
+                existreadypower (3),  --exist ready power
+                normal (4),           --normal
+                powerbutabnormal (5), --power but abnormal
+                unknow (6)            --unknow
+             }
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "This object displays whether an fan is normal or not."
+    ::= { orionSystemFanStatusEntry 4 }
+
+orionSystemFanStatusLevel OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "This object displays the level of the fan speed. If the device is no support this information,
+         This object will return 0."
+    ::= { orionSystemFanStatusEntry 5 }
+
+orionSystemFanStatusSpeed OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "This object displays fan speed(rpm). If the device is no support
+         this information, This object will return nothing information."
+    ::= { orionSystemFanStatusEntry 6 }
+
+orionSystemMultipleTemperatureTable OBJECT-TYPE
+  SYNTAX      SEQUENCE OF OrionSystemMultipleTemperatureEntry
+  MAX-ACCESS  not-accessible
+  STATUS      current
+  DESCRIPTION
+    "A table of multiple temperature entries. Each object displays 
+     the multiple temperature information."
+  ::= { orionSystemMIBObjects 44 }
+
+orionSystemMultipleTemperatureEntry OBJECT-TYPE
+  SYNTAX      OrionSystemMultipleTemperatureEntry
+  MAX-ACCESS  not-accessible
+  STATUS      current
+  DESCRIPTION
+    "An entry displays the multiple temperature information."
+  INDEX { orionSystemMultipleTemperatureDeviceIndex,
+          orionSystemMultipleTemperatureSlotIndex, 
+          orionSystemMultipleTemperatureIndex }
+  ::= { orionSystemMultipleTemperatureTable 1 }
+
+OrionSystemMultipleTemperatureEntry ::=
+  SEQUENCE {
+    orionSystemMultipleTemperatureDeviceIndex  Integer32,
+    orionSystemMultipleTemperatureSlotIndex    Integer32,
+    orionSystemMultipleTemperatureIndex        Integer32,
+    orionSystemMultipleTemperatureName         DisplayString,
+    orionSystemMultipleTemperatureCurrent      Integer32,
+    orionSystemMultipleTemperatureWarning      Integer32,
+    orionSystemMultipleTemperatureCritical     Integer32
+  }
+
+orionSystemMultipleTemperatureDeviceIndex OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "An index that uniquely represents a device."
+    ::= { orionSystemMultipleTemperatureEntry 1 }
+
+orionSystemMultipleTemperatureSlotIndex OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "An index that uniquely represents a slot device."
+    ::= { orionSystemMultipleTemperatureEntry 2 }
+
+orionSystemMultipleTemperatureIndex OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "An index that uniquely represents a device's multiple temperature information."
+    ::= { orionSystemMultipleTemperatureEntry 3 }
+
+orionSystemMultipleTemperatureName OBJECT-TYPE
+    SYNTAX        DisplayString
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "A textual name assigned to a multiple temperature chip"
+    ::= { orionSystemMultipleTemperatureEntry 4 }          
+                    
+orionSystemMultipleTemperatureCurrent OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the current multiple temperature of the FastSwitch.The temperature display
+         is not supported for the current temperature returns to -255."
+::= { orionSystemMultipleTemperatureEntry 5 }
+
+orionSystemMultipleTemperatureWarning OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-write
+    STATUS        current
+    DESCRIPTION
+        "Return the warning multiple temperature of the FastSwitch.The temperature display
+         is not supported for the warning temperature returns to -255."
+::= { orionSystemMultipleTemperatureEntry 6 }
+
+orionSystemMultipleTemperatureCritical OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-write
+    STATUS        current
+    DESCRIPTION
+        "Return the critical multiple temperature of the FastSwitch.The temperature display
+         is not supported for the critical temperature returns to -255."
+::= { orionSystemMultipleTemperatureEntry 7 }
+        
+orionSystemAccurateUptime OBJECT-TYPE
+    SYNTAX        TimeTicks
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the accurate system Uptime of equipment,unit is ticks."
+    ::={ orionSystemMIBObjects 45 }     
+
+orionSystemPowerIndex OBJECT-TYPE
+    SYNTAX Integer32
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Index of power"
+    ::= { orionSystemMIBObjects 46 }
+
+orionSystemSwitchID OBJECT-TYPE
+    SYNTAX Integer32
+    MAX-ACCESS read-only
+    STATUS current
+    DESCRIPTION
+        "Switch id in VSU"
+    ::= { orionSystemMIBObjects 47 }
+
+orionSystemApDeviceDescriptionTable OBJECT-TYPE
+  SYNTAX      SEQUENCE OF OrionSystemApDeviceDescriptionEntry
+  MAX-ACCESS  not-accessible
+  STATUS      current
+  DESCRIPTION
+    "A table of lank ap system entries. Each object displays 
+     the lank ap system information."
+  ::= { orionSystemMIBObjects 48 }
+
+orionSystemApDeviceDescriptionEntry OBJECT-TYPE
+  SYNTAX      OrionSystemApDeviceDescriptionEntry
+  MAX-ACCESS  not-accessible
+  STATUS      current
+  DESCRIPTION
+    "An entry displays the ap Device Description."
+  INDEX { orionSystemApDescMacAddr }
+  ::= { orionSystemApDeviceDescriptionTable 1 }
+
+OrionSystemApDeviceDescriptionEntry ::=
+  SEQUENCE {
+    orionSystemApDescMacAddr          MacAddress,
+    orionSystemApMemoryType           INTEGER,
+    orionSystemApMemorySize           Gauge,
+    orionSystemAPFlashType            INTEGER,
+    orionSystemAPFlashSize            Gauge,
+    orionSystemApNVRAMSize            Gauge,
+    orionSystemApCFSize               Gauge,
+    orionSystemApCPUType              DisplayString        
+  }
+    
+orionSystemApDescMacAddr OBJECT-TYPE
+    SYNTAX        MacAddress
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "An index that uniquely represents ap system information."
+    ::= { orionSystemApDeviceDescriptionEntry 1 } 
+
+orionSystemApMemoryType OBJECT-TYPE
+    SYNTAX INTEGER {
+        reserved(0),
+        sdram(1),
+        ddram(2)
+    }
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the memory type of the lank ap system."
+    ::= { orionSystemApDeviceDescriptionEntry 2 } 
+
+orionSystemApMemorySize OBJECT-TYPE
+    SYNTAX        Gauge
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the memory card storage of the lank ap system, unit is MB."
+    ::= { orionSystemApDeviceDescriptionEntry 3 } 
+
+orionSystemAPFlashType OBJECT-TYPE
+    SYNTAX INTEGER {
+        reserved(0),
+        nor(1),
+        non-nor(2)
+    }
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "An index that uniquely represents ap system information."
+    ::= { orionSystemApDeviceDescriptionEntry 4 } 
+
+orionSystemAPFlashSize OBJECT-TYPE
+    SYNTAX        Gauge
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the flash size of the lank ap system, unit is MB."
+    ::= { orionSystemApDeviceDescriptionEntry 5 } 
+
+orionSystemApNVRAMSize OBJECT-TYPE
+    SYNTAX        Gauge
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the NVRAM size of the lank ap system, unit is MB."
+    ::= { orionSystemApDeviceDescriptionEntry 6 } 
+
+orionSystemApCFSize OBJECT-TYPE
+    SYNTAX        Gauge
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the CF size of the lank ap system, unit is MB."
+    ::= { orionSystemApDeviceDescriptionEntry 7 } 
+
+orionSystemApCPUType OBJECT-TYPE
+    SYNTAX        DisplayString
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the cpu type of the lank ap system."
+    ::= { orionSystemApDeviceDescriptionEntry 8 } 
+
+orionSystemApDeviceStatisticsTable OBJECT-TYPE
+  SYNTAX      SEQUENCE OF OrionSystemApDeviceStatisticsEntry
+  MAX-ACCESS  not-accessible
+  STATUS      current
+  DESCRIPTION
+    "A table of lank ap system entries. Each object displays 
+     the lank ap system information."
+  ::= { orionSystemMIBObjects 49 }
+  
+orionSystemApDeviceStatisticsEntry OBJECT-TYPE
+  SYNTAX      OrionSystemApDeviceStatisticsEntry
+  MAX-ACCESS  not-accessible
+  STATUS      current
+  DESCRIPTION
+    "An entry displays the ap Device Statistics."
+  INDEX { orionSystemApStatMacAddr }
+  ::= { orionSystemApDeviceStatisticsTable 1 }
+
+OrionSystemApDeviceStatisticsEntry ::=
+  SEQUENCE {
+    orionSystemApStatMacAddr                   MacAddress,
+    orionSystemApInterfaceNum                  Integer32,
+    orionSystemApUptime                        TimeTicks,
+    orionSystemApCPUUtilizationCurrent         Percent,
+    orionSystemApCPUUtilizationAverage         Percent, 
+    orionSystemApMemoryPoolCurrentUtilization  Percent,
+    orionSystemApMemoryPoolAverageUtilization  Percent,
+    orionSystemApFlashFreeSize                 Unsigned32,
+    orionSystemAPDeviceTemperature             Integer32
+  }
+    
+orionSystemApStatMacAddr OBJECT-TYPE
+    SYNTAX        MacAddress
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "An index that uniquely represents ap system information."
+    ::= { orionSystemApDeviceStatisticsEntry 1 }    
+
+orionSystemApInterfaceNum OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the interface number of the lank ap system."
+    ::= { orionSystemApDeviceStatisticsEntry 2 }  
+
+orionSystemApUptime OBJECT-TYPE
+    SYNTAX        TimeTicks
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the SysUptime of lank ap equipment, unit is ticks."
+    ::= { orionSystemApDeviceStatisticsEntry 3 } 
+
+orionSystemApCPUUtilizationCurrent OBJECT-TYPE
+    SYNTAX        Percent
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "This is the collection of current lank ap cpu using rate."
+    ::= { orionSystemApDeviceStatisticsEntry 4 }
+
+orionSystemApCPUUtilizationAverage OBJECT-TYPE
+    SYNTAX        Percent
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "This is the average cpu using rate currently."
+    ::= { orionSystemApDeviceStatisticsEntry 5 }
+
+orionSystemApMemoryPoolCurrentUtilization OBJECT-TYPE
+    SYNTAX        Percent
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "This is the memory pool utilization currently."
+    ::= { orionSystemApDeviceStatisticsEntry 6 }
+
+orionSystemApMemoryPoolAverageUtilization OBJECT-TYPE
+    SYNTAX        Percent
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "This is the average memory pool utilization currently."
+    ::= { orionSystemApDeviceStatisticsEntry 7 } 
+
+orionSystemApFlashFreeSize OBJECT-TYPE
+    SYNTAX        Unsigned32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "This is the free size of the flash device, unit is MB."
+    ::= { orionSystemApDeviceStatisticsEntry 8 }
+
+orionSystemAPDeviceTemperature OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "This is the temperature of the ap.But the ap is no support
+         this information, so it will return 35 in perpetuity"
+    ::= { orionSystemApDeviceStatisticsEntry 9 }   
+    
+orionSystemUptimeMsLow OBJECT-TYPE
+  SYNTAX        Unsigned32
+  MAX-ACCESS    read-only
+  STATUS        current
+  DESCRIPTION
+    "Return the equipment SysUptime Low 32-bit,unit is tick."
+  ::={ orionSystemMIBObjects 50 }
+  
+orionSystemUptimeMsHigh OBJECT-TYPE
+  SYNTAX        Unsigned32
+  MAX-ACCESS    read-only
+  STATUS        current
+  DESCRIPTION
+    "Return the equipment SysUptime High 32-bit,unit is tick."
+  ::={ orionSystemMIBObjects 51 }      
+ 
+orionSystemFanSNTable OBJECT-TYPE
+  SYNTAX      SEQUENCE OF OrionSystemFanSNEntry
+  MAX-ACCESS  not-accessible
+  STATUS      current
+  DESCRIPTION
+    "A table of fan's serial number"
+  ::= { orionSystemMIBObjects 52 }
+
+orionSystemFanSNEntry OBJECT-TYPE
+  SYNTAX      OrionSystemFanSNEntry
+  MAX-ACCESS  not-accessible
+  STATUS      current
+  DESCRIPTION
+    "An entry displays fan SN."
+  INDEX { orionSystemFanPadIndex }
+  ::= { orionSystemFanSNTable 1 }
+
+OrionSystemFanSNEntry ::=
+  SEQUENCE {
+    orionSystemFanPadIndex          Integer32,
+    orionSystemFanPadName           DisplayString,
+    orionSystemFanPadSN             DisplayString
+  }
+
+orionSystemFanPadIndex OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the index of the fan pad."
+    ::= { orionSystemFanSNEntry 1 }  
+
+orionSystemFanPadName OBJECT-TYPE
+    SYNTAX        DisplayString
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the name of the fan pad."
+    ::= { orionSystemFanSNEntry 2 } 
+
+orionSystemFanPadSN OBJECT-TYPE
+    SYNTAX        DisplayString
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the SN of the fan pad."
+    ::= { orionSystemFanSNEntry 3 } 
+
+orionSystemDsfSNTable OBJECT-TYPE
+  SYNTAX      SEQUENCE OF OrionSystemDsfSNEntry
+  MAX-ACCESS  not-accessible
+  STATUS      current
+  DESCRIPTION
+    "A table of dsf's serial number"
+  ::= { orionSystemMIBObjects 53 }
+
+orionSystemDsfSNEntry OBJECT-TYPE
+  SYNTAX      OrionSystemDsfSNEntry
+  MAX-ACCESS  not-accessible
+  STATUS      current
+  DESCRIPTION
+    "An entry displays dsf SN."
+  INDEX { orionSystemDsfIndex }
+  ::= { orionSystemDsfSNTable 1 }
+
+OrionSystemDsfSNEntry ::=
+  SEQUENCE {
+    orionSystemDsfIndex          Integer32,  
+    orionSystemDsfName           DisplayString,
+    orionSystemDsfSN             DisplayString
+  }
+
+orionSystemDsfIndex OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the index of the dsf."
+    ::= { orionSystemDsfSNEntry 1 }  
+
+orionSystemDsfName OBJECT-TYPE
+    SYNTAX        DisplayString
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the name of the dsf."
+    ::= { orionSystemDsfSNEntry 2 } 
+
+orionSystemDsfSN OBJECT-TYPE
+    SYNTAX        DisplayString
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the SN of the dsf."
+    ::= { orionSystemDsfSNEntry 3 } 
+
+orionSystemPowerSNTable OBJECT-TYPE
+  SYNTAX      SEQUENCE OF OrionSystemPowerSNEntry
+  MAX-ACCESS  not-accessible
+  STATUS      current
+  DESCRIPTION
+    "A table of power's serial number"
+  ::= { orionSystemMIBObjects 54 }
+
+orionSystemPowerSNEntry OBJECT-TYPE
+  SYNTAX      OrionSystemPowerSNEntry
+  MAX-ACCESS  not-accessible
+  STATUS      current
+  DESCRIPTION
+    "An entry displays power SN."
+  INDEX { orionSystemPowerSNIndex }
+  ::= { orionSystemPowerSNTable 1 }
+
+OrionSystemPowerSNEntry ::=
+  SEQUENCE {
+    orionSystemPowerSNIndex          Integer32,
+    orionSystemPowerSNName           DisplayString,  
+    orionSystemPowerSN               DisplayString
+  }
+
+orionSystemPowerSNIndex OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the index of the power."
+    ::= { orionSystemPowerSNEntry 1 }  
+
+orionSystemPowerSNName OBJECT-TYPE
+    SYNTAX        DisplayString
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the name of the power."
+    ::= { orionSystemPowerSNEntry 2 } 
+
+orionSystemPowerSN OBJECT-TYPE
+    SYNTAX        DisplayString
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the SN of the power."
+    ::= { orionSystemPowerSNEntry 3 } 
+ 
+ orionSystemFanPad1SpeedTable OBJECT-TYPE
+  SYNTAX      SEQUENCE OF OrionSystemFanPad1SpeedEntry
+  MAX-ACCESS  not-accessible
+  STATUS      current
+  DESCRIPTION
+    "A table of fan's speed on fan pad1."
+  ::= { orionSystemMIBObjects 55 }
+
+orionSystemFanPad1SpeedEntry OBJECT-TYPE
+  SYNTAX      OrionSystemFanPad1SpeedEntry
+  MAX-ACCESS  not-accessible
+  STATUS      current
+  DESCRIPTION
+    "An entry displays fan's speed on same fan pad"
+  INDEX { orionSystemOamFanPad1Index }
+  ::= { orionSystemFanPad1SpeedTable 1 }
+
+OrionSystemFanPad1SpeedEntry ::=
+  SEQUENCE {
+    orionSystemOamFanPad1Index    Integer32,
+    orionSystemOamFanPad1Name	  DisplayString,
+    orionSystemFanPad1Speed1         Integer32,
+    orionSystemFanPad1Speed2         Integer32,
+    orionSystemFanPad1Speed3         Integer32,
+    orionSystemFanPad1Speed4         Integer32,
+    orionSystemFanPad1Speed5         Integer32,
+    orionSystemFanPad1Speed6         Integer32,
+    orionSystemFanPad1Speed7         Integer32,
+    orionSystemFanPad1Speed8         Integer32,    
+    orionSystemFanPad1Speed9         Integer32
+  }
+
+orionSystemOamFanPad1Index OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the index of the fan pad."
+    ::= { orionSystemFanPad1SpeedEntry 1 }
+
+orionSystemOamFanPad1Name OBJECT-TYPE
+    SYNTAX        DisplayString
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the name of the fan pad."
+    ::= { orionSystemFanPad1SpeedEntry 2 }
+
+orionSystemFanPad1Speed1 OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the speed of the fan1."
+    ::= { orionSystemFanPad1SpeedEntry 3 }
+
+orionSystemFanPad1Speed2 OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the speed of the fan2."
+    ::= { orionSystemFanPad1SpeedEntry 4 }
+
+orionSystemFanPad1Speed3 OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the speed of the fan3."
+    ::= { orionSystemFanPad1SpeedEntry 5 }
+
+orionSystemFanPad1Speed4 OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the speed of the fan4."
+    ::= { orionSystemFanPad1SpeedEntry 6 }
+
+orionSystemFanPad1Speed5 OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the speed of the fan5."
+    ::= { orionSystemFanPad1SpeedEntry 7 }
+
+orionSystemFanPad1Speed6 OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the speed of the fan6."
+    ::= { orionSystemFanPad1SpeedEntry 8 }
+
+orionSystemFanPad1Speed7 OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the speed of the fan7."
+    ::= { orionSystemFanPad1SpeedEntry 9 }
+
+orionSystemFanPad1Speed8 OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the speed of the fan8."
+    ::= { orionSystemFanPad1SpeedEntry 10 }
+   
+orionSystemFanPad1Speed9 OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the speed of the fan9."
+    ::= { orionSystemFanPad1SpeedEntry 11 }
+
+orionSystemFanPad2SpeedTable OBJECT-TYPE
+  SYNTAX      SEQUENCE OF OrionSystemFanPad2SpeedEntry
+  MAX-ACCESS  not-accessible
+  STATUS      current
+  DESCRIPTION
+    "A table of fan's speed on fan pad2."
+  ::= { orionSystemMIBObjects 56 }
+
+orionSystemFanPad2SpeedEntry OBJECT-TYPE
+  SYNTAX      OrionSystemFanPad2SpeedEntry
+  MAX-ACCESS  not-accessible
+  STATUS      current
+  DESCRIPTION
+    "An entry displays fan's speed on same fan pad2"
+  INDEX { orionSystemOamFanPad2Index }
+  ::= { orionSystemFanPad2SpeedTable 1 }
+
+OrionSystemFanPad2SpeedEntry ::=
+  SEQUENCE {
+    orionSystemOamFanPad2Index    Integer32,
+    orionSystemOamFanPad2Name	  DisplayString,
+    orionSystemFanPad2Speed1         Integer32,
+    orionSystemFanPad2Speed2         Integer32,
+    orionSystemFanPad2Speed3         Integer32,
+  }
+
+orionSystemOamFanPad2Index OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the index of the fan pad2."
+    ::= { orionSystemFanPad2SpeedEntry 1 }
+
+orionSystemOamFanPad2Name OBJECT-TYPE
+    SYNTAX        DisplayString
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the name of the fan pad."
+    ::= { orionSystemFanPad2SpeedEntry 2 }
+
+orionSystemFanPad2Speed1 OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the speed of the fan1."
+    ::= { orionSystemFanPad2SpeedEntry 3 }
+
+orionSystemFanPad2Speed2 OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the speed of the fan2."
+    ::= { orionSystemFanPad2SpeedEntry 4 }
+
+orionSystemFanPad2Speed3 OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the speed of the fan3."
+    ::= { orionSystemFanPad2SpeedEntry 5 }
+
+orionSystemFanPad3SpeedTable OBJECT-TYPE
+  SYNTAX      SEQUENCE OF OrionSystemFanPad3SpeedEntry
+  MAX-ACCESS  not-accessible
+  STATUS      current
+  DESCRIPTION
+    "A table of fan's speed on fan pad3."
+  ::= { orionSystemMIBObjects 57 }
+
+orionSystemFanPad3SpeedEntry OBJECT-TYPE
+  SYNTAX      OrionSystemFanPad3SpeedEntry
+  MAX-ACCESS  not-accessible
+  STATUS      current
+  DESCRIPTION
+    "An entry displays fan's speed on same fan pad3"
+  INDEX { orionSystemOamFanPad3Index }
+  ::= { orionSystemFanPad3SpeedTable 1 }
+
+OrionSystemFanPad3SpeedEntry ::=
+  SEQUENCE {
+    orionSystemOamFanPad3Index    Integer32,
+    orionSystemOamFanPad3Name	  DisplayString,
+    orionSystemFanPad3Speed1         Integer32,
+    orionSystemFanPad3Speed2         Integer32,
+    orionSystemFanPad3Speed3         Integer32,
+    orionSystemFanPad3Speed4         Integer32,
+    orionSystemFanPad3Speed5         Integer32,
+  }
+
+orionSystemOamFanPad3Index OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the index of the fan pad3."
+    ::= { orionSystemFanPad3SpeedEntry 1 }
+
+orionSystemOamFanPad3Name OBJECT-TYPE
+    SYNTAX        DisplayString
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the name of the fan pad."
+    ::= { orionSystemFanPad3SpeedEntry 2 }
+
+orionSystemFanPad3Speed1 OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the speed of the fan1."
+    ::= { orionSystemFanPad3SpeedEntry 3 }
+
+orionSystemFanPad3Speed2 OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the speed of the fan2."
+    ::= { orionSystemFanPad3SpeedEntry 4 }
+
+orionSystemFanPad3Speed3 OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the speed of the fan3."
+    ::= { orionSystemFanPad3SpeedEntry 5 }
+
+orionSystemFanPad3Speed4 OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the speed of the fan4."
+    ::= { orionSystemFanPad3SpeedEntry 6 }
+
+orionSystemFanPad3Speed5 OBJECT-TYPE
+    SYNTAX        Integer32
+    MAX-ACCESS    read-only
+    STATUS        current
+    DESCRIPTION
+        "Return the speed of the fan5."
+    ::= { orionSystemFanPad3SpeedEntry 7 }
+   
+orionSystemMIBTraps OBJECT IDENTIFIER ::= { orionSystemMIB 2 }
+
+orionSystemHardChangeDesc OBJECT-TYPE
+        SYNTAX DisplayString
+        MAX-ACCESS accessible-for-notify
+        STATUS current
+        DESCRIPTION
+          "The description of hard change"
+        ::= { orionSystemMIBTraps 1 }       
+        
+orionSystemHardChangeDetected NOTIFICATION-TYPE
+        OBJECTS   {orionSystemHardChangeDesc}
+        STATUS     current
+        DESCRIPTION
+                "System hardware has changed include number of devices or number of modules 
+                 or the place or type of the module is change."
+        ::= { orionSystemMIBTraps 2 }
+        
+orionSystemPowerStateChange NOTIFICATION-TYPE
+        OBJECTS   {orionSystemHwPower}
+        STATUS     current
+        DESCRIPTION
+                "while the state of power changed, then this trap will be sent."
+        ::= { orionSystemMIBTraps 3 }
+        
+orionSystemFanStateChange NOTIFICATION-TYPE
+        OBJECTS   {orionSystemHwFan}
+        STATUS     current
+        DESCRIPTION
+                "while the state of fan changed, then this trap will be sent."
+        ::= { orionSystemMIBTraps 4 }                
+
+--2010-05    
+orionSystemCPUusageTooHighTrap NOTIFICATION-TYPE
+        OBJECTS   {orionCPUUtilization1Min}
+        STATUS     current
+        DESCRIPTION
+                "CPU usage Too High warning."
+        ::= { orionSystemMIBTraps 5 }
+                      
+--2010-05 
+orionSystemCPUusageTooHighRecovTrap NOTIFICATION-TYPE
+        OBJECTS   {orionCPUUtilization1Min}
+        STATUS     current
+        DESCRIPTION
+                "clear the warning of CPU usage too high and report the current CPU usage."
+        ::= { orionSystemMIBTraps 6 }
+        
+--2010-05 
+orionSystemTmpTooHighTrap NOTIFICATION-TYPE
+        OBJECTS   {orionSystemTemperatureCurrent}
+        STATUS     current
+        DESCRIPTION
+                "Temperature Too High warning."
+        ::= { orionSystemMIBTraps 7 }   
+           
+--Temperature Too High Recover Trap 2010-05 
+orionSystemTmpTooHighRecovTrap NOTIFICATION-TYPE
+        OBJECTS   {orionSystemTemperatureCurrent}
+        STATUS     current
+        DESCRIPTION
+                "clear the warning of temperature too high and report the current temperature."
+        ::= { orionSystemMIBTraps 8 }
+                
+--Memory usage too high trap 2010-05 
+orionSystemMemusageTooHighTrap NOTIFICATION-TYPE
+        OBJECTS   {orionMemoryPoolCurrentUtilization}
+        STATUS     current
+        DESCRIPTION
+                "Memory usage too high warning."
+        ::= { orionSystemMIBTraps 9 }   
+        
+--Memory usage too high recover trap 2010-05 
+orionSystemMemusageTooHighRecovTrap NOTIFICATION-TYPE
+        OBJECTS   {orionMemoryPoolCurrentUtilization}
+        STATUS     current
+        DESCRIPTION
+                "clear the warning of Memory usage too high and report the current Memory usage."
+        ::= { orionSystemMIBTraps 10 }  
+        
+--lank ap 2010-7     
+orionSystemLankApCPUusageTooHighTrap NOTIFICATION-TYPE
+        OBJECTS   {
+           orionApMacAddr,
+           orionCPUUtilization1Min
+        }
+        STATUS     current
+        DESCRIPTION
+                "lank ap CPU usage Too High warning."
+        ::= { orionSystemMIBTraps 11 }
+                      
+--lank ap 2010-7 
+orionSystemLankApCPUusageTooHighRecovTrap NOTIFICATION-TYPE
+        OBJECTS   {
+           orionApMacAddr,
+           orionCPUUtilization1Min
+        }
+        STATUS     current
+        DESCRIPTION
+                "clear the warning of lank ap CPU usage too high and report the current CPU usage."
+        ::= { orionSystemMIBTraps 12 }
+        
+--lank ap 2010-7
+orionSystemLankApMemusageTooHighTrap NOTIFICATION-TYPE
+        OBJECTS   {
+           orionApMacAddr,
+           orionMemoryPoolCurrentUtilization
+        }
+        STATUS     current
+        DESCRIPTION
+                "lank ap Memory usage too high warning."
+        ::= { orionSystemMIBTraps 13 }   
+        
+--lank ap 2010-7
+orionSystemLankApMemusageTooHighRecovTrap NOTIFICATION-TYPE
+        OBJECTS   {
+           orionApMacAddr,
+           orionMemoryPoolCurrentUtilization
+        }
+        STATUS     current
+        DESCRIPTION
+                "clear the warning of lank ap Memory usage too high and report the current Memory usage."
+        ::= { orionSystemMIBTraps 14 }    
+
+--System reset trap 2010-7
+orionSystemResetTrap NOTIFICATION-TYPE
+        STATUS     current
+        DESCRIPTION
+                "send a trap while system reset"
+        ::= { orionSystemMIBTraps 15 }
+        
+--lank ap reset trap 2010-8
+orionSystemLankApResetTrap NOTIFICATION-TYPE
+        OBJECTS   {orionApMacAddr}
+        STATUS     current
+        DESCRIPTION
+                "send a trap while lank ap system reset"
+        ::= { orionSystemMIBTraps 16 }
+   
+orionSystemPowerOnTrap NOTIFICATION-TYPE
+        OBJECTS   {orionSystemPowerIndex}
+        STATUS     current
+        DESCRIPTION
+                "send a trap while power on."
+        ::= { orionSystemMIBTraps 17 }
+                      
+orionSystemPowerOffTrap NOTIFICATION-TYPE
+        OBJECTS   {orionSystemPowerIndex}
+        STATUS     current
+        DESCRIPTION
+                "send a trap while power off."
+        ::= { orionSystemMIBTraps 18 }
+
+orionSystemPowerOnTrapInVSU NOTIFICATION-TYPE
+        OBJECTS   { 
+            orionSystemSwitchID,
+            orionSystemPowerIndex
+        }
+        STATUS     current
+        DESCRIPTION
+                "send a trap while power on in VSU."
+        ::= { orionSystemMIBTraps 19 }
+                      
+orionSystemPowerOffTrapInVSU NOTIFICATION-TYPE
+        OBJECTS   {
+            orionSystemSwitchID,
+            orionSystemPowerIndex
+        }
+        STATUS     current
+        DESCRIPTION
+                "send a trap while power off in VSU."
+        ::= { orionSystemMIBTraps 20 }
+
+orionSystemTmpTableTooHighTrap NOTIFICATION-TYPE
+        OBJECTS   {
+            orionSystemMultipleTemperatureSlotIndex
+        }
+        STATUS     current
+        DESCRIPTION
+                "Temperature Too High warning with the slot index."
+        ::= { orionSystemMIBTraps 21 }
+
+orionSystemTmpTableTooHighRecovTrap NOTIFICATION-TYPE
+        OBJECTS   {
+            orionSystemMultipleTemperatureSlotIndex
+        }
+        STATUS     current
+        DESCRIPTION
+                "clear the warning of Temperature too high with the slot index."
+        ::= { orionSystemMIBTraps 22 }
+
+orionSystemTmpTableTooHighTrapVSU NOTIFICATION-TYPE
+        OBJECTS   {
+            orionSystemMultipleTemperatureDeviceIndex,
+            orionSystemMultipleTemperatureSlotIndex
+        }
+        STATUS     current
+        DESCRIPTION
+                "Temperature Too High warning with the slot index in VSU."
+        ::= { orionSystemMIBTraps 23 }
+ 
+orionSystemTmpTableTooHighRecovTrapVSU NOTIFICATION-TYPE
+        OBJECTS   {            
+            orionSystemMultipleTemperatureDeviceIndex,
+            orionSystemMultipleTemperatureSlotIndex
+        }
+        STATUS     current
+        DESCRIPTION
+                "clear the warning of Temperature too high with the slot index."
+        ::= { orionSystemMIBTraps 24 }
+
+orionSystemFanTableStateChange  NOTIFICATION-TYPE
+        OBJECTS   {
+            orionSystemFanStatusFanIndex,
+            orionSystemFanStatusIndex,
+            orionSystemFanStatus
+        }
+        STATUS     current
+        DESCRIPTION
+                "while the state of fan changed, then this trap will be sent."
+        ::= { orionSystemMIBTraps 25 }                
+
+orionSystemFanTableStateChangeVSU NOTIFICATION-TYPE
+        OBJECTS   {
+            orionSystemFanStatusDeviceIndex,  
+            orionSystemFanStatusFanIndex,
+            orionSystemFanStatusIndex,
+            orionSystemFanStatus
+        }
+        STATUS     current
+        DESCRIPTION
+                "In VSU, while the state of fan changed, then this trap will be sent."
+        ::= { orionSystemMIBTraps 26 }                
+        
+orionSystemMIBConformance OBJECT IDENTIFIER ::= { orionSystemMIB 3 }
+orionSystemMIBCompliances OBJECT IDENTIFIER ::= { orionSystemMIBConformance 1 }
+orionSystemMIBGroups      OBJECT IDENTIFIER ::= { orionSystemMIBConformance 2 }
+
+
+-- compliance statements
+
+orionSystemMIBCompliance MODULE-COMPLIANCE
+        STATUS  current
+        DESCRIPTION
+                "The compliance statement for entities which implement
+                the Orion System MIB"
+        MODULE  -- this module
+                MANDATORY-GROUPS { orionSystemMIBGroup
+                 }
+        ::= { orionSystemMIBCompliances 1 }
+                
+-- units of conformance
+
+orionSystemMIBGroup OBJECT-GROUP
+        OBJECTS {
+               orionSystemHwVersion, 
+               orionSystemSwVersion,
+               orionSystemBootVersion,
+               orionSystemSysCtrlVersion,
+               orionSystemParametersSave,
+               orionSystemReset,
+               orionSystemOutBandRate,
+               orionSwitchLayer 
+        }
+        STATUS  current
+        DESCRIPTION
+                "A collection of objects providing system information and
+                opertion to a Orion agent."
+        ::= { orionSystemMIBGroups 1 } 
+  
+END

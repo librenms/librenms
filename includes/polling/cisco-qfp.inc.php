@@ -100,7 +100,7 @@ if (! empty($components) && is_array($components)) {
          * Check if the oids exist
          * Possible FP linecard OIR between discovery and polling calls
          */
-        if (! empty($util_data) && ! empty($memory_data)) {
+        if ($util_data !== [] && $memory_data !== []) {
             $total_packets = $util_data[$util_oids['InTotalPps']] + $util_data[$util_oids['OutTotalPps']];
             $throughput = $util_data[$util_oids['InTotalBps']] + $util_data[$util_oids['OutTotalBps']];
             $average_packet = $total_packets ? floor($throughput / 8 / $total_packets) : 0;

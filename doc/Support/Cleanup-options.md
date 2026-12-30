@@ -14,6 +14,7 @@ instructions.
     lnms config:set eventlog_purge 30
     lnms config:set syslog_purge 30
     lnms config:set route_purge 10
+    lnms config:set vpn_tunnels_purge 30
     lnms config:set alert_log_purge 365
     lnms config:set authlog_purge 30
     lnms config:set ports_fdb_purge 10

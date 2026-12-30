@@ -54,6 +54,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\Discovery\DiscoversSensors;
 use LibreNMS\Enum\SensorType;
+use LibreNMS\Exceptions\SnmpConnectionException;
 use LibreNMS\Interfaces\Discovery\BgpAddressFamilyDiscovery;
 use LibreNMS\Interfaces\Discovery\MacAccountingDiscovery;
 use LibreNMS\Interfaces\Discovery\MempoolsDiscovery;
@@ -66,13 +67,16 @@ use LibreNMS\Interfaces\Discovery\StpInstanceDiscovery;
 use LibreNMS\Interfaces\Discovery\TransceiverDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanPortDiscovery;
+use LibreNMS\Interfaces\Discovery\VpnTunnelDiscovery;
 use LibreNMS\Interfaces\Polling\MacAccountingPolling;
 use LibreNMS\Interfaces\Polling\NacPolling;
 use LibreNMS\Interfaces\Polling\QosPolling;
 use LibreNMS\Interfaces\Polling\SlaPolling;
+use LibreNMS\Interfaces\Polling\VpnTunnelPolling;
 use LibreNMS\OS;
 use LibreNMS\OS\Traits\CiscoCdpMib;
 use LibreNMS\OS\Traits\CiscoEntitySensorMib;
+use LibreNMS\OS\Traits\CiscoVpnTunnels;
 use LibreNMS\OS\Traits\YamlOSDiscovery;
 use LibreNMS\Ports\IfMibParser;
 use LibreNMS\RRD\RrdDefinition;
@@ -99,10 +103,13 @@ class Cisco extends OS implements
     StorageDiscovery,
     TransceiverDiscovery,
     VlanDiscovery,
-    VlanPortDiscovery
+    VlanPortDiscovery,
+    VpnTunnelDiscovery,
+    VpnTunnelPolling
 {
     use CiscoCdpMib;
     use CiscoEntitySensorMib;
+    use CiscoVpnTunnels;
     use YamlOSDiscovery {
         YamlOSDiscovery::discoverOS as discoverYamlOS;
     }
@@ -398,7 +405,7 @@ class Cisco extends OS implements
             }
         }
 
-        if (empty($processors)) {
+        if ($processors === []) {
             // fallback for pre-12.0 IOS and PIX without CISCO-PROCESS-MIB
             $processors[] = new Processor([
                 'processor_type' => 'ios',
@@ -696,12 +703,21 @@ class Cisco extends OS implements
         $instances = new Collection;
 
         //get Cisco stpxSpanningTreeType
-        $stpxSpanningTreeType = SnmpQuery::enumStrings()->hideMib()->get('CISCO-STP-EXTENSIONS-MIB::stpxSpanningTreeType.0')->value();
+        $stpxSpanningTreeType = SnmpQuery::enumStrings()->hideMib()->get('CISCO-STP-EXTENSIONS-MIB::stpxSpanningTreeType.0')->throwIfConnectionError()->value();
 
         // attempt to discover context based vlan instances
         foreach ($vlans->isEmpty() ? [null] : $vlans as $vlan) {
             $vlan = (empty($vlan->vlan_vlan) || $vlan->vlan_vlan == '1') ? null : (string) $vlan->vlan_vlan;
-            $instance = parent::discoverStpInstances($vlan);
+            try {
+                $instance = parent::discoverStpInstances($vlan);
+            } catch (SnmpConnectionException $e) {
+                if ($vlan === null) {
+                    throw $e;
+                }
+
+                continue; // some devices never answer for certain VLANs
+            }
+
             if (isset($instance[0]) && $instance[0]->protocolSpecification == 'unknown') {
                 $instance[0]->protocolSpecification = $stpxSpanningTreeType;
             }
@@ -1127,7 +1143,7 @@ class Cisco extends OS implements
             }
         }
 
-        return empty($fdb) ? parent::discoverFdbTable() : new Collection($fdb);
+        return $fdb === [] ? parent::discoverFdbTable() : new Collection($fdb);
     }
 
     public function discoverVlanPorts(Collection $vlans): Collection
@@ -1324,7 +1340,7 @@ class Cisco extends OS implements
                 'bgpPeerOutUpdates' => 'cbgpPeer2OutUpdates',
                 'bgpPeerInTotalMessages' => 'cbgpPeer2InTotalMessages',
                 'bgpPeerOutTotalMessages' => 'cbgpPeer2OutTotalMessages',
-            ]))->map(function (array $row, int|string $index) use ($context, $vrfId): ?BgpPeer {
+            ], 'CISCO-BGP4-MIB::cbgpPeer2Table'))->map(function (array $row, int|string $index) use ($context, $vrfId): ?BgpPeer {
                 $parts = explode('.', (string) $index);
                 $address = Bgp::shiftInetAddress($parts, 0, $zone);
 
@@ -1452,7 +1468,7 @@ class Cisco extends OS implements
             'AdvertisedPrefixes' => "{$table}AdvertisedPrefixes",
             'SuppressedPrefixes' => "{$table}SuppressedPrefixes",
             'WithdrawnPrefixes' => "{$table}WithdrawnPrefixes",
-        ]);
+        ], $typedAddress ? 'CISCO-BGP4-MIB::cbgpPeer2AddrFamilyPrefixTable' : 'CISCO-BGP4-MIB::cbgpPeerAddrFamilyPrefixTable');
 
         $families = new Collection;
         foreach ($rows as $index => $counters) {
