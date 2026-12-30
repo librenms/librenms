@@ -216,9 +216,9 @@ trait CiscoEntitySensorMib
             $limits[$limit] = $value * $sensor->sensor_multiplier / $sensor->sensor_divisor;
         }
 
-        // a threshold that is not set is reported as 0 or as the value of the opposite threshold
+        // equal thresholds put every reading in alarm, the low one is not set and at 0 neither is
         foreach (['sensor_limit_low' => 'sensor_limit', 'sensor_limit_low_warn' => 'sensor_limit_warn'] as $low => $high) {
-            if ($limits[$low] !== null && $limits[$low] == $limits[$high]) {
+            if ($limits[$low] !== null && $limits[$low] === $limits[$high]) {
                 $limits[$low] = null;
                 $limits[$high] = $limits[$high] ?: null;
             }
