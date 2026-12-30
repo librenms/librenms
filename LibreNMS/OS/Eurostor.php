@@ -5,10 +5,12 @@ namespace LibreNMS\OS;
 use App\Models\Device;
 use App\Models\EntPhysical;
 use App\Models\Sensor;
+use App\Models\StateTranslation;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use LibreNMS\Discovery\DiscoversSensors;
 use LibreNMS\Enum\SensorType;
+use LibreNMS\Enum\Severity;
 use LibreNMS\Interfaces\Discovery\OSDiscovery;
 use LibreNMS\OS;
 use LibreNMS\Util\StringHelpers;
@@ -134,10 +136,10 @@ class Eurostor extends OS implements OSDiscovery
                     'entPhysicalIndex' => "hddEnclosure0$i$slot",
                     'group' => $raidSets["E{$i}S$slot"] ?? 'Non RAID member',
                 ])->withStates([
-                    ['value' => 0, 'generic' => 1, 'descr' => 'undefined'],
-                    ['value' => 1, 'generic' => 0, 'descr' => 'member'],
-                    ['value' => 2, 'generic' => 3, 'descr' => 'spare'],
-                    ['value' => 3, 'generic' => 2, 'descr' => 'failed'],
+                    StateTranslation::define('undefined', 0, Severity::Warning),
+                    StateTranslation::define('member', 1, Severity::Ok),
+                    StateTranslation::define('spare', 2, Severity::Unknown),
+                    StateTranslation::define('failed', 3, Severity::Error),
                 ]));
             }
         }
