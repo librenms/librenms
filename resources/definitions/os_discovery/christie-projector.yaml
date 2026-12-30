@@ -7,13 +7,6 @@ modules:
         count:
             data:
                 -
-                    oid: SNMPv2-SMI::enterprises.25766.1.12.1.1.3.5.1.6
-                    value: SNMPv2-SMI::enterprises
-                    num_oid: '.1.3.6.1.4.1.{{ $index }}'
+                    value: '.1.3.6.1.4.1.25766.1.12.1.1.3.5.1.6.1'
                     descr: 'Lamp Hours'
                     index: 0
-                    skip_values:
-                        -
-                            oid: index
-                            op: '!='
-                            value: '25766.1.12.1.1.3.5.1.6.1'
