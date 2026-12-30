@@ -273,17 +273,12 @@ trait IfMib
      * @param  list<string>  $columns
      * @return array<array-key, array<string, mixed>>
      */
-    private function walkPortColumns(array $columns, string $context = ''): array
+    protected function walkPortColumns(array $columns, string $context = ''): array
     {
         $rows = [];
         $query = SnmpQuery::context($context)->enumStrings();
         foreach ($columns as $column) {
-            $response = $query->walk($column);
-            // The description is optional, a port keeps its stored one. EdgeOS 2.0.9 can repeat the same ifAlias forever.
-            if (! str_contains($response->stderr, 'OID not increasing: IF-MIB::ifAlias')) {
-                $response->throwIfFailed();
-            }
-            $response->valuesByIndex($rows);
+            $query->walk($column)->throwIfFailed()->valuesByIndex($rows);
         }
 
         return $this->cleanPortValues($rows);

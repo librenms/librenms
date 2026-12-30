@@ -29,6 +29,7 @@ use LibreNMS\Modules\Ports;
 use LibreNMS\OS;
 use LibreNMS\OS\Bison;
 use LibreNMS\OS\CxrTs;
+use LibreNMS\OS\Edgeos;
 use LibreNMS\OS\ExalinkFusion;
 use LibreNMS\OS\Junos;
 use LibreNMS\OS\MxNos;
@@ -564,14 +565,14 @@ final class PortsTest extends InMemoryDbTestCase
         $this->assertDatabaseHas('ports', ['port_id' => $port->port_id, 'ifDescr' => 'eth7', 'ifVlan' => '10', 'ifDuplex' => 'fullDuplex', 'deleted' => 0]);
     }
 
-    public function testEndlessDescriptionWalkDoesNotBlockPorts(): void
+    public function testEdgeosEndlessDescriptionWalkDoesNotBlockPorts(): void
     {
         LibrenmsConfig::set('snmp.max_oid', 1); // poll with walks
         $device = Device::factory()->create(['os' => 'edgeos']);
         DeviceCache::setPrimary($device->device_id);
         $device->ports()->create(['ifIndex' => 1, 'ifName' => 'eth0', 'ifAlias' => 'old']);
         $device->ports()->create(['ifIndex' => 2, 'ifName' => 'eth1', 'ifAlias' => 'uplink']);
-        $os = Mockery::mock(OS::class)->makePartial();
+        $os = Mockery::mock(Edgeos::class)->makePartial();
         $os->allows('getDevice')->andReturn($device);
         $os->allows('dataSource')->andReturn($os);
         $device->setRelation('pollingMethods', collect([new DevicePollingMethod(['method_type' => PollingMethodType::Snmp, 'enabled' => true])]));
@@ -590,6 +591,11 @@ final class PortsTest extends InMemoryDbTestCase
 
         $this->assertSame([1 => 'new', 2 => 'uplink'], $ports->pluck('ifAlias', 'ifIndex')->all());
         $this->assertSame(['500', '600'], [$samples[1]->counters['ifInOctets'], $samples[2]->counters['ifInOctets']]);
+
+        $otherOs = Mockery::mock(OS::class)->makePartial();
+        $otherOs->allows('getDevice')->andReturn($device);
+        $this->expectException(SnmpException::class);
+        $otherOs->discoverPorts();
     }
 
     public function testCxrRetainsPortsAfterAnInterruptedWalkAndSyncsAfterAnEmptyWalk(): void
