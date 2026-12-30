@@ -2,7 +2,11 @@
 
 namespace LibreNMS\OS;
 
+use App\Models\Sensor;
+use Illuminate\Support\Collection;
 use LibreNMS\Device\WirelessSensor;
+use LibreNMS\Discovery\DiscoversSensors;
+use LibreNMS\Enum\SensorType;
 use LibreNMS\Enum\WirelessSensorType;
 use LibreNMS\Interfaces\Discovery\OSDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessDistanceDiscovery;
@@ -123,6 +127,61 @@ class AirosAfLtu extends OS implements
             $sensors[] = new WirelessSensor(WirelessSensorType::Rate, $this->getDeviceId(), '.1.3.6.1.4.1.41112.1.10.1.4.1.3.' . $index, 'airos-af-ltu-tx', 1, 'TX Rate', isset($entry['afLTUStaTxCapacity']) ? $entry['afLTUStaTxCapacity'] * 1000 : null, 1000); //UBNT-AFLTU-MIB::afLTUStaTxCapacity
             $sensors[] = new WirelessSensor(WirelessSensorType::Rate, $this->getDeviceId(), '.1.3.6.1.4.1.41112.1.10.1.4.1.4.' . $index, 'airos-af-ltu-rx', 1, 'RX Rate', isset($entry['afLTUStaRxCapacity']) ? $entry['afLTUStaRxCapacity'] * 1000 : null, 1000); //UBNT-AFLTU-MIB::afLTUStaRxCapacity
             break;
+        }
+
+        return $sensors;
+    }
+
+    /**
+     * In PHP because only the first connected station is used, like for the wireless sensors.
+     *
+     * @return Collection<int, Sensor>
+     */
+    #[DiscoversSensors('modulation-rates', SensorType::State)]
+    protected function discoverModulationRateSensors(): Collection
+    {
+        $sensors = new Collection;
+        $stations = SnmpQuery::numericIndex()->walk([
+            'UBNT-AFLTU-MIB::afLTUStaTxRate',
+            'UBNT-AFLTU-MIB::afLTUStaRxRate',
+        ])->throwIfConnectionError()->valuesByIndex();
+
+        $index = array_key_first($stations);
+        if ($index === null) {
+            return $sensors;
+        }
+
+        $station = $stations[$index];
+        $states = [
+            ['value' => 1, 'generic' => 2, 'descr' => '1X (QPSK+SFBC)'],
+            ['value' => 2, 'generic' => 2, 'descr' => '2X (QPSK)'],
+            ['value' => 4, 'generic' => 1, 'descr' => '4X (16QAM)'],
+            ['value' => 6, 'generic' => 1, 'descr' => '6X (64QAM)'],
+            ['value' => 8, 'generic' => 0, 'descr' => '8X (256QAM)'],
+            ['value' => 10, 'generic' => 0, 'descr' => '10X (1024QAM)'],
+            ['value' => 12, 'generic' => 0, 'descr' => '12X (4096QAM)'],
+        ];
+
+        if (isset($station['UBNT-AFLTU-MIB::afLTUStaTxRate'])) {
+            $sensors->push(new Sensor([
+                'sensor_class' => 'state',
+                'sensor_oid' => ".1.3.6.1.4.1.41112.1.10.1.4.1.1.$index",
+                'sensor_index' => 1,
+                'sensor_type' => 'afLTUStaTxRate',
+                'sensor_descr' => 'TX Modulation Rate',
+                'sensor_current' => $station['UBNT-AFLTU-MIB::afLTUStaTxRate'],
+            ])->withStates($states));
+        }
+
+        if (isset($station['UBNT-AFLTU-MIB::afLTUStaRxRate'])) {
+            $sensors->push(new Sensor([
+                'sensor_class' => 'state',
+                'sensor_oid' => ".1.3.6.1.4.1.41112.1.10.1.4.1.2.$index",
+                'sensor_index' => 2,
+                'sensor_type' => 'afLTUStaRxRate',
+                'sensor_descr' => 'RX Modulation Rate',
+                'sensor_current' => $station['UBNT-AFLTU-MIB::afLTUStaRxRate'],
+            ])->withStates($states));
         }
 
         return $sensors;
