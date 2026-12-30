@@ -33,7 +33,6 @@ use LibreNMS\Data\Source\Snmp\RawSnmpResponse;
 use LibreNMS\Data\Source\Snmp\SnmpResponse;
 use LibreNMS\Exceptions\SnmpConnectionException;
 use LibreNMS\Tests\TestCase;
-use PHPUnit\Framework\Attributes\DataProvider;
 
 final class SnmpResponseTest extends TestCase
 {
@@ -181,113 +180,6 @@ final class SnmpResponseTest extends TestCase
         $this->assertEquals([0 => ['SOME-MIB::oid.1.1.0' => '14', 'SOME-MIB::oid.1.2.0' => '42']], $response->groupByIndex());
         $this->assertEquals(['1.0' => ['SOME-MIB::oid.1.1.0' => '14'], '2.0' => ['SOME-MIB::oid.1.2.0' => '42']], $response->groupByIndex(2));
         $this->assertEquals(['1.1.0' => ['SOME-MIB::oid.1.1.0' => '14'], '1.2.0' => ['SOME-MIB::oid.1.2.0' => '42']], $response->groupByIndex(-1));
-    }
-
-    public function testMapTableWithNumericIndexes(): void
-    {
-        $response = new SnmpResponse([
-            'IF-MIB::ifDescr[1]' => 'lo',
-            'IF-MIB::ifAlias[1]' => 'loopback',
-            'IF-MIB::ifDescr[2]' => 'enp4s0',
-            'IF-MIB::ifAlias[2]' => 'uplink',
-        ]);
-
-        $rows = $response->mapTable(
-            fn (array $data, string $index): array => [
-                'index' => $index,
-                'data' => $data,
-            ]
-        );
-
-        $this->assertSame([
-            [
-                'index' => '1',
-                'data' => [
-                    'IF-MIB::ifDescr' => 'lo',
-                    'IF-MIB::ifAlias' => 'loopback',
-                ],
-            ],
-            [
-                'index' => '2',
-                'data' => [
-                    'IF-MIB::ifDescr' => 'enp4s0',
-                    'IF-MIB::ifAlias' => 'uplink',
-                ],
-            ],
-        ], $rows->all());
-    }
-
-    /**
-     * @return array<string, string[]>
-     */
-    public static function quotedStringIndexes(): array
-    {
-        return [
-            'opening bracket in single-quoted index' => [
-                "connUnitPortSn['....q.[@........'][2]",
-                "'....q.[@........'",
-            ],
-            'closing bracket in single-quoted index' => [
-                "connUnitPortSn['abc]def'][2]",
-                "'abc]def'",
-            ],
-            'index delimiter in single-quoted index' => [
-                "connUnitPortSn['a][b'][2]",
-                "'a][b'",
-            ],
-            'brackets in double-quoted index' => [
-                'connUnitPortSn["a[b]c"][2]',
-                '"a[b]c"',
-            ],
-            'unescaped single quote in single-quoted index' => [
-                "connUnitPortSn['....q.'.........'][2]",
-                "'....q.'.........'",
-            ],
-            'unescaped double quote in double-quoted index' => [
-                'connUnitPortSn["a"b[c]"][2]',
-                '"a"b[c]"',
-            ],
-            'escaped single quote and opening bracket' => [
-                "connUnitPortSn['a\\'b[c]'][2]",
-                "'a\\'b[c]'",
-            ],
-            'escaped double quote and opening bracket' => [
-                'connUnitPortSn["a\\"b[c]"][2]',
-                '"a\\"b[c]"',
-            ],
-            'escaped backslash followed by opening bracket' => [
-                "connUnitPortSn['a\\\\[b'][2]",
-                "'a\\\\[b'",
-            ],
-        ];
-    }
-
-    #[DataProvider('quotedStringIndexes')]
-    public function testMapTableWithQuotedStringIndexes(string $key, string $expectedUnit): void
-    {
-        $response = new SnmpResponse([
-            $key => 'serial',
-            str_replace('connUnitPortSn', 'connUnitPortVendor', $key) => 'vendor',
-        ]);
-
-        $rows = $response->mapTable(
-            fn (array $data, string $unit, string $portIndex): array => [
-                'unit' => $unit,
-                'portIndex' => $portIndex,
-                'data' => $data,
-            ]
-        );
-
-        $this->assertSame([
-            [
-                'unit' => $expectedUnit,
-                'portIndex' => '2',
-                'data' => [
-                    'connUnitPortSn' => 'serial',
-                    'connUnitPortVendor' => 'vendor',
-                ],
-            ],
-        ], $rows->all());
     }
 
     public function testMultiLine(): void

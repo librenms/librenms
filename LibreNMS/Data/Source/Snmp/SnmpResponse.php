@@ -317,19 +317,12 @@ class SnmpResponse implements \Stringable
         foreach ($this->values() as $key => $value) {
             $parts = $this->getOidParts($key);
             $oid = array_shift($parts);
-            $serializedIndex = serialize($parts);
-
-            $data[$serializedIndex] ??= [
-                'index' => $parts,
-                'values' => [],
-            ];
-
-            $data[$serializedIndex]['values'][$oid] = $value;
+            $data[implode('][', $parts)][$oid] = $value;
         }
 
         $return = new Collection;
-        foreach ($data as $row) {
-            $return->push(call_user_func($callback, $row['values'], ...$row['index']));
+        foreach ($data as $index => $values) {
+            $return->push(call_user_func($callback, $values, ...explode('][', $index)));
         }
 
         return $return;
@@ -363,10 +356,9 @@ class SnmpResponse implements \Stringable
     {
         // table
         if (str_contains($key, '[')) {
-            // Keep quoted string indexes atomic; their closing quote immediately precedes ']'.
-            preg_match_all('/\'(?:[^\']|\'(?!]))*\'|"(?:[^"]|"(?!]))*"|[^[\]]+/', $key, $parts);
+            preg_match_all('/([^[\]]+)/', $key, $parts);
 
-            return $parts[0];
+            return $parts[1]; // get all group 1 matches
         }
 
         // regular oid
