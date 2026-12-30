@@ -137,6 +137,18 @@ EOT;
         $this->assertEquals([47, 225, 1.31], $this->device->sensors()->orderBy('sensor_index')->pluck('sensor_current')->all());
     }
 
+    public function testPollKeepsALimitResetForDiscovery(): void
+    {
+        (new Sensors)->discover($this->os());
+        $this->device->sensors()->update(['sensor_custom' => 'Reset']);
+
+        (new Sensors)->poll($this->os(), Mockery::spy(WriteInterface::class));
+
+        $sensor = $this->device->sensors()->where('sensor_descr', 'CPU Temp')->sole();
+        $this->assertEquals(47, $sensor->sensor_current);
+        $this->assertSame('Reset', $sensor->sensor_custom);
+    }
+
     public function testIpmiPortAndTimeoutAreLeftToIpmitoolUnlessSet(): void
     {
         (new Sensors)->discover($this->os());

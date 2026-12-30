@@ -57,8 +57,13 @@ final class TransceiversTest extends DBTestCase
 
     private function replaceOptic(?string $old, ?string $new): void
     {
-        $port = Port::factory()->for($this->device)->create(['ifIndex' => 507]);
-        $transceiver = Transceiver::factory()->create(['device_id' => $this->device->device_id, 'port_id' => $port->port_id, 'serial' => $old]);
+        $port = Port::factory()->for($this->device)->create();
+        $transceiver = Transceiver::factory()->create([
+            'device_id' => $this->device->device_id,
+            'port_id' => $port->port_id,
+            'entity_physical_index' => 507,
+            'serial' => $old,
+        ]);
 
         $os = Mockery::mock(Junos::class)->makePartial();
         $os->shouldReceive('getDevice')->andReturn($this->device);
@@ -70,13 +75,12 @@ final class TransceiversTest extends DBTestCase
     /**
      * @param  array<string, string>  $attributes
      */
-    private function sensor(int $ifIndex, array $attributes = []): Sensor
+    private function sensor(int $entPhysicalIndex, array $attributes = []): Sensor
     {
         return Sensor::factory()->for($this->device)->createQuietly($attributes + [
             'sensor_custom' => 'No',
             'group' => 'transceiver',
-            'entPhysicalIndex' => (string) $ifIndex,
-            'entPhysicalIndex_measured' => 'ports',
+            'entPhysicalIndex' => (string) $entPhysicalIndex,
         ]);
     }
 }

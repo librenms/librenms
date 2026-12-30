@@ -86,19 +86,18 @@ class Transceivers implements Module
      */
     private function resetSensorLimits(Device $device, Collection $transceivers): void
     {
-        $ifIndexes = $transceivers
+        $replaced = $transceivers
             ->filter(fn (Transceiver $transceiver): bool => $transceiver->wasChanged('serial') && $transceiver->serial && $transceiver->getPrevious()['serial'])
-            ->map(fn (Transceiver $transceiver): string => (string) $transceiver->port?->ifIndex)
+            ->map(fn (Transceiver $transceiver): string => (string) $transceiver->entity_physical_index)
             ->filter();
 
-        if ($ifIndexes->isEmpty()) {
+        if ($replaced->isEmpty()) {
             return;
         }
 
         $device->sensors()
             ->where('group', 'transceiver')
-            ->where('entPhysicalIndex_measured', 'ports')
-            ->whereIn('entPhysicalIndex', $ifIndexes)
+            ->whereIn('entPhysicalIndex', $replaced)
             ->where('sensor_custom', 'No')
             ->update(['sensor_custom' => 'Reset']);
         $device->unsetRelation('sensors');
