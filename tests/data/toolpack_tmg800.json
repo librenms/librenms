@@ -14,7 +14,7 @@
                     "os": "toolpack",
                     "type": "network",
                     "serial": "TB012345",
-                    "icon": "generic.svg"
+                    "icon": "toolpack.svg"
                 }
             ]
         },
