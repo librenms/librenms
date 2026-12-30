@@ -1,3 +1,5 @@
+include:
+    - mikrotik/poe
 modules:
     os:
         sysDescr_regex: '/RouterOS (?<hardware>.+?)(?: (?<version>\d+\.\d+\S*) \([^)]+\))?$/'
@@ -61,16 +63,6 @@ modules:
                             op: '<='
                             value: 0
                 -
-                    oid: MIKROTIK-MIB::mtxrPOETable
-                    value: MIKROTIK-MIB::mtxrPOEVoltage
-                    num_oid: '.1.3.6.1.4.1.14988.1.1.15.1.1.4.{{ $index }}'
-                    divisor: 10
-                    descr: '{{ MIKROTIK-MIB::mtxrPOEName }} POE'
-                    entPhysicalIndex: '{{ $index }}'
-                    entPhysicalIndex_measured: ports
-                    group: poe
-                    index: 'mtxrPOEVoltage.{{ $index }}'
-                -
                     oid: MIKROTIK-MIB::mtxrGaugeTable
                     value: MIKROTIK-MIB::mtxrGaugeValue
                     num_oid: '.1.3.6.1.4.1.14988.1.1.3.100.1.3.{{ $index }}'
@@ -106,16 +98,6 @@ modules:
                         -   oid: MIKROTIK-MIB::mtxrOpticalSupplyVoltage
                             op: '<='
                             value: 0
-                -
-                    oid: MIKROTIK-MIB::mtxrPOETable
-                    value: MIKROTIK-MIB::mtxrPOECurrent
-                    num_oid: '.1.3.6.1.4.1.14988.1.1.15.1.1.5.{{ $index }}'
-                    descr: '{{ MIKROTIK-MIB::mtxrPOEName }} POE'
-                    entPhysicalIndex: '{{ $index }}'
-                    entPhysicalIndex_measured: ports
-                    group: poe
-                    divisor: 1000
-                    index: 'mtxrPOECurrent.{{ $index }}'
                 -
                     oid: MIKROTIK-MIB::mtxrGaugeTable
                     value: MIKROTIK-MIB::mtxrGaugeValue
