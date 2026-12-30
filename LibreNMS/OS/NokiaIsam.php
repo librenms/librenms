@@ -177,158 +177,141 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery, OspfContext, Tr
     }
 
     /**
-     * In PHP because the CLI names of the slots and the name of the shelf are not in the MIB.
+     * In PHP because the CLI names of the slots are not in the MIB
      *
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors('boards', SensorType::State, SensorType::Temperature)]
-    protected function discoverBoardSensors(): Collection
+    #[DiscoversSensors('board-temperature', SensorType::Temperature)]
+    protected function discoverBoardTemperatures(): Collection
     {
-        $boards = SnmpQuery::walk('ASAM-EQUIP-MIB::eqptBoardTable')->throwIfConnectionError()->valuesByIndex();
-        $temperatures = SnmpQuery::walk('ASAM-EQUIP-MIB::eqptBoardThermalSensorTable')->throwIfConnectionError()->valuesByIndex();
-        $slotNames = $this->slotNames();
-        $states = $this->boardStates();
-        $sensors = new Collection;
-
-        foreach ($boards as $slot => $board) {
-            $planned = $board['ASAM-EQUIP-MIB::eqptSlotPlannedType'] ?? '';
-            $actual = $board['ASAM-EQUIP-MIB::eqptSlotActualType'] ?? '';
-            $error = $board['ASAM-EQUIP-MIB::eqptBoardOperError'] ?? 0;
-            if ($error == 0 || ($planned === 'NOT_PLANNED' && $actual === 'EMPTY')) {
-                continue;
-            }
-
-            $rack = ($board['ASAM-EQUIP-MIB::eqptBoardContainerId'] ?? 0) >> 4; // holder id: rack << 4 | shelf
-
-            $sensors->push(new Sensor([
-                'sensor_class' => 'state',
-                'sensor_oid' => ".1.3.6.1.4.1.637.61.1.23.3.1.7.$slot",
-                'sensor_index' => $slot,
-                'sensor_type' => 'eqptBoardOperError',
-                'sensor_descr' => ($slotNames[$slot] ?? $slot) . " $actual ($planned)",
-                'sensor_current' => $error,
-                'group' => match ($rack) {
-                    0 => null,
-                    1 => $this->shelfName(),
-                    default => "Remote Shelf: $rack",
-                },
-            ])->withStates($states));
-        }
-
-        foreach ($temperatures as $index => $temperature) {
-            if (! isset($temperature['ASAM-EQUIP-MIB::eqptBoardThermalSensorActualTemperature'])) {
-                continue;
-            }
-
-            [$slot, $number] = explode('.', (string) $index);
-            $slotName = $slotNames[$slot] ?? $slot;
-
-            $sensors->push(new Sensor([
+        return SnmpQuery::walk('ASAM-EQUIP-MIB::eqptBoardThermalSensorTable')->throwIfConnectionError()
+            ->mapTable(fn (array $row, string $slot, string $number): Sensor => new Sensor([
                 'sensor_class' => 'temperature',
-                'sensor_oid' => ".1.3.6.1.4.1.637.61.1.23.10.1.2.$index",
-                'sensor_index' => "$slotName.$number-temp",
+                'sensor_oid' => ".1.3.6.1.4.1.637.61.1.23.10.1.2.$slot.$number",
+                'sensor_index' => "{$this->slotName($slot)}.$number-temp",
                 'sensor_type' => 'nokia-isam',
-                'sensor_descr' => "$slotName Sensor $number",
-                'sensor_limit_warn' => $temperature['ASAM-EQUIP-MIB::eqptBoardThermalSensorTcaThresholdHigh'] ?? null,
-                'sensor_limit' => $temperature['ASAM-EQUIP-MIB::eqptBoardThermalSensorShutdownThresholdHigh'] ?? null,
-                'sensor_current' => $temperature['ASAM-EQUIP-MIB::eqptBoardThermalSensorActualTemperature'],
-            ]));
-        }
-
-        return $sensors;
+                'sensor_descr' => "{$this->slotName($slot)} Sensor $number",
+                'sensor_limit_warn' => $row['ASAM-EQUIP-MIB::eqptBoardThermalSensorTcaThresholdHigh'] ?? null,
+                'sensor_limit' => $row['ASAM-EQUIP-MIB::eqptBoardThermalSensorShutdownThresholdHigh'] ?? null,
+                'sensor_current' => $row['ASAM-EQUIP-MIB::eqptBoardThermalSensorActualTemperature'] ?? null,
+            ]))
+            ->whereNotNull('sensor_current')->values();
     }
 
     /**
-     * @return list<StateTranslation>
+     * In PHP because the CLI names of the slots and the name of the shelf are not in the MIB
+     *
+     * @return Collection<int, Sensor>
      */
-    private function boardStates(): array
+    #[DiscoversSensors('board-state', SensorType::State)]
+    protected function discoverBoardStates(): Collection
     {
-        return [
-            StateTranslation::define('no-error', 1, Severity::Ok),
-            StateTranslation::define('type-mismatch', 2, Severity::Warning),
-            StateTranslation::define('board-missing', 3, Severity::Error),
-            StateTranslation::define('board-installation-missing', 4, Severity::Error),
-            StateTranslation::define('no-planned-board', 5, Severity::Warning),
-            StateTranslation::define('waiting-for-sw', 6, Severity::Warning),
-            StateTranslation::define('init-boot-failed', 7, Severity::Error),
-            StateTranslation::define('init-download-failed', 8, Severity::Error),
-            StateTranslation::define('init-connection-failed', 9, Severity::Error),
-            StateTranslation::define('init-configuration-failed', 10, Severity::Error),
-            StateTranslation::define('board-reset-protection', 11, Severity::Warning),
-            StateTranslation::define('invalid-parameter', 12, Severity::Error),
-            StateTranslation::define('temperature-alarm', 13, Severity::Warning),
-            StateTranslation::define('tempshutdown', 14, Severity::Error),
-            StateTranslation::define('defense', 15, Severity::Warning),
-            StateTranslation::define('board-not-licensed', 16, Severity::Warning),
-            StateTranslation::define('sem-power-fail', 17, Severity::Error),
-            StateTranslation::define('sem-ups-fail', 18, Severity::Error),
-            StateTranslation::define('board-in-incompatible-slot', 19, Severity::Error),
-            StateTranslation::define('download-ongoing', 21, Severity::Warning),
-            StateTranslation::define('unknown-error', 255, Severity::Error),
-        ];
+        return SnmpQuery::walk('ASAM-EQUIP-MIB::eqptBoardTable')->throwIfConnectionError()
+            ->mapTable(function (array $row, string $slot): ?Sensor {
+                $planned = $row['ASAM-EQUIP-MIB::eqptSlotPlannedType'] ?? '';
+                $actual = $row['ASAM-EQUIP-MIB::eqptSlotActualType'] ?? '';
+                if (empty($row['ASAM-EQUIP-MIB::eqptBoardOperError']) || ($planned === 'NOT_PLANNED' && $actual === 'EMPTY')) {
+                    return null;
+                }
+
+                $rack = ($row['ASAM-EQUIP-MIB::eqptBoardContainerId'] ?? 0) >> 4; // holder id: rack << 4 | shelf
+
+                return new Sensor([
+                    'sensor_class' => 'state',
+                    'sensor_oid' => ".1.3.6.1.4.1.637.61.1.23.3.1.7.$slot",
+                    'sensor_index' => $slot,
+                    'sensor_type' => 'eqptBoardOperError',
+                    'sensor_descr' => "{$this->slotName($slot)} $actual ($planned)",
+                    'sensor_current' => $row['ASAM-EQUIP-MIB::eqptBoardOperError'],
+                    'group' => $rack > 1 ? "Remote Shelf: $rack" : match ($this->shelfType()) {
+                        'NFXS-B' => 'Shelf: ISAM 7330',
+                        'NFXR-A' => 'Shelf: ISAM 7356',
+                        'NFXS-D' => 'Shelf: ISAM 7360 (FX-16)',
+                        'NFXS-E' => 'Shelf: ISAM 7360 (FX-8)',
+                        'NFXS-F' => 'Shelf: ISAM 7360 (FX-4)',
+                        'CFXR-A' => 'Shelf: ISAM 7362 (DF-16GW)',
+                        'CFXS-C' => 'Shelf: ISAM 7362 (SF-8GW)',
+                        default => 'Shelf:',
+                    },
+                ])->withStates([
+                    StateTranslation::define('no-error', 1, Severity::Ok),
+                    StateTranslation::define('type-mismatch', 2, Severity::Warning),
+                    StateTranslation::define('board-missing', 3, Severity::Error),
+                    StateTranslation::define('board-installation-missing', 4, Severity::Error),
+                    StateTranslation::define('no-planned-board', 5, Severity::Warning),
+                    StateTranslation::define('waiting-for-sw', 6, Severity::Warning),
+                    StateTranslation::define('init-boot-failed', 7, Severity::Error),
+                    StateTranslation::define('init-download-failed', 8, Severity::Error),
+                    StateTranslation::define('init-connection-failed', 9, Severity::Error),
+                    StateTranslation::define('init-configuration-failed', 10, Severity::Error),
+                    StateTranslation::define('board-reset-protection', 11, Severity::Warning),
+                    StateTranslation::define('invalid-parameter', 12, Severity::Error),
+                    StateTranslation::define('temperature-alarm', 13, Severity::Warning),
+                    StateTranslation::define('tempshutdown', 14, Severity::Error),
+                    StateTranslation::define('defense', 15, Severity::Warning),
+                    StateTranslation::define('board-not-licensed', 16, Severity::Warning),
+                    StateTranslation::define('sem-power-fail', 17, Severity::Error),
+                    StateTranslation::define('sem-ups-fail', 18, Severity::Error),
+                    StateTranslation::define('board-in-incompatible-slot', 19, Severity::Error),
+                    StateTranslation::define('download-ongoing', 21, Severity::Warning),
+                    StateTranslation::define('unknown-error', 255, Severity::Error),
+                ]);
+            })->filter()->values();
     }
 
     /**
-     * In PHP because the power and its thresholds are strings like "-14.91 dBm".
+     * In PHP because the power and its thresholds are strings like "-14.91 dBm"
      *
      * @return Collection<int, Sensor>
      */
     #[DiscoversSensors('sfp-power', SensorType::Dbm)]
     protected function discoverSfpPowerSensors(): Collection
     {
-        $powers = SnmpQuery::walk([
+        return SnmpQuery::walk([
             'SFP-MIB::sfpDiagRxPower',
             'SFP-MIB::sfpDiagTxPower',
-        ])->throwIfConnectionError()->valuesByIndex();
-        $slotNames = $this->slotNames();
-        $positionBased = $this->isPositionBased();
-        $sensors = new Collection;
-
-        foreach ($powers as $index => $power) {
-            [$slot, $cage] = explode('.', (string) $index);
-            $slotName = $slotNames[$slot] ?? $slot;
-            $cageName = $this->cageName((int) $cage);
+        ])->throwIfConnectionError()->mapTable(function (array $row, string $slot, int $cage): array {
             // existing sensor indexes only name the first four xfp cages
-            $cageIndex = $cage >= 257 && $cage <= 260 ? $cageName : $cage;
+            $cageIndex = $cage >= 257 && $cage <= 260 ? $this->cageName($cage) : $cage;
+            $sensors = [];
 
             foreach (['Rx' => 7, 'Tx' => 6] as $direction => $column) {
-                $value = self::parseDbm($power["SFP-MIB::sfpDiag{$direction}Power"] ?? null);
-                if ($value === null) {
+                $power = self::parseDbm($row["SFP-MIB::sfpDiag{$direction}Power"] ?? '');
+                if ($power === null) {
                     continue;
                 }
 
                 // only set when the cage has an RSSI profile
-                $threshold = "SFP-MIB::sfpDiagRSSI{$direction}Power";
                 $thresholds = SnmpQuery::get([
-                    "{$threshold}AlmLow.$index",
-                    "{$threshold}WarnLow.$index",
-                    "{$threshold}WarnHigh.$index",
-                    "{$threshold}AlmHigh.$index",
-                ])->valuesByIndex()[$index] ?? [];
+                    "SFP-MIB::sfpDiagRSSI{$direction}PowerAlmLow.$slot.$cage",
+                    "SFP-MIB::sfpDiagRSSI{$direction}PowerWarnLow.$slot.$cage",
+                    "SFP-MIB::sfpDiagRSSI{$direction}PowerWarnHigh.$slot.$cage",
+                    "SFP-MIB::sfpDiagRSSI{$direction}PowerAlmHigh.$slot.$cage",
+                ]);
 
-                $sensors->push(new Sensor([
+                $sensors[] = new Sensor([
                     'sensor_class' => 'dbm',
-                    'sensor_oid' => ".1.3.6.1.4.1.637.61.1.56.5.1.$column.$index",
-                    'sensor_index' => "$slotName$cageIndex-" . strtolower($direction),
+                    'sensor_oid' => ".1.3.6.1.4.1.637.61.1.56.5.1.$column.$slot.$cage",
+                    'sensor_index' => $this->slotName($slot) . "$cageIndex-" . strtolower($direction),
                     'sensor_type' => 'nokia-isam',
-                    'sensor_descr' => $slotName . ($positionBased ? $cageName : $cageIndex) . " $direction Power",
-                    'sensor_limit_low' => self::parseDbm($thresholds["{$threshold}AlmLow"] ?? null),
-                    'sensor_limit_low_warn' => self::parseDbm($thresholds["{$threshold}WarnLow"] ?? null),
-                    'sensor_limit_warn' => self::parseDbm($thresholds["{$threshold}WarnHigh"] ?? null),
-                    'sensor_limit' => self::parseDbm($thresholds["{$threshold}AlmHigh"] ?? null),
-                    'sensor_current' => $value,
+                    'sensor_descr' => $this->slotName($slot) . ($this->isPositionBased() ? $this->cageName($cage) : $cageIndex) . " $direction Power",
+                    'sensor_limit_low' => self::parseDbm($thresholds->value("SFP-MIB::sfpDiagRSSI{$direction}PowerAlmLow")),
+                    'sensor_limit_low_warn' => self::parseDbm($thresholds->value("SFP-MIB::sfpDiagRSSI{$direction}PowerWarnLow")),
+                    'sensor_limit_warn' => self::parseDbm($thresholds->value("SFP-MIB::sfpDiagRSSI{$direction}PowerWarnHigh")),
+                    'sensor_limit' => self::parseDbm($thresholds->value("SFP-MIB::sfpDiagRSSI{$direction}PowerAlmHigh")),
+                    'sensor_current' => $power,
                     'entPhysicalIndex' => "$slot$cage",
                     'group' => 'transceiver',
-                ]));
+                ]);
             }
-        }
 
-        return $sensors;
+            return $sensors;
+        })->collapse();
     }
 
-    private static function parseDbm(?string $power): ?float
+    private static function parseDbm(string $power): ?float
     {
-        return preg_match('/^(-?\d+(?:\.\d+)?) ?dBm$/', (string) $power, $matches) ? (float) $matches[1] : null;
+        return preg_match('/^(-?\d+(?:\.\d+)?) ?dBm$/', $power, $matches) ? (float) $matches[1] : null;
     }
 
     /**
@@ -336,18 +319,11 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery, OspfContext, Tr
      */
     public function discoverTransceivers(): Collection
     {
-        $inventory = array_filter(
-            SnmpQuery::enumStrings()->walk('SFP-MIB::sfpInvAvailable')->throwIfConnectionError()->valuesByIndex(),
-            fn (array $row): bool => $row['SFP-MIB::sfpInvAvailable'] !== 'cageEmpty',
-        );
-        if ($inventory === []) {
-            return new Collection;
-        }
-
-        // walking these columns times out on the ISAM, getting them works
-        $oids = [];
-        foreach (array_keys($inventory) as $index) {
-            array_push($oids,
+        // walking the other columns times out on the ISAM, getting them works
+        $oids = collect(SnmpQuery::enumStrings()->walk('SFP-MIB::sfpInvAvailable')->throwIfConnectionError()->pluck('SFP-MIB::sfpInvAvailable'))
+            ->reject(fn (string $status): bool => $status === 'cageEmpty')
+            ->flatMap(fn (string $status, string $index): array => [
+                "SFP-MIB::sfpInvAvailable.$index",
                 "SFP-MIB::sfpInvFiberType.$index",
                 "SFP-MIB::sfpInvAluPartNumber.$index",
                 "SFP-MIB::sfpInvTxWavelength.$index",
@@ -356,24 +332,19 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery, OspfContext, Tr
                 "SFP-MIB::sfpInvMfgSerialNumber.$index",
                 "SFP-MIB::sfpInvMfgDate.$index",
                 "SFP-MIB::sfpInvSpecificalType.$index",
-            );
+            ]);
+        if ($oids->isEmpty()) {
+            return new Collection;
         }
-        SnmpQuery::enumStrings()->get($oids)->throwIfConnectionError()->valuesByIndex($inventory);
 
-        $slotNames = $this->slotNames();
-
-        return collect($inventory)->map(function (array $row, string $index) use ($slotNames): Transceiver {
-            [$slot, $cage] = explode('.', $index);
+        return SnmpQuery::enumStrings()->get($oids->all())->throwIfConnectionError()->mapTable(function (array $row, string $slot, int $cage): Transceiver {
             $row = array_diff($row, ['', 'not-available', 'not-applicable', 'sfpUnknown']);
             $date = DateTime::createFromFormat('!d/m/Y', $row['SFP-MIB::sfpInvMfgDate'] ?? '');
-            // the ihub names the NT ports like the CLI, e.g. nt-a:xfp:1
-            $portId = isset($slotNames[$slot])
-                ? PortCache::getIdFromIfName($slotNames[$slot] . $this->cageName((int) $cage), $this->getDevice())
-                : null;
 
             return new Transceiver([
-                'port_id' => $portId ?? 0,
-                'index' => $index,
+                // the ihub names the NT ports like the CLI, e.g. nt-a:xfp:1
+                'port_id' => PortCache::getIdFromIfName($this->slotName($slot) . $this->cageName($cage), $this->getDevice()) ?? 0,
+                'index' => "$slot.$cage",
                 'entity_physical_index' => (int) "$slot$cage", // entPhysicalIndex of the dbm sensors
                 'type' => $row['SFP-MIB::sfpInvSpecificalType'] ?? null,
                 'vendor' => $row['SFP-MIB::sfpInvMfgName'] ?? null,
@@ -381,7 +352,7 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery, OspfContext, Tr
                 'model' => $row['SFP-MIB::sfpInvAluPartNumber'] ?? null,
                 'serial' => $row['SFP-MIB::sfpInvMfgSerialNumber'] ?? null,
                 'date' => $date ? $date->format('Y-m-d') : null,
-                'ddm' => match ($row['SFP-MIB::sfpInvAvailable']) {
+                'ddm' => match ($row['SFP-MIB::sfpInvAvailable'] ?? null) {
                     'noError' => true,
                     'cageDoesNotSupportA2', 'sfpDoesNotSupportA2' => false,
                     default => null,
@@ -393,15 +364,13 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery, OspfContext, Tr
                 },
                 'wavelength' => ((int) ($row['SFP-MIB::sfpInvTxWavelength'] ?? 0)) ?: null, // "1490 nm"
             ]);
-        })->values();
+        });
     }
 
     /**
-     * CLI slot names by eqptSlotId, the MIB has no object for them. Tested on ISAM 7330/56/60/62
-     *
-     * @return array<int, string>
+     * CLI name of an eqptSlotId, the MIB has no object for it. Tested on ISAM 7330/56/60/62
      */
-    private function slotNames(): array
+    private function slotName(string $slot): string
     {
         if (! $this->isPositionBased()) {
             return [
@@ -416,7 +385,7 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery, OspfContext, Tr
                 4360 => 'lt:1/1/6/',
                 4361 => 'lt:1/1/7/',
                 4362 => 'lt:1/1/8/',
-            ];
+            ][$slot] ?? $slot;
         }
 
         $remoteShelves = [
@@ -437,7 +406,7 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery, OspfContext, Tr
             28932 => 'lt:7/1/2:',
         ];
 
-        return match ($this->shelfType()) {
+        $names = match ($this->shelfType()) {
             'NFXS-B' => [
                 4352 => 'ntio-1:',
                 4353 => 'nt-a:',
@@ -480,20 +449,8 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery, OspfContext, Tr
             ],
             default => [],
         };
-    }
 
-    private function shelfName(): string
-    {
-        return match ($this->shelfType()) {
-            'NFXS-B' => 'Shelf: ISAM 7330',
-            'NFXR-A' => 'Shelf: ISAM 7356',
-            'NFXS-D' => 'Shelf: ISAM 7360 (FX-16)',
-            'NFXS-E' => 'Shelf: ISAM 7360 (FX-8)',
-            'NFXS-F' => 'Shelf: ISAM 7360 (FX-4)',
-            'CFXR-A' => 'Shelf: ISAM 7362 (DF-16GW)',
-            'CFXS-C' => 'Shelf: ISAM 7362 (SF-8GW)',
-            default => 'Shelf:',
-        };
+        return $names[$slot] ?? $slot;
     }
 
     private function shelfType(): string
