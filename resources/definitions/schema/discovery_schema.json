@@ -2,6 +2,16 @@
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "type": "object",
     "properties": {
+        "include": {
+            "type": "array",
+            "description": "Shared discovery fragments under resources/definitions/os_discovery/shared/ to include",
+            "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9_-]*(/[a-z0-9][a-z0-9_-]*)*$"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+        },
         "modules": {
             "type": "object",
             "properties": {
@@ -408,8 +418,17 @@
         }
     },
     "additionalProperties": false,
-    "required": [
-        "modules"
+    "anyOf": [
+        {
+            "required": [
+                "modules"
+            ]
+        },
+        {
+            "required": [
+                "include"
+            ]
+        }
     ],
     "$defs": {
         "num_oid": {
