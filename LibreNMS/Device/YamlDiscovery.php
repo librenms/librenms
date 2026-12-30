@@ -106,9 +106,8 @@ class YamlDiscovery
      * @param  array<string, mixed>  $discovery_data  The discovery data for the current sensor
      * @param  YamlSnmpData  $pre_fetched  all pre-fetched snmp data
      * @param  mixed  $default  The default value to return if data is not found
-     * @return mixed
      */
-    public static function getValueFromData($name, $index, $discovery_data, YamlSnmpData $pre_fetched, $default = null)
+    public static function getValueFromData($name, $index, $discovery_data, YamlSnmpData $pre_fetched, $default = null): mixed
     {
         return $pre_fetched->get((string) $name, $index, $discovery_data, $default);
     }

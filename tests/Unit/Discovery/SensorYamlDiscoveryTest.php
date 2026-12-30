@@ -624,7 +624,6 @@ final class SensorYamlDiscoveryTest extends TestCase
 
     /**
      * @param  list<array<string, mixed>>  $items
-     * @param  YamlSnmpData  $walked
      * @return Collection<int, Sensor>
      */
     private function discover(SensorType $type, array $items, YamlSnmpData $walked): Collection

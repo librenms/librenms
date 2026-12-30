@@ -32,7 +32,6 @@ class LiteralField extends YamlDiscoveryField
 {
     /**
      * @param  array<string, mixed>  $yaml
-     * @param  YamlSnmpData  $data
      */
     public function calculateValue(array $yaml, YamlSnmpData $data, string $index, int $count): void
     {

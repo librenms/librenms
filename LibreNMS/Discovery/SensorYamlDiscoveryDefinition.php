@@ -87,7 +87,6 @@ class SensorYamlDiscoveryDefinition extends YamlDiscoveryDefinition
      * @param  array<string, mixed>  $row
      * @param  array<string, mixed>  $yamlItem
      * @param  array<string, mixed>  $yaml
-     * @param  YamlSnmpData  $fetchedData
      */
     protected function canSkipItem(array $row, int|string $index, array $yamlItem, array $yaml, YamlSnmpData $fetchedData): bool
     {
