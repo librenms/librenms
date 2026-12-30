@@ -1,6 +1,8 @@
 os: comtrol
 text: 'Comtrol Industrial Switch'
-ifname: true
+ports:
+    label:
+        source: ifName
 type: network
 icon: comtrol
 over:

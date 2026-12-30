@@ -41,7 +41,7 @@ class Snmp extends BaseValidation
      */
     public function validate(Validator $validator): void
     {
-        if (LibrenmsConfig::get('snmp.backend') === 'phpsnmp' && ! (extension_loaded('snmp') && function_exists('snmp_init_mib'))) {
+        if (LibrenmsConfig::get('snmp.backend') === 'phpsnmp' && (! extension_loaded('snmp') || ! function_exists('snmp_init_mib'))) {
             $validator->fail(trans('validation.validations.snmp.fail_extension'), trans('validation.validations.snmp.fix_backend'));
         } else {
             $validator->ok(trans('validation.validations.snmp.backend_ok'));

@@ -32,8 +32,8 @@ use LibreNMS\Interfaces\InstallerStep;
 
 class InstallationController extends Controller
 {
-    protected $connection = 'setup';
-    protected $step;
+    protected string $connection = 'setup';
+    protected string $step;
     protected $steps = [
         'checks' => ChecksController::class,
         'database' => DatabaseController::class,

@@ -12,7 +12,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use LibreNMS\Tests\TestCase;
 
-class ArpSearchTest extends TestCase
+final class ArpSearchTest extends TestCase
 {
     use RefreshDatabase;
 

@@ -39,10 +39,10 @@ use LibreNMS\Util\IP;
  */
 class SSOAuthorizer extends MysqlAuthorizer
 {
-    protected static $HAS_AUTH_USERMANAGEMENT = true;
-    protected static $CAN_UPDATE_USER = true;
-    protected static $CAN_UPDATE_PASSWORDS = false;
-    protected static $AUTH_IS_EXTERNAL = true;
+    protected static bool $HAS_AUTH_USERMANAGEMENT = true;
+    protected static bool $CAN_UPDATE_USER = true;
+    protected static bool $CAN_UPDATE_PASSWORDS = false;
+    protected static bool $AUTH_IS_EXTERNAL = true;
 
     public function authenticate($credentials): bool
     {
@@ -195,7 +195,7 @@ class SSOAuthorizer extends MysqlAuthorizer
         if (LibrenmsConfig::get('sso.group_filter')) {
             foreach ($groups as $group) {
                 if (preg_match(LibrenmsConfig::get('sso.group_filter'), $group)) {
-                    array_push($valid_groups, $group);
+                    $valid_groups[] = $group;
                 }
             }
 

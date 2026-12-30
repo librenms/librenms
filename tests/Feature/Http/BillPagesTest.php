@@ -19,7 +19,7 @@ use LibreNMS\Tests\TestCase;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
-class BillPagesTest extends TestCase
+final class BillPagesTest extends TestCase
 {
     use RefreshDatabase;
 

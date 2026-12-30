@@ -70,7 +70,6 @@ class ArubaInstant extends OS implements
     }
 
     /**
-     * Discover processors.
      * Returns a Collection of Processor models that have been discovered
      *
      * @return Collection<Processor>
@@ -290,7 +289,6 @@ class ArubaInstant extends OS implements
     }
 
     /**
-     * Poll wireless clients
      * The returned array should be sensor_id => value pairs
      *
      * @param  array  $sensors  Array of sensors needed to be polled
@@ -299,7 +297,7 @@ class ArubaInstant extends OS implements
     public function pollWirelessClients(array $sensors): array
     {
         $data = [];
-        if (! empty($sensors)) {
+        if ($sensors !== []) {
             if (version_compare($this->getDevice()->version, '8.4.0.0', '>=')) {
                 // version is at least 8.4.0.0
                 $oids = Arr::pluck($sensors, 'sensor_oids.0', 'sensor_id');
@@ -331,7 +329,7 @@ class ArubaInstant extends OS implements
     public function pollWirelessApCount(array $sensors): array
     {
         $data = [];
-        if (! empty($sensors) && count($sensors) === 1) {
+        if ($sensors !== [] && count($sensors) === 1) {
             $ap_data = SnmpQuery::walk('AI-AP-MIB::aiAPSerialNum')->values();
             $data[$sensors[0]['sensor_id']] = count($ap_data);
         }

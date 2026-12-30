@@ -244,7 +244,7 @@ class DevCollectSnmprec extends LnmsCommand
             $parsed = $this->convertSnmpToSnmprec($event->response);
 
             // Re-query if bulk response couldn't be parsed into numeric snmprec lines
-            if (empty($parsed) && ! empty($event->oids)) {
+            if ($parsed === [] && $event->oids !== []) {
                 $this->isRequerying = true;
                 $this->requeryOids($device, $event, $snmprecDataByContext);
                 $this->isRequerying = false;
@@ -252,7 +252,7 @@ class DevCollectSnmprec extends LnmsCommand
                 return;
             }
 
-            if (! empty($parsed)) {
+            if ($parsed !== []) {
                 $snmprecDataByContext[$event->options->context][] = $parsed;
             }
         });
@@ -297,7 +297,7 @@ class DevCollectSnmprec extends LnmsCommand
      */
     private function requeryOids(Device $device, SnmpQueryExecuted $event, array &$snmprecDataByContext): void
     {
-        $mibOption = ! empty($event->options->mibs) ? '+' . implode(':', $event->options->mibs) : 'ALL';
+        $mibOption = $event->options->mibs !== [] ? '+' . implode(':', $event->options->mibs) : 'ALL';
         $snmpOptions = ['-OUneb', '-Ih', '-m', $mibOption];
 
         foreach ($event->oids as $oid) {
@@ -314,7 +314,7 @@ class DevCollectSnmprec extends LnmsCommand
 
             if ($data->getExitCode() === 0) {
                 $reParsed = $this->convertSnmpToSnmprec($data);
-                if (! empty($reParsed)) {
+                if ($reParsed !== []) {
                     $snmprecDataByContext[$event->options->context][] = $reParsed;
                 }
             }

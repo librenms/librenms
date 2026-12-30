@@ -2,8 +2,9 @@ os: timos
 group: nokia
 text: 'Nokia SR OS (TiMOS)'
 type: network
-ifXmcbc: true
-ifname: true
+ports:
+    label:
+        source: ifName
 over:
     - { graph: device_bits, text: 'Device Traffic' }
 icon: nokia

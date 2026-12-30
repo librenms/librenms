@@ -223,7 +223,7 @@ class StringHelpers
      *
      * @return int[]
      */
-    public static function bitsToIndices(string $hex_data): array
+    public static function bitsToIndices(string $hex_data, int $offset = 0): array
     {
         $hex_data = str_replace([' ', "\n"], '', $hex_data);
 
@@ -232,10 +232,10 @@ class StringHelpers
             $hex_data = '0' . $hex_data;
         }
 
-        if (! StringHelpers::isHex($hex_data)) {
+        if (! self::isHex($hex_data)) {
             // could be malformed
             if (preg_match('/^(\d+)(,\d+)*$/', ltrim($hex_data, '0'), $matches)) {
-                return array_map(intval(...), explode(',', $matches[0]));
+                return array_map(fn (string $index): int => (int) $index + $offset, explode(',', $matches[0]));
             }
 
             return [];
@@ -248,7 +248,7 @@ class StringHelpers
             $byte = ord($value[$i]);
             for ($j = 7; $j >= 0; $j--) {
                 if ($byte & (1 << $j)) {
-                    $indices[] = 8 * $i + 8 - $j;
+                    $indices[] = 8 * $i + 8 - $j + $offset;
                 }
             }
         }

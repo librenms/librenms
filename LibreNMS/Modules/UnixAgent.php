@@ -248,7 +248,7 @@ class UnixAgent implements Module
      */
     private function pollMunin(OS $os, DataStorageInterface $datastore, array $plugins): void
     {
-        if (empty($plugins)) {
+        if ($plugins === []) {
             return;
         }
 
@@ -450,7 +450,7 @@ class UnixAgent implements Module
      */
     private function updateHardwareFromDmi(Device $device, array $dmi): void
     {
-        if (empty($dmi)) {
+        if ($dmi === []) {
             return;
         }
 

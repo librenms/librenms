@@ -9,7 +9,7 @@ pull request merged in fewer rounds. Device support has its own rules in
 Open an issue or ask on [Discord](https://discord.gg/librenms) before you
 write code for:
 
-- a new feature or module
+- a new feature, module or [polling method](Polling-Methods.md)
 - a new config setting
 - a new API endpoint
 - changes to permissions or authentication

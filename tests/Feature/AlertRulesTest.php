@@ -21,7 +21,7 @@ use LibreNMS\Enum\Severity;
 use LibreNMS\Tests\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-class AlertRulesTest extends TestCase
+final class AlertRulesTest extends TestCase
 {
     protected function setUp(): void
     {

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * adva_fsp150.inc.php
  *

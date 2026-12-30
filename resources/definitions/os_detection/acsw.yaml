@@ -1,7 +1,9 @@
 os: acsw
 group: cisco
 text: 'Cisco ACE'
-ifname: true
+ports:
+    label:
+        source: ifName
 type: loadbalancer
 icon: cisco
 over:

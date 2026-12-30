@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * SNMP.php
  *
@@ -31,7 +33,7 @@ use LibreNMS\Data\Source\Snmp\SnmpQueryBuilder;
 
 class FacadeAccessorSnmp extends Facade
 {
-    protected static function getFacadeAccessor()
+    protected static function getFacadeAccessor(): string
     {
         // always resolve a new instance
         self::clearResolvedInstance(SnmpQueryBuilder::class);

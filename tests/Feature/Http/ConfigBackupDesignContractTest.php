@@ -38,7 +38,7 @@ use Illuminate\Support\Facades\Http;
 use LibreNMS\Tests\TestCase;
 use Spatie\Permission\Models\Role;
 
-class ConfigBackupDesignContractTest extends TestCase
+final class ConfigBackupDesignContractTest extends TestCase
 {
     use RefreshDatabase;
 

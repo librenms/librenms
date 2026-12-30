@@ -23,7 +23,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\Process\Process;
 
-class RrdProcessTest extends TestCase
+final class RrdProcessTest extends TestCase
 {
     private MockInterface&LoggerInterface $logger;
     private MockInterface&Process $process;

@@ -122,7 +122,7 @@ final class OSDiscoveryTest extends TestCase
     #[TestDox('OS detection')]
     public function testOSDetection($os_name, array $files = []): void
     {
-        if (empty($files)) {
+        if ($files === []) {
             $this->fail("No snmprec files found for $os_name!");
         }
 

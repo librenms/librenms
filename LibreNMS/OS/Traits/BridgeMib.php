@@ -43,7 +43,7 @@ trait BridgeMib
 
     public function discoverStpInstances(?string $vlan = null): Collection
     {
-        $protocol = SnmpQuery::context("$vlan", 'vlan-')->get('BRIDGE-MIB::dot1dStpProtocolSpecification.0')->value();
+        $protocol = SnmpQuery::context("$vlan", 'vlan-')->get('BRIDGE-MIB::dot1dStpProtocolSpecification.0')->throwIfConnectionError()->value();
         // 1 = unknown (mstp?), 3 = ieee8021d
 
         if ($protocol != 1 && $protocol != 3) {
@@ -69,7 +69,7 @@ trait BridgeMib
             'BRIDGE-MIB::dot1dStpBridgeMaxAge.0',
             'BRIDGE-MIB::dot1dStpBridgeHelloTime.0',
             'BRIDGE-MIB::dot1dStpBridgeForwardDelay.0',
-        ])->values();
+        ])->throwIfConnectionError()->values();
 
         if (empty($stp)) {
             return new Collection;
@@ -87,7 +87,6 @@ trait BridgeMib
             'protocolSpecification' => $stp['BRIDGE-MIB::dot1dStpProtocolSpecification.0'] ?? 'unknown',
             'priority' => $stp['BRIDGE-MIB::dot1dStpPriority.0'] ?? 0,
             'timeSinceTopologyChange' => substr($stp['BRIDGE-MIB::dot1dStpTimeSinceTopologyChange.0'] ?? '', 0, -2) ?: 0,
-            'topChanges' => $stp['BRIDGE-MIB::dot1dStpTopChanges.0'] ?? 0,
             'designatedRoot' => $drBridge->hex(),
             'rootCost' => $stp['BRIDGE-MIB::dot1dStpRootCost.0'] ?? 0,
             'rootPort' => $stp['BRIDGE-MIB::dot1dStpRootPort.0'] ?? 0,
@@ -100,6 +99,10 @@ trait BridgeMib
             'bridgeForwardDelay' => ($stp['BRIDGE-MIB::dot1dStpBridgeForwardDelay.0'] ?? 0) * $timeFactor,
         ]);
 
+        if (isset($stp['BRIDGE-MIB::dot1dStpTopChanges.0'])) {
+            $instance->topChanges = $stp['BRIDGE-MIB::dot1dStpTopChanges.0'];
+        }
+
         return new Collection()->push($instance);
     }
 
@@ -111,13 +114,14 @@ trait BridgeMib
             $vlanContext = $instance->vlan == 1 ? '' : (string) $instance->vlan;
 
             // prep base port to port_id map for this specific VLAN context
-            $baseIfIndex = $this->bridgePortIfIndexes($vlanContext);
+            $baseIfIndex = SnmpQuery::context($vlanContext, 'vlan-')->cache()->walk('BRIDGE-MIB::dot1dBasePortIfIndex')->throwIfConnectionError()->pluck();
             $basePortIdMap = array_map(fn ($ifIndex) => PortCache::getIdFromIfIndex($ifIndex, $this->getDevice()), $baseIfIndex);
 
             $vlan_ports = SnmpQuery::context($vlanContext, 'vlan-')
                 ->enumStrings()
                 ->cache()
                 ->walk('BRIDGE-MIB::dot1dStpPortTable')
+                ->throwIfConnectionError()
                 ->mapTable(fn ($data, $port): PortStp => new PortStp([
                     'vlan' => $instance->vlan,
                     'port_id' => $basePortIdMap[$port] ?? 0,
@@ -161,14 +165,20 @@ trait BridgeMib
     public function pollStpInstances(Collection $stpInstances): Collection
     {
         return $stpInstances->each(function (Stp $instance): void {
-            $data = SnmpQuery::context("$instance->vlan", 'vlan-')->enumStrings()->get([
+            $response = SnmpQuery::context("$instance->vlan", 'vlan-')->enumStrings()->get([
                 'BRIDGE-MIB::dot1dStpTimeSinceTopologyChange.0',
                 'BRIDGE-MIB::dot1dStpTopChanges.0',
                 'BRIDGE-MIB::dot1dStpDesignatedRoot.0',
-            ])->values();
+            ]);
+            if ($response->hasConnectionError()) {
+                return;
+            }
+            $data = $response->values();
 
             $instance->timeSinceTopologyChange = substr($data['BRIDGE-MIB::dot1dStpTimeSinceTopologyChange.0'] ?? '', 0, -2) ?: 0;
-            $instance->topChanges = $data['BRIDGE-MIB::dot1dStpTopChanges.0'] ?? 0;
+            if (isset($data['BRIDGE-MIB::dot1dStpTopChanges.0'])) {
+                $instance->topChanges = $data['BRIDGE-MIB::dot1dStpTopChanges.0'];
+            }
             $instance->designatedRoot = Mac::parseBridge($data['BRIDGE-MIB::dot1dStpDesignatedRoot.0'] ?? '')->hex();
             $instance->rootBridge = $instance->bridgeAddress == $instance->designatedRoot; // dr might have changed
         });

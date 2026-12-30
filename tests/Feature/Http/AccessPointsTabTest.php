@@ -11,7 +11,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use LibreNMS\Tests\TestCase;
 use Spatie\Permission\Models\Role;
 
-class AccessPointsTabTest extends TestCase
+final class AccessPointsTabTest extends TestCase
 {
     use RefreshDatabase;
 

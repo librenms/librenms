@@ -10,6 +10,22 @@ modules:
         serial:
             - HUAWEI-DEVICE-EXT-MIB::hwDeviceEsn.0
             - ENTITY-MIB::entPhysicalSerialNum.9
+    mempools:
+        additional_oids:
+            oids:
+                - ENTITY-MIB::entPhysicalName
+        data:
+            -
+                oid: HUAWEI-ENTITY-EXTENT-MIB::hwEntityStateTable
+                total: HUAWEI-ENTITY-EXTENT-MIB::hwEntityMemSizeMega
+                percent_used: HUAWEI-ENTITY-EXTENT-MIB::hwEntityMemUsage
+                precision: 1048576
+                descr: '{{ ENTITY-MIB::entPhysicalName }} Memory'
+                skip_values:
+                    -
+                        oid: HUAWEI-ENTITY-EXTENT-MIB::hwEntityMemSizeMega
+                        op: '<='
+                        value: 0
     processors:
         additional_oids:
             oids:

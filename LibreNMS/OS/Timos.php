@@ -65,6 +65,7 @@ use LibreNMS\Interfaces\Discovery\TransceiverDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanDiscovery;
 use LibreNMS\Interfaces\Polling\MplsPolling;
 use LibreNMS\OS;
+use LibreNMS\Ports\IfMibParser;
 use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\Util\Bgp;
 use LibreNMS\Util\IP;
@@ -79,7 +80,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
         parent::discoverOS($device); // yaml
 
         $hardware_index = SnmpQuery::get('TIMETRA-CHASSIS-MIB::tmnxChassisType.1')->value();
-        $device->hardware = SnmpQuery::get("TIMETRA-CHASSIS-MIB::tmnxChassisTypeName.$hardware_index")->value();
+        $device->hardware = SnmpQuery::get("TIMETRA-CHASSIS-MIB::tmnxChassisTypeName.$hardware_index")->value() ?: $device->hardware;
 
         // find physical chassis and fetch the serial for it
         $hw = SnmpQuery::enumStrings()->walk('TIMETRA-CHASSIS-MIB::tmnxHwClass')->pluck();
@@ -295,6 +296,8 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
      */
     public function discoverMplsSaps($svcs): Collection
     {
+        $svcs = $svcs->keyBy('svc_oid');
+
         return SnmpQuery::hideMib()->enumStrings()->abortOnFailure()->walk([
             'TIMETRA-SAP-MIB::sapBaseInfoTable',
             'TIMETRA-SAP-MIB::sapBaseStatsTable',
@@ -310,7 +313,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
                 return null;
             }
 
-            $svc = $svcs->firstWhere('svc_oid', $svcId);
+            $svc = $svcs->get($svcId);
             if (! $svc) {
                 return null;
             }
@@ -334,6 +337,23 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
                 'nsapEgressDroppedBytes' => ($value['sapBaseStatsEgressQchipDroppedOutProfOctets'] ?? 0) + ($value['sapBaseStatsEgressQchipDroppedInProfOctets'] ?? 0),
             ]);
         })->filter();
+    }
+
+    /**
+     * @param  array<string, string>  $value  sapBaseStatsTable row
+     */
+    public static function sapIngressOctets(array $value, ?string $hardware): int|float
+    {
+        // The 7210 SAS returns 0 or a huge bogus value for the offered counters
+        if (str_starts_with((string) $hardware, '7210')) {
+            return ($value['sapBaseStatsIngressQchipForwardedInProfOctets'] ?? 0)
+                + ($value['sapBaseStatsIngressQchipForwardedOutProfOctets'] ?? 0)
+                + ($value['sapBaseStatsIngressQchipDroppedHiPrioOctets'] ?? 0)
+                + ($value['sapBaseStatsIngressQchipDroppedLoPrioOctets'] ?? 0);
+        }
+
+        return ($value['sapBaseStatsIngressPchipOfferedHiPrioOctets'] ?? 0)
+            + ($value['sapBaseStatsIngressPchipOfferedLoPrioOctets'] ?? 0);
     }
 
     /**
@@ -597,6 +617,8 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
      */
     public function pollMplsSaps($svcs): Collection
     {
+        $svcs = $svcs->keyBy('svc_oid');
+
         // cache a ifIndex -> ifName
         $ifIndexNames = $this->getDevice()->ports()->pluck('ifName', 'ifIndex');
 
@@ -615,7 +637,7 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
                 return null;
             }
 
-            $svc = $svcs->firstWhere('svc_oid', $svcId);
+            $svc = $svcs->get($svcId);
             if (! $svc) {
                 return null;
             }
@@ -631,13 +653,13 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
             //create SAP graphs
             $rrd_name = \LibreNMS\Data\Store\Rrd::safeName('sap-' . $traffic_id);
             $rrd_def = RrdDefinition::make()
-                ->addDataset('sapIngressBits', 'COUNTER', 0)
-                ->addDataset('sapEgressBits', 'COUNTER', 0)
-                ->addDataset('sapIngressDroppedBits', 'COUNTER', 0)
-                ->addDataset('sapEgressDroppedBits', 'COUNTER', 0);
+                ->addDataset('sapIngressBits', 'DERIVE', 0)
+                ->addDataset('sapEgressBits', 'DERIVE', 0)
+                ->addDataset('sapIngressDroppedBits', 'DERIVE', 0)
+                ->addDataset('sapEgressDroppedBits', 'DERIVE', 0);
 
             $fields = [
-                'sapIngressBits' => (($value['sapBaseStatsIngressPchipOfferedLoPrioOctets'] ?? 0) + ($value['sapBaseStatsIngressPchipOfferedHiPrioOctets'] ?? 0)) * 8,
+                'sapIngressBits' => self::sapIngressOctets($value, $this->getDevice()->hardware) * 8,
                 'sapEgressBits' => (($value['sapBaseStatsEgressQchipForwardedOutProfOctets'] ?? 0) + ($value['sapBaseStatsEgressQchipForwardedInProfOctets'] ?? 0)) * 8,
                 'sapIngressDroppedBits' => (($value['sapBaseStatsIngressQchipDroppedLoPrioOctets'] ?? 0) + ($value['sapBaseStatsIngressQchipDroppedHiPrioOctets'] ?? 0)) * 8,
                 'sapEgressDroppedBits' => (($value['sapBaseStatsEgressQchipDroppedOutProfOctets'] ?? 0) + ($value['sapBaseStatsEgressQchipDroppedInProfOctets'] ?? 0)) * 8,
@@ -1422,5 +1444,61 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
         })->filter();
 
         return $fdb->isNotEmpty() ? $fdb : parent::discoverFdbTable();
+    }
+
+    /**
+     * @author     Vitali Kari <vitali.kari@gmail.com>
+     * @copyright  2018 Vitali Kari
+     */
+    private const array VRF_PORT_METADATA = [
+        'ifName' => 'TIMETRA-VRTR-MIB::vRtrIfName',
+        'ifAlias' => 'TIMETRA-VRTR-MIB::vRtrIfAlias',
+        'ifDescr' => 'TIMETRA-VRTR-MIB::vRtrIfDescription',
+        'ifSpeed' => 'TIMETRA-VRTR-MIB::vRtrIfSpeed',
+        'ifType' => 'TIMETRA-VRTR-MIB::vRtrIfType',
+        'ifMtu' => 'TIMETRA-VRTR-MIB::vRtrIfMtu',
+    ];
+
+    private const array VRF_PORT_COUNTERS = [
+        'ifHCInOctets' => 'TIMETRA-VRTR-MIB::vRtrIfRxBytes',
+        'ifHCOutOctets' => 'TIMETRA-VRTR-MIB::vRtrIfTxBytes',
+        'ifHCInUcastPkts' => 'TIMETRA-VRTR-MIB::vRtrIfRxPkts',
+        'ifHCOutUcastPkts' => 'TIMETRA-VRTR-MIB::vRtrIfTxPkts',
+    ];
+
+    protected function discoverPortData(): array
+    {
+        return $this->addVrfPorts(parent::discoverPortData(), self::VRF_PORT_METADATA);
+    }
+
+    protected function pollPortData(Collection $ports): array
+    {
+        $map = array_intersect_key(self::VRF_PORT_METADATA, ['ifName' => true, 'ifDescr' => true, 'ifAlias' => true, 'ifSpeed' => true]) + self::VRF_PORT_COUNTERS;
+
+        return $this->addVrfPorts(parent::pollPortData($ports), $map);
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $rows
+     * @param  array<string, string>  $map
+     * @return array<int, array<string, mixed>>
+     */
+    private function addVrfPorts(array $rows, array $map): array
+    {
+        $interfaces = SnmpQuery::enumStrings()
+            ->walk(array_values($map))->throwIfFailed()->valuesByIndex();
+        foreach ($interfaces as $key => $values) {
+            if (! str_starts_with((string) $key, '1.')) {
+                continue;
+            }
+            $index = (int) substr($key, 2);
+            $vrf = IfMibParser::map($values, $map);
+            if (empty($vrf['ifDescr'])) {
+                $vrf['ifDescr'] = $vrf['ifName'] ?? '';
+            }
+            $rows[$index] = ($rows[$index] ?? []) + $vrf;
+        }
+
+        return $rows;
     }
 }

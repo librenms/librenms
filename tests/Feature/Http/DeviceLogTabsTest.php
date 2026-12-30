@@ -13,7 +13,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
-class DeviceLogTabsTest extends TestCase
+final class DeviceLogTabsTest extends TestCase
 {
     use DatabaseTransactions;
 

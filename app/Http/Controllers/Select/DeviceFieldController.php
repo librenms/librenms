@@ -82,7 +82,7 @@ class DeviceFieldController extends SelectController
     {
         $field = \Request::input('field');
 
-        $text = $model->$field;
+        $text = $model->{$field};
         if ($field == 'os') {
             $text = LibrenmsConfig::getOsSetting($text, 'text');
         } elseif ($field == 'type') {
@@ -90,7 +90,7 @@ class DeviceFieldController extends SelectController
         }
 
         return [
-            'id' => $model->$field,
+            'id' => $model->{$field},
             'text' => $text,
         ];
     }

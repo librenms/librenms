@@ -15,7 +15,7 @@ use LibreNMS\Tests\TestCase;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
-class UserControllerTest extends TestCase
+final class UserControllerTest extends TestCase
 {
     use RefreshDatabase;
 
