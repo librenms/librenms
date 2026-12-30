@@ -521,7 +521,7 @@ class Device extends BaseModel
         // set coordinates
         if ($this->location && ! $this->location->fixed_coordinates) {
             $this->location->fill($coord);
-            if ($doLookup && empty($coord)) { // only if requested and coordinates not passed explicitly
+            if ($doLookup && $coord === []) { // only if requested and coordinates not passed explicitly
                 $this->location->lookupCoordinates($this->hostname);
             }
         }
@@ -1015,14 +1015,6 @@ class Device extends BaseModel
     public function groups(): BelongsToMany
     {
         return $this->belongsToMany(DeviceGroup::class, 'device_group_device', 'device_id', 'device_group_id');
-    }
-
-    /**
-     * @return HasMany<IpsecTunnel, $this>
-     */
-    public function ipsecTunnels(): HasMany
-    {
-        return $this->hasMany(IpsecTunnel::class, 'device_id');
     }
 
     /**
@@ -1577,6 +1569,14 @@ class Device extends BaseModel
     public function vlans(): HasMany
     {
         return $this->hasMany(Vlan::class, 'device_id');
+    }
+
+    /**
+     * @return HasMany<VpnTunnel, $this>
+     */
+    public function vpnTunnels(): HasMany
+    {
+        return $this->hasMany(VpnTunnel::class, 'device_id');
     }
 
     /**

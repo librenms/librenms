@@ -1632,7 +1632,7 @@ return [
             'cisco-cef' => ['description' => 'Cisco CEF'],
             'slas' => ['description' => '서비스 수준 협약 추적'],
             'mac-accounting' => ['description' => 'Cisco MAC 어카운팅'],
-            'cipsec-tunnels' => ['description' => 'Cipsec 터널'],
+            'vpn-tunnels' => ['description' => 'VPN 터널'],
             'cisco-ace-loadbalancer' => ['description' => 'Cisco ACE 로드밸런서'],
             'cisco-ace-serverfarms' => ['description' => 'Cisco ACE 서버 팜'],
             'cisco-otv' => ['description' => 'Cisco OTV'],
