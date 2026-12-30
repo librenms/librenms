@@ -57,7 +57,7 @@ class YamlSnmpFetcher
      */
     public function fetch(iterable $sections, array $knownOids = [], array $oidFieldKeys = ['value'], ?YamlSnmpData $data = null): YamlSnmpData
     {
-        $data = $data ? clone $data : new YamlSnmpData;
+        $data = $data instanceof YamlSnmpData ? clone $data : new YamlSnmpData;
         $items = [];
         $scalars = [];
 
