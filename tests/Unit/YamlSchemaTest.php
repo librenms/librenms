@@ -121,6 +121,10 @@ final class YamlSchemaTest extends TestCase
         $errors = [];
 
         foreach ($this->listFiles(resource_path('definitions/os_discovery/*.yaml')) as $filename => $file) {
+            if (! str_contains((string) file_get_contents($file), 'include')) {
+                continue;
+            }
+
             $os = substr((string) $filename, 0, -5);
             $includes = OsDiscoveryDefinition::includes($os);
             if ($includes === []) {

@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace LibreNMS\Tests\Unit;
 
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\File;
 use LibreNMS\Tests\TestCase;
 use LibreNMS\Util\FileCategorizer;
 
@@ -255,10 +256,7 @@ final class FileCategorizerTest extends TestCase
             $this->assertSame([], $unusedResult['os-files']);
             $this->assertSame([$unused], $unusedResult['full-checks']);
         } finally {
-            array_map(unlink(...), glob("$discoveryDir/*.yaml") ?: []);
-            rmdir("$discoveryDir/shared/cisco");
-            rmdir("$discoveryDir/shared");
-            rmdir($discoveryDir);
+            File::deleteDirectory($discoveryDir);
         }
     }
 

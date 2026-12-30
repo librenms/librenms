@@ -33,12 +33,9 @@ class FileCategorizer extends Categorizer
 {
     private const string TESTS_REGEX = '#^tests/(snmpsim|data)/(([0-9a-z\-]+)(_[0-9a-z\-]+)?)(_[0-9a-z\-]+)?\.(json|snmprec)$#';
 
-    private readonly string $discoveryDir;
-
-    public function __construct($items = [], ?string $discoveryDir = null)
+    public function __construct($items = [], private readonly string $discoveryDir = 'resources/definitions/os_discovery')
     {
         parent::__construct($items);
-        $this->discoveryDir = $discoveryDir ?? 'resources/definitions/os_discovery';
 
         if (getenv('CIHELPER_DEBUG')) {
             $this->setSkippable(fn ($item): bool => in_array($item, [
@@ -96,15 +93,12 @@ class FileCategorizer extends Categorizer
      */
     private function resolveSharedDiscoveryFiles(array $files): void
     {
-        $fragmentFiles = [];
         foreach ($files as $file) {
-            if (preg_match('#^resources/definitions/os_discovery/shared/(.+)\.yaml$#', (string) $file, $matches)) {
-                $fragmentFiles[$matches[1]] = $file;
+            if (! preg_match('#^resources/definitions/os_discovery/shared/(.+)\.yaml$#', (string) $file, $matches)) {
+                continue;
             }
-        }
 
-        foreach ($fragmentFiles as $fragment => $file) {
-            $osList = OsDiscoveryDefinition::osIncluding([$fragment], $this->discoveryDir);
+            $osList = OsDiscoveryDefinition::osIncluding($matches[1], $this->discoveryDir);
             if ($osList === []) {
                 $this->categorized['full-checks'][] = $file;
                 continue;

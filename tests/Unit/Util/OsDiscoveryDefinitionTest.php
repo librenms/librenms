@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace LibreNMS\Tests\Unit\Util;
 
+use Illuminate\Support\Facades\File;
 use JsonSchema\Constraints\Constraint;
 use JsonSchema\Validator;
 use LibreNMS\Tests\TestCase;
 use LibreNMS\Util\OsDiscoveryDefinition;
-use RecursiveDirectoryIterator;
-use RecursiveIteratorIterator;
-use SplFileInfo;
 use Symfony\Component\Yaml\Yaml;
 
 final class OsDiscoveryDefinitionTest extends TestCase
@@ -27,26 +25,14 @@ final class OsDiscoveryDefinitionTest extends TestCase
 
     protected function tearDown(): void
     {
-        if (is_dir($this->directory)) {
-            $iterator = new RecursiveIteratorIterator(
-                new RecursiveDirectoryIterator($this->directory, RecursiveDirectoryIterator::SKIP_DOTS),
-                RecursiveIteratorIterator::CHILD_FIRST
-            );
-
-            /** @var SplFileInfo $item */
-            foreach ($iterator as $item) {
-                $item->isDir() ? rmdir($item->getPathname()) : unlink($item->getPathname());
-            }
-
-            rmdir($this->directory);
-        }
+        File::deleteDirectory($this->directory);
 
         parent::tearDown();
     }
 
     public function testIncludedFragmentsMergeInOrderWithOsPrecedence(): void
     {
-        file_put_contents("$this->directory/shared/base.yaml", <<<'YAML'
+        $this->writeYaml('shared/base.yaml', <<<'YAML'
             modules:
                 os:
                     hardware: BASE-MIB::hardware.0
@@ -68,7 +54,7 @@ final class OsDiscoveryDefinitionTest extends TestCase
                             - { oid: BASE-MIB::temp, num_oid: '.1.3.6.1.4.1.1.2.{{ $index }}', descr: Base Temp }
             YAML);
 
-        file_put_contents("$this->directory/shared/vendor/extra.yaml", <<<'YAML'
+        $this->writeYaml('shared/vendor/extra.yaml', <<<'YAML'
             modules:
                 os:
                     version: EXTRA-MIB::version.0
@@ -79,7 +65,7 @@ final class OsDiscoveryDefinitionTest extends TestCase
                             - { oid: EXTRA-MIB::temp, num_oid: '.1.3.6.1.4.1.2.2.{{ $index }}', descr: Extra Temp }
             YAML);
 
-        file_put_contents("$this->directory/example-os.yaml", <<<'YAML'
+        $this->writeYaml('example-os.yaml', <<<'YAML'
             include:
                 - base
                 - vendor/extra
@@ -138,11 +124,15 @@ final class OsDiscoveryDefinitionTest extends TestCase
             ['OS-MIB::fan'],
             array_column($definition['modules']['sensors']['fanspeed']['data'], 'oid')
         );
+        $this->assertSame(
+            ['base', 'vendor/extra'],
+            array_keys(OsDiscoveryDefinition::listSharedFragments($this->directory))
+        );
     }
 
     public function testIncludeOnlyOsDefinitionLoadsSharedModules(): void
     {
-        file_put_contents("$this->directory/shared/power-ethernet-mib.yaml", <<<'YAML'
+        $this->writeYaml('shared/power-ethernet-mib.yaml', <<<'YAML'
             modules:
                 sensors:
                     power:
@@ -150,7 +140,7 @@ final class OsDiscoveryDefinitionTest extends TestCase
                             - { oid: POWER-ETHERNET-MIB::pethMainPseConsumptionPower, num_oid: '.1.3.6.1.2.1.105.1.3.1.1.4.{{ $index }}', descr: 'PoE Power' }
             YAML);
 
-        file_put_contents("$this->directory/include-only.yaml", <<<'YAML'
+        $this->writeYaml('include-only.yaml', <<<'YAML'
             include:
                 - power-ethernet-mib
             YAML);
@@ -166,7 +156,7 @@ final class OsDiscoveryDefinitionTest extends TestCase
 
     public function testSensorOptionsDoNotLeakAcrossFiles(): void
     {
-        file_put_contents("$this->directory/shared/shared-temps.yaml", <<<'YAML'
+        $this->writeYaml('shared/shared-temps.yaml', <<<'YAML'
             modules:
                 sensors:
                     temperature:
@@ -189,7 +179,7 @@ final class OsDiscoveryDefinitionTest extends TestCase
                                     - { value: 1, generic: 0, descr: OK }
             YAML);
 
-        file_put_contents("$this->directory/local-options.yaml", <<<'YAML'
+        $this->writeYaml('local-options.yaml', <<<'YAML'
             include:
                 - shared-temps
             modules:
@@ -226,13 +216,13 @@ final class OsDiscoveryDefinitionTest extends TestCase
 
     public function testOnlySharedFragmentsCanBeIncluded(): void
     {
-        file_put_contents("$this->directory/other-os.yaml", <<<'YAML'
+        $this->writeYaml('other-os.yaml', <<<'YAML'
             modules:
                 os:
                     hardware: OTHER-MIB::hardware.0
             YAML);
 
-        file_put_contents("$this->directory/consumer.yaml", <<<'YAML'
+        $this->writeYaml('consumer.yaml', <<<'YAML'
             include:
                 - other-os
                 - ../other-os
@@ -250,13 +240,13 @@ final class OsDiscoveryDefinitionTest extends TestCase
 
     public function testNestedIncludesInSharedFragmentsAreIgnored(): void
     {
-        file_put_contents("$this->directory/shared/inner.yaml", <<<'YAML'
+        $this->writeYaml('shared/inner.yaml', <<<'YAML'
             modules:
                 os:
                     hardware: INNER-MIB::hardware.0
             YAML);
 
-        file_put_contents("$this->directory/shared/outer.yaml", <<<'YAML'
+        $this->writeYaml('shared/outer.yaml', <<<'YAML'
             include:
                 - inner
             modules:
@@ -264,7 +254,7 @@ final class OsDiscoveryDefinitionTest extends TestCase
                     version: OUTER-MIB::version.0
             YAML);
 
-        file_put_contents("$this->directory/consumer.yaml", <<<'YAML'
+        $this->writeYaml('consumer.yaml', <<<'YAML'
             include:
                 - outer
             YAML);
@@ -276,28 +266,19 @@ final class OsDiscoveryDefinitionTest extends TestCase
 
     public function testOsIncludingMatchesParsedYamlIncludes(): void
     {
-        file_put_contents("$this->directory/os-block.yaml", "include:\n    - power-ethernet-mib\n");
-        file_put_contents("$this->directory/os-quoted.yaml", "'include':\n    - vendor/extra\n    - power-ethernet-mib\n");
-        file_put_contents("$this->directory/os-inline.yaml", "include: [vendor/extra]\n");
-        file_put_contents("$this->directory/os-comment.yaml", "# include: power-ethernet-mib\nmodules:\n    os:\n        version: FOO::bar.0\n");
+        $this->writeYaml('os-block.yaml', "include:\n    - power-ethernet-mib\n");
+        $this->writeYaml('os-quoted.yaml', "'include':\n    - vendor/extra\n    - power-ethernet-mib\n");
+        $this->writeYaml('os-inline.yaml', "include: [vendor/extra]\n");
+        $this->writeYaml('os-comment.yaml', "# include: power-ethernet-mib\nmodules:\n    os:\n        version: FOO::bar.0\n");
 
-        $this->assertSame(
-            ['os-block', 'os-quoted'],
-            OsDiscoveryDefinition::osIncluding(['power-ethernet-mib'], $this->directory)
-        );
-        $this->assertSame(
-            ['os-inline', 'os-quoted'],
-            OsDiscoveryDefinition::osIncluding(['vendor/extra'], $this->directory)
-        );
-        $this->assertSame(
-            [],
-            OsDiscoveryDefinition::osIncluding(['unused'], $this->directory)
-        );
+        $this->assertSame(['os-block', 'os-quoted'], OsDiscoveryDefinition::osIncluding('power-ethernet-mib', $this->directory));
+        $this->assertSame(['os-inline', 'os-quoted'], OsDiscoveryDefinition::osIncluding('vendor/extra', $this->directory));
+        $this->assertSame([], OsDiscoveryDefinition::osIncluding('unused', $this->directory));
     }
 
     public function testDiscoverySchemaAcceptsValidIncludesAndMergedOutput(): void
     {
-        file_put_contents("$this->directory/shared/common.yaml", <<<'YAML'
+        $this->writeYaml('shared/common.yaml', <<<'YAML'
             modules:
                 sensors:
                     temperature:
@@ -311,7 +292,7 @@ final class OsDiscoveryDefinitionTest extends TestCase
                                 descr: 'Temp {{ $index }}'
             YAML);
 
-        file_put_contents("$this->directory/os-with-include.yaml", <<<'YAML'
+        $this->writeYaml('os-with-include.yaml', <<<'YAML'
             include:
                 - common
             YAML);
@@ -336,5 +317,10 @@ final class OsDiscoveryDefinitionTest extends TestCase
             $validator->validate($invalid, $schema, Constraint::CHECK_MODE_TYPE_CAST | Constraint::CHECK_MODE_VALIDATE_SCHEMA);
             $this->assertFalse($validator->isValid());
         }
+    }
+
+    private function writeYaml(string $relativePath, string $contents): void
+    {
+        file_put_contents("$this->directory/$relativePath", $contents);
     }
 }
