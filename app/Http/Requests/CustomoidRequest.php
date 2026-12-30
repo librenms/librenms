@@ -29,7 +29,7 @@ class CustomoidRequest extends FormRequest
     public function rules(): array
     {
         $rules = [
-            'name' => ['required', 'string', 'max:200', 'regex:' . GraphParameters::SUBTYPE_PATTERN, 'not_in:auth', 'not_regex:/\.\./'], // graphs are requested by name
+            'name' => ['required', 'string', 'max:200'],
             'oid' => 'required|string|max:255',
             'datatype' => 'required|string|in:COUNTER,GAUGE',
             'unit' => 'nullable|string|max:10',
@@ -44,6 +44,12 @@ class CustomoidRequest extends FormRequest
             'passed' => 'nullable|in:on,off',
         ];
 
+        // graphs are requested by name, an existing name is kept because renaming can start a new RRD file
+        $customoid = $this->route('customoid');
+        if (! $customoid instanceof Customoid || $this->input('name') !== $customoid->customoid_descr) {
+            array_push($rules['name'], 'regex:' . GraphParameters::SUBTYPE_PATTERN, 'not_regex:/\.\./', 'not_in:auth,0');
+        }
+
         // device_id is required only when creating
         if ($this->isMethod('post') && ! $this->route('customoid')) {
             $rules['device_id'] = 'required|integer|exists:devices,device_id';
@@ -57,6 +63,8 @@ class CustomoidRequest extends FormRequest
      */
     public function messages(): array
     {
-        return ['name.regex' => __('The name may only contain letters, numbers, spaces, dots, dashes and underscores.')];
+        $message = __('The name may only contain letters, numbers, spaces, dashes, underscores and single dots, and cannot be "auth" or "0".');
+
+        return ['name.regex' => $message, 'name.not_regex' => $message, 'name.not_in' => $message];
     }
 }

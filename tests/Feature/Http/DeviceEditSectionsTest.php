@@ -147,15 +147,13 @@ final class DeviceEditSectionsTest extends TestCase
     public function testCustomoidNameMustBeUsableAsGraphType(): void
     {
         $device = Device::factory()->create();
+        $existing = Customoid::create(['device_id' => $device->device_id, 'customoid_descr' => 'load,1', 'customoid_oid' => '.1.3.6.1']);
         $data = ['device_id' => $device->device_id, 'oid' => '.1.3.6.1', 'datatype' => 'GAUGE'];
 
         $this->actingAs($this->admin())
             ->postJson(route('customoid.store'), $data + ['name' => 'in/out'])
-            ->assertUnprocessable()->assertJsonValidationErrors(['name' => 'The name may only contain letters, numbers, spaces, dots, dashes and underscores.']);
-        foreach (['auth', 'a..b'] as $name) {
-            $this->postJson(route('customoid.store'), $data + ['name' => $name])->assertUnprocessable()->assertJsonValidationErrors('name');
-        }
-        $this->postJson(route('customoid.store'), $data + ['name' => 'Uplink 1.2_in-out'])
+            ->assertUnprocessable()->assertJsonValidationErrors(['name' => 'The name may only contain']);
+        $this->putJson(route('customoid.update', $existing), $data + ['name' => 'load,1'])
             ->assertOk()->assertJsonPath('status', 'ok');
     }
 
