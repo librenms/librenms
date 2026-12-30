@@ -29,7 +29,6 @@ namespace LibreNMS\Modules;
 use App\Models\Device;
 use App\Models\Transceiver;
 use App\Observers\ModuleModelObserver;
-use Illuminate\Support\Collection;
 use LibreNMS\DB\SyncsModels;
 use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
@@ -73,34 +72,21 @@ class Transceivers implements Module
 
             // save transceivers
             ModuleModelObserver::observe(Transceiver::class);
-            $transceivers = $this->syncModels($os->getDevice(), 'transceivers', $discoveredTransceivers);
-            $this->resetSensorLimits($os->getDevice(), $transceivers);
+            $replaced = $this->syncModels($os->getDevice(), 'transceivers', $discoveredTransceivers)
+                ->filter(fn (Transceiver $transceiver): bool => $transceiver->wasChanged('serial') && $transceiver->serial && $transceiver->getPrevious()['serial'])
+                ->map(fn (Transceiver $transceiver): string => (string) $transceiver->entity_physical_index)
+                ->filter();
+
+            // a replacement optic may not report all limits, do not keep the limits of the previous optic
+            if ($replaced->isNotEmpty()) {
+                $os->getDevice()->sensors()
+                    ->where('group', 'transceiver')
+                    ->whereIn('entPhysicalIndex', $replaced)
+                    ->where('sensor_custom', 'No') // keep limits set by users
+                    ->update(['sensor_custom' => 'Reset']);
+                $os->getDevice()->unsetRelation('sensors');
+            }
         }
-    }
-
-    /**
-     * A replacement optic may not report all limits, reset them so the limits of the previous optic are not kept.
-     * Limits set by users are not changed.
-     *
-     * @param  Collection<int, Transceiver>  $transceivers
-     */
-    private function resetSensorLimits(Device $device, Collection $transceivers): void
-    {
-        $replaced = $transceivers
-            ->filter(fn (Transceiver $transceiver): bool => $transceiver->wasChanged('serial') && $transceiver->serial && $transceiver->getPrevious()['serial'])
-            ->map(fn (Transceiver $transceiver): string => (string) $transceiver->entity_physical_index)
-            ->filter();
-
-        if ($replaced->isEmpty()) {
-            return;
-        }
-
-        $device->sensors()
-            ->where('group', 'transceiver')
-            ->whereIn('entPhysicalIndex', $replaced)
-            ->where('sensor_custom', 'No')
-            ->update(['sensor_custom' => 'Reset']);
-        $device->unsetRelation('sensors');
     }
 
     public function poll(OS $os, DataStorageInterface $datastore): void
