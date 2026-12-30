@@ -1,0 +1,104 @@
+modules:
+    mempools:
+        data:
+            -
+                percent_used: GS-UCM63XX-SNMP-MIB::sMemoryUsage
+                descr: 'System Memory'
+    os:
+        hardware:
+            - GS-UCM63XX-SNMP-MIB::sProductType.0
+            - GS-UCM63XX-SNMP-MIB::sHardwareVersion.0
+        hardware_template: '{{ GS-UCM63XX-SNMP-MIB::sProductType.0 }} ({{ GS-UCM63XX-SNMP-MIB::sHardwareVersion.0 }})'
+        serial: GS-UCM63XX-SNMP-MIB::sSerialNumber.0
+        version: GS-UCM63XX-SNMP-MIB::sFirmwareVersion.0
+    processors:
+        data:
+            -
+                oid: GS-UCM63XX-SNMP-MIB::sCpuUsage
+                num_oid: '.1.3.6.1.4.1.12581.2.2.8.{{ $index }}'
+                descr: 'System CPU'
+    storage:
+        data:
+            -
+                percent_used: GS-UCM63XX-SNMP-MIB::sDiskUsage
+                descr: 'Data Disk'
+    sensors:
+        count:
+            data:
+                -
+                    oid: GS-UCM63XX-SNMP-MIB::concurrentCall
+                    num_oid: '.1.3.6.1.4.1.12581.2.2.9.{{ $index }}'
+                    descr: 'Concurrent Calls'
+                    index: 'concurrentCall.{{ $index }}'
+                    group: Calls
+                -
+                    oid: GS-UCM63XX-SNMP-MIB::sTotalCalls
+                    num_oid: '.1.3.6.1.4.1.12581.2.1.1.{{ $index }}'
+                    descr: 'Total Calls'
+                    index: 'sTotalCalls.{{ $index }}'
+                    group: Calls
+                -
+                    oid: GS-UCM63XX-SNMP-MIB::sInternalCalls
+                    num_oid: '.1.3.6.1.4.1.12581.2.1.2.{{ $index }}'
+                    descr: 'Internal Calls'
+                    index: 'sInternalCalls.{{ $index }}'
+                    group: Calls
+                -
+                    oid: GS-UCM63XX-SNMP-MIB::sOutboundCalls
+                    num_oid: '.1.3.6.1.4.1.12581.2.1.3.{{ $index }}'
+                    descr: 'Outbound Calls'
+                    index: 'sOutboundCalls.{{ $index }}'
+                    group: Calls
+                -
+                    oid: GS-UCM63XX-SNMP-MIB::sInboundCalls
+                    num_oid: '.1.3.6.1.4.1.12581.2.1.4.{{ $index }}'
+                    descr: 'Inbound Calls'
+                    index: 'sInboundCalls.{{ $index }}'
+                    group: Calls
+                -
+                    oid: GS-UCM63XX-SNMP-MIB::sAnsweredCalls
+                    num_oid: '.1.3.6.1.4.1.12581.2.1.5.{{ $index }}'
+                    descr: 'Answered Calls'
+                    index: 'sAnsweredCalls.{{ $index }}'
+                    group: Calls
+                -
+                    oid: GS-UCM63XX-SNMP-MIB::sFailedCalls
+                    num_oid: '.1.3.6.1.4.1.12581.2.1.6.{{ $index }}'
+                    descr: 'Failed Calls'
+                    index: 'sFailedCalls.{{ $index }}'
+                    group: Calls
+                -
+                    oid: GS-UCM63XX-SNMP-MIB::sBusyCalls
+                    num_oid: '.1.3.6.1.4.1.12581.2.1.7.{{ $index }}'
+                    descr: 'Busy Calls'
+                    index: 'sBusyCalls.{{ $index }}'
+                    group: Calls
+                -
+                    oid: GS-UCM63XX-SNMP-MIB::sNoAnsweredCalls
+                    num_oid: '.1.3.6.1.4.1.12581.2.1.8.{{ $index }}'
+                    descr: 'Unanswered Calls'
+                    index: 'sNoAnsweredCalls.{{ $index }}'
+                    group: Calls
+        state:
+            data:
+                -
+                    oid: GS-UCM63XX-SNMP-MIB::sTrunksTable
+                    value: GS-UCM63XX-SNMP-MIB::sTrunksStatus
+                    num_oid: '.1.3.6.1.4.1.12581.2.5.1.1.4.{{ $index }}'
+                    descr: GS-UCM63XX-SNMP-MIB::sTrunksName
+                    group: Trunks
+                    state_name: grandstreamUcmTrunkStatus
+                    # texts of "Trunk Status" in the UCM630x user manual, plus Disabled and Unregistered. Any other text is polled as 0
+                    states:
+                        - { value: 0, generic: 3, descr: Unknown }
+                        - { value: 1, generic: 0, descr: Registered }
+                        - { value: 2, generic: 0, descr: Reachable }
+                        - { value: 3, generic: 0, descr: Available }
+                        - { value: 4, generic: 3, descr: Disabled }
+                        - { value: 5, generic: 3, descr: Unmonitored }
+                        - { value: 6, generic: 2, descr: Unregistered }
+                        - { value: 7, generic: 2, descr: Unreachable }
+                        - { value: 8, generic: 0, descr: Busy }
+                        - { value: 9, generic: 2, descr: Unavailable }
+                        - { value: 10, generic: 2, descr: 'Unknown Error' }
+                        - { value: 11, generic: 2, descr: 'Unrecognized Trunk' }
