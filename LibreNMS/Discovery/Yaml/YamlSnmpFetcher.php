@@ -65,7 +65,7 @@ class YamlSnmpFetcher
 
             foreach ($section['data'] ?? [] as $item) {
                 $items[] = $item;
-                $this->collectItemOids($data, $scalars, $item, $knownOids, $oidFieldKeys);
+                $this->collectItemOids($data, $scalars, $item, $oidFieldKeys);
             }
         }
 
@@ -112,12 +112,11 @@ class YamlSnmpFetcher
     /**
      * @param  array<string, array<string, mixed>>  $scalars
      * @param  array<string, mixed>  $item
-     * @param  string[]  $knownOids
      * @param  string[]  $oidFieldKeys
      *
      * @throws SnmpConnectionException
      */
-    private function collectItemOids(YamlSnmpData $data, array &$scalars, array $item, array $knownOids, array $oidFieldKeys): void
+    private function collectItemOids(YamlSnmpData $data, array &$scalars, array $item, array $oidFieldKeys): void
     {
         if (isset($item['oid'])) {
             foreach (Arr::wrap($item['oid']) as $oid) {
