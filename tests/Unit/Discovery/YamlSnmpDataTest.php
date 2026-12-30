@@ -60,6 +60,7 @@ final class YamlSnmpDataTest extends TestCase
 
         $this->assertSame('42', $data->get('ACME-MIB::temp', '1.2', $item));
         $this->assertSame('100', $data->get('ACME-MIB::globalMax.0', '1.2', $item));
+        $this->assertSame('100', $data->get('ACME-MIB::globalMax.0:0', '0.2', $item));
         $this->assertSame('55', $data->get('.1.3.6.1.4.1.99999.1.0', '1.2', $item));
         $this->assertSame('80', $data->get('high_limit', '1.2', $item));
         $this->assertSame('80', $data->get('ACME-MIB::limit:0', '1.2', $item));

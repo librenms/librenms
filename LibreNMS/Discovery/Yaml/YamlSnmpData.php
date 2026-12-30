@@ -280,11 +280,6 @@ class YamlSnmpData
             return $this->found($this->tables[$item['oid']][$index][$name], "{$item['oid']}[$index]", $name);
         }
 
-        // direct scalar value fetched by get()
-        if (isset($this->scalars[$name]) && ! is_numeric($name)) {
-            return $this->found($this->scalars[$name], 'scalars', $name);
-        }
-
         // parse sub_index notation (name:pos or name:start-end)
         if (preg_match('/^(.+):(\d+)(?:-(\d+))?$/', $name, $matches)) {
             $name = $matches[1];
@@ -292,6 +287,11 @@ class YamlSnmpData
             $index = isset($matches[3])
                 ? implode('.', array_slice($subIndexes, (int) $matches[2], ((int) $matches[3]) - ((int) $matches[2]) + 1))
                 : ($subIndexes[(int) $matches[2]] ?? '');
+        }
+
+        // direct scalar value fetched by get()
+        if (isset($this->scalars[$name]) && ! is_numeric($name)) {
+            return $this->found($this->scalars[$name], 'scalars', $name);
         }
 
         // if index is 0 and this is a walked scalar reference with .0, strip the .0
