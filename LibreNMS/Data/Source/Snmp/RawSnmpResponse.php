@@ -74,7 +74,7 @@ class RawSnmpResponse extends SnmpResponse
      */
     public function values(): array
     {
-        if (! empty($this->values)) {
+        if ($this->values !== []) {
             return $this->values;
         }
 

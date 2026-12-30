@@ -50,6 +50,9 @@ final class YamlDiscoveryTest extends TestCase
         $field->calculateValue(['test' => '{{ $index }} {{ MIB::oid }} {{ count }} {{ $missing }}'], ['1' => ['MIB::oid' => 'value']], '1', 0);
         $this->assertSame('1 value 0 ', $field->value);
 
+        $field->calculateValue(['test' => "{{ MIB::oid|upper }} {{ MIB::missing|upper|default('none') }}"], ['1' => ['MIB::oid' => 'value']], '1', 0);
+        $this->assertSame('VALUE none', $field->value);
+
         $field->calculateValue(['test' => '<{{ $key }}>'], ['1' => ['key' => 'value']], '1', 0);
         $this->assertSame('<value>', $field->value);
 

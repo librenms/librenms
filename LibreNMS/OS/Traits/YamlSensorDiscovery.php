@@ -51,7 +51,7 @@ trait YamlSensorDiscovery
             }
         }
 
-        if (empty($sections)) {
+        if ($sections === []) {
             return $sensors;
         }
 
