@@ -35,12 +35,14 @@ use App\Facades\PortCache;
 use App\Models\PortsNac;
 use App\Models\PortVlan;
 use App\Models\Sensor;
+use App\Models\StateTranslation;
 use App\Models\Transceiver;
 use App\Models\Vlan;
 use Illuminate\Support\Collection;
 use LibreNMS\Discovery\DiscoversSensors;
 use LibreNMS\Enum\SensorCategory;
 use LibreNMS\Enum\SensorType;
+use LibreNMS\Enum\Severity;
 use LibreNMS\Interfaces\Discovery\TransceiverDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanPortDiscovery;
@@ -340,11 +342,6 @@ class Aos6 extends OS implements VlanDiscovery, VlanPortDiscovery, TransceiverDi
             return $sensors;
         }
 
-        $states = [
-            ['value' => 1, 'generic' => 0, 'descr' => 'Connected'],
-            ['value' => 2, 'generic' => 2, 'descr' => 'Disconnected'],
-        ];
-
         foreach ($stack as $slot => $row) {
             if (isset($row['ALCATEL-IND1-STACK-MANAGER-MIB::alaStackMgrLocalLinkStateA'])) {
                 $sensors->push(new Sensor([
@@ -356,7 +353,10 @@ class Aos6 extends OS implements VlanDiscovery, VlanPortDiscovery, TransceiverDi
                     'sensor_current' => $row['ALCATEL-IND1-STACK-MANAGER-MIB::alaStackMgrLocalLinkStateA'],
                     'group' => "Chassis $slot",
                     'category' => SensorCategory::Stack,
-                ])->withStates($states));
+                ])->withStates([
+                    StateTranslation::define('Connected', 1, Severity::Ok),
+                    StateTranslation::define('Disconnected', 2, Severity::Error),
+                ]));
             }
 
             if (isset($row['ALCATEL-IND1-STACK-MANAGER-MIB::alaStackMgrLocalLinkStateB'])) {
@@ -369,7 +369,10 @@ class Aos6 extends OS implements VlanDiscovery, VlanPortDiscovery, TransceiverDi
                     'sensor_current' => $row['ALCATEL-IND1-STACK-MANAGER-MIB::alaStackMgrLocalLinkStateB'],
                     'group' => "Chassis $slot",
                     'category' => SensorCategory::Stack,
-                ])->withStates($states));
+                ])->withStates([
+                    StateTranslation::define('Connected', 1, Severity::Ok),
+                    StateTranslation::define('Disconnected', 2, Severity::Error),
+                ]));
             }
         }
 
