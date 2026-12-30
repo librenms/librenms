@@ -3,9 +3,11 @@
 namespace LibreNMS\OS;
 
 use App\Models\Sensor;
+use App\Models\StateTranslation;
 use Illuminate\Support\Collection;
 use LibreNMS\Discovery\DiscoversSensors;
 use LibreNMS\Enum\SensorType;
+use LibreNMS\Enum\Severity;
 use LibreNMS\Ports\IfMibParser;
 use LibreNMS\Util\StringHelpers;
 use SnmpQuery;
@@ -63,37 +65,37 @@ class LoopTelecom extends Generic
     #[DiscoversSensors('line-cards', SensorType::State)]
     protected function discoverLineCardSensors(): Collection
     {
-        $states = [
-            'empty' => ['value' => 1, 'generic' => 3, 'descr' => 'Empty'],
-            'initializing' => ['value' => 2, 'generic' => 1, 'descr' => 'Initializing'],
-            'working' => ['value' => 3, 'generic' => 0, 'descr' => 'Working'],
-            'unplugged' => ['value' => 4, 'generic' => 1, 'descr' => 'Unplugged'],
-            'failed' => ['value' => 5, 'generic' => 2, 'descr' => 'Failed'],
-            'unknownCard' => ['value' => 6, 'generic' => 1, 'descr' => 'UnknownCard'],
-            'brandMismatch' => ['value' => 11, 'generic' => 1, 'descr' => 'BrandMismatch'],
-            'systemMismatch' => ['value' => 12, 'generic' => 1, 'descr' => 'SystemMismatch'],
-            'cardTypeMismatch' => ['value' => 13, 'generic' => 1, 'descr' => 'cardTypeMismatch'],
-        ];
-
         $sensors = new Collection;
+        $cards = SnmpQuery::enumStrings()->numericIndex()->walk([
+            'L-AM3440-A-Private::ccSlotIndex',
+            'L-AM3440-A-Private::ccModelType',
+        ])->throwIfConnectionError()->valuesByIndex();
 
-        foreach (SnmpQuery::enumStrings()->numericIndex()->walk('L-AM3440-A-Private::slotModelTable')->throwIfConnectionError()->valuesByIndex() as $index => $slot) {
-            if (! isset($slot['L-AM3440-A-Private::ccSlotIndex'], $slot['L-AM3440-A-Private::ccCardState'])) {
+        foreach (SnmpQuery::numericIndex()->walk('L-AM3440-A-Private::ccCardState')->throwIfConnectionError()->pluck() as $index => $state) {
+            $name = $cards[$index]['L-AM3440-A-Private::ccSlotIndex'] ?? null;
+            if ($name === null) {
                 continue;
             }
-
-            $name = $slot['L-AM3440-A-Private::ccSlotIndex'];
-            $state = $slot['L-AM3440-A-Private::ccCardState'];
 
             $sensors->push(new Sensor([
                 'sensor_class' => 'state',
                 'sensor_oid' => ".1.3.6.1.4.1.823.34441.1.9.1.9.$index",
                 'sensor_index' => $name,
                 'sensor_type' => 'ccCardState',
-                'sensor_descr' => $name . ' (' . ($slot['L-AM3440-A-Private::ccModelType'] ?? '') . ')',
-                'sensor_current' => $states[$state]['value'] ?? $state,
+                'sensor_descr' => $name . ' (' . ($cards[$index]['L-AM3440-A-Private::ccModelType'] ?? '') . ')',
+                'sensor_current' => $state,
                 'group' => 'Line cards',
-            ])->withStates($states));
+            ])->withStates([
+                StateTranslation::define('Empty', 1, Severity::Unknown),
+                StateTranslation::define('Initializing', 2, Severity::Warning),
+                StateTranslation::define('Working', 3, Severity::Ok),
+                StateTranslation::define('Unplugged', 4, Severity::Warning),
+                StateTranslation::define('Failed', 5, Severity::Error),
+                StateTranslation::define('UnknownCard', 6, Severity::Warning),
+                StateTranslation::define('BrandMismatch', 11, Severity::Warning),
+                StateTranslation::define('SystemMismatch', 12, Severity::Warning),
+                StateTranslation::define('cardTypeMismatch', 13, Severity::Warning),
+            ]));
         }
 
         return $sensors;
