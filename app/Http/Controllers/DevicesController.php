@@ -2,10 +2,12 @@
 
 namespace App\Http\Controllers;
 
+use App\Facades\LibrenmsConfig;
 use App\Models\Device;
 use App\Models\DeviceGroup;
 use App\Models\Location;
 use App\Models\PollerGroup;
+use App\Models\Secret;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -66,11 +68,11 @@ class DevicesController extends Controller
             'graph' => $graph,
             'detailed' => $view === 'detail',
             'devices' => $devices,
-            'deviceGraphs' => $devices->map(function (Device $device) use ($graphTemplate) {
+            'deviceGraphs' => $devices->map(function (Device $device) use ($graphTemplate): array {
                 $graph = array_merge($graphTemplate, ['device' => $device->device_id]);
 
                 return [
-                    'link' => Url::graphPageUrl($graph['type'], Arr::except($graph, ['height', 'width', 'legend', 'title'])),
+                    'link' => route('graphs', Arr::except($graph, ['height', 'width', 'legend', 'title'])),
                     'graphTag' => Url::lazyGraphTag($graph, 'tw:w-full tw:h-auto'),
                     'deviceLinkOptions' => ['device_id' => $device->device_id, 'params' => ['type' => $graph['type']]],
                 ];
@@ -209,12 +211,29 @@ class DevicesController extends Controller
             ];
         }
 
+        if ($request->user()->can('viewAny', Secret::class)) {
+            $fields[] = [
+                'key' => 'secrets.secret_id',
+                'label' => __('Secret'),
+                'type' => 'select',
+                'endpoint' => route('ajax.select.secret'),
+            ];
+        }
+
         if ($request->user()->can('viewAny', PollerGroup::class)) {
             $fields[] = [
                 'key' => 'poller_group',
                 'label' => __('device.edit.poller_group'),
                 'type' => 'select',
                 'endpoint' => route('ajax.select.poller-group'),
+            ];
+        }
+
+        if (LibrenmsConfig::get('nvd.enabled') && $request->user()->can('vulnerability.view')) {
+            $fields[] = [
+                'key' => 'cves.cve_id',
+                'label' => __('CVE'),
+                'type' => 'text',
             ];
         }
 
@@ -294,7 +313,7 @@ class DevicesController extends Controller
             }
         }
 
-        if (! empty($filters)) {
+        if ($filters !== []) {
             $request->merge(['filter' => array_merge($request->input('filter', []), $filters)]);
         }
 

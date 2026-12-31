@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * QueryBuilderTest.php
  *
@@ -26,6 +28,7 @@
 
 namespace LibreNMS\Tests\Unit;
 
+use LibreNMS\Alerting\QueryBuilderFilter;
 use LibreNMS\Alerting\QueryBuilderFluentParser;
 use LibreNMS\Tests\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -37,9 +40,27 @@ final class QueryBuilderTest extends TestCase
     public function testHasQueryData(): void
     {
         $this->assertNotEmpty(
-            $this->loadQueryData(),
+            self::loadQueryData(),
             'Could not load query builder test data from ' . self::$data_file
         );
+    }
+
+    public function testFieldPickersHideInternalTablesAndKeepMonitoringFields(): void
+    {
+        foreach (['alert', 'group'] as $type) {
+            $fields = array_column(new QueryBuilderFilter($type)->jsonSerialize(), 'id');
+
+            $this->assertNotContains('secrets.data', $fields, $type);
+            $this->assertNotContains('users.password', $fields, $type);
+            $this->assertNotContains('sessions.payload', $fields, $type);
+            $this->assertNotContains('alert_faults.state', $fields, $type);
+            $this->assertContains('devices.hostname', $fields, $type);
+            $this->assertContains('device_polling_methods.last_check_successful', $fields, $type);
+            $this->assertContains('device_groups.name', $fields, $type);
+            $this->assertContains('service_templates.name', $fields, $type);
+            $this->assertContains('eventlog.message', $fields, $type);
+            $this->assertContains('syslog.msg', $fields, $type);
+        }
     }
 
     /**
@@ -60,6 +81,9 @@ final class QueryBuilderTest extends TestCase
         $this->assertEquals($query[1], $qbq->getBindings(), 'Fluent bindings do not match');
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     public static function loadQueryData(): array
     {
         $data = file_get_contents(self::basePath(self::$data_file));

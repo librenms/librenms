@@ -25,16 +25,18 @@
 
 namespace LibreNMS\Alert\Transport;
 
+use LibreNMS\Alert\AlertData;
 use LibreNMS\Alert\Transport;
 use LibreNMS\Enum\AlertState;
 use LibreNMS\Exceptions\AlertTransportDeliveryException;
+use LibreNMS\Interfaces\Alert\AlertTransport;
 use LibreNMS\Util\Http;
 
-class Hipchat extends Transport
+class Hipchat extends Transport implements AlertTransport
 {
     protected string $name = 'HipChat';
 
-    public function deliverAlert(array $alert_data): bool
+    public function deliver(AlertData $alert_data): bool
     {
         $options = $this->parseUserOptions($this->config['hipchat-options'] ?? '');
 
@@ -50,15 +52,15 @@ class Hipchat extends Transport
         $version = str_contains((string) $url, 'v2') ? 2 : 1;
 
         // Generate our URL from the base URL + room_id and the auth token if the version is 2.
-        if ($version == 2) {
+        if ($version === 2) {
             $url .= '/' . urlencode((string) $this->config['hipchat-room-id']) . '/notification';
         }
 
         // Sane default of making the message color green if the message indicates
         // that the alert recovered.   If it rebooted, make it yellow.
-        if ($alert_data['state'] == AlertState::RECOVERED) {
+        if ($alert_data->state == AlertState::RECOVERED) {
             $color = 'green';
-        } elseif (str_contains((string) $alert_data['msg'], 'rebooted')) {
+        } elseif (str_contains((string) $alert_data->msg, 'rebooted')) {
             $color = 'yellow';
         } elseif (empty($options['color']) || $options['color'] == 'u') {
             $color = 'red';
@@ -67,19 +69,19 @@ class Hipchat extends Transport
         }
 
         $data = [
-            'message' => $alert_data['msg'],
+            'message' => $alert_data->msg,
             'from' => $this->config['hipchat-from-name'] ?: 'LibreNMS',
             'color' => $color,
             'notify' => $options['notify'] ?? '1',
             'message_format' => $options['message_format'] ?: 'text',
         ];
-        if ($version == 1) {
+        if ($version === 1) {
             $data['room_id'] = $this->config['hipchat-room-id'];
         }
 
         $client = Http::client();
 
-        if ($version == 2) {
+        if ($version === 2) {
             $client->withToken($options['auth_token']);
         }
 

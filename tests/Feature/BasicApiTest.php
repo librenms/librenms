@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * BasicApiTest.php
  *
@@ -30,17 +32,85 @@ use App\Facades\LibrenmsConfig;
 use App\Models\AlertRule;
 use App\Models\Device;
 use App\Models\DeviceGroup;
+use App\Models\DevicePollingMethod;
 use App\Models\Location;
+use App\Models\Secret;
 use App\Models\User;
 use App\Models\Vminfo;
 use App\Models\WirelessSensor;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Http;
+use LibreNMS\Enum\PollingMethodType;
+use LibreNMS\Enum\SecretType;
 use LibreNMS\Tests\DBTestCase;
 
 final class BasicApiTest extends DBTestCase
 {
     use DatabaseTransactions;
+
+    public function testSearchOxidizedConfigs(): void
+    {
+        LibrenmsConfig::set('oxidized.enabled', true);
+        LibrenmsConfig::set('oxidized.url', 'http://oxidized.test');
+        $user = User::factory()->admin()->create(['enabled' => 1]);
+        $token = $user->createToken('test');
+        $nodes = [['node' => 'router.example.com', 'full_name' => 'core/router.example.com']];
+        Http::preventStrayRequests();
+        Http::fake(['oxidized.test/nodes/conf_search?format=json' => Http::response($nodes)]);
+
+        $this->json('GET', '/api/v0/oxidized/config/search/hostname', [], ['X-Auth-Token' => $token->plainTextToken])
+            ->assertOk()
+            ->assertJsonPath('status', 'ok')
+            ->assertJsonPath('nodes', $nodes)
+            ->assertJsonPath('count', 1);
+
+        Http::assertSent(fn ($request): bool => $request->method() === 'POST'
+            && $request['search_in_conf_textbox'] === 'hostname');
+    }
+
+    public function testSearchOxidizedConfigsReturns404WithoutData(): void
+    {
+        LibrenmsConfig::set('oxidized.enabled', true);
+        LibrenmsConfig::set('oxidized.url', 'http://oxidized.test');
+        $user = User::factory()->admin()->create(['enabled' => 1]);
+        $token = $user->createToken('test');
+        Http::preventStrayRequests();
+        Http::fake(['oxidized.test/nodes/conf_search?format=json' => Http::response([])]);
+
+        $this->json('GET', '/api/v0/oxidized/config/search/hostname', [], ['X-Auth-Token' => $token->plainTextToken])
+            ->assertNotFound()
+            ->assertJsonPath('status', 'error')
+            ->assertJsonPath('message', 'Received no data from Oxidized');
+
+        Http::assertSentCount(1);
+    }
+
+    public function testListOxidizedWithLocationMapAndDeviceWithoutLocation(): void
+    {
+        LibrenmsConfig::set('oxidized.group_support', true);
+        LibrenmsConfig::set('oxidized.maps', [
+            'group' => [
+                'location' => [
+                    ['match' => 'Server Room A', 'value' => 'server-room'],
+                ],
+            ],
+        ]);
+        $user = User::factory()->admin()->create();
+        $token = $user->createToken('test');
+        $location = Location::factory()->create(['location' => 'Server Room A']);
+        Device::factory()->create(['hostname' => 'with-location.example.com', 'location_id' => $location->id]);
+        Device::factory()->create(['hostname' => 'without-location.example.com', 'location_id' => null]);
+
+        $nodes = $this->json('GET', '/api/v0/oxidized', [], ['X-Auth-Token' => $token->plainTextToken])
+            ->assertOk()
+            ->collect()
+            ->keyBy('hostname');
+
+        $this->assertSame('server-room', $nodes['with-location.example.com']['group'] ?? null);
+        $this->assertArrayHasKey('without-location.example.com', $nodes);
+        $this->assertArrayNotHasKey('group', $nodes['without-location.example.com']);
+    }
 
     public function testListDevices(): void
     {
@@ -60,6 +130,26 @@ final class BasicApiTest extends DBTestCase
         $this->assertSame($device->hostname, $deviceData['hostname']);
         $this->assertSame((int) $device->status, (int) $deviceData['status']);
         $this->assertIsInt($deviceData['status']);
+    }
+
+    public function testDeviceDatesIncludeTimezone(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->admin()->create();
+        $token = $user->createToken('test');
+        $device = Device::factory()->create([
+            'last_polled' => '2026-10-20 06:32:01',
+            'last_discovered' => '2026-10-20 06:30:00',
+        ]);
+
+        $headers = ['X-Auth-Token' => $token->plainTextToken];
+        $res = $this->json('GET', "/api/v0/devices/{$device->hostname}", [], $headers);
+        $res->assertStatus(200);
+
+        // Dates must carry their zone so clients don't have to guess the server's timezone.
+        $this->assertSame($device->last_polled->toISOString(), $res->json('devices.0.last_polled'));
+        $this->assertSame($device->last_discovered->toISOString(), $res->json('devices.0.last_discovered'));
+        $this->assertStringEndsWith('Z', $res->json('devices.0.last_polled'));
     }
 
     public function testListDevicesWithParentsShape(): void
@@ -114,7 +204,7 @@ final class BasicApiTest extends DBTestCase
         /** @var User $user */
         $user = User::factory()->admin()->create();
         $token = $user->createToken('test');
-        $device = Device::factory()->create();
+        Device::factory()->create();
 
         [$id, $secret] = explode('|', $token->plainTextToken, 2);
 
@@ -143,6 +233,19 @@ final class BasicApiTest extends DBTestCase
         $this->json('GET', "/api/v0/devices?api_token={$token->plainTextToken}")
             ->assertStatus(200)
             ->assertJsonPath('status', 'ok');
+
+        auth()->forgetGuards();
+
+        // Test with HTTP Basic auth password
+        $this->json('GET', '/api/v0/devices', [], ['Authorization' => 'Basic ' . base64_encode("X-Auth-Token:{$token->plainTextToken}")])
+            ->assertStatus(200)
+            ->assertJsonPath('status', 'ok');
+
+        auth()->forgetGuards();
+
+        // Test with invalid HTTP Basic auth password
+        $this->json('GET', '/api/v0/devices', [], ['Authorization' => 'Basic ' . base64_encode('X-Auth-Token:invalid')])
+            ->assertStatus(401);
 
         auth()->forgetGuards();
 
@@ -301,7 +404,7 @@ final class BasicApiTest extends DBTestCase
 
     public function testV1OnlyAcceptsBearerToken(): void
     {
-        \App\Facades\LibrenmsConfig::set('api.v1.enabled', true);
+        LibrenmsConfig::set('api.v1.enabled', true);
 
         /** @var User $user */
         $user = User::factory()->admin()->create();
@@ -321,6 +424,12 @@ final class BasicApiTest extends DBTestCase
 
         // Query parameter api_token should be rejected on v1
         $this->json('GET', "/api/v1/system?api_token={$token->plainTextToken}")
+            ->assertStatus(401);
+
+        auth()->forgetGuards();
+
+        // HTTP Basic auth password should be rejected on v1
+        $this->json('GET', '/api/v1/system', [], ['Authorization' => 'Basic ' . base64_encode("X-Auth-Token:{$token->plainTextToken}")])
             ->assertStatus(401);
     }
 
@@ -494,6 +603,33 @@ final class BasicApiTest extends DBTestCase
             ->assertJsonPath('devices.0.hostname', 'alpha.domain.local');
     }
 
+    public function testDeviceResponseDoesNotLeakSecrets(): void
+    {
+        $device = Device::factory()->create(['hostname' => 'secret-device.domain.local']);
+        $secret = Secret::create([
+            'description' => 'API test secret',
+            'secret_type' => SecretType::SnmpV3,
+            'data' => ['authlevel' => 'authPriv', 'authname' => 'user', 'authpass' => 'auth-secret', 'cryptopass' => 'crypto-secret'],
+        ]);
+        DevicePollingMethod::factory()->create([
+            'device_id' => $device->device_id,
+            'method_type' => PollingMethodType::Snmp,
+            'secret_id' => $secret->id,
+        ]);
+
+        /** @var User $normalUser */
+        $normalUser = User::factory()->create();
+        $normalUser->assignRole('user');
+        $normalUser->devicesOwned()->attach($device->device_id);
+        \App\Facades\Permissions::invalidateCache();
+        $normalToken = $normalUser->createToken('normal');
+
+        $this->json('GET', "/api/v0/devices/{$device->device_id}", [], ['X-Auth-Token' => $normalToken->plainTextToken])
+            ->assertStatus(200)
+            ->assertDontSee('auth-secret')
+            ->assertDontSee('crypto-secret');
+    }
+
     public function testAddDeviceValidationAndCreation(): void
     {
         /** @var User $admin */
@@ -531,7 +667,97 @@ final class BasicApiTest extends DBTestCase
         $this->assertSame('ping-host.test.local', $addedDeviceData['hostname']);
         $this->assertSame('ping', $addedDeviceData['os']);
 
-        $this->assertDatabaseHas('devices', ['hostname' => 'ping-host.test.local', 'os' => 'ping', 'snmp_disable' => 1]);
+        $this->assertDatabaseHas('devices', ['hostname' => 'ping-host.test.local', 'os' => 'ping']);
+        $this->assertDatabaseMissing('device_polling_methods', ['device_id' => $addedDeviceData['device_id'], 'method_type' => 'snmp']);
+        $this->assertDatabaseHas('device_polling_methods', ['device_id' => $addedDeviceData['device_id'], 'method_type' => 'icmp', 'enabled' => 1]);
+
+        // Forced SNMP add without credentials or default credentials
+        LibrenmsConfig::set('snmp.default_credentials', []);
+        $this->json('POST', '/api/v0/devices', [
+            'hostname' => 'snmp-host.test.local',
+            'force_add' => 1,
+        ], ['X-Auth-Token' => $token->plainTextToken])
+            ->assertStatus(400)
+            ->assertJsonPath('message', trans('exceptions.missing_secret', ['method' => PollingMethodType::Snmp->label()]));
+        $this->assertDatabaseMissing('devices', ['hostname' => 'snmp-host.test.local']);
+    }
+
+    public function testAddDeviceValidatesSnmpSettings(): void
+    {
+        /** @var User $admin */
+        $admin = User::factory()->admin()->create();
+        $token = $admin->createToken('test');
+
+        foreach (['port_association_mode' => 'ifname', 'transport' => 'sctp', 'port' => 70000] as $key => $value) {
+            $this->json('POST', '/api/v0/devices', [
+                'hostname' => 'invalid-settings.test.local',
+                'community' => 'public',
+                'force_add' => 1,
+                $key => $value,
+            ], ['X-Auth-Token' => $token->plainTextToken])
+                ->assertStatus(422);
+        }
+        $this->assertDatabaseMissing('devices', ['hostname' => 'invalid-settings.test.local']);
+
+        // the legacy id format is still accepted
+        $res = $this->json('POST', '/api/v0/devices', [
+            'hostname' => 'legacy-mode.test.local',
+            'community' => 'public',
+            'force_add' => 1,
+            'port_association_mode' => 2,
+            'transport' => 'tcp',
+        ], ['X-Auth-Token' => $token->plainTextToken]);
+        $res->assertStatus(200);
+
+        $device = Device::findOrFail($res->json('devices.0.device_id'));
+        $settings = $device->pollingMethod(PollingMethodType::Snmp)->settings;
+        $this->assertSame('ifName', $settings['port_association_mode']);
+        $this->assertSame('tcp', $settings['transport']);
+    }
+
+    public function testDeviceWithoutPollingMethodsReportsSnmpDisabled(): void
+    {
+        /** @var User $admin */
+        $admin = User::factory()->admin()->create();
+        $token = $admin->createToken('test');
+        $device = Device::factory()->create(['hostname' => 'no-methods.domain.local']);
+        $this->assertTrue($device->pollingMethods()->doesntExist());
+
+        $this->json('GET', "/api/v0/devices/{$device->hostname}", [], ['X-Auth-Token' => $token->plainTextToken])
+            ->assertStatus(200)
+            ->assertJsonPath('devices.0.community', null)
+            ->assertJsonPath('devices.0.snmpver', null)
+            ->assertJsonPath('devices.0.port', null)
+            ->assertJsonPath('devices.0.snmp_disable', 1);
+    }
+
+    public function testListDevicesWithAnUndecryptableSecret(): void
+    {
+        /** @var User $admin */
+        $admin = User::factory()->admin()->create();
+        $token = $admin->createToken('test');
+
+        $broken = Device::factory()->create(['hostname' => 'a-broken.domain.local']);
+        $brokenSecret = Secret::factory()->create(['secret_type' => SecretType::SnmpCommunity]);
+        \DB::table('secrets')->where('id', $brokenSecret->id)->update(['data' => 'encrypted-with-another-key']);
+        DevicePollingMethod::factory()->create(['device_id' => $broken->device_id, 'method_type' => PollingMethodType::Snmp, 'secret_id' => $brokenSecret->id, 'settings' => ['port' => 1161]]);
+
+        $working = Device::factory()->create(['hostname' => 'b-working.domain.local']);
+        $workingSecret = Secret::factory()->create(['secret_type' => SecretType::SnmpCommunity, 'data' => ['community' => 'public']]);
+        DevicePollingMethod::factory()->create(['device_id' => $working->device_id, 'method_type' => PollingMethodType::Snmp, 'secret_id' => $workingSecret->id]);
+
+        $res = $this->json('GET', '/api/v0/devices', ['order' => 'hostname'], ['X-Auth-Token' => $token->plainTextToken])
+            ->assertStatus(200)
+            ->assertJsonPath('count', 2);
+
+        $devices = collect($res->json('devices'))->keyBy('hostname');
+        $this->assertNull($devices['a-broken.domain.local']['community']); // credentials are left out
+        $this->assertSame('v2c', $devices['a-broken.domain.local']['snmpver']); // the version is not encrypted
+        $this->assertSame(1161, $devices['a-broken.domain.local']['port']); // settings are not encrypted
+        $this->assertSame('v2c', $devices['b-working.domain.local']['snmpver']);
+        $this->assertSame('public', $devices['b-working.domain.local']['community']);
+        $this->assertNull($devices['b-working.domain.local']['authlevel']); // no v3 values for a v2c device
+        $this->assertNull($devices['b-working.domain.local']['authalgo']);
     }
 
     public function testDelDevice(): void
@@ -659,6 +885,31 @@ final class BasicApiTest extends DBTestCase
 
             $this->assertSame('renamed.example.com', $device->fresh()->hostname);
             $this->assertDirectoryExists($rrd_dir . '/renamed.example.com');
+        } finally {
+            File::deleteDirectory($rrd_dir);
+        }
+    }
+
+    public function testRenameDeviceWithoutRrdDirectoryReportsSuccess(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->admin()->create();
+        $token = $user->createToken('test');
+        $device = Device::factory()->create();
+
+        // rrd_dir exists, but the device has no RRD folder (e.g. disabled, never polled)
+        $rrd_dir = sys_get_temp_dir() . '/librenms-rename-' . uniqid();
+        mkdir($rrd_dir, 0777, true);
+        LibrenmsConfig::set('rrd_dir', $rrd_dir);
+
+        try {
+            $this->json('PATCH', "/api/v0/devices/{$device->device_id}/rename/renamed.example.com", [], ['X-Auth-Token' => $token->plainTextToken])
+                ->assertStatus(200)
+                ->assertJsonPath('status', 'ok')
+                ->assertJsonPath('message', 'Device has been renamed');
+
+            $this->assertSame('renamed.example.com', $device->fresh()->hostname);
+            $this->assertDirectoryDoesNotExist($rrd_dir . '/renamed.example.com');
         } finally {
             File::deleteDirectory($rrd_dir);
         }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'errors' => [
         'db_connect' => '데이터베이스 연결에 실패했습니다. 데이터베이스 서비스가 실행 중인지, 연결 설정을 확인하세요.',
@@ -24,7 +26,7 @@ return [
         'arguments' => [
             'search' => '설정 이름 또는 설명으로 설정 항목을 검색합니다.',
         ],
-        'not_found' => '\':search\'에 해당하는 설정을 찾을 수 없습니다.',
+        'not_found' => "':search'에 해당하는 설정을 찾을 수 없습니다.",
     ],
     'config:set' => [
         'description' => '설정 값을 지정하거나 해제합니다.',
@@ -72,8 +74,6 @@ return [
             'file' => 'LibreNMS에 추가하거나 업데이트할 snmprec 파일의 이름(기본 이름만). 파일을 지정하지 않으면 장비가 추가되거나 업데이트되지 않습니다.',
         ],
         'options' => [
-            'multiple' => 'snmpsim 대신 커뮤니티 이름을 호스트명으로 사용합니다.',
-            'remove' => '중단 후 장비를 삭제합니다.',
         ],
         'added' => '장비 :hostname (:id)이 추가되었습니다.',
         'exit' => '중단하려면 Ctrl-C를 누르세요.',

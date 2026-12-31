@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Models\Device;
@@ -9,7 +11,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use LibreNMS\Tests\TestCase;
 use Spatie\Permission\Models\Role;
 
-class TnmsneTabTest extends TestCase
+final class TnmsneTabTest extends TestCase
 {
     use DatabaseTransactions;
 
@@ -37,7 +39,7 @@ class TnmsneTabTest extends TestCase
         ]);
 
         $this->actingAs($this->admin())
-            ->get(route('device', ['device' => $device, 'tab' => 'tnmsne']))
+            ->get(route('device.tnmsne', ['device' => $device]))
             ->assertOk()
             ->assertSee('Coriant NE Hardware')
             ->assertSee('tnmsne')
@@ -53,7 +55,7 @@ class TnmsneTabTest extends TestCase
         $user->assignRole('user');
 
         $this->actingAs($user)
-            ->get(route('device', ['device' => $device, 'tab' => 'tnmsne']))
+            ->get(route('device.tnmsne', ['device' => $device]))
             ->assertForbidden();
     }
 }

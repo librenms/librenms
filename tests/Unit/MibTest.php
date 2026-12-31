@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * MibTest.php
  *
@@ -37,9 +39,6 @@ use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use SplFileInfo;
 
-/**
- * Class MibTest
- */
 final class MibTest extends TestCase
 {
     /**
@@ -68,10 +67,7 @@ final class MibTest extends TestCase
     #[DataProvider('mibFiles')]
     public function testDuplicateMibs($path, $file, $mib_name): void
     {
-        global $console_color;
-
         $file_path = "$path/$file";
-        $highligted_mib = $console_color->convert("%r$mib_name%n");
 
         static $existing_mibs;
         $existing_mibs ??= [];
@@ -79,7 +75,7 @@ final class MibTest extends TestCase
         if (isset($existing_mibs[$mib_name])) {
             $existing_mibs[$mib_name][] = $file_path;
 
-            $this->fail("$highligted_mib has duplicates: " . implode(', ', $existing_mibs[$mib_name]));
+            $this->fail("$file_path has duplicates: " . implode(', ', $existing_mibs[$mib_name]));
         } else {
             $existing_mibs[$mib_name] = [$file_path];
         }
@@ -96,11 +92,8 @@ final class MibTest extends TestCase
     #[DataProvider('mibFiles')]
     public function testMibNameMatches($path, $file, $mib_name): void
     {
-        global $console_color;
-
         $file_path = "$path/$file";
-        $highlighted_file = $console_color->convert("%r$file_path%n");
-        $this->assertEquals($mib_name, $file, "$highlighted_file should be named $mib_name");
+        $this->assertEquals($mib_name, $file, "$file_path should be named $mib_name");
     }
 
     /**
@@ -114,14 +107,10 @@ final class MibTest extends TestCase
     #[DataProvider('mibFiles')]
     public function testMibContents($path, $file, $mib_name): void
     {
-        global $console_color;
-        $file_path = "$path/$file";
-        $highlighted_file = $console_color->convert("%r$file_path%n");
-
         $output = shell_exec('snmptranslate -M +' . LibrenmsConfig::get('mib_dir') . ":$path -m +$mib_name SNMPv2-MIB::system 2>&1");
         $errors = str_replace("SNMPv2-MIB::system\n", '', $output);
 
-        $this->assertEmpty($errors, "$highlighted_file has errors!\n$errors");
+        $this->assertEmpty($errors, "$path/$file has errors!\n$errors");
     }
 
     /**
@@ -135,7 +124,7 @@ final class MibTest extends TestCase
         $mib_base = self::basePath('mibs');
         $install_dir = self::basePath();
 
-        return DataProviderCache::remember('mib_files', $mib_base, function () use ($mib_base, $install_dir) {
+        return DataProviderCache::remember('mib_files', $mib_base, function () use ($mib_base, $install_dir): array {
             $file_list = [];
             foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator($mib_base)) as $file) {
                 /** @var SplFileInfo $file */
@@ -156,21 +145,19 @@ final class MibTest extends TestCase
 
     /**
      * Data provider: returns all MIB directories (main dir + subdirectories)
-     *
-     * @return array
      */
     public static function mibDirs(): array
     {
         $mib_base = self::basePath('mibs');
 
-        return DataProviderCache::remember('mib_dirs', $mib_base, function () use ($mib_base) {
+        return DataProviderCache::remember('mib_directories', $mib_base, function () use ($mib_base): array {
             $dirs = glob($mib_base . '/*', GLOB_ONLYDIR);
             array_unshift($dirs, $mib_base);
 
             $final_list = [];
             foreach ($dirs as $dir) {
                 $relative_dir = ltrim(str_replace($mib_base, '', $dir), '/');
-                $final_list[$relative_dir] = [$dir];
+                $final_list[$relative_dir ?: 'mibs'] = [$dir]; // data provider keys must not be empty
             }
 
             return $final_list;

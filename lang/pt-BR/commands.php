@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'errors' => [
         'db_connect' => 'Falha ao conectar ao banco de dados. Verifique se o serviço de banco de dados está em execução e as configurações de conexão.',
@@ -64,8 +66,6 @@ return [
             'file' => 'O nome do arquivo (apenas o nome base) do arquivo snmprec para atualizar ou adicionar ao LibreNMS. Se o arquivo não for especificado, nenhum dispositivo será adicionado ou atualizado.',
         ],
         'options' => [
-            'multiple' => 'Usar nome da comunidade para o nome do host em vez de snmpsim',
-            'remove' => 'Remover o dispositivo após parar',
         ],
         'added' => 'Dispositivo :hostname (:id) adicionado',
         'exit' => 'Ctrl-C para parar',

@@ -42,6 +42,29 @@ modules:
                         - { value: 1, generic: 1, descr: Nofix }
                         - { value: 2, generic: 0, descr: Fix2d }
                         - { value: 3, generic: 0, descr: Fix3d }
+                -
+                    oid: UBNT-AFLTU-MIB::afLTUStationTable
+                    value: UBNT-AFLTU-MIB::afLTUStaTxRate
+                    num_oid: '.1.3.6.1.4.1.41112.1.10.1.4.1.1.{{ $index }}'
+                    index: 1
+                    descr: 'TX Modulation Rate'
+                    state_name: afLTUStaTxRate
+                    states: &modulation_rates
+                        - { value: 1, descr: '1X (QPSK+SFBC)', generic: 2 }
+                        - { value: 2, descr: '2X (QPSK)', generic: 2 }
+                        - { value: 4, descr: '4X (16QAM)', generic: 1 }
+                        - { value: 6, descr: '6X (64QAM)', generic: 1 }
+                        - { value: 8, descr: '8X (256QAM)', generic: 0 }
+                        - { value: 10, descr: '10X (1024QAM)', generic: 0 }
+                        - { value: 12, descr: '12X (4096QAM)', generic: 0 }
+                -
+                    oid: UBNT-AFLTU-MIB::afLTUStationTable
+                    value: UBNT-AFLTU-MIB::afLTUStaRxRate
+                    num_oid: '.1.3.6.1.4.1.41112.1.10.1.4.1.2.{{ $index }}'
+                    index: 2
+                    descr: 'RX Modulation Rate'
+                    state_name: afLTUStaRxRate
+                    states: *modulation_rates
         count:
             data:
                 -

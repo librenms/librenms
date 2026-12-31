@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * DiscordTest.php
  *
@@ -53,9 +55,9 @@ final class DiscordTest extends TestCase
         /** @var Device $mock_device */
         $mock_device = Device::factory()->make(['hostname' => 'my-hostname.com']);
 
-        $transport->deliverAlert(AlertData::testData($mock_device));
+        $transport->deliver(AlertData::testData($mock_device));
 
-        Http::assertSent(function (Request $request) {
+        Http::assertSent(function (Request $request): bool {
             assertEquals('https://discord.com/api/webhooks/number/id', $request->url());
             assertEquals('POST', $request->method());
             assertEquals('application/json', $request->header('Content-Type')[0]);
@@ -63,7 +65,7 @@ final class DiscordTest extends TestCase
                 [
                     'embeds' => [
                         [
-                            'title' => '#000 Testing transport from LibreNMS',
+                            'title' => '#0 Testing transport from LibreNMS',
                             'color' => 16711680,
                             'description' => 'This is a test alert',
                             'fields' => [],
@@ -95,9 +97,9 @@ final class DiscordTest extends TestCase
         /** @var Device $mock_device */
         $mock_device = Device::factory()->make(['hostname' => 'my-hostname.com']);
 
-        $transport->deliverAlert(AlertData::testData($mock_device));
+        $transport->deliver(AlertData::testData($mock_device));
 
-        Http::assertSent(function (Request $request) {
+        Http::assertSent(function (Request $request): bool {
             assertEquals('https://discord.com/api/webhooks/number/id', $request->url());
             assertEquals('POST', $request->method());
             assertEquals('application/json', $request->header('Content-Type')[0]);
@@ -105,7 +107,7 @@ final class DiscordTest extends TestCase
                 [
                     'embeds' => [
                         [
-                            'title' => '#000 Testing transport from LibreNMS',
+                            'title' => '#0 Testing transport from LibreNMS',
                             'color' => 16711680,
                             'description' => 'This is a test alert',
                             'fields' => [],
@@ -137,9 +139,9 @@ final class DiscordTest extends TestCase
         /** @var Device $mock_device */
         $mock_device = Device::factory()->make(['hostname' => 'my-hostname.com']);
 
-        $transport->deliverAlert(AlertData::testData($mock_device));
+        $transport->deliver(AlertData::testData($mock_device));
 
-        Http::assertSent(function (Request $request) {
+        Http::assertSent(function (Request $request): bool {
             assertEquals('https://discord.com/api/webhooks/number/id', $request->url());
             assertEquals('POST', $request->method());
             assertEquals('application/json', $request->header('Content-Type')[0]);
@@ -147,7 +149,7 @@ final class DiscordTest extends TestCase
                 [
                     'embeds' => [
                         [
-                            'title' => '#000 Testing transport from LibreNMS',
+                            'title' => '#0 Testing transport from LibreNMS',
                             'color' => 16711680,
                             'description' => 'This is a test alert',
                             'fields' => [
@@ -184,13 +186,11 @@ final class DiscordTest extends TestCase
         /** @var Device $mock_device */
         $mock_device = Device::factory()->make(['hostname' => 'my-hostname.com']);
 
-        $alert_data = AlertData::testData($mock_device);
+        $alert_data = AlertData::testData($mock_device, ['msg' => 'This test alert should not have image <img class="librenms-graph" src="google.jpeg" /> or <h2>html tags</h2></br>']);
 
-        $alert_data['msg'] = 'This test alert should not have image <img class="librenms-graph" src="google.jpeg" /> or <h2>html tags</h2></br>';
+        $transport->deliver($alert_data);
 
-        $transport->deliverAlert($alert_data);
-
-        Http::assertSent(function (Request $request) {
+        Http::assertSent(function (Request $request): bool {
             assertEquals($request->url(), 'https://discord.com/api/webhooks/number/id');
             assertEquals($request->method(), 'POST');
             assertEquals($request->header('Content-Type')[0], 'application/json');
@@ -200,7 +200,7 @@ final class DiscordTest extends TestCase
                     'content' => 'This is a text',
                     'embeds' => [
                         [
-                            'title' => '#000 Testing transport from LibreNMS',
+                            'title' => '#0 Testing transport from LibreNMS',
                             'color' => 16711680,
                             'description' => 'This test alert should not have image [Image 1] or html tags',
                             'fields' => [

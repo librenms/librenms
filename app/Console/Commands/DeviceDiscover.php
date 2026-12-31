@@ -50,15 +50,19 @@ class DeviceDiscover extends LnmsCommand
     public function __construct()
     {
         parent::__construct();
-        $this->setAliases(['poller:discovery']); // TODO remove
         $this->addArgument('device spec', InputArgument::REQUIRED);
         $this->addOption('modules', 'm', InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY);
         $this->addOption('os', null, InputOption::VALUE_REQUIRED);
         $this->addOption('type', null, InputOption::VALUE_REQUIRED);
+        $this->addOption('dispatch', null, InputOption::VALUE_NONE);
     }
 
     public function handle(MeasurementManager $measurements): int
     {
+        if ($this->option('dispatch')) {
+            return $this->dispatchWork(poll: false, discover: true);
+        }
+
         try {
             $this->handleDebug();
 
@@ -78,8 +82,8 @@ class DeviceDiscover extends LnmsCommand
             $processor->run();
 
             return $processor->processResults($measurements, $this->getOutput());
-        } catch (QueryException $e) {
-            return $this->handleQueryException($e);
+        } catch (QueryException $queryException) {
+            return $this->handleQueryException($queryException);
         }
     }
 }

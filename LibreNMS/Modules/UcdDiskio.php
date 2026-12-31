@@ -26,6 +26,7 @@
 
 namespace LibreNMS\Modules;
 
+use App\Data\TimeSeries\MetricIdentity;
 use App\Facades\LibrenmsConfig;
 use App\Models\Device;
 use App\Models\DiskIo;
@@ -33,17 +34,18 @@ use App\Observers\ModuleModelObserver;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\DB\SyncsModels;
-use LibreNMS\Interfaces\Data\DataStorageInterface;
+use LibreNMS\Enum\PollingMethodType;
+use LibreNMS\Interfaces\Data\WriteInterface;
 use LibreNMS\Interfaces\Module;
 use LibreNMS\OS;
-use LibreNMS\Polling\ConnectivityHelper;
-use LibreNMS\Polling\ModuleStatus;
 use LibreNMS\RRD\RrdDefinition;
+use LibreNMS\Traits\RequiresPollingMethod;
 use SnmpQuery;
 
 class UcdDiskio implements Module
 {
     use SyncsModels;
+    use RequiresPollingMethod;
 
     /**
      * @inheritDoc
@@ -54,19 +56,11 @@ class UcdDiskio implements Module
     }
 
     /**
-     * @inheritDoc
+     * @return PollingMethodType[]
      */
-    public function shouldDiscover(OS $os, ModuleStatus $status, ConnectivityHelper $connectivity): bool
+    public function pollingMethods(Device $device): array
     {
-        return $status->isEnabled() && $connectivity->snmpIsAvailable();
-    }
-
-    /**
-     * @inheritDoc
-     */
-    public function shouldPoll(OS $os, ModuleStatus $status, ConnectivityHelper $connectivity): bool
-    {
-        return $status->isEnabled() && $connectivity->snmpIsAvailable();
+        return [PollingMethodType::Snmp];
     }
 
     /**
@@ -74,54 +68,33 @@ class UcdDiskio implements Module
      */
     public function discover(OS $os): void
     {
-        $this->poll($os);
+        $this->collectAndSyncDisks($os->getDevice());
     }
 
     /**
      * @inheritDoc
      */
-    public function poll(OS $os, ?DataStorageInterface $datastore = null): void
+    public function poll(OS $os, WriteInterface $datastore): void
     {
-        $oids = SnmpQuery::hideMib()->walk('UCD-DISKIO-MIB::diskIOTable')->table(1);
-        $ucddisk = new Collection;
+        $device = $os->getDevice();
+        $rrdDefinition = RrdDefinition::make()
+            ->addDataset('read', 'DERIVE', 0, 125000000000)
+            ->addDataset('written', 'DERIVE', 0, 125000000000)
+            ->addDataset('reads', 'DERIVE', 0, 125000000000)
+            ->addDataset('writes', 'DERIVE', 0, 125000000000);
 
-        foreach ($oids as $diskData) {
-            if (is_array($diskData)) { // invalid snmp response
-                if ($this->valid_disk($os, $diskData['diskIODevice']) &&
-                    ($diskData['diskIONRead'] > '0' || $diskData['diskIONWritten'] > '0')) {
-                    $ucddisk->push(new DiskIo([
-                        'diskio_index' => $diskData['diskIOIndex'],
-                        'diskio_descr' => $diskData['diskIODevice'],
-                    ]));
+        foreach ($this->collectAndSyncDisks($device) as $sample) {
+            $metric = new MetricIdentity('ucd_diskio', [
+                'hostname' => $device->hostname,
+                'descr' => $sample['name'],
+            ]);
 
-                    $tags = [
-                        'rrd_name' => ['ucd_diskio', $diskData['diskIODevice']],
-                        'rrd_def' => RrdDefinition::make()
-                            ->addDataset('read', 'DERIVE', 0, 125000000000)
-                            ->addDataset('written', 'DERIVE', 0, 125000000000)
-                            ->addDataset('reads', 'DERIVE', 0, 125000000000)
-                            ->addDataset('writes', 'DERIVE', 0, 125000000000),
-                        'descr' => $diskData['diskIODevice'],
-                    ];
-
-                    $fields = [
-                        'read' => $diskData['diskIONReadX'],
-                        'written' => $diskData['diskIONWrittenX'],
-                        'reads' => $diskData['diskIOReads'],
-                        'writes' => $diskData['diskIOWrites'],
-                    ];
-
-                    if ($datastore) {
-                        $datastore->put($os->getDeviceArray(), 'ucd_diskio', $tags, $fields);
-                    }
-                } else {
-                    Log::info('Skip Disk: ' . $diskData['diskIODevice']);
-                }
-            }
+            $datastore->write($metric->measurement, $sample['fields'], $metric->tags, [
+                'metric' => $metric,
+                'rrd_def' => $rrdDefinition,
+                'device' => $device,
+            ]);
         }
-
-        ModuleModelObserver::observe(\App\Models\DiskIo::class);
-        $this->syncModels($os->getDevice(), 'diskIo', $ucddisk);
     }
 
     /**
@@ -152,16 +125,69 @@ class UcdDiskio implements Module
         ];
     }
 
-    private function valid_disk($os, $disk): bool
+    /**
+     * @return list<array{name: string, fields: array{read: ?string, written: ?string, reads: ?string, writes: ?string}}>
+     */
+    private function collectAndSyncDisks(Device $device): array
     {
-        foreach (LibrenmsConfig::getCombined($os->getDevice()->os, 'bad_disk_regexp') as $bir) {
-            if (preg_match($bir . 'i', (string) $disk)) {
-                Log::debug('Ignored Disk: ' . $disk . ' (matched: ' . $bir . ')');
+        $rows = SnmpQuery::walk('UCD-DISKIO-MIB::diskIOTable')->table(1);
+        $ignoredDiskPatterns = LibrenmsConfig::getCombined($device->os, 'bad_disk_regexp');
+        $disks = new Collection;
+        $samples = [];
 
-                return false;
+        foreach ($rows as $row) {
+            if (! isset($row['UCD-DISKIO-MIB::diskIOIndex'], $row['UCD-DISKIO-MIB::diskIODevice'])) {
+                continue;
+            }
+
+            $bytesRead = $row['UCD-DISKIO-MIB::diskIONReadX']
+                ?? $row['UCD-DISKIO-MIB::diskIONRead']
+                ?? null;
+            $bytesWritten = $row['UCD-DISKIO-MIB::diskIONWrittenX']
+                ?? $row['UCD-DISKIO-MIB::diskIONWritten']
+                ?? null;
+            if ($this->isDiskIgnored($row['UCD-DISKIO-MIB::diskIODevice'], $ignoredDiskPatterns)
+                || ($bytesRead <= 0 && $bytesWritten <= 0)) {
+                Log::info('Skip Disk: ' . $row['UCD-DISKIO-MIB::diskIODevice']);
+
+                continue;
+            }
+
+            $disks->push(new DiskIo([
+                'diskio_index' => $row['UCD-DISKIO-MIB::diskIOIndex'],
+                'diskio_descr' => $row['UCD-DISKIO-MIB::diskIODevice'],
+            ]));
+
+            $samples[] = [
+                'name' => $row['UCD-DISKIO-MIB::diskIODevice'],
+                'fields' => [
+                    'read' => $bytesRead,
+                    'written' => $bytesWritten,
+                    'reads' => $row['UCD-DISKIO-MIB::diskIOReads'] ?? null,
+                    'writes' => $row['UCD-DISKIO-MIB::diskIOWrites'] ?? null,
+                ],
+            ];
+        }
+
+        ModuleModelObserver::observe(DiskIo::class);
+        $this->syncModels($device, 'diskIo', $disks);
+
+        return $samples;
+    }
+
+    /**
+     * @param  array<array-key, string>  $patterns
+     */
+    private function isDiskIgnored(string $name, array $patterns): bool
+    {
+        foreach ($patterns as $pattern) {
+            if (preg_match($pattern . 'i', $name)) {
+                Log::debug("Ignored Disk: $name (matched: $pattern)");
+
+                return true;
             }
         }
 
-        return true;
+        return false;
     }
 }

@@ -20,7 +20,7 @@ class Mni extends OS implements
      * Discover wireless tx or rx power. This is in dBm. Type is power.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array
+     * @return WirelessSensor[]
      */
     public function discoverWirelessPower(): array
     {
@@ -60,7 +60,7 @@ class Mni extends OS implements
      * Discover wireless rate. This is in bps. Type is rate.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array
+     * @return WirelessSensor[]
      */
     public function discoverWirelessRate(): array
     {
@@ -86,7 +86,7 @@ class Mni extends OS implements
     public function discoverWirelessCapacity(): array
     {
         return \SnmpQuery::walk('MNI-PROTEUS-AMT-MIB::mnPrPerfBaseLinkCapMbps')
-            ->mapTable(fn ($data, $mnInterfaceIndex) => new WirelessSensor(
+            ->mapTable(fn ($data, $mnInterfaceIndex): WirelessSensor => new WirelessSensor(
                 WirelessSensorType::Capacity,
                 $this->getDeviceId(),
                 ".1.3.6.1.4.1.3323.13.1.4.1.1.17.$mnInterfaceIndex",
@@ -101,7 +101,7 @@ class Mni extends OS implements
     public function discoverWirelessFrequency(): array
     {
         return \SnmpQuery::walk('MNI-PROTEUS-AMT-MIB::mnPrRadStatODUFreqBand')
-            ->mapTable(fn ($data, $mnRadioIndex) => new WirelessSensor(
+            ->mapTable(fn ($data, $mnRadioIndex): WirelessSensor => new WirelessSensor(
                 WirelessSensorType::Frequency,
                 $this->getDeviceId(),
                 ".1.3.6.1.4.1.3323.13.1.1.2.1.17.$mnRadioIndex",

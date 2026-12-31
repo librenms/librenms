@@ -32,31 +32,35 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Blade;
 use LibreNMS\Enum\SyslogSeverity;
+use LibreNMS\Util\Time;
 
 /**
  * @extends TableController<Syslog>
  */
 class SyslogController extends TableController
 {
-    public function rules(): array
+    protected bool $countTotal = false;
+
+    protected function rules(): array
     {
         return [
             'device' => 'nullable|int',
             'device_group' => 'nullable|int',
             'program' => 'nullable|string',
             'priority' => 'nullable|string',
-            'to' => 'nullable|date',
-            'from' => 'nullable|date',
+            'to' => 'nullable|date_or_relative',
+            'from' => 'nullable|date_or_relative',
             'level' => 'nullable|string',
+            ...Syslog::filterValidationRules(),
         ];
     }
 
-    public function searchFields(Request $request): array
+    protected function searchFields(Request $request): array
     {
         return ['msg'];
     }
 
-    public function filterFields(Request $request): array
+    protected function filterFields(Request $request): array
     {
         return [
             'device_id' => 'device',
@@ -65,7 +69,7 @@ class SyslogController extends TableController
         ];
     }
 
-    public function sortFields(Request $request): array
+    protected function sortFields(Request $request): array
     {
         return ['label', 'timestamp', 'level', 'device_id', 'program', 'msg', 'priority'];
     }
@@ -73,20 +77,21 @@ class SyslogController extends TableController
     /**
      * Defines the base query for this resource
      */
-    public function baseQuery(Request $request): Builder
+    protected function baseQuery(Request $request): Builder
     {
         $this->authorize('viewAny', Syslog::class);
 
         return Syslog::hasAccess($request->user())
             ->with('device')
+            ->when($request->array('filter'), fn ($query, $filters) => $query->applyFilters($filters))
             ->when($request->device_group, function ($query, $group): void {
                 $query->inDeviceGroup($group);
             })
-            ->when($request->from, function ($query, $from): void {
-                $query->where('timestamp', '>=', $from);
+            ->when(Time::parseInput($request->input('from')), function ($query, int $from): void {
+                $query->whereRaw('syslog.timestamp >= FROM_UNIXTIME(?)', [$from]);
             })
-            ->when($request->to, function ($query, $to): void {
-                $query->where('timestamp', '<=', $to);
+            ->when(Time::parseInput($request->input('to')), function ($query, int $to): void {
+                $query->whereRaw('syslog.timestamp <= FROM_UNIXTIME(?)', [$to]);
             })
             ->when($request->level, function ($query, $level): void {
                 if ($level >= 7) {

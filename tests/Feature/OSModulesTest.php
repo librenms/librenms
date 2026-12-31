@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * OSModulesTest.php
  *
@@ -162,9 +164,9 @@ final class OSModulesTest extends DBTestCase
 
         try {
             return ModuleTestHelper::findOsWithData($modules, base_path: $baseDir);
-        } catch (InvalidModuleException $e) {
+        } catch (InvalidModuleException $invalidModuleException) {
             // special case for exception
-            return [[false, false, $e->getMessage()]];
+            return [[false, false, $invalidModuleException->getMessage()]];
         }
     }
 
@@ -194,7 +196,7 @@ final class OSModulesTest extends DBTestCase
 
             $message = Color::colorize('bg-red', "OS $os: $type $module data does not match that found in $filename");
             $message .= PHP_EOL;
-            $message .= ($type == 'Discovered'
+            $message .= ($type === 'Discovered'
                 ? $helper->getDiscoveryOutput($phpunit_debug ? null : $module)
                 : $helper->getPollerOutput($phpunit_debug ? null : $module));
 

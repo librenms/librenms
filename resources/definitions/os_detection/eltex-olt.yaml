@@ -7,8 +7,10 @@ over:
     - { graph: device_processor, text: 'CPU Usage' }
     - { graph: device_mempool, text: 'Memory Usage' }
 mib_dir: eltex
-bad_ifXEntry:
-    - 'Eltex LTP-8X'
+ports:
+    ifXTable:
+        broken_hardware:
+            - 'Eltex LTP-8X'
 discovery:
     -
         sysObjectID:

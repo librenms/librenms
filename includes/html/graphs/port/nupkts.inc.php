@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 $rrd_file = get_port_rrdfile_path($device['hostname'], $port['port_id']);
 
 $rrd_list[2]['filename'] = $rrd_file;

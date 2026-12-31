@@ -45,7 +45,6 @@ the web interface at Device -> Edit -> Modules.
     ```bash
     lnms config:set poller_modules.unix-agent false
     lnms config:set poller_modules.os true
-    lnms config:set poller_modules.ipmi true
     lnms config:set poller_modules.sensors true
     lnms config:set poller_modules.processors true
     lnms config:set poller_modules.mempools true
@@ -55,6 +54,8 @@ the web interface at Device -> Edit -> Modules.
     lnms config:set poller_modules.ucd-mib true
     lnms config:set poller_modules.ipSystemStats true
     lnms config:set poller_modules.ports true
+    lnms config:set poller_modules.ports-poe true
+    lnms config:set poller_modules.ports-ethernet-stats false
     lnms config:set poller_modules.nac false
     lnms config:set poller_modules.bgp-peers true
     lnms config:set poller_modules.junose-atm-vp false
@@ -68,7 +69,7 @@ the web interface at Device -> Edit -> Modules.
     lnms config:set poller_modules.cisco-cef false
     lnms config:set poller_modules.slas false
     lnms config:set poller_modules.mac-accounting true
-    lnms config:set poller_modules.cipsec-tunnels false
+    lnms config:set poller_modules.vpn-tunnels true
     lnms config:set poller_modules.cisco-ace-loadbalancer false
     lnms config:set poller_modules.cisco-ace-serverfarms false
     lnms config:set poller_modules.cisco-cbqos false
@@ -80,6 +81,7 @@ the web interface at Device -> Edit -> Modules.
     lnms config:set poller_modules.entity-state false
     lnms config:set poller_modules.applications true
     lnms config:set poller_modules.availability true
+    lnms config:set poller_modules.mtu true
     lnms config:set poller_modules.stp true
     lnms config:set poller_modules.vminfo false
     lnms config:set poller_modules.ntp true
@@ -116,9 +118,9 @@ module for the Linux OS, use these commands:
 
 `os`: OS detection. This module finds the OS of the device.
 
-`ipmi`: it enables IPMI support when you supply the IPMI login details.
-
-`sensors`: sensor detection for temperature, humidity, voltage, and more.
+`sensors`: sensor polling for temperature, humidity, voltage, and more.
+Sensors come from SNMP and from the IPMI (ipmitool) and unix agent (hddtemp)
+polling methods of the device.
 
 `processors`: processor support for devices.
 
@@ -138,6 +140,10 @@ module for the Linux OS, use these commands:
 ports that the configuration options ignore.
 
 `xdsl`: this module collects more metrics for xdsl interfaces.
+
+`ports-poe`: Power over Ethernet readings and status for each port.
+
+`ports-ethernet-stats`: Ethernet statistics of each port (EtherLike-MIB), such as FCS errors and collisions.
 
 `nac`: Network Access Control (NAC) support, also called 802.1X.
 
@@ -165,7 +171,7 @@ ports that the configuration options ignore.
 
 `mac-accounting`: MAC address account support.
 
-`cipsec-tunnels`: IPSec tunnel support.
+`vpn-tunnels`: status and traffic of discovered VPN tunnels.
 
 `cisco-ace-loadbalancer`: Cisco ACE support.
 
@@ -180,6 +186,8 @@ ports that the configuration options ignore.
 `applications`: device application support.
 
 `availability`: device availability calculation.
+
+`mtu`: tests that packets of `mtu_options.bytes` reach the device.
 
 ## Running
 

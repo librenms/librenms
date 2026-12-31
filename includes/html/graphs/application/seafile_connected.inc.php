@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 $unit_text = 'Connected Devices';
 $unitlen = 20;
 $bigdescrlen = 20;

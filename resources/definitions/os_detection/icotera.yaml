@@ -2,7 +2,9 @@ os: icotera
 text: 'Icotera OS'
 type: network
 mib_dir: icotera
-ifname: true
+ports:
+    label:
+        source: ifName
 icon: icotera
 over:
     - { graph: device_bits, text: 'Device Traffic' }
@@ -18,7 +20,6 @@ poller_modules:
     ntp: false
     entity-physical: false
 discovery_modules:
-    cisco-vrf-lite: false
     services: false
     ntp: false
     wireless: false

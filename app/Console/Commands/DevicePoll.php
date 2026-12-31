@@ -8,7 +8,6 @@ use App\Console\LnmsCommand;
 use App\Events\DevicePolled;
 use App\Facades\LibrenmsConfig;
 use App\Jobs\PollDevice;
-use App\Models\Device;
 use App\PerDeviceProcess;
 use App\Polling\Measure\MeasurementManager;
 use Illuminate\Database\QueryException;
@@ -27,8 +26,6 @@ class DevicePoll extends LnmsCommand
 
     /**
      * Create a new command instance.
-     *
-     * @return void
      */
     public function __construct()
     {
@@ -44,20 +41,21 @@ class DevicePoll extends LnmsCommand
     public function handle(MeasurementManager $measurements): int
     {
         if ($this->option('dispatch')) {
-            return $this->dispatchWork();
-        }
-
-        if ($this->option('no-data')) {
-            LibrenmsConfig::set('rrd.enable', false);
-            LibrenmsConfig::set('influxdb.enable', false);
-            LibrenmsConfig::set('influxdbv2.enable', false);
-            LibrenmsConfig::set('prometheus.enable', false);
-            LibrenmsConfig::set('graphite.enable', false);
-            LibrenmsConfig::set('kafka.enable', false);
+            return $this->dispatchWork(poll: true, discover: false);
         }
 
         try {
             $this->handleDebug();
+
+            // after handleDebug(), it reloads the config
+            if ($this->option('no-data')) {
+                LibrenmsConfig::set('rrd.enable', false);
+                LibrenmsConfig::set('influxdb.enable', false);
+                LibrenmsConfig::set('influxdbv2.enable', false);
+                LibrenmsConfig::set('prometheus.enable', false);
+                LibrenmsConfig::set('graphite.enable', false);
+                LibrenmsConfig::set('kafka.enable', false);
+            }
 
             $processor = new PerDeviceProcess(
                 $this->processType,
@@ -75,27 +73,8 @@ class DevicePoll extends LnmsCommand
             $processor->run();
 
             return $processor->processResults($measurements, $this->getOutput());
-        } catch (QueryException $e) {
-            return $this->handleQueryException($e);
+        } catch (QueryException $queryException) {
+            return $this->handleQueryException($queryException);
         }
-    }
-
-    private function dispatchWork(): int
-    {
-        $modules = ModuleList::fromUserOverrides($this->option('modules'));
-        $devices = Device::whereDeviceSpec($this->argument('device spec'))->pluck('device_id');
-
-        if (\config('queue.default') == 'sync') {
-            $this->error('Queue driver is sync, work will run in process.');
-            sleep(1);
-        }
-
-        foreach ($devices as $device_id) {
-            PollDevice::dispatch($device_id, $modules);
-        }
-
-        $this->line('Submitted work for ' . $devices->count() . ' devices');
-
-        return 0;
     }
 }

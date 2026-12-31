@@ -1,10 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'title' => 'Config',
     'backups' => 'Backups',
     'latest' => 'Latest',
     'configuration' => 'Configuration',
+    'author' => 'Author',
     'diff' => 'Diff',
     'compare' => 'Compare',
     'exit_diff' => 'Exit Diff',

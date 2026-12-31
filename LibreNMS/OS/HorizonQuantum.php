@@ -10,6 +10,8 @@ use LibreNMS\Interfaces\Discovery\Sensors\WirelessRateDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessRssiDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessSnrDiscovery;
 use LibreNMS\OS;
+use LibreNMS\Ports\IfMibParser;
+use SnmpQuery;
 
 class HorizonQuantum extends OS implements
     WirelessSnrDiscovery,
@@ -18,7 +20,10 @@ class HorizonQuantum extends OS implements
     WirelessErrorsDiscovery,
     WirelessRateDiscovery
 {
-    public function discoverWirelessSnr()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessSnr(): array
     {
         $index = snmpwalk_group($this->getDeviceArray(), 'hzQtmModemIndex', 'DRAGONWAVE-HORIZON-QUANTUM-MIB');
         $data = snmpwalk_group($this->getDeviceArray(), 'hzQtmModemSNR', 'DRAGONWAVE-HORIZON-QUANTUM-MIB');
@@ -42,7 +47,10 @@ class HorizonQuantum extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessPower()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessPower(): array
     {
         $index = snmpwalk_group($this->getDeviceArray(), 'hzQtmRadioIndex', 'DRAGONWAVE-HORIZON-QUANTUM-MIB');
         $data = snmpwalk_group($this->getDeviceArray(), 'hzQtmRadioActualTransmitPowerdBm', 'DRAGONWAVE-HORIZON-QUANTUM-MIB');
@@ -66,7 +74,10 @@ class HorizonQuantum extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessRssi()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessRssi(): array
     {
         $index = snmpwalk_group($this->getDeviceArray(), 'hzQtmModemIndex', 'DRAGONWAVE-HORIZON-QUANTUM-MIB');
         $data = snmpwalk_group($this->getDeviceArray(), 'hzQtmModemChannelizedRSL', 'DRAGONWAVE-HORIZON-QUANTUM-MIB');
@@ -90,7 +101,10 @@ class HorizonQuantum extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessErrors()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessErrors(): array
     {
         $index = snmpwalk_group($this->getDeviceArray(), 'hzQtmWirelessEnetPortIndex', 'DRAGONWAVE-HORIZON-QUANTUM-MIB');
         $data = snmpwalk_group($this->getDeviceArray(), 'hzQtmWirelessEnetPortRxFramesErrors', 'DRAGONWAVE-HORIZON-QUANTUM-MIB');
@@ -111,7 +125,10 @@ class HorizonQuantum extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessRate()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessRate(): array
     {
         $sensors = [];
         $index = snmpwalk_group($this->getDeviceArray(), 'hzQtmModemIndex', 'DRAGONWAVE-HORIZON-QUANTUM-MIB');
@@ -151,5 +168,38 @@ class HorizonQuantum extends OS implements
         }
 
         return $sensors;
+    }
+
+    protected function modifyPortData(array $rows): array
+    {
+        $ethernet = SnmpQuery::walk(['DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortConfigTable', 'DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortStatusTable', 'DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortStatsTable'])->throwIfFailed()->valuesByIndex();
+        foreach ($ethernet as $row) {
+            if (! isset($row['DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortIndex'])) {
+                continue;
+            }
+            $index = (int) $row['DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortIndex'];
+            $rows[$index] = IfMibParser::map($row, [
+                'ifName' => 'DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortName',
+                'ifDescr' => 'DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortName',
+                'ifMtu' => 'DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortMaxFrameSize',
+                'ifInOctets' => 'DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortRxBytes',
+                'ifOutOctets' => 'DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortTxBytes',
+                'ifInUcastPkts' => 'DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortRxUcastPkts',
+                'ifOutUcastPkts' => 'DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortTxUcastPkts',
+                'ifInNUcastPkts' => 'DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortRxNUcastPkts',
+                'ifOutNUcastPkts' => 'DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortTxNUcastPkts',
+                'ifInErrors' => 'DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortRxErrors',
+                'ifOutErrors' => 'DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortTxErrors',
+                'ifInDiscards' => 'DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortRxDiscards',
+                'ifOutDiscards' => 'DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortTxDiscards',
+                'ifInUnknownProtos' => 'DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortRxUnknownProtos',
+            ]) + [
+                'ifOperStatus' => ($row['DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortLinkStatus'] ?? 0) == 2 ? 'up' : 'down',
+                'ifAdminStatus' => ($row['DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortAdminState'] ?? 0) == 1 ? 'up' : 'down',
+                'ifHighSpeed' => [1 => 10, 100, 1000, 1000][$row['DRAGONWAVE-HORIZON-QUANTUM-MIB::hzQtmEnetPortSpeed'] ?? 0] ?? null,
+            ] + ($rows[$index] ?? []);
+        }
+
+        return $rows;
     }
 }

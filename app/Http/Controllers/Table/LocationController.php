@@ -40,7 +40,7 @@ class LocationController extends TableController
     /**
      * Defines search fields will be searched in order
      */
-    public function searchFields(Request $request): array
+    protected function searchFields(Request $request): array
     {
         return ['location'];
     }
@@ -57,7 +57,7 @@ class LocationController extends TableController
     /**
      * Defines the base query for this resource
      */
-    public function baseQuery(Request $request): Builder
+    protected function baseQuery(Request $request): Builder
     {
         $this->authorize('viewAny', Location::class);
 
@@ -65,6 +65,37 @@ class LocationController extends TableController
             'devices',
             'devices as down_count' => fn ($q) => (new Device)->scopeIsDown($q),
         ]);
+    }
+
+    /**
+     * @return list<string>
+     */
+    protected function getExportHeaders(): array
+    {
+        return [
+            __('ID'),
+            __('Location'),
+            __('Latitude'),
+            __('Longitude'),
+            __('Devices'),
+            __('Down'),
+        ];
+    }
+
+    /**
+     * @param  Location  $item
+     * @return list<scalar|null>
+     */
+    protected function formatExportRow(Model $item): array
+    {
+        return [
+            $item->id,
+            $item->location,
+            $item->lat,
+            $item->lng,
+            $item->devices_count,
+            $item->getAttribute('down_count'),
+        ];
     }
 
     /**

@@ -16,20 +16,18 @@ class SettingsController
     /**
      * Display a listing of the resource.
      *
-     * The setting can be given on its own (settings/snmp.community) or after the tab and section
+     * The setting can be given on its own (settings/snmp.timeout) or after the tab and section
      *
-     * @param  DynamicConfig  $dynamicConfig
      * @param  string  $tab
      * @param  string  $section
      * @param  string  $setting
-     * @return \Illuminate\Http\Response|\Illuminate\View\View
      */
-    public function index(DynamicConfig $dynamicConfig, $tab = 'alerting', $section = '', $setting = '')
+    public function index(DynamicConfig $dynamicConfig, $tab = 'alerting', $section = '', $setting = ''): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
     {
         $this->authorize('settings.view');
 
         $items = $dynamicConfig->all()
-            ->filter(fn (DynamicConfigItem $item) => $item->isValid() && $item->getGroup() && $item->getSection());
+            ->filter(fn (DynamicConfigItem $item): bool => $item->isValid() && $item->getGroup() && $item->getSection());
 
         if ($section === '' && $items->has($tab)) {
             $setting = $tab;
@@ -49,7 +47,7 @@ class SettingsController
             'active_section' => $section,
             'active_setting' => $setting,
             'groups' => $this->buildGroups($items),
-            'settings' => $items->map(fn (DynamicConfigItem $item) => SettingPresenter::present($item->toArray())),
+            'settings' => $items->map(fn (DynamicConfigItem $item): array => SettingPresenter::present($item->toArray())),
         ];
 
         return view('settings.index', $data);
@@ -58,12 +56,9 @@ class SettingsController
     /**
      * Update the specified resource in storage.
      *
-     * @param  DynamicConfig  $config
-     * @param  Request  $request
      * @param  string  $id
-     * @return JsonResponse
      */
-    public function update(DynamicConfig $config, Request $request, $id)
+    public function update(DynamicConfig $config, Request $request, $id): JsonResponse
     {
         $this->authorize('settings.update');
 
@@ -90,11 +85,9 @@ class SettingsController
     /**
      * Remove the specified resource from storage.
      *
-     * @param  DynamicConfig  $config
      * @param  string  $id
-     * @return JsonResponse
      */
-    public function destroy(DynamicConfig $config, $id)
+    public function destroy(DynamicConfig $config, $id): JsonResponse
     {
         $this->authorize('settings.update');
 
@@ -121,15 +114,15 @@ class SettingsController
     private function buildGroups($items): array
     {
         return $items->groupBy(fn (DynamicConfigItem $item) => $item->getGroup())
-            ->map(fn ($groupItems, $group) => [
+            ->map(fn ($groupItems, $group): array => [
                 'name' => (string) $group,
                 'text' => SettingPresenter::translateOrNull("settings.groups.$group") ?? (string) $group,
                 'sections' => $groupItems->groupBy(fn (DynamicConfigItem $item) => $item->getSection())
-                    ->map(fn ($sectionItems, $section) => [
+                    ->map(fn ($sectionItems, $section): array => [
                         'name' => (string) $section,
                         'text' => SettingPresenter::translateOrNull("settings.sections.$group.$section.name") ?? (string) $section,
                         'description' => SettingPresenter::translateOrNull("settings.sections.$group.$section.description"),
-                        'settings' => $sectionItems->sortBy(fn (DynamicConfigItem $item) => $item['order'] ?? PHP_INT_MAX)
+                        'settings' => $sectionItems->sortBy(fn (DynamicConfigItem $item): mixed => $item['order'] ?? PHP_INT_MAX)
                             ->map(fn (DynamicConfigItem $item) => $item->getName())->values()->all(),
                     ])->sortBy('text', SORT_NATURAL | SORT_FLAG_CASE)->values()->all(),
             ])->sortBy('text', SORT_NATURAL | SORT_FLAG_CASE)->values()->all();
@@ -140,9 +133,8 @@ class SettingsController
      * @param  string  $message
      * @param  mixed  $value
      * @param  int  $status
-     * @return JsonResponse
      */
-    protected function jsonResponse($id, $message, $value = null, $status = 200)
+    protected function jsonResponse($id, $message, $value = null, $status = 200): JsonResponse
     {
         return new JsonResponse([
             'message' => __($message, ['id' => $id]),

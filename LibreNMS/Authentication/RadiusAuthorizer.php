@@ -13,9 +13,9 @@ use LibreNMS\Util\Debug;
 
 class RadiusAuthorizer extends MysqlAuthorizer
 {
-    protected static $HAS_AUTH_USERMANAGEMENT = true;
-    protected static $CAN_UPDATE_USER = true;
-    protected static $CAN_UPDATE_PASSWORDS = false;
+    protected static bool $HAS_AUTH_USERMANAGEMENT = true;
+    protected static bool $CAN_UPDATE_USER = true;
+    protected static bool $CAN_UPDATE_PASSWORDS = false;
 
     protected Radius $radius;
 
@@ -26,7 +26,7 @@ class RadiusAuthorizer extends MysqlAuthorizer
         $this->radius = new Radius(LibrenmsConfig::get('radius.hostname'), LibrenmsConfig::get('radius.secret'), LibrenmsConfig::get('radius.suffix'), LibrenmsConfig::get('radius.timeout'), LibrenmsConfig::get('radius.port'));
     }
 
-    public function authenticate($credentials)
+    public function authenticate($credentials): bool
     {
         if (empty($credentials['username'])) {
             throw new AuthenticationException('Username is required');

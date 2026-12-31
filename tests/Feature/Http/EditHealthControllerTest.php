@@ -1,10 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Models\Device;
 use App\Models\Sensor;
 use App\Models\User;
+use App\Models\UserPref;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use LibreNMS\Tests\TestCase;
 use Spatie\Permission\Models\Role;
@@ -73,6 +76,20 @@ final class EditHealthControllerTest extends TestCase
             ->assertSee('value="1"', false);
     }
 
+    public function testHealthPageShowsCelsiusRegardlessOfUserPreference(): void
+    {
+        $device = Device::factory()->create();
+        $this->sensor($device);
+        $admin = $this->admin();
+        UserPref::setPref($admin, 'temp_units', 'f');
+
+        $this->actingAs($admin)
+            ->get(route('device.edit.health', $device))
+            ->assertOk()
+            ->assertSee('12 °C')
+            ->assertDontSee('°F');
+    }
+
     public function testUserCannotViewHealthPage(): void
     {
         $device = Device::factory()->create();
@@ -110,6 +127,25 @@ final class EditHealthControllerTest extends TestCase
         $this->assertEquals(70, $sensor->sensor_limit);
         $this->assertEquals(0, $sensor->sensor_alert);
         $this->assertSame('Yes', $sensor->sensor_custom);
+    }
+
+    public function testAlertTogglePreservesPendingLimitReset(): void
+    {
+        $device = Device::factory()->create();
+        $sensor = $this->sensor($device);
+        $limits = $sensor->only(Sensor::LIMITS);
+        $this->actingAs($this->admin())
+            ->postJson(route('device.edit.health.update', [$device, $sensor]), ['sensor_custom' => 'No'])
+            ->assertOk();
+
+        foreach ([0, 1] as $enabled) {
+            $this->postJson(route('device.edit.health.update', [$device, $sensor]), ['sensor_alert' => $enabled])
+                ->assertOk();
+            $sensor->refresh();
+            $this->assertEquals($enabled, $sensor->sensor_alert);
+            $this->assertSame('Reset', $sensor->sensor_custom);
+            $this->assertEquals($limits, $sensor->only(Sensor::LIMITS));
+        }
     }
 
     public function testEmptyLimitClearsIt(): void

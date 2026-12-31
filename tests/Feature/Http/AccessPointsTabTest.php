@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Models\AccessPoint;
@@ -9,7 +11,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use LibreNMS\Tests\TestCase;
 use Spatie\Permission\Models\Role;
 
-class AccessPointsTabTest extends TestCase
+final class AccessPointsTabTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -27,7 +29,7 @@ class AccessPointsTabTest extends TestCase
         AccessPoint::factory()->for($device)->create();
 
         $this->actingAs($this->admin())
-            ->get(route('device', ['device' => $device, 'tab' => 'accesspoints']))
+            ->get(route('device.accesspoints', ['device' => $device]))
             ->assertOk()
             ->assertSee('id="access-points"', false)
             ->assertSee(route('table.access-points'), false);

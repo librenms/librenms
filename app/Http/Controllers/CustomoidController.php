@@ -156,7 +156,7 @@ class CustomoidController extends Controller
      */
     public function test(Request $request, ?Customoid $customoid = null): JsonResponse
     {
-        if ($customoid) {
+        if ($customoid instanceof Customoid) {
             $this->authorize('update', $customoid);
             $device = $customoid->device;
         } else {
@@ -203,7 +203,7 @@ class CustomoidController extends Controller
         }
 
         if (is_numeric($oidValue)) {
-            if ($customoid) {
+            if ($customoid instanceof Customoid) {
                 $customoid->customoid_passed = 1;
                 $customoid->save();
             }

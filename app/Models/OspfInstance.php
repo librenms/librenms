@@ -55,7 +55,7 @@ class OspfInstance extends DeviceRelatedModel
     ];
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\OspfArea, $this>
+     * @return HasMany<OspfArea, $this>
      */
     public function areas(): HasMany
     {
@@ -63,7 +63,7 @@ class OspfInstance extends DeviceRelatedModel
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\OspfPort, $this>
+     * @return HasMany<OspfPort, $this>
      */
     public function ports(): HasMany
     {
@@ -71,7 +71,7 @@ class OspfInstance extends DeviceRelatedModel
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\OspfNbr, $this>
+     * @return HasMany<OspfNbr, $this>
      */
     public function nbrs(): HasMany
     {

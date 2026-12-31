@@ -33,15 +33,16 @@ use App\Models\PortVlan;
 use App\Models\Vlan;
 use App\Observers\ModuleModelObserver;
 use LibreNMS\DB\SyncsModels;
+use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Module;
 use LibreNMS\OS;
-use LibreNMS\Polling\ConnectivityHelper;
-use LibreNMS\Polling\ModuleStatus;
+use LibreNMS\Traits\RequiresPollingMethod;
 
 class Vlans implements Module
 {
     use SyncsModels;
+    use RequiresPollingMethod;
 
     /**
      * @inheritDoc
@@ -52,23 +53,23 @@ class Vlans implements Module
     }
 
     /**
-     * @inheritDoc
+     * @return PollingMethodType[]
      */
-    public function shouldDiscover(OS $os, ModuleStatus $status, ConnectivityHelper $connectivity): bool
+    public function pollingMethods(Device $device): array
     {
-        return $status->isEnabled() && $connectivity->snmpIsAvailable();
+        return [PollingMethodType::Snmp];
     }
 
     /**
      * @inheritDoc
      */
-    public function shouldPoll(OS $os, ModuleStatus $status, ConnectivityHelper $connectivity): bool
+    public function shouldPoll(OS $os): bool
     {
         if (defined('PHPUNIT_RUNNING')) {
             return false; // FIXME improve test suite to skip polling when polling data is null
         }
 
-        return $status->isEnabled() && $connectivity->snmpIsAvailable();
+        return $this->hasAvailableMethod($os);
     }
 
     /**
@@ -76,7 +77,7 @@ class Vlans implements Module
      */
     public function discover(OS $os): void
     {
-        $vlans = $os->discoverVlans()->filter(fn (?Vlan $data) => ! empty($data->vlan_vlan))->each(function (Vlan $data): void {
+        $vlans = $os->discoverVlans()->filter(fn (?Vlan $data): bool => ! empty($data->vlan_vlan))->each(function (Vlan $data): void {
             if (empty($data->vlan_name)) {
                 $data->vlan_name = 'VLAN ' . $data->vlan_vlan; // default VLAN name
             }
@@ -86,7 +87,7 @@ class Vlans implements Module
         $vlans = $this->syncModels($os->getDevice(), 'vlans', $vlans);
         ModuleModelObserver::done();
 
-        $ports = $os->discoverVlanPorts($vlans)->filter(fn (PortVlan $data) => ! empty($data->vlan) && ! empty($data->port_id))->each(function (PortVlan $data): void {
+        $ports = $os->discoverVlanPorts($vlans)->filter(fn (PortVlan $data): bool => ! empty($data->vlan) && ! empty($data->port_id))->each(function (PortVlan $data): void {
             $data->priority ??= 0;
             $data->state ??= 'unknown';
             $data->cost ??= 0;
@@ -127,7 +128,7 @@ class Vlans implements Module
     public function dump(Device $device, string $type): ?array
     {
         // skip testing the poller as is the same as discovery.
-        if ($type == 'poller') {
+        if ($type === 'poller') {
             return null;
         }
 

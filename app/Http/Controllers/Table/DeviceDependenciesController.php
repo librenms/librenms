@@ -20,7 +20,7 @@ class DeviceDependenciesController extends TableController
     {
         $this->authorize('device.update');
 
-        return Device::query()
+        return Device::hasAccess($request->user())
             ->with('parents')
             ->when($request->has('sort.parents'), fn (Builder $query) => $query->withMin('parents', 'hostname'));
     }
@@ -58,8 +58,8 @@ class DeviceDependenciesController extends TableController
             'hostname' => Url::modernDeviceLink($model, extra: $model->sysName ?? ''),
             'parents' => $parents->isEmpty()
                 ? __('None')
-                : $parents->map(fn (Device $parent) => Url::modernDeviceLink($parent))->implode(', '),
-            'parents_json' => (string) json_encode($parents->map(fn (Device $parent) => [
+                : $parents->map(fn (Device $parent): string => Url::modernDeviceLink($parent))->implode(', '),
+            'parents_json' => (string) json_encode($parents->map(fn (Device $parent): array => [
                 'id' => $parent->device_id,
                 'text' => $parent->display,
             ])->values()),

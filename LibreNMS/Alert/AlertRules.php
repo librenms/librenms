@@ -34,8 +34,8 @@ namespace LibreNMS\Alert;
 
 use App\Facades\DeviceCache;
 use App\Models\Alert;
-use App\Models\AlertLog;
 use App\Models\AlertFault;
+use App\Models\AlertLog;
 use App\Models\AlertRule;
 use App\Models\Device;
 use App\Models\Eventlog;
@@ -47,6 +47,7 @@ use LibreNMS\Enum\AlertState;
 use LibreNMS\Enum\MaintenanceStatus;
 use LibreNMS\Enum\Severity;
 use PDOException;
+use stdClass;
 
 readonly class AlertRules
 {
@@ -60,8 +61,6 @@ readonly class AlertRules
 
     /**
      * Run all alert rules for the given device.
-     *
-     * @return bool
      */
     public function run(): bool
     {
@@ -98,8 +97,6 @@ readonly class AlertRules
 
     /**
      * Process a single alert rule for a device.
-     *
-     * @param  AlertRule  $rule
      */
     private function processRule(AlertRule $rule): void
     {
@@ -115,14 +112,14 @@ readonly class AlertRules
 
         try {
             $rows = DB::select($sql, [$this->device->device_id]);
-        } catch (PDOException $e) {
-            Log::error('%RError: %n' . $e->getMessage(), ['color' => true]);
-            Eventlog::log("Error in alert rule $rule->name ($rule->id): " . $e->getMessage(), $this->device, 'alert', Severity::Error);
+        } catch (PDOException $pdoException) {
+            Log::error('%RError: %n' . $pdoException->getMessage(), ['color' => true]);
+            Eventlog::log("Error in alert rule $rule->name ($rule->id): " . $pdoException->getMessage(), $this->device, 'alert', Severity::Error);
 
             return;
         }
 
-        $rows = array_map(function ($row) {
+        $rows = array_map(function (stdClass $row): array {
             $row = (array) $row;
             if (isset($row['ip'])) {
                 $row['ip'] = inet6_ntop($row['ip']);
@@ -131,23 +128,12 @@ readonly class AlertRules
             return $row;
         }, $rows);
 
-        $alert = $this->device->alerts()
-            ->where('rule_id', $rule->id)
-            ->latest('id')
-            ->first();
-
-        if ($alert?->state === AlertState::ACKNOWLEDGED) {
-            Log::info('Status: %ySKIP%n', ['color' => true]);
-
-            return;
-        }
-
-        $do_alert = ! empty($rows) !== $invert;
+        $do_alert = ($rows !== []) !== $invert;
         $now = Carbon::now();
 
         $faulting = [];
         if ($do_alert) {
-            if ($invert || empty($rows)) {
+            if ($invert || $rows === []) {
                 $faulting[''] = ['type' => null, 'id' => null, 'rows' => $rows];
             } else {
                 foreach ($rows as $row) {
@@ -163,11 +149,18 @@ readonly class AlertRules
 
         /** @var array<string, AlertFault> $existing */
         $existing = [];
+        $previousEntityCount = 0;
         foreach (AlertFault::query()->where('rule_id', $rule->id)->where('device_id', $this->device->device_id)
-            ->where('open', 1)->where('state', '!=', AlertState::RECOVERED)->get() as $fault) {
+            ->where('open', 1)->get() as $fault) {
             /** @var AlertFault $fault */
             $existing[$fault->entity_key] = $fault;
+            if ((int) $fault->state !== AlertState::RECOVERED) {
+                $previousEntityCount++;
+            }
         }
+
+        $added = 0;
+        $removed = 0;
 
         foreach ($faulting as $key => $info) {
             $details = ['rule' => $info['rows'], 'contacts' => AlertUtil::getContacts($info['rows'])];
@@ -180,29 +173,65 @@ readonly class AlertRules
                     $fault->entity_type = $info['type'];
                     $fault->entity_id = $info['id'];
                 }
-                $fault->save();
+                if ((int) $fault->state === AlertState::RECOVERED) {
+                    // Still open waiting for a recovery notification, but the entity is faulting again.
+                    $this->recordFaultTransition($fault, AlertState::ACTIVE, $now);
+                    $added++;
+                    Log::info(PHP_EOL . 'Status: %rALERT%n', ['color' => true]);
+                } else {
+                    $fault->save();
+                    Log::info('Status: %bNOCHG%n', ['color' => true]);
+                }
                 unset($existing[$key]);
-                Log::info('Status: %bNOCHG%n', ['color' => true]);
             } else {
                 $fault = new AlertFault;
                 $fault->rule_id = $rule->id;
                 $fault->device_id = $this->device->device_id;
                 $fault->entity_type = $info['type'];
                 $fault->entity_id = $info['id'];
-                $fault->entity_key = (string) $key;
+                $fault->entity_key = $key;
                 $fault->severity = $rule->severity;
                 $fault->details = $details;
                 $this->recordFaultTransition($fault, AlertState::ACTIVE, $now);
+                $added++;
                 Log::info(PHP_EOL . 'Status: %rALERT%n', ['color' => true]);
             }
         }
 
         foreach ($existing as $fault) {
+            if ((int) $fault->state === AlertState::RECOVERED) {
+                continue;
+            }
             $this->recordFaultTransition($fault, AlertState::RECOVERED, $now);
+            $removed++;
             Log::info(PHP_EOL . 'Status: %gOK%n', ['color' => true]);
         }
 
-        $this->syncAlertState($rule, logStateChange: true);
+        // Independent acknowledgements survive changes to other entities. Keep grouped
+        // until-change behaviour when either side of the change exceeds max_entities.
+        $perEntity = AlertUtil::shouldNotifyPerEntity($rule, $previousEntityCount)
+            && AlertUtil::shouldNotifyPerEntity($rule, count($faulting));
+        if (($added > 0 || $removed > 0) && ! $perEntity) {
+            $acked = AlertFault::query()
+                ->where('rule_id', $rule->id)
+                ->where('device_id', $this->device->device_id)
+                ->where('open', 1)
+                ->where('state', AlertState::ACKNOWLEDGED)
+                ->get();
+
+            foreach ($acked as $fault) {
+                $info = is_array($fault->info) ? $fault->info : [];
+                if (filter_var($info['until_clear'] ?? true, FILTER_VALIDATE_BOOLEAN)) {
+                    continue;
+                }
+
+                $fault->state = AlertState::ACTIVE;
+                $fault->alerted = 0;
+                $fault->save();
+            }
+        }
+
+        $this->syncAlertState($rule, logStateChange: true, entitiesReplaced: $added > 0 && $removed > 0);
     }
 
     /**
@@ -216,8 +245,11 @@ readonly class AlertRules
             $fault->first_seen = $now;
         }
         $fault->state = $state;
-        $fault->open = 1; // recoveries stay open until the dispatcher sends the recovery notification
-        $fault->alerted = 0;
+        $fault->open = 1; // recoveries stay open until the dispatcher sends or closes them
+        // Keep alerted on recovery so issueAlert can tell whether the problem was sent.
+        if ($state !== AlertState::RECOVERED) {
+            $fault->alerted = 0;
+        }
         $fault->last_seen = $now;
         $fault->timestamp = $now;
         $fault->save();
@@ -239,8 +271,10 @@ readonly class AlertRules
      *
      * @param  bool  $logStateChange  when true, append a rule-level alert_log entry for
      *                                worse/better/changed escalation transitions (poll path only)
+     * @param  bool  $entitiesReplaced  when true, some entities recovered and others appeared
+     *                                  in the same poll (maps to CHANGED when the count is unchanged)
      */
-    public function syncAlertState(AlertRule $rule, bool $logStateChange = false): void
+    public function syncAlertState(AlertRule $rule, bool $logStateChange = false, bool $entitiesReplaced = false): void
     {
         $base = AlertFault::query()->where('rule_id', $rule->id)->where('device_id', $this->device->device_id)->where('open', 1);
         $activeCount = (clone $base)->where('state', '!=', AlertState::RECOVERED)->count();
@@ -263,13 +297,17 @@ readonly class AlertRules
             $newState = AlertState::WORSE;
         } elseif ($activeCount < $prevCount) {
             $newState = AlertState::BETTER;
+        } elseif ($entitiesReplaced) {
+            $newState = AlertState::CHANGED;
         } elseif (in_array($prevState, [AlertState::ACTIVE, AlertState::WORSE, AlertState::BETTER, AlertState::CHANGED], true)) {
             $newState = $prevState;
         } else {
             $newState = AlertState::ACTIVE;
         }
 
-        $stateChanged = ($prevState ?? -1) !== $newState || $activeCount !== $prevCount;
+        $stateChanged = ($prevState ?? -1) !== $newState
+            || $activeCount !== $prevCount
+            || $entitiesReplaced;
 
         if ($alertRow) {
             $alertRow->state = $newState;
@@ -285,10 +323,21 @@ readonly class AlertRules
                 //    sets alerted = RECOVERED itself.
                 if ($newState !== AlertState::ACKNOWLEDGED && $newState !== AlertState::RECOVERED) {
                     $alertRow->alerted = 0;
+                } elseif ($newState === AlertState::RECOVERED && (int) $alertRow->alerted === 0) {
+                    $notified = AlertFault::query()
+                        ->where('rule_id', $rule->id)
+                        ->where('device_id', $this->device->device_id)
+                        ->where('open', 1)
+                        ->where('state', AlertState::RECOVERED)
+                        ->where('alerted', '!=', 0)
+                        ->max('alerted');
+                    if ($notified) {
+                        $alertRow->alerted = (int) $notified;
+                    }
                 }
                 $alertRow->timestamp = Carbon::now();
             }
-            if ($newState === AlertState::RECOVERED) {
+            if ($newState === AlertState::RECOVERED || ($newState === AlertState::ACTIVE && $prevState === AlertState::ACKNOWLEDGED)) {
                 $alertRow->note = '';
             }
             $alertRow->save();

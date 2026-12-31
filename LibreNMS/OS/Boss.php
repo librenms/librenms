@@ -31,19 +31,19 @@ namespace LibreNMS\OS;
 use App\Facades\PortCache;
 use App\Models\Device;
 use App\Models\PortVlan;
+use App\Models\Sensor;
 use App\Models\Vlan;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Str;
-use LibreNMS\Device\Processor;
+use LibreNMS\Discovery\DiscoversSensors;
+use LibreNMS\Enum\SensorType;
 use LibreNMS\Interfaces\Discovery\OSDiscovery;
-use LibreNMS\Interfaces\Discovery\ProcessorDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanPortDiscovery;
 use LibreNMS\OS;
 use LibreNMS\Util\StringHelpers;
 use SnmpQuery;
 
-class Boss extends OS implements OSDiscovery, ProcessorDiscovery, VlanDiscovery, VlanPortDiscovery
+class Boss extends OS implements OSDiscovery, VlanDiscovery, VlanPortDiscovery
 {
     public function discoverOS(Device $device): void
     {
@@ -77,45 +77,16 @@ class Boss extends OS implements OSDiscovery, ProcessorDiscovery, VlanDiscovery,
         }
     }
 
-    /**
-     * Discover processors.
-     * Returns an array of LibreNMS\Device\Processor objects that have been discovered
-     *
-     * @return array Processors
-     */
-    public function discoverProcessors()
-    {
-        $data = snmpwalk_group($this->getDeviceArray(), 's5ChasUtilCPUUsageLast10Minutes', 'S5-CHASSIS-MIB');
-
-        $processors = [];
-        $count = 1;
-        foreach ($data as $index => $entry) {
-            $processors[] = Processor::discover(
-                'avaya-ers',
-                $this->getDeviceId(),
-                ".1.3.6.1.4.1.45.1.6.3.8.1.1.6.$index",
-                Str::padLeft((string) $count, 2, '0'),
-                "Unit $count processor",
-                1,
-                $entry['sgProxyCpuCoreBusyPerCent'] ?? null
-            );
-
-            $count++;
-        }
-
-        return $processors;
-    }
-
     public function discoverVlans(): Collection
     {
         if (($QBridgeMibVlans = parent::discoverVlans())->isNotEmpty()) {
             return $QBridgeMibVlans;
         }
 
-        return SnmpQuery::walk('RC-VLAN-MIB::rcVlanName')
-            ->mapTable(fn ($vlan, $vlan_id) => new Vlan([
+        return SnmpQuery::walk('RAPID-CITY::rcVlanName')
+            ->mapTable(fn ($vlan, $vlan_id): Vlan => new Vlan([
                 'vlan_vlan' => $vlan_id,
-                'vlan_name' => $vlan['RC-VLAN-MIB::rcVlanName'] ?? '',
+                'vlan_name' => $vlan['RAPID-CITY::rcVlanName'] ?? '',
                 'vlan_domain' => 1,
             ]));
     }
@@ -127,7 +98,7 @@ class Boss extends OS implements OSDiscovery, ProcessorDiscovery, VlanDiscovery,
             return $ports;
         }
 
-        $egress_vlans = SnmpQuery::walk('RC-VLAN-MIB::rcVlanPortMembers')->pluck();
+        $egress_vlans = SnmpQuery::walk('RAPID-CITY::rcVlanPortMembers')->pluck();
 
         if (empty($egress_vlans)) {
             return $ports;
@@ -135,14 +106,14 @@ class Boss extends OS implements OSDiscovery, ProcessorDiscovery, VlanDiscovery,
 
         // find default vlans (untagged or otherwise)
         $port_data = SnmpQuery::walk([
-            'RC-VLAN-MIB::rcVlanPortDefaultVlanId',
-            'RC-VLAN-MIB::rcVlanPortPerformTagging',
+            'RAPID-CITY::rcVlanPortDefaultVlanId',
+            'RAPID-CITY::rcVlanPortPerformTagging',
         ])->table(1);
         $pvid_untagged = [];
         foreach ($port_data as $rcVlanPortIndex => $data) {
-            $vlan_id = $data['RC-VLAN-MIB::rcVlanPortDefaultVlanId'] ?? '';
-            // 2 false, 4 untagPvidOnly from RC-VLAN-MIB
-            $untagged = in_array($data['RC-VLAN-MIB::rcVlanPortPerformTagging'] ?? '', ['2', '4']) ? 1 : 0;
+            $vlan_id = $data['RAPID-CITY::rcVlanPortDefaultVlanId'] ?? '';
+            // 2 false, 4 untagPvidOnly from RAPID-CITY
+            $untagged = in_array($data['RAPID-CITY::rcVlanPortPerformTagging'] ?? '', ['2', '4']) ? 1 : 0;
 
             $pvid_untagged[$vlan_id][$rcVlanPortIndex] = $untagged;
         }
@@ -166,5 +137,57 @@ class Boss extends OS implements OSDiscovery, ProcessorDiscovery, VlanDiscovery,
         }
 
         return $ports;
+    }
+
+    /**
+     * States of the power supplies, temperature sensors and fans of each unit of the stack
+     *
+     * @return Collection<int, Sensor>
+     */
+    #[DiscoversSensors('chassis-components', SensorType::State)]
+    protected function discoverChassisComponentSensors(): Collection
+    {
+        $sensors = new Collection;
+        $powerSupplies = [];
+        $components = SnmpQuery::walk('S5-CHASSIS-MIB::s5ChasComOperState')->throwIfConnectionError()->valuesByIndex();
+        SnmpQuery::walk('S5-CHASSIS-MIB::s5ChasComDescr')->valuesByIndex($components);
+
+        foreach ($components as $index => $component) {
+            [$group, $position] = explode('.', $index);
+            if (! in_array($group, ['4', '5', '6'])) {
+                continue;
+            }
+
+            $unit = intdiv((int) $position, 10);
+            $descr = $component['S5-CHASSIS-MIB::s5ChasComDescr'] ?? '';
+            if ($group === '4') {
+                $powerSupplies[$unit] = ($powerSupplies[$unit] ?? 0) + 1;
+                $descr = "Power Supply $powerSupplies[$unit]";
+            }
+
+            $sensors->push(new Sensor([
+                'sensor_class' => 'state',
+                'sensor_oid' => ".1.3.6.1.4.1.45.1.6.3.3.1.1.10.$index",
+                'sensor_index' => "s5ChasComOperState.$index",
+                'sensor_type' => 's5ChasComOperState',
+                'sensor_descr' => "BOSS Unit $unit: $descr",
+                'sensor_current' => $component['S5-CHASSIS-MIB::s5ChasComOperState'] ?? null,
+            ])->withStates([
+                ['value' => 1, 'generic' => 3, 'descr' => 'other'],
+                ['value' => 2, 'generic' => 3, 'descr' => 'notAvail'],
+                ['value' => 3, 'generic' => 3, 'descr' => 'removed'],
+                ['value' => 4, 'generic' => 3, 'descr' => 'disabled'],
+                ['value' => 5, 'generic' => 0, 'descr' => 'normal'],
+                ['value' => 6, 'generic' => 1, 'descr' => 'resetInProg'],
+                ['value' => 7, 'generic' => 1, 'descr' => 'testing'],
+                ['value' => 8, 'generic' => 1, 'descr' => 'warning'],
+                ['value' => 9, 'generic' => 1, 'descr' => 'nonFatalErr'],
+                ['value' => 10, 'generic' => 2, 'descr' => 'fatalErr'],
+                ['value' => 11, 'generic' => 3, 'descr' => 'notConfig'],
+                ['value' => 12, 'generic' => 3, 'descr' => 'obsoleted'],
+            ]));
+        }
+
+        return $sensors;
     }
 }

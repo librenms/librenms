@@ -42,9 +42,12 @@ use Illuminate\Support\Str;
 
 class DashboardController extends Controller implements HasMiddleware
 {
-    /** @var \Illuminate\Support\Collection<int, \App\Models\Dashboard>|null */
+    /** @var Collection<int, Dashboard>|null */
     private $dashboards;
 
+    /**
+     * @return Middleware[]
+     */
     public static function middleware(): array
     {
         return [
@@ -57,10 +60,9 @@ class DashboardController extends Controller implements HasMiddleware
     }
 
     /**
-     * @param  Request  $request
      * @return \Illuminate\Contracts\View\View
      */
-    public function index(Request $request)
+    public function index(Request $request): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
     {
         $this->authorize('viewAny', Dashboard::class);
 
@@ -105,11 +107,9 @@ class DashboardController extends Controller implements HasMiddleware
     }
 
     /**
-     * @param  Request  $request
-     * @param  Dashboard  $dashboard
      * @return \Illuminate\Contracts\View\View
      */
-    public function show(Request $request, Dashboard $dashboard)
+    public function show(Request $request, Dashboard $dashboard): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
     {
         $this->authorize('view', $dashboard);
 
@@ -121,7 +121,7 @@ class DashboardController extends Controller implements HasMiddleware
 
         // Split dashboards into user owned or shared
         $dashboards = $this->getAvailableDashboards($user);
-        [$user_dashboards, $shared_dashboards] = $dashboards->partition(fn ($dashboard) => $dashboard->user_id == $user->user_id);
+        [$user_dashboards, $shared_dashboards] = $dashboards->partition(fn ($dashboard): bool => $dashboard->user_id == $user->user_id);
 
         $data = $dashboard->widgets;
 
@@ -142,11 +142,12 @@ class DashboardController extends Controller implements HasMiddleware
 
         $widgets = self::listWidgets();
 
-        $user_list = $user->can('viewAny', User::class)
-            ? User::where('user_id', '!=', $user->user_id)
-                ->orderBy('username')
-                ->pluck('username', 'user_id')
-            : [];
+        $copy_targets = [];
+        if ($user->can('copy', Dashboard::class) && $user->can('viewAny', User::class)) {
+            $copy_targets = User::orderBy('username')->pluck('username', 'user_id');
+        } elseif ($user->can('copy', [$dashboard, $user->user_id])) {
+            $copy_targets = [$user->user_id => $user->username];
+        }
 
         return view('overview.default', [
             'bare' => $request->input('bare'),
@@ -156,7 +157,7 @@ class DashboardController extends Controller implements HasMiddleware
             'user_dashboards' => $user_dashboards,
             'shared_dashboards' => $shared_dashboards,
             'widgets' => $widgets,
-            'user_list' => $user_list,
+            'copy_targets' => $copy_targets,
         ]);
     }
 
@@ -215,15 +216,14 @@ class DashboardController extends Controller implements HasMiddleware
 
     public function copy(Request $request, Dashboard $dashboard): JsonResponse
     {
-        $this->authorize('copy', $dashboard);
+        $target_user_id = $request->integer('target_user_id', strict: true);
+
+        // Authorize before checking whether the target user exists.
+        $this->authorize('copy', [$dashboard, $target_user_id]);
 
         $this->validate($request, [
-            'target_user_id' => 'required|exists:App\Models\User,user_id',
+            'target_user_id' => 'bail|required|integer|exists:App\Models\User,user_id',
         ]);
-
-        $target_user_id = $request->input('target_user_id');
-
-        $this->authorize('copy', [$dashboard, $target_user_id]);
 
         $dashboard_copy = $dashboard->replicate()->fill([
             'user_id' => $target_user_id,
@@ -255,13 +255,13 @@ class DashboardController extends Controller implements HasMiddleware
      */
     public static function listWidgets(): Collection
     {
-        return collect(Route::getRoutes())->filter(function (\Illuminate\Routing\Route $route) {
+        return collect(Route::getRoutes())->filter(function (\Illuminate\Routing\Route $route): bool {
             if (str_ends_with($route->uri, 'placeholder')) {
                 return false;
             }
 
             return $route->getPrefix() === 'ajax/dash';
-        })->mapWithKeys(function (\Illuminate\Routing\Route $route) {
+        })->mapWithKeys(function (\Illuminate\Routing\Route $route): array {
             $widget = Str::afterLast($route->uri, '/');
             $title = $widget; // default to path for title
 
@@ -275,8 +275,7 @@ class DashboardController extends Controller implements HasMiddleware
     }
 
     /**
-     * @param  User  $user
-     * @return \Illuminate\Support\Collection<int, \App\Models\Dashboard>
+     * @return Collection<int, Dashboard>
      */
     private function getAvailableDashboards(User $user): Collection
     {

@@ -40,7 +40,7 @@ abstract class AggregateSelectController extends SelectController
 
     public function __invoke(Request $request): JsonResponse
     {
-        $groups = collect($this->groups)->map(fn (array $group) => [
+        $groups = collect($this->groups)->map(fn (array $group): array => [
             ...$group,
             'controller' => new $group['controller'](),
         ]);
@@ -71,19 +71,17 @@ abstract class AggregateSelectController extends SelectController
         return $this->formatResponse($groups, $hasMore);
     }
 
-    public function baseQuery(Request $request): Builder
+    protected function baseQuery(Request $request): Builder
     {
         return Model::query(); // unused
     }
 
     /**
      * @param  Collection<int, array{text: string, controller: SelectController, prefix: string, items: LengthAwarePaginator<int, Model>}>  $paginator
-     * @param  bool  $hasMore
-     * @return JsonResponse
      */
     protected function formatResponse($paginator, bool $hasMore = false): JsonResponse
     {
-        $results = $paginator->map(fn (array $group) => $this->formatGroup($group));
+        $results = $paginator->map(fn (array $group): array => $this->formatGroup($group));
 
         return response()->json([
             'results' => $results->filter()->values(),
@@ -103,7 +101,7 @@ abstract class AggregateSelectController extends SelectController
 
         $items = $group['items']->getCollection()
             ->map(fn ($item) => $group['controller']->formatItem($item))
-            ->map(function (array $item) use ($group) {
+            ->map(function (array $item) use ($group): array {
                 $item['id'] = $group['prefix'] . $item['id'];
 
                 return $item;

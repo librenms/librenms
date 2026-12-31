@@ -26,17 +26,67 @@
 
 namespace LibreNMS\OS;
 
+use App\Models\Sensor;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
-use LibreNMS\Device\Processor;
+use LibreNMS\Discovery\DiscoversSensors;
+use LibreNMS\Enum\SensorType;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
-use LibreNMS\Interfaces\Discovery\ProcessorDiscovery;
 use LibreNMS\Interfaces\Polling\OSPolling;
 use LibreNMS\OS;
 use LibreNMS\RRD\RrdDefinition;
+use SnmpQuery;
 
-class Sgos extends OS implements ProcessorDiscovery, OSPolling
+class Sgos extends OS implements OSPolling
 {
+    /**
+     * Rows 1-19 are temperatures and rows 21-38 are fans, the sensor index counts from 0 in each range
+     *
+     * @return Collection<int, Sensor>
+     */
+    #[DiscoversSensors('sgos', SensorType::Fanspeed, SensorType::Temperature)]
+    protected function discoverSgosSensors(): Collection
+    {
+        $sensors = new Collection;
+        $rows = SnmpQuery::enumStrings()->walk('BLUECOAT-SG-SENSOR-MIB::deviceSensorValueTable')->throwIfConnectionError()->valuesByIndex();
+
+        foreach ($rows as $index => $row) {
+            if (! is_numeric($row['BLUECOAT-SG-SENSOR-MIB::deviceSensorValue'] ?? null) || ($row['BLUECOAT-SG-SENSOR-MIB::deviceSensorCode'] ?? null) === 'notInstalled') {
+                continue;
+            }
+
+            if ($index >= 1 && $index <= 19) {
+                $sensors->push(new Sensor([
+                    'sensor_class' => SensorType::Temperature->value,
+                    'sensor_oid' => ".1.3.6.1.4.1.3417.2.1.1.1.1.1.5.$index",
+                    'sensor_index' => $index - 1,
+                    'sensor_type' => 'sgos',
+                    'sensor_descr' => $row['BLUECOAT-SG-SENSOR-MIB::deviceSensorName'] ?? '',
+                    'sensor_current' => $row['BLUECOAT-SG-SENSOR-MIB::deviceSensorValue'],
+                    'sensor_limit_low' => null,
+                    'sensor_limit_low_warn' => null,
+                    'sensor_limit_warn' => null,
+                    'sensor_limit' => null,
+                ]));
+            } elseif ($index >= 21 && $index <= 38) {
+                $sensors->push(new Sensor([
+                    'sensor_class' => SensorType::Fanspeed->value,
+                    'sensor_oid' => ".1.3.6.1.4.1.3417.2.1.1.1.1.1.5.$index",
+                    'sensor_index' => $index - 21,
+                    'sensor_type' => 'sgos',
+                    'sensor_descr' => $row['BLUECOAT-SG-SENSOR-MIB::deviceSensorName'] ?? '',
+                    'sensor_current' => $row['BLUECOAT-SG-SENSOR-MIB::deviceSensorValue'],
+                    'sensor_limit_low' => null,
+                    'sensor_limit_low_warn' => null,
+                    'sensor_limit_warn' => null,
+                    'sensor_limit' => null,
+                ]));
+            }
+        }
+
+        return $sensors;
+    }
+
     public function pollOS(DataStorageInterface $datastore): void
     {
         $oid_list = [
@@ -148,34 +198,5 @@ class Sgos extends OS implements ProcessorDiscovery, OSPolling
             $this->enableGraph('sgos_server_connections_idle');
             Log::info(' Server Conn Idle');
         }
-    }
-
-    /**
-     * Discover processors.
-     * Returns an array of LibreNMS\Device\Processor objects that have been discovered
-     *
-     * @return array Processors
-     */
-    public function discoverProcessors()
-    {
-        $data = snmpwalk_group($this->getDeviceArray(), 'sgProxyCpuCoreBusyPerCent', 'BLUECOAT-SG-PROXY-MIB');
-
-        $processors = [];
-        $count = 1;
-        foreach ($data as $index => $entry) {
-            $processors[] = Processor::discover(
-                $this->getName(),
-                $this->getDeviceId(),
-                ".1.3.6.1.4.1.3417.2.11.2.4.1.8.$index",
-                Str::padLeft($index, 2, '0'),
-                "Processor $count",
-                1,
-                $entry['sgProxyCpuCoreBusyPerCent']
-            );
-
-            $count++;
-        }
-
-        return $processors;
     }
 }

@@ -56,7 +56,7 @@ class SnmpQueryBuilder implements SnmpQueryInterface
     ) {
         $this->backend = $backend ?? resolve(SnmpBackendInterface::class);
 
-        if ($translateBackend !== null) {
+        if ($translateBackend instanceof SnmpTranslatorInterface) {
             $this->translateBackend = $translateBackend;
         } elseif ($this->backend instanceof SnmpTranslatorInterface) {
             $this->translateBackend = $this->backend;
@@ -64,7 +64,7 @@ class SnmpQueryBuilder implements SnmpQueryInterface
             $this->translateBackend = resolve(SnmpTranslatorInterface::class);
         }
 
-        if ($options) {
+        if ($options instanceof SnmpQueryOptions) {
             $this->options = $options;
         } else {
             $this->options = SnmpQueryOptions::quickPrint();
@@ -106,7 +106,6 @@ class SnmpQueryBuilder implements SnmpQueryInterface
      *
      * @param  string  $context  Version 2/3 context name
      * @param  string|null  $v3_prefix  Optional context prefix to prepend for Version 3 queries
-     * @return SnmpQueryInterface
      */
     public function context(string $context, ?string $v3_prefix = null): SnmpQueryInterface
     {
@@ -204,6 +203,16 @@ class SnmpQueryBuilder implements SnmpQueryInterface
         return $this;
     }
 
+    /**
+     * Apply MIB DISPLAY-HINTs to output values (default is true).
+     */
+    public function displayHints(bool $apply = true): SnmpQueryInterface
+    {
+        $this->options->applyDisplayHints = $apply;
+
+        return $this;
+    }
+
     public function bulk(bool $allow = true): SnmpQueryInterface
     {
         $this->options->allowBulk = $allow;
@@ -233,11 +242,10 @@ class SnmpQueryBuilder implements SnmpQueryInterface
      * Commonly used to fetch a single or multiple explicit values.
      *
      * @param  string[]|string  $oid
-     * @return SnmpResponse
      */
     public function get($oid): SnmpResponse
     {
-        return $this->executeChunked('snmpget', 'getting', $oid, fn ($target, $chunk, $config, $options) => $this->backend->get($target, $chunk, $config, $options));
+        return $this->executeChunked('snmpget', 'getting', $oid, fn ($target, $chunk, $config, $options): SnmpResponse => $this->backend->get($target, $chunk, $config, $options));
     }
 
     /**
@@ -245,7 +253,6 @@ class SnmpQueryBuilder implements SnmpQueryInterface
      * Fetches all OIDs under a given OID, commonly used with tables.
      *
      * @param  string[]|string  $oid
-     * @return SnmpResponse
      */
     public function walk($oid): SnmpResponse
     {
@@ -256,12 +263,12 @@ class SnmpQueryBuilder implements SnmpQueryInterface
 
         return $this->runWithAbort(
             $oids,
-            function ($singleOid) use ($target, $config, $os) {
+            function ($singleOid) use ($target, $config, $os): SnmpResponse {
                 $options = $this->options->createPerWalkInstance($os, $singleOid);
 
-                return $this->execWithCache('snmpwalk', $target, [$singleOid], $config, $options, fn () => $this->backend->walk($target, $singleOid, $config, $options));
+                return $this->execWithCache('snmpwalk', $target, [$singleOid], $config, $options, fn (): SnmpResponse => $this->backend->walk($target, $singleOid, $config, $options));
             },
-            fn ($singleOid) => "SNMP failed walking $singleOid of " . implode(',', $oids) . ' aborting.'
+            fn ($singleOid): string => "SNMP failed walking $singleOid of " . implode(',', $oids) . ' aborting.'
         );
     }
 
@@ -270,11 +277,10 @@ class SnmpQueryBuilder implements SnmpQueryInterface
      * snmpnext retrieves the first oid after the given oid.
      *
      * @param  string[]|string  $oid
-     * @return SnmpResponse
      */
     public function next($oid): SnmpResponse
     {
-        return $this->executeChunked('snmpgetnext', 'next on', $oid, fn ($target, $chunk, $config, $options) => $this->backend->next($target, $chunk, $config, $options));
+        return $this->executeChunked('snmpgetnext', 'next on', $oid, fn ($target, $chunk, $config, $options): SnmpResponse => $this->backend->next($target, $chunk, $config, $options));
     }
 
     /**
@@ -311,8 +317,8 @@ class SnmpQueryBuilder implements SnmpQueryInterface
 
         return $this->runWithAbort(
             $chunks,
-            fn ($chunk) => $this->execWithCache($command, $target, $chunk, $config, $this->options, fn () => $backendCall($target, $chunk, $config, $this->options)),
-            fn ($chunk) => "SNMP failed $verb " . implode(',', $chunk) . ' of ' . implode(',', array_map(fn ($group) => implode(',', $group), $chunks)) . ' aborting.'
+            fn ($chunk): SnmpResponse => $this->execWithCache($command, $target, $chunk, $config, $this->options, fn () => $backendCall($target, $chunk, $config, $this->options)),
+            fn ($chunk): string => "SNMP failed $verb " . implode(',', $chunk) . ' of ' . implode(',', array_map(fn (array $group): string => implode(',', $group), $chunks)) . ' aborting.'
         );
     }
 
@@ -349,9 +355,15 @@ class SnmpQueryBuilder implements SnmpQueryInterface
      */
     private function prepareQuery(): SnmpConfig
     {
-        $config = $this->device->toSnmpConfig();
+        $config = $this->device->polling()->snmp();
         $this->prepareMibDirs();
-        $this->options->context = $config->version === 'v3' ? $this->v3ContextPrefix . $this->context : $this->context;
+        if ($this->context === '') {
+            $this->options->context = (string) $config->context; // device default context
+        } elseif ($config->version === 'v3') {
+            $this->options->context = $this->v3ContextPrefix . $this->context;
+        } else {
+            $this->options->context = $this->context;
+        }
 
         return $config;
     }
@@ -391,14 +403,14 @@ class SnmpQueryBuilder implements SnmpQueryInterface
             return $execute();
         }
 
-        $driver = 'array';
-        $key = $this->getCacheKey($command, $oids);
+        $key = $this->getCacheKey($command, $oids, $target, $config);
 
         if (Debug::isEnabled()) {
-            $cache_performance = Cache::driver($driver)->get('SnmpQuery_cache_performance', []);
+            // performance stats are kept for the whole run, not flushed per device
+            $cache_performance = Cache::driver('array')->get('SnmpQuery_cache_performance', []);
             $cache_performance[$key] ??= 0;
 
-            if (Cache::driver($driver)->has($key)) {
+            if (Cache::driver('device')->has($key)) {
                 Log::debug("Cache hit for $command " . implode(',', $oids));
                 $cache_performance[$key]++;
             } else {
@@ -406,10 +418,10 @@ class SnmpQueryBuilder implements SnmpQueryInterface
             }
 
             // update cache performance
-            Cache::driver($driver)->put('SnmpQuery_cache_performance', $cache_performance);
+            Cache::driver('array')->put('SnmpQuery_cache_performance', $cache_performance);
         }
 
-        return Cache::driver($driver)->rememberForever($key, $execute);
+        return Cache::driver('device')->rememberForever($key, $execute);
     }
 
     /**
@@ -439,12 +451,12 @@ class SnmpQueryBuilder implements SnmpQueryInterface
     /**
      * @param  string[]  $oids
      */
-    private function getCacheKey(string $type, array $oids): string
+    private function getCacheKey(string $type, array $oids, string $target, SnmpConfig $config): string
     {
         return implode('|', [
             $type,
-            $this->device->hostname,
-            $this->device->community,
+            $target,
+            $config->community,
             $this->options->context,
             implode(',', $oids),
             implode(',', [

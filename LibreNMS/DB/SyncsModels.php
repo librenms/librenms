@@ -31,6 +31,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
+use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Interfaces\Models\HasSyncProtectedAttributes;
 use LibreNMS\Interfaces\Models\Keyable;
 
@@ -40,15 +41,14 @@ trait SyncsModels
      * Sync several models for a device's relationship
      * Model must implement \LibreNMS\Interfaces\Models\Keyable interface
      *
-     * @param  \Illuminate\Database\Eloquent\Model  $parentModel
+     * @param  Model  $parentModel
      * @param  string  $relationship
-     * @param  \Illuminate\Support\Collection<Keyable>  $models  \LibreNMS\Interfaces\Models\Keyable
-     * @return Collection
+     * @param  Collection<Keyable>  $models  \LibreNMS\Interfaces\Models\Keyable
      */
     protected function syncModels($parentModel, $relationship, $models, $existing = null): Collection
     {
         $models = $models->keyBy->getCompositeKey();
-        $existing = ($existing ?? $parentModel->$relationship)->groupBy->getCompositeKey();
+        $existing = ($existing ?? $parentModel->{$relationship})->groupBy->getCompositeKey();
 
         foreach ($existing as $exist_key => $existing_rows) {
             if ($models->offsetExists($exist_key)) {
@@ -73,15 +73,26 @@ trait SyncsModels
         }
 
         $new = $models->diffKeys($existing);
-        if (is_a($parentModel->$relationship(), HasManyThrough::class)) {
+        if (is_a($parentModel->{$relationship}(), HasManyThrough::class)) {
             // if this is a distant relation, the models need the intermediate relationship set
             // just save assuming things are correct
             $new->each->save();
         } else {
-            $parentModel->$relationship()->saveMany($new);
+            $parentModel->{$relationship}()->saveMany($new);
         }
 
         return $existing->map->first()->merge($new);
+    }
+
+    /**
+     * Sync models of a module that walks VRF contexts.
+     * Rows of contexts that were not walked (disabled or not answering) are kept until the VRF is gone.
+     *
+     * @param  Collection<Keyable>  $models
+     */
+    protected function syncVrfContextModels(Device $device, string $relationship, Collection $models): Collection
+    {
+        return $this->syncModels($device, $relationship, $models, $device->{$relationship}->whereNotIn('context_name', $device->getSkippedVrfContexts()));
     }
 
     /**
@@ -103,7 +114,20 @@ trait SyncsModels
             return $models;
         };
 
-        return $this->syncModels($device, $relationship, $models->when($where, $filter), $device->$relationship->when($where, $filter));
+        return $this->syncModels($device, $relationship, $models->when($where, $filter), $device->{$relationship}->when($where, $filter));
+    }
+
+    /**
+     * Sync models discovered by one polling method, they replace the models of every method.
+     * Models are linked to their method by a polling_method attribute cast to PollingMethodType.
+     *
+     * @template TModel of Model&Keyable
+     *
+     * @param  Collection<int, TModel>  $models
+     */
+    protected function syncModelsFromMethod(Device $device, string $relationship, PollingMethodType $type, Collection $models): Collection
+    {
+        return $this->syncModels($device, $relationship, $models->each(fn (Model $model) => $model->setAttribute('polling_method', $type)));
     }
 
     /**
@@ -112,7 +136,6 @@ trait SyncsModels
      *
      * @param  Collection  $existing  \LibreNMS\Interfaces\Models\Keyable
      * @param  Collection  $discovered  \LibreNMS\Interfaces\Models\Keyable
-     * @return Collection
      */
     protected function fillNew(Collection $existing, Collection $discovered): Collection
     {

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Models\Device;
@@ -8,7 +10,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use LibreNMS\Tests\TestCase;
 use Spatie\Permission\Models\Role;
 
-class DeviceDiscoveryStatusTest extends TestCase
+final class DeviceDiscoveryStatusTest extends TestCase
 {
     use DatabaseTransactions;
 
@@ -65,7 +67,7 @@ class DeviceDiscoveryStatusTest extends TestCase
         $device = Device::factory()->create(['last_discovered' => null]);
 
         $this->actingAs($this->admin())
-            ->get(route('device', ['device' => $device, 'tab' => 'notes']))
+            ->get(route('device.notes', ['device' => $device]))
             ->assertOk()
             ->assertSee(__('device.awaiting_discovery'))
             ->assertSee(route('device.discovery-status', $device->device_id), false)
@@ -91,9 +93,42 @@ class DeviceDiscoveryStatusTest extends TestCase
         $device = Device::factory()->create(['last_discovered' => now()]);
 
         $this->actingAs($this->admin())
-            ->get(route('device', ['device' => $device, 'tab' => 'notes']))
+            ->get(route('device.notes', ['device' => $device]))
             ->assertOk()
             ->assertDontSee(__('device.awaiting_discovery'));
+    }
+
+    public function testDeviceEditPageHidesNoticeOnceDiscovered(): void
+    {
+        $device = Device::factory()->create(['last_discovered' => now()]);
+
+        $this->actingAs($this->admin())
+            ->get(route('device.edit.misc', $device))
+            ->assertOk()
+            ->assertSee('x-cloak', false)
+            ->assertSee('x-on:device-discovery-pending.window', false);
+    }
+
+    public function testRediscoverReportsDiscoveryPending(): void
+    {
+        $device = Device::factory()->create(['last_discovered' => now()]);
+
+        $this->actingAs($this->admin())
+            ->postJson(route('device.rediscover', $device))
+            ->assertOk()
+            ->assertJson(['status' => 'ok', 'discovery_pending' => true]);
+
+        $this->assertNull($device->fresh()->last_discovered);
+    }
+
+    public function testRediscoverDisabledDeviceIsNotPending(): void
+    {
+        $device = Device::factory()->create(['last_discovered' => now(), 'disabled' => 1]);
+
+        $this->actingAs($this->admin())
+            ->postJson(route('device.rediscover', $device))
+            ->assertOk()
+            ->assertJson(['status' => 'ok', 'discovery_pending' => false]);
     }
 
     public function testDisabledDevicePageHidesNotice(): void
@@ -101,7 +136,7 @@ class DeviceDiscoveryStatusTest extends TestCase
         $device = Device::factory()->create(['last_discovered' => null, 'disabled' => 1]);
 
         $this->actingAs($this->admin())
-            ->get(route('device', ['device' => $device, 'tab' => 'notes']))
+            ->get(route('device.notes', ['device' => $device]))
             ->assertOk()
             ->assertDontSee(__('device.awaiting_discovery'));
     }

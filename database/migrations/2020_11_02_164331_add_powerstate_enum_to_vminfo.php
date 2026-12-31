@@ -10,8 +10,6 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -21,7 +19,7 @@ return new class extends Migration
                     continue;
                 }
 
-                $vm->vmwVmState = PowerState::STATES[strtolower($vm->vmwVmState)] ?? PowerState::UNKNOWN;
+                $vm->vmwVmState = PowerState::parse($vm->vmwVmState);
                 $vm->update();
             }
         });
@@ -33,8 +31,6 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {
