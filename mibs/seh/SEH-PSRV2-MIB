@@ -1,0 +1,4365 @@
+SEH-PSRV2-MIB DEFINITIONS ::= BEGIN
+
+    -- LibreNMS: SEH also names this module SEH-PSRV-MIB. It is renamed, because it does not have the
+    -- utnPortSlot table of the older version, which devices before firmware 20.2 use.
+
+    -- Title:         SEH-MIB
+    --
+    --                This Private MIB supports the following SEH products:
+    --                utn- and dongleserver, pro and proMax, printserver generation 5
+    -- Version:       ms 2.21 Mo 19. Jan 11:58:02 CET 2026
+    --
+    -- Author:        Markus Steinmann ms@seh.de
+    --
+    -- Comments:      SEH agents also support the following Public MIBs:
+    --                - MIB-II  ( RFC1213 )
+    
+    IMPORTS
+        IpAddress, enterprises     FROM RFC1155-SMI
+        OBJECT-TYPE                FROM RFC-1212
+        DisplayString, PhysAddress FROM RFC1213-MIB
+        TRAP-TYPE                  FROM RFC-1215;
+    
+    seh              OBJECT IDENTIFIER ::= { enterprises 1229  }
+    
+    -- groups in SEH-MIB:
+    
+    sehDevice        OBJECT IDENTIFIER ::= { seh       1 }
+    sehPSrv          OBJECT IDENTIFIER ::= { seh       2 }
+    sehInsiHost      OBJECT IDENTIFIER ::= { seh       3 }
+    sehInsiPeri      OBJECT IDENTIFIER ::= { seh       4 }
+    sehUtn           OBJECT IDENTIFIER ::= { seh       5 }
+    workload         OBJECT IDENTIFIER ::= { seh       6 }
+    sehGeneral       OBJECT IDENTIFIER ::= { sehPSrv   1 }
+    sehPprinter      OBJECT IDENTIFIER ::= { sehPSrv   2 }
+    sehLprinter      OBJECT IDENTIFIER ::= { sehPSrv   3 }
+    sehIp            OBJECT IDENTIFIER ::= { sehPSrv   4 }
+    sehSnmp          OBJECT IDENTIFIER ::= { sehPSrv   7 }
+    sehActions       OBJECT IDENTIFIER ::= { sehPSrv   8 }
+    sehWireless      OBJECT IDENTIFIER ::= { sehPSrv  11 }
+    sehTime          OBJECT IDENTIFIER ::= { sehPSrv  21 }
+    sehPrintjob      OBJECT IDENTIFIER ::= { sehPSrv  22 }
+    sehNotifi        OBJECT IDENTIFIER ::= { sehPSrv  25 }
+    sehMail          OBJECT IDENTIFIER ::= { sehNotifi 8 }
+    sehTpg           OBJECT IDENTIFIER ::= { sehPSrv  30 }
+    sehProtection    OBJECT IDENTIFIER ::= { sehPSrv  40 }
+    sehUser          OBJECT IDENTIFIER ::= { sehPSrv  41 }
+    sehIpVLan        OBJECT IDENTIFIER ::= { sehPSrv  43 }
+    sehProtecIpTab   OBJECT IDENTIFIER ::= { sehPSrv  44 }
+    sehProtecHwTab   OBJECT IDENTIFIER ::= { sehPSrv  45 }
+    sehUtnParams     OBJECT IDENTIFIER ::= { sehUtn    1 }
+    sehUtnEvents     OBJECT IDENTIFIER ::= { sehUtn    2 }
+    sehUtnPortTab    OBJECT IDENTIFIER ::= { sehUtn   10 }
+    sehUtnPortKeyTab OBJECT IDENTIFIER ::= { sehUtn   11 }
+    sehUtnDevTab     OBJECT IDENTIFIER ::= { sehUtn   20 }
+    sehWLCPU         OBJECT IDENTIFIER ::= { workload  1 }
+    sehWLMem         OBJECT IDENTIFIER ::= { workload  2 }
+    sehWLTemp        OBJECT IDENTIFIER ::= { workload  3 }
+    
+    -- the sehDevice group
+    
+    sehDevInfo OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..64))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies a full device description."
+        ::= { sehDevice 1 }
+
+    sehDevJackStates OBJECT-TYPE
+         SYNTAX BITS {
+         leftCarrier(1),
+         leftLink(2),
+         leftPower(3),
+         rightCarrier(5),
+         rightLink(6),
+         rightPower(7)
+         }
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "for devices, which have more than one of them,
+            the states of the power and network jacks"
+        ::= { sehDevice 10 }
+    
+    -- the sehpsrv group (legacy)
+ 
+    sehSysName OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..64))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the device system/host name."
+        ::= { sehPSrv 5 1 }
+
+    sehBonjourOnOff OBJECT-TYPE
+        SYNTAX  INTEGER { off(0), on(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter if bonjour services are enabled or not"
+        ::= { sehPSrv 6 14 }
+     
+    sehBonjourName OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..64))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the device system/host name."
+        ::= { sehPSrv 6 21 1 10 1 }
+
+    -- the sehGeneral group
+    
+    sehSysInfo OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..128))
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies information about
+            the print server."
+        ::= { sehGeneral 1 }
+    
+    sehDefName OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (1..15))
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the default name
+            of the SEH print server."
+        ::= { sehGeneral 2 }
+    
+    sehPhysAddr OBJECT-TYPE
+        SYNTAX  PhysAddress (SIZE (6))
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the hardware address
+            of the SEH print server."
+        ::= { sehGeneral 3 }
+    
+    sehHwPn OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the hardware project number
+            of the SEH print server."
+        ::= { sehGeneral 4 }
+
+   sehProdID OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the SEH product ID."
+        ::= { sehGeneral 5 }
+           
+   sehFirmVs OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the SEH firmware version."
+        ::= { sehGeneral 6 }
+
+   sehProdCID OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the SEH product compatibility ID."
+        ::= { sehGeneral 7 }
+
+   sehProdCLV OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the SEH product compatibility level."
+        ::= { sehGeneral 8 }
+
+    sehSerNum OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the serial number
+            of the SEH print server."
+        ::= { sehGeneral 9 }
+    
+    sehPrdYear OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the
+            production year."
+        ::= { sehGeneral 10 }
+    
+    sehPrdMonth OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the
+            production month."
+        ::= { sehGeneral 11 }
+    
+    sehSwVer OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the number of the software
+            version of the SEH print server."
+        ::= { sehGeneral 12 }
+    
+    sehSwRel OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the software release number
+            of the SEH print server."
+        ::= { sehGeneral 13 }
+    
+    sehSwSub OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the software subrelease number
+            of the SEH print server."
+        ::= { sehGeneral 14 }
+    
+    sehSpMode OBJECT-TYPE
+        SYNTAX  INTEGER { auto(0), ascii(1), postscript(2), pdf(3), datamax(4), citZ(5), citEpl2(6), citEscPos(7), epsEscP2(8), epsEscP3(9) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the status page format."
+        ::= { sehGeneral 15 }
+    
+    sehHwMajor OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the major hardware revision
+            number of the SEH print server."
+        ::= { sehGeneral 16 }
+    
+    sehHwMinor OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the minor hardware revision
+            number of the SEH print server."
+        ::= { sehGeneral 17 }
+    
+    sehPassword OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..16))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the password of the print server.
+            If set the password must be used as SNMP community
+            for write access."
+        ::= { sehGeneral 18 }
+    
+    sehAccessControl OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables or disables the access to the print
+            server parameters. If a password is assigned and access control
+            is enabled, the parameters are read-protected. "
+        ::= { sehGeneral 19 }
+    
+    sehDealer OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..64))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies a string containing e.g. the name
+            of the printer dealer."
+        ::= { sehGeneral 20 }
+    
+    sehDealerURL OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..64))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies a string containing e.g. the URL
+            of the printer dealer."
+        ::= { sehGeneral 21 }
+    
+    sehLocalisation OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..2))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the country code."
+        ::= { sehGeneral 22 }
+    
+    sehHpJetAdminCompatibility OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables/disables the HP JetAdmin compatibility mode."
+        ::= { sehGeneral 23 }
+    
+    -- todo : only for box and pocket !
+    
+    sehEnpcSupport OBJECT-TYPE
+        SYNTAX  INTEGER { none(0), basic(1), full(2) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables/disables ENPC support on parallel interfaces."
+        ::= { sehGeneral 24 }
+    
+    -- todo
+    
+    sehAdminGroup OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..128))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the workgroup for the admin tool."
+        ::= { sehGeneral 25 }
+    
+    sehUpdateState OBJECT-TYPE
+        SYNTAX  INTEGER {
+        idle(0),
+        active(1),
+        failed(2)
+        }
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies if a software update
+            is running or has been failed."
+        ::= { sehGeneral 26 }
+    
+    sehJobRecvTimeout OBJECT-TYPE
+        SYNTAX  INTEGER (0..1440)
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the receive timeout (in seconds)
+            for TCP based print jobs. A print job will be aborted
+            if there are no data received for the specified time."
+        ::= { sehGeneral 27 }
+    
+    -- EthernetFullDuplex OBJECT-TYPE
+    --    SYNTAX  INTEGER { disabled(0), enabled(1) }
+    --    ACCESS  read-write
+    --    STATUS  mandatory
+    --    DESCRIPTION
+    --        "This parameter sets the ethernet link to full duplex mode.
+    --        This should only be set for 100BaseFX connections
+    --        (which don't support auto negotiating) when the other
+    --        side is configured to full duplex mode, too."
+    --    ::= { sehGeneral 28 }
+    
+    sehThinPrintPort OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the ThinPrint port number."
+        ::= { sehGeneral 29 }
+    
+    sehHpHttpDaemon OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables/disables an HTTP daemon on HP printers."
+        ::= { sehGeneral 30 }
+    
+    sehBaseLine OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies if the device is 
+            an SEH Baseline device with reduced functionality."
+        ::= { sehGeneral 31 }
+    
+    sehEthernetConfig OBJECT-TYPE
+        SYNTAX  INTEGER {
+        auto(0),
+        tenbasehalf(1),
+        tenbasefull(2),
+        hundredbasehalf(3),
+        hundredbasefull(4) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter sets the configuration of the ethernet link."
+        ::= { sehGeneral 32 }
+    
+    sehSwId OBJECT-TYPE
+        SYNTAX  INTEGER {
+        full(1),
+        tpg(2),
+        vpn(3),
+        tni(4),
+        uds(6) }
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the software id of the SEH print server."
+        ::= { sehGeneral 33 }
+    
+    sehNetworkType OBJECT-TYPE
+        SYNTAX  INTEGER {
+        ethernet10Mbit(1),
+        ethernet100MbitTx(2),
+        wireless54Mbit(3),
+        ethernet100MbitFx(4),
+        ethernet100MbitFxTx(5),
+        tokenring(6),
+        ethernetGbitTx(7) }
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the product network type."
+        ::= { sehGeneral 34 }
+    
+    sehUtnPort OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the UTN port number."
+        ::= { sehGeneral 35 }
+
+    sehZebraPort OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the Zebra UDP port number."
+        ::= { sehGeneral 36 }
+
+    sehServiceInfo OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..128))
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter returns the service-information string."
+        ::= { sehGeneral 37 }
+
+    sehButtonPressed OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter returns the count of pushes of the button."
+        ::= { sehGeneral 40 }
+
+    sehUtnSSLPort OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the UTN SSL port number."
+        ::= { sehGeneral 45 }
+
+    sehUtnCiphert OBJECT-TYPE
+        SYNTAX  INTEGER { 
+        rc4MD5(1),
+        aes256SHA(2) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the UTN protocol encryption."
+        ::= { sehGeneral 46 }
+
+    sehSwFeatures OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter contains a bitfield of software internal features."
+        ::= { sehGeneral 50 }
+
+    tcpJobRecvTimeout OBJECT-TYPE
+        SYNTAX  INTEGER (0..1440)
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This object specifies the TCP job receive timeout value in minutes.
+             If over the specified time period no data could be received from the 
+             ThinePrint server, the connections to printer and server will be closed.
+             Value of 0 disables this timeout. Max value is equal to one day"
+        ::= { sehPSrv 27 }
+
+    -- the sehPprinter group
+    -- This group specifies physical printer parameters of SEH print servers.
+    
+    pprtNumber OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the number of available printer
+            ports/physical printers (regardless of their current state)."
+        ::= { sehPprinter 1 }
+
+    pprtTable OBJECT-TYPE
+        SYNTAX  SEQUENCE OF PPrtEntryType
+        ACCESS  not-accessible
+        STATUS  mandatory
+        DESCRIPTION
+            "This object specifies a table containing a list of printer
+            port/physical printer entries. The number of
+            entries is given by the value of pprtNumber."
+        ::= { sehPprinter 2 }
+
+    pprtEntry OBJECT-TYPE
+        SYNTAX  PPrtEntryType
+        ACCESS  not-accessible
+        STATUS  mandatory
+        DESCRIPTION
+            "Parameters regarding to physical printers"
+        INDEX   { pprtIndex }
+        ::= { pprtTable 1 }
+    
+    PPrtEntryType ::= SEQUENCE {
+    pprtIndex               INTEGER,
+    pprtError               INTEGER,
+    pprtType                INTEGER,
+    pprtPanel               INTEGER,
+    pprtModel               DisplayString,
+    pprtManufacturer        DisplayString,
+    pprtEmulations          DisplayString,
+    pprtDeviceID            DisplayString,
+    pprtPortMode            INTEGER,
+    pprtVendProds           DisplayString,
+    pprtTag                 DisplayString,
+    pprtBonjourName         DisplayString,
+    pprtDisplay             DisplayString,
+    pprtECP                 INTEGER
+    }
+    
+    pprtIndex OBJECT-TYPE
+        SYNTAX  INTEGER (0..256)
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This object contains the index of the table being a unique
+            value for each physical port/physical printer. Its value
+            ranges between 1 and the value of pprtNumber."
+        ::= { pprtEntry 1 }
+    
+    pprtError OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the printer errors.
+            BITS       MEANING
+            2^0        paper jam
+            2^1        paper empty
+            2^2        toner low
+            2^3        cover open
+            2^4        toner empty
+            2^5        cassette not ready
+            2^6        warming up
+            2^7        offline
+            2^8        engine error
+            2^9        no select
+            2^14       service call
+            2^15       misc error"
+        ::= { pprtEntry 2 }
+    
+    pprtType OBJECT-TYPE
+        SYNTAX  INTEGER {
+        parallel(0),
+        serial(1),
+        kyocera(2),
+        mio(3),
+        epson(4),
+        kuio(5),
+        eio(6),
+        usb(7)
+        }
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the type of the interface of the printer."
+        ::= { pprtEntry 3 }
+        
+    pprtPanel OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables the configuration via printer operating panel.
+            It is only available for pprtType = kyocera(2)."
+        ::= { pprtEntry 5 }
+    
+     pprtModel OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..255))
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the printer model."
+        ::= { pprtEntry 15 }
+    
+    pprtManufacturer OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..255))
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the printer manufacturer."
+        ::= { pprtEntry 16 }
+    
+    pprtEmulations OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..255))
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter contains the printer emulations."
+        ::= { pprtEntry 17 }
+         
+    pprtDeviceID OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..512))
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter contains the printer device id."
+        ::= { pprtEntry 24 }
+    
+    pprtPortMode OBJECT-TYPE
+        SYNTAX  INTEGER { bidirectional(0), unidirectional(1), kmptgdi(2), utn(3)}
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies how to handle the communication
+            at the printer port. Beside uni and bidirectional there are
+            modes for specific printers."
+        ::= { pprtEntry 26 }
+    
+    pprtVendProds OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..512))
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter contains the printer device id."
+        ::= { pprtEntry 30 }
+
+    pprtTag OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..512))
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter contains the free chooseable printer tag."
+        ::= { pprtEntry 31 }
+
+    pprtBonjourName OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..512))
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter contains the free chooseable Bonjour Name."
+        ::= { pprtEntry 32 }
+    
+    pprtDisplay OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..512))
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter contains the printer display info, if available."
+        ::= { pprtEntry 33 }
+
+    pprtECP OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables the 1284 ECP mode for parport devices."
+        ::= { pprtEntry 34 }
+
+
+    pprtDynUpdate OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter switches the printer dynamic update on or off."
+        ::= { sehPprinter 10 }
+
+
+    pprtDynUpdateUrl OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..255))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the printer firmware update ftp url."
+        ::= { sehPprinter 11 }
+
+    pprtDynUpdateUsr OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..64))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the printer firmware update ftp user."
+        ::= { sehPprinter 12 }
+
+    pprtDynUpdatePwd OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..64))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the printer firmware update ftp password."
+        ::= { sehPprinter 13 }
+
+    pprtDynStatusPath OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..128))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the printer status path and file name."
+        ::= { sehPprinter 14 }
+
+    pprtDynUpdateHour OBJECT-TYPE
+        SYNTAX  INTEGER (0..24)
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter defines the hour for the daily printer firmware update.
+             24 means the daily update is disabled. 
+             The update is randomly delayed between 0 und 15 minutes to avoid traffic bursts."
+        ::= { sehPprinter 20 }
+
+    pprtDynReportMin OBJECT-TYPE
+        SYNTAX  INTEGER (0..44640)
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter defines the minutes between the ftp committed printer status reports.
+             0 means only report once after start." 
+        ::= { sehPprinter 21 }
+
+    -- the sehLprinter group
+    
+    -- This group specifies logical printer parameters of SEH print servers.
+    
+    
+    lprtNumber OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the number of available logical
+            printers (regardless of their current state)."
+        ::= { sehLprinter 1 }
+    
+    lprtTable OBJECT-TYPE
+        SYNTAX  SEQUENCE OF LPrtEntry
+        ACCESS  not-accessible
+        STATUS  mandatory
+        DESCRIPTION
+            "This object specifies a table containing a list of logical printer
+            entries. The number of entries is given by the value of lprtNumber."
+        ::= { sehLprinter 2 }
+    
+    lprtEntry OBJECT-TYPE
+        SYNTAX  LPrtEntry
+        ACCESS  not-accessible
+        STATUS  mandatory
+        DESCRIPTION
+            "Parameters regarding to logical printers."
+        INDEX   { lprtIndex }
+        ::= { lprtTable 1 }
+    
+    LPrtEntry ::= SEQUENCE {
+    lprtIndex       INTEGER,
+    lprtStart       DisplayString,
+    lprtEnd         DisplayString,
+    lprtPhyPrt      INTEGER,
+    lprtTCPPort     INTEGER,
+    lprtSSLPort     INTEGER,
+    lprtHexDp       INTEGER,
+    lprtBp          INTEGER,
+    lprtAsPs        INTEGER,
+    lprtMode        INTEGER,
+    lprtRsoSpool    INTEGER,
+    lprtSearch      DisplayString,
+    lprtReplace     DisplayString,
+    lprtVLan        INTEGER
+    }
+    
+    lprtIndex OBJECT-TYPE
+        SYNTAX  INTEGER (0..256)
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This object contains the index of the table being a
+            unique value for each logical printer. Its value
+            ranges between 1 and the value of lprtNumber."
+        ::= { lprtEntry 1 }
+    
+    lprtStart OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (1..63))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the start sequence
+            of a logical printer."
+        ::= { lprtEntry 2 }
+    
+    lprtEnd OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (1..63))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the end sequence
+            of a logical printer."
+        ::= { lprtEntry 3 }
+    
+    lprtPhyPrt OBJECT-TYPE
+        SYNTAX  INTEGER { port1(1), port2(2), port3(3), port4(4) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter assigns a physical port to a logical
+            printer. It is only available for pprtNumber > 1."
+        ::= { lprtEntry 4 }
+    
+    lprtTCPPort OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the TCP/IP port of the logical printer."
+        ::= { lprtEntry 5 }
+    
+    lprtSSLPort OBJECT-TYPE
+        SYNTAX  INTEGER 
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "If this parameter specifies the TCP/IP SSL port of the logical printer."
+        ::= { lprtEntry 6 }
+    
+    lprtHexDp OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables or disables the hex dump mode."
+        ::= { lprtEntry 7 }
+    
+    lprtBp OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "If this parameter is enabled a banner page is printed."
+        ::= { lprtEntry 8 }
+    
+    lprtAsPs OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter converts ASCII to PostScript."
+        ::= { lprtEntry 9 }
+    
+    lprtMode OBJECT-TYPE
+        SYNTAX  INTEGER { ascii(0), postscript(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the format of the banner page."
+        ::= { lprtEntry 10 }
+    
+    lprtRsoSpool OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter uses the RSO spooler on TCP socket connections."
+        ::= { lprtEntry 11 }
+    
+    lprtSearch OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (1..127))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "Logical printer search string for search and replace."
+        ::= { lprtEntry 13 }
+    
+    lprtReplace OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (1..127))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "Logical printer replace string for search and replace."
+        ::= { lprtEntry 14 }
+    
+    lprtVLan OBJECT-TYPE
+        SYNTAX  INTEGER 
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter the VLan index of this logical printer."
+        ::= { lprtEntry 15 }
+
+    -- the sehIp group
+    -- This group specifies the TCP/IP parameters of the SEH print servers.
+    
+    ipIpAddr OBJECT-TYPE
+        SYNTAX  IpAddress
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the IP address of the print server."
+        ::= { sehIp 1 }
+    
+    ipPfxLen OBJECT-TYPE
+        SYNTAX  INTEGER (0..32)
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the IPv4 prefix length."
+        ::= { sehIp 2 }
+    
+    ipDefGate OBJECT-TYPE
+        SYNTAX  IpAddress
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the IP address of the default gateway."
+        ::= { sehIp 3 }
+    
+    ipBOOTP OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables the BOOTP protocol."
+        ::= { sehIp 4 }
+    
+    ipRARP OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables the RARP protocol."
+        ::= { sehIp 5 }
+    
+    ipAutoconf OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables ARP/PING to
+            save the IP address in the print server."
+        ::= { sehIp 6 }
+    
+    ipDHCP OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables the DHCP protocol."
+        ::= { sehIp 7 }
+    
+    ipZeroConf OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables the ZeroConfig protocol."
+        ::= { sehIp 8 }
+    
+    ipSetBy OBJECT-TYPE
+        SYNTAX  INTEGER {
+        unknown(0),
+        snmp(1),
+        bootp(2),
+        dhcp(3),
+        arpping(4),
+        panel(5),
+        zeroconfig(6),
+        parameterfile(7),
+        rarp(8),
+        slp(9),
+        epsonenpc(10),
+        appleadm(11),
+        http(12) }
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter informs who has set the current ip address"
+        ::= { sehIp 9 }
+    
+    -- todo : obsolete begin
+    
+    ipWinsPrimarySrv OBJECT-TYPE
+        SYNTAX  IpAddress
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the IP address of the primary WINS server."
+        ::= { sehIp 10 }
+    
+    ipWinsSecondarySrv OBJECT-TYPE
+        SYNTAX  IpAddress
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the IP address of the secondary WINS server."
+        ::= { sehIp 11 }
+    
+    -- obsolete end
+    
+    ipTCP OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables or disables TCP/IP."
+        ::= { sehIp 12 }
+    
+    ipDNS OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables the DNS name resolution."
+        ::= { sehIp 13 }
+    
+    ipDomainName OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (1..255))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the domain name."
+        ::= { sehIp 14 }
+    
+    ipDnsPrimarySrv OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (1..64))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the IPv4 or IPv6 address of the primary DNS server."
+        ::= { sehIp 15 }
+    
+    ipDnsSecondarySrv OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (1..64))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the IPv4 or IPv6 address of the secondary DNS server."
+        ::= { sehIp 16 }
+    
+    ipSenderNumber OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "Number of IP sender"
+        ::= { sehIp 17 }
+    
+    ipSenderTable OBJECT-TYPE
+        SYNTAX  SEQUENCE OF IpSenderEntry
+        ACCESS  not-accessible
+        STATUS  mandatory
+        DESCRIPTION
+            "Table of Ip senders"
+        ::= { sehIp 18 }
+    
+    ipAutoGate OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables the use of a multicast router
+            as the default gateway."
+        ::= { sehIp 19 }
+    
+    ipZeroConfig OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables the ZeroConfig protocol. 
+             Identical to sehIp 8 for compatibility reasons."
+        ::= { sehIp 20 }
+    
+    ipHTTP OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables the HTTP daemon."
+        ::= { sehIp 21 }
+    
+    ipIPv6 OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS mandatory
+        DESCRIPTION
+            "This parameter enables the IPv6 protocol."
+        ::= { sehIp 22 }
+
+    ipIPv6Addr OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (1..40))
+        ACCESS  read-write
+        STATUS mandatory
+        DESCRIPTION
+            "This parameter set manual a IPv6-Address."
+        ::= { sehIp 23 }
+
+    ipIPv6PfxLen OBJECT-TYPE
+        SYNTAX  INTEGER (0..64)
+        ACCESS  read-write
+        STATUS mandatory
+        DESCRIPTION
+            "This parameter set IPv6 prefix length."
+        ::= { sehIp 24 }
+
+    ipIPv6Gate OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (1..40))
+        ACCESS  read-write
+        STATUS mandatory
+        DESCRIPTION
+            "This parameter set manual a IPv6-Route."
+        ::= { sehIp 25 }
+
+    ipIPv6Auto OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS mandatory
+        DESCRIPTION
+            "This parameter enables or disables the IPv6 Automatic configuration."
+        ::= { sehIp 26 }
+
+    ipHTTPon OBJECT-TYPE
+        SYNTAX  INTEGER { off(0), redirect(1), on(2) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables the HTTP daemon."
+        ::= { sehIp 27 }
+
+
+    ipFTP OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS mandatory
+        DESCRIPTION
+            "This parameter enables or disables the FPT daemon."
+        ::= { sehIp 30 }
+
+    ip4VLanNumber OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "Number of entries in the  Ip VLan table."
+        ::= { sehIpVLan 1 }
+    
+    Ip4VLanEntryType ::= SEQUENCE {
+    ip4VLanIndex   INTEGER,
+    ip4VLanOnOff   INTEGER,
+    ip4VLanAddr    DisplayString,
+    ip4VLanPfxLen  INTEGER,
+    ip4VLanID      INTEGER,
+    ip4VLanGate    DisplayString
+    }
+
+    ip4VLanTable OBJECT-TYPE
+        SYNTAX  SEQUENCE OF Ip4VLanEntryType
+        ACCESS  not-accessible
+        STATUS  mandatory
+        DESCRIPTION
+            "This object specifies a table containing IP VLan descriptions."
+        ::= { sehIpVLan 2 }
+
+    ip4VLanEntry OBJECT-TYPE
+        SYNTAX  Ip4VLanEntryType
+        ACCESS  not-accessible
+        STATUS  mandatory
+        DESCRIPTION
+            "Entry of Ip4 VLan table."
+        INDEX   { ip4VLanIndex }
+        ::= { ip4VLanTable 1 }
+    
+    ip4VLanIndex OBJECT-TYPE
+        SYNTAX  INTEGER (0..256)
+        ACCESS  not-accessible
+        STATUS  mandatory
+        DESCRIPTION
+            "This object contains the index of the table being a
+            unique value for each IP vlan address."
+        ::= { ip4VLanEntry 1 }
+    
+    ip4VLanOnOff OBJECT-TYPE
+        SYNTAX  INTEGER { off(0), on(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies wether the vlan address is active or not."
+        ::= { ip4VLanEntry 2 }
+ 
+    ip4VLanAddr OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (1..64))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the Ip4 or IPv6 vlan address."
+        ::= { ip4VLanEntry 3 }
+
+   ip4VLanID OBJECT-TYPE
+        SYNTAX  INTEGER (1..4094)
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This object contains the VLan ID for this VLan." 
+        ::= { ip4VLanEntry 5 }
+    
+    ip4VLanGate OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (1..64))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the Ip4 or IPv6 gate for the vlan address."
+        ::= { ip4VLanEntry 6 }
+
+   ip4VLanPfxLen OBJECT-TYPE
+        SYNTAX  INTEGER (0..64)
+        ACCESS  read-write
+        STATUS mandatory
+        DESCRIPTION
+            "This parameter set IPv4 or IPv6 prefix length."
+        ::= { ip4VLanEntry 7 }
+
+    ip4VLanWeb OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS mandatory
+        DESCRIPTION
+            "Obsolete - This parameter enables or disables Web access through vlan ports."
+        ::= { sehIpVLan 3 }
+
+    ip4VLanSNMP OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS mandatory
+        DESCRIPTION
+            "Obsolete - This parameter enables or disables Snmp access through vlan ports."
+        ::= { sehIpVLan 4 }
+
+    ip4VLanMgmt OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables or disables management access for all other vlans."
+        ::= { sehIpVLan 10 }
+
+    ip4VLanMgmtID OBJECT-TYPE
+        SYNTAX  INTEGER (0..4096)
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This object contains the VLan ID for the management VLan." 
+        ::= { sehIpVLan 11 }
+    
+    ip4VLanMgmtAny OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables or disables management access for all other vlans."
+        ::= { sehIpVLan 12 }
+    
+    ip4VLanMgmtUntag OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables or disables management access from unttaged lan beside VLan access."
+        ::= { sehIpVLan 13 }
+    
+    ipSenderEntry OBJECT-TYPE
+        SYNTAX  IpSenderEntry
+        ACCESS  not-accessible
+        STATUS  mandatory
+        DESCRIPTION
+            "Entry of IP sender table"
+        INDEX   { ipSenderIndex }
+        ::= { ipSenderTable 1 }
+    
+    IpSenderEntry ::= SEQUENCE {
+    ipSenderIndex   INTEGER,
+    ipSender        DisplayString
+    }
+    
+    ipSenderIndex OBJECT-TYPE
+        SYNTAX  INTEGER (0..256)
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "Index of IP sender table."
+        ::= { ipSenderEntry 1 }
+    
+    ipSender OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (1..255))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "IP sender."
+        ::= { ipSenderEntry 2 }
+        
+    -- the sehSnmp group
+    -- This group specifies the SNMP parameters of the SEH print servers.
+    
+    -- todo obsolete for PS3 > 9.1.x
+    
+    snmpIpAddr1 OBJECT-TYPE
+        SYNTAX  IpAddress
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the first Trap IP address."
+        ::= { sehSnmp 1 }
+    
+    snmpIpAddr2 OBJECT-TYPE
+        SYNTAX  IpAddress
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the second Trap IP address."
+        ::= { sehSnmp 2 }
+    
+    snmpIpxAddr1 OBJECT-TYPE
+        SYNTAX  PhysAddress (SIZE (10))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the first Trap IPX address."
+        ::= { sehSnmp 3 }
+    
+    snmpIpxAddr2 OBJECT-TYPE
+        SYNTAX  PhysAddress (SIZE (10))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the second Trap IPX address."
+        ::= { sehSnmp 4 }
+    
+    snmpTrapComm OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (1..16))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the trap community."
+        ::= { sehSnmp 5 }
+    
+    snmpAutTrap OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables authentication traps."
+        ::= { sehSnmp 6 }
+    
+    snmpPrtTrap OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables printer traps."
+        ::= { sehSnmp 7 }
+    
+    snmpTrapNumber OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the number of SNMP Traps."
+        ::= { sehSnmp 8 }
+    
+    snmpTrapTable OBJECT-TYPE
+        SYNTAX  SEQUENCE OF SnmpTrapEntry
+        ACCESS  not-accessible
+        STATUS  mandatory
+        DESCRIPTION
+            "This object specifies a table containing a list
+            of SNMP Trap entries. The number of
+            entries is given by the value of snmpTrapNumber."
+        ::= { sehSnmp 9 }
+
+    snmpTrapEntry OBJECT-TYPE
+        SYNTAX  SnmpTrapEntry
+        ACCESS  not-accessible
+        STATUS  mandatory
+        DESCRIPTION
+            "Entry in SNMP trap table."
+        INDEX   { snmpTrapIndex }
+        ::= { snmpTrapTable 1 }
+    
+    SnmpTrapEntry ::= SEQUENCE {
+    snmpTrapIndex           INTEGER,
+    snmpTrapIpAddress       IpAddress,
+    snmpTrapIpxAddress      PhysAddress,
+    snmpTrapAuthentication  INTEGER,
+    snmpTrapPrinter1        INTEGER,
+    snmpTrapMask1           INTEGER,
+    snmpTrapCommunity       DisplayString
+    }
+    
+    snmpTrapIndex OBJECT-TYPE
+        SYNTAX  INTEGER (0..256)
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This object contains the index of the table being a unique
+            value for each SNMP Trap. Its value ranges between 1
+            and the value of snmpTrapNumber."
+        ::= { snmpTrapEntry 1 }
+    
+    snmpTrapIpAddress OBJECT-TYPE
+        SYNTAX  IpAddress
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the Trap IP address."
+        ::= { snmpTrapEntry 2 }
+    
+    snmpTrapIpxAddress OBJECT-TYPE
+        SYNTAX  PhysAddress (SIZE (10))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the Trap IPX address."
+        ::= { snmpTrapEntry 3 }
+    
+    snmpTrapAuthentication OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables authentication traps."
+        ::= { snmpTrapEntry 4 }
+    
+    snmpTrapPrinter1 OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables printer traps."
+        ::= { snmpTrapEntry 5 }
+    
+    snmpTrapMask1 OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the printer error bits.
+            BITS       MEANING
+            2^0        paper jam
+            2^1        paper empty
+            2^2        toner low
+            2^3        cover open
+            2^4        toner empty
+            2^5        cassette not ready
+            2^6        warming up
+            2^7        offline
+            2^8        engine error
+            2^9        noselect
+            2^14       service call
+            2^15       misc error"
+        ::= { snmpTrapEntry 6 }
+    
+    snmpTrapCommunity OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (1..16))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the trap community."
+        ::= { snmpTrapEntry 7 }
+    
+    snmpCommunity OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (1..16))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the SNMP version 1 community."
+        ::= { sehSnmp 20 }
+
+    snmpV1 OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables the SNMP Version 1 support."
+        ::= { sehSnmp 21 }
+
+    snmpV1AccMode OBJECT-TYPE
+        SYNTAX  INTEGER { readonly(0), readwrite(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the SNMP Version 1 access mode."
+        ::= { sehSnmp 22 }
+
+
+    snmpV3 OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables the SNMP Version 1 support."
+        ::= { sehSnmp 31 }
+
+    -- the sehActions group
+    -- This group specifies actions available to SEH print servers.
+    
+    actAction OBJECT-TYPE
+        SYNTAX  INTEGER {
+        actionCompleted(0),
+        restoreFactorySettings(9),
+        restart(10),
+        printStatuspageOnChannel1(11),
+        printStatuspageOnChannel2(12),
+        printStatuspageOnChannel3(13),
+        printStatuspageOnChannel4(14),
+        startWifiSurvey(20),
+        mail(64),
+        tpReconnect(65),
+        disconnectPort01(101),
+        disconnectPort02(102),
+        disconnectPort03(103),
+        disconnectPort04(104),
+        disconnectPort05(105),
+        disconnectPort06(106),
+        disconnectPort07(107),
+        disconnectPort08(108),
+        disconnectPort09(109),
+        disconnectPort10(110),
+        disconnectPort11(111),
+        disconnectPort12(112),
+        disconnectPort13(113),
+        disconnectPort14(114),
+        disconnectPort15(115),
+        disconnectPort16(116),
+        disconnectPort17(117),
+        disconnectPort18(118),
+        disconnectPort19(119),
+        disconnectPort20(120),
+        actionInprogress(254),
+        actionError(255)
+        }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the actions available for the print server.
+            The value restoreFactorySettings initiates the resetting of all
+            parameters followed by a restart of the print server.
+            The value restart initiates a restart of the print server.
+            The value printStatusPage prints out a status page.
+            The other values are return codes only."
+        ::= { sehActions 1  }
+    
+    
+    actUpdate OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "todo"
+        ::= { sehActions 10 }
+    
+    actUpdateUrl OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (1..255))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "todo"
+        ::= { sehActions 11 }
+    
+    actUpdateProxy OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "todo"
+        ::= { sehActions 12 }
+    
+    actUpdateProxyName OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (1..255))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "todo"
+        ::= { sehActions 13 }
+
+    -- 
+    -- seh printer firmware update stuff
+    --
+
+    actPrtUpdate OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "todo"
+        ::= { sehActions 14 }
+    
+    actPrtUpdateUrl OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (1..255))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "todo"
+        ::= { sehActions 15 }
+    
+    actPrtUpdateUsr OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (1..64))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "todo"
+        ::= { sehActions 16 }
+    
+    actPrtUpdatePwd OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (1..64))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "todo"
+        ::= { sehActions 17 }
+    
+    actPrtUpdateProxy OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "todo"
+        ::= { sehActions 18 }
+    
+    actPrtUpdateProxyName OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (1..255))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "todo"
+        ::= { sehActions 19 }
+        
+    -- the sehWireless group
+    -- This group specifies the Wireless and EAP authentication parameters 
+    -- of SEH print servers.
+    
+    wlanMode OBJECT-TYPE
+        SYNTAX  INTEGER { infrastructure(1), auto(2), ad-hoc(3), softAP(4) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the wireless mode."
+        ::= { sehWireless 1 }
+    
+    wlanChannel OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the channel when in ad-hoc mode."
+        ::= { sehWireless 2 }
+    
+    wlanNetworkName OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (1..32))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the name of the network."
+        ::= { sehWireless 3 }
+    
+    wlanEncrypt OBJECT-TYPE
+        SYNTAX  INTEGER { 
+        none(0), 
+        wep(1), 
+        wep-sharedkey(2), 
+        wpa-tkip(3), 
+        wpa-aes(4), 
+        wpa2-tkip(5), 
+        wpa2-aes(6), 
+        wpa-aes-tkip(7), 
+        wpa2-aes-tkip(8), 
+        wpa-auto(9) 
+        }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the encryption algorithm for wireless. 
+            Default is NONE.
+           (0 = None, 1 = WEP, 2 = WEP Shared Key, 3 = WPA-TKIP,
+            4 = WPA-AES, 5 = WPA2-TKIP, 6 = WPA2-AES, 7 = WPA-AES-TKIP,
+            8 = WPA2-AES-TKIP, 9 = WPA-AUTO)"
+        ::= { sehWireless 5 }
+    
+    wlanWepKey1 OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..28))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the 1st WEP-key."
+        ::= { sehWireless 6 }
+    
+    wlanDistance OBJECT-TYPE
+        SYNTAX  INTEGER { large(1), medium(2), small(3) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the distance between APs."
+        ::= { sehWireless 7 }
+    
+    wlanLevel OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter shows the level."
+        ::= { sehWireless 8 }
+    
+    wlanSpeed OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (1..4))
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter shows the current transmission speed."
+        ::= { sehWireless 9 }
+    
+    wlanConnectionStatus OBJECT-TYPE
+        SYNTAX  INTEGER { 
+        disabled(1), 
+        searching(2), 
+        ad-hoc(3), 
+        infrastructure(4), 
+        out-of-range(5), 
+        softAP(6)
+        }
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter shows the connection status."
+        ::= { sehWireless 10 }
+    
+    wlanManufacturer OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (1..64))
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter shows the manufacturer of the wireless card."
+        ::= { sehWireless 11 }
+    
+    wlanCurrentName OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (1..32))
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter shows the current network-name of the wireless card."
+        ::= { sehWireless 12 }
+    
+    wlanPcmciaSerial OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (1..12))
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter shows the serial-no of the wireless card."
+        ::= { sehWireless 13 }
+    
+    wlanKeyId OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the WepKey index used for transmission. (1..4)"
+        ::= { sehWireless 14 }
+    
+    wlanWepKey2 OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..28))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the 2nd WEP-key."
+        ::= { sehWireless 15 }
+    
+    wlanWepKey3 OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..28))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the 3rd WEP-key."
+        ::= { sehWireless 16 }
+    
+    wlanWepKey4 OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..28))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the 4th WEP-key."
+        ::= { sehWireless 17 }
+    
+    wlanPSK OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (8..63))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the Pre Shared Key for Wi-Fi Protected Access (WPA)."
+        ::= { sehWireless 21 }
+    
+    wlanRoaming OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "Roaming between APs"
+        ::= { sehWireless 22 }
+
+ 
+    wlandBm2Roam OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the Level in -dBm to start Roaming."
+        ::= { sehWireless 27 }
+    
+    wlandWps OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies if WPS is enabled"
+        ::= { sehWireless 28 }
+
+    wlen OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "Enable or disable wireless networking"
+        ::= { sehWireless 30 }
+    
+     wlan OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "Enables wireless functionality on hybrid devices."
+        ::= { sehWireless 40 }
+
+     onTheAir OBJECT-TYPE
+        SYNTAX  INTEGER { wired(0), wireless(1) }
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "Working state for hybrid devices."
+        ::= { sehWireless 41 }
+
+     surveyHits OBJECT-TYPE
+        SYNTAX  INTEGER { error(-2), inProgress(-1)}
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "Number of nets found within last wifi survey."
+        ::= { sehWireless 50 }
+    
+    -- the sehTime group
+    -- This group specifies the SNTP parameters of SEH print servers.
+    
+    timeSntp OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables or disables the simple network time protocol."
+        ::= { sehTime 1 }
+    
+    timeServer OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (1..255))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the IP address or DNS Name of the SNTP server."
+        ::= { sehTime 2 }
+    
+    timeZoneOffset  OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the time zone offset to UTC."
+        ::= { sehTime 3 }
+    
+    timeDate OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..64))
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter shows the actual date and time."
+        ::= { sehTime 4 }
+    
+    timeZoneNameAndRule OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..64))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the name of the time zone
+            and the rule for daylight saving.
+            example: CET/CEST (EU)"
+        ::= { sehTime 5 }
+    
+    
+    -- the sehPrintjob group
+    -- This group describes the print job history table of SEH print servers.
+    
+    pjobCount OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the number of available jobs
+            in the print job history table."
+        ::= { sehPrintjob 1 }
+    
+    pjobTable OBJECT-TYPE
+        SYNTAX  SEQUENCE OF PjobEntry
+        ACCESS  not-accessible
+        STATUS  mandatory
+        DESCRIPTION
+            "This object specifies a table containing a list of jobs
+            in the print job history table. The number of
+            entries is given by the value of pjobCount."
+        ::= { sehPrintjob 2 }
+    
+    pjobEntry OBJECT-TYPE
+        SYNTAX  PjobEntry
+        ACCESS  not-accessible
+        STATUS  mandatory
+        DESCRIPTION
+            "Entry in the job history."
+        INDEX   { pjobIndex }
+        ::= { pjobTable 1 }
+    
+    PjobEntry ::= SEQUENCE {
+    pjobIndex           INTEGER,
+    pjobStatus          INTEGER,
+    pjobProtocol        INTEGER,
+    pjobName            DisplayString,
+    pjobSender          DisplayString,
+    pjobSize            INTEGER,
+    pjobCreationTime    DisplayString,
+    pjobDuration        INTEGER,
+    pjobPport           INTEGER,
+    pjobPages           INTEGER,
+    pjobSizeType        INTEGER 
+    }
+    
+    pjobIndex OBJECT-TYPE
+        SYNTAX  INTEGER (0..256)
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This object contains the index of the table being a unique
+            value for each job."
+        ::= { pjobEntry 1 }
+    
+    pjobStatus OBJECT-TYPE
+        SYNTAX  INTEGER {
+        initialized(1),
+        pending(3),
+        held(4),
+        processing(5),
+        stopped(6),
+        canceled(7),
+        aborted(8),
+        completed(9)
+        }
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter describes the status of the print job."
+        ::= { pjobEntry 2 }
+    
+    pjobProtocol OBJECT-TYPE
+        SYNTAX  INTEGER {
+        ipp(0),
+        tcp(1),
+        lpr(2),
+        nds(3),
+        bindery(4),
+        rnprinter(5),
+        atalk(6),
+        ftp(7),
+        smb(8),
+        http(9),
+        thinprint(10),
+        email(11),
+        thinprintcs(12),
+        unknown(13)
+        }
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter describes the protocol of the print job."
+        ::= { pjobEntry 3 }
+    
+    pjobName OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..128))
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter describes the name of the print job."
+        ::= { pjobEntry 4 }
+    
+    pjobSender OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..128))
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter describes the sender of the print job."
+        ::= { pjobEntry 5 }
+    
+    pjobSize OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter describes the size (in Bytes) of the print job.
+            For jobs larger 2GB, the size is in KByte and the pJobSizeType is kbytes."
+        ::= { pjobEntry 6 }
+    
+    pjobCreationTime OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..128))
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter describes the creation time of the print job."
+        ::= { pjobEntry 7 }
+    
+    pjobDuration OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter describes the duration (in seconds) of the print job."
+        ::= { pjobEntry 8 }
+    
+    pjobPport OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter describes the printer port of the print job."
+        ::= { pjobEntry 9 }
+    
+    pjobPages OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter describes the number of pages of the print job."
+        ::= { pjobEntry 10 }
+    
+    pjobSizeType OBJECT-TYPE
+        SYNTAX  INTEGER {
+        bytes(0),
+        kbytes(1)
+        }
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter describes the job size."
+        ::= { pjobEntry 11 }
+    
+    -- todo begin nur für PS3 mit 9.1.?
+    
+    nfSlotNumber OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the number of notification slots."
+        ::= { sehNotifi 1 }
+    
+    NFSlotTableEntry ::= SEQUENCE {
+    nfSlotIndex             INTEGER,
+    nfMailNotification      INTEGER,
+    nfMailAddress           DisplayString,
+    nfMailServer            DisplayString,
+    nfTrapIpAddress         IpAddress,
+    nfTrapIpxAddress        PhysAddress,
+    nfTrapAuthentication    INTEGER,
+    nfTrapPrinter           INTEGER,
+    nfTrapCommunity         DisplayString,
+    nfAccJobHist            INTEGER,
+    nfAccJobHistTime        INTEGER,
+    nfAccJobHistCntr        INTEGER
+    }
+    
+    nfSlotTable OBJECT-TYPE
+        SYNTAX  SEQUENCE OF NFSlotTableEntry
+        ACCESS  not-accessible
+        STATUS  mandatory
+        DESCRIPTION
+            "This object specifies a table containing a list
+            of notification slot entries. The number of
+            entries is given by the value of nfSlotNumber."
+        ::= { sehNotifi 2 }
+    
+    nfSlotEntry OBJECT-TYPE
+        SYNTAX  NFSlotTableEntry
+        ACCESS  not-accessible
+        STATUS  mandatory
+        DESCRIPTION
+            " "
+        INDEX   { nfSlotIndex }
+        ::= { nfSlotTable 1 }
+    
+    nfSlotIndex OBJECT-TYPE
+        SYNTAX  INTEGER (0..256)
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This object contains the index of the table being a unique
+            value for each notification slot. Its value ranges between 1
+            and the value of nfSlotNumber."
+        ::= { nfSlotEntry 1 }
+    
+    nfMailNotification OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables or disables the e-mail
+            notification."
+        ::= { nfSlotEntry 2 }
+    
+    nfMailAddress OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..255))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the IP address of the e-mail recipient 1."
+        ::= { nfSlotEntry 3 }
+    
+    nfMailServer OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..255))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the mail server for the e-mail
+            notification"
+        ::= { nfSlotEntry 4 }
+    
+    nfTrapIpAddress OBJECT-TYPE
+        SYNTAX  IpAddress
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the Trap IP address."
+        ::= { nfSlotEntry 10 }
+    
+    nfTrapIpxAddress OBJECT-TYPE
+        SYNTAX  PhysAddress (SIZE (10))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the Trap IPX address."
+        ::= { nfSlotEntry 11 }
+    
+    nfTrapAuthentication OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables authentication traps."
+        ::= { nfSlotEntry 12 }
+    
+    nfTrapPrinter OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables printer traps."
+        ::= { nfSlotEntry 13 }
+    
+    
+    nfTrapCommunity OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (1..16))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the trap community."
+        ::= { nfSlotEntry 14 }
+    
+    nfAccJobHist OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables printer mail notification for the 
+            job history to the mail recipient."
+        ::= { nfSlotEntry 15 }
+    
+    nfAccJobHistTime OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter set the time limit in hours to 
+            send the job history to the mail recipient."
+        ::= { nfSlotEntry 16 }
+    
+    nfAccJobHistCntr OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter set the job limit to 
+            send the job history to the mail recipient.
+            Range is 1 to 60"
+        ::= { nfSlotEntry 17 }
+    
+    nfPortNumber OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the number of notification ports."
+        ::= { sehNotifi 5 }
+    
+    NFPortTableEntry ::= SEQUENCE {
+    nfPortIndex             INTEGER,
+    nfPortMailMask1         INTEGER,
+    nfPortMailMask2         INTEGER,
+    nfPortTrapMask1         INTEGER,
+    nfPortTrapMask2         INTEGER,
+    nfPortAccPageCntr1      INTEGER,
+    nfPortAccPageCntr2      INTEGER,
+    nfPortAccPageCntrTime1  INTEGER,
+    nfPortAccPageCntrTime2  INTEGER,
+    nfPortAccPageCntrCntr1  INTEGER,
+    nfPortAccPageCntrCntr2  INTEGER,
+    nfPortMailList1         DisplayString,
+    nfPortMailList2         DisplayString,
+    nfPortTrapList1         DisplayString,
+    nfPortTrapList2         DisplayString,
+    nfPortAccPageCntrIndex1 INTEGER,
+    nfPortAccPageCntrIndex2 INTEGER
+    }
+    
+    nfPortTable OBJECT-TYPE
+        SYNTAX  SEQUENCE OF NFPortTableEntry
+        ACCESS  not-accessible
+        STATUS  mandatory
+        DESCRIPTION
+            "This object specifies a table containing a list
+            of notification slot entries. The number of
+            entries is given by the value of nfPortNumber."
+        ::= { sehNotifi 6 }
+    
+    nfPortEntry OBJECT-TYPE
+        SYNTAX  NFPortTableEntry
+        ACCESS  not-accessible
+        STATUS  mandatory
+        DESCRIPTION
+            "Entry in the NFPort table."
+        INDEX   { nfPortIndex }
+        ::= { nfPortTable 1 }
+    
+    nfPortIndex OBJECT-TYPE
+        SYNTAX  INTEGER (0..256)
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This object contains the index of the table being a unique
+            value for each physical port. Its value ranges between 1
+            and the value of nfPortNumber."
+        ::= { nfPortEntry 1 }
+    
+    nfPortMailMask1 OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the mail mask bits of the e-mail
+            notification for recipient 1.
+            BITS       MEANING
+            2^0        paper jam
+            2^1        paper empty
+            2^2        toner low
+            2^3        cover open
+            2^4        toner empty
+            2^5        cassette not ready
+            2^6        warming up
+            2^7        offline
+            2^8        engine error
+            2^9        noselect
+            2^10       paper low
+            2^14       service call
+            2^15       misc error"
+        ::= { nfPortEntry 2 }
+    
+    nfPortMailMask2 OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the mail mask bits of the e-mail
+            notification for recipient 2.
+            BITS       MEANING
+            2^0        paper jam
+            2^1        paper empty
+            2^2        toner low
+            2^3        cover open
+            2^4        toner empty
+            2^5        cassette not ready
+            2^6        warming up
+            2^7        offline
+            2^8        engine error
+            2^9        noselect
+            2^10       paper low
+            2^14       service call
+            2^15       misc error"
+        ::= { nfPortEntry 3 }
+    
+    nfPortTrapMask1 OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the printer error bits.
+            BITS       MEANING
+            2^0        paper jam
+            2^1        paper empty
+            2^2        toner low
+            2^3        cover open
+            2^4        toner empty
+            2^5        cassette not ready
+            2^6        warming up
+            2^7        offline
+            2^8        engine error
+            2^9        noselect
+            2^14       service call
+            2^15       misc error"
+        ::= { nfPortEntry 20 }
+    
+    nfPortTrapMask2 OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the printer error bits.
+            BITS       MEANING
+            2^0        paper jam
+            2^1        paper empty
+            2^2        toner low
+            2^3        cover open
+            2^4        toner empty
+            2^5        cassette not ready
+            2^6        warming up
+            2^7        offline
+            2^8        engine error
+            2^9        noselect
+            2^14       service call
+            2^15       misc error"
+        ::= { nfPortEntry 21 }
+    
+    -- only PS3 >= 9.2.x
+    
+    nfPortAccPageCntr1 OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This object switches accounting control for the printer
+            internal page counter and the first mail recipient on or off."
+        ::= { nfPortEntry 22 }
+    
+    nfPortAccPageCntr2 OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This object switches accounting control for the printer
+            internal page counter and the second mail recipient on or off."
+        ::= { nfPortEntry 23 }
+    
+    
+    nfPortAccPageCntrTime1 OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This value set the time in hours to send the printer internal
+            page counter to the first mail recipient."
+        ::= { nfPortEntry 24 }
+    
+    nfPortAccPageCntrTime2 OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This value set the time in hours to send the printer internal
+            page counter to the second mail recipient."
+        ::= { nfPortEntry 25 }
+    
+    nfPortAccPageCntrCntr1 OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This value set the limit of number of pages to send the 
+            printer internal page counter to the first mail recipient."
+        ::= { nfPortEntry 26 }
+    
+    nfPortAccPageCntrCntr2 OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This value set the limit of number of pages to send the 
+            printer internal page counter to the second mail recipient."
+        ::= { nfPortEntry 27 }
+    
+    nfPortMailList1 OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..64))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            " "
+        ::= { nfPortEntry 31 }
+    
+    nfPortMailList2 OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..64))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            " "
+        ::= { nfPortEntry 32 }
+    
+    nfPortTrapList1 OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..64))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            " "
+        ::= { nfPortEntry 33 }
+    
+    nfPortTrapList2 OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..64))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            " "
+        ::= { nfPortEntry 34 }
+    
+    nfPortAccPageCntrIndex1 OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This object chooses the printer internal counter
+            (specified as the index of periCounterTable)
+            for the first mail recipient."
+        ::= { nfPortEntry 35 }
+    
+    nfPortAccPageCntrIndex2 OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This object chooses the printer internal counter
+            (specified as the index of periCounterTable)
+            for the first mail recipient."
+        ::= { nfPortEntry 36 }
+    
+    nfSmtpServer OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..255))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the smtp server for the e-mail
+            notification."
+        ::= { sehNotifi 7 }
+    
+    nfPop3 OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables POP3 functionality for first configuration set."
+        ::= { sehMail 1 }
+    
+    nfPop3Poll OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the POP3 poll intervall in minutes."
+        ::= { sehMail 2 }
+    
+    nfPop3Srv OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..128))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the pop3 server DNS name or IP address."
+        ::= { sehMail 3 }
+    
+    nfPop3SrvPort OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This is the TCP port number of the pop3 server
+            we want to connect to."
+        ::= { sehMail 4 }
+    
+    nfPop3SmtpSrv OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..128))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the pop3 smtp server DNS name or IP address."
+        ::= { sehMail 5 }
+    
+    nfPop3SmtpPort OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This is the TCP port number of the smtp server
+            we want to connect to."
+        ::= { sehMail 6 }
+    
+    nfPop3Usr OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..128))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the pop3 server user name."
+        ::= { sehMail 7 }
+    
+    nfPop3Pwd OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..128))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the pop3 server user passsword."
+        ::= { sehMail 8 }
+    
+    nfPop3Security OBJECT-TYPE
+        SYNTAX  INTEGER { none(0), apop(1), ssl(2) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies which security protocol we want
+            to use for mail and password exchange with the pop3 server,
+            and, if ssl is selected, with the smtp server."
+        ::= { sehMail 9 }
+    
+    nfPop3MDel OBJECT-TYPE
+        SYNTAX  INTEGER { leaveMailOnServer(0), deleteMailFromServer(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies to delete or leave
+            fetched mail on the server."
+        ::= { sehMail 10 }
+    
+    nfPop3Limit OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter describes the maximal byte count for
+            mails to fetch, zero means unlimited."
+        ::= { sehMail 11 }
+    
+    nfPop3Signature OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..128))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This contains the multiline signature email replies."
+        ::= { sehMail 12 }
+    
+    nfSmtpUsr OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..128))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the smtp server user name."
+        ::= { sehMail 13 }
+    
+    nfSmtpPwd OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..128))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the smtp server user passsword."
+        ::= { sehMail 14 }
+    
+    nfSmtpSndr OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..128))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the smtp email sender name."
+        ::= { sehMail 15 }
+    
+    nfSmtpSsl OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables SSL security for the SMTP connection."
+        ::= { sehMail 16 }
+    
+    nfSmtpAsPop3 OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter decides to use the same settings for
+            SMTP Authentication for user and password as pop3."
+        ::= { sehMail 17 }
+    
+    nfSmtpAuth OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter switches the SMTP Authentication on or off."
+        ::= { sehMail 18 }
+    
+    
+    MailConnState ::= INTEGER {
+    -- p3NONE(0), just for completeness, never reached
+    p3INIT(1),
+    p3DNSDONE(2),
+    p3CONNECT(3),
+    p3CONTACT(4),
+    p3LOGIN(5),
+    p3WORK(6),
+    p3CLOSED(7),
+    -- failures are following:
+    p3APOPLOGINFAIL(8),
+    p3APOPMD5FAIL(9),
+    p3CONNECTFAIL(10),
+    p3DATAFAIL(11),
+    p3DELFAIL(12),
+    p3DNSFAIL(13),
+    p3LISTFAIL(14),
+    p3LOGINFAIL(15),
+    p3MEMFAIL(16),
+    p3MFROMFAIL(17),
+    p3AUTHFAIL(18),
+    p3POPFAIL(19),
+    p3PWDFAIL(20),
+    p3RCPTFAIL(21),
+    p3RETRFAIL(22),
+    p3SCANFAIL(23),
+    p3SENTFAIL(24),
+    p3STATFAIL(25),
+    p3STATSCANFAIL(26),
+    p3USERFAIL(27)
+    }
+    
+    nfPop3P3His OBJECT-TYPE
+        SYNTAX  MailConnState
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter contains the highest reached state
+            of the Pop3 protocol stack."
+        ::= { sehMail 20 }
+    
+    nfPop3SMTPHis OBJECT-TYPE
+        SYNTAX  MailConnState
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter contains the highest reached state
+            of the Pop3 Smtp protocol stack."
+        ::= { sehMail 21 }
+    
+    nfPop3P3Ctr OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter contains the  count of fetched Pop3 emails."
+        ::= { sehMail 22 }
+    
+    nfPop3SMTPCtr OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter contains the  count of sent Pop3 replies emails."
+        ::= { sehMail 23 }
+    
+    nfPop3P3Err OBJECT-TYPE
+        SYNTAX  MailConnState
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter contains the last occured Pop3 error."
+        ::= { sehMail 24 }
+    
+    nfPop3SmtpErr OBJECT-TYPE
+        SYNTAX  MailConnState
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter contains the last occured Smtp error for Pop3 replies."
+        ::= { sehMail 25 }
+    
+    nfPop3P3Next OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter contains number of second till the next
+            Pop3 looking for emails cycle."
+        ::= { sehMail 26 }
+    
+    smtpSMIMESig OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter decides to use S/MIME signature/authentication for outgoing emails."
+        ::= { sehMail 30 }
+
+    smtpSMIMEAddKey OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter decides to attach our public key within the S/MIME signature"
+        ::= { sehMail 31 }
+    
+    smtpSMIMEEnc OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter decides to use S/MIME encryption for outgoing emails."
+        ::= { sehMail 35 }
+
+    smtpLimit OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter describes the maximal byte count for outgoing mails, zero means unlimited."
+        ::= { sehMail 36 }
+   
+   
+    -- the sehtpg group
+    
+    -- This group specifies ThinPrint gateway parameters of SEH TPG.
+        
+    tpgNumber OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the number of available ThinPrint gateway entries"
+        ::= { sehTpg 1 }
+    
+    tpgTable OBJECT-TYPE
+        SYNTAX  SEQUENCE OF TpgEntry
+        ACCESS  not-accessible
+        STATUS  mandatory
+        DESCRIPTION
+            "This object specifies a table containing a list of ThinPrint gateway
+            entries. The number of entries is given by the value of tpgNumber."
+        ::= { sehTpg 2 }
+    
+    tpgClientId OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This object specifies the ThinPrint client ID for ThinPrint Connections Services."
+        ::= { sehTpg 3 }
+    
+    tpgAuthKey OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This object specifies the ThinPrint Authentication Key for ThinPrint Connections Services."
+        ::= { sehTpg 4 }
+    
+    tpgBandwidth OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables the TPG bandwith commitment with tpgBandwidthVal."
+        ::= { sehTpg 5 }
+
+    tpgBandwidthVal OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This object specifies the TPG Bandwidth value committed to host."
+        ::= { sehTpg 6 }
+    
+    tpgConnServices OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables the TPG Connection Services support."
+        ::= { sehTpg 7 }
+
+    tpgConnServer OBJECT-TYPE
+        SYNTAX  IpAddress
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the IP address of the TPG 
+             Connection Server."
+        ::= { sehTpg 8 }
+
+    tpgConnServerPort OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the IP port of the TPG 
+             Connection Server."
+        ::= { sehTpg 9 }
+    
+    tpgConnRetry OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the Retry value in seconds 
+             of the TPG Connection Services."
+        ::= { sehTpg 10 }
+    
+    tpgKeepAlive OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the KeepAlive value in seconds of the TPG."
+        ::= { sehTpg 11 }
+    
+    tpgSpagePrt OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the index of the Remote Printer, 
+             which prints the TPG status page."
+        ::= { sehTpg 12 }
+    
+    -- tpgPrtOpenTo is not used and only listed for completeness
+
+    tpgPrtOpenToVal OBJECT-TYPE
+        SYNTAX  INTEGER (0..86400)
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This object specifies the TPG printer open timeout value in seconds.
+             After the specified time period a unsuccessfully try to open
+             a remote printer returns with an error.
+             Value of 0 disables this timeout. Max value is equal to one day"
+        ::= { sehTpg 16 }
+    
+    tpgJobSendTimeout OBJECT-TYPE
+        SYNTAX  INTEGER (0..86400)
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This object specifies the TPG job send timeout value in seconds.
+             If over the specified time period no data could be written to the 
+             remote printer, the connection to printer will be closed and 
+             an error returned.
+             Value of 0 disables this timeout. Max value is equal to one day"
+        ::= { sehTpg 17 }
+    
+    tpgJobRecvTimeout OBJECT-TYPE
+        SYNTAX  INTEGER (0..1440)
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This object specifies the TPG job receive timeout value in minutes.
+             If over the specified time period no data could be received from the 
+             ThinePrint server, the connections to printer and server will be closed.
+             Value of 0 disables this timeout. Max value is equal to one day"
+        ::= { sehTpg 18 }
+    
+    tpgMonitorPoll OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This object specifies the poll time in seconds for the remote monitoring functionality."
+        ::= { sehTpg 20 }
+
+    tpgMonitorPing OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables the TPG remote monitoring using PING packets."
+        ::= { sehTpg 21 }
+
+    tpgMonitorSnmp OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables the TPG remote monitoring using SNMP packets."
+        ::= { sehTpg 22 }
+
+    tpgConnState OBJECT-TYPE
+        SYNTAX  INTEGER {
+                tpgINIT(1),
+                tpgCONNECT(2),
+                tpgREJECT(3),
+                tpgTIMEOUT(4)
+                }  
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter contains the state of the TPG Connection Services."
+        ::= { sehTpg 13 }
+
+    tpgStreamCompr OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables the TPG StreamCompression Mode,
+             used with ThinPrint Server Versions later or equal than 7.0."
+        ::= { sehTpg 14 }
+
+    tpgSpage OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables the TPG status page on printed to the remote device."
+        ::= { sehTpg 15 }
+
+    tpgEntry OBJECT-TYPE
+        SYNTAX  TpgEntry
+        ACCESS  not-accessible
+        STATUS  mandatory
+        DESCRIPTION
+            "Parameters regarding to ThinPrint gateway entry."
+        INDEX   { tpgIndex }
+        ::= { tpgTable 1 }
+    
+    TpgEntry ::= SEQUENCE {
+    tpgIndex       INTEGER,
+    tpgPrtName     DisplayString,
+    tpgPrtClass    DisplayString,
+    tpgPrtDriver   DisplayString,
+    tpgRemoteIp    DisplayString,
+    tpgRemotePort  INTEGER,
+    tpgRemoteStat  INTEGER,
+    tpgRemoteQueue DisplayString,
+    tpgRemoteLPD   INTEGER,
+    tpgLpdModeRFC  INTEGER,
+    tpgRemoteUrl   DisplayString,
+    tpgRemoteIPPs  INTEGER,
+    tpgRemoteStStr DisplayString,
+    tpgPrtPort     INTEGER
+    }
+    
+    tpgIndex OBJECT-TYPE
+        SYNTAX  INTEGER (0..256)
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This object contains the index of the table being a
+            unique value for each logical printer. Its value
+            ranges between 1 and the value of tpgNumber.
+            For the TPG this is also the ThinPrint printer ID."
+        ::= { tpgEntry 1 }
+    
+    tpgPrtName OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (1..32))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "ThinPrint Gatewy Printer Name."
+        ::= { tpgEntry 2 }
+    
+    tpgPrtClass OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (1..8))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "ThinPrint Gatewy Printer Class."
+        ::= { tpgEntry 3 }
+    
+    tpgPrtDriver OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (1..64))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "ThinPrint Gatewy Printer Driver Name; for future purpose."
+        ::= { tpgEntry 4 }
+    
+    tpgRemoteIp OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (1..128))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the TPG remote IP address of the index related printer."
+        ::= { tpgEntry 5 }
+
+    tpgRemotePort OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the TPG remote IP port of the index related printer."
+        ::= { tpgEntry 6 }
+    
+    tpgRemoteStat OBJECT-TYPE
+        SYNTAX  INTEGER {
+                timeout(1),
+                reachable(2),
+                unrechable(3),
+                unknown(4)
+                }  
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the TPG connection status to the remote printer."
+        ::= { tpgEntry 7 }
+    
+    tpgRemoteQueue OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (1..64))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the TPG remote queue name for LPD printing."
+        ::= { tpgEntry 8 }
+
+    tpgRemoteLPD OBJECT-TYPE
+        SYNTAX  INTEGER { raw(0), lpd(1), ipp(2) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the TPG remote printing protocol  for this port."
+        ::= { tpgEntry 9 }
+
+
+    tpgLpdModeRFC OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies how to handle missing lenght information for the LPD printing backend.
+             If enabled (default) lenght 0 is commited, otherwise we use a pseudo length bigger than any job
+             like Microsoft/Windows."
+        ::= { tpgEntry 10 }
+
+    tpgRemoteUrl OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (1..64))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the TPG remote URL name for IPP printing."
+        ::= { tpgEntry 11 }
+
+    tpgRemoteIPPs OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies if IPP uses SSL connections."
+        ::= { tpgEntry 12 }
+
+    tpgRemoteStStr  OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (1..64))
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the TPG remote printer status."
+        ::= { tpgEntry 13 }
+    
+    tpgPrtPort OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the TPG Tcp/IP port."
+        ::= { tpgEntry 30 }
+    
+    -- the sehProtection group
+    -- This group specifies several protection and filter parameters used by e.g myUTN.
+    -- an all WiFi and Ethernet EAP parameters
+
+    protection OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables the protection filter rules at all."
+        ::= { sehProtection 1 }
+    
+    protectionTest OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables the protection filter rules test mode.
+             If protection is on, it will be switched off with next restart.
+             To enable filter rules permanently, this parameter is to switch off."
+        ::= { sehProtection 2 }
+
+    protectionLevel OBJECT-TYPE
+        SYNTAX  INTEGER { 
+        protectall(1),
+        protecttcp(2),
+        protectutn(3)
+        }
+       ACCESS  read-write
+        STATUS mandatory
+        DESCRIPTION
+           "This parameter determines the manner of
+            of our filter rules below. 
+            protectutn will only protect the tcp/utn port,
+            protecttcp will protect all tcp ports,
+            protectall will protect all ip ports."
+        ::= { sehProtection 3 }
+        
+    protectionWhite OBJECT-TYPE
+        SYNTAX  INTEGER { blacklist(0), whitelist(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter defines wether the rules are black or white lists."
+        ::= { sehProtection 4 }
+    
+    ipFilterNumber OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "Number of entries in the  Ip filter table."
+        ::= { sehProtecIpTab 1 }
+    
+    IpFilterEntryType ::= SEQUENCE {
+    ipFilterIndex   INTEGER,
+    ipFilterOnOff   INTEGER,
+    ipFilterAddr    DisplayString
+    }
+
+    ipFilterTable OBJECT-TYPE
+        SYNTAX  SEQUENCE OF IpFilterEntryType
+        ACCESS  not-accessible
+        STATUS  mandatory
+        DESCRIPTION
+            "This object specifies a table containing IP filter descriptions."
+        ::= { sehProtecIpTab 2 }
+
+    ipFilterEntry OBJECT-TYPE
+        SYNTAX  IpFilterEntryType
+        ACCESS  not-accessible
+        STATUS  mandatory
+        DESCRIPTION
+            "Entry of Ip filter table."
+        INDEX   { ipFilterIndex }
+        ::= { ipFilterTable 1 }
+    
+    ipFilterIndex OBJECT-TYPE
+        SYNTAX  INTEGER (0..256)
+        ACCESS  not-accessible
+        STATUS  mandatory
+        DESCRIPTION
+            "This object contains the index of the table being a
+            unique value for each IP filter rule."
+        ::= { ipFilterEntry 1 }
+    
+    ipFilterOnOff OBJECT-TYPE
+        SYNTAX  INTEGER { off(0), on(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies wether the rule is active or not."
+        ::= { ipFilterEntry 2 }
+ 
+    ipFilterAddr OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (1..64))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the Ip address for the filter rule."
+        ::= { ipFilterEntry 3 }
+
+    macFilterNumber OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "Number of entries in the  Ip filter table."
+        ::= { sehProtecHwTab 1 }
+    
+    macFilterTable OBJECT-TYPE
+        SYNTAX  SEQUENCE OF MacFilterEntry
+        ACCESS  not-accessible
+        STATUS  mandatory
+        DESCRIPTION
+            "This object specifies a table containing IP filter descriptions."
+        ::= { sehProtecHwTab 2 }
+
+    macFilterEntry OBJECT-TYPE
+        SYNTAX  MacFilterEntry
+        ACCESS  not-accessible
+        STATUS  mandatory
+        DESCRIPTION
+            "Entry of Ip filter table."
+        INDEX   { macFilterIndex }
+        ::= { macFilterTable 1 }
+    
+    MacFilterEntry ::= SEQUENCE {
+    macFilterIndex   INTEGER,
+    macFilterOnOff   INTEGER,
+    macFilterAddr    PhysAddress
+    }
+
+    macFilterIndex OBJECT-TYPE
+        SYNTAX  INTEGER (0..256)
+        ACCESS  not-accessible
+        STATUS  mandatory
+        DESCRIPTION
+            "This object contains the index of the table being a
+            unique value for each IP filter rule."
+        ::= { macFilterEntry 1 }
+    
+    macFilterOnOff OBJECT-TYPE
+        SYNTAX  INTEGER { off(0), on(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies wether the rule is active or not."
+        ::= { macFilterEntry 2 }
+ 
+    macFilterAddr OBJECT-TYPE
+        SYNTAX  PhysAddress (SIZE (6))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the Ip address for the filter rule."
+        ::= { macFilterEntry 3 }
+
+   cipherStrength OBJECT-TYPE
+        SYNTAX  INTEGER { low(1), medium(2), high(3), default(4) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This object specifies a central switch for the strenght of used ciphersuites."
+        ::= { sehProtection 20 }
+
+   rsaBits OBJECT-TYPE
+        SYNTAX  INTEGER { low(512), middle(768), default(1024), high(2048) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This object specifies the RSA key bit lenght. Higher values results in more secure but slower connections."
+        ::= { sehProtection 21 }
+
+   bUpPwdsReadable OBJECT-TYPE
+        SYNTAX  INTEGER { off(0), on(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies if passwords are backuped (readable) or not."
+        ::= { sehProtection 22 }
+
+    -- the sehProtection group section EAP
+    -- for all Ethernet (3n) and WiFi ...W (4n) EAP parameters
+
+    eapAuthType OBJECT-TYPE
+        SYNTAX  INTEGER { 
+        openSystem(0), 
+        radiusMD5(1), 
+        radiusTLS(2),
+        ttl(3),
+        peap(4),
+        eapfast(5)
+        }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the authentication algorithm. 
+            Default is open-system.
+            For wired print server the syntax is different.
+            (1 = no authentication, 2 = unsupported, 3 = MD5, 4 = TLS)"
+        ::= { sehProtection 31 }
+    
+    eapAuthName OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..64))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the user name for EAP authentication."
+        ::= { sehProtection 32 }
+    
+    eapAuthPwd OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..64))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the password for EAP authentication."
+        ::= { sehProtection 33 }
+    
+    eapAuthIntern OBJECT-TYPE
+        SYNTAX  INTEGER { 
+        none(0),
+        mschap(1),
+        mschapv2(2),
+        pap(3),
+        chap(4),
+        eapmd5(5),
+        eapmschap(6),
+        eapmschapv2(7),
+        eaptls(8)
+        }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "Authentication Types for the inner system config."
+        ::= { sehProtection 34 }
+
+   eapAuthExtern OBJECT-TYPE
+        SYNTAX  INTEGER { 
+        none(0),
+        peaplabel0(1),
+        peaplabel1(2),
+        peapversion0(3),
+        peapversion1(4),
+        eapfastprovisioning(5)
+        }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "Authentication Types for the outer system config."
+        ::= { sehProtection 35 }
+
+    eapAuthAnonymousName OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..64))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "Anonymous Name for the unencrypted Part of EAP."
+        ::= { sehProtection 36 }
+    
+    eapAuthSupplicantAddOn OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..255))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies extra Prameters for Authentication."
+        ::= { sehProtection 37 }
+
+    -- EAP WiFi ...W (4n) EAP parameters
+
+    eapAuthTypeW OBJECT-TYPE
+        SYNTAX  INTEGER { 
+        openSystem(0), 
+        radiusTLS(1),
+        ttl(2),
+        peap(3),
+        eapfast(4)
+        }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the authentication algorithm. 
+            Default is open-system.
+            For wired print server the syntax is different.
+            (1 = no authentication, 2 = unsupported, 3 = MD5, 4 = TLS)"
+        ::= { sehProtection 41 }
+    
+    eapAuthNameW OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..64))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the user name for EAP authentication."
+        ::= { sehProtection 42 }
+    
+    eapAuthPwdW OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..64))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the password for EAP authentication."
+        ::= { sehProtection 43 }
+    
+    eapAuthInternW OBJECT-TYPE
+        SYNTAX  INTEGER { 
+        none(0),
+        mschap(1),
+        mschapv2(2),
+        pap(3),
+        chap(4),
+        eapmd5(5),
+        eapmschap(6),
+        eapmschapv2(7),
+        eaptls(8)
+        }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "Authentication Types for the inner system config."
+        ::= { sehProtection 44 }
+
+   eapAuthExtern4 OBJECT-TYPE
+        SYNTAX  INTEGER { 
+        none(0),
+        peaplabel0(1),
+        peaplabel1(2),
+        peapversion0(3),
+        peapversion1(4),
+        eapfastprovisioning(5)
+        }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "Authentication Types for the outer system config."
+        ::= { sehProtection 45 }
+
+    eapAuthAnonymousNameW OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..64))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "Anonymous Name for the unencrypted Part of EAP."
+        ::= { sehProtection 46 }
+    
+    eapAuthSupplicantAddOnW OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..255))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies extra Prameters for Authentication."
+        ::= { sehProtection 47 }
+ 
+    -- the sehUser group
+    
+    -- This group specifies SEH user definition and access into the CC used by e.g myUTN.
+
+     usrAnyName OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (1..64))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the any users name."
+        ::= { sehUser 1 }
+
+     usrAnyPwd OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (1..64))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the any users password."
+        ::= { sehUser 2 }
+
+     usrAnyAcc OBJECT-TYPE
+        SYNTAX  INTEGER { noAccess(1), readOnly(2), readWrite(3) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the any users access rights."
+        ::= { sehUser 3 }
+    
+     usrAnyHash OBJECT-TYPE
+        SYNTAX  INTEGER { md5(1), sha1(2) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the password Hash of user any."
+        ::= { sehUser 4 }
+    
+     usrAnyCypher OBJECT-TYPE
+        SYNTAX  INTEGER { none(0), aes(1), des(2)}
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the encryption cypher of user any."
+        ::= { sehUser 5 }
+
+     usrAnyPassPhrase OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (1..64))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the any users snmpv3 passphrase."
+        ::= { sehUser 6 }
+
+     usrAdminName OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (1..64))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the administrators name."
+        ::= { sehUser 11 }
+
+     usrAdminPwd OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (1..64))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the administrators password."
+        ::= { sehUser 12 }
+
+     usrAdminAcc OBJECT-TYPE
+        SYNTAX  INTEGER { noAccess(1), readOnly(2), readWrite(3) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the administrators access rights."
+        ::= { sehUser 13 }
+
+     usrAdminHash OBJECT-TYPE
+        SYNTAX  INTEGER { md5(1), sha1(2) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the password Hash of user administrator."
+        ::= { sehUser 14 }
+    
+     usrAdminCypher OBJECT-TYPE
+        SYNTAX  INTEGER { none(0), aes(1), des(2)}
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the encryption cypher of user any."
+        ::= { sehUser 15 }
+
+     usrAdminPassPhrase OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (1..64))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the admin users snmpv3 passphrase."
+        ::= { sehUser 16 }
+
+     usrSessionKeys OBJECT-TYPE
+        SYNTAX  INTEGER { off(0), on(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies if session keys/login are used to protect the CC access."
+        ::= { sehUser 31 }
+
+     usrSessionUList OBJECT-TYPE
+        SYNTAX  INTEGER { off(0), on(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies if the user list is shown for login or if the user name is part of the login too."
+        ::= { sehUser 32 }
+
+     usrSessionTimer OBJECT-TYPE
+        SYNTAX  INTEGER { off(0), on(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies if the session key/login is bound to a timeout or valid till end of session."
+        ::= { sehUser 33 }
+
+     usrSessionTimout OBJECT-TYPE
+        SYNTAX  INTEGER (1..30)
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies if the session key/login timeout in minutes."
+        ::= { sehUser 34 }
+
+    -- the seh Utn Port group
+    -- This group specifies SEH USB port specific parameters for myUTN.
+
+    utnPortNumber OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "Number of entries in the  UTN port table."
+        ::= { sehUtnPortTab 1 }
+    
+    utnPortTable OBJECT-TYPE
+        SYNTAX  SEQUENCE OF UtnPortEntry
+        ACCESS  not-accessible
+        STATUS  mandatory
+        DESCRIPTION
+            "This object specifies a table containing UTN port descriptions."
+        ::= { sehUtnPortTab 2 }
+
+    utnPortEntry OBJECT-TYPE
+        SYNTAX  UtnPortEntry
+        ACCESS  not-accessible
+        STATUS  mandatory
+        DESCRIPTION
+            "Entry of UTN port table."
+        INDEX   { utnPortIndex }
+        ::= { utnPortTable 1 }
+    
+    UtnPortEntry ::= SEQUENCE {
+        utnPortIndex       INTEGER,
+        utnPortPoSwitch    INTEGER,
+        utnPortPoOffDura   INTEGER,
+        utnPortAccCtrl     INTEGER,
+        utnPortHID         INTEGER,
+        utnPortVendProdId  DisplayString,
+        utnPortIp4Vlan     INTEGER,
+        utnPortDescr       DisplayString,
+        utnPortTag         DisplayString,
+        utnPortTimeout     INTEGER,
+        utnPortMSD         INTEGER}
+
+    utnPortIndex OBJECT-TYPE
+        SYNTAX  INTEGER (0..256)
+        ACCESS  not-accessible
+        STATUS  mandatory
+        DESCRIPTION
+            "This object contains the index of the table being a
+            unique value for each UTN port entry."
+        ::= { utnPortEntry 1 }
+    
+    utnPortPoSwitch OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables/disables the myUTN USB power cycle switch."
+        ::= { utnPortEntry 2 }
+
+    utnPortPoOffDura OBJECT-TYPE
+        SYNTAX  INTEGER (0..100)
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the UTN USB port power off duration in 1/10 seconds."
+        ::= { utnPortEntry 3 }
+
+    utnPortHID OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables/disables blocking of usb HID devices"
+        ::= { utnPortEntry 4 }
+
+    utnPortAccCtrl OBJECT-TYPE
+        SYNTAX  INTEGER {
+        none(0),
+        key(1),
+        ids(2),
+        keyids(3),
+        timeout(4)}
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the UTN USB port access control protection method."
+        ::= { utnPortEntry 5 }
+
+    utnPortVendProdId OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..7))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the UTN USB port vendor product ids for access control."
+        ::= { utnPortEntry 7 }
+
+    utnPortIp4Vlan OBJECT-TYPE
+        SYNTAX  INTEGER (0..21)
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the UTN USB port to VLan binding.
+             '0' means any VLan is aloud; a value higher than the physical 
+             USB port count means no VLan is aloud."
+        ::= { utnPortEntry 9 }
+
+    utnPortTag OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..32))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the UTN USB port short description string."
+        ::= { utnPortEntry 10 }
+
+    utnPortDescr OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..32))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the UTN USB port short description string."
+        ::= { utnPortEntry 12 }
+
+    utnPortTimeout OBJECT-TYPE
+        SYNTAX  INTEGER (1..120)
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the UTN time out value in minutes.
+            It is only relevant, if utnPortAccCtrl is set to time out."
+        ::= { utnPortEntry 13 }
+
+    utnPortMSD OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables/disables blocking of usb Mass Storage devices"
+        ::= { utnPortEntry 14 }
+
+    -- the seh Utn Port Key group
+    -- This group specifies SEH USB port specific parameters for myUTN.
+
+    utnPortKeyNumber OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "Number of entries in the  UTN port key table."
+        ::= { sehUtnPortKeyTab 1 }
+    
+    utnPortKeyTable OBJECT-TYPE
+        SYNTAX  SEQUENCE OF UtnPortKeyEntry
+        ACCESS  not-accessible
+        STATUS  mandatory
+        DESCRIPTION
+            "This object specifies a table containing UTN port key descriptions."
+        ::= { sehUtnPortKeyTab 2 }
+
+    utnPortKeyEntry OBJECT-TYPE
+        SYNTAX  UtnPortKeyEntry
+        ACCESS  not-accessible
+        STATUS  mandatory
+        DESCRIPTION
+            "Entry of UTN port key table."
+        INDEX   { utnPortKeyIndex }
+        ::= { utnPortKeyTable 1 }
+    
+    UtnPortKeyEntry ::= SEQUENCE {
+        utnPortKeyIndex    INTEGER,
+        utnPortKeyValid    INTEGER,
+        utnPortKeyVal      DisplayString,
+        utnPortKeyAlive    DisplayString}
+
+    utnPortKeyIndex OBJECT-TYPE
+        SYNTAX  INTEGER (0..256)
+        ACCESS  not-accessible
+        STATUS  mandatory
+        DESCRIPTION
+            "This object contains the index of the table being a
+            unique value for each UTN port key entry."
+        ::= { utnPortKeyEntry 1 }
+    
+    utnPortKeyValid OBJECT-TYPE
+        SYNTAX  INTEGER {
+        never(0),
+        ever(1),
+        date(2),
+        week(3)}
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies port key working mode"
+        ::= { utnPortKeyEntry 2 }
+
+    utnPortKeyVal OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..64))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the UTN USB port access key."
+        ::= { utnPortKeyEntry 3 }
+
+
+    utnPortKeyAlive OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..32))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies valid time periods of the key"
+        ::= { utnPortKeyEntry 4 }
+
+    -- the seh Utn Device group
+    -- This group specifies SEH USB device specific parameters for myUTN.
+
+    utnDevNumber OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "Number of entries (max. devices) in the  UTN port table."
+        ::= { sehUtnDevTab 1 }
+    
+    utnDevTable OBJECT-TYPE
+        SYNTAX  SEQUENCE OF UtnDevEntry
+        ACCESS  not-accessible
+        STATUS  mandatory
+        DESCRIPTION
+            "This object specifies a table containing UTN port descriptions."
+        ::= { sehUtnDevTab 2 }
+
+    utnDevEntry OBJECT-TYPE
+        SYNTAX  UtnDevEntry
+        ACCESS  not-accessible
+        STATUS  mandatory
+        DESCRIPTION
+            "Entry of utn device table."
+        INDEX   { utnDevIndex }
+        ::= { utnDevTable 1 }
+    
+    UtnDevEntry ::= SEQUENCE {
+        utnDevIndex  INTEGER,
+        utnDevManu   DisplayString,
+        utnDevProd   DisplayString,
+        utnDevVendId DisplayString,
+        utnDevProdId DisplayString,
+        utnDevSer    DisplayString,
+        utnDevOwn    DisplayString,
+        utnDevPort   INTEGER }
+
+    utnDevIndex OBJECT-TYPE
+        SYNTAX  INTEGER (0..256)
+        ACCESS  not-accessible
+        STATUS  mandatory
+        DESCRIPTION
+            "This object contains the index of the table being a
+            unique value for each UTN device entry."
+        ::= { utnDevEntry 1 }
+
+
+    utnDevManu OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..64))
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the UTN USB connected device manufacturer string"
+        ::= { utnDevEntry 2 }
+
+    utnDevProd OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..64))
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the UTN USB connected device product string"
+        ::= { utnDevEntry 3 }
+
+    utnDevVendId OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..7))
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the UTN USB connected device vendor id"
+        ::= { utnDevEntry 4 }
+
+    utnDevProdId OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..7))
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the UTN USB connected device product id"
+        ::= { utnDevEntry 5 }
+
+    utnDevSer OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..64))
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the UTN USB connected device serial string"
+        ::= { utnDevEntry 6 }
+
+    utnDevOwn OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..64))
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the UTN USB device connection status"
+        ::= { utnDevEntry 7 }
+
+    utnDevPort OBJECT-TYPE
+        SYNTAX  INTEGER (0..20)
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the UTN slot number the USB is attached to."
+        ::= { utnDevEntry 8 }
+
+   utnPortHide OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables/disables hiding of key protected devices"
+        ::= { sehUtnParams 9 }
+
+   utnPortSecure OBJECT-TYPE
+        SYNTAX  INTEGER { disabled(0), enabled(1) }
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter enables/disables the myUTN USB encryption."
+        ::= { sehUtnParams 10 }
+
+    utnDispDef OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..2))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "Default 2 chars for the myUTN-800 dispay"
+        ::= { sehUtnParams 11 }
+
+    utnDispErVals OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..64))
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "Current myUTN-800 dispay error value(s)"
+        ::= { sehUtnParams 12 }
+
+    utnBeepPwr OBJECT-TYPE
+        SYNTAX  INTEGER {off(0),on(1)}
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "myTUN-800 buzzer mode, beep if only one supply works"
+        ::= { sehUtnParams 13 }
+    
+    utnBeepSDc OBJECT-TYPE
+        SYNTAX  INTEGER {off(0),on(1)}
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "myTUN-800 buzzer mode, beep if SDCard doesn't work"
+        ::= { sehUtnParams 14 }
+
+    utnHid OBJECT-TYPE
+        SYNTAX  INTEGER {off(0),on(1)}
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "myTUN accept (on) or discard (off) HID devices"
+        ::= { sehUtnParams 15 }
+
+    -- the seh Utn/INU relay group
+
+    utnRelayOn OBJECT-TYPE
+        SYNTAX  INTEGER {off(0),on(1)}
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "switch the relay on or off if not event driven"
+        ::= { sehUtnParams 16 }
+
+    utnRelayFix OBJECT-TYPE
+        SYNTAX  INTEGER {off(0),on(1)}
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "switch if the relay state is fixed or event dependend"
+        ::= { sehUtnParams 17 }
+
+    utnRelayCtrl OBJECT-TYPE
+        SYNTAX  INTEGER {fix(0),event(1),state(2)}
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "replaces utnRelayFix, set wether the relay is fix or driven by event or status changes"
+        ::= { sehUtnParams 40 }
+
+    utnRelayEves OBJECT-TYPE
+        SYNTAX  BITS {
+            relayUnused0(0),
+            relayEveStart(1),
+            relayEveLinkDown(2),  
+            relayEveLinkUp(3),  
+            relayEvePwd1On(5),                              
+            relayEvePwd2On(6),  
+            relayEvePwd1Off(7), 
+            relayEvePwd2Off(8), 
+            relayEveSDIn(9),    
+            relayEveSDOut(10),   
+            relayEveSDErr(11),   
+            relayEveU1Con(13),   
+            relayEveU1Dis(14),   
+            relayEveU1Act(15),   
+            relayEveU1Dea(16),   
+            relayEveU2Con(17),   
+            relayEveU2Dis(18),   
+            relayEveU2Act(19),   
+            relayEveU2Dea(20) 
+            }
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION
+            "bitfield represents the relay related occured events"
+        ::= { sehUtnParams 18 }
+
+    utnRelayRestart OBJECT-TYPE
+        SYNTAX  INTEGER {off(0),warm(1)}
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "set event trigger for the relay to restart of device"
+        ::= { sehUtnParams 21 }
+
+    utnRelay1Pwr OBJECT-TYPE
+        SYNTAX  INTEGER {off(0),pwroff(1),pwron(2)}
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "set event trigger for the relay to the first power supply"
+        ::= { sehUtnParams 22 }
+
+    utnRelay2Pwr OBJECT-TYPE
+        SYNTAX  INTEGER {off(0),pwroff(1),pwron(2)}
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "set event trigger for the relay to the second power supply"
+        ::= { sehUtnParams 23 }
+
+    utnRelayNet OBJECT-TYPE
+        SYNTAX  INTEGER {off(0),netoff(1),neton(2)}
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "set event trigger for the relay to the network link state"
+        ::= { sehUtnParams 24 }
+
+    utnRelaySDCard OBJECT-TYPE
+        SYNTAX  INTEGER {off(0),sdin(1), sdout(2), sderr(3)}
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "set event trigger for the relay to the SDCard   state"
+        ::= { sehUtnParams 25 }
+
+    utnRelayUsbCon OBJECT-TYPE
+        SYNTAX  INTEGER {off(0), any(1), port1(2), port2(3)}
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "set event trigger for the relay to the USB connect event"
+        ::= { sehUtnParams 26 }
+
+    utnRelayUsbDisco OBJECT-TYPE
+        SYNTAX  INTEGER {off(0), any(1), port1(2), port2(3)}
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "set event trigger for the relay to the USB disconnect event"
+        ::= { sehUtnParams 27 }
+
+    utnRelayUsbActivate OBJECT-TYPE
+        SYNTAX  INTEGER {off(0), any(1), port1(2), port2(3)}
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "set event trigger for the relay to the USB activate event"
+        ::= { sehUtnParams 28 }
+
+    utnRelayUsbDeActivate OBJECT-TYPE
+        SYNTAX  INTEGER {off(0), any(1), port1(2), port2(3)}
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "set event trigger for the relay to the USB deactivate event"
+        ::= { sehUtnParams 29 }
+
+    utnRelayStateNet OBJECT-TYPE
+        SYNTAX  INTEGER {off(0),netoff(1),neton(2)}
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "set state trigger for the relay to the network link state"
+        ::= { sehUtnParams 44 }
+
+    utnRelayStateUsbCon OBJECT-TYPE
+        SYNTAX  INTEGER {off(0), any(1), port1(2), port2(3)}
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "set state trigger for the relay to the USB connect event"
+        ::= { sehUtnParams 46 }
+
+
+    utnRelayStateUsbDisco OBJECT-TYPE
+        SYNTAX  INTEGER {off(0), any(1), port1(2), port2(3)}
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "set state trigger for the relay to the USB disconnect event"
+        ::= { sehUtnParams 47 }
+
+    utnRelayStateUsbActivate OBJECT-TYPE
+        SYNTAX  INTEGER {off(0), any(1), port1(2), port2(3)}
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "switch how the relay state dependends on the USB activate event"
+        ::= { sehUtnParams 48 }
+
+    utnRelayStateUsbDeActivate OBJECT-TYPE
+        SYNTAX  INTEGER {off(0), any(1), port1(2), port2(3)}
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "switch how the relay state dependends on the USB deactivate event"
+        ::= { sehUtnParams 49 }
+
+   utnRS485 OBJECT-TYPE
+        SYNTAX  INTEGER { fullDuplexRS485(0), halfDuplexRS485(1), rs422(2) }
+        ACCESS  read-write 
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter defines the INU-50 RS485/RS422 working mode."
+        ::= { sehUtnParams 50 }
+
+    -- utn client/reverse mode parameters    
+
+    utnClientOn OBJECT-TYPE
+        SYNTAX  INTEGER {off(0),on(1)}
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "switch the utn client/reverse mode on/off."
+        ::= { sehUtnParams 60 }
+
+    utnClientServer OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (1..80))
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the IP address or DNS Name of the client/reverse mode server."
+        ::= { sehUtnParams 61 }
+
+    utnClientPort OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "This parameter specifies the UTN client port number."
+        ::= { sehGeneral 62 }
+
+    utnClientSSL OBJECT-TYPE
+        SYNTAX  INTEGER {off(0),on(1)}
+        ACCESS  read-write
+        STATUS  mandatory
+        DESCRIPTION
+            "switch on/off the SSL support for utn client/reverse connections."
+        ::= { sehUtnParams 63 }
+
+    -- the sehUtnEvent group
+    
+    -- This group specifies SEH UTN specific events used e.g by traps.
+
+    utnEventType OBJECT-TYPE
+        SYNTAX  INTEGER {
+        misc(1),
+        error(2),
+        usbAattached(3), 
+        usbDetached(4),
+        connect(5), 
+        disconnect(6),
+        cardreader(7),
+        usbConnect(8),
+        usbDisconnect(9),
+        printjob(10),
+        powersupply(11),
+        sdcardPlugIn(12),
+        sdcardPlugOut(13),
+        sdcardMissing(14),
+        sdcardUnusable(15),
+        sdcardRdOnly(16),
+        link(17),
+        deviceHeat(18),
+        usbPowerConsumption(19)}
+        ACCESS  not-accessible
+        STATUS  mandatory
+        DESCRIPTION
+            "This is the type of a utn event"
+        ::= { sehUtnEvents 1 }
+
+    utnEventPort OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  not-accessible
+        STATUS  mandatory
+        DESCRIPTION
+            "This is the event related port number starting by 1."
+        ::= { sehUtnEvents 2 }
+
+    utnEventMsg OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..64))
+        ACCESS  not-accessible
+        STATUS  mandatory
+        DESCRIPTION
+            "This is a readable event message."
+        ::= { sehUtnEvents 3 }
+
+    utnEventManu OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..64))
+        ACCESS  not-accessible
+        STATUS  mandatory
+        DESCRIPTION
+            "This is usb manufacturer string for a recently  occurred event."
+        ::= { sehUtnEvents 4 }
+
+    utnEventManuId OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  not-accessible
+        STATUS  mandatory
+        DESCRIPTION
+            "This is the event related manufacturer id"
+        ::= { sehUtnEvents 5 }
+
+    utnEventProd OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..64))
+        ACCESS  not-accessible
+        STATUS  mandatory
+        DESCRIPTION
+            "This is usb product string for a recently  occurred event."
+        ::= { sehUtnEvents 6 }
+
+    utnEventProdId OBJECT-TYPE
+        SYNTAX  INTEGER
+        ACCESS  not-accessible
+        STATUS  mandatory
+        DESCRIPTION
+            "This is the event related product id"
+        ::= { sehUtnEvents 7 }
+
+    utnEventSerial OBJECT-TYPE
+        SYNTAX  DisplayString (SIZE (0..64))
+        ACCESS  not-accessible
+        STATUS  mandatory
+        DESCRIPTION
+            "This is usb serial string for a recently  occurred event."
+        ::= { sehUtnEvents 8 }
+
+   -- the sehDevice workload values
+
+    workloadCPUsBusy OBJECT-TYPE
+        SYNTAX  INTEGER (0..100)
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION "this is the current busy average value in percent of all CPUs"
+        ::= { sehWLCPU 1 }
+
+    workloadCPU0Busy OBJECT-TYPE
+        SYNTAX  INTEGER (0..100)
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION "this is the current busy value in percent of CPU 0"
+        ::= { sehWLCPU 10 }
+
+    workloadCPU1Busy OBJECT-TYPE
+        SYNTAX  INTEGER (0..100)
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION "this is the current busy value in percent of CPU 1"
+        ::= { sehWLCPU 11 }
+
+    workloadCPU2Busy OBJECT-TYPE
+        SYNTAX  INTEGER (0..100)
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION "this is the current busy value in percent of CPU 2"
+        ::= { sehWLCPU 12 }
+
+    workloadCPU3Busy OBJECT-TYPE
+        SYNTAX  INTEGER (0..100)
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION "this is the current busy value in percent of CPU 3"
+        ::= { sehWLCPU 13 }
+
+    workloadMemFree OBJECT-TYPE
+        SYNTAX  INTEGER (0..100)
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION "this is the current value in percent of unused/free memory"
+        ::= { sehWLMem 1 }
+
+    workloadMemAvail OBJECT-TYPE
+        SYNTAX  INTEGER (0..100)
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION "this is the current value in percent of available memory"
+        ::= { sehWLMem 2 }
+
+    workloadTempCPU OBJECT-TYPE
+        SYNTAX  INTEGER (-50..200)
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION "this is the current CPU temperature in Celsius"
+        ::= { sehWLTemp 1}
+
+    workloadTempPHY1 OBJECT-TYPE
+        SYNTAX  INTEGER (-50..200)
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION "this is the current PHY-0 temperature in Celsius"
+        ::= { sehWLTemp 11}
+
+    workloadTempPHY2 OBJECT-TYPE
+        SYNTAX  INTEGER (-50..200)
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION "this is the current PHY-1 temperature in Celsius"
+        ::= { sehWLTemp 12}
+
+    workloadTempBox1 OBJECT-TYPE
+        SYNTAX   INTEGER (-50..200)
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION "this is the current box-1 temperature in Celsius "
+        ::= { sehWLTemp 21 }
+
+    workloadTempBox2 OBJECT-TYPE
+        SYNTAX  INTEGER (-50..200)
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION "this is the current box-2 temperature in Celsius "
+        ::= { sehWLTemp 22 }
+
+    workloadTempBox3 OBJECT-TYPE
+        SYNTAX   INTEGER (-50..200)
+        ACCESS  read-only
+        STATUS  mandatory
+        DESCRIPTION "this is the current box-3 temperature in Celsius "
+        ::= { sehWLTemp 23 }        
+
+END

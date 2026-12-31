@@ -28,74 +28,75 @@ namespace LibreNMS\OS;
 
 use App\Models\Sensor;
 use App\Models\StateTranslation;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use LibreNMS\Discovery\DiscoversSensors;
 use LibreNMS\Enum\SensorType;
 use LibreNMS\Enum\Severity;
 use LibreNMS\OS;
-use LibreNMS\Util\Number;
 use SnmpQuery;
 
 class SehUds extends OS
 {
     /**
-     * One sensor per attached USB device, the value is the physical port it is plugged into.
-     * The name of that port is in the row of the port, YAML cannot look up a row by a value.
+     * One sensor per USB port. The device only has a list of attached USB devices with the port they are plugged into,
+     * the sensor oid is the column with these ports.
      *
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors('usb-devices', SensorType::State)]
-    protected function discoverUsbDeviceSensors(): Collection
+    #[DiscoversSensors('usb-ports', SensorType::State)]
+    protected function discoverUsbPortSensors(): Collection
     {
-        $owners = SnmpQuery::numericIndex()->walk('SEH-PSRV-MIB::utnPortUsbOwn')->throwIfConnectionError()->pluck('SEH-PSRV-MIB::utnPortUsbOwn');
+        $oid = '.1.3.6.1.4.1.1229.2.50.2.1.27'; // SEH-PSRV-MIB::utnPortSlot
+        $names = SnmpQuery::walk('SEH-PSRV-MIB::utnPortTag')->throwIfConnectionError()->pluck();
 
-        if ($owners !== []) {
-            $indexPrefix = 'utnPortIndex';
-            $portOid = '.1.3.6.1.4.1.1229.2.50.2.1.27';
-            $ports = SnmpQuery::numericIndex()->walk('SEH-PSRV-MIB::utnPortSlot')->throwIfConnectionError()->pluck('SEH-PSRV-MIB::utnPortSlot');
-            $portNames = SnmpQuery::numericIndex()->walk('SEH-PSRV-MIB::utnPortTag')->pluck('SEH-PSRV-MIB::utnPortTag');
-        } else {
-            // sehMIB 2.x (firmware 20.2+) is not included: utnDevOwn, utnDevPort, utnPortDescr and utnPortTag
-            $owners = SnmpQuery::numeric()->walk('.1.3.6.1.4.1.1229.5.20.2.1.7')->throwIfConnectionError()->pluck('.1.3.6.1.4.1.1229.5.20.2.1.7');
-            if ($owners === []) {
-                return new Collection;
-            }
-
-            $indexPrefix = 'utnDevIndex';
-            $portOid = '.1.3.6.1.4.1.1229.5.20.2.1.8';
-            $ports = SnmpQuery::numeric()->walk($portOid)->throwIfConnectionError()->pluck($portOid);
-            // ports without a tag use their description
-            $portNames = array_replace(
-                SnmpQuery::numeric()->walk('.1.3.6.1.4.1.1229.5.10.2.1.12')->pluck('.1.3.6.1.4.1.1229.5.10.2.1.12'),
-                array_filter(SnmpQuery::numeric()->walk('.1.3.6.1.4.1.1229.5.10.2.1.10')->pluck('.1.3.6.1.4.1.1229.5.10.2.1.10')),
+        if ($names === []) { // firmware 20.2 and newer
+            $oid = '.1.3.6.1.4.1.1229.5.20.2.1.8'; // SEH-PSRV2-MIB::utnDevPort
+            $names = array_map(
+                fn (array $port): string => $port['SEH-PSRV2-MIB::utnPortTag'] ?: $port['SEH-PSRV2-MIB::utnPortDescr'] ?? '',
+                SnmpQuery::walk(['SEH-PSRV2-MIB::utnPortTag', 'SEH-PSRV2-MIB::utnPortDescr'])->throwIfConnectionError()->table(1),
             );
         }
 
+        $usedPorts = SnmpQuery::numeric()->walk($oid)->throwIfConnectionError()->values();
         $sensors = new Collection;
-        foreach ($owners as $index => $owner) {
-            $port = $ports[$index] ?? null;
-            if ($owner === '' || $owner === '-' || empty($port)) {
-                continue;
-            }
 
-            // indexes of the 1.x table end in .0
-            $portName = $portNames["$port.0"] ?? $portNames[$port] ?? '';
+        foreach ($names as $index => $name) {
+            $port = (int) $index;
 
             $sensors->push(new Sensor([
-                'sensor_class' => SensorType::State->value,
-                'sensor_oid' => "$portOid.$index",
-                'sensor_index' => "$indexPrefix.$index",
-                'sensor_type' => 'utnPortUsbSlot',
-                'sensor_descr' => "Port $port: " . ($portName === '' ? $owner : "$portName - $owner"),
+                'sensor_class' => 'state',
+                'sensor_oid' => $oid,
+                'sensor_index' => $port,
+                'sensor_type' => 'utnPort',
+                'sensor_descr' => $name === '' ? "Port $port" : "Port $port: $name",
                 'group' => 'USB Port',
-                'sensor_current' => Number::cast($port),
+                'sensor_current' => in_array($port, $usedPorts) ? 1 : 0,
             ])->withStates([
                 StateTranslation::define('no device', 0, Severity::Unknown),
-                // the largest model has 20 ports
-                ...array_map(fn (int $port): StateTranslation => StateTranslation::define('connected', $port, Severity::Ok), range(1, 32)),
+                StateTranslation::define('connected', 1, Severity::Ok),
             ]));
         }
 
         return $sensors;
+    }
+
+    /**
+     * A USB port is connected when an attached USB device is plugged into it
+     */
+    public function pollSensors(EloquentCollection $sensors): array
+    {
+        [$ports, $others] = $sensors->partition('sensor_type', 'utnPort');
+        $values = parent::pollSensors($others);
+
+        foreach ($ports->groupBy('sensor_oid') as $oid => $portSensors) {
+            $usedPorts = SnmpQuery::numeric()->walk($oid)->throwIfConnectionError()->values();
+
+            foreach ($portSensors as $sensor) {
+                $values[$sensor->sensor_id] = in_array($sensor->sensor_index, $usedPorts) ? 1 : 0;
+            }
+        }
+
+        return $values;
     }
 }
