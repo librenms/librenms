@@ -29,7 +29,7 @@ use PHPUnit\Framework\Attributes\TestWith;
 /**
  * Draws images with rrdtool from real rrd files
  */
-class RrdGraphRenderingTest extends TestCase
+final class RrdGraphRenderingTest extends TestCase
 {
     use RefreshDatabase;
 

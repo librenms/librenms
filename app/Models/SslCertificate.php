@@ -209,7 +209,7 @@ class SslCertificate extends BaseModel
         try {
             $results = $parser->parse($provider);
         } catch (ProviderException|CertificateParsingException $e) {
-            throw new \Exception("Failed to fetch certificate from $this->host:$this->port: {$e->getMessage()}");
+            throw new \Exception("Failed to fetch certificate from $this->host:$this->port: {$e->getMessage()}", $e->getCode(), $e);
         }
 
         $cert = $results->getParsedCertificate();

@@ -85,8 +85,8 @@ class InfluxDBv2 extends BaseDatastore
                 'batchSize' => $batch_size,
                 'maxRetries' => $max_retry,
             ]);
-        } catch (\InfluxDB2\ApiException $e) {
-            Log::error('InfluxDBv2 (__construct) API Exception: ' . $e->getMessage());
+        } catch (\InfluxDB2\ApiException $apiException) {
+            Log::error('InfluxDBv2 (__construct) API Exception: ' . $apiException->getMessage());
         }
     }
 
@@ -94,8 +94,8 @@ class InfluxDBv2 extends BaseDatastore
     {
         try {
             $this->client->close();
-        } catch (\InfluxDB2\ApiException $e) {
-            Log::error('InfluxDBv2 (__destruct) API Exception: ' . $e->getMessage());
+        } catch (\InfluxDB2\ApiException $apiException) {
+            Log::error('InfluxDBv2 (__destruct) API Exception: ' . $apiException->getMessage());
         }
     }
 
@@ -133,7 +133,7 @@ class InfluxDBv2 extends BaseDatastore
         $tmp_fields = [];
         $tmp_tags = [];
         foreach ($this->seriesTags($tags, $meta) as $k => $v) {
-            if (empty($v)) {
+            if ($v === null || $v === '') {
                 $v = '_blank_';
             }
             $tmp_tags[$k] = $v;
@@ -148,7 +148,7 @@ class InfluxDBv2 extends BaseDatastore
             }
         }
 
-        if (empty($tmp_fields)) {
+        if ($tmp_fields === []) {
             Log::warning('All fields empty, skipping update', ['orig_fields' => $fields]);
 
             return;
@@ -184,8 +184,8 @@ class InfluxDBv2 extends BaseDatastore
             $this->client->write($point);
 
             $this->recordStatistic($stat->end());
-        } catch (\InfluxDB2\ApiException $e) {
-            Log::error('InfluxDBv2 (put) API Exception: ' . $e->getMessage());
+        } catch (\InfluxDB2\ApiException $apiException) {
+            Log::error('InfluxDBv2 (put) API Exception: ' . $apiException->getMessage());
         }
     }
 

@@ -32,7 +32,7 @@ class AlertLogRuleController extends SelectController
     /**
      * @return Builder<AlertRule>
      */
-    public function baseQuery(Request $request): Builder
+    protected function baseQuery(Request $request): Builder
     {
         $this->authorize('viewAny', AlertLog::class);
 

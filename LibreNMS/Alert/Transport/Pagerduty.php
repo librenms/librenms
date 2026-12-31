@@ -24,23 +24,25 @@
 
 namespace LibreNMS\Alert\Transport;
 
+use LibreNMS\Alert\AlertData;
 use LibreNMS\Alert\Transport;
 use LibreNMS\Enum\AlertState;
 use LibreNMS\Exceptions\AlertTransportDeliveryException;
+use LibreNMS\Interfaces\Alert\AlertTransport;
 use LibreNMS\Util\Http;
 
-class Pagerduty extends Transport
+class Pagerduty extends Transport implements AlertTransport
 {
     protected string $name = 'PagerDuty';
 
-    public function deliverAlert(array $alert_data): bool
+    public function deliver(AlertData $alert_data): bool
     {
-        $event_action = match ($alert_data['state']) {
+        $event_action = match ($alert_data->state) {
             AlertState::RECOVERED => 'resolve',
             AlertState::ACKNOWLEDGED => 'acknowledge',
             default => 'trigger'
         };
-        $msg_raw = (string) $alert_data['msg'];
+        $msg_raw = (string) $alert_data->msg;
         $decoded = json_decode($msg_raw, true);
 
         if (json_last_error() === JSON_ERROR_NONE && is_array($decoded)) {
@@ -49,20 +51,20 @@ class Pagerduty extends Transport
         } else {
             // Legacy behaviour: strip tags and split into non-empty lines
             $safe_message = strip_tags($msg_raw) ?: 'Test';
-            $message = array_filter(explode("\n", $safe_message), fn (string $value): bool => strlen($value) > 0);
+            $message = array_filter(explode("\n", $safe_message), fn (string $value): bool => $value !== '');
             $custom_details = ['message' => $message];
         }
         $data = [
             'routing_key' => $this->config['service_key'],
             'event_action' => $event_action,
-            'dedup_key' => (string) $alert_data['alert_id'],
+            'dedup_key' => (string) $alert_data->alert_id,
             'payload' => [
                 'custom_details' => $custom_details,
-                'group' => (string) \DeviceCache::get($alert_data['device_id'])->groups->pluck('name'),
-                'source' => $alert_data['hostname'],
-                'severity' => $alert_data['severity'],
-                'summary' => ($alert_data['title'] ?: $alert_data['name'] . ' on ' . $alert_data['hostname']),
-                'class' => $alert_data['type'],
+                'group' => (string) \DeviceCache::get($alert_data->device_id)->groups->pluck('name'),
+                'source' => $alert_data->hostname,
+                'severity' => $alert_data->severity,
+                'summary' => ($alert_data->title ?: $alert_data->name . ' on ' . $alert_data->hostname),
+                'class' => $alert_data->type,
             ],
         ];
 
@@ -107,11 +109,12 @@ class Pagerduty extends Transport
                     'type' => 'text',
                     'name' => 'custom-url',
                     'descr' => 'Custom PagerDuty API URL',
+                    'visible_if' => ['region' => 'CUSTOM'],
                 ],
             ],
             'validation' => [
-                'region' => 'in:EU,US,CUSTOM',
-                'custom-url' => 'url',
+                'region' => 'required|in:EU,US,CUSTOM',
+                'custom-url' => 'exclude_unless:region,CUSTOM|required|url',
             ],
         ];
     }

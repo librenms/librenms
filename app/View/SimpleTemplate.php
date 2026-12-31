@@ -26,6 +26,7 @@
 
 namespace App\View;
 
+use ArrayAccess;
 use LibreNMS\Util\StringHelpers;
 
 class SimpleTemplate implements \Stringable
@@ -37,14 +38,14 @@ class SimpleTemplate implements \Stringable
 
     public function __construct(
         private readonly string $template,
-        private array $variables = []
+        private array|ArrayAccess $variables = []
     ) {
     }
 
     /**
      * By default, unmatched templates will be removed from the output, set this to keep them
      */
-    public function keepEmptyTemplates(): SimpleTemplate
+    public function keepEmptyTemplates(): self
     {
         $this->keepEmpty = true;
 
@@ -54,7 +55,7 @@ class SimpleTemplate implements \Stringable
     /**
      * Add a variable to the set of possible substitutions
      */
-    public function setVariable(string $key, string $value): SimpleTemplate
+    public function setVariable(string $key, string $value): self
     {
         $this->variables[$key] = $value;
 
@@ -65,7 +66,7 @@ class SimpleTemplate implements \Stringable
      * Instead of using the given variables to replace {{ var }}
      * send the matched variable to this callback, which will return a string to replace it
      */
-    public function replaceWith(callable $callback): SimpleTemplate
+    public function replaceWith(callable $callback): self
     {
         $this->callback = $callback;
 
@@ -75,7 +76,7 @@ class SimpleTemplate implements \Stringable
     /**
      * Create and parse a simple template
      */
-    public static function parse(string $template, array $variables): string
+    public static function parse(string $template, array|ArrayAccess $variables): string
     {
         return (string) new static($template, $variables);
     }
@@ -297,9 +298,12 @@ class SimpleTemplate implements \Stringable
 
     public function __toString(): string
     {
-        return (string) preg_replace_callback($this->regex, $this->callback ?? function ($matches): string {
-            $variableName = $matches[1];
-            $value = $this->variables[$variableName] ?? ($this->keepEmpty ? $matches[0] : '');
+        return (string) preg_replace_callback($this->regex, function ($matches): string {
+            $value = $this->callback ? ($this->callback)($matches) : $this->variables[$matches[1]] ?? null;
+
+            if ($value === null && $this->keepEmpty) {
+                return $matches[0];
+            }
 
             if (! StringHelpers::isStringable($value)) {
                 return '';

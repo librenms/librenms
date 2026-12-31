@@ -26,7 +26,7 @@
  */
 array_shift($argv); // remove script name
 
-if (empty($argv)) {
+if ($argv === []) {
     echo "You must specify one or more files or folders containing files to rename.\n";
 }
 
@@ -46,7 +46,7 @@ foreach ($argv as $item) {
 
 echo "Renamed $renamed_count files.\n";
 
-function rename_mib_file($file)
+function rename_mib_file($file): bool
 {
     if (! is_file($file)) {
         echo "Not a file: $file\n";

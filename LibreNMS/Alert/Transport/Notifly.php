@@ -24,19 +24,18 @@
 
 namespace LibreNMS\Alert\Transport;
 
+use LibreNMS\Alert\AlertData;
 use LibreNMS\Alert\Transport;
 use LibreNMS\Enum\AlertState;
 use LibreNMS\Exceptions\AlertTransportDeliveryException;
+use LibreNMS\Interfaces\Alert\AlertTransport;
 use LibreNMS\Util\Http;
 
-class Notifly extends Transport
+class Notifly extends Transport implements AlertTransport
 {
-    /**
-     * @param  array<string, mixed>  $alert_data
-     */
-    public function deliverAlert(array $alert_data): bool
+    public function deliver(AlertData $alert_data): bool
     {
-        $state = match ($alert_data['state']) {
+        $state = match ($alert_data->state) {
             AlertState::RECOVERED => 'recovered',
             AlertState::ACKNOWLEDGED => 'acknowledged',
             AlertState::WORSE => 'worse',
@@ -48,11 +47,11 @@ class Notifly extends Transport
             'name' => $this->config['notifly-workflow'],
             'to' => ['subscriberId' => $this->config['notifly-subscriber']],
             'payload' => [
-                'title' => $alert_data['title'],
-                'body' => $alert_data['msg'],
-                'severity' => $alert_data['severity'],
+                'title' => $alert_data->title,
+                'body' => $alert_data->msg,
+                'severity' => $alert_data->severity,
                 'state' => $state,
-                'hostname' => $alert_data['hostname'],
+                'hostname' => $alert_data->hostname,
             ],
         ];
 
@@ -74,7 +73,7 @@ class Notifly extends Transport
             $alert_data,
             $res->status(),
             is_string($error) ? $error : ($response['status'] ?? $res->body()),
-            $alert_data['msg'],
+            $alert_data->msg,
             $data
         );
     }

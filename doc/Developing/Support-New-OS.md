@@ -77,7 +77,8 @@ Use this workflow to add sensors, processors, mempools, or support for a new har
 - **OS Scope**: If multiple devices share the same MIBs, they belong to the same OS. Do not create a separate OS for each hardware model. Discovery handles model differences.
 
 ### Detection & Discovery
-- **YAML Discovery**: Always use YAML discovery (`resources/definitions/os_discovery/<os>.yaml`). Only use PHP when YAML cannot do the task. Do not add `includes/discovery/sensors/*.inc.php` files.
+- **YAML Discovery**: Always use YAML discovery (`resources/definitions/os_discovery/<os>.yaml`). Only use PHP when YAML cannot do the task.
+- **No Legacy Code**: Do not add to `includes/**/*.inc.php`. The only exception is a one-line call into the OS class for ports.
 - **OS Detection**: Match with `sysObjectID` (the most specific product prefix, not the whole enterprise) or `sysDescr`. Avoid `snmpget` in detection because it slows discovery for all devices.
 - **Defaults for `icon` and `mib_dir`**: Both default to the OS name (`html/images/os/<os>.svg`, `mibs/<os>`). Only set them when they differ.
 - **Do Not Disable Modules**: Do not set `discovery_modules` or `poller_modules` to `false` in the OS definition. Discovery probes for supported features.
@@ -88,9 +89,11 @@ Use this workflow to add sensors, processors, mempools, or support for a new har
 - **Scalars**: Put the scalar OID in `oid:` without the `.0` instance and omit `value:`. The walked value is stored without `.0`, so `oid: MY-MIB::myScalar.0` finds no data.
 - **`num_oid:`**: Ends in `.{{ $index }}` (or `{{ $noindex }}`), including for scalars, where `$index` is `0`.
 - **Avoid `options:`**: Define settings explicitly on each sensor entry in `data:`.
-- **Sensor Indexing**: Omit `index:` unless auto-generated indexes collide; scalars all have index `0`, so several scalars in one class need distinct indexes. Never change the index of an existing sensor: that deletes it and loses its history. Alternative definitions of the same sensor (selected with `skip_values`) keep identical indexes.
+- **Sensor Indexing**: Omit `index:` unless auto-generated indexes collide; scalars all have index `0`, so several scalars in one class need distinct indexes. Alternative definitions of the same sensor (selected with `skip_values`) keep identical indexes.
+- **Keep History**: Changing the index or type of an existing sensor, processor, mempool or storage loses its history. Avoid it, or say so in the pull request so it gets the `Breaking-Change` label. Correcting wrong data does not need the label.
 - **Sentinels and units**: If the MIB documents a "not present" or "not available" value (for example, `2147483647` or `-1`), add `skip_values` for it. Do not skip transient values, such as 0 RPM on a failed fan. Scale readings with `divisor:` or `multiplier:`, not `user_func:`.
 - **State sensors**: Take states from the MIB or vendor documentation. `generic` is only 0 (OK), 1 (warning), 2 (critical) or 3 (unknown). Map failures to 2 and "not present" to 3. Each `state_name` has one `states` list per file.
+- **Right meaning**: Store a value only in a field that means the same thing. The speeds a port supports are not its current speed.
 - **Right sensor type**: Radio signal, SNR, CQI and RSSI are [wireless sensors](os/Wireless-Sensors.md). Optical transceiver readings belong to the transceivers module (or `group: transceiver`). Traffic counters are not sensors.
 
 ### Vendor MIBs
@@ -100,9 +103,9 @@ Use this workflow to add sensors, processors, mempools, or support for a new har
 - **Placement**: Save in `mibs/<vendor>/`, named exactly as the module definition line, without a file extension. Only add MIBs the OS uses, and no standard RFC MIBs.
 
 ### Testing & Verification
-- **Real Device Data Only**: Every OS has fixtures named after a model (`tests/snmpsim/<os>_<model>.snmprec` and `tests/data/<os>_<model>.json`, for example `ios_2960x`). Capture `snmprec` files from a real device or convert real `snmpwalk` output; never fabricate them.
+- **Real Device Data Only**: Every OS has fixtures named after a model (`tests/snmpsim/<os>_<model>.snmprec` and `tests/data/<os>_<model>.json`, for example `ios_2960x`). Capture `snmprec` files from a real device or convert real `snmpwalk` output; never fabricate them. Use one device per file, and include the data your change reads.
 - **New Models**: Add a new snmprec variant instead of changing an existing one. Do not change fixtures of other OSes.
-- **Sanitization**: `dev:collect-snmprec` masks only sysName, sysContact and sysLocation. Check every other OID for private names, IPs, passwords and community strings, and replace them without breaking SNMP data types or OID structures.
+- **Sanitization**: `dev:collect-snmprec` masks only sysName, sysContact and sysLocation. Check every other OID for private names, IPs, passwords and community strings, and replace them without breaking SNMP data types or OID structures. Do this before the first commit: git history keeps what you remove later.
 - **Fixture Generation**: Rebase your branch on current master, then generate JSON with `./lnms dev:generate-test-data`; never edit it by hand.
 - **Run Tests**: `./lnms dev:check unit -o <os>` must pass.
 

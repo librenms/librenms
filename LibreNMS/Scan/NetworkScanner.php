@@ -113,10 +113,10 @@ class NetworkScanner
     {
         try {
             return Bus::dispatchNow($job);
-        } catch (Exception $e) {
-            Log::error("Failed to add scanned host $job->ip: " . $e->getMessage(), ['exception' => $e]);
+        } catch (Exception $exception) {
+            Log::error("Failed to add scanned host $job->ip: " . $exception->getMessage(), ['exception' => $exception]);
 
-            return new AddFoundDeviceResult(DeviceAddOutcome::Error, $e->getMessage());
+            return new AddFoundDeviceResult(DeviceAddOutcome::Error, $exception->getMessage());
         }
     }
 

@@ -10,7 +10,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use LibreNMS\Authentication\LegacyAuth;
 use LibreNMS\Tests\DBTestCase;
 
-class AuthTestCommandTest extends DBTestCase
+final class AuthTestCommandTest extends DBTestCase
 {
     use DatabaseTransactions;
 

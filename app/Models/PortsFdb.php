@@ -15,7 +15,8 @@ use LibreNMS\Util\Mac;
  */
 class PortsFdb extends PortRelatedModel implements Keyable
 {
-    use HasFactory, Filterable;
+    use HasFactory;
+    use Filterable;
 
     /**
      * Columns the web search may filter on, see App\Http\Controllers\Search\HostListQuery.

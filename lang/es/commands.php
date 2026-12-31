@@ -26,7 +26,7 @@ return [
         'arguments' => [
             'search' => 'Buscar una configuración por nombre o descripción',
         ],
-        'not_found' => 'No se encontraron configuraciones que coincidan con \':search\'',
+        'not_found' => "No se encontraron configuraciones que coincidan con ':search'",
     ],
     'config:set' => [
         'description' => 'Establecer valor de configuración (o eliminar)',

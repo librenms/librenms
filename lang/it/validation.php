@@ -40,7 +40,7 @@ return [
     'different' => ':attribute e :other devono essere diversi.',
     'digits' => ':attribute devono essere cifre :digits.',
     'digits_between' => ':attribute devono essere cifre comprese tra :min e :max.',
-    'dimensions' => 'l\'immagine :attribute ha dimensioni non valide.',
+    'dimensions' => "l'immagine :attribute ha dimensioni non valide.",
     'distinct' => ':attribute campo con valore duplicato.',
     'email' => ':attribute deve essere un indirizzo e-mail valido.',
     'ends_with' => ':attribute deve terminare con: :values',
@@ -67,7 +67,7 @@ return [
     'ip_or_hostname' => ':attribute deve essere un indirizzo IP od un nome valido.',
     'ipv4' => ':attribute deve essere un indirizzo IPv4 valido.',
     'ipv6' => ':attribute deve essere un indirizzo IPv6 valido.',
-    'is_regex' => ':attribute non è un\'espressione regolare valida.',
+    'is_regex' => ":attribute non è un'espressione regolare valida.",
     'json' => ':attribute deve essere una stringa JSON valida.',
     'lt' => [
         'numeric' => ':attribute deve essere minori di :value.',

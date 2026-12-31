@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * LibreNMS - ADVA device support - Temperature Sensors
  *

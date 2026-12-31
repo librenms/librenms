@@ -21,7 +21,7 @@ use LibreNMS\Polling\Method\Config\SnmpConfig;
 use LibreNMS\Tests\TestCase;
 use Mockery;
 
-class SnmpQueryTest extends TestCase
+final class SnmpQueryTest extends TestCase
 {
     private Device $device;
 
@@ -207,8 +207,8 @@ class SnmpQueryTest extends TestCase
                 'authlevel' => 'noAuthNoPriv',
                 'authname' => null,
             ],
-            secretType: \LibreNMS\Enum\SecretType::SnmpV3,
             deviceAttrs: ['device_id' => 2],
+            secretType: \LibreNMS\Enum\SecretType::SnmpV3,
         );
 
         $mockBackend = $this->mockBackend();

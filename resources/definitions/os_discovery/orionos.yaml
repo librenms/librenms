@@ -1,0 +1,202 @@
+modules:
+    os:
+        hardware: ORION-SYSTEM-MIB::orionSystemSysModel.0
+        serial: ORION-SYSTEM-MIB::orionSystemSerialno.0
+        version: ORION-SYSTEM-MIB::orionSystemSwVersion.0
+        version_regex: '/^Orion_OS (?<version>[^,]+)/'
+    processors:
+        data:
+            -
+                oid: ORION-PROCESS-MIB::orionNodeCPUTotalTable
+                value: ORION-PROCESS-MIB::orionNodeCPUTotal5min
+                num_oid: '.1.3.6.1.4.1.41970.1.1.10.2.36.1.2.1.5.{{ $index }}'
+                descr: '{{ ORION-PROCESS-MIB::orionNodeCPUTotalName }}'
+                warn_percent: ORION-PROCESS-MIB::orionNodeCPUTotalWarning
+    storage:
+        data:
+            -
+                descr: File System
+                size: ORION-FILE-MIB::orionFileSystemMaxRoom
+                free: ORION-FILE-MIB::orionFileSystemAvailableRoom
+                units: 1048576
+    sensors:
+        state:
+            data:
+                -
+                    oid: ORION-SYSTEM-MIB::orionSystemFanInformationTable
+                    value: ORION-SYSTEM-MIB::orionSystemFanInformationStatus
+                    num_oid: '.1.3.6.1.4.1.41970.1.1.10.2.1.1.42.1.3.{{ $index }}'
+                    descr: 'Fan {{ $subindex0 }}/{{ $subindex1 }}'
+                    state_name: orionSystemFanInformationStatus
+                    states:
+                        - { descr: 'noexist',          value: 1, generic: 3 }
+                        - { descr: 'existnopower',     value: 2, generic: 1 }
+                        - { descr: 'existreadypower',  value: 3, generic: 1 }
+                        - { descr: 'normal',           value: 4, generic: 0 }
+                        - { descr: 'powerbutabnormal', value: 5, generic: 2 }
+                        - { descr: 'unknown',          value: 6, generic: 3 }
+                -
+                    oid: ORION-SYSTEM-MIB::orionSystemElectricalInformationTable
+                    value: ORION-SYSTEM-MIB::orionSystemElectricalInformationStatus
+                    num_oid: '.1.3.6.1.4.1.41970.1.1.10.2.1.1.41.1.3.{{ $index }}'
+                    descr: 'PSU {{ $subindex0 }}/{{ $subindex1 }}'
+                    state_name: orionSystemElectricalInformationStatus
+                    states:
+                        - { descr: 'noexist',          value: 1, generic: 3 }
+                        - { descr: 'existnopower',     value: 2, generic: 1 }
+                        - { descr: 'existreadypower',  value: 3, generic: 1 }
+                        - { descr: 'normal',           value: 4, generic: 0 }
+                        - { descr: 'powerbutabnormal', value: 5, generic: 2 }
+                        - { descr: 'unknown',          value: 6, generic: 3 }
+                -
+                    oid: ORION-FIBER-MIB::orionFiberTable
+                    value: ORION-FIBER-MIB::orionFiberTempStatus
+                    num_oid: '.1.3.6.1.4.1.41970.1.1.10.2.105.1.1.1.18.{{ $index }}'
+                    descr: '{{ ORION-FIBER-MIB::orionFiberPortDescr }} Temperature Status'
+                    state_name: orionFiberTempStatus
+                    states:
+                        - { descr: 'unknown', value: 1, generic: 3 }
+                        - { descr: 'ok',      value: 2, generic: 0 }
+                        - { descr: 'warning', value: 3, generic: 1 }
+                        - { descr: 'alarm',   value: 4, generic: 2 }
+                    skip_values: 1
+                    group: transceiver
+                    entPhysicalIndex: '{{ $index }}'
+                    entPhysicalIndex_measured: ports
+                -
+                    oid: ORION-FIBER-MIB::orionFiberTable
+                    value: ORION-FIBER-MIB::orionFiberVoltageStatus
+                    num_oid: '.1.3.6.1.4.1.41970.1.1.10.2.105.1.1.1.20.{{ $index }}'
+                    descr: '{{ ORION-FIBER-MIB::orionFiberPortDescr }} Voltage Status'
+                    state_name: orionFiberVoltageStatus
+                    states:
+                        - { descr: 'unknown', value: 1, generic: 3 }
+                        - { descr: 'ok',      value: 2, generic: 0 }
+                        - { descr: 'warning', value: 3, generic: 1 }
+                        - { descr: 'alarm',   value: 4, generic: 2 }
+                    skip_values: 1
+                    group: transceiver
+                    entPhysicalIndex: '{{ $index }}'
+                    entPhysicalIndex_measured: ports
+                -
+                    oid: ORION-FIBER-MIB::orionFiberTable
+                    value: ORION-FIBER-MIB::orionFiberBiasStatus
+                    num_oid: '.1.3.6.1.4.1.41970.1.1.10.2.105.1.1.1.22.{{ $index }}'
+                    descr: '{{ ORION-FIBER-MIB::orionFiberPortDescr }} Bias Status'
+                    state_name: orionFiberBiasStatus
+                    states:
+                        - { descr: 'unknown', value: 1, generic: 3 }
+                        - { descr: 'ok',      value: 2, generic: 0 }
+                        - { descr: 'warning', value: 3, generic: 1 }
+                        - { descr: 'alarm',   value: 4, generic: 2 }
+                    skip_values: 1
+                    group: transceiver
+                    entPhysicalIndex: '{{ $index }}'
+                    entPhysicalIndex_measured: ports
+                -
+                    oid: ORION-FIBER-MIB::orionFiberTable
+                    value: ORION-FIBER-MIB::orionFiberRXpowerStatus
+                    num_oid: '.1.3.6.1.4.1.41970.1.1.10.2.105.1.1.1.34.{{ $index }}'
+                    descr: '{{ ORION-FIBER-MIB::orionFiberPortDescr }} RX Power Status'
+                    state_name: orionFiberRXpowerStatus
+                    states:
+                        - { descr: 'unknown', value: 1, generic: 3 }
+                        - { descr: 'ok',      value: 2, generic: 0 }
+                        - { descr: 'warning', value: 3, generic: 1 }
+                        - { descr: 'alarm',   value: 4, generic: 2 }
+                    skip_values: 1
+                    group: transceiver
+                    entPhysicalIndex: '{{ $index }}'
+                    entPhysicalIndex_measured: ports
+                -
+                    oid: ORION-FIBER-MIB::orionFiberTable
+                    value: ORION-FIBER-MIB::orionFiberTXpowerStatus
+                    num_oid: '.1.3.6.1.4.1.41970.1.1.10.2.105.1.1.1.53.{{ $index }}'
+                    descr: '{{ ORION-FIBER-MIB::orionFiberPortDescr }} TX Power Status'
+                    state_name: orionFiberTXpowerStatus
+                    states:
+                        - { descr: 'unknown', value: 1, generic: 3 }
+                        - { descr: 'ok',      value: 2, generic: 0 }
+                        - { descr: 'warning', value: 3, generic: 1 }
+                        - { descr: 'alarm',   value: 4, generic: 2 }
+                    skip_values: 1
+                    group: transceiver
+                    entPhysicalIndex: '{{ $index }}'
+                    entPhysicalIndex_measured: ports
+        fanspeed:
+            data:
+                -
+                    oid: ORION-SYSTEM-MIB::orionSystemFanStatusTable
+                    value: ORION-SYSTEM-MIB::orionSystemFanStatusSpeed
+                    num_oid: '.1.3.6.1.4.1.41970.1.1.10.2.1.1.43.1.6.{{ $index }}'
+                    descr: 'Fan {{ $subindex0 }}/{{ $subindex1 }}/{{ $subindex2 }}'
+        temperature:
+            data:
+                -
+                    oid: ORION-SYSTEM-MIB::orionSystemMultipleTemperatureTable
+                    value: ORION-SYSTEM-MIB::orionSystemMultipleTemperatureCurrent
+                    num_oid: '.1.3.6.1.4.1.41970.1.1.10.2.1.1.44.1.5.{{ $index }}'
+                    descr: '{{ ORION-SYSTEM-MIB::orionSystemMultipleTemperatureName }} {{ $subindex0 }}/{{ $subindex1 }}'
+                    warn_limit: ORION-SYSTEM-MIB::orionSystemMultipleTemperatureWarning
+                    high_limit: ORION-SYSTEM-MIB::orionSystemMultipleTemperatureCritical
+                    skip_values: -255
+                -
+                    oid: ORION-FIBER-MIB::orionFiberTable
+                    value: ORION-FIBER-MIB::orionFiberTemp
+                    num_oid: '.1.3.6.1.4.1.41970.1.1.10.2.105.1.1.1.17.{{ $index }}'
+                    descr: '{{ ORION-FIBER-MIB::orionFiberPortDescr }} Temperature'
+                    group: transceiver
+                    skip_values:
+                        - { oid: ORION-FIBER-MIB::orionFiberTempStatus, op: '=', value: 1 }
+                    entPhysicalIndex: '{{ $index }}'
+                    entPhysicalIndex_measured: ports
+        voltage:
+            data:
+                -
+                    oid: ORION-FIBER-MIB::orionFiberTable
+                    value: ORION-FIBER-MIB::orionFiberVoltage
+                    num_oid: '.1.3.6.1.4.1.41970.1.1.10.2.105.1.1.1.19.{{ $index }}'
+                    descr: '{{ ORION-FIBER-MIB::orionFiberPortDescr }} Voltage'
+                    divisor: 1000
+                    group: transceiver
+                    skip_values:
+                        - { oid: ORION-FIBER-MIB::orionFiberVoltageStatus, op: '=', value: 1 }
+                    entPhysicalIndex: '{{ $index }}'
+                    entPhysicalIndex_measured: ports
+        current:
+            data:
+                -
+                    oid: ORION-FIBER-MIB::orionFiberTable
+                    value: ORION-FIBER-MIB::orionFiberBias
+                    num_oid: '.1.3.6.1.4.1.41970.1.1.10.2.105.1.1.1.21.{{ $index }}'
+                    descr: '{{ ORION-FIBER-MIB::orionFiberPortDescr }} Bias'
+                    divisor: 1000000
+                    group: transceiver
+                    skip_values:
+                        - { oid: ORION-FIBER-MIB::orionFiberBiasStatus, op: '=', value: 1 }
+                    entPhysicalIndex: '{{ $index }}'
+                    entPhysicalIndex_measured: ports
+        dbm:
+            data:
+                # The MIB only has the power split into an integer part without sign for -0.x dBm and a decimal part.
+                # Columns 76 and 81 have the whole value, see ruijieFiberRXpower and ruijieFiberTXpower in RUIJIE-FIBER-MIB.
+                -
+                    oid: ORION-FIBER-MIB::orionFiberEntry.76
+                    value: ORION-FIBER-MIB::orionFiberEntry
+                    num_oid: '.1.3.6.1.4.1.41970.1.1.10.2.105.1.1.1.{{ $index }}'
+                    descr: '{{ ORION-FIBER-MIB::orionFiberPortDescr:1 }} RX Power'
+                    divisor: 100
+                    group: transceiver
+                    skip_values: -10000
+                    entPhysicalIndex: '{{ $subindex1 }}'
+                    entPhysicalIndex_measured: ports
+                -
+                    oid: ORION-FIBER-MIB::orionFiberEntry.81
+                    value: ORION-FIBER-MIB::orionFiberEntry
+                    num_oid: '.1.3.6.1.4.1.41970.1.1.10.2.105.1.1.1.{{ $index }}'
+                    descr: '{{ ORION-FIBER-MIB::orionFiberPortDescr:1 }} TX Power'
+                    divisor: 100
+                    group: transceiver
+                    skip_values: -10000
+                    entPhysicalIndex: '{{ $subindex1 }}'
+                    entPhysicalIndex_measured: ports

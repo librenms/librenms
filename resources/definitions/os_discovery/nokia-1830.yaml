@@ -39,6 +39,18 @@ modules:
                   index: "tnOtPortTemperature.{{ $index }}"
                   entPhysicalIndex: "{{ $index }}"
                   entPhysicalIndex_measured: ports
+                - oid: TROPIC-PSD-MIB::tnPsdDdmDataTable
+                  value: TROPIC-PSD-MIB::tnPsdDdmDataValue
+                  num_oid: ".1.3.6.1.4.1.7483.2.2.7.3.1.4.1.2.{{ $index }}"
+                  descr: "{{ IF-MIB::ifName:0 }} Temperature"
+                  group: transceiver
+                  entPhysicalIndex: "{{ $subindex0 }}"
+                  entPhysicalIndex_measured: ports
+                  divisor: 10
+                  skip_values:
+                      - 0
+                      - { oid: index, op: not_ends, value: '.2' }
+                      - { oid: 'IF-MIB::ifAdminStatus:0', op: '!=', value: 1 }
         state:
             data:
                 - oid: TROPIC-OCH-MIB::tnOchXcItuTable
@@ -237,6 +249,30 @@ modules:
                   entPhysicalIndex: "{{ $index }}"
                   entPhysicalIndex_measured: ports
                   divisor: 1000
+                - oid: TROPIC-PSD-MIB::tnPsdDdmDataTable
+                  value: TROPIC-PSD-MIB::tnPsdDdmDataValue
+                  num_oid: ".1.3.6.1.4.1.7483.2.2.7.3.1.4.1.2.{{ $index }}"
+                  descr: "{{ IF-MIB::ifName:0 }} Tx Power"
+                  group: transceiver
+                  entPhysicalIndex: "{{ $subindex0 }}"
+                  entPhysicalIndex_measured: ports
+                  divisor: 10
+                  skip_values:
+                      - 0
+                      - { oid: index, op: not_ends, value: '.4' }
+                      - { oid: 'IF-MIB::ifAdminStatus:0', op: '!=', value: 1 }
+                - oid: TROPIC-PSD-MIB::tnPsdDdmDataTable
+                  value: TROPIC-PSD-MIB::tnPsdDdmDataValue
+                  num_oid: ".1.3.6.1.4.1.7483.2.2.7.3.1.4.1.2.{{ $index }}"
+                  descr: "{{ IF-MIB::ifName:0 }} Rx Power"
+                  group: transceiver
+                  entPhysicalIndex: "{{ $subindex0 }}"
+                  entPhysicalIndex_measured: ports
+                  divisor: 10
+                  skip_values:
+                      - 0
+                      - { oid: index, op: not_ends, value: '.5' }
+                      - { oid: 'IF-MIB::ifAdminStatus:0', op: '!=', value: 1 }
 
         power:
             data:
@@ -268,6 +304,18 @@ modules:
                   group: transceiver
                   entPhysicalIndex: "{{ $index }}"
                   entPhysicalIndex_measured: ports
+                - oid: TROPIC-PSD-MIB::tnPsdDdmDataTable
+                  value: TROPIC-PSD-MIB::tnPsdDdmDataValue
+                  num_oid: ".1.3.6.1.4.1.7483.2.2.7.3.1.4.1.2.{{ $index }}"
+                  descr: "{{ IF-MIB::ifName:0 }} Tx Bias Current"
+                  group: transceiver
+                  entPhysicalIndex: "{{ $subindex0 }}"
+                  entPhysicalIndex_measured: ports
+                  divisor: 1000000
+                  skip_values:
+                      - 0
+                      - { oid: index, op: not_ends, value: '.3' }
+                      - { oid: 'IF-MIB::ifAdminStatus:0', op: '!=', value: 1 }
         voltage:
             data:
                 - oid: TROPIC-OPTICALPORT-MIB::tnOtPortInfoTable
@@ -279,3 +327,15 @@ modules:
                   entPhysicalIndex: "{{ $index }}"
                   entPhysicalIndex_measured: ports
                   divisor: 1000
+                - oid: TROPIC-PSD-MIB::tnPsdDdmDataTable
+                  value: TROPIC-PSD-MIB::tnPsdDdmDataValue
+                  num_oid: ".1.3.6.1.4.1.7483.2.2.7.3.1.4.1.2.{{ $index }}"
+                  descr: "{{ IF-MIB::ifName:0 }} Voltage"
+                  group: transceiver
+                  entPhysicalIndex: "{{ $subindex0 }}"
+                  entPhysicalIndex_measured: ports
+                  divisor: 10000
+                  skip_values:
+                      - 0
+                      - { oid: index, op: not_ends, value: '.1' }
+                      - { oid: 'IF-MIB::ifAdminStatus:0', op: '!=', value: 1 }

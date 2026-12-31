@@ -88,6 +88,9 @@ class RoleController
         return redirect()->route('roles.index');
     }
 
+    /**
+     * @param  string[]  $permissions
+     */
     private function ensurePermissionsExist(array $permissions): void
     {
         foreach ($permissions as $permission) {

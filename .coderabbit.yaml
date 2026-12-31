@@ -46,8 +46,11 @@ reviews:
       - name: 'Describes why'
         mode: warning
         instructions: >-
-          Fail if the description does not say, in plain words, what problem is fixed or what
-          device/feature is added and why. Restating the diff or leaving only the template is not enough.
+          Read the whole description, including any text above or outside the template headings;
+          the "What and why" section may be empty when the explanation is elsewhere. Ignore template
+          boilerplate. A linked issue (fixes #N) that describes the problem counts as the why.
+          Fail only if nothing in the description or linked issues says what problem is fixed or
+          what device/feature is added.
 
   # Each enabled finishing touch adds a checkbox to the main comment
   finishing_touches:

@@ -30,7 +30,7 @@ use App\Models\Sensor;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use LibreNMS\Discovery\SensorYamlDiscoveryDefinition;
-use LibreNMS\Discovery\YamlDiscoveryDefinition;
+use LibreNMS\Discovery\Yaml\YamlSnmpData;
 use LibreNMS\Enum\SensorType;
 
 trait YamlSensorDiscovery
@@ -51,7 +51,7 @@ trait YamlSensorDiscovery
             }
         }
 
-        if (empty($sections)) {
+        if ($sections === []) {
             return $sensors;
         }
 
@@ -64,9 +64,6 @@ trait YamlSensorDiscovery
                 continue;
             }
 
-            // the value of an item defaults to its oid
-            $section['data'] = array_map(fn (array $item): array => isset($item['oid']) ? $item + ['value' => $item['oid']] : $item, $section['data']);
-
             $sensors = $sensors->merge(new SensorYamlDiscoveryDefinition($type, $section['options'] ?? [])->discover($section, [
                 'poller_type' => 'snmp',
                 'sensor_class' => $type->value,
@@ -78,15 +75,11 @@ trait YamlSensorDiscovery
     }
 
     /**
-     * Walk the oids of the sensor yaml, the OS may add data for the yaml to use.
+     * Walk the oids and get the scalars of the sensor yaml, the OS may add data for the yaml to use.
      *
      * @param  array<string, array{data?: list<array<string, mixed>>}>  $yaml
-     * @return array<string, array<int|string, mixed>>
      */
-    protected function walkSensorYaml(array $yaml): array
-    {
-        return YamlDiscoveryDefinition::walkAll($yaml, $this->yamlOids());
-    }
+    abstract protected function walkSensorYaml(array $yaml): YamlSnmpData;
 
     /**
      * The oids all modules of the discovery yaml walk

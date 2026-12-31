@@ -105,7 +105,7 @@ class FilePermissionsException extends \Exception implements UpgradeableExceptio
 
         $mk_dirs = array_filter($mkdirs, fn ($file): bool => ! file_exists($file));
 
-        if (! empty($mk_dirs)) {
+        if ($mk_dirs !== []) {
             $commands[] = 'sudo mkdir -p ' . implode(' ', $mk_dirs);
         }
 

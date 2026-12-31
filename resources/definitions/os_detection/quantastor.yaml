@@ -2,8 +2,9 @@ os: quantastor
 text: 'QuantaStor'
 type: storage
 icon: quantastor
-ifXmcbc: true
-ifname: true
+ports:
+    label:
+        source: ifName
 mib_dir: osnexus
 sensors:
     sources:

@@ -182,8 +182,8 @@ class KeyRotate extends LnmsCommand
             }
 
             return true;
-        } catch (\Throwable $e) {
-            $this->warn($e->getMessage());
+        } catch (\Throwable $throwable) {
+            $this->warn($throwable->getMessage());
 
             return false;
         }

@@ -70,7 +70,7 @@ readonly class ModuleList
 
     public function hasOverride(): bool
     {
-        return ! empty($this->overrides);
+        return $this->overrides !== [];
     }
 
     public function moduleHasOverride(string $module_name): bool
@@ -97,7 +97,7 @@ readonly class ModuleList
             ProcessType::Discovery => LibrenmsConfig::get('discovery_modules', []),
         };
 
-        $modules_with_overrides = empty($this->overrides)
+        $modules_with_overrides = $this->overrides === []
             ? array_keys($default_modules)
             : array_keys(array_intersect_key($default_modules, $this->overrides)); // ensure order
 

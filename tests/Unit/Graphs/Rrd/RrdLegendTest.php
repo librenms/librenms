@@ -13,7 +13,7 @@ use App\Graphs\Rrd\RrdLegend;
 use LibreNMS\Tests\TestCase;
 use PHPUnit\Framework\Attributes\TestWith;
 
-class RrdLegendTest extends TestCase
+final class RrdLegendTest extends TestCase
 {
     /**
      * @param  array<string, mixed>  $params

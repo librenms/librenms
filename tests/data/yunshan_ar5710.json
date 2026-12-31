@@ -4057,7 +4057,7 @@
                     "sensor_type": "yunshan",
                     "sensor_source": "yaml",
                     "sensor_descr": "10GE0/0/0",
-                    "group": null,
+                    "group": "transceiver",
                     "category": null,
                     "sensor_divisor": 1000000,
                     "sensor_multiplier": 1,
@@ -4068,8 +4068,8 @@
                     "sensor_limit_low_warn": null,
                     "sensor_alert": 1,
                     "sensor_custom": "No",
-                    "entPhysicalIndex": null,
-                    "entPhysicalIndex_measured": null,
+                    "entPhysicalIndex": "16784641",
+                    "entPhysicalIndex_measured": "ports",
                     "sensor_prev": null,
                     "user_func": null,
                     "rrd_type": "GAUGE",
@@ -4219,7 +4219,7 @@
                     "sensor_type": "yunshan",
                     "sensor_source": "yaml",
                     "sensor_descr": "10GE0/0/0",
-                    "group": null,
+                    "group": "transceiver",
                     "category": null,
                     "sensor_divisor": 1,
                     "sensor_multiplier": 1,
@@ -4230,8 +4230,8 @@
                     "sensor_limit_low_warn": null,
                     "sensor_alert": 1,
                     "sensor_custom": "No",
-                    "entPhysicalIndex": null,
-                    "entPhysicalIndex_measured": null,
+                    "entPhysicalIndex": "16784641",
+                    "entPhysicalIndex_measured": "ports",
                     "sensor_prev": null,
                     "user_func": null,
                     "rrd_type": "GAUGE",
@@ -4246,7 +4246,7 @@
                     "sensor_type": "yunshan",
                     "sensor_source": "yaml",
                     "sensor_descr": "10GE0/0/0",
-                    "group": null,
+                    "group": "transceiver",
                     "category": null,
                     "sensor_divisor": 1000,
                     "sensor_multiplier": 1,
@@ -4257,8 +4257,8 @@
                     "sensor_limit_low_warn": null,
                     "sensor_alert": 1,
                     "sensor_custom": "No",
-                    "entPhysicalIndex": null,
-                    "entPhysicalIndex_measured": null,
+                    "entPhysicalIndex": "16784641",
+                    "entPhysicalIndex_measured": "ports",
                     "sensor_prev": null,
                     "user_func": null,
                     "rrd_type": "GAUGE",
@@ -4383,6 +4383,33 @@
                     "bridgeMaxAge": 20,
                     "bridgeHelloTime": 2,
                     "bridgeForwardDelay": 15
+                }
+            ]
+        },
+        "poller": "matches discovery"
+    },
+    "mempools": {
+        "discovery": {
+            "mempools": [
+                {
+                    "mempool_index": "16777217",
+                    "entPhysicalIndex": null,
+                    "mempool_type": "yunshan",
+                    "mempool_class": "system",
+                    "mempool_precision": 1048576,
+                    "mempool_descr": "AR5710-H4T4N2X 0 Memory",
+                    "mempool_perc": 35,
+                    "mempool_perc_oid": ".1.3.6.1.4.1.2011.5.25.31.1.1.1.1.7.16777217",
+                    "mempool_used": 1503238554,
+                    "mempool_used_oid": null,
+                    "mempool_free": 2791728742,
+                    "mempool_free_oid": null,
+                    "mempool_total": 4294967296,
+                    "mempool_total_oid": null,
+                    "mempool_largestfree": null,
+                    "mempool_lowestfree": null,
+                    "mempool_deleted": 0,
+                    "mempool_perc_warn": 90
                 }
             ]
         },

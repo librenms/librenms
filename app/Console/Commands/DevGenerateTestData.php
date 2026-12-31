@@ -70,13 +70,13 @@ class DevGenerateTestData extends LnmsCommand
 
         try {
             $osList = $this->findOsWithData($prefix, $modules);
-        } catch (InvalidModuleException $e) {
-            $this->error($e->getMessage());
+        } catch (InvalidModuleException $invalidModuleException) {
+            $this->error($invalidModuleException->getMessage());
 
             return 1;
         }
 
-        if (empty($osList)) {
+        if ($osList === []) {
             $this->error($prefix === null
                 ? __('commands.dev:generate-test-data.no_fixtures')
                 : __('commands.dev:generate-test-data.no_fixtures_for_prefix', ['prefix' => $prefix]));
@@ -158,8 +158,8 @@ class DevGenerateTestData extends LnmsCommand
                 }
                 $this->info(__('commands.dev:generate-test-data.ready'));
             }
-        } catch (RuntimeException $e) {
-            $this->error($e->getMessage());
+        } catch (RuntimeException $runtimeException) {
+            $this->error($runtimeException->getMessage());
 
             return 1;
         } finally {

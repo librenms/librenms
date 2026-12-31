@@ -6,7 +6,6 @@ nvd:
 group: cisco
 text: 'Cisco IOS-XR'
 type: network
-ifXmcbc: true
 icon: cisco
 mib_dir: cisco
 over:
@@ -20,7 +19,6 @@ poller_modules:
     cisco-remote-access-monitor: true
     slas: true
     cisco-ipsec-flow-monitor: true
-    cipsec-tunnels: true
     cisco-otv: true
     ipmi: false
     cisco-vpdn: true
@@ -33,7 +31,9 @@ discovery:
     -
         sysDescr:
             - 'IOS XR'
-bad_iftype:
-    - macSecControlledIF
-    - macSecUncontrolledIF
-    - opticalChannel
+ports:
+    exclude:
+        ifType:
+            - macSecControlledIF
+            - macSecUncontrolledIF
+            - opticalChannel

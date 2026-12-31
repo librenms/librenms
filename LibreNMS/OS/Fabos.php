@@ -160,14 +160,15 @@ class Fabos extends OS implements OSDiscovery, TransceiverDiscovery
 
     public function discoverTransceivers(): Collection
     {
-        $snmpData = SnmpQuery::hideMib()->mibs(['FA-EXT-MIB', 'FCMGMT-MIB'])->enumStrings()->walk(['connUnitPortModuleType', 'connUnitPortTransmitterType', 'connUnitPortRevision', 'connUnitPortSn', 'connUnitPortVendor']);
+        $snmpData = SnmpQuery::hideMib()->mibs(['FA-EXT-MIB', 'FCMGMT-MIB'])->enumStrings()->numericIndex()->walk(['connUnitPortModuleType', 'connUnitPortTransmitterType', 'connUnitPortRevision', 'connUnitPortSn', 'connUnitPortVendor']);
 
-        // indexed by 'connUnitPortUnitId' (string) and 'connUnitPortIndex' (int)
-        // connUnitPortVendor['..8...K.........'][1] = "BROCADE         "
+        // indexed by 'connUnitPortUnitId' (16 byte WWN) and 'connUnitPortIndex' (int)
+        // connUnitPortVendor.16.0.136.148.113.39.17.160.0.0.0.0.0.0.0.0.1 = "BROCADE         "
 
         Log::info('Transceivers discovery started');
 
-        return $snmpData->mapTable(function ($data, $unit, $portIndex): ?Transceiver {
+        return $snmpData->mapTable(function (array $data, string ...$indexes): ?Transceiver {
+            $portIndex = array_last($indexes);
             $ifIndex = $portIndex + 0x3FFFFFFF; // 0x3FFFFFFF is the const (until we find it's not) to move from portIndex to ifIndex
             $port_id = PortCache::getIdFromIfIndex($ifIndex, $this->getDeviceId());
             if (is_null($port_id)) {
@@ -191,5 +192,18 @@ class Fabos extends OS implements OSDiscovery, TransceiverDiscovery
                 // using concatenation instead of maths to allow YAML discovery of the sensors (YAML cannot do maths ...)
             ]);
         })->filter();  // Filter out null values
+    }
+
+    protected function modifyPortData(array $rows): array
+    {
+        $names = SnmpQuery::walk('SW-MIB::swFCPortName')->throwIfFailed()->pluck();
+        foreach ($names as $index => $name) {
+            $index = (int) $index + 1073741823;
+            if (isset($rows[$index])) {
+                $rows[$index]['ifAlias'] = $name;
+            }
+        }
+
+        return $rows;
     }
 }

@@ -60,7 +60,7 @@ class Pseudowire extends PortRelatedModel
      */
     public function endpoints(): HasMany
     {
-        return $this->hasMany(Pseudowire::class, 'cpwVcId', 'cpwVcId');
+        return $this->hasMany(self::class, 'cpwVcId', 'cpwVcId');
     }
 
     /**

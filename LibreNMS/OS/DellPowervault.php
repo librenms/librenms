@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * DellPowervault.php
  *
@@ -26,37 +28,101 @@
 
 namespace LibreNMS\OS;
 
-use Illuminate\Database\Eloquent\Collection;
+use App\Models\Sensor;
+use App\Models\StateTranslation;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
+use LibreNMS\Discovery\DiscoversSensors;
+use LibreNMS\Enum\SensorType;
+use LibreNMS\Enum\Severity;
 use LibreNMS\OS;
+use LibreNMS\Util\Number;
+use SnmpQuery;
 
 class DellPowervault extends OS
 {
     /**
-     * FIBRE-CHANNEL-MGMT-MIB sensor messages (dellme) end with the value, like "...: 35 C 95.00F"
+     * All sensors are messages of one column, like "CPU Temperature-Ctlr A: 59 C 138.20F".
+     * Messages without a readable value are kept as sensors, so they do not lose their history.
+     *
+     * @return Collection<int, Sensor>
      */
-    public function pollSensors(Collection $sensors): array
+    #[DiscoversSensors('sensor-messages', SensorType::Charge, SensorType::Current, SensorType::State, SensorType::Temperature, SensorType::Voltage)]
+    protected function discoverMessageSensors(): Collection
     {
-        $patterns = [
-            'charge' => '/^ ([0-9]+)%$/',
-            'current' => '/^ ([0-9]+\.[0-9]+)A$/',
-            'temperature' => '/^ ([0-9]+) C ([0-9]+\.[0-9]+)F$/',
-            'voltage' => '/^ ([0-9]+\.[0-9]+)V$/',
-        ];
+        $sensors = new Collection;
+
+        foreach (SnmpQuery::numericIndex()->walk('FCMGMT-MIB::connUnitSensorMessage')->throwIfConnectionError()->pluck('FCMGMT-MIB::connUnitSensorMessage') as $index => $message) {
+            foreach ([
+                'Charge' => SensorType::Charge,
+                'Current' => SensorType::Current,
+                'Status' => SensorType::State,
+                'Temp' => SensorType::Temperature,
+                'Voltage' => SensorType::Voltage,
+            ] as $keyword => $type) {
+                if (! str_contains($message, $keyword)) {
+                    continue;
+                }
+
+                $sensor = new Sensor([
+                    'sensor_class' => $type->value,
+                    'sensor_oid' => ".1.3.6.1.3.94.1.8.1.6.$index",
+                    'sensor_index' => $index,
+                    'sensor_type' => 'dellme',
+                    'sensor_descr' => Str::beforeLast($message, ':'),
+                    'sensor_limit_low' => null,
+                    'sensor_limit_low_warn' => null,
+                    'sensor_limit_warn' => null,
+                    'sensor_limit' => null,
+                    'sensor_current' => $this->messageValue($type->value, $message),
+                ]);
+
+                if ($type === SensorType::State) {
+                    $sensor->withStates([
+                        StateTranslation::define('OK', 1, Severity::Ok),
+                        StateTranslation::define('Not OK', 2, Severity::Error),
+                    ]);
+                }
+
+                $sensors->push($sensor);
+            }
+        }
+
+        return $sensors;
+    }
+
+    public function pollSensors(EloquentCollection $sensors): array
+    {
         $values = parent::pollSensors($sensors);
 
         foreach ($sensors->where('sensor_type', 'dellme') as $sensor) {
-            if (! isset($values[$sensor->sensor_id])) {
-                continue;
-            }
-
-            $message = substr((string) strrchr(':' . $values[$sensor->sensor_id], ':'), 1);
-            if ($sensor->sensor_class == 'state') {
-                $values[$sensor->sensor_id] = $message === ' OK' ? 1 : 2;
-            } elseif (isset($patterns[$sensor->sensor_class])) {
-                $values[$sensor->sensor_id] = preg_match($patterns[$sensor->sensor_class], $message, $matches) ? $matches[1] : null;
+            if (isset($values[$sensor->sensor_id])) {
+                $values[$sensor->sensor_id] = $this->messageValue($sensor->sensor_class, $values[$sensor->sensor_id]);
             }
         }
 
         return array_filter($values, fn ($value): bool => $value !== null);
+    }
+
+    /**
+     * The value after the last colon, null when it is not in the format of the sensor class
+     */
+    private function messageValue(string $class, string $message): int|float|null
+    {
+        $value = Str::afterLast($message, ':');
+
+        if ($class === 'state') {
+            return $value === ' OK' ? 1 : 2;
+        }
+
+        $patterns = [
+            'charge' => '/^ ([0-9]+)%$/',
+            'current' => '/^ ([0-9]+\.[0-9]+)A$/',
+            'temperature' => '/^ ([0-9]+) C [0-9]+\.[0-9]+F$/',
+            'voltage' => '/^ ([0-9]+\.[0-9]+)V$/',
+        ];
+
+        return isset($patterns[$class]) && preg_match($patterns[$class], $value, $matches) ? Number::cast($matches[1]) : null;
     }
 }

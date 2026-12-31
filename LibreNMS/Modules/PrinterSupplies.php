@@ -120,6 +120,7 @@ class PrinterSupplies implements Module
                 'rrd_def' => RrdDefinition::make()->addDataset('toner', 'GAUGE', 0, 20000),
                 'rrd_name' => ['toner', $toner['supply_type'], $toner['supply_index']],
                 'rrd_oldname' => ['toner', $toner['supply_descr']],
+                'type' => $toner['supply_type'],
                 'index' => $toner['supply_index'],
             ];
             $datastore->put($device, 'toner', $tags, $tonerperc);
@@ -179,6 +180,7 @@ class PrinterSupplies implements Module
 
     /**
      * @param  array<string, mixed>  $device
+     * @param  string[]  $contexts
      */
     private function discoveryLevels(array $device, array $contexts): Collection
     {
@@ -268,6 +270,9 @@ class PrinterSupplies implements Module
         return $levels;
     }
 
+    /**
+     * @param  string[]  $contexts
+     */
     private function discoveryPapers(array $contexts): Collection
     {
         $papers = new Collection();
@@ -349,7 +354,7 @@ class PrinterSupplies implements Module
         }
 
         // Non-standard snmp values
-        if ($device['os'] == 'ricoh' || $device['os'] == 'nrg' || $device['os'] == 'lanier') {
+        if (in_array($device['os'], ['ricoh', 'nrg', 'lanier'])) {
             if ($raw_value == '-100') {
                 return 0;
             }

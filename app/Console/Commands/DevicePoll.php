@@ -73,8 +73,8 @@ class DevicePoll extends LnmsCommand
             $processor->run();
 
             return $processor->processResults($measurements, $this->getOutput());
-        } catch (QueryException $e) {
-            return $this->handleQueryException($e);
+        } catch (QueryException $queryException) {
+            return $this->handleQueryException($queryException);
         }
     }
 }

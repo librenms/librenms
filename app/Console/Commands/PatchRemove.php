@@ -43,7 +43,7 @@ class PatchRemove extends LnmsCommand
             if (! $this->confirmReset($manager)) {
                 return 1;
             }
-        } elseif (empty($patches)) {
+        } elseif ($patches === []) {
             $this->info(trans('commands.patch:remove.none'));
 
             return 0;
@@ -88,6 +88,11 @@ class PatchRemove extends LnmsCommand
             $this->line(trans('commands.patch:remove.reset_hint'));
         }
 
+        // daily.sh only updates this notification while there are patches applied
+        if ($manager->all() === []) {
+            $this->removeNotification(trans('commands.patch:pre-update.blocked_title'));
+        }
+
         $this->afterPatchChanges($removed);
 
         return $failed ? 1 : 0;
@@ -119,8 +124,8 @@ class PatchRemove extends LnmsCommand
     {
         try {
             $preview = $manager->resetPreview();
-        } catch (PatchException $e) {
-            $this->error($e->getMessage());
+        } catch (PatchException $patchException) {
+            $this->error($patchException->getMessage());
 
             return false;
         }

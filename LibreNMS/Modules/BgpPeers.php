@@ -91,8 +91,8 @@ class BgpPeers implements Module
 
         try {
             [$peers, $addressFamilies] = $this->fetch($os);
-        } catch (SnmpConnectionException $e) {
-            Log::warning('Device did not answer, BGP sessions were not updated: ' . $e->getMessage());
+        } catch (SnmpConnectionException $snmpConnectionException) {
+            Log::warning('Device did not answer, BGP sessions were not updated: ' . $snmpConnectionException->getMessage());
 
             return;
         }
@@ -138,8 +138,8 @@ class BgpPeers implements Module
 
         try {
             [$polledPeers, $polledFamilies] = $this->fetch($os, $device->bgpPeersCbgp()->exists());
-        } catch (SnmpConnectionException $e) {
-            Log::warning('Device did not answer, BGP sessions were not polled: ' . $e->getMessage());
+        } catch (SnmpConnectionException $snmpConnectionException) {
+            Log::warning('Device did not answer, BGP sessions were not polled: ' . $snmpConnectionException->getMessage());
 
             return;
         }
@@ -184,12 +184,12 @@ class BgpPeers implements Module
             }
 
             foreach (BgpPeerCbgp::PREFIX_COUNTERS as $counter) {
-                $value = (int) $polled->$counter;
+                $value = (int) $polled->{$counter};
                 if (in_array($counter, BgpPeerCbgp::DELTA_COUNTERS)) {
-                    $addressFamily->{$counter . '_prev'} = (int) $addressFamily->$counter;
-                    $addressFamily->{$counter . '_delta'} = $value - (int) $addressFamily->$counter;
+                    $addressFamily->{$counter . '_prev'} = (int) $addressFamily->{$counter};
+                    $addressFamily->{$counter . '_delta'} = $value - (int) $addressFamily->{$counter};
                 }
-                $addressFamily->$counter = $value;
+                $addressFamily->{$counter} = $value;
             }
             $addressFamily->save();
 
@@ -276,7 +276,7 @@ class BgpPeers implements Module
 
     private function logStateChange(BgpPeer $peer, Device $device): void
     {
-        if (! $peer->bgpPeerFsmEstablishedTime || ! ($peer->isDirty('bgpPeerState') || $peer->bgpPeerFsmEstablishedTime < $peer->getOriginal('bgpPeerFsmEstablishedTime'))) {
+        if (! $peer->bgpPeerFsmEstablishedTime || (! $peer->isDirty('bgpPeerState') && $peer->bgpPeerFsmEstablishedTime >= $peer->getOriginal('bgpPeerFsmEstablishedTime'))) {
             return;
         }
 

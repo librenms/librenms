@@ -17,6 +17,7 @@ use Illuminate\Validation\Rule;
 use LibreNMS\Alert\AlertData;
 use LibreNMS\Alert\Transport;
 use LibreNMS\Exceptions\AlertTransportDeliveryException;
+use LibreNMS\Interfaces\Alert\AlertTransport as AlertTransportInterface;
 use LibreNMS\Util\Exceptions;
 
 class AlertTransportController extends Controller
@@ -79,7 +80,10 @@ class AlertTransportController extends Controller
         $alert_data = AlertData::testData($device);
 
         try {
-            $result = $transport->instance()->deliverAlert($alert_data);
+            $instance = $transport->instance();
+            $result = $instance instanceof AlertTransportInterface
+                ? $instance->deliver($alert_data)
+                : $instance->deliverAlert($alert_data->toTransportPayload());
 
             if ($result) {
                 return response()->json(['status' => 'ok']);
@@ -136,9 +140,14 @@ class AlertTransportController extends Controller
         ]);
 
         $template = Transport::getClass($validated['type'])::configTemplate();
-        $input = $request->input('config', []);
-        if ($validated['type'] === 'mail' && ($input['mail-contact'] ?? null) !== 'role' && in_array($input['role'] ?? null, [null, ''], true)) {
-            unset($input['role']);
+        // blank fields arrive as null, drop them so optional fields are not validated
+        $input = array_filter($validated['config'] ?? [], fn ($value): bool => $value !== null);
+        foreach ($template['config'] as $field) {
+            foreach ($field['visible_if'] ?? [] as $name => $value) {
+                if (($input[$name] ?? null) !== $value) {
+                    unset($input[$field['name']]);
+                }
+            }
         }
         Validator::make($input, $template['validation'] ?? [])->validate();
 

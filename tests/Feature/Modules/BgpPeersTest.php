@@ -38,7 +38,6 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use LibreNMS\Data\Source\Snmp\RawSnmpResponse;
 use LibreNMS\Data\Source\Snmp\SnmpBackendInterface;
 use LibreNMS\Exceptions\SnmpConnectionException;
-use LibreNMS\Exceptions\SnmpException;
 use LibreNMS\Exceptions\UnsupportedSnmpOption;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Discovery\BgpAddressFamilyDiscovery;
@@ -47,6 +46,7 @@ use LibreNMS\OS;
 use LibreNMS\Tests\DBTestCase;
 use Mockery;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Throwable;
 
 final class BgpPeersTest extends DBTestCase
 {
@@ -352,13 +352,13 @@ final class BgpPeersTest extends DBTestCase
      * @param  array<int, array<string, mixed>>  $peers  BgpPeer attributes
      * @param  array<int, array<string, mixed>>|null  $families  BgpPeerCbgp attributes, null for an OS without address families
      */
-    private function os(array $peers = [], ?array $families = [], ?SnmpException $exception = null): OS
+    private function os(array $peers = [], ?array $families = [], ?Throwable $exception = null): OS
     {
         $os = $families === null ? Mockery::mock(OS::class) : Mockery::mock(OS::class, BgpAddressFamilyDiscovery::class);
         $os->shouldReceive('getDevice')->andReturn($this->device);
         $os->shouldReceive('getDeviceArray')->andReturn($this->device->toArray());
         $os->shouldReceive('discoverBgpLocalAs')->andReturn(65000);
-        $os->shouldReceive('discoverBgpPeers')->andReturnUsing(fn () => $exception instanceof SnmpException ? throw $exception : collect($peers)->map(fn (array $peer): BgpPeer => new BgpPeer($peer)));
+        $os->shouldReceive('discoverBgpPeers')->andReturnUsing(fn () => $exception instanceof Throwable ? throw $exception : collect($peers)->map(fn (array $peer): BgpPeer => new BgpPeer($peer)));
         if ($families !== null) {
             $os->shouldReceive('discoverBgpAddressFamilies')->andReturnUsing(fn () => collect($families)->map(fn (array $family): BgpPeerCbgp => new BgpPeerCbgp($family)));
         }

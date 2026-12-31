@@ -13,7 +13,7 @@ use App\Models\User;
 use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-class HostListTest extends SearchTestCase
+final class HostListTest extends SearchTestCase
 {
     public function testPartialMatchesAreListedPerHost(): void
     {
@@ -122,7 +122,7 @@ class HostListTest extends SearchTestCase
 
     public function testLongPastedListSaysWhatWasNotSearched(): void
     {
-        $list = implode(' ', array_map(fn ($last): string => "192.0.2.$last", range(1, 60)));
+        $list = implode(' ', array_map(fn (int $last): string => "192.0.2.$last", range(1, 60)));
 
         $response = $this->results(['q' => $list])->assertJson(['total' => 50]);
 

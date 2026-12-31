@@ -68,7 +68,7 @@ abstract class SelectController extends PaginatedAjaxController
         return $this->formatResponse($paginator, $paginator->hasMorePages());
     }
 
-    protected function buildQuery(SelectController $controller, Request $request): EloquentBuilder|Builder
+    protected function buildQuery(self $controller, Request $request): EloquentBuilder|Builder
     {
         $query = $controller->baseQuery($request);
         if ($controller->idField && $controller->textField) {
@@ -152,11 +152,7 @@ abstract class SelectController extends PaginatedAjaxController
             return false;
         }
 
-        if ($request->has('term') && ! str_contains(strtolower((string) $item['text']), strtolower($request->term))) {
-            return false;
-        }
-
-        return true;
+        return ! $request->has('term') || str_contains(strtolower((string) $item['text']), strtolower($request->term));
     }
 
     protected function filterById(EloquentBuilder|Builder $query, ?string $id): EloquentBuilder|Builder

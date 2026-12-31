@@ -189,7 +189,7 @@ class Plugins
                 } catch (\Exception|\Error $e) {
                     Log::error($e);
 
-                    $class = (string) $plugin::class;
+                    $class = $plugin::class;
                     $name = property_exists($class, 'name') ? $class::$name : basename(str_replace('\\', '/', $class));
 
                     Notifications::create("Plugin $name disabled", "$name caused an error and was disabled, please check with the plugin creator to fix the error. The error can be found in logs/librenms.log", 'plugins', 2);
@@ -215,7 +215,7 @@ class Plugins
         return count(self::$plugins);
     }
 
-    public static function scanNew()
+    public static function scanNew(): int
     {
         $countInstalled = 0;
 
@@ -234,7 +234,7 @@ class Plugins
         return $countInstalled;
     }
 
-    public static function scanRemoved()
+    public static function scanRemoved(): int
     {
         $countRemoved = 0;
 

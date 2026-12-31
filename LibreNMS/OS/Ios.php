@@ -56,6 +56,7 @@ class Ios extends Cisco implements
     PoeDiscovery,
     PoePolling
 {
+    use Traits\CiscoIosPorts;
     use CiscoCellular;
     use CiscoPortSecurity;
     use CiscoPowerEthernet;

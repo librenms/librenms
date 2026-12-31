@@ -56,7 +56,7 @@ class Jetstream extends OS implements Ipv6AddressDiscovery, RouteDiscovery, Vlan
 
     public function discoverIpv6Addresses(): Collection
     {
-        return SnmpQuery::allowUnordered()->enumStrings()->walk('TPLINK-IPV6ADDR-MIB::ipv6ParaConfigAddrTable')
+        $ips = SnmpQuery::allowUnordered()->enumStrings()->walk('TPLINK-IPV6ADDR-MIB::ipv6ParaConfigAddrTable')->throwIfConnectionError()
             ->mapTable(function ($data, $ipv6ParaConfigIfIndex, $ipv6ParaConfigAddrType, $ipv6ParaConfigSourceType, $ipv6ParaConfigAddress): ?Ipv6Address {
                 try {
                     $ip = IPv6::fromHexString($data['TPLINK-IPV6ADDR-MIB::ipv6ParaConfigAddress']);
@@ -77,12 +77,14 @@ class Jetstream extends OS implements Ipv6AddressDiscovery, RouteDiscovery, Vlan
                         'port_id' => PortCache::getIdFromIfIndex($ipv6ParaConfigIfIndex, $this->getDevice()),
                         'context_name' => '',
                     ]);
-                } catch (InvalidIpException $e) {
-                    Log::error('Failed to parse IP: ' . $e->getMessage());
+                } catch (InvalidIpException $invalidIpException) {
+                    Log::error('Failed to parse IP: ' . $invalidIpException->getMessage());
 
                     return null;
                 }
             })->filter();
+
+        return $ips->isNotEmpty() ? $ips : parent::discoverIpv6Addresses();
     }
 
     public function discoverRoutes(): Collection

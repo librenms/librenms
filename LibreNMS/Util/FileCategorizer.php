@@ -33,7 +33,7 @@ class FileCategorizer extends Categorizer
 {
     private const string TESTS_REGEX = '#^tests/(snmpsim|data)/(([0-9a-z\-]+)(_[0-9a-z\-]+)?)(_[0-9a-z\-]+)?\.(json|snmprec)$#';
 
-    public function __construct($items = [])
+    public function __construct($items = [], private readonly string $discoveryDir = 'resources/definitions/os_discovery')
     {
         parent::__construct($items);
 
@@ -67,19 +67,47 @@ class FileCategorizer extends Categorizer
     {
         // This can't be a normal addCategory() function since it returns multiple results
         $this->osFromMibs();
+        $this->resolveSharedDiscoveryFiles($this->items);
         parent::categorize();
 
         // split out os
-        $this->categorized['os'] = array_unique(array_column($this->categorized['os-files'], 'os'));
-        $this->categorized['os-files'] = array_column($this->categorized['os-files'], 'file');
+        $this->categorized['os'] = array_values(array_unique(array_column($this->categorized['os-files'], 'os')));
+        $this->categorized['os-files'] = array_values(array_unique(array_column($this->categorized['os-files'], 'file')));
 
         // If we have more than 4 (arbitrary number) of OS' then blank them out
         // Unit tests may take longer to run in a loop so fall back to all.
         if (count($this->categorized['os']) > 4) {
             $this->categorized['full-checks'] = [true];
+        } else {
+            $this->categorized['full-checks'] = array_values(array_unique($this->categorized['full-checks']));
         }
 
         return $this->categorized;
+    }
+
+    /**
+     * Resolve shared discovery fragments to every OS that includes them so changes
+     * to a fragment test all affected OS definitions.
+     *
+     * @param  array<int, string>  $files
+     */
+    private function resolveSharedDiscoveryFiles(array $files): void
+    {
+        foreach ($files as $file) {
+            if (! preg_match('#^resources/definitions/os_discovery/shared/(.+)\.yaml$#', (string) $file, $matches)) {
+                continue;
+            }
+
+            $osList = OsDiscoveryDefinition::osIncluding($matches[1], $this->discoveryDir);
+            if ($osList === []) {
+                $this->categorized['full-checks'][] = $file;
+                continue;
+            }
+
+            foreach ($osList as $os) {
+                $this->categorized['os-files'][] = ['os' => $os, 'file' => $file];
+            }
+        }
     }
 
     private function validateOs(string|array|null $os): string|array|null
@@ -97,7 +125,7 @@ class FileCategorizer extends Categorizer
             }
         }
 
-        if (empty($mibs)) {
+        if ($mibs === []) {
             return;
         }
 
@@ -121,16 +149,22 @@ class FileCategorizer extends Categorizer
 
         $grep->run();
 
-        foreach (explode("\n", trim($grep->getOutput())) as $item) {
+        $matchedFiles = array_values(array_filter(explode("\n", trim($grep->getOutput()))));
+        foreach ($matchedFiles as $item) {
             if (($os_name = $this->osFromFile($item)) !== null) {
                 $this->categorized['os-files'][] = ['os' => $os_name, 'file' => $item];
             }
         }
+        $this->resolveSharedDiscoveryFiles($matchedFiles);
     }
 
     private function osFromFile($file): string|array|null
     {
         if (Str::startsWith($file, 'resources/definitions/os_')) {
+            if (Str::startsWith($file, 'resources/definitions/os_discovery/shared/')) {
+                return null;
+            }
+
             return basename($file, '.yaml');
         }
         if (Str::startsWith($file, ['includes/polling', 'includes/discovery'])) {

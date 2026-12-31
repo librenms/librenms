@@ -156,8 +156,8 @@ class PhpRrd extends Rrdtool
         $graph->setOptions($options);
         try {
             $data = $this->inRrdDir($graph->saveVerbose(...));
-        } catch (\Exception $e) {
-            throw new RrdGraphException($e->getMessage());
+        } catch (\Exception $exception) {
+            throw new RrdGraphException($exception->getMessage());
         } finally {
             if ($timezone) {
                 putenv($savedTz === false ? 'TZ' : "TZ=$savedTz");

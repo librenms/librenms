@@ -2,8 +2,9 @@ os: mobileiron
 type: server
 group: unix
 text: MobileIron
-ifXmcbc: true
-ifname: true
+ports:
+    label:
+        source: ifName
 sensors:
     sources:
         lm-sensors: true

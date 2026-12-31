@@ -68,7 +68,7 @@ readonly class RrdGraphRenderer
      */
     public function commandOptions(string $title, GraphOptions $options, array $definition): array
     {
-        if (empty($definition)) {
+        if ($definition === []) {
             throw new GraphException(__('graph.errors.definition'), __('graph.errors.definition_short'));
         }
 
@@ -107,12 +107,12 @@ readonly class RrdGraphRenderer
             $image = app(RrdBackendInterface::class)->graph($commandOptions, session('preferences.timezone'));
 
             return new GraphImage($this->params->imageFormat, $title, $image);
-        } catch (RrdGraphException $e) {
+        } catch (RrdGraphException $rrdGraphException) {
             if ($dataFilesMissing instanceof Closure && $dataFilesMissing()) {
-                throw new NoGraphData(__('graph.errors.no_data_files'), $e);
+                throw new NoGraphData(__('graph.errors.no_data_files'), $rrdGraphException);
             }
 
-            throw new RrdGraphException(__('graph.errors.draw', ['message' => $e->getMessage()]), __('graph.errors.draw_short'), $e);
+            throw new RrdGraphException(__('graph.errors.draw', ['message' => $rrdGraphException->getMessage()]), __('graph.errors.draw_short'), $rrdGraphException);
         }
     }
 }

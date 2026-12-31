@@ -80,8 +80,8 @@ class DevSimulate extends LnmsCommand
         $this->line(trans('commands.dev:simulate.exit'));
         try {
             $this->snmpsim->wait();
-        } catch(ProcessSignaledException $e) {
-            $this->error($e->getMessage());
+        } catch(ProcessSignaledException $processSignaledException) {
+            $this->error($processSignaledException->getMessage());
 
             return 1;
         }
@@ -95,6 +95,9 @@ class DevSimulate extends LnmsCommand
         return 0;
     }
 
+    /**
+     * @param  string[]  $files
+     */
     private function started(array $files): void
     {
         // set up removal shutdown function before adding, so a failure part way still cleans up

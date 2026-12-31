@@ -13,8 +13,8 @@ class ADAuthorizationAuthorizer extends MysqlAuthorizer
     use LdapSessionCache;
     use ActiveDirectoryCommon;
 
-    protected static $AUTH_IS_EXTERNAL = true;
-    protected static $CAN_UPDATE_PASSWORDS = false;
+    protected static bool $AUTH_IS_EXTERNAL = true;
+    protected static bool $CAN_UPDATE_PASSWORDS = false;
 
     protected ?Connection $ldap_connection = null;
 

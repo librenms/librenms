@@ -26,7 +26,7 @@ return [
         'arguments' => [
             'search' => '설정 이름 또는 설명으로 설정 항목을 검색합니다.',
         ],
-        'not_found' => '\':search\'에 해당하는 설정을 찾을 수 없습니다.',
+        'not_found' => "':search'에 해당하는 설정을 찾을 수 없습니다.",
     ],
     'config:set' => [
         'description' => '설정 값을 지정하거나 해제합니다.',

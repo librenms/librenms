@@ -1,0 +1,107 @@
+modules:
+    sensors:
+        temperature:
+            data:
+                -
+                    oid: HUAWEI-ENTITY-EXTENT-MIB::hwOpticalModuleInfoTable
+                    value: HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalTemperature
+                    num_oid: '.1.3.6.1.4.1.2011.5.25.31.1.1.3.1.5.{{ $index }}'
+                    descr: '{{ ENTITY-MIB::entPhysicalName }}'
+                    index: '{{ $index }}'
+                    entPhysicalIndex: '{{ $index }}'
+                    entPhysicalIndex_measured: 'ports'
+                    group: transceiver
+                    skip_values:
+                        -
+                            oid: HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalMode
+                            op: '='
+                            value: '1'
+                        -
+                            oid: HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalTemperature
+                            op: '<'
+                            value: '-50'
+                        -
+                            oid: HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalTemperature
+                            op: '>='
+                            value: '2147483646'
+        voltage:
+            data:
+                -
+                    oid: HUAWEI-ENTITY-EXTENT-MIB::hwOpticalModuleInfoTable
+                    value: HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalVoltage
+                    num_oid: '.1.3.6.1.4.1.2011.5.25.31.1.1.3.1.6.{{ $index }}'
+                    descr: '{{ ENTITY-MIB::entPhysicalName }}'
+                    index: '{{ $index }}'
+                    divisor: 1000
+                    entPhysicalIndex: '{{ $index }}'
+                    entPhysicalIndex_measured: 'ports'
+                    group: transceiver
+                    skip_values:
+                        -
+                            oid: HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalVoltage
+                            op: '='
+                            value: '-1'
+                        -
+                            oid: HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalVoltage
+                            op: '='
+                            value: '-255'
+                        -
+                            oid: HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalMode
+                            op: '='
+                            value: '1'
+        current:
+            data:
+                -
+                    oid: HUAWEI-ENTITY-EXTENT-MIB::hwOpticalModuleInfoTable
+                    value: HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalBiasCurrent
+                    num_oid: '.1.3.6.1.4.1.2011.5.25.31.1.1.3.1.7.{{ $index }}'
+                    descr: '{{ ENTITY-MIB::entPhysicalName }}'
+                    index: '{{ $index }}'
+                    divisor: 1000000
+                    entPhysicalIndex: '{{ $index }}'
+                    entPhysicalIndex_measured: 'ports'
+                    group: transceiver
+                    skip_values:
+                        -
+                            oid: HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalBiasCurrent
+                            op: '='
+                            value: '-1'
+                        -
+                            oid: HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalBiasCurrent
+                            op: '='
+                            value: '-255'
+                        -
+                            oid: HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalMode
+                            op: '='
+                            value: '1'
+                        -
+                            oid: HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalBiasCurrent
+                            op: '<'
+                            value: '1000'
+                -
+                    oid: HUAWEI-ENTITY-EXTENT-MIB::hwOpticalModuleInfoTable
+                    value: HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalBiasCurrent
+                    num_oid: '.1.3.6.1.4.1.2011.5.25.31.1.1.3.1.7.{{ $index }}'
+                    descr: '{{ ENTITY-MIB::entPhysicalName }}'
+                    index: '{{ $index }}'
+                    divisor: 1000
+                    entPhysicalIndex: '{{ $index }}'
+                    entPhysicalIndex_measured: 'ports'
+                    group: transceiver
+                    skip_values:
+                        -
+                            oid: HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalBiasCurrent
+                            op: '='
+                            value: '-1'
+                        -
+                            oid: HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalBiasCurrent
+                            op: '='
+                            value: '-255'
+                        -
+                            oid: HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalMode
+                            op: '='
+                            value: '1'
+                        -
+                            oid: HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalBiasCurrent
+                            op: '>='
+                            value: '1000'

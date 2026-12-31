@@ -352,8 +352,6 @@ class AlertUtil
     }
 
     /**
-     * Map the alert state to the operation phase
-     *
      * @param  int  $state  The alert state
      * @return string The operation phase
      */
@@ -537,7 +535,7 @@ class AlertUtil
     public static function currentProblemSegments(int $ruleId, array $segmentIds): array
     {
         $operationId = AlertRule::query()->whereKey($ruleId)->value('alert_operation_id');
-        if ($operationId === null || empty($segmentIds)) {
+        if ($operationId === null || $segmentIds === []) {
             return [];
         }
 
@@ -558,7 +556,7 @@ class AlertUtil
     public static function segmentTransports(array $segmentIds): array
     {
         $segmentIds = array_values(array_unique(array_map(intval(...), $segmentIds)));
-        if (empty($segmentIds)) {
+        if ($segmentIds === []) {
             return [];
         }
 
@@ -732,7 +730,7 @@ class AlertUtil
             }
         }
 
-        if (! empty($tmp_contacts)) {
+        if ($tmp_contacts !== []) {
             // Validate contacts so we can fall back to default if configured.
             $mail = new PHPMailer();
             foreach ($tmp_contacts as $tmp_email => $tmp_name) {
@@ -748,7 +746,7 @@ class AlertUtil
             $tmp_contacts[$default_mail] = '';
         }
         // Send email to default contact if no other contact found
-        if (empty($tmp_contacts) && LibrenmsConfig::get('alert.default_if_none') && $default_mail) {
+        if ($tmp_contacts === [] && LibrenmsConfig::get('alert.default_if_none') && $default_mail) {
             $tmp_contacts[$default_mail] = '';
         }
 

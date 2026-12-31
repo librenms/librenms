@@ -173,7 +173,8 @@ class TwoFactor
 
         $length = strlen($key);
         $x = -1;
-        $y = $z = 0;
+        $y = 0;
+        $z = 0;
         $kbin = '';
         while (++$x < $length) {
             $y <<= 5;

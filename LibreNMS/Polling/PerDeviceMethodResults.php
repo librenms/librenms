@@ -172,9 +172,9 @@ final class PerDeviceMethodResults
 
         try {
             $result = $method->probe($this->device, $method->config($this->device, $deviceMethod));
-        } catch (Throwable $e) {
+        } catch (Throwable $throwable) {
             // A method that cannot be checked counts as failed
-            $result = ProbeResult::failure(errorMessage: $this->checkError($deviceMethod->method_type->value, $e));
+            $result = ProbeResult::failure(errorMessage: $this->checkError($deviceMethod->method_type->value, $throwable));
         }
 
         $deviceMethod->last_check_successful = $result->isSuccess();

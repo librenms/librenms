@@ -33,17 +33,19 @@
 
 namespace LibreNMS\Alert\Transport;
 
+use LibreNMS\Alert\AlertData;
 use LibreNMS\Alert\Transport;
 use LibreNMS\Exceptions\AlertTransportDeliveryException;
+use LibreNMS\Interfaces\Alert\AlertTransport;
 use LibreNMS\Util\Http;
 
-class Messagebirdvoice extends Transport
+class Messagebirdvoice extends Transport implements AlertTransport
 {
     protected string $name = 'Messagebird Voice';
 
-    public function deliverAlert(array $alert_data): bool
+    public function deliver(AlertData $alert_data): bool
     {
-        $messagebird_msg = mb_strimwidth((string) $alert_data['msg'], 0, 1000, '...');
+        $messagebird_msg = mb_strimwidth((string) $alert_data->msg, 0, 1000, '...');
         $api_url = 'https://rest.messagebird.com/voicemessages';
         $fields = [
             'recipients' => $this->config['messagebird-recipient'],
@@ -153,7 +155,7 @@ class Messagebirdvoice extends Transport
                 'messagebird-origin' => 'required',
                 'messagebird-recipient' => 'required',
                 'messagebird-language' => 'in:cy-gb,da-dk,de-de,el-gr,en-au,en-gb,en-gb-wls,en-in,en-us,es-es,es-mx,es-us,fr-ca,fr-fr,id-id,is-is,it-it,ja-jp,ko-kr,ms-my,nb-no,nl-nl,pl-pl,pt-br,pt-pt,ro-ro,ru-ru,sv-se,ta-in,th-th,tr-tr,vi-vn,zh-cn,zh-hk',
-                'messagebird-voice' => 'in:male,female',
+                'messagebird-voice' => 'required|in:male,female',
             ],
         ];
     }

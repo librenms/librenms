@@ -10,7 +10,7 @@ use Illuminate\Foundation\Testing\DatabaseTransactions;
 use LibreNMS\Tests\TestCase;
 use Spatie\Permission\Models\Role;
 
-class DeviceDiscoveryStatusTest extends TestCase
+final class DeviceDiscoveryStatusTest extends TestCase
 {
     use DatabaseTransactions;
 

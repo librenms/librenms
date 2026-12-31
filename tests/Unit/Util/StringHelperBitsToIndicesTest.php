@@ -99,9 +99,6 @@ final class StringHelperBitsToIndicesTest extends TestCase
         $this->assertEquals([1, 4, 5, 7], $result);
     }
 
-    /**
-     * Test with mixed whitespace
-     */
     public function testWithMixedWhitespace(): void
     {
         $result = StringHelpers::bitsToIndices("9a \n 00");
@@ -234,5 +231,11 @@ final class StringHelperBitsToIndicesTest extends TestCase
             'three_bytes_pattern' => ['f0f0f0', [1, 2, 3, 4, 9, 10, 11, 12, 17, 18, 19, 20]],
             'zero_byte_in_middle' => ['ff00ff', array_merge(range(1, 8), range(17, 24))],
         ];
+    }
+
+    public function testOffsetIsAddedToEachIndex(): void
+    {
+        $this->assertSame([5001, 5004, 5005, 5007], StringHelpers::bitsToIndices('9a00', 5000));
+        $this->assertSame([5001, 5002, 5003], StringHelpers::bitsToIndices('1,2,3', 5000));
     }
 }

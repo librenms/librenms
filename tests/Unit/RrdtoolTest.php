@@ -94,6 +94,15 @@ final class RrdtoolTest extends TestCase
         ], $this->commands);
     }
 
+    public function testGraphArgumentsCannotStartAnotherCommand(): void
+    {
+        $this->app->bind(RrdProcess::class, fn (): RrdProcess => $this->process);
+
+        $this->backend()->graph(["COMMENT:x\nmkdir poc\r\nx", 'COMMENT:a" "b']);
+
+        $this->assertSame(['"graph" "-" "COMMENT:xmkdir pocx" "COMMENT:a b"'], $this->commands);
+    }
+
     /**
      * @return array<string, array{string, class-string<RrdException>}>
      */

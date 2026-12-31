@@ -14,7 +14,7 @@ use LibreNMS\Enum\AlertState;
 use LibreNMS\Tests\TestCase;
 use Spatie\Permission\Models\Role;
 
-class AlertsTableWidgetIdTest extends TestCase
+final class AlertsTableWidgetIdTest extends TestCase
 {
     use RefreshDatabase;
 

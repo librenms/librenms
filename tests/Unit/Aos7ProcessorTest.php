@@ -4,14 +4,15 @@ declare(strict_types=1);
 
 namespace LibreNMS\Tests\Unit;
 
-use LibreNMS\Data\Source\Snmp\SnmpQueryBuilder;
 use LibreNMS\Data\Source\Snmp\SnmpResponse;
 use LibreNMS\OS;
 use LibreNMS\Tests\TestCase;
-use Mockery;
+use LibreNMS\Tests\Traits\FakesSnmpBackend;
 
-class Aos7ProcessorTest extends TestCase
+final class Aos7ProcessorTest extends TestCase
 {
+    use FakesSnmpBackend;
+
     public function testUnconfiguredChassisUsesLegacyCmmCpu(): void
     {
         $processors = $this->discover([0 => '0', 1 => '0'], [0 => '22', 1 => '24']);
@@ -69,16 +70,16 @@ class Aos7ProcessorTest extends TestCase
         $cpu = 'ALCATEL-IND1-HEALTH-MIB::healthModuleCpu1MinAvg';
         $chassis = 'ALCATEL-IND1-HEALTH-MIB::healthModuleChassisId';
 
-        $query = Mockery::mock(SnmpQueryBuilder::class);
-        $query->shouldReceive('enumStrings', 'numericIndex', 'displayHints')->andReturnSelf();
+        $backend = $this->fakeSnmpBackend();
         foreach ([$cpu => $usage, $chassis => $chassisIds] as $oid => $values) {
             $response = [];
             foreach ($values as $index => $value) {
                 $response["$oid.$index"] = $value;
             }
-            $query->shouldReceive('walk')->with($oid === $chassis ? [$oid] : $oid)->andReturn(new SnmpResponse($response));
+            $backend->shouldReceive('walk')
+                ->withArgs(fn (string $target, string $walkOid): bool => $walkOid === $oid)
+                ->andReturn(new SnmpResponse($response));
         }
-        $this->app->instance(SnmpQueryBuilder::class, $query);
 
         $device = ['os' => 'aos7'];
 

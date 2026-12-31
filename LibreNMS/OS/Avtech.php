@@ -28,8 +28,12 @@ namespace LibreNMS\OS;
 
 use App\Models\Sensor;
 use Illuminate\Support\Collection;
+use LibreNMS\Data\Source\Snmp\SnmpQueryOptions;
 use LibreNMS\Discovery\DiscoversSensors;
+use LibreNMS\Discovery\Yaml\YamlSnmpData;
 use LibreNMS\Enum\SensorType;
+use LibreNMS\Enum\SnmpQuickPrint;
+use LibreNMS\Enum\SnmpStringOutput;
 use LibreNMS\OS;
 use LibreNMS\Util\Number;
 use SnmpQuery;
@@ -38,34 +42,53 @@ class Avtech extends OS
 {
     private const string PRODUCT_OID = '/^\.?1\.3\.6\.1\.4\.1\.20916\.1\.(\d+)(\.|$)/';
 
-    private const array MAX_CHANNEL_TYPES = [
-        'Temperature' => SensorType::Temperature,
-        'Humidity' => SensorType::Humidity,
-        'Battery Strength' => SensorType::Charge,
-        'Signal Strength' => SensorType::Signal,
-        'PM2.5' => SensorType::Count,
-        'PM10' => SensorType::Count,
-        'Switch' => SensorType::State,
-    ];
-
-    /** group labels that do not name the sensor */
-    private const array MAX_GENERIC_GROUP_LABELS = ['Temperature & Humidity', 'Wireless', 'Temperature', 'Humidity'];
-
     /**
      * @param  array<string, array{data?: list<array<string, mixed>>}>  $yaml
-     * @return array<string, array<int|string, mixed>>
      */
-    protected function walkSensorYaml(array $yaml): array
+    protected function walkSensorYaml(array $yaml): YamlSnmpData
     {
-        // only walk the yaml of the device's product
-        foreach ($yaml as $class => $section) {
-            $yaml[$class]['data'] = array_values(array_filter(
-                $section['data'] ?? [],
-                fn (array $item): bool => ! preg_match(self::PRODUCT_OID, $item['num_oid'] ?? '', $matches) || $this->isProduct((int) $matches[1]),
-            ));
+        // only load the mibs of the device's product
+        $mibs = [];
+        foreach ($yaml as $section) {
+            foreach ($section['data'] ?? [] as $item) {
+                if (preg_match(self::PRODUCT_OID, (string) ($item['num_oid'] ?? $item['value'] ?? ''), $matches) && $this->isProduct((int) $matches[1])) {
+                    $oid = (string) ($item['oid'] ?? $item['value'] ?? '');
+                    if (str_contains($oid, '::')) {
+                        $mibs[] = explode('::', $oid)[0];
+                    }
+                }
+            }
         }
 
-        return parent::walkSensorYaml($yaml);
+        if ($mibs === []) {
+            return new YamlSnmpData;
+        }
+
+        // some agents (RoomAlert 32S) return nothing when a walk starts at a scalar, so walk all products at once
+        $rows = SnmpQuery::options(new SnmpQueryOptions(
+            mibs: array_values(array_unique($mibs)),
+            numericIndexes: true,
+            numericEnums: true,
+            numericTimeticks: true,
+            printUnits: false,
+            applyDisplayHints: false,
+            stringFormat: SnmpStringOutput::Ascii,
+            quickPrint: SnmpQuickPrint::Equals,
+            allowUnderscores: true,
+        ))
+            ->walk('.1.3.6.1.4.1.20916.1')
+            ->throwIfConnectionError()
+            ->valuesByIndex();
+
+        $data = new YamlSnmpData;
+        foreach ($rows as $index => $row) {
+            foreach ($row as $oid => $value) {
+                $data->addTableRow($oid, $index, [$oid => $value]);
+                $data->setScalar("$oid.$index", (string) $value);
+            }
+        }
+
+        return $data;
     }
 
     private function isProduct(int $product): bool
@@ -111,7 +134,15 @@ class Avtech extends OS
 
         foreach ($channels as $index => $channel) {
             $channelType = $channel['ROOMALERT-MAX-BASE-STATION-MIB::channelType'] ?? '';
-            $type = self::MAX_CHANNEL_TYPES[$channelType] ?? null;
+            $type = match ($channelType) {
+                'Temperature' => SensorType::Temperature,
+                'Humidity' => SensorType::Humidity,
+                'Battery Strength' => SensorType::Charge,
+                'Signal Strength' => SensorType::Signal,
+                'PM2.5', 'PM10' => SensorType::Count,
+                'Switch' => SensorType::State,
+                default => null,
+            };
             $value = $channel['ROOMALERT-MAX-BASE-STATION-MIB::channelValue'] ?? null;
             if ($type === null || ! is_numeric($value)) {
                 continue;
@@ -121,7 +152,9 @@ class Avtech extends OS
             $groupReference = $channel['ROOMALERT-MAX-BASE-STATION-MIB::channelGroupReference'] ?? '';
             $sensorName = $sensorNames[explode('_', $groupReference)[1] ?? ''] ?? null;
             $groupLabel = $groupLabels[$groupReference] ?? null;
-            $name = $groupLabel && ! in_array($groupLabel, self::MAX_GENERIC_GROUP_LABELS) ? $groupLabel : $channelType;
+            // generic group labels do not name the sensor
+            $isGenericLabel = in_array($groupLabel, ['Temperature & Humidity', 'Wireless', 'Temperature', 'Humidity']);
+            $name = $groupLabel && ! $isGenericLabel ? $groupLabel : $channelType;
 
             if ($sensorName === 'Internal Sensor') {
                 $descr = "Internal $channelType";

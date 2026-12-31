@@ -74,7 +74,7 @@ class RawSnmpResponse extends SnmpResponse
      */
     public function values(): array
     {
-        if (! empty($this->values)) {
+        if ($this->values !== []) {
             return $this->values;
         }
 
@@ -124,8 +124,8 @@ class RawSnmpResponse extends SnmpResponse
 
     public function append(SnmpResponse $response): SnmpResponse
     {
-        if ($response instanceof RawSnmpResponse) {
-            $newResponse = new RawSnmpResponse(
+        if ($response instanceof self) {
+            $newResponse = new self(
                 $this->raw . $response->raw,
                 $this->stderr . $response->stderr,
                 $this->exitCode ?: $response->exitCode,

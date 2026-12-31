@@ -28,10 +28,16 @@ namespace LibreNMS\OS;
 
 use App\Facades\Rrd;
 use App\Models\Device;
+use App\Models\Sensor;
+use App\Models\StateTranslation;
 use App\Models\WirelessSensor as WirelessSensorModel;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use LibreNMS\Device\WirelessSensor;
+use LibreNMS\Discovery\DiscoversSensors;
+use LibreNMS\Enum\SensorType;
+use LibreNMS\Enum\Severity;
 use LibreNMS\Enum\WirelessSensorType;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessClientsDiscovery;
@@ -47,6 +53,7 @@ use LibreNMS\Interfaces\Polling\Sensors\WirelessSensorRrdSource;
 use LibreNMS\OS;
 use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\RRD\RrdPath;
+use SnmpQuery;
 
 class Pmp extends OS implements
     OSPolling,
@@ -533,7 +540,7 @@ class Pmp extends OS implements
      * FSK 900 MHz, 2.4 GHz: OID returns 100's of KHz
      * OFDM: OID returns 10's of KHz"
      */
-    private function freqDivisor()
+    private function freqDivisor(): int
     {
         $device = $this->getDeviceArray();
 
@@ -617,6 +624,42 @@ class Pmp extends OS implements
                 'In Error Count'
             ),
         ];
+    }
+
+    /**
+     * In PHP because the status is text that ends with the server, such as "Connected (cloud.cambiumnetworks.com)".
+     *
+     * @return Collection<int, Sensor>
+     */
+    #[DiscoversSensors('cnmaestro-status', SensorType::State)]
+    protected function discoverCnMaestroStatus(): Collection
+    {
+        $response = SnmpQuery::get([
+            'WHISP-BOX-MIBV2-MIB::cnMaestroEnable.0',
+            'WHISP-BOX-MIBV2-MIB::cnMaestroStatus.0',
+        ])->throwIfConnectionError();
+        $status = $response->value('WHISP-BOX-MIBV2-MIB::cnMaestroStatus.0');
+
+        if ($response->value('WHISP-BOX-MIBV2-MIB::cnMaestroEnable.0') !== '1' || $status === '') {
+            return new Collection;
+        }
+
+        return new Collection([
+            new Sensor([
+                'sensor_class' => 'state',
+                'sensor_oid' => '.1.3.6.1.4.1.161.19.3.3.1.260.0',
+                'sensor_index' => 'cnMaestroConnectionStatus',
+                'sensor_type' => 'cnMaestroConnectionStatus',
+                'sensor_descr' => 'cnMaestro Connection Status',
+                'sensor_current' => self::cnMaestroConnectionStatus($status),
+            ])->withStates([
+                StateTranslation::define('Connected', 0, Severity::Ok),
+                StateTranslation::define('Disconnected', 1, Severity::Error),
+                StateTranslation::define('Connecting', 2, Severity::Warning),
+                StateTranslation::define('Device Approval Pending', 3, Severity::Warning),
+                StateTranslation::define('Unknown', 4, Severity::Unknown),
+            ]),
+        ]);
     }
 
     public function pollSensors(EloquentCollection $sensors): array

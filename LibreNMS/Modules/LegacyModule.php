@@ -141,14 +141,14 @@ class LegacyModule implements Module, SupportsSubmodules
 
         $data = [];
         $dump_rules = $this->moduleDumpDefinition();
-        if (empty($dump_rules)) {
+        if ($dump_rules === []) {
             return null; // not supported for this legacy module
         }
 
         foreach ($dump_rules as $table => $info) {
             if ($table == 'component') {
                 $components = $this->collectComponents($device->device_id);
-                if (! empty($components)) {
+                if ($components !== []) {
                     $data[$table] = $components;
                 }
                 continue;

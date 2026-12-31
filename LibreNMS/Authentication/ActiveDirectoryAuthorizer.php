@@ -16,7 +16,7 @@ class ActiveDirectoryAuthorizer extends AuthorizerBase
 {
     use ActiveDirectoryCommon;
 
-    protected static $CAN_UPDATE_PASSWORDS = false;
+    protected static bool $CAN_UPDATE_PASSWORDS = false;
 
     protected ?Connection $ldap_connection = null;
     protected $is_bound = false; // this variable tracks if bind has been called so we don't call it multiple times
@@ -133,11 +133,7 @@ class ActiveDirectoryAuthorizer extends AuthorizerBase
 
         $entries = ldap_get_entries($connection, $search);
 
-        if ($entries['count']) {
-            return true;
-        }
-
-        return false;
+        return (bool) $entries['count'];
     }
 
     public function getRoles(string $username): array|false

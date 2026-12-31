@@ -13,7 +13,7 @@ use App\Facades\LibrenmsConfig;
 use App\Graphs\Rrd\GraphTheme;
 use LibreNMS\Tests\TestCase;
 
-class GraphDataSeriesTest extends TestCase
+final class GraphDataSeriesTest extends TestCase
 {
     // two hours of half hour points, the first hour ends at 7200
     private const array TIMESTAMPS = [5400, 7200, 9000, 10800];

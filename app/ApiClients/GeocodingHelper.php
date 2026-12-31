@@ -59,8 +59,8 @@ trait GeocodingHelper
                 return $this->parseLatLng($response_data);
             }
             Log::error('Geocoding failed.', ['response' => $response_data]);
-        } catch (Exception $e) {
-            Log::error('Geocoding failed: ' . $e->getMessage());
+        } catch (Exception $exception) {
+            Log::error('Geocoding failed: ' . $exception->getMessage());
         }
 
         return [];
