@@ -124,19 +124,7 @@ class Elasticsearch extends Transport implements AlertTransport
             }
         }
 
-        $client = Http::client();
-
-        // silly, just use no_proxy
-        if ($this->config['es-proxy'] !== 'on') {
-            $client->withOptions([
-                'proxy' => [
-                    'http' => '',
-                    'https' => '',
-                ],
-            ]);
-        }
-
-        $res = $client->post($host, $data);
+        $res = Http::client()->post($host, $data);
 
         if ($res->successful()) {
             return true;
@@ -169,13 +157,6 @@ class Elasticsearch extends Transport implements AlertTransport
                     'descr' => 'Elasticsearch Index Pattern | Default: \l\i\b\\r\\e\\n\m\s\-Y.m.d | Format: https://www.php.net/manual/en/function.date.php',
                     'type' => 'text',
                     'default' => "\l\i\b\\r\\e\\n\m\s\-Y.m.d",
-                ],
-                [
-                    'title' => 'Use proxy if configured?',
-                    'name' => 'es-proxy',
-                    'descr' => 'Elasticsearch Proxy (Deprecated: just use no_proxy setting to exclude ES server)',
-                    'type' => 'checkbox',
-                    'default' => true,
                 ],
             ],
             'validation' => [
