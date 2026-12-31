@@ -3,6 +3,11 @@
 /**
  * RrdFileManager.php
  *
+ * Manages RRD files on the local LibreNMS server.
+ *
+ * This class only performs filesystem operations on local RRD files and directories.
+ * It does not operate on files stored on a remote rrdcached server.
+ *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -40,12 +45,17 @@ final readonly class RrdFileManager
     {
     }
 
+    /**
+     * Check whether an RRD file exists.
+     */
     public static function fileExists(RrdPath $rrdpath): bool
     {
         return is_file($rrdpath->fullPath());
     }
 
     /**
+     * Get RRD files matching a hostname and optional prefix.
+     *
      * @param  string|string[]  $prefix
      * @return list<RrdPath>
      */
@@ -89,6 +99,9 @@ final readonly class RrdFileManager
         return true;
     }
 
+    /**
+     * Ensure the RRD directory exists and is available.
+     */
     public static function checkDirExists(RrdPath $rrdpath): bool
     {
         if (! LibrenmsConfig::get('rrd.enable', true)) {
@@ -121,6 +134,9 @@ final readonly class RrdFileManager
         return false;
     }
 
+    /**
+     * Delete RRD files matching a hostname and prefix.
+     */
     public static function purgeFiles(?string $hostname, string $prefix): void
     {
         if (empty($hostname)) {
@@ -134,6 +150,9 @@ final readonly class RrdFileManager
         }
     }
 
+    /**
+     * Rename an RRD device directory.
+     */
     public static function renameDevice(Device $device, string $oldName, string $newName): bool
     {
         $new_rrd_dir = RrdPath::make($newName)->fullPath();
@@ -149,6 +168,9 @@ final readonly class RrdFileManager
         return ! is_dir($old_rrd_dir) || rename($old_rrd_dir, $new_rrd_dir);
     }
 
+    /**
+     * Delete the RRD directory and all files for a device.
+     */
     public static function deleteDevice(string $hostname): void
     {
         $host_dir = RrdPath::make($hostname)->fullPath();
