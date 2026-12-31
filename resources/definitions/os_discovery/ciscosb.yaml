@@ -82,6 +82,25 @@ modules:
                             oid: CISCOSB-HWENVIROMENT::rlEnvMonSupplyState
                             op: '=='
                             value: 5
+                -
+                    oid: CISCOSB-rlInterfaces::swIfOperSuspendedStatus
+                    value: CISCOSB-rlInterfaces::swIfOperSuspendedStatus
+                    num_oid: '.1.3.6.1.4.1.9.6.1.101.43.1.1.24.{{ $index }}'
+                    state_name: swIfOperSuspendedStatus
+                    descr: '{{ IF-MIB::ifDescr }} Suspended Status'
+                    entPhysicalIndex: '{{ $index }}'
+                    states:
+                        - { value: 1, descr: 'true', generic: 2 }
+                        - { value: 2, descr: 'false', generic: 0 }
+                    skip_values:
+                        -
+                            oid: IF-MIB::ifDescr
+                            op: not_contains
+                            value: [ethernet, Ethernet]
+                        -
+                            oid: IF-MIB::ifOperStatus
+                            op: '='
+                            value: 6
         temperature:
             data:
                 -

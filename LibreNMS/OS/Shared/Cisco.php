@@ -784,7 +784,7 @@ class Cisco extends OS implements
             }
         } else {
             // fetch data via snmp
-            $snmpData = SnmpQuery::cache()->hideMib()->mibs(['CISCO-ENTITY-VENDORTYPE-OID-MIB'])->walk('ENTITY-MIB::entPhysicalTable')->table(1);
+            $snmpData = SnmpQuery::hideMib()->mibs(['CISCO-ENTITY-VENDORTYPE-OID-MIB'])->walk('ENTITY-MIB::entPhysicalTable')->table(1);
             if (empty($snmpData)) {
                 return new Collection;
             }

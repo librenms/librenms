@@ -437,11 +437,11 @@
                     "sensor_deleted": 0,
                     "sensor_class": "state",
                     "poller_type": "snmp",
-                    "sensor_oid": ".1.3.6.1.4.1.1229.2.50.2.1.27.1.0",
-                    "sensor_index": "utnPortIndex.1.0",
-                    "sensor_type": "utnPortUsbSlot",
-                    "sensor_source": "yaml",
-                    "sensor_descr": "Port 1: DISERVER (192.168.000.100)",
+                    "sensor_oid": ".1.3.6.1.4.1.1229.2.50.2.1.27",
+                    "sensor_index": "1",
+                    "sensor_type": "utnPort",
+                    "sensor_source": "usb-ports",
+                    "sensor_descr": "Port 1",
                     "group": "USB Port",
                     "category": null,
                     "sensor_divisor": 1,
@@ -458,22 +458,22 @@
                     "sensor_prev": null,
                     "user_func": null,
                     "rrd_type": "GAUGE",
-                    "state_name": "utnPortUsbSlot"
+                    "state_name": "utnPort"
                 },
                 {
                     "sensor_deleted": 0,
                     "sensor_class": "state",
                     "poller_type": "snmp",
-                    "sensor_oid": ".1.3.6.1.4.1.1229.2.50.2.1.27.2.0",
-                    "sensor_index": "utnPortIndex.2.0",
-                    "sensor_type": "utnPortUsbSlot",
-                    "sensor_source": "yaml",
-                    "sensor_descr": "Port 2: DISERVER (192.168.000.100)",
+                    "sensor_oid": ".1.3.6.1.4.1.1229.2.50.2.1.27",
+                    "sensor_index": "2",
+                    "sensor_type": "utnPort",
+                    "sensor_source": "usb-ports",
+                    "sensor_descr": "Port 2",
                     "group": "USB Port",
                     "category": null,
                     "sensor_divisor": 1,
                     "sensor_multiplier": 1,
-                    "sensor_current": 2,
+                    "sensor_current": 1,
                     "sensor_limit": null,
                     "sensor_limit_warn": null,
                     "sensor_limit_low": null,
@@ -485,206 +485,20 @@
                     "sensor_prev": null,
                     "user_func": null,
                     "rrd_type": "GAUGE",
-                    "state_name": "utnPortUsbSlot"
+                    "state_name": "utnPort"
                 }
             ],
             "state_indexes": [
                 {
-                    "state_name": "utnPortUsbSlot",
+                    "state_name": "utnPort",
                     "state_descr": "no device",
                     "state_value": 0,
                     "state_generic_value": 3
                 },
                 {
-                    "state_name": "utnPortUsbSlot",
+                    "state_name": "utnPort",
                     "state_descr": "connected",
                     "state_value": 1,
-                    "state_generic_value": 0
-                },
-                {
-                    "state_name": "utnPortUsbSlot",
-                    "state_descr": "connected",
-                    "state_value": 2,
-                    "state_generic_value": 0
-                },
-                {
-                    "state_name": "utnPortUsbSlot",
-                    "state_descr": "connected",
-                    "state_value": 3,
-                    "state_generic_value": 0
-                },
-                {
-                    "state_name": "utnPortUsbSlot",
-                    "state_descr": "connected",
-                    "state_value": 4,
-                    "state_generic_value": 0
-                },
-                {
-                    "state_name": "utnPortUsbSlot",
-                    "state_descr": "connected",
-                    "state_value": 5,
-                    "state_generic_value": 0
-                },
-                {
-                    "state_name": "utnPortUsbSlot",
-                    "state_descr": "connected",
-                    "state_value": 6,
-                    "state_generic_value": 0
-                },
-                {
-                    "state_name": "utnPortUsbSlot",
-                    "state_descr": "connected",
-                    "state_value": 7,
-                    "state_generic_value": 0
-                },
-                {
-                    "state_name": "utnPortUsbSlot",
-                    "state_descr": "connected",
-                    "state_value": 8,
-                    "state_generic_value": 0
-                },
-                {
-                    "state_name": "utnPortUsbSlot",
-                    "state_descr": "connected",
-                    "state_value": 9,
-                    "state_generic_value": 0
-                },
-                {
-                    "state_name": "utnPortUsbSlot",
-                    "state_descr": "connected",
-                    "state_value": 10,
-                    "state_generic_value": 0
-                },
-                {
-                    "state_name": "utnPortUsbSlot",
-                    "state_descr": "connected",
-                    "state_value": 11,
-                    "state_generic_value": 0
-                },
-                {
-                    "state_name": "utnPortUsbSlot",
-                    "state_descr": "connected",
-                    "state_value": 12,
-                    "state_generic_value": 0
-                },
-                {
-                    "state_name": "utnPortUsbSlot",
-                    "state_descr": "connected",
-                    "state_value": 13,
-                    "state_generic_value": 0
-                },
-                {
-                    "state_name": "utnPortUsbSlot",
-                    "state_descr": "connected",
-                    "state_value": 14,
-                    "state_generic_value": 0
-                },
-                {
-                    "state_name": "utnPortUsbSlot",
-                    "state_descr": "connected",
-                    "state_value": 15,
-                    "state_generic_value": 0
-                },
-                {
-                    "state_name": "utnPortUsbSlot",
-                    "state_descr": "connected",
-                    "state_value": 16,
-                    "state_generic_value": 0
-                },
-                {
-                    "state_name": "utnPortUsbSlot",
-                    "state_descr": "connected",
-                    "state_value": 17,
-                    "state_generic_value": 0
-                },
-                {
-                    "state_name": "utnPortUsbSlot",
-                    "state_descr": "connected",
-                    "state_value": 18,
-                    "state_generic_value": 0
-                },
-                {
-                    "state_name": "utnPortUsbSlot",
-                    "state_descr": "connected",
-                    "state_value": 19,
-                    "state_generic_value": 0
-                },
-                {
-                    "state_name": "utnPortUsbSlot",
-                    "state_descr": "connected",
-                    "state_value": 20,
-                    "state_generic_value": 0
-                },
-                {
-                    "state_name": "utnPortUsbSlot",
-                    "state_descr": "connected",
-                    "state_value": 21,
-                    "state_generic_value": 0
-                },
-                {
-                    "state_name": "utnPortUsbSlot",
-                    "state_descr": "connected",
-                    "state_value": 22,
-                    "state_generic_value": 0
-                },
-                {
-                    "state_name": "utnPortUsbSlot",
-                    "state_descr": "connected",
-                    "state_value": 23,
-                    "state_generic_value": 0
-                },
-                {
-                    "state_name": "utnPortUsbSlot",
-                    "state_descr": "connected",
-                    "state_value": 24,
-                    "state_generic_value": 0
-                },
-                {
-                    "state_name": "utnPortUsbSlot",
-                    "state_descr": "connected",
-                    "state_value": 25,
-                    "state_generic_value": 0
-                },
-                {
-                    "state_name": "utnPortUsbSlot",
-                    "state_descr": "connected",
-                    "state_value": 26,
-                    "state_generic_value": 0
-                },
-                {
-                    "state_name": "utnPortUsbSlot",
-                    "state_descr": "connected",
-                    "state_value": 27,
-                    "state_generic_value": 0
-                },
-                {
-                    "state_name": "utnPortUsbSlot",
-                    "state_descr": "connected",
-                    "state_value": 28,
-                    "state_generic_value": 0
-                },
-                {
-                    "state_name": "utnPortUsbSlot",
-                    "state_descr": "connected",
-                    "state_value": 29,
-                    "state_generic_value": 0
-                },
-                {
-                    "state_name": "utnPortUsbSlot",
-                    "state_descr": "connected",
-                    "state_value": 30,
-                    "state_generic_value": 0
-                },
-                {
-                    "state_name": "utnPortUsbSlot",
-                    "state_descr": "connected",
-                    "state_value": 31,
-                    "state_generic_value": 0
-                },
-                {
-                    "state_name": "utnPortUsbSlot",
-                    "state_descr": "connected",
-                    "state_value": 32,
                     "state_generic_value": 0
                 }
             ]

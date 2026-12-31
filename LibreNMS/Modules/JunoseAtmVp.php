@@ -62,7 +62,7 @@ class JunoseAtmVp implements Module
     {
         $device = $os->getDevice();
 
-        $vp_array = SnmpQuery::mibs(['Juniper-UNI-ATM-MIB'])->hideMib()->cache()->walk('juniAtmVpStatsInCells')->valuesByIndex();
+        $vp_array = SnmpQuery::mibs(['Juniper-UNI-ATM-MIB'])->hideMib()->walk('juniAtmVpStatsInCells')->valuesByIndex();
         $valid_vp = [];
 
         $progress = ProgressList::start('ATM VPs');
@@ -117,7 +117,7 @@ class JunoseAtmVp implements Module
             return;
         }
 
-        $vp_cache = SnmpQuery::mibs(['Juniper-UNI-ATM-MIB'])->hideMib()->cache()->walk([
+        $vp_cache = SnmpQuery::mibs(['Juniper-UNI-ATM-MIB'])->hideMib()->walk([
             'juniAtmVpStatsInCells',
             'juniAtmVpStatsInPackets',
             'juniAtmVpStatsInPacketOctets',

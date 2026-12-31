@@ -271,7 +271,7 @@ class SmOs extends OS implements
         $ifIndexToPortId = $this->getDevice()->ports()->pluck('port_id', 'ifIndex');
         $ifIndexToEntPhysicalIndex = array_flip($this->getIfIndexEntPhysicalMap());
 
-        return SnmpQuery::cache()->walk('SIAE-SFP-MIB::sfpSerialIdTable')->mapTable(function ($data, $ifIndex) use ($ifIndexToPortId, $ifIndexToEntPhysicalIndex): Transceiver {
+        return SnmpQuery::walk('SIAE-SFP-MIB::sfpSerialIdTable')->mapTable(function ($data, $ifIndex) use ($ifIndexToPortId, $ifIndexToEntPhysicalIndex): Transceiver {
             $distance = null;
             if ($data['SIAE-SFP-MIB::sfpLinkLength9u'] > 0) {
                 $distance = $data['SIAE-SFP-MIB::sfpLinkLength9u'];
