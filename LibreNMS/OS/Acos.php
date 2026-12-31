@@ -4,10 +4,10 @@ declare(strict_types=1);
 
 namespace LibreNMS\OS;
 
-use App\Models\Component;
-use App\Models\Eventlog;
+use App\Models\Loadbalancer;
 use Illuminate\Support\Collection;
-use LibreNMS\Enum\Severity;
+use LibreNMS\Enum\LoadBalancerStatus;
+use LibreNMS\Enum\LoadBalancerType;
 use LibreNMS\Interfaces\Data\WriteInterface;
 use LibreNMS\Interfaces\Discovery\LoadBalancerDiscovery;
 use LibreNMS\Interfaces\Polling\LoadBalancerPolling;
@@ -17,17 +17,6 @@ use SnmpQuery;
 
 class Acos extends OS implements LoadBalancerDiscovery, LoadBalancerPolling
 {
-    public static function loadBalancerTypes(): array
-    {
-        return [
-            'acos-slb-vs',
-            'acos-slb-vport',
-            'acos-slb-pool',
-            'acos-slb-member',
-            'acos-slb-server',
-        ];
-    }
-
     public function discoverLoadBalancers(): Collection
     {
         return collect()
@@ -39,29 +28,29 @@ class Acos extends OS implements LoadBalancerDiscovery, LoadBalancerPolling
             ->values();
     }
 
-    public function pollLoadBalancers(Collection $components, WriteInterface $datastore): void
+    public function pollLoadBalancers(Collection $loadbalancers, WriteInterface $datastore): void
     {
-        $byType = $components->groupBy('type');
+        $byType = $loadbalancers->groupBy(fn (Loadbalancer $lb): string => $lb->type->value);
 
-        if ($byType->has('acos-slb-vs')) {
-            $this->pollVirtualServers($byType->get('acos-slb-vs'), $datastore);
+        if ($byType->has(LoadBalancerType::VirtualServer->value)) {
+            $this->pollVirtualServers($byType->get(LoadBalancerType::VirtualServer->value), $datastore);
         }
-        if ($byType->has('acos-slb-vport')) {
-            $this->pollVirtualServerPorts($byType->get('acos-slb-vport'), $datastore);
+        if ($byType->has(LoadBalancerType::VirtualService->value)) {
+            $this->pollVirtualServerPorts($byType->get(LoadBalancerType::VirtualService->value), $datastore);
         }
-        if ($byType->has('acos-slb-pool')) {
-            $this->pollServiceGroups($byType->get('acos-slb-pool'), $datastore);
+        if ($byType->has(LoadBalancerType::Pool->value)) {
+            $this->pollServiceGroups($byType->get(LoadBalancerType::Pool->value), $datastore);
         }
-        if ($byType->has('acos-slb-member')) {
-            $this->pollServiceGroupMembers($byType->get('acos-slb-member'), $datastore);
+        if ($byType->has(LoadBalancerType::PoolMember->value)) {
+            $this->pollServiceGroupMembers($byType->get(LoadBalancerType::PoolMember->value), $datastore);
         }
-        if ($byType->has('acos-slb-server')) {
-            $this->pollRealServers($byType->get('acos-slb-server'), $datastore);
+        if ($byType->has(LoadBalancerType::RealServer->value)) {
+            $this->pollRealServers($byType->get(LoadBalancerType::RealServer->value), $datastore);
         }
     }
 
     /**
-     * @return list<Component>
+     * @return list<Loadbalancer>
      */
     private function discoverVirtualServers(): array
     {
@@ -78,17 +67,15 @@ class Acos extends OS implements LoadBalancerDiscovery, LoadBalancerPolling
                 continue;
             }
 
-            $uid = (string) $index;
-            $status = $this->virtualServerStatus(
-                $row['A10-AX-MIB::axVirtualServerStatStatus'] ?? null,
-                $row['A10-AX-MIB::axVirtualServerStatDisplayStatus'] ?? null,
-            );
+            $displayStatus = $row['A10-AX-MIB::axVirtualServerStatDisplayStatus'] ?? null;
+            $status = $this->virtualServerStatus($row['A10-AX-MIB::axVirtualServerStatStatus'] ?? null, $displayStatus);
 
-            $discovered[] = $this->makeComponent('acos-slb-vs', (string) ($row['A10-AX-MIB::axVirtualServerStatName'] ?? ''), [
-                'UID' => $uid,
-                'hash' => hash('crc32', $uid),
-                'address' => $row['A10-AX-MIB::axVirtualServerStatAddress'],
-                'displaystatus' => $row['A10-AX-MIB::axVirtualServerStatDisplayStatus'] ?? null,
+            $discovered[] = $this->makeLoadbalancer([
+                'type' => LoadBalancerType::VirtualServer,
+                'lb_index' => (string) $index,
+                'name' => (string) ($row['A10-AX-MIB::axVirtualServerStatName'] ?? ''),
+                'address' => (string) $row['A10-AX-MIB::axVirtualServerStatAddress'],
+                'extra' => $displayStatus !== null ? ['display_status' => (int) $displayStatus] : null,
             ], $status);
         }
 
@@ -96,7 +83,7 @@ class Acos extends OS implements LoadBalancerDiscovery, LoadBalancerPolling
     }
 
     /**
-     * @return list<Component>
+     * @return list<Loadbalancer>
      */
     private function discoverVirtualServerPorts(): array
     {
@@ -134,21 +121,26 @@ class Acos extends OS implements LoadBalancerDiscovery, LoadBalancerPolling
                 continue;
             }
 
-            $uid = (string) $index;
-            $name = (string) ($row['A10-AX-MIB::axVirtualServerPortStatName'] ?? '');
+            $vsName = (string) ($row['A10-AX-MIB::axVirtualServerPortStatName'] ?? '');
             $portType = $row['A10-AX-MIB::axVirtualServerStatPortType'] ?? '';
             $portNum = $row['A10-AX-MIB::axVirtualServerStatPortNum'] ?? '';
-            $cfg = $cfgByKey["$name|$portType|$portNum"] ?? [];
+            $cfg = $cfgByKey["$vsName|$portType|$portNum"] ?? [];
+            $serviceGroup = (string) ($cfg['A10-AX-MIB::axVirtualServerPortServiceGroup'] ?? '');
 
-            $discovered[] = $this->makeComponent('acos-slb-vport', "$name:$portNum", [
-                'UID' => $uid,
-                'hash' => hash('crc32', $uid),
-                'vsname' => $name,
-                'address' => $row['A10-AX-MIB::axVirtualServerPortStatAddress'],
-                'port' => $portNum,
-                'porttype' => $portType,
-                'servicegroup' => $cfg['A10-AX-MIB::axVirtualServerPortServiceGroup'] ?? null,
-                'enabled' => $cfg['A10-AX-MIB::axVirtualServerPortEnabled'] ?? null,
+            $extra = array_filter([
+                'vs_name' => $vsName !== '' ? $vsName : null,
+                'port_type' => $portType !== '' ? (int) $portType : null,
+                'enabled' => isset($cfg['A10-AX-MIB::axVirtualServerPortEnabled']) ? (int) $cfg['A10-AX-MIB::axVirtualServerPortEnabled'] : null,
+            ], fn (mixed $v): bool => $v !== null);
+
+            $discovered[] = $this->makeLoadbalancer([
+                'type' => LoadBalancerType::VirtualService,
+                'lb_index' => (string) $index,
+                'name' => "$vsName:$portNum",
+                'address' => (string) $row['A10-AX-MIB::axVirtualServerPortStatAddress'],
+                'port' => $portNum !== '' ? (int) $portNum : null,
+                'pool' => $serviceGroup !== '' ? $serviceGroup : null,
+                'extra' => $extra !== [] ? $extra : null,
             ], $this->virtualServerPortStatus($row['A10-AX-MIB::axVirtualServerStatPortStatus'] ?? null));
         }
 
@@ -156,7 +148,7 @@ class Acos extends OS implements LoadBalancerDiscovery, LoadBalancerPolling
     }
 
     /**
-     * @return list<Component>
+     * @return list<Loadbalancer>
      */
     private function discoverServiceGroups(): array
     {
@@ -188,15 +180,19 @@ class Acos extends OS implements LoadBalancerDiscovery, LoadBalancerPolling
                 continue;
             }
 
-            $uid = (string) $index;
             $name = (string) $row['A10-AX-MIB::axServiceGroupStatName'];
             $cfg = $cfgByName[$name] ?? [];
 
-            $discovered[] = $this->makeComponent('acos-slb-pool', $name, [
-                'UID' => $uid,
-                'hash' => hash('crc32', $uid),
-                'grouptype' => $cfg['A10-AX-MIB::axServiceGroupType'] ?? null,
-                'lbalgorithm' => $cfg['A10-AX-MIB::axServiceGroupLbAlgorithm'] ?? null,
+            $extra = array_filter([
+                'group_type' => isset($cfg['A10-AX-MIB::axServiceGroupType']) ? (int) $cfg['A10-AX-MIB::axServiceGroupType'] : null,
+                'lb_algorithm' => isset($cfg['A10-AX-MIB::axServiceGroupLbAlgorithm']) ? (int) $cfg['A10-AX-MIB::axServiceGroupLbAlgorithm'] : null,
+            ], fn (mixed $v): bool => $v !== null);
+
+            $discovered[] = $this->makeLoadbalancer([
+                'type' => LoadBalancerType::Pool,
+                'lb_index' => (string) $index,
+                'name' => $name,
+                'extra' => $extra !== [] ? $extra : null,
             ], $this->serviceGroupStatus($row['A10-AX-MIB::axServiceGroupStatDisplayStatus'] ?? null));
         }
 
@@ -204,7 +200,7 @@ class Acos extends OS implements LoadBalancerDiscovery, LoadBalancerPolling
     }
 
     /**
-     * @return list<Component>
+     * @return list<Loadbalancer>
      */
     private function discoverServiceGroupMembers(): array
     {
@@ -243,20 +239,20 @@ class Acos extends OS implements LoadBalancerDiscovery, LoadBalancerPolling
                 continue;
             }
 
-            $uid = (string) $index;
             $poolName = (string) $row['A10-AX-MIB::axServiceGroupMemberStatName'];
             $addrType = $row['A10-AX-MIB::axServiceGroupMemberStatAddrType'] ?? '';
             $serverName = (string) ($row['A10-AX-MIB::axServerNameInServiceGroupMemberStat'] ?? '');
             $portNum = $row['A10-AX-MIB::axServerPortNumInServiceGroupMemberStat'] ?? '';
             $cfg = $cfgByKey["$poolName|$addrType|$serverName|$portNum"] ?? [];
+            $priority = $cfg['A10-AX-MIB::axServerPortPriorityInServiceGroupMember'] ?? null;
 
-            $discovered[] = $this->makeComponent('acos-slb-member', "$serverName:$portNum", [
-                'UID' => $uid,
-                'hash' => hash('crc32', $uid),
-                'poolname' => $poolName,
-                'servername' => $serverName,
-                'port' => $portNum,
-                'priority' => $cfg['A10-AX-MIB::axServerPortPriorityInServiceGroupMember'] ?? null,
+            $discovered[] = $this->makeLoadbalancer([
+                'type' => LoadBalancerType::PoolMember,
+                'lb_index' => (string) $index,
+                'name' => $serverName,
+                'port' => $portNum !== '' ? (int) $portNum : null,
+                'pool' => $poolName,
+                'extra' => $priority !== null ? ['priority' => (int) $priority] : null,
             ], $this->memberOrServerStatus($row['A10-AX-MIB::axServerPortStatusInServiceGroupMemberStat'] ?? null, 'Pool Member'));
         }
 
@@ -264,7 +260,7 @@ class Acos extends OS implements LoadBalancerDiscovery, LoadBalancerPolling
     }
 
     /**
-     * @return list<Component>
+     * @return list<Loadbalancer>
      */
     private function discoverRealServers(): array
     {
@@ -304,17 +300,22 @@ class Acos extends OS implements LoadBalancerDiscovery, LoadBalancerPolling
                 continue;
             }
 
-            $uid = (string) $index;
             $name = (string) ($row['A10-AX-MIB::axServerStatName'] ?? '');
             $cfg = $cfgByName[$name] ?? [];
+            $healthMonitor = (string) ($cfg['A10-AX-MIB::axServerHealthMonitor'] ?? '');
 
-            $discovered[] = $this->makeComponent('acos-slb-server', $name, [
-                'UID' => $uid,
-                'hash' => hash('crc32', $uid),
-                'address' => $row['A10-AX-MIB::axServerStatAddress'],
-                'enabledstate' => $cfg['A10-AX-MIB::axServerEnabledState'] ?? null,
-                'healthmonitor' => $cfg['A10-AX-MIB::axServerHealthMonitor'] ?? null,
-                'weight' => $cfg['weight'] ?? null,
+            $extra = array_filter([
+                'health_monitor' => $healthMonitor !== '' ? $healthMonitor : null,
+                'enabled' => isset($cfg['A10-AX-MIB::axServerEnabledState']) ? (int) $cfg['A10-AX-MIB::axServerEnabledState'] : null,
+                'weight' => isset($cfg['weight']) && $cfg['weight'] !== '' ? (int) $cfg['weight'] : null,
+            ], fn (mixed $v): bool => $v !== null);
+
+            $discovered[] = $this->makeLoadbalancer([
+                'type' => LoadBalancerType::RealServer,
+                'lb_index' => (string) $index,
+                'name' => $name,
+                'address' => (string) $row['A10-AX-MIB::axServerStatAddress'],
+                'extra' => $extra !== [] ? $extra : null,
             ], $this->memberOrServerStatus($row['A10-AX-MIB::axServerStatServerStatus'] ?? null, 'Real Server'));
         }
 
@@ -322,9 +323,9 @@ class Acos extends OS implements LoadBalancerDiscovery, LoadBalancerPolling
     }
 
     /**
-     * @param  Collection<int, Component>  $components
+     * @param  Collection<int, Loadbalancer>  $items
      */
-    private function pollVirtualServers(Collection $components, WriteInterface $datastore): void
+    private function pollVirtualServers(Collection $items, WriteInterface $datastore): void
     {
         $rows = SnmpQuery::numericIndex()->walk([
             'A10-AX-MIB::axVirtualServerStatPktsIn',
@@ -343,22 +344,23 @@ class Acos extends OS implements LoadBalancerDiscovery, LoadBalancerPolling
 
         $rrdDef = $this->trafficRrdDefinition();
 
-        foreach ($components as $component) {
-            $row = $rows[(string) $component->getPref('UID')] ?? null;
+        foreach ($items as $item) {
+            $row = $rows[$item->lb_index] ?? null;
             if ($row === null) {
                 continue;
             }
 
             if (isset($row['A10-AX-MIB::axVirtualServerStatDisplayStatus'])) {
-                $component->setPref('displaystatus', $row['A10-AX-MIB::axVirtualServerStatDisplayStatus']);
+                $item->extra = ['display_status' => (int) $row['A10-AX-MIB::axVirtualServerStatDisplayStatus']];
             }
 
-            $this->applyPolledStatus($component, $this->virtualServerStatus(
+            $this->applyStatus($item, $this->virtualServerStatus(
                 $row['A10-AX-MIB::axVirtualServerStatStatus'] ?? null,
                 $row['A10-AX-MIB::axVirtualServerStatDisplayStatus'] ?? null,
             ));
 
-            $this->writeMetric($datastore, $component, $rrdDef, [
+            $hash = $item->hash();
+            $this->writeMetric($datastore, 'acos-slb-vs', $item->name, $hash, $rrdDef, [
                 'pktsin' => $row['A10-AX-MIB::axVirtualServerStatPktsIn'] ?? null,
                 'pktsout' => $row['A10-AX-MIB::axVirtualServerStatPktsOut'] ?? null,
                 'bytesin' => $row['A10-AX-MIB::axVirtualServerStatBytesIn'] ?? null,
@@ -368,7 +370,7 @@ class Acos extends OS implements LoadBalancerDiscovery, LoadBalancerPolling
                 'peakconns' => $row['A10-AX-MIB::axVirtualServerStatPeakConns'] ?? null,
             ]);
 
-            $this->writeL7Metric($datastore, $component, [
+            $this->writeL7Metric($datastore, 'acos-slb-vs', $item->name, $hash, [
                 'l7reqs' => $row['A10-AX-MIB::axVirtualServerStatTotalL7Reqs'] ?? null,
                 'l7succreqs' => $row['A10-AX-MIB::axVirtualServerStatTotalSuccL7Reqs'] ?? null,
                 'l7currreqs' => $row['A10-AX-MIB::axVirtualServerStatTotalCurrL7Reqs'] ?? null,
@@ -377,9 +379,9 @@ class Acos extends OS implements LoadBalancerDiscovery, LoadBalancerPolling
     }
 
     /**
-     * @param  Collection<int, Component>  $components
+     * @param  Collection<int, Loadbalancer>  $items
      */
-    private function pollVirtualServerPorts(Collection $components, WriteInterface $datastore): void
+    private function pollVirtualServerPorts(Collection $items, WriteInterface $datastore): void
     {
         $rows = SnmpQuery::numericIndex()->walk([
             'A10-AX-MIB::axVirtualServerStatPortStatus',
@@ -397,17 +399,18 @@ class Acos extends OS implements LoadBalancerDiscovery, LoadBalancerPolling
 
         $rrdDef = $this->trafficRrdDefinition();
 
-        foreach ($components as $component) {
-            $row = $rows[(string) $component->getPref('UID')] ?? null;
+        foreach ($items as $item) {
+            $row = $rows[$item->lb_index] ?? null;
             if ($row === null) {
                 continue;
             }
 
-            $this->applyPolledStatus($component, $this->virtualServerPortStatus(
+            $this->applyStatus($item, $this->virtualServerPortStatus(
                 $row['A10-AX-MIB::axVirtualServerStatPortStatus'] ?? null,
             ));
 
-            $this->writeMetric($datastore, $component, $rrdDef, [
+            $hash = $item->hash();
+            $this->writeMetric($datastore, 'acos-slb-vport', $item->name, $hash, $rrdDef, [
                 'pktsin' => $row['A10-AX-MIB::axVirtualServerPortStatPktsIn'] ?? null,
                 'pktsout' => $row['A10-AX-MIB::axVirtualServerPortStatPktsOut'] ?? null,
                 'bytesin' => $row['A10-AX-MIB::axVirtualServerPortStatBytesIn'] ?? null,
@@ -417,7 +420,7 @@ class Acos extends OS implements LoadBalancerDiscovery, LoadBalancerPolling
                 'peakconns' => $row['A10-AX-MIB::axVirtualServerPortStatPeakConns'] ?? null,
             ]);
 
-            $this->writeL7Metric($datastore, $component, [
+            $this->writeL7Metric($datastore, 'acos-slb-vport', $item->name, $hash, [
                 'l7reqs' => $row['A10-AX-MIB::axVirtualServerPortStatTotalL7Reqs'] ?? null,
                 'l7succreqs' => $row['A10-AX-MIB::axVirtualServerPortStatTotalSuccL7Reqs'] ?? null,
                 'l7currreqs' => $row['A10-AX-MIB::axVirtualServerPortStatTotalCurrL7Reqs'] ?? null,
@@ -426,9 +429,9 @@ class Acos extends OS implements LoadBalancerDiscovery, LoadBalancerPolling
     }
 
     /**
-     * @param  Collection<int, Component>  $components
+     * @param  Collection<int, Loadbalancer>  $items
      */
-    private function pollServiceGroups(Collection $components, WriteInterface $datastore): void
+    private function pollServiceGroups(Collection $items, WriteInterface $datastore): void
     {
         $rows = SnmpQuery::numericIndex()->walk([
             'A10-AX-MIB::axServiceGroupStatPktsIn',
@@ -446,17 +449,18 @@ class Acos extends OS implements LoadBalancerDiscovery, LoadBalancerPolling
 
         $rrdDef = $this->trafficRrdDefinition();
 
-        foreach ($components as $component) {
-            $row = $rows[(string) $component->getPref('UID')] ?? null;
+        foreach ($items as $item) {
+            $row = $rows[$item->lb_index] ?? null;
             if ($row === null) {
                 continue;
             }
 
-            $this->applyPolledStatus($component, $this->serviceGroupStatus(
+            $this->applyStatus($item, $this->serviceGroupStatus(
                 $row['A10-AX-MIB::axServiceGroupStatDisplayStatus'] ?? null,
             ));
 
-            $this->writeMetric($datastore, $component, $rrdDef, [
+            $hash = $item->hash();
+            $this->writeMetric($datastore, 'acos-slb-pool', $item->name, $hash, $rrdDef, [
                 'pktsin' => $row['A10-AX-MIB::axServiceGroupStatPktsIn'] ?? null,
                 'pktsout' => $row['A10-AX-MIB::axServiceGroupStatPktsOut'] ?? null,
                 'bytesin' => $row['A10-AX-MIB::axServiceGroupStatBytesIn'] ?? null,
@@ -466,7 +470,7 @@ class Acos extends OS implements LoadBalancerDiscovery, LoadBalancerPolling
                 'peakconns' => $row['A10-AX-MIB::axServiceGroupStatPeakConns'] ?? null,
             ]);
 
-            $this->writeL7Metric($datastore, $component, [
+            $this->writeL7Metric($datastore, 'acos-slb-pool', $item->name, $hash, [
                 'l7reqs' => $row['A10-AX-MIB::axServiceGroupStatTotalL7Reqs'] ?? null,
                 'l7succreqs' => $row['A10-AX-MIB::axServiceGroupStatTotalSuccL7Reqs'] ?? null,
                 'l7currreqs' => $row['A10-AX-MIB::axServiceGroupStatTotalCurrL7Reqs'] ?? null,
@@ -475,9 +479,9 @@ class Acos extends OS implements LoadBalancerDiscovery, LoadBalancerPolling
     }
 
     /**
-     * @param  Collection<int, Component>  $components
+     * @param  Collection<int, Loadbalancer>  $items
      */
-    private function pollServiceGroupMembers(Collection $components, WriteInterface $datastore): void
+    private function pollServiceGroupMembers(Collection $items, WriteInterface $datastore): void
     {
         $rows = SnmpQuery::numericIndex()->walk([
             'A10-AX-MIB::axServiceGroupMemberStatPktsIn',
@@ -494,18 +498,19 @@ class Acos extends OS implements LoadBalancerDiscovery, LoadBalancerPolling
         $rrdDef = $this->trafficRrdDefinition()
             ->addDataset('responsetime', 'GAUGE', 0);
 
-        foreach ($components as $component) {
-            $row = $rows[(string) $component->getPref('UID')] ?? null;
+        foreach ($items as $item) {
+            $row = $rows[$item->lb_index] ?? null;
             if ($row === null) {
                 continue;
             }
 
-            $this->applyPolledStatus($component, $this->memberOrServerStatus(
+            $this->applyStatus($item, $this->memberOrServerStatus(
                 $row['A10-AX-MIB::axServerPortStatusInServiceGroupMemberStat'] ?? null,
                 'Pool Member',
             ));
 
-            $this->writeMetric($datastore, $component, $rrdDef, [
+            $label = "{$item->name}:{$item->port}";
+            $this->writeMetric($datastore, 'acos-slb-member', $label, $item->hash(), $rrdDef, [
                 'pktsin' => $row['A10-AX-MIB::axServiceGroupMemberStatPktsIn'] ?? null,
                 'pktsout' => $row['A10-AX-MIB::axServiceGroupMemberStatPktsOut'] ?? null,
                 'bytesin' => $row['A10-AX-MIB::axServiceGroupMemberStatBytesIn'] ?? null,
@@ -519,9 +524,9 @@ class Acos extends OS implements LoadBalancerDiscovery, LoadBalancerPolling
     }
 
     /**
-     * @param  Collection<int, Component>  $components
+     * @param  Collection<int, Loadbalancer>  $items
      */
-    private function pollRealServers(Collection $components, WriteInterface $datastore): void
+    private function pollRealServers(Collection $items, WriteInterface $datastore): void
     {
         $rows = SnmpQuery::numericIndex()->walk([
             'A10-AX-MIB::axServerStatServerPktsIn',
@@ -539,18 +544,19 @@ class Acos extends OS implements LoadBalancerDiscovery, LoadBalancerPolling
 
         $rrdDef = $this->trafficRrdDefinition();
 
-        foreach ($components as $component) {
-            $row = $rows[(string) $component->getPref('UID')] ?? null;
+        foreach ($items as $item) {
+            $row = $rows[$item->lb_index] ?? null;
             if ($row === null) {
                 continue;
             }
 
-            $this->applyPolledStatus($component, $this->memberOrServerStatus(
+            $this->applyStatus($item, $this->memberOrServerStatus(
                 $row['A10-AX-MIB::axServerStatServerStatus'] ?? null,
                 'Real Server',
             ));
 
-            $this->writeMetric($datastore, $component, $rrdDef, [
+            $hash = $item->hash();
+            $this->writeMetric($datastore, 'acos-slb-server', $item->name, $hash, $rrdDef, [
                 'pktsin' => $row['A10-AX-MIB::axServerStatServerPktsIn'] ?? null,
                 'pktsout' => $row['A10-AX-MIB::axServerStatServerPktsOut'] ?? null,
                 'bytesin' => $row['A10-AX-MIB::axServerStatServerBytesIn'] ?? null,
@@ -560,7 +566,7 @@ class Acos extends OS implements LoadBalancerDiscovery, LoadBalancerPolling
                 'peakconns' => $row['A10-AX-MIB::axServerStatServerPeakConns'] ?? null,
             ]);
 
-            $this->writeL7Metric($datastore, $component, [
+            $this->writeL7Metric($datastore, 'acos-slb-server', $item->name, $hash, [
                 'l7reqs' => $row['A10-AX-MIB::axServerStatServerTotalL7Reqs'] ?? null,
                 'l7succreqs' => $row['A10-AX-MIB::axServerStatServerTotalSuccL7Reqs'] ?? null,
                 'l7currreqs' => $row['A10-AX-MIB::axServerStatServerTotalCurrL7Reqs'] ?? null,
@@ -583,18 +589,20 @@ class Acos extends OS implements LoadBalancerDiscovery, LoadBalancerPolling
     /**
      * @param  array<string, scalar|null>  $fields
      */
-    private function writeMetric(WriteInterface $datastore, Component $component, RrdDefinition $rrdDef, array $fields): void
-    {
-        $type = (string) $component->type;
-        $label = (string) $component->label;
-        $hash = (string) $component->getPref('hash');
-
-        $datastore->write($type, $fields, [
-            'type' => $type,
+    private function writeMetric(
+        WriteInterface $datastore,
+        string $legacyType,
+        string $label,
+        string $hash,
+        RrdDefinition $rrdDef,
+        array $fields,
+    ): void {
+        $datastore->write($legacyType, $fields, [
+            'type' => $legacyType,
             'hash' => $hash,
             'label' => $label,
         ], [
-            'rrd_name' => [$type, $label, $hash],
+            'rrd_name' => [$legacyType, $label, $hash],
             'rrd_def' => $rrdDef,
         ]);
     }
@@ -602,88 +610,57 @@ class Acos extends OS implements LoadBalancerDiscovery, LoadBalancerPolling
     /**
      * @param  array<string, scalar|null>  $fields
      */
-    private function writeL7Metric(WriteInterface $datastore, Component $component, array $fields): void
-    {
-        $type = (string) $component->type;
-        $label = (string) $component->label;
-        $hash = (string) $component->getPref('hash');
-
+    private function writeL7Metric(
+        WriteInterface $datastore,
+        string $legacyType,
+        string $label,
+        string $hash,
+        array $fields,
+    ): void {
         $rrdDef = RrdDefinition::make()
             ->addDataset('l7reqs', 'COUNTER', 0)
             ->addDataset('l7succreqs', 'COUNTER', 0)
             ->addDataset('l7currreqs', 'GAUGE', 0);
 
-        $datastore->write("$type-l7", $fields, [
-            'type' => "$type-l7",
+        $datastore->write("$legacyType-l7", $fields, [
+            'type' => "$legacyType-l7",
             'hash' => $hash,
             'label' => $label,
         ], [
-            'rrd_name' => [$type, 'l7', $label, $hash],
+            'rrd_name' => [$legacyType, 'l7', $label, $hash],
             'rrd_def' => $rrdDef,
         ]);
     }
 
     /**
-     * @param  array<string, mixed>  $prefs
-     * @param  array{int, string}|null  $statusResult
+     * @param  array<string, mixed>  $attributes
+     * @param  array{LoadBalancerStatus, string|null}|null  $statusResult
      */
-    private function makeComponent(string $type, string $label, array $prefs, ?array $statusResult): Component
+    private function makeLoadbalancer(array $attributes, ?array $statusResult): Loadbalancer
     {
-        $attributes = [
-            'type' => $type,
-            'label' => $label,
-        ];
         if ($statusResult !== null) {
-            [$attributes['status'], $attributes['error']] = $statusResult;
+            [$attributes['status'], $attributes['status_message']] = $statusResult;
         }
 
-        $component = new Component($attributes);
-        $component->setPrefs($prefs);
-
-        return $component;
+        return new Loadbalancer($attributes);
     }
 
     /**
-     * @param  array{int, string}|null  $statusResult
+     * @param  array{LoadBalancerStatus, string|null}|null  $statusResult
      */
-    private function applyPolledStatus(Component $component, ?array $statusResult): void
+    private function applyStatus(Loadbalancer $item, ?array $statusResult): void
     {
         if ($statusResult === null) {
             return;
         }
 
-        $oldStatus = (int) $component->status;
-        [$newStatus, $error] = $statusResult;
-        $component->status = $newStatus;
-        $component->error = $error;
-
-        if ($oldStatus === $newStatus) {
-            return;
-        }
-
-        $what = match ($component->type) {
-            'acos-slb-vs' => "Virtual Server '{$component->label}' ({$component->getPref('address', '')})",
-            'acos-slb-vport' => "Virtual Service '{$component->label}'",
-            'acos-slb-pool' => "Service Group '{$component->label}'",
-            'acos-slb-member' => "Pool Member '{$component->getPref('servername', '')}:{$component->getPref('port', '')}' in Service Group '{$component->getPref('poolname', '')}'",
-            'acos-slb-server' => "Real Server '{$component->label}' ({$component->getPref('address', '')})",
-            default => "Component '{$component->label}'",
-        };
-
-        $severity = match ($newStatus) {
-            2 => Severity::Error,
-            1 => Severity::Warning,
-            default => Severity::Ok,
-        };
-        $state = $newStatus === 0 ? 'Ok' : $error;
-
-        Eventlog::log("Component $component->id: $what is now: $state", $this->getDeviceId(), 'acos-slb', $severity, $component->id);
+        [$item->status, $item->status_message] = $statusResult;
     }
 
     /**
      * axVirtualServerStatStatus: 1=up, 2=down, 3=disabled; displayStatus: 3=partialUp.
      *
-     * @return array{int, string}|null
+     * @return array{LoadBalancerStatus, string|null}|null
      */
     private function virtualServerStatus(?string $status, ?string $displayStatus): ?array
     {
@@ -691,22 +668,22 @@ class Acos extends OS implements LoadBalancerDiscovery, LoadBalancerPolling
             return null;
         }
         if ((int) $status === 2) {
-            return [2, 'Virtual Server is Down'];
+            return [LoadBalancerStatus::Error, 'Virtual Server is Down'];
         }
         if ((int) $status === 3) {
-            return [1, 'Virtual Server is Disabled'];
+            return [LoadBalancerStatus::Disabled, 'Virtual Server is Disabled'];
         }
         if ($displayStatus !== null && (int) $displayStatus === 3) {
-            return [1, 'Virtual Server is partially up'];
+            return [LoadBalancerStatus::Warning, 'Virtual Server is partially up'];
         }
 
-        return [0, ''];
+        return [LoadBalancerStatus::Ok, null];
     }
 
     /**
      * axVirtualServerStatPortStatus: 1=up, 2=down, 3=disabled.
      *
-     * @return array{int, string}|null
+     * @return array{LoadBalancerStatus, string|null}|null
      */
     private function virtualServerPortStatus(?string $status): ?array
     {
@@ -715,16 +692,16 @@ class Acos extends OS implements LoadBalancerDiscovery, LoadBalancerPolling
         }
 
         return match ((int) $status) {
-            2 => [2, 'Virtual Server Port is Down'],
-            3 => [1, 'Virtual Server Port is Disabled'],
-            default => [0, ''],
+            2 => [LoadBalancerStatus::Error, 'Virtual Server Port is Down'],
+            3 => [LoadBalancerStatus::Disabled, 'Virtual Server Port is Disabled'],
+            default => [LoadBalancerStatus::Ok, null],
         };
     }
 
     /**
      * axServiceGroupStatDisplayStatus: 1=AllUp, 2=FunctionalUp, 3=PartialUp, 4=Stopped.
      *
-     * @return array{int, string}|null
+     * @return array{LoadBalancerStatus, string|null}|null
      */
     private function serviceGroupStatus(?string $displayStatus): ?array
     {
@@ -733,16 +710,16 @@ class Acos extends OS implements LoadBalancerDiscovery, LoadBalancerPolling
         }
 
         return match ((int) $displayStatus) {
-            4 => [2, 'Service Group is Stopped (no members up)'],
-            3 => [1, 'Service Group is only Partially Up'],
-            default => [0, ''],
+            4 => [LoadBalancerStatus::Error, 'Service Group is Stopped (no members up)'],
+            3 => [LoadBalancerStatus::Warning, 'Service Group is only Partially Up'],
+            default => [LoadBalancerStatus::Ok, null],
         };
     }
 
     /**
      * axServerPortStatusInServiceGroupMemberStat / axServerStatServerStatus: 0=disabled, 1=up, 2=down.
      *
-     * @return array{int, string}|null
+     * @return array{LoadBalancerStatus, string|null}|null
      */
     private function memberOrServerStatus(?string $status, string $label): ?array
     {
@@ -751,9 +728,9 @@ class Acos extends OS implements LoadBalancerDiscovery, LoadBalancerPolling
         }
 
         return match ((int) $status) {
-            2 => [2, "$label is Down"],
-            0 => [1, "$label is Disabled"],
-            default => [0, ''],
+            2 => [LoadBalancerStatus::Error, "$label is Down"],
+            0 => [LoadBalancerStatus::Disabled, "$label is Disabled"],
+            default => [LoadBalancerStatus::Ok, null],
         };
     }
 }

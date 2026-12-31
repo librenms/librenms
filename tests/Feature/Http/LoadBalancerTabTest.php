@@ -4,15 +4,16 @@ declare(strict_types=1);
 
 namespace LibreNMS\Tests\Feature\Http;
 
-use App\Models\Component;
-use App\Models\ComponentPref;
 use App\Models\Device;
+use App\Models\Loadbalancer;
 use App\Models\LoadbalancerRserver;
 use App\Models\LoadbalancerVserver;
 use App\Models\NetscalerVserver;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
+use LibreNMS\Enum\LoadBalancerStatus;
+use LibreNMS\Enum\LoadBalancerType;
 use LibreNMS\Tests\TestCase;
 use Spatie\Permission\Models\Role;
 
@@ -37,7 +38,7 @@ final class LoadBalancerTabTest extends TestCase
             ->assertOk()
             ->assertDontSee($tabLink, false);
 
-        $this->createComponent($device, 'f5-cert', 'default.crt');
+        $this->createLoadbalancer($device, LoadBalancerType::Certificate, 'default.crt');
         $this->app->forgetScopedInstances(); // a new request, the controller is scoped
 
         $this->actingAs($this->admin())
@@ -49,10 +50,20 @@ final class LoadBalancerTabTest extends TestCase
     public function testF5VirtualServersListLinksDefaultPool(): void
     {
         $device = Device::factory()->create(['os' => 'f5']);
-        $pool = $this->createComponent($device, 'f5-ltm-pool', 'Pool <1>');
-        $this->createComponent($device, 'f5-ltm-vs', 'VS <1>', ['IP' => '192.0.2.1', 'port' => 443, 'pool' => 'Pool <1>'], status: 2, error: 'Offline');
-        $this->createComponent($device, 'f5-ltm-vs', 'VS 2', ['pool' => 'Missing Pool'], status: 1, error: 'Degraded');
-        $this->createComponent($device, 'f5-ltm-vs', 'Disabled VS', disabled: 1);
+        $pool = $this->createLoadbalancer($device, LoadBalancerType::Pool, 'Pool <1>');
+        $this->createLoadbalancer($device, LoadBalancerType::VirtualServer, 'VS <1>', [
+            'address' => '192.0.2.1',
+            'port' => 443,
+            'pool' => 'Pool <1>',
+            'status' => LoadBalancerStatus::Error,
+            'status_message' => 'Offline',
+        ]);
+        $this->createLoadbalancer($device, LoadBalancerType::VirtualServer, 'VS 2', [
+            'pool' => 'Missing Pool',
+            'status' => LoadBalancerStatus::Warning,
+            'status_message' => 'Degraded',
+        ]);
+        $this->createLoadbalancer($device, LoadBalancerType::VirtualServer, 'Disabled VS', ['disabled' => true]);
 
         $response = $this->actingAs($this->admin())
             ->get(route('device.loadbalancer', ['device' => $device]))
@@ -73,7 +84,7 @@ final class LoadBalancerTabTest extends TestCase
     public function testF5VirtualServerRowGraphs(): void
     {
         $device = Device::factory()->create(['os' => 'f5']);
-        $vs = $this->createComponent($device, 'f5-ltm-vs', 'VS 1');
+        $vs = $this->createLoadbalancer($device, LoadBalancerType::VirtualServer, 'VS 1');
 
         $this->actingAs($this->admin())
             ->get(route('device.loadbalancer', ['device' => $device, 'graph' => 'device_bigip_ltm_vs_bytes']))
@@ -90,11 +101,18 @@ final class LoadBalancerTabTest extends TestCase
     public function testF5PoolDetailShowsOnlyItsMembers(): void
     {
         $device = Device::factory()->create(['os' => 'f5']);
-        $pool = $this->createComponent($device, 'f5-ltm-pool', 'Pool 1', ['minup' => 2, 'currentup' => 1, 'minupaction' => 3, 'monitor' => 'http']);
-        $this->createComponent($device, 'f5-ltm-pool', 'Pool 10');
-        // a pool member's label is its pool's name
-        $this->createComponent($device, 'f5-ltm-poolmember', 'Pool 1', ['nodename' => 'Node <A>', 'IP' => '192.0.2.5', 'port' => 80]);
-        $this->createComponent($device, 'f5-ltm-poolmember', 'Pool 10', ['nodename' => 'Other Node']);
+        $pool = $this->createLoadbalancer($device, LoadBalancerType::Pool, 'Pool 1', [
+            'extra' => ['minimum_members' => 2, 'active_members' => 1, 'pool_down_action' => 'Failover', 'monitor' => 'http'],
+        ]);
+        $this->createLoadbalancer($device, LoadBalancerType::Pool, 'Pool 10');
+        $this->createLoadbalancer($device, LoadBalancerType::PoolMember, 'Node <A>', [
+            'pool' => 'Pool 1',
+            'address' => '192.0.2.5',
+            'port' => 80,
+        ]);
+        $this->createLoadbalancer($device, LoadBalancerType::PoolMember, 'Other Node', [
+            'pool' => 'Pool 10',
+        ]);
 
         $this->actingAs($this->admin())
             ->get(route('device.loadbalancer', ['device' => $device, 'type' => 'pools', 'id' => $pool->id]))
@@ -112,16 +130,25 @@ final class LoadBalancerTabTest extends TestCase
     public function testF5PoolMembersSectionLinksPools(): void
     {
         $device = Device::factory()->create(['os' => 'f5']);
-        $pool = $this->createComponent($device, 'f5-ltm-pool', 'Pool 1');
-        $this->createComponent($device, 'f5-ltm-poolmember', 'Pool 1', ['nodename' => 'Node A', 'IP' => '192.0.2.5', 'port' => 80], status: 2, error: 'Offline');
-        $this->createComponent($device, 'f5-ltm-poolmember', 'Pool 1', ['nodename' => '', 'IP' => '192.0.2.6', 'port' => 80]);
+        $pool = $this->createLoadbalancer($device, LoadBalancerType::Pool, 'Pool 1');
+        $this->createLoadbalancer($device, LoadBalancerType::PoolMember, 'Node A', [
+            'pool' => 'Pool 1',
+            'address' => '192.0.2.5',
+            'port' => 80,
+            'status' => LoadBalancerStatus::Error,
+            'status_message' => 'Offline',
+        ]);
+        $this->createLoadbalancer($device, LoadBalancerType::PoolMember, 'Pool 1', [
+            'pool' => 'Pool 1',
+            'address' => '192.0.2.6',
+            'port' => 80,
+        ]);
 
         $response = $this->actingAs($this->admin())
             ->get(route('device.loadbalancer', ['device' => $device, 'type' => 'pool-members']))
             ->assertOk()
             ->assertSee('Pool Members (2)')
             ->assertSee('Node A')
-            // members without a node name are named after their pool
             ->assertSeeInOrder(['192.0.2.6:80', 'type=pools'], false)
             ->assertSee('>Pool 1</a></td>', false)
             ->assertSee('type=pools&amp;id=' . $pool->id, false);
@@ -132,7 +159,7 @@ final class LoadBalancerTabTest extends TestCase
     public function testF5SectionWithoutDetailsShowsItemGraphs(): void
     {
         $device = Device::factory()->create(['os' => 'f5']);
-        $wide = $this->createComponent($device, 'f5-gtm-wide', 'www.example.com');
+        $wide = $this->createLoadbalancer($device, LoadBalancerType::WideIp, 'www.example.com');
 
         $this->actingAs($this->admin())
             ->get(route('device.loadbalancer', ['device' => $device]))
@@ -235,7 +262,7 @@ final class LoadBalancerTabTest extends TestCase
     public function testSectionCountsAreQueriedOnce(): void
     {
         $device = Device::factory()->create(['os' => 'f5']);
-        $this->createComponent($device, 'f5-ltm-vs', 'VS 1');
+        $this->createLoadbalancer($device, LoadBalancerType::VirtualServer, 'VS 1');
 
         DB::enableQueryLog();
         $this->actingAs($this->admin())
@@ -269,7 +296,7 @@ final class LoadBalancerTabTest extends TestCase
     public function testUserWithoutAccessIsForbidden(): void
     {
         $device = Device::factory()->create(['os' => 'f5']);
-        $this->createComponent($device, 'f5-ltm-vs', 'VS 1');
+        $this->createLoadbalancer($device, LoadBalancerType::VirtualServer, 'VS 1');
 
         $this->actingAs(User::factory()->create(['enabled' => 1]))
             ->get(route('device.loadbalancer', ['device' => $device]))
@@ -326,12 +353,28 @@ final class LoadBalancerTabTest extends TestCase
     public function testAcosSectionsListSlbObjects(): void
     {
         $device = Device::factory()->create(['os' => 'acos']);
-        $vs = $this->createComponent($device, 'acos-slb-vs', 'vs <web>', ['address' => '10.0.0.10'], status: 2, error: 'Virtual Server is Down');
-        $pool = $this->createComponent($device, 'acos-slb-pool', 'sg-web');
-        $this->createComponent($device, 'acos-slb-vport', 'vs <web>:80', ['vsname' => 'vs <web>', 'address' => '10.0.0.10', 'port' => 80, 'servicegroup' => 'sg-web']);
-        $this->createComponent($device, 'acos-slb-member', 'web1:80', ['poolname' => 'sg-web', 'servername' => 'web1', 'port' => 80, 'priority' => 1]);
-        $this->createComponent($device, 'acos-slb-server', 'web1', ['address' => '10.1.0.1', 'healthmonitor' => 'ping']);
-        $this->createComponent($device, 'acos-slb-vs', 'Disabled VS', disabled: 1);
+        $vs = $this->createLoadbalancer($device, LoadBalancerType::VirtualServer, 'vs <web>', [
+            'address' => '10.0.0.10',
+            'status' => LoadBalancerStatus::Error,
+            'status_message' => 'Virtual Server is Down',
+        ]);
+        $pool = $this->createLoadbalancer($device, LoadBalancerType::Pool, 'sg-web');
+        $this->createLoadbalancer($device, LoadBalancerType::VirtualService, 'vs <web>:80', [
+            'address' => '10.0.0.10',
+            'port' => 80,
+            'pool' => 'sg-web',
+            'extra' => ['vs_name' => 'vs <web>'],
+        ]);
+        $this->createLoadbalancer($device, LoadBalancerType::PoolMember, 'web1', [
+            'port' => 80,
+            'pool' => 'sg-web',
+            'extra' => ['priority' => 1],
+        ]);
+        $this->createLoadbalancer($device, LoadBalancerType::RealServer, 'web1', [
+            'address' => '10.1.0.1',
+            'extra' => ['health_monitor' => 'ping'],
+        ]);
+        $this->createLoadbalancer($device, LoadBalancerType::VirtualServer, 'Disabled VS', ['disabled' => true]);
 
         $response = $this->actingAs($this->admin())
             ->get(route('device.loadbalancer', ['device' => $device]))
@@ -368,11 +411,20 @@ final class LoadBalancerTabTest extends TestCase
     public function testAcosPoolDetailShowsOnlyItsMembers(): void
     {
         $device = Device::factory()->create(['os' => 'acos']);
-        $pool = $this->createComponent($device, 'acos-slb-pool', 'sg-web');
-        $this->createComponent($device, 'acos-slb-pool', 'sg-web2');
-        $this->createComponent($device, 'acos-slb-server', 'web1', ['address' => '10.1.0.1']);
-        $this->createComponent($device, 'acos-slb-member', 'web1:80', ['poolname' => 'sg-web', 'servername' => 'web1', 'port' => 80, 'priority' => 2], status: 2, error: 'Pool Member is Down');
-        $this->createComponent($device, 'acos-slb-member', 'other:80', ['poolname' => 'sg-web2', 'servername' => 'other', 'port' => 80]);
+        $pool = $this->createLoadbalancer($device, LoadBalancerType::Pool, 'sg-web');
+        $this->createLoadbalancer($device, LoadBalancerType::Pool, 'sg-web2');
+        $this->createLoadbalancer($device, LoadBalancerType::RealServer, 'web1', ['address' => '10.1.0.1']);
+        $this->createLoadbalancer($device, LoadBalancerType::PoolMember, 'web1', [
+            'port' => 80,
+            'pool' => 'sg-web',
+            'status' => LoadBalancerStatus::Error,
+            'status_message' => 'Pool Member is Down',
+            'extra' => ['priority' => 2],
+        ]);
+        $this->createLoadbalancer($device, LoadBalancerType::PoolMember, 'other', [
+            'port' => 80,
+            'pool' => 'sg-web2',
+        ]);
 
         $this->actingAs($this->admin())
             ->get(route('device.loadbalancer', ['device' => $device, 'type' => 'pools', 'id' => $pool->id]))
@@ -386,24 +438,16 @@ final class LoadBalancerTabTest extends TestCase
     }
 
     /**
-     * @param  array<string, mixed>  $prefs
+     * @param  array<string, mixed>  $attributes
      */
-    private function createComponent(Device $device, string $type, string $label, array $prefs = [], int $status = 0, string $error = '', int $disabled = 0): Component
+    private function createLoadbalancer(Device $device, LoadBalancerType $type, string $name, array $attributes = []): Loadbalancer
     {
-        $component = Component::factory()->create([
-            'device_id' => $device->device_id,
+        return Loadbalancer::factory()->for($device)->create($attributes + [
             'type' => $type,
-            'label' => $label,
-            'status' => $status,
-            'error' => $error,
-            'disabled' => $disabled,
+            'name' => $name,
+            'address' => null,
+            'port' => null,
         ]);
-
-        foreach ($prefs as $attribute => $value) {
-            ComponentPref::create(['component' => $component->id, 'attribute' => $attribute, 'value' => $value]);
-        }
-
-        return $component;
     }
 
     /**

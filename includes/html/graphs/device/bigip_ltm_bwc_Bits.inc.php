@@ -12,18 +12,16 @@
  * the source code distribution for details.
  */
 
-$component = new LibreNMS\Component();
-$options = [];
-$options['filter']['type'] = ['=', 'f5-ltm-bwc'];
-$components = $component->getComponents($device['device_id'], $options);
+use App\Models\Loadbalancer;
+use LibreNMS\Enum\LoadBalancerType;
 
-// We only care about our device id.
-$components = $components[$device['device_id']];
+$lb = Loadbalancer::where('device_id', $device['device_id'])
+    ->where('type', LoadBalancerType::BandwidthController)
+    ->find($vars['id'] ?? 0);
 
-// Is the ID we are looking for a valid LTM VS
-if (isset($components[$vars['id']])) {
-    $label = $components[$vars['id']]['label'];
-    $hash = $components[$vars['id']]['hash'];
+if ($lb !== null) {
+    $label = $lb->name;
+    $hash = $lb->hash();
 
     include 'includes/html/graphs/common.inc.php';
     $graph_params->scale_min = 0;

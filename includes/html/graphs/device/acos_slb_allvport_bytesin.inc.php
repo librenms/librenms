@@ -13,11 +13,14 @@
 // With ~1000s of Virtual Server Ports, one line per port is unreadable and
 // burns through the colour palette many times over, so this sums every
 // port's bytesin into a single total line instead of plotting each separately.
-$component = new LibreNMS\Component();
-$options = [];
-$options['filter']['type'] = ['=', 'acos-slb-vport'];
-$components = $component->getComponents($device['device_id'], $options);
-$components = $components[$device['device_id']] ?? [];
+use App\Models\Loadbalancer;
+use LibreNMS\Enum\LoadBalancerType;
+
+$items = Loadbalancer::where('device_id', $device['device_id'])
+    ->where('type', LoadBalancerType::VirtualService)
+    ->where('disabled', false)
+    ->orderBy('name')
+    ->get();
 
 include 'includes/html/graphs/common.inc.php';
 $graph_params->scale_min = 0;
@@ -26,10 +29,8 @@ $rrd_options[] = 'COMMENT:ACOS SLB Virtual Services - Total Bytes In\\n';
 
 $defs = [];
 $i = 0;
-foreach ($components as $comp) {
-    $label = $comp['label'];
-    $hash = $comp['hash'];
-    $rrd_filename = Rrd::name($device['hostname'], [$comp['type'], $label, $hash]);
+foreach ($items as $lb) {
+    $rrd_filename = Rrd::name($device['hostname'], ['acos-slb-vport', $lb->name, $lb->hash()]);
     if (Rrd::checkRrdExists($rrd_filename)) {
         $rrd_options[] = 'DEF:DS' . $i . '=' . $rrd_filename . ':bytesin:AVERAGE';
         $defs[] = 'DS' . $i;

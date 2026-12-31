@@ -1,10 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * AcosSource.php
  *
- * Reads the A10 ACOS SLB components (see LibreNMS\OS\Acos)
- * as load balancer sections. ACOS calls pools "Service Groups".
+ * Reads A10 ACOS SLB objects from the loadbalancers table as load balancer sections.
+ * ACOS calls pools "Service Groups".
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -24,22 +26,11 @@
 
 namespace App\Http\Controllers\Device\Tabs\LoadBalancer;
 
-use App\Http\Controllers\Device\Tabs\LoadBalancer\Data\LoadBalancerItem;
-use App\Models\Component;
-use App\Models\Device;
-use Illuminate\Support\Collection;
-use LibreNMS\Enum\Severity;
+use App\Models\Loadbalancer;
+use LibreNMS\Enum\LoadBalancerType;
 
-class AcosSource implements LoadBalancerSource
+class AcosSource extends TableLoadBalancerSource
 {
-    private const array TYPES = [
-        'virtual-servers' => 'acos-slb-vs',
-        'virtual-services' => 'acos-slb-vport',
-        'pools' => 'acos-slb-pool',
-        'pool-members' => 'acos-slb-member',
-        'real-servers' => 'acos-slb-server',
-    ];
-
     private const array SECTION_GRAPHS = [
         'virtual-servers' => [
             'device_acos_slb_allvs_curconns' => 'Current Connections',
@@ -76,37 +67,8 @@ class AcosSource implements LoadBalancerSource
         ],
     ];
 
-    /** @var array<string, int>|null */
-    private ?array $counts = null;
-
-    /** @var array<string, int>|null pool ids by name */
-    private ?array $poolIds = null;
-
     /** @var array<string, string>|null real server addresses by name */
     private ?array $serverAddresses = null;
-
-    public function __construct(private readonly Device $device)
-    {
-    }
-
-    public function counts(): array
-    {
-        if ($this->counts !== null) {
-            return $this->counts;
-        }
-
-        $counts = $this->device->components()
-            ->whereIn('type', self::TYPES)
-            ->where('disabled', 0)
-            ->groupBy('type')
-            ->selectRaw('type, count(*) as total')
-            ->pluck('total', 'type');
-
-        return $this->counts = collect(self::TYPES)
-            ->map(fn (string $type): int => (int) ($counts[$type] ?? 0))
-            ->filter()
-            ->all();
-    }
 
     public function columns(LoadBalancerSection $section): array
     {
@@ -115,39 +77,6 @@ class AcosSource implements LoadBalancerSource
             LoadBalancerSection::RealServers => ['health_monitor' => __('Health Monitor')],
             default => [],
         };
-    }
-
-    public function items(LoadBalancerSection $section): Collection
-    {
-        if (! isset(self::TYPES[$section->value])) {
-            return new Collection;
-        }
-
-        return $this->components(self::TYPES[$section->value])
-            ->map(function (Component $component) use ($section): LoadBalancerItem {
-                /** @var array<string, string> $prefs */
-                $prefs = $component->prefs->pluck('value', 'attribute')->all();
-
-                return new LoadBalancerItem(...$this->sectionFields($section, $prefs) + [
-                    'id' => $component->id,
-                    'name' => (string) $component->label,
-                    'severity' => match ((int) $component->status) {
-                        0 => Severity::Ok,
-                        1 => Severity::Warning,
-                        default => Severity::Error,
-                    },
-                    'status' => $component->status ? ($component->error ?: __('Error')) : __('Ok'),
-                ]);
-            });
-    }
-
-    public function members(LoadBalancerSection $section, LoadBalancerItem $item): Collection
-    {
-        if ($section !== LoadBalancerSection::Pools) {
-            return new Collection;
-        }
-
-        return $this->items(LoadBalancerSection::PoolMembers)->where('pool', $item->name);
     }
 
     public function sectionGraphs(LoadBalancerSection $section): array
@@ -160,45 +89,41 @@ class AcosSource implements LoadBalancerSource
         return self::ITEM_GRAPHS[$section->value] ?? [];
     }
 
-    /**
-     * The section specific LoadBalancerItem arguments
-     *
-     * @param  array<string, string>  $prefs
-     * @return array<string, mixed>
-     */
-    private function sectionFields(LoadBalancerSection $section, array $prefs): array
+    protected function types(): array
+    {
+        return [
+            LoadBalancerType::VirtualServer,
+            LoadBalancerType::VirtualService,
+            LoadBalancerType::Pool,
+            LoadBalancerType::PoolMember,
+            LoadBalancerType::RealServer,
+        ];
+    }
+
+    protected function sectionFields(LoadBalancerSection $section, Loadbalancer $record): array
     {
         return match ($section) {
             LoadBalancerSection::VirtualServers => [
-                'address' => $prefs['address'] ?? null,
+                'address' => $record->address,
             ],
             LoadBalancerSection::VirtualServices => [
-                'address' => isset($prefs['address']) ? $prefs['address'] . ':' . ($prefs['port'] ?? '') : null,
-                'pool' => ($prefs['servicegroup'] ?? '') ?: null,
-                'poolId' => $this->poolIds()[$prefs['servicegroup'] ?? ''] ?? null,
-                'details' => [__('Virtual Server') => $prefs['vsname'] ?? ''],
+                'address' => $this->formatAddress($record->address, $record->port),
+                'pool' => $record->pool,
+                'poolId' => $this->poolIds()[$record->pool ?? ''] ?? null,
+                'details' => [__('Virtual Server') => (string) $record->extra('vs_name', '')],
             ],
             LoadBalancerSection::PoolMembers => [
-                'name' => $prefs['servername'] ?? '',
-                'address' => isset($this->serverAddresses()[$prefs['servername'] ?? '']) ? $this->serverAddresses()[$prefs['servername']] . ':' . ($prefs['port'] ?? '') : null,
-                'pool' => $prefs['poolname'] ?? null,
-                'poolId' => $this->poolIds()[$prefs['poolname'] ?? ''] ?? null,
-                'columns' => ['priority' => $prefs['priority'] ?? ''],
+                'address' => $this->formatAddress($this->serverAddresses()[$record->name] ?? null, $record->port),
+                'pool' => $record->pool,
+                'poolId' => $this->poolIds()[$record->pool ?? ''] ?? null,
+                'columns' => ['priority' => (string) $record->extra('priority', '')],
             ],
             LoadBalancerSection::RealServers => [
-                'address' => $prefs['address'] ?? null,
-                'columns' => ['health_monitor' => $prefs['healthmonitor'] ?? ''],
+                'address' => $record->address,
+                'columns' => ['health_monitor' => (string) $record->extra('health_monitor', '')],
             ],
             default => [],
         };
-    }
-
-    /**
-     * @return array<string, int>
-     */
-    private function poolIds(): array
-    {
-        return $this->poolIds ??= $this->components(self::TYPES['pools'])->map->label->flip()->all();
     }
 
     /**
@@ -206,26 +131,9 @@ class AcosSource implements LoadBalancerSource
      */
     private function serverAddresses(): array
     {
-        return $this->serverAddresses ??= $this->components(self::TYPES['real-servers'])
-            ->mapWithKeys(fn (Component $component): array => [(string) $component->label => (string) ($component->prefs->pluck('value', 'attribute')['address'] ?? '')])
+        return $this->serverAddresses ??= $this->records(LoadBalancerType::RealServer)
+            ->mapWithKeys(fn (Loadbalancer $record): array => [$record->name => (string) ($record->address ?? '')])
             ->filter()
             ->all();
-    }
-
-    /**
-     * Enabled components of a type with their prefs, keyed by id
-     *
-     * @return Collection<int, Component>
-     */
-    private function components(string $type): Collection
-    {
-        return $this->device->components()
-            ->where('type', $type)
-            ->where('disabled', 0)
-            ->with('prefs')
-            ->orderBy('label')
-            ->get()
-            ->keyBy('id')
-            ->toBase();
     }
 }

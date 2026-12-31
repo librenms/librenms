@@ -165,6 +165,7 @@ class DeviceObserver
         $device->isisAdjacencies()->delete();
         $device->links()->delete();
         $device->remoteLinks()->delete();
+        $device->loadbalancers()->delete();
         $device->macs()->delete();
         $device->mefInfo()->delete();
         $device->mempools()->delete();

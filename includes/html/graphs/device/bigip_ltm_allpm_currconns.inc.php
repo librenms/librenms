@@ -12,23 +12,18 @@
  * the source code distribution for details.
  */
 
-$component = new LibreNMS\Component();
-$components = $component->getComponents($device['device_id']);
+use App\Models\Loadbalancer;
+use LibreNMS\Enum\LoadBalancerType;
 
-// We only care about our device id.
-$components = $components[$device['device_id']];
-
-// We extracted all the components for this device, now lets only get the LTM ones.
-$keep = [];
-$types = ['f5-ltm-pool', 'f5-ltm-poolmember'];
-foreach ($components as $k => $v) {
-    foreach ($types as $type) {
-        if ($v['type'] == $type) {
-            $keep[$k] = $v;
-        }
-    }
-}
-$components = $keep;
+$pool = Loadbalancer::where('device_id', $device['device_id'])
+    ->where('type', LoadBalancerType::Pool)
+    ->find($vars['id'] ?? 0);
+$members = $pool ? Loadbalancer::where('device_id', $device['device_id'])
+    ->where('type', LoadBalancerType::PoolMember)
+    ->where('pool', $pool->name)
+    ->where('disabled', false)
+    ->orderBy('name')
+    ->get() : collect();
 
 include 'includes/html/graphs/common.inc.php';
 $graph_params->scale_min = 0;
@@ -39,21 +34,9 @@ $count = 0;
 d_echo('<pre>');
 
 // Is the ID we are looking for a valid LTM VS Pool
-if ($components[$vars['id']]['type'] == 'f5-ltm-pool') {
-    $parent = $components[$vars['id']]['UID'];
-
-    // Find all pool members
-    foreach ($components as $comp) {
-        if ($comp['type'] != 'f5-ltm-poolmember') {
-            continue;
-        }
-        if (! strstr((string) $comp['UID'], (string) $parent)) {
-            continue;
-        }
-
-        $label = $comp['label'];
-        $hash = $comp['hash'];
-        $rrd_filename = Rrd::name($device['hostname'], [$comp['type'], $label, $hash, 'currconns']);
+foreach ($members as $member) {
+    $label = $member->name;
+    $rrd_filename = Rrd::name($device['hostname'], ['f5-ltm-poolmember', (string) ($member->pool ?: $member->name), $member->hash(), 'currconns']);
         if (Rrd::checkRrdExists($rrd_filename)) {
             d_echo("\n  Adding PM: " . $label . "\t+ added to the graph");
 
@@ -72,5 +55,4 @@ if ($components[$vars['id']]['type'] == 'f5-ltm-pool') {
             $count++;
         }
     } // End Foreach
-}
 d_echo('</pre>');

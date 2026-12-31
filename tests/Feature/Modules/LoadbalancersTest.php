@@ -5,12 +5,10 @@ declare(strict_types=1);
 namespace LibreNMS\Tests\Feature\Modules;
 
 use App\Facades\DeviceCache;
-use App\Models\Component;
-use App\Models\ComponentPref;
-use App\Models\ComponentStatusLog;
 use App\Models\Device;
 use App\Models\DevicePollingMethod;
 use App\Models\Eventlog;
+use App\Models\Loadbalancer;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Arr;
@@ -18,6 +16,8 @@ use Illuminate\Support\Str;
 use LibreNMS\Data\Source\Snmp\SnmpBackendInterface;
 use LibreNMS\Data\Source\Snmp\SnmpQueryBuilder;
 use LibreNMS\Data\Source\Snmp\SnmpResponse;
+use LibreNMS\Enum\LoadBalancerStatus;
+use LibreNMS\Enum\LoadBalancerType;
 use LibreNMS\Enum\Severity;
 use LibreNMS\Interfaces\Data\WriteInterface;
 use LibreNMS\Modules\Loadbalancers;
@@ -38,21 +38,14 @@ final class LoadbalancersTest extends DBTestCase
         $this->assertFalse($module->shouldPoll($os));
         $this->assertFalse($module->dataExists($os->getDevice()));
         $this->assertSame(0, $module->cleanup($os->getDevice()));
-        $this->assertNull($module->dump($os->getDevice(), 'discovery'));
     }
 
-    public function testDiscoveryReconcilesComponentsAndProtectsUnrelatedTypes(): void
+    public function testDiscoverySyncsRowsAndPreservesUserFlags(): void
     {
         $os = $this->os('f5');
         $device = $os->getDevice();
+        $otherDeviceLb = Loadbalancer::factory()->for(Device::factory())->create();
         $module = new Loadbalancers;
-
-        // Unrelated component from another module must remain untouched by discovery and cleanup
-        $ntpComponent = Component::factory()->create([
-            'device_id' => $device->device_id,
-            'type' => 'ntp',
-            'label' => '192.0.2.10',
-        ]);
 
         $this->fakeSnmp([
             'ltmVirtualServName' => [
@@ -81,19 +74,21 @@ final class LoadbalancersTest extends DBTestCase
         $this->assertTrue($module->dataExists($device));
         $this->assertTrue($module->shouldPoll($os));
 
-        $vsA = $device->components()->where('label', '/Common/vs-a')->with('prefs')->sole();
-        $vsB = $device->components()->where('label', '/Common/vs-b')->with('prefs')->sole();
+        $vsA = $device->loadbalancers()->where('name', '/Common/vs-a')->sole();
+        $vsB = $device->loadbalancers()->where('name', '/Common/vs-b')->sole();
 
-        $this->assertSame('160.92.41.216', $vsA->getPref('IP'));
-        $this->assertSame(0, $vsA->status);
-        $this->assertSame('', $vsA->error);
-        $this->assertSame('10.10.14.100', $vsB->getPref('IP'));
-        $this->assertSame(1, $vsB->status);
-        $this->assertSame('One pool member is down', $vsB->error);
-        $this->assertSame([0, 1], ComponentStatusLog::where('component_id', $vsB->id)->orderBy('id')->pluck('status')->all());
+        $this->assertSame('160.92.41.216', $vsA->address);
+        $this->assertSame(443, $vsA->port);
+        $this->assertSame('/Common/pool-a', $vsA->pool);
+        $this->assertSame(LoadBalancerStatus::Ok, $vsA->status);
+        $this->assertNull($vsA->status_message);
+
+        $this->assertSame('10.10.14.100', $vsB->address);
+        $this->assertSame(LoadBalancerStatus::Warning, $vsB->status);
+        $this->assertSame('One pool member is down', $vsB->status_message);
 
         // User disables and ignores vs-a; subsequent discovery must preserve both flags and delete removed vs-b
-        $vsA->update(['disabled' => 1, 'ignore' => 1]);
+        $vsA->update(['disabled' => true, 'ignore' => true]);
 
         $this->fakeSnmp([
             'ltmVirtualServName' => [
@@ -110,36 +105,31 @@ final class LoadbalancersTest extends DBTestCase
 
         $module->discover($os);
 
-        $vsA->refresh()->load('prefs');
-        $this->assertSame('/Common/vs-a-renamed', $vsA->label);
-        $this->assertSame('8443', $vsA->getPref('port'));
-        $this->assertSame(2, $vsA->status);
-        $this->assertSame('All pool members are down', $vsA->error);
-        $this->assertSame(1, $vsA->disabled);
-        $this->assertSame(1, $vsA->ignore);
+        $vsA->refresh();
+        $this->assertSame('/Common/vs-a-renamed', $vsA->name);
+        $this->assertSame(8443, $vsA->port);
+        $this->assertSame(LoadBalancerStatus::Error, $vsA->status);
+        $this->assertSame('All pool members are down', $vsA->status_message);
+        $this->assertTrue($vsA->disabled);
+        $this->assertTrue($vsA->ignore);
         $this->assertModelMissing($vsB);
-        $this->assertFalse(ComponentPref::where('component', $vsB->id)->exists());
-        $this->assertFalse($module->shouldPoll($os), 'Disabled components should not trigger polling');
+        $this->assertFalse($module->shouldPoll($os), 'Disabled rows should not trigger polling');
 
         $this->assertSame(1, $module->cleanup($device));
-        $this->assertModelExists($ntpComponent);
+        $this->assertModelExists($otherDeviceLb);
     }
 
-    public function testSnmpConnectionErrorPreservesExistingComponentsDuringDiscoveryAndPolling(): void
+    public function testSnmpConnectionErrorPreservesExistingRowsDuringDiscoveryAndPolling(): void
     {
         $os = $this->os('f5');
-        $device = $os->getDevice();
         $module = new Loadbalancers;
 
-        $vs = Component::factory()->create([
-            'device_id' => $device->device_id,
-            'type' => 'f5-ltm-vs',
-            'label' => '/Common/vs-1',
-            'status' => 0,
-            'error' => '',
+        $vs = Loadbalancer::factory()->for($os->getDevice())->create([
+            'type' => LoadBalancerType::VirtualServer,
+            'lb_index' => '1.65',
+            'name' => '/Common/vs-1',
+            'status' => LoadBalancerStatus::Ok,
         ]);
-        ComponentPref::create(['component' => $vs->id, 'attribute' => 'UID', 'value' => '1.65']);
-        ComponentPref::create(['component' => $vs->id, 'attribute' => 'hash', 'value' => hash('crc32', '1.65')]);
 
         $timeout = new SnmpResponse([], 'Timeout: No Response from udp:192.0.2.1:161', 1);
         $query = Mockery::mock(SnmpQueryBuilder::class);
@@ -154,7 +144,7 @@ final class LoadbalancersTest extends DBTestCase
         $this->assertModelExists($vs);
 
         $module->poll($os, $datastore);
-        $this->assertSame(0, $vs->fresh()->status);
+        $this->assertSame(LoadBalancerStatus::Ok, $vs->fresh()->status);
     }
 
     public function testF5CertificatesDiscoveryAndPollingCalculateExpirationStatus(): void
@@ -176,25 +166,25 @@ final class LoadbalancersTest extends DBTestCase
 
         $module->discover($os);
 
-        $certs = $os->getDevice()->components()->where('type', 'f5-cert')->with('prefs')->get()->keyBy('label');
-        $this->assertSame(0, $certs['/Common/ok.crt']->status);
-        $this->assertSame('60', $certs['/Common/ok.crt']->getPref('daysLeft'));
-        $this->assertSame(1, $certs['/Common/warn.crt']->status);
-        $this->assertSame('WARNING: Certificate is about to expire in 20 days!', $certs['/Common/warn.crt']->error);
-        $this->assertSame(2, $certs['/Common/crit.crt']->status);
-        $this->assertSame('CRITICAL: Certificate is about to expire in 5 days!', $certs['/Common/crit.crt']->error);
-        $this->assertSame(2, $certs['/Common/expired.crt']->status);
-        $this->assertSame('CRITICAL: Certificate is expired!', $certs['/Common/expired.crt']->error);
+        $certs = $os->getDevice()->loadbalancers()->where('type', LoadBalancerType::Certificate)->get()->keyBy('name');
+        $this->assertSame(LoadBalancerStatus::Ok, $certs['/Common/ok.crt']->status);
+        $this->assertSame(60, $certs['/Common/ok.crt']->extra('days_left'));
+        $this->assertSame(LoadBalancerStatus::Warning, $certs['/Common/warn.crt']->status);
+        $this->assertSame('WARNING: Certificate is about to expire in 20 days!', $certs['/Common/warn.crt']->status_message);
+        $this->assertSame(LoadBalancerStatus::Error, $certs['/Common/crit.crt']->status);
+        $this->assertSame('CRITICAL: Certificate is about to expire in 5 days!', $certs['/Common/crit.crt']->status_message);
+        $this->assertSame(LoadBalancerStatus::Error, $certs['/Common/expired.crt']->status);
+        $this->assertSame('CRITICAL: Certificate is expired!', $certs['/Common/expired.crt']->status_message);
 
         // Advance time 45 days so ok.crt enters warning state on poll
         $this->travelTo(Carbon::create(2026, 7, 16, 0, 0, 0, 'UTC'));
         $writes = [];
         $module->poll($os, $this->collectWrites($writes));
 
-        $okCert = $certs['/Common/ok.crt']->fresh()->load('prefs');
-        $this->assertSame(1, $okCert->status);
-        $this->assertSame('15', $okCert->getPref('daysLeft'));
-        $this->assertSame('WARNING: Certificate is about to expire in 15 days!', $okCert->error);
+        $okCert = $certs['/Common/ok.crt']->fresh();
+        $this->assertSame(LoadBalancerStatus::Warning, $okCert->status);
+        $this->assertSame(15, $okCert->extra('days_left'));
+        $this->assertSame('WARNING: Certificate is about to expire in 15 days!', $okCert->status_message);
         $this->assertSame([], $writes);
     }
 
@@ -234,12 +224,11 @@ final class LoadbalancersTest extends DBTestCase
         $writes = [];
         $module->poll($os, $this->collectWrites($writes));
 
-        // Only the VS walk should run; absent cert/bwc/pool/member/gtm walks must be skipped
         $this->assertSame(['ltmVirtualServStatClientPktsIn'], $walkedOids);
 
-        $vs = $os->getDevice()->components()->where('type', 'f5-ltm-vs')->sole();
-        $this->assertSame(1, $vs->status, 'Yellow availability state (2) should map to warning (1)');
-        $this->assertSame('Degraded', $vs->error);
+        $vs = $os->getDevice()->loadbalancers()->where('type', LoadBalancerType::VirtualServer)->sole();
+        $this->assertSame(LoadBalancerStatus::Warning, $vs->status);
+        $this->assertSame('Degraded', $vs->status_message);
 
         $hash = hash('crc32', '1.65');
         $this->assertCount(2, $writes);
@@ -260,7 +249,6 @@ final class LoadbalancersTest extends DBTestCase
         $os = $this->os('f5');
         $module = new Loadbalancers;
 
-        // Provision level 1 (none) skips GTM discovery
         $this->fakeSnmp([
             'sysModuleAllocationProvisionLevel.3.103.116.109' => [
                 'F5-BIGIP-SYSTEM-MIB::sysModuleAllocationProvisionLevel.3.103.116.109' => '1',
@@ -270,9 +258,8 @@ final class LoadbalancersTest extends DBTestCase
             ],
         ]);
         $module->discover($os);
-        $this->assertSame(0, $os->getDevice()->components()->count());
+        $this->assertSame(0, $os->getDevice()->loadbalancers()->count());
 
-        // Provision level 3 (nominal) discovers GTM Wide IPs and Pools
         $this->fakeSnmp([
             'sysModuleAllocationProvisionLevel.3.103.116.109' => [
                 'F5-BIGIP-SYSTEM-MIB::sysModuleAllocationProvisionLevel.3.103.116.109' => '3',
@@ -288,11 +275,11 @@ final class LoadbalancersTest extends DBTestCase
         ]);
         $module->discover($os);
 
-        $wide = $os->getDevice()->components()->where('type', 'f5-gtm-wide')->sole();
-        $pool = $os->getDevice()->components()->where('type', 'f5-gtm-pool')->sole();
-        $this->assertSame('app.example.com', $wide->label);
-        $this->assertSame('pool-app', $pool->label);
-        $this->assertNull($pool->error);
+        $wide = $os->getDevice()->loadbalancers()->where('type', LoadBalancerType::WideIp)->sole();
+        $pool = $os->getDevice()->loadbalancers()->where('type', LoadBalancerType::GslbPool)->sole();
+        $this->assertSame('app.example.com', $wide->name);
+        $this->assertSame('pool-app', $pool->name);
+        $this->assertSame(LoadBalancerStatus::Ok, $pool->status);
 
         $this->fakeSnmp([
             'gtmWideipStatRequests' => [
@@ -312,8 +299,8 @@ final class LoadbalancersTest extends DBTestCase
         $module->poll($os, $this->collectWrites($writes));
 
         $wide->refresh();
-        $this->assertSame(2, $wide->status);
-        $this->assertSame('No active pools', $wide->error);
+        $this->assertSame(LoadBalancerStatus::Error, $wide->status);
+        $this->assertSame('No active pools', $wide->status_message);
         $this->assertCount(2, $writes);
         $this->assertSame(['requests' => '500', 'resolved' => '480', 'dropped' => '20'], $writes[0]['fields']);
         $this->assertSame(['resolved' => '480', 'dropped' => '5'], $writes[1]['fields']);
@@ -363,12 +350,11 @@ final class LoadbalancersTest extends DBTestCase
 
         $module->discover($os);
 
-        $vs = $device->components()->where('type', 'acos-slb-vs')->sole();
-        $server = $device->components()->where('type', 'acos-slb-server')->with('prefs')->sole();
-        $this->assertSame('10', $server->getPref('weight'));
-        $this->assertSame(0, $vs->status);
+        $vs = $device->loadbalancers()->where('type', LoadBalancerType::VirtualServer)->sole();
+        $server = $device->loadbalancers()->where('type', LoadBalancerType::RealServer)->sole();
+        $this->assertSame(10, $server->extra('weight'));
+        $this->assertSame(LoadBalancerStatus::Ok, $vs->status);
 
-        // Poll with VS transitioning to Down (2), member with traffic + responsetime, server with null status (keeps 0)
         $this->fakeSnmp([
             'axVirtualServerStatPktsIn' => [
                 'A10-AX-MIB::axVirtualServerStatPktsIn.1.1' => '10',
@@ -404,20 +390,20 @@ final class LoadbalancersTest extends DBTestCase
         $module->poll($os, $this->collectWrites($writes));
 
         $vs->refresh();
-        $this->assertSame(2, $vs->status);
-        $this->assertSame('Virtual Server is Down', $vs->error);
-        $this->assertSame(0, $server->fresh()->status, 'Missing status column must keep previous status');
+        $this->assertSame(LoadBalancerStatus::Error, $vs->status);
+        $this->assertSame('Virtual Server is Down', $vs->status_message);
+        $this->assertSame(LoadBalancerStatus::Ok, $server->fresh()->status, 'Missing status column must keep previous status');
 
-        // VS writes traffic + L7, member writes traffic + responsetime (no L7), server writes traffic + L7
         $measurements = array_column($writes, 'measurement');
         $this->assertSame(['acos-slb-vs', 'acos-slb-vs-l7', 'acos-slb-member', 'acos-slb-server', 'acos-slb-server-l7'], $measurements);
         $this->assertSame('42', $writes[2]['fields']['responsetime']);
+        $this->assertSame(['acos-slb-member', 'web1:80', hash('crc32', '2.2')], $writes[2]['rrd_name']);
         $this->assertSame(['l7reqs' => '50', 'l7succreqs' => '49', 'l7currreqs' => '3'], $writes[1]['fields']);
 
         $event = Eventlog::where('device_id', $device->device_id)
-            ->where('type', 'acos-slb')
+            ->where('type', 'loadbalancer')
             ->sole();
-        $this->assertSame("Component $vs->id: Virtual Server 'vs-web' (10.0.0.10) is now: Virtual Server is Down", $event->message);
+        $this->assertSame("Virtual Server 'vs-web' is now: Virtual Server is Down", $event->message);
         $this->assertSame(Severity::Error, $event->severity);
     }
 

@@ -13,13 +13,14 @@
  * the source code distribution for details.
  */
 
-$component = new LibreNMS\Component();
-$options = [];
-$options['filter']['type'] = ['=', 'f5-gtm-pool'];
-$components = $component->getComponents($device['device_id'], $options);
+use App\Models\Loadbalancer;
+use LibreNMS\Enum\LoadBalancerType;
 
-// We only care about our device id.
-$components = $components[$device['device_id']];
+$items = Loadbalancer::where('device_id', $device['device_id'])
+    ->where('type', LoadBalancerType::GslbPool)
+    ->where('disabled', false)
+    ->orderBy('name')
+    ->get();
 
 include 'includes/html/graphs/common.inc.php';
 $graph_params->scale_min = 0;
@@ -30,10 +31,10 @@ $colcount = 0;
 $count = 0;
 
 // add all GTM Wide IP Request on this device.
-foreach ($components as $comp) {
-    $label = $comp['label'];
-    $hash = $comp['hash'];
-    $rrd_filename = Rrd::name($device['hostname'], [$comp['type'], $label, $hash]);
+foreach ($items as $lb) {
+    $label = $lb->name;
+    $hash = $lb->hash();
+    $rrd_filename = Rrd::name($device['hostname'], ['f5-gtm-pool', $label, $hash]);
     if (Rrd::checkRrdExists($rrd_filename)) {
         // Grab a colour from the array.
         if (isset($colours[$colcount])) {

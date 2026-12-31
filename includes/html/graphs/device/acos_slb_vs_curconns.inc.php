@@ -2,7 +2,7 @@
 
 /*
  * LibreNMS module to display a single A10 ACOS SLB Virtual Server's
- * Current Connections - scoped to one VS component (via $vars['id']),
+ * Current Connections - scoped to one virtual server (via $vars['id']),
  * not summed/overlaid with every other Virtual Server on the device.
  *
  * This program is free software: you can redistribute it and/or modify it
@@ -12,17 +12,17 @@
  * the source code distribution for details.
  */
 
-$component = new LibreNMS\Component();
-$options = ['filter' => ['id' => ['=', $vars['id'] ?? 0]]];
-$components = $component->getComponents($device['device_id'], $options);
-$components = $components[$device['device_id']] ?? [];
+use App\Models\Loadbalancer;
+use LibreNMS\Enum\LoadBalancerType;
 
-$comp = $components[$vars['id']] ?? null;
-if ($comp === null || $comp['type'] != 'acos-slb-vs') {
-    throw new LibreNMS\Exceptions\RrdGraphException('Virtual Server not found');
+$lb = Loadbalancer::where('device_id', $device['device_id'])
+    ->where('type', LoadBalancerType::VirtualServer)
+    ->find($vars['id'] ?? 0);
+if ($lb === null) {
+    throw new LibreNMS\Exceptions\RrdGraphException('Load balancer item not found');
 }
 
-$rrd_filename = Rrd::name($device['hostname'], [$comp['type'], $comp['label'], $comp['hash']]);
+$rrd_filename = Rrd::name($device['hostname'], ['acos-slb-vs', $lb->name, $lb->hash()]);
 if (! Rrd::checkRrdExists($rrd_filename)) {
     throw new LibreNMS\Exceptions\RrdGraphException('No Data');
 }
@@ -30,7 +30,7 @@ if (! Rrd::checkRrdExists($rrd_filename)) {
 include 'includes/html/graphs/common.inc.php';
 $graph_params->scale_min = 0;
 
-$rrd_options[] = 'COMMENT:' . str_pad(substr(str_replace(':', '\:', (string) $comp['label']), 0, 40), 40) . '   Now      Avg      Max\n';
+$rrd_options[] = 'COMMENT:' . str_pad(substr(str_replace(':', '\:', (string) $lb->name), 0, 40), 40) . '   Now      Avg      Max\n';
 $rrd_options[] = 'DEF:curconns=' . $rrd_filename . ':curconns:AVERAGE';
 $rrd_options[] = 'AREA:curconns#1FA8DC:Current Connections';
 $rrd_options[] = 'GPRINT:curconns:LAST:%6.2lf%s';

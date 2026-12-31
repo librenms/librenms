@@ -2,7 +2,7 @@
 
 /*
  * LibreNMS module to display a single A10 ACOS SLB Virtual Service's
- * Bytes In - scoped to one vport component (via $vars['id']), not
+ * Bytes In - scoped to one virtual service (via $vars['id']), not
  * summed/overlaid with every other Virtual Service on the device.
  *
  * This program is free software: you can redistribute it and/or modify it
@@ -12,17 +12,17 @@
  * the source code distribution for details.
  */
 
-$component = new LibreNMS\Component();
-$options = ['filter' => ['id' => ['=', $vars['id'] ?? 0]]];
-$components = $component->getComponents($device['device_id'], $options);
-$components = $components[$device['device_id']] ?? [];
+use App\Models\Loadbalancer;
+use LibreNMS\Enum\LoadBalancerType;
 
-$comp = $components[$vars['id']] ?? null;
-if ($comp === null || $comp['type'] != 'acos-slb-vport') {
-    throw new LibreNMS\Exceptions\RrdGraphException('Virtual Service not found');
+$lb = Loadbalancer::where('device_id', $device['device_id'])
+    ->where('type', LoadBalancerType::VirtualService)
+    ->find($vars['id'] ?? 0);
+if ($lb === null) {
+    throw new LibreNMS\Exceptions\RrdGraphException('Load balancer item not found');
 }
 
-$rrd_filename = Rrd::name($device['hostname'], [$comp['type'], $comp['label'], $comp['hash']]);
+$rrd_filename = Rrd::name($device['hostname'], ['acos-slb-vport', $lb->name, $lb->hash()]);
 if (! Rrd::checkRrdExists($rrd_filename)) {
     throw new LibreNMS\Exceptions\RrdGraphException('No Data');
 }
@@ -30,7 +30,7 @@ if (! Rrd::checkRrdExists($rrd_filename)) {
 include 'includes/html/graphs/common.inc.php';
 $graph_params->scale_min = 0;
 
-$rrd_options[] = 'COMMENT:' . str_pad(substr(str_replace(':', '\:', (string) $comp['label']), 0, 40), 40) . '   Now      Avg      Max\\n';
+$rrd_options[] = 'COMMENT:' . str_pad(substr(str_replace(':', '\:', (string) $lb->name), 0, 40), 40) . '   Now      Avg      Max\\n';
 $rrd_options[] = 'DEF:bytesin=' . $rrd_filename . ':bytesin:AVERAGE';
 $rrd_options[] = 'AREA:bytesin#91B13C:Bytes In';
 $rrd_options[] = 'GPRINT:bytesin:LAST:%6.2lf%s';

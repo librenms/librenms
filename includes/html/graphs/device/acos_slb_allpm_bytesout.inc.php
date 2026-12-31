@@ -12,9 +12,18 @@
  * the source code distribution for details.
  */
 
-$component = new LibreNMS\Component();
-$components = $component->getComponents($device['device_id']);
-$components = $components[$device['device_id']] ?? [];
+use App\Models\Loadbalancer;
+use LibreNMS\Enum\LoadBalancerType;
+
+$pool = Loadbalancer::where('device_id', $device['device_id'])
+    ->where('type', LoadBalancerType::Pool)
+    ->find($vars['id'] ?? 0);
+$members = $pool ? Loadbalancer::where('device_id', $device['device_id'])
+    ->where('type', LoadBalancerType::PoolMember)
+    ->where('pool', $pool->name)
+    ->where('disabled', false)
+    ->orderBy('name')
+    ->get() : collect();
 
 include 'includes/html/graphs/common.inc.php';
 $graph_params->scale_min = 0;
@@ -23,20 +32,9 @@ $rrd_options[] = 'COMMENT:ACOS SLB Pool Members          Now      Avg      Max\\
 $colours = array_merge(App\Facades\LibrenmsConfig::get('graph_colours.mixed'), App\Facades\LibrenmsConfig::get('graph_colours.manycolours'), App\Facades\LibrenmsConfig::get('graph_colours.manycolours'));
 $count = 0;
 
-if (isset($components[$vars['id']]) && $components[$vars['id']]['type'] == 'acos-slb-pool') {
-    $parent = $components[$vars['id']]['UID'];
-
-    foreach ($components as $comp) {
-        if ($comp['type'] != 'acos-slb-member') {
-            continue;
-        }
-        if (! str_starts_with((string) $comp['UID'], (string) $parent)) {
-            continue;
-        }
-
-        $label = $comp['label'];
-        $hash = $comp['hash'];
-        $rrd_filename = Rrd::name($device['hostname'], [$comp['type'], $label, $hash]);
+foreach ($members as $member) {
+    $label = "{$member->name}:{$member->port}";
+    $rrd_filename = Rrd::name($device['hostname'], ['acos-slb-member', $label, $member->hash()]);
         if (Rrd::checkRrdExists($rrd_filename)) {
             $colour = $colours[$count] ?? $colours[0];
 
@@ -47,5 +45,4 @@ if (isset($components[$vars['id']]) && $components[$vars['id']]['type'] == 'acos
             $rrd_options[] = 'GPRINT:DS' . $count . ":MAX:%6.2lf%s\l";
             $count++;
         }
-    }
 }

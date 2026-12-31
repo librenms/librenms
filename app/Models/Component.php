@@ -27,12 +27,10 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Casts\Attribute;
-use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * @property int $status
  * @property string|null $error
  * @property string|null $label
  * @property string|null $type
@@ -98,47 +96,5 @@ class Component extends DeviceRelatedModel
     public function prefs(): HasMany
     {
         return $this->hasMany(ComponentPref::class, 'component', 'id');
-    }
-
-    public function getPref(string $attribute, ?string $default = null): ?string
-    {
-        $pref = $this->prefs->firstWhere('attribute', $attribute);
-
-        return $pref !== null ? (string) $pref->value : $default;
-    }
-
-    public function setPref(string $attribute, mixed $value): void
-    {
-        if (! $this->relationLoaded('prefs')) {
-            $this->setRelation('prefs', new EloquentCollection);
-        }
-
-        $existing = $this->prefs->firstWhere('attribute', $attribute);
-        if ($existing !== null) {
-            $existing->value = $value;
-
-            return;
-        }
-
-        $this->prefs->push(new ComponentPref([
-            'attribute' => $attribute,
-            'value' => $value,
-        ]));
-    }
-
-    /**
-     * @param  array<string, mixed>  $prefs
-     */
-    public function setPrefs(array $prefs): void
-    {
-        $collection = new EloquentCollection;
-        foreach ($prefs as $attribute => $value) {
-            $collection->push(new ComponentPref([
-                'attribute' => $attribute,
-                'value' => $value,
-            ]));
-        }
-
-        $this->setRelation('prefs', $collection);
     }
 }
