@@ -284,7 +284,7 @@ class Fortigate extends OS implements
                 'sensor_limit_low_warn' => null,
                 'sensor_limit_warn' => null,
                 'sensor_limit' => null,
-                'sensor_current' => $this->countClusterMembers(),
+                'sensor_current' => count(SnmpQuery::walk('FORTINET-FORTIGATE-MIB::fgHaStatsIndex')->table(1)),
             ]),
         ]);
     }
@@ -297,7 +297,7 @@ class Fortigate extends OS implements
         $values = parent::pollSensors($sensors);
 
         foreach ($sensors->where('sensor_type', 'clusterState') as $sensor) {
-            $values[$sensor->sensor_id] = $this->countClusterMembers();
+            $values[$sensor->sensor_id] = count(SnmpQuery::walk('FORTINET-FORTIGATE-MIB::fgHaStatsIndex')->table(1));
         }
 
         return $values;
@@ -390,11 +390,6 @@ class Fortigate extends OS implements
         }
 
         return in_array('1', $states, true) ? VpnTunnelStatus::Down : VpnTunnelStatus::Unknown;
-    }
-
-    private function countClusterMembers(): int
-    {
-        return count(SnmpQuery::walk('FORTINET-FORTIGATE-MIB::fgHaStatsIndex')->table(1));
     }
 
     /**

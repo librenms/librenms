@@ -23,7 +23,8 @@ return new class extends Migration
     public function down(): void
     {
         DB::table('sensors')
-            ->where('user_func', LibreNMS\OS\Fortigate::class . '::daysUntil')
+            ->where('sensor_type', 'fortigate')
+            ->where('sensor_index', 'like', 'fgLicContractExpiry.%')
             ->update(['user_func' => null]);
     }
 };
