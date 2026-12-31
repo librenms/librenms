@@ -3364,14 +3364,6 @@ SonusSipSigTrunkGroupdefaultCgPN ::= TEXTUAL-CONVENTION
     DESCRIPTION ""
     SYNTAX      OCTET STRING (SIZE (0 .. 15))
 
-<<<<<<< HEAD
-SonusSipSigTrunkGroupdelay18xSdpAnswerType ::= TEXTUAL-CONVENTION
-    STATUS      current
-    DESCRIPTION ""
-    SYNTAX      INTEGER {disabled(1),enabled(2)}
-
-=======
->>>>>>> master
 SonusSipSubCountResetType ::= TEXTUAL-CONVENTION
     STATUS      current
     DESCRIPTION ""
