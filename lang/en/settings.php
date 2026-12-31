@@ -2204,7 +2204,7 @@ return [
         'schedule_type' => [
             'alerting' => [
                 'description' => 'Alerting',
-                'help' => 'Alerting task schedule method. Legacy uses cron if the crontab entry exists. Legacy uses the dispatcher service if the legacy config option service_billing_enabled is true.',
+                'help' => 'Alerting task schedule method. Legacy uses cron if the crontab entry exists. Legacy uses the dispatcher service if the legacy config option service_billing_enabled is true. Cron jobs always run, so remove their crontab entries if you select another method.',
                 'options' => [
                     'legacy' => 'Legacy (Unrestricted)',
                     'cron' => 'Cron (alerts.php)',
@@ -2213,7 +2213,7 @@ return [
             ],
             'billing' => [
                 'description' => 'Billing',
-                'help' => 'Billing task schedule method. Legacy uses cron if the crontab entry exists. Legacy uses the dispatcher service if the legacy config option service_billing_enabled is true.',
+                'help' => 'Billing task schedule method. Legacy uses cron if the crontab entry exists. Legacy uses the dispatcher service if the legacy config option service_billing_enabled is true. Cron jobs always run, so remove their crontab entries if you select another method.',
                 'options' => [
                     'legacy' => 'Legacy (Unrestricted)',
                     'cron' => 'Cron (poll-billing.php and billing-calculate.php)',
@@ -2222,7 +2222,7 @@ return [
             ],
             'discovery' => [
                 'description' => 'Discovery',
-                'help' => 'Discovery task schedule method. Legacy uses cron if the crontab entry exists. Legacy uses the dispatcher service if the legacy config option service_discovery_enabled is true.',
+                'help' => 'Discovery task schedule method. Legacy uses cron if the crontab entry exists. Legacy uses the dispatcher service if the legacy config option service_discovery_enabled is true. Cron jobs always run, so remove their crontab entries if you select another method.',
                 'options' => [
                     'legacy' => 'Legacy (Unrestricted)',
                     'cron' => 'Cron (lnms device:discover)',
@@ -2232,7 +2232,7 @@ return [
             ],
             'ping' => [
                 'description' => 'Fast Ping',
-                'help' => 'Fast ping task schedule method. Legacy uses cron if the crontab entry exists. Legacy uses the dispatcher service if the legacy config option service_ping_enabled is true.',
+                'help' => 'Fast ping task schedule method. Legacy uses cron if the crontab entry exists. Legacy uses the dispatcher service if the legacy config option service_ping_enabled is true. Cron jobs always run, so remove their crontab entries if you select another method.',
                 'options' => [
                     'legacy' => 'Legacy (Unrestricted)',
                     'disabled' => 'Disabled (pings only during polling)',
@@ -2242,7 +2242,7 @@ return [
             ],
             'poller' => [
                 'description' => 'Poller',
-                'help' => 'Poller task schedule method. Legacy uses cron if the crontab entry exists. Legacy uses the dispatcher service if the legacy config option service_poller_enabled is true.',
+                'help' => 'Poller task schedule method. Legacy uses cron if the crontab entry exists. Legacy uses the dispatcher service if the legacy config option service_poller_enabled is true. Cron jobs always run, so remove their crontab entries if you select another method.',
                 'options' => [
                     'legacy' => 'Legacy (Unrestricted)',
                     'cron' => 'Cron (poller.php)',
@@ -2252,7 +2252,7 @@ return [
             ],
             'services' => [
                 'description' => 'Services',
-                'help' => 'Services task schedule method. Legacy uses cron if the crontab entry exists. Legacy uses the dispatcher service if the legacy config option service_services_enabled is true.',
+                'help' => 'Services task schedule method. Legacy uses cron if the crontab entry exists. Legacy uses the dispatcher service if the legacy config option service_services_enabled is true. Cron jobs always run, so remove their crontab entries if you select another method.',
                 'options' => [
                     'legacy' => 'Legacy (Unrestricted)',
                     'cron' => 'Cron (check-services.php)',
