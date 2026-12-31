@@ -291,7 +291,7 @@ class Nokia1830 extends OS implements EntityPhysicalDiscovery, TransceiverDiscov
      */
     private function discoverPssTransceiversFromAmplifierPorts(): Collection
     {
-        $ifNames = SnmpQuery::cache()->walk('IF-MIB::ifName')->pluck();
+        $ifNames = SnmpQuery::walk('IF-MIB::ifName')->pluck();
 
         // Check for ports with OSC SFP data (indicates transceiver presence)
         // tnAmplifierPortInfoOSCSfpTxPowerOut (.23) and tnAmplifierPortInfoOSCSfpRxPowerIn (.24)
@@ -427,7 +427,7 @@ class Nokia1830 extends OS implements EntityPhysicalDiscovery, TransceiverDiscov
      */
     private function discoverPsdTransceiversFromDdm(): Collection
     {
-        $ifNames = SnmpQuery::cache()->walk('IF-MIB::ifName')->pluck();
+        $ifNames = SnmpQuery::walk('IF-MIB::ifName')->pluck();
         $ddmData = SnmpQuery::enumStrings()->walk('TROPIC-PSD-MIB::tnPsdDdmDataValue')->table(2);
 
         $transceivers = new Collection;

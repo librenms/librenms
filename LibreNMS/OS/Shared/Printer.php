@@ -27,9 +27,19 @@
 namespace LibreNMS\OS\Shared;
 
 use App\Models\Device;
-use Illuminate\Database\Eloquent\Collection;
+use App\Models\Sensor;
+use App\Models\StateTranslation;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use LibreNMS\Data\Source\Snmp\SnmpQueryOptions;
+use LibreNMS\Discovery\DiscoversSensors;
+use LibreNMS\Enum\SensorType;
+use LibreNMS\Enum\Severity;
+use LibreNMS\Enum\SnmpQuickPrint;
+use LibreNMS\Enum\SnmpStringOutput;
 use LibreNMS\Util\StringHelpers;
+use SnmpQuery;
 
 class Printer extends \LibreNMS\OS
 {
@@ -61,33 +71,146 @@ class Printer extends \LibreNMS\OS
     }
 
     /**
-     * hrPrinterDetectedErrorState is a bit string, translate it to one state, multiple issues are a warning or critical
+     * @return Collection<int, Sensor>
      */
-    public function pollSensors(Collection $sensors): array
+    #[DiscoversSensors('printer-status', SensorType::State)]
+    protected function discoverPrinterStatusSensors(): Collection
     {
-        // value => critical, from the hrPrinterDetectedErrorState bits
-        $states = [0 => false, 1 => false, 2 => true, 3 => false, 4 => true, 5 => true, 6 => true, 7 => true, 8 => true];
+        $sensors = new Collection;
+
+        $status = SnmpQuery::get('HOST-RESOURCES-MIB::hrDeviceStatus.1')->throwIfConnectionError()->value();
+        if (is_numeric($status)) {
+            $sensors->push(new Sensor([
+                'sensor_class' => SensorType::State->value,
+                'sensor_oid' => '.1.3.6.1.2.1.25.3.2.1.5.1',
+                'sensor_index' => 0,
+                'sensor_type' => 'hrDeviceStatus',
+                'sensor_descr' => 'Printer Device Status',
+                'sensor_current' => $status,
+                'entPhysicalIndex' => 0,
+            ])->withStates([
+                StateTranslation::define('Unknown', 1, Severity::Unknown),
+                StateTranslation::define('Running', 2, Severity::Ok),
+                StateTranslation::define('Warning', 3, Severity::Warning),
+                StateTranslation::define('Testing', 4, Severity::Ok),
+                StateTranslation::define('Down', 5, Severity::Error),
+            ]));
+        }
+
+        $errorState = $this->fetchErrorState();
+        if ($errorState !== '') {
+            $sensors->push(new Sensor([
+                'sensor_class' => SensorType::State->value,
+                'sensor_oid' => '.1.3.6.1.2.1.25.3.5.1.2.1',
+                'sensor_index' => 0,
+                'sensor_type' => 'hrPrinterDetectedErrorState',
+                'sensor_descr' => 'Printer Error Status',
+                'sensor_current' => $this->parseErrorState($errorState),
+                'entPhysicalIndex' => 0,
+            ])->withStates([
+                StateTranslation::define('Normal', 0, Severity::Ok),
+                StateTranslation::define('Paper Low', 1, Severity::Warning),
+                StateTranslation::define('No Paper', 2, Severity::Error),
+                StateTranslation::define('Toner Low', 3, Severity::Warning),
+                StateTranslation::define('No Toner', 4, Severity::Error),
+                StateTranslation::define('Door Open', 5, Severity::Error),
+                StateTranslation::define('Jammed', 6, Severity::Error),
+                StateTranslation::define('Offline', 7, Severity::Error),
+                StateTranslation::define('Service Needed', 8, Severity::Error),
+                StateTranslation::define('Warning, multiple issues', 9, Severity::Warning),
+                StateTranslation::define('Critical, multiple issues', 10, Severity::Error),
+            ]));
+        }
+
+        return $sensors;
+    }
+
+    /**
+     * Counters of the first marker only, others mostly duplicate it
+     *
+     * @return Collection<int, Sensor>
+     */
+    #[DiscoversSensors('printer-marker', SensorType::Count)]
+    protected function discoverMarkerSensors(): Collection
+    {
+        $sensors = new Collection;
+        $markers = SnmpQuery::enumStrings()->walk('Printer-MIB::prtMarkerTable')->throwIfConnectionError()->valuesByIndex();
+        if (empty($markers)) {
+            return $sensors;
+        }
+
+        $index = array_key_first($markers);
+        $marker = $markers[$index];
+        $unit = $marker['Printer-MIB::prtMarkerCounterUnit'] ?? '?';
+
+        if (is_numeric($marker['Printer-MIB::prtMarkerLifeCount'] ?? null)) {
+            $sensors->push(new Sensor([
+                'sensor_class' => SensorType::Count->value,
+                'sensor_oid' => ".1.3.6.1.2.1.43.10.2.1.4.$index",
+                'sensor_index' => 'prtMarkerLifeCount',
+                'sensor_type' => $this->getName(),
+                'sensor_descr' => "Life time $unit",
+                'sensor_current' => $marker['Printer-MIB::prtMarkerLifeCount'],
+                'sensor_limit_low' => null,
+                'sensor_limit_low_warn' => null,
+                'sensor_limit_warn' => null,
+                'sensor_limit' => null,
+            ]));
+        }
+
+        if (is_numeric($marker['Printer-MIB::prtMarkerPowerOnCount'] ?? null)) {
+            $sensors->push(new Sensor([
+                'sensor_class' => SensorType::Count->value,
+                'sensor_oid' => ".1.3.6.1.2.1.43.10.2.1.5.$index",
+                'sensor_index' => 'prtMarkerPowerOnCount',
+                'sensor_type' => $this->getName(),
+                'sensor_descr' => ucfirst($unit) . ' since powered on',
+                'sensor_current' => $marker['Printer-MIB::prtMarkerPowerOnCount'],
+                'sensor_limit_low' => null,
+                'sensor_limit_low_warn' => null,
+                'sensor_limit_warn' => null,
+                'sensor_limit' => null,
+            ]));
+        }
+
+        return $sensors;
+    }
+
+    public function pollSensors(EloquentCollection $sensors): array
+    {
         $values = parent::pollSensors($sensors);
 
         foreach ($sensors->where('sensor_class', 'state')->where('sensor_type', 'hrPrinterDetectedErrorState') as $sensor) {
-            $bits = StringHelpers::bitsToIndices((string) ($values[$sensor->sensor_id] ?? ''));
-            $value = 0;
-            $critical = false;
-
-            foreach ($bits as $bit) {
-                if (isset($states[$bit])) {
-                    $value = $bit;
-                    if ($states[$bit]) {
-                        $critical = true;
-                        break;
-                    }
-                }
-            }
-
-            // a state for each combination of bits is not possible
-            $values[$sensor->sensor_id] = count($bits) > 1 ? ($critical ? 10 : 9) : $value;
+            $values[$sensor->sensor_id] = $this->parseErrorState($this->fetchErrorState());
         }
 
         return $values;
+    }
+
+    /**
+     * Always as hex, a single byte such as 0x40 (no paper) is a printable character
+     */
+    private function fetchErrorState(): string
+    {
+        return SnmpQuery::options(new SnmpQueryOptions(
+            printUnits: false,
+            stringFormat: SnmpStringOutput::Hex,
+            quickPrint: SnmpQuickPrint::Equals,
+        ))->get('HOST-RESOURCES-MIB::hrPrinterDetectedErrorState.1')->throwIfConnectionError()->value();
+    }
+
+    /**
+     * hrPrinterDetectedErrorState is a bit string, translate it to one state, multiple issues are a warning or critical
+     */
+    private function parseErrorState(string $errorState): int
+    {
+        $bits = StringHelpers::bitsToIndices($errorState);
+
+        if (count($bits) > 1) {
+            // 1 (paper low) and 3 (toner low) are warnings, bits above 8 are not reliable
+            return array_intersect($bits, [2, 4, 5, 6, 7, 8]) ? 10 : 9;
+        }
+
+        return in_array($bits[0] ?? 0, range(1, 8)) ? $bits[0] : 0;
     }
 }

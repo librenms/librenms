@@ -3807,7 +3807,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.12356.101.4.1.8.0",
                     "sensor_index": "fgSysSesCount.0",
                     "sensor_type": "sessions",
-                    "sensor_source": "legacy",
+                    "sensor_source": "yaml",
                     "sensor_descr": "Session count",
                     "group": null,
                     "category": null,
@@ -3834,7 +3834,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.12356.101.4.1.11.0",
                     "sensor_index": "fgSysSesRate1.0",
                     "sensor_type": "sessions",
-                    "sensor_source": "legacy",
+                    "sensor_source": "yaml",
                     "sensor_descr": "Sessions/sec 1m avg",
                     "group": null,
                     "category": null,
@@ -3861,7 +3861,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.12356.101.4.1.12.0",
                     "sensor_index": "fgSysSesRate10.0",
                     "sensor_type": "sessions",
-                    "sensor_source": "legacy",
+                    "sensor_source": "yaml",
                     "sensor_descr": "Sessions/sec 10m avg",
                     "group": null,
                     "category": null,
@@ -3888,7 +3888,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.12356.101.4.1.13.0",
                     "sensor_index": "fgSysSesRate30.0",
                     "sensor_type": "sessions",
-                    "sensor_source": "legacy",
+                    "sensor_source": "yaml",
                     "sensor_descr": "Sessions/sec 30m avg",
                     "group": null,
                     "category": null,
@@ -3915,7 +3915,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.12356.101.4.1.14.0",
                     "sensor_index": "fgSysSesRate60.0",
                     "sensor_type": "sessions",
-                    "sensor_source": "legacy",
+                    "sensor_source": "yaml",
                     "sensor_descr": "Sessions/sec 60m avg",
                     "group": null,
                     "category": null,
@@ -4272,5 +4272,57 @@
                 }
             ]
         }
+    },
+    "vpn-tunnels": {
+        "discovery": {
+            "vpn_tunnels": [
+                {
+                    "tunnel_index": "1.ipv4tunnel.ipv4tunnel",
+                    "peer_port": null,
+                    "peer_addr": "192.168.199.2",
+                    "local_addr": "192.168.199.1",
+                    "local_port": null,
+                    "tunnel_name": "ipv4tunnel",
+                    "tunnel_status": "active"
+                },
+                {
+                    "tunnel_index": "1.ipv6tunnel.extraph2",
+                    "peer_port": null,
+                    "peer_addr": "fda8:cafe:32ee::2",
+                    "local_addr": "fda8:cafe:32ee::1",
+                    "local_port": null,
+                    "tunnel_name": "ipv6tunnel / extraph2",
+                    "tunnel_status": "down"
+                },
+                {
+                    "tunnel_index": "1.ipv6tunnel.ipv6tunnel",
+                    "peer_port": null,
+                    "peer_addr": "fda8:cafe:32ee::2",
+                    "local_addr": "fda8:cafe:32ee::1",
+                    "local_port": null,
+                    "tunnel_name": "ipv6tunnel",
+                    "tunnel_status": "active"
+                },
+                {
+                    "tunnel_index": "1.v4_printable.v4_printable",
+                    "peer_port": null,
+                    "peer_addr": null,
+                    "local_addr": "192.168.199.1",
+                    "local_port": null,
+                    "tunnel_name": "v4_printable",
+                    "tunnel_status": "down"
+                },
+                {
+                    "tunnel_index": "1.v6_printable.v6_printable",
+                    "peer_port": null,
+                    "peer_addr": "2122:3031:3233:3435:3637:3839:4142:4344",
+                    "local_addr": "fda8:cafe:32ee::1",
+                    "local_port": null,
+                    "tunnel_name": "v6_printable",
+                    "tunnel_status": "down"
+                }
+            ]
+        },
+        "poller": "matches discovery"
     }
 }

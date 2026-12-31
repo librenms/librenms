@@ -2,7 +2,11 @@
 
 namespace LibreNMS\OS;
 
+use App\Models\Sensor;
+use Illuminate\Support\Collection;
 use LibreNMS\Device\WirelessSensor;
+use LibreNMS\Discovery\DiscoversSensors;
+use LibreNMS\Enum\SensorType;
 use LibreNMS\Enum\WirelessSensorType;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessClientsDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessDistanceDiscovery;
@@ -17,6 +21,40 @@ class Albentiaaos extends OS implements
     WirelessFrequencyDiscovery,
     WirelessPowerDiscovery
 {
+    /**
+     * The first sector with a target RSSI stands for the device. In PHP because yaml would use the last one.
+     *
+     * @return Collection<int, Sensor>
+     */
+    #[DiscoversSensors('albentia-target-rssi', SensorType::Dbm)]
+    protected function discoverTargetRssi(): Collection
+    {
+        foreach (SnmpQuery::cache()->walk('ALBENTIA-AS-MIB::radioInfoTable')->throwIfConnectionError()->table(1) as $idx => $row) {
+            $rssi = $row['ALBENTIA-AS-MIB::radioInfoTargetRSSI'] ?? null;
+            if (! is_numeric($rssi)) {
+                continue;
+            }
+
+            return new Collection([
+                new Sensor([
+                    'sensor_class' => SensorType::Dbm->value,
+                    'sensor_oid' => '.1.3.6.1.4.1.28087.12.10.10.5.1.7.' . $this->encodeStringIndex((string) $idx),
+                    'sensor_index' => 'radioInfoTargetRSSI',
+                    'sensor_type' => 'albentiaaos',
+                    'sensor_descr' => 'Target RSSI',
+                    'sensor_current' => $rssi,
+                    // null clears the old limits when the user resets custom limits
+                    'sensor_limit_low' => null,
+                    'sensor_limit_low_warn' => null,
+                    'sensor_limit_warn' => null,
+                    'sensor_limit' => null,
+                ]),
+            ]);
+        }
+
+        return new Collection;
+    }
+
     /**
      * @return array<int, WirelessSensor>
      */

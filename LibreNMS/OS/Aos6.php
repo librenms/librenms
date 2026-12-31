@@ -34,9 +34,15 @@ namespace LibreNMS\OS;
 use App\Facades\PortCache;
 use App\Models\PortsNac;
 use App\Models\PortVlan;
+use App\Models\Sensor;
+use App\Models\StateTranslation;
 use App\Models\Transceiver;
 use App\Models\Vlan;
 use Illuminate\Support\Collection;
+use LibreNMS\Discovery\DiscoversSensors;
+use LibreNMS\Enum\SensorCategory;
+use LibreNMS\Enum\SensorType;
+use LibreNMS\Enum\Severity;
 use LibreNMS\Interfaces\Discovery\TransceiverDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanPortDiscovery;
@@ -308,6 +314,69 @@ class Aos6 extends OS implements VlanDiscovery, VlanPortDiscovery, TransceiverDi
         }
 
         return $transceivers;
+    }
+
+    /**
+     * Stacking links of switches in a stack
+     *
+     * @return Collection<int, Sensor>
+     */
+    #[DiscoversSensors('stack-links', SensorType::State)]
+    protected function discoverStackLinkSensors(): Collection
+    {
+        $sensors = new Collection;
+        $stack = SnmpQuery::walk([
+            'ALCATEL-IND1-STACK-MANAGER-MIB::alaStackMgrChasRole',
+            'ALCATEL-IND1-STACK-MANAGER-MIB::alaStackMgrLocalLinkStateA',
+            'ALCATEL-IND1-STACK-MANAGER-MIB::alaStackMgrLocalLinkStateB',
+        ])->throwIfConnectionError()->valuesByIndex();
+
+        if (empty($stack)) {
+            return $sensors;
+        }
+
+        // a single switch is not stacked when its role is standalone(4) or passthrough(5), or when 7 slots are free
+        $freeSlots = SnmpQuery::walk('ALCATEL-IND1-CHASSIS-MIB::chasFreeSlots')->throwIfConnectionError()->values();
+        if ((count($stack) === 1 && (array_first($stack)['ALCATEL-IND1-STACK-MANAGER-MIB::alaStackMgrChasRole'] ?? 0) >= 4)
+            || (count($freeSlots) === 1 && array_first($freeSlots) >= 7)) {
+            return $sensors;
+        }
+
+        foreach ($stack as $slot => $row) {
+            if (isset($row['ALCATEL-IND1-STACK-MANAGER-MIB::alaStackMgrLocalLinkStateA'])) {
+                $sensors->push(new Sensor([
+                    'sensor_class' => 'state',
+                    'sensor_oid' => ".1.3.6.1.4.1.6486.800.1.2.1.24.1.1.1.1.4.$slot",
+                    'sensor_index' => $slot,
+                    'sensor_type' => 'alaStackMgrLocalLinkStateA',
+                    'sensor_descr' => "Stack Port A Chassis-$slot",
+                    'sensor_current' => $row['ALCATEL-IND1-STACK-MANAGER-MIB::alaStackMgrLocalLinkStateA'],
+                    'group' => "Chassis $slot",
+                    'category' => SensorCategory::Stack,
+                ])->withStates([
+                    StateTranslation::define('Connected', 1, Severity::Ok),
+                    StateTranslation::define('Disconnected', 2, Severity::Error),
+                ]));
+            }
+
+            if (isset($row['ALCATEL-IND1-STACK-MANAGER-MIB::alaStackMgrLocalLinkStateB'])) {
+                $sensors->push(new Sensor([
+                    'sensor_class' => 'state',
+                    'sensor_oid' => ".1.3.6.1.4.1.6486.800.1.2.1.24.1.1.1.1.7.$slot",
+                    'sensor_index' => $slot,
+                    'sensor_type' => 'alaStackMgrLocalLinkStateB',
+                    'sensor_descr' => "Stack Port B Chassis-$slot",
+                    'sensor_current' => $row['ALCATEL-IND1-STACK-MANAGER-MIB::alaStackMgrLocalLinkStateB'],
+                    'group' => "Chassis $slot",
+                    'category' => SensorCategory::Stack,
+                ])->withStates([
+                    StateTranslation::define('Connected', 1, Severity::Ok),
+                    StateTranslation::define('Disconnected', 2, Severity::Error),
+                ]));
+            }
+        }
+
+        return $sensors;
     }
 
     /**

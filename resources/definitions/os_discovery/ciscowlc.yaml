@@ -17,3 +17,13 @@ modules:
             -
                 oid: AIRESPACE-SWITCHING-MIB::agentCurrentCPUUtilization
                 num_oid: '.1.3.6.1.4.1.14179.1.1.5.1.{{ $index }}'
+    sensors:
+        temperature:
+            data:
+                -
+                    value: AIRESPACE-WIRELESS-MIB::bsnSensorTemperature.0
+                    num_oid: '.1.3.6.1.4.1.14179.2.3.1.13.0'
+                    descr: 'Unit Temperature 0'
+                    sensor_type: wlc
+                    low_warn_limit: AIRESPACE-WIRELESS-MIB::bsnTemperatureAlarmLowLimit.0
+                    warn_limit: AIRESPACE-WIRELESS-MIB::bsnTemperatureAlarmHighLimit.0

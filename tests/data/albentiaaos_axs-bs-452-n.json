@@ -597,7 +597,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.28087.12.10.10.5.1.7.4.98.108.117.101",
                     "sensor_index": "radioInfoTargetRSSI",
                     "sensor_type": "albentiaaos",
-                    "sensor_source": "legacy",
+                    "sensor_source": "albentia-target-rssi",
                     "sensor_descr": "Target RSSI",
                     "group": null,
                     "category": null,

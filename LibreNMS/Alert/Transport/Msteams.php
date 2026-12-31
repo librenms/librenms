@@ -13,16 +13,18 @@
 
 namespace LibreNMS\Alert\Transport;
 
+use LibreNMS\Alert\AlertData;
 use LibreNMS\Alert\Transport;
 use LibreNMS\Enum\AlertState;
 use LibreNMS\Exceptions\AlertTransportDeliveryException;
+use LibreNMS\Interfaces\Alert\AlertTransport;
 use LibreNMS\Util\Http;
 
-class Msteams extends Transport
+class Msteams extends Transport implements AlertTransport
 {
     protected string $name = 'Microsoft Teams';
 
-    public function deliverAlert(array $alert_data): bool
+    public function deliver(AlertData $alert_data): bool
     {
         $url = $this->config['msteam-url'];
         $useJson = $this->config['use-json'] === 'on';
@@ -32,9 +34,9 @@ class Msteams extends Transport
         if ($useJson) {
             // JSON mode: the template must supply the full payload, including
             // the {"type":"message","attachments":[...]} envelope.
-            $msg = $alert_data['uid'] === '000'
+            $msg = $alert_data->uid === 0
                 ? $this->testJsonMessage() // use pre-made JSON for tests
-                : $alert_data['msg'];
+                : $alert_data->msg;
 
             $client->withBody($msg, 'application/json');
         } else {
@@ -52,18 +54,17 @@ class Msteams extends Transport
             $alert_data,
             $res->status(),
             $res->body(),
-            $alert_data['msg'],
+            $alert_data->msg,
             $payload ?? []
         );
     }
 
     /**
-     * @param  array<string, mixed>  $alert_data
      * @return array<string, mixed>
      */
-    private function adaptiveCard(array $alert_data): array
+    private function adaptiveCard(AlertData $alert_data): array
     {
-        $color = match ((int) $alert_data['state']) {
+        $color = match ((int) $alert_data->state) {
             AlertState::CLEAR => 'Good',
             AlertState::ACKNOWLEDGED => 'Accent',
             AlertState::BETTER, AlertState::CHANGED => 'Warning',
@@ -71,7 +72,7 @@ class Msteams extends Transport
         };
 
         // A TextBlock renders markdown but not HTML and needs a blank line for a line break.
-        $text = preg_replace('#<br\s*/?>|</(p|div|li|h[1-6])>#i', "\n", (string) $alert_data['msg']);
+        $text = preg_replace('#<br\s*/?>|</(p|div|li|h[1-6])>#i', "\n", (string) $alert_data->msg);
         $text = trim(strip_tags($text));
         $text = preg_replace('/\R+/u', "\n\n", $text) ?? $text;
         // Teams rejects messages over 28 KB.
@@ -92,7 +93,7 @@ class Msteams extends Transport
                                 'size' => 'Medium',
                                 'weight' => 'Bolder',
                                 'color' => $color,
-                                'text' => $alert_data['title'],
+                                'text' => $alert_data->title,
                                 'wrap' => true,
                             ],
                             [

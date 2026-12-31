@@ -6,3 +6,63 @@ modules:
         hardware_template: '{{ ADVA-MIB::inventoryUnitName.33619968 }} V{{ ADVA-MIB::inventoryHardwareRev.33619968 }}'
         serial: ADVA-MIB::inventorySerialNum.33619968
         version: ADVA-MIB::swVersionActiveApplSw.100737280
+    sensors:
+        current:
+            data:
+                -
+                    oid: ADVA-FSPR7-PM-MIB::eqptPhysInstValueTable
+                    value: ADVA-FSPR7-PM-MIB::eqptPhysInstValuePsuAmpere
+                    num_oid: '.1.3.6.1.4.1.2544.1.11.11.1.2.1.1.1.6.{{ $index }}'
+                    index: 'eqptPhysInstValuePsuAmpere{{ $index }}'
+                    descr: '{{ ADVA-FSPR7-MIB::entityEqptAidString }} Input'
+                    divisor: 1000
+                    skip_values: 0
+        dbm:
+            data:
+                -
+                    oid: ADVA-FSPR7-MIB::pmSnapshotCurrentTable
+                    value: ADVA-FSPR7-MIB::pmSnapshotCurrentInputPower
+                    num_oid: '.1.3.6.1.4.1.2544.1.11.7.7.2.3.1.2.{{ $index }}'
+                    index: 'pmSnapshotCurrentInputPower{{ $index }}'
+                    descr: '{{ ADVA-FSPR7-MIB::entityFacilityAidString }} RX'
+                    divisor: 10
+                    skip_values:
+                        - 0
+                        -
+                            oid: ADVA-FSPR7-MIB::entityFacilityAidString
+                            op: '='
+                            value: ''
+                -
+                    oid: ADVA-FSPR7-MIB::pmSnapshotCurrentTable
+                    value: ADVA-FSPR7-MIB::pmSnapshotCurrentOutputPower
+                    num_oid: '.1.3.6.1.4.1.2544.1.11.7.7.2.3.1.1.{{ $index }}'
+                    index: 'pmSnapshotCurrentOutputPower{{ $index }}'
+                    descr: '{{ ADVA-FSPR7-MIB::entityFacilityAidString }} TX'
+                    divisor: 10
+                    skip_values:
+                        - 0
+                        -
+                            oid: ADVA-FSPR7-MIB::entityFacilityAidString
+                            op: '='
+                            value: ''
+        temperature:
+            data:
+                -
+                    oid: ADVA-FSPR7-PM-MIB::eqptPhysInstValueTable
+                    value: ADVA-FSPR7-PM-MIB::eqptPhysInstValueTemp
+                    num_oid: '.1.3.6.1.4.1.2544.1.11.11.1.2.1.1.1.5.{{ $index }}'
+                    index: 'eqptPhysInstValueTemp{{ $index }}'
+                    descr: '{{ ADVA-FSPR7-MIB::entityEqptAidString }}'
+                    divisor: 10
+                    high_limit: ADVA-FSPR7-PM-MIB::eqptPhysThresholdTempHigh
+                    skip_values: 0
+        voltage:
+            data:
+                -
+                    oid: ADVA-FSPR7-PM-MIB::eqptPhysInstValueTable
+                    value: ADVA-FSPR7-PM-MIB::eqptPhysInstValuePsuVoltInp
+                    num_oid: '.1.3.6.1.4.1.2544.1.11.11.1.2.1.1.1.7.{{ $index }}'
+                    index: 'eqptPhysInstValuePsuVoltInp{{ $index }}'
+                    descr: '{{ ADVA-FSPR7-MIB::entityEqptAidString }} Input'
+                    divisor: 1000
+                    skip_values: 0

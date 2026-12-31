@@ -30,8 +30,11 @@ use App\Facades\PortCache;
 use App\Models\Device;
 use App\Models\EntPhysical;
 use App\Models\PortPoe;
+use App\Models\Sensor;
 use App\Models\Transceiver;
 use Illuminate\Support\Collection;
+use LibreNMS\Discovery\DiscoversSensors;
+use LibreNMS\Enum\SensorType;
 use LibreNMS\Interfaces\Discovery\OSDiscovery;
 use LibreNMS\Interfaces\Discovery\PoeDiscovery;
 use LibreNMS\Interfaces\Discovery\TransceiverDiscovery;
@@ -169,6 +172,115 @@ class Ciscosb extends OS implements OSDiscovery, TransceiverDiscovery, PoeDiscov
                 break;
             }
         }
+    }
+
+    /**
+     * Diagnostics of the optical modules. The table has a row for each port and test, a port without
+     * a module reports 0 for all tests, so another test of the port tells if a reading is valid.
+     *
+     * @return Collection<int, Sensor>
+     */
+    #[DiscoversSensors('transceivers', SensorType::Current, SensorType::Dbm, SensorType::Temperature, SensorType::Voltage)]
+    protected function discoverTransceiverSensors(): Collection
+    {
+        $sensors = new Collection;
+
+        foreach (SnmpQuery::walk('CISCOSB-PHY-MIB::rlPhyTestGetResult')->throwIfConnectionError()->table(1) as $ifIndex => $port) {
+            $results = $port['CISCOSB-PHY-MIB::rlPhyTestGetResult'];
+            $ifDescr = PortCache::getByIfIndex($ifIndex, $this->getDevice())?->ifDescr;
+
+            if (is_numeric($results['rlPhyTestTableTransceiverTemp'] ?? null) && ! empty($results['rlPhyTestTableTransceiverSupply'])) {
+                $sensors->push(new Sensor([
+                    'sensor_class' => 'temperature',
+                    'sensor_oid' => ".1.3.6.1.4.1.9.6.1.101.90.1.2.1.3.$ifIndex.5",
+                    'sensor_index' => $ifIndex,
+                    'sensor_type' => 'rlPhyTestTableTransceiverTemp',
+                    'sensor_descr' => trim("$ifDescr Module"),
+                    // null limits are guessed again when the user resets custom limits
+                    'sensor_limit_low' => null,
+                    'sensor_limit_low_warn' => null,
+                    'sensor_limit_warn' => null,
+                    'sensor_limit' => null,
+                    'sensor_current' => $results['rlPhyTestTableTransceiverTemp'],
+                    'entPhysicalIndex' => $ifIndex,
+                    'entPhysicalIndex_measured' => 'ports',
+                ]));
+            }
+
+            if (is_numeric($results['rlPhyTestTableTransceiverSupply'] ?? null) && ! empty($results['rlPhyTestTableTransceiverTemp'])) {
+                $sensors->push(new Sensor([
+                    'sensor_class' => 'voltage',
+                    'sensor_oid' => ".1.3.6.1.4.1.9.6.1.101.90.1.2.1.3.$ifIndex.6",
+                    'sensor_index' => $ifIndex,
+                    'sensor_type' => 'rlPhyTestTableTransceiverSupply',
+                    'sensor_descr' => trim("$ifDescr Supply Voltage"),
+                    'sensor_divisor' => 1000000,
+                    'sensor_limit_low' => null,
+                    'sensor_limit_low_warn' => null,
+                    'sensor_limit_warn' => null,
+                    'sensor_limit' => null,
+                    'sensor_current' => $results['rlPhyTestTableTransceiverSupply'] / 1000000,
+                    'entPhysicalIndex' => $ifIndex,
+                    'entPhysicalIndex_measured' => 'ports',
+                ]));
+            }
+
+            if (is_numeric($results['rlPhyTestTableTxBias'] ?? null) && ! empty($results['rlPhyTestTableTransceiverTemp'])) {
+                $sensors->push(new Sensor([
+                    'sensor_class' => 'current',
+                    'sensor_oid' => ".1.3.6.1.4.1.9.6.1.101.90.1.2.1.3.$ifIndex.7",
+                    'sensor_index' => $ifIndex,
+                    'sensor_type' => 'rlPhyTestTableTxBias',
+                    'sensor_descr' => trim("$ifDescr Bias Current"),
+                    'sensor_divisor' => 1000000,
+                    'sensor_limit_low' => null,
+                    'sensor_limit_low_warn' => null,
+                    'sensor_limit_warn' => null,
+                    'sensor_limit' => null,
+                    'sensor_current' => $results['rlPhyTestTableTxBias'] / 1000000,
+                    'entPhysicalIndex' => $ifIndex,
+                    'entPhysicalIndex_measured' => 'ports',
+                ]));
+            }
+
+            if (is_numeric($results['rlPhyTestTableTxOutput'] ?? null) && ! empty($results['rlPhyTestTableRxOpticalPower'])) {
+                $sensors->push(new Sensor([
+                    'sensor_class' => 'dbm',
+                    'sensor_oid' => ".1.3.6.1.4.1.9.6.1.101.90.1.2.1.3.$ifIndex.8",
+                    'sensor_index' => "tx-$ifIndex",
+                    'sensor_type' => 'rlPhyTestTableTxOutput',
+                    'sensor_descr' => trim("$ifDescr Transmit Power"),
+                    'sensor_divisor' => 1000,
+                    'sensor_limit_low' => null,
+                    'sensor_limit_low_warn' => null,
+                    'sensor_limit_warn' => null,
+                    'sensor_limit' => null,
+                    'sensor_current' => $results['rlPhyTestTableTxOutput'] / 1000,
+                    'entPhysicalIndex' => $ifIndex,
+                    'entPhysicalIndex_measured' => 'ports',
+                ]));
+            }
+
+            if (is_numeric($results['rlPhyTestTableRxOpticalPower'] ?? null) && ! empty($results['rlPhyTestTableTxOutput'])) {
+                $sensors->push(new Sensor([
+                    'sensor_class' => 'dbm',
+                    'sensor_oid' => ".1.3.6.1.4.1.9.6.1.101.90.1.2.1.3.$ifIndex.9",
+                    'sensor_index' => "rx-$ifIndex",
+                    'sensor_type' => 'rlPhyTestTableRxOpticalPower',
+                    'sensor_descr' => trim("$ifDescr Receive Power"),
+                    'sensor_divisor' => 1000,
+                    'sensor_limit_low' => null,
+                    'sensor_limit_low_warn' => null,
+                    'sensor_limit_warn' => null,
+                    'sensor_limit' => null,
+                    'sensor_current' => $results['rlPhyTestTableRxOpticalPower'] / 1000,
+                    'entPhysicalIndex' => $ifIndex,
+                    'entPhysicalIndex_measured' => 'ports',
+                ]));
+            }
+        }
+
+        return $sensors;
     }
 
     /**
