@@ -6965,7 +6965,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.89.53.15.1.9.1",
                     "sensor_index": "1",
                     "sensor_type": "alcatel-device",
-                    "sensor_source": "legacy",
+                    "sensor_source": "yaml",
                     "sensor_descr": "Chassis Temperature",
                     "group": null,
                     "category": null,

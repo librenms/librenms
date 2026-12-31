@@ -47,6 +47,9 @@
                 header: "<div id=\"@{{ctx.id}}\" class=\"@{{css.header}}\"><div class=\"syslog-actionbar tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-2\"><div class=\"syslog-filter\"></div><div class=\"tw:flex tw:items-center tw:gap-2\"><div class=\"syslog-range\"></div><p class=\"@{{css.actions}}\"></p></div></div></div>",
                 search: "" // replaced by the filter bar
             },
+            labels: {
+                infos: "Showing @{{ctx.start}} to @{{ctx.end}}"
+            },
             post: function () {
                 return {
                     device: @js($device?->device_id),

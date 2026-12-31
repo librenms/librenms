@@ -1409,8 +1409,8 @@ return [
             'mac-accounting' => [
                 'description' => 'MAC აღრიცხვა',
             ],
-            'cipsec-tunnels' => [
-                'description' => 'Cipsec გვირაბები',
+            'vpn-tunnels' => [
+                'description' => 'VPN გვირაბები',
             ],
             'cisco-ace-loadbalancer' => [
                 'description' => 'Cisco ACE დატვირთვის განმანაწილებელი',

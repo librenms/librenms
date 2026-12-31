@@ -146,3 +146,51 @@ modules:
                         - { value: 2, generic: 1, descr: 'Warning' }
                         - { value: 3, generic: 2, descr: 'Critical' }
                         - { value: 4, generic: 2, descr: 'Failing' }
+        charge:
+            data:
+                -
+                    value: SYNOLOGY-UPS-MIB::upsBatteryChargeValue.0
+                    num_oid: '.1.3.6.1.4.1.6574.4.3.1.1.0'
+                    index: UPSChargeValue
+                    descr: 'UPS Charge Value'
+                    low_limit: 0
+                    low_warn_limit: 10
+        load:
+            data:
+                -
+                    value: SYNOLOGY-UPS-MIB::upsInfoLoadValue.0
+                    num_oid: '.1.3.6.1.4.1.6574.4.2.12.1.0'
+                    index: 0
+                    sensor_type: snmp
+                    descr: 'UPS Load'
+                    low_limit: 0
+                    high_limit: 100
+        power:
+            data:
+                -
+                    value: SYNOLOGY-UPS-MIB::upsInfoRealPowerNominal.0
+                    num_oid: '.1.3.6.1.4.1.6574.4.2.21.2.0'
+                    index: UPSRealPowerNominal
+                    descr: 'UPS Real Power Nominal'
+        voltage:
+            data:
+                -
+                    value: SYNOLOGY-UPS-MIB::upsBatteryVoltageValue.0
+                    num_oid: '.1.3.6.1.4.1.6574.4.3.2.1.0'
+                    index: UPSBatteryVoltage
+                    descr: 'UPS Battery Voltage'
+                -
+                    value: SYNOLOGY-UPS-MIB::upsBatteryVoltageNominal.0
+                    num_oid: '.1.3.6.1.4.1.6574.4.3.2.2.0'
+                    index: UPSBatteryVoltageNominal
+                    descr: 'UPS Battery Voltage Nominal'
+                -
+                    value: SYNOLOGY-UPS-MIB::upsInputVoltageValue.0
+                    num_oid: '.1.3.6.1.4.1.6574.4.4.1.1.0'
+                    index: UPSInputVoltageValue
+                    descr: 'UPS Input Voltage Value'
+                -
+                    value: SYNOLOGY-UPS-MIB::upsInputVoltageNominal.0
+                    num_oid: '.1.3.6.1.4.1.6574.4.4.1.4.0'
+                    index: UPSInputVoltageNominal
+                    descr: 'UPS Input Voltage Nominal'

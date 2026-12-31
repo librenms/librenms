@@ -7,7 +7,7 @@
     },
     "devDependencies": {
         "@tailwindcss/vite": "^4.2.0",
-        "axios": "^1.20.0",
+        "axios": "^1.22.0",
         "bootstrap": "^4.5.3",
         "jquery": "^3.5.1",
         "laravel-vite-plugin": "^3.1",
@@ -22,7 +22,6 @@
         "@alpinejs/sort": "^3.17.4",
         "@popperjs/core": "^2.11.8",
         "alpinejs": "^3.14.9",
-        "es6-object-assign": "^1.1.0",
         "gridstack": "^12.6.0",
         "luxon": "^3.7.2",
         "prismjs": "^1.30.0",

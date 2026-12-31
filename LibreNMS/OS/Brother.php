@@ -28,30 +28,44 @@ namespace LibreNMS\OS;
 
 use App\Models\Device;
 use LibreNMS\Interfaces\Discovery\OSDiscovery;
+use SnmpQuery;
 
 class Brother extends Shared\Printer implements OSDiscovery
 {
+    /**
+     * The model comes from the device ID, because the user can change the mDNS name.
+     * The version comes from the ROM version, because the firmware description can hold only its first letter.
+     *
+     * Example values:
+     * brieee1284id: MFG:Brother;CMD:HBP,PJL,PCL,PCLXL,POSTSCRIPT;MDL:MFC-8440;CLS:PRINTER;
+     * brmDNSPrinterName: Brother HL-2070N series
+     * brInfoSerialNumber: 000A5J431816
+     * brInfoDeviceRomVersion: ZJ2606120536
+     * brInfoDeviceSubRomVersion: 1.60
+     * brpsFirmwareDescription: Firmware Ver.1.33 (06.07.21)
+     */
     public function discoverOS(Device $device): void
     {
-        $data = snmp_get_multi($this->getDeviceArray(), [
-            'brmDNSPrinterName.0', // Brother HL-2070N series
-            'brInfoSerialNumber.0', // 000A5J431816
-            'brpsFirmwareDescription.0', // Firmware Ver.1.33 (06.07.21)
-            'brieee1284id.0', // MFG:Brother;CMD:HBP,PJL,PCL,PCLXL,POSTSCRIPT;MDL:MFC-8440;CLS:PRINTER;
-        ], '-OQUs', 'BROTHER-MIB');
+        $response = SnmpQuery::get([
+            'BROTHER-MIB::brieee1284id.0',
+            'BROTHER-MIB::brmDNSPrinterName.0',
+            'BROTHER-MIB::brInfoSerialNumber.0',
+            'BROTHER-MIB::brInfoDeviceRomVersion.0',
+            'BROTHER-MIB::brInfoDeviceSubRomVersion.0',
+            'BROTHER-MIB::brpsFirmwareDescription.0',
+        ]);
 
-        $device->serial = $data[0]['brInfoSerialNumber'] ?? null;
+        $device->serial = $response->value('BROTHER-MIB::brInfoSerialNumber.0') ?: null;
 
-        if (isset($data[0]['brmDNSPrinterName'])) {
-            $device->hardware = str_replace(['Brother ', ' series'], '', $data[0]['brmDNSPrinterName']);
-        } elseif (isset($data[0]['brieee1284id'])) {
-            preg_match('/MDL:([^;]+)/', $data[0]['brieee1284id'], $matches);
-            $device->hardware = $matches[1] ?? null;
-        }
+        $model = trim($this->parseDeviceId($response->value('BROTHER-MIB::brieee1284id.0'))['MDL'] ?? '')
+            ?: $response->value('BROTHER-MIB::brmDNSPrinterName.0');
+        $device->hardware = str_replace(['Brother ', ' series'], '', $model) ?: null;
 
-        if (isset($data[0]['brpsFirmwareDescription'])) {
-            preg_match('/Ver\.([^ ]+)/', $data[0]['brpsFirmwareDescription'], $matches);
-            $device->version = $matches[1] ?? null;
+        if (preg_match('/^([A-Z]+)\d{6,}/', $response->value('BROTHER-MIB::brInfoDeviceRomVersion.0'), $matches)) {
+            $subVersion = trim($response->value('BROTHER-MIB::brInfoDeviceSubRomVersion.0'));
+            $device->version = $subVersion === '' ? $matches[1] : "$matches[1] / $subVersion";
+        } elseif (preg_match('/Ver\.([^ ]+)/', $response->value('BROTHER-MIB::brpsFirmwareDescription.0'), $matches)) {
+            $device->version = $matches[1];
         }
     }
 }

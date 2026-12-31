@@ -44,13 +44,12 @@ class AristaEos extends Shared\Arista implements TransceiverDiscovery
      */
     public function discoverTransceivers(): Collection
     {
-        $entPhysical = SnmpQuery::cache()->walk('ENTITY-MIB::entPhysicalTable');
+        $entPhysical = SnmpQuery::walk('ENTITY-MIB::entPhysicalTable');
         if (! $entPhysical->isValid(true)) {
             return new Collection;
         }
 
-        $sensorValues = SnmpQuery::cache()
-            ->walk('ENTITY-SENSOR-MIB::entPhySensorValue')
+        $sensorValues = SnmpQuery::walk('ENTITY-SENSOR-MIB::entPhySensorValue')
             ->pluck();
 
         $ddmIfIndexes = $entPhysical->mapTable(function (array $ent, int|string $index) use ($sensorValues): ?int {

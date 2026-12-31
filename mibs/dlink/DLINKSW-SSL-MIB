@@ -500,10 +500,10 @@ DLINKSW-SSL-MIB DEFINITIONS ::= BEGIN
 		
 	dSslServicePolicyVersions OBJECT-TYPE
 		SYNTAX      BITS {
-						ssl3_0(0),
-						tls1_0(1),
-						tls1_1(2),
-						tls1_2(3)
+						ssl3-0(0),
+						tls1-0(1),
+						tls1-1(2),
+						tls1-2(3)
 					}
 		MAX-ACCESS  read-create
 		STATUS      current

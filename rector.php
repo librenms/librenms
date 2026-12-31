@@ -128,7 +128,6 @@ return RectorConfig::configure()
         ],
         RemoveDoubleAssignRector::class => [
             __DIR__ . '/LibreNMS/OS/Voss.php',
-            __DIR__ . '/includes/discovery/sensors/temperature/f5.inc.php',
             __DIR__ . '/LibreNMS/OS/WisBridge.php', // overridden OIDs are kept as documentation
         ],
         RemoveNullPropertyInitializationRector::class => [

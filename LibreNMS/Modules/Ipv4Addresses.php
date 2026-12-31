@@ -77,8 +77,8 @@ class Ipv4Addresses implements Module
     {
         try {
             $ips = $os->discoverIpv4Addresses();
-        } catch (SnmpConnectionException $e) {
-            Log::warning('Device did not answer, keeping the discovered IPv4 addresses: ' . $e->getMessage());
+        } catch (SnmpConnectionException $snmpConnectionException) {
+            Log::warning('Device did not answer, keeping the discovered IPv4 addresses: ' . $snmpConnectionException->getMessage());
 
             return;
         }
