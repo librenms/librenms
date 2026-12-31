@@ -159,6 +159,46 @@ modules:
         count:
             data:
                 -
+                    oid: FORTINET-FORTIGATE-MIB::fgLicContractTable
+                    value: FORTINET-FORTIGATE-MIB::fgLicContractExpiry
+                    num_oid: '.1.3.6.1.4.1.12356.101.4.6.3.1.2.1.2.{{ $index }}'
+                    descr: 'Days left for {{ FORTINET-FORTIGATE-MIB::fgLicContractDesc }}'
+                    group: License expiration
+                    index: 'fgLicContractExpiry.{{ $index }}'
+                    user_func: '\LibreNMS\OS\Fortigate::daysUntil'
+                    low_limit: 7
+                    low_warn_limit: 14
+                -
+                    value: FORTINET-FORTIGATE-MIB::fgSysSesRate1.0
+                    num_oid: '.1.3.6.1.4.1.12356.101.4.1.11.0'
+                    descr: Sessions/sec 1m avg
+                    index: 'fgSysSesRate1.0'
+                    sensor_type: sessions
+                -
+                    value: FORTINET-FORTIGATE-MIB::fgSysSesRate10.0
+                    num_oid: '.1.3.6.1.4.1.12356.101.4.1.12.0'
+                    descr: Sessions/sec 10m avg
+                    index: 'fgSysSesRate10.0'
+                    sensor_type: sessions
+                -
+                    value: FORTINET-FORTIGATE-MIB::fgSysSesRate30.0
+                    num_oid: '.1.3.6.1.4.1.12356.101.4.1.13.0'
+                    descr: Sessions/sec 30m avg
+                    index: 'fgSysSesRate30.0'
+                    sensor_type: sessions
+                -
+                    value: FORTINET-FORTIGATE-MIB::fgSysSesRate60.0
+                    num_oid: '.1.3.6.1.4.1.12356.101.4.1.14.0'
+                    descr: Sessions/sec 60m avg
+                    index: 'fgSysSesRate60.0'
+                    sensor_type: sessions
+                -
+                    value: FORTINET-FORTIGATE-MIB::fgSysSesCount.0
+                    num_oid: '.1.3.6.1.4.1.12356.101.4.1.8.0'
+                    descr: Session count
+                    index: 'fgSysSesCount.0'
+                    sensor_type: sessions
+                -
                     oid: FORTINET-FORTIGATE-MIB::fgWebfilterStatsTable
                     value: FORTINET-FORTIGATE-MIB::fgWfHTTPBlocked
                     num_oid: '.1.3.6.1.4.1.12356.101.10.1.2.1.1.1.{{ $index }}'

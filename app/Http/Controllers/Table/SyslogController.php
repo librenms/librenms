@@ -39,6 +39,8 @@ use LibreNMS\Util\Time;
  */
 class SyslogController extends TableController
 {
+    protected bool $countTotal = false;
+
     protected function rules(): array
     {
         return [

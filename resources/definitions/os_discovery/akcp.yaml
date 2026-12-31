@@ -101,3 +101,89 @@ modules:
                     group: "temperature"
                     high_limit: SPAGENT-MIB::temperatureHighCritical
                     low_limit: SPAGENT-MIB::temperatureLowCritical
+                -
+                    oid: SPAGENT-MIB::sensorProbeTempTable
+                    value: SPAGENT-MIB::sensorProbeTempDegreeRaw
+                    num_oid: '.1.3.6.1.4.1.3854.1.2.2.1.16.1.14.{{ $index }}'
+                    descr: '{{ SPAGENT-MIB::sensorProbeTempDescription }}'
+                    divisor: 10
+                    low_limit: SPAGENT-MIB::sensorProbeTempLowCritical
+                    low_warn_limit: SPAGENT-MIB::sensorProbeTempLowWarning
+                    warn_limit: SPAGENT-MIB::sensorProbeTempHighWarning
+                    high_limit: SPAGENT-MIB::sensorProbeTempHighCritical
+                    skip_limits_calc: true
+                    skip_values:
+                        -
+                            oid: SPAGENT-MIB::sensorProbeTempOnline
+                            op: '!='
+                            value: 1
+                        -
+                            oid: SPAGENT-MIB::sensorProbeTempDegreeType
+                            op: regex
+                            value: '/^0$/'
+                -
+                    oid: SPAGENT-MIB::sensorProbeTempTable
+                    value: SPAGENT-MIB::sensorProbeTempDegreeRaw
+                    num_oid: '.1.3.6.1.4.1.3854.1.2.2.1.16.1.14.{{ $index }}'
+                    descr: '{{ SPAGENT-MIB::sensorProbeTempDescription }}'
+                    divisor: 10
+                    low_limit: SPAGENT-MIB::sensorProbeTempLowCritical
+                    low_warn_limit: SPAGENT-MIB::sensorProbeTempLowWarning
+                    warn_limit: SPAGENT-MIB::sensorProbeTempHighWarning
+                    high_limit: SPAGENT-MIB::sensorProbeTempHighCritical
+                    skip_limits_calc: true
+                    user_func: fahrenheit_to_celsius
+                    skip_values:
+                        -
+                            oid: SPAGENT-MIB::sensorProbeTempOnline
+                            op: '!='
+                            value: 1
+                        -
+                            oid: SPAGENT-MIB::sensorProbeTempDegreeType
+                            op: not_regex
+                            value: '/^0$/'
+                -
+                    oid: SPAGENT-MIB::sensorProbeTempTable
+                    value: SPAGENT-MIB::sensorProbeTempDegree
+                    num_oid: '.1.3.6.1.4.1.3854.1.2.2.1.16.1.3.{{ $index }}'
+                    descr: '{{ SPAGENT-MIB::sensorProbeTempDescription }}'
+                    low_limit: SPAGENT-MIB::sensorProbeTempLowCritical
+                    low_warn_limit: SPAGENT-MIB::sensorProbeTempLowWarning
+                    warn_limit: SPAGENT-MIB::sensorProbeTempHighWarning
+                    high_limit: SPAGENT-MIB::sensorProbeTempHighCritical
+                    skip_values:
+                        -
+                            oid: SPAGENT-MIB::sensorProbeTempOnline
+                            op: '!='
+                            value: 1
+                        -
+                            oid: SPAGENT-MIB::sensorProbeTempDegreeType
+                            op: regex
+                            value: '/^0$/'
+                        -
+                            oid: SPAGENT-MIB::sensorProbeTempDegreeRaw
+                            op: exists
+                            value: true
+                -
+                    oid: SPAGENT-MIB::sensorProbeTempTable
+                    value: SPAGENT-MIB::sensorProbeTempDegree
+                    num_oid: '.1.3.6.1.4.1.3854.1.2.2.1.16.1.3.{{ $index }}'
+                    descr: '{{ SPAGENT-MIB::sensorProbeTempDescription }}'
+                    low_limit: SPAGENT-MIB::sensorProbeTempLowCritical
+                    low_warn_limit: SPAGENT-MIB::sensorProbeTempLowWarning
+                    warn_limit: SPAGENT-MIB::sensorProbeTempHighWarning
+                    high_limit: SPAGENT-MIB::sensorProbeTempHighCritical
+                    user_func: fahrenheit_to_celsius
+                    skip_values:
+                        -
+                            oid: SPAGENT-MIB::sensorProbeTempOnline
+                            op: '!='
+                            value: 1
+                        -
+                            oid: SPAGENT-MIB::sensorProbeTempDegreeType
+                            op: not_regex
+                            value: '/^0$/'
+                        -
+                            oid: SPAGENT-MIB::sensorProbeTempDegreeRaw
+                            op: exists
+                            value: true

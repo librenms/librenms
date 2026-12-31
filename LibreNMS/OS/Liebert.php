@@ -186,4 +186,210 @@ class Liebert extends OS
             '.1.3.6.1.4.1.476.1.42.4.12.', // lgpAcPACCProducts
         ]);
     }
+
+    /**
+     * @return Collection<int, Sensor>
+     */
+    #[DiscoversSensors('environmental-temperature', SensorType::Temperature)]
+    protected function discoverEnvironmentalTemperature(): Collection
+    {
+        $sensors = new Collection;
+
+        foreach (SnmpQuery::walk('LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvTemperatureTableDegC')->throwIfConnectionError()->valuesByIndex() as $index => $row) {
+            // the description is an OID, like LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvReturnAirTemperature
+            $descr = Str::after($row['LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvTemperatureDescrDegC'] ?? '', '::');
+
+            if (is_numeric($row['LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvTemperatureMeasurementTenthsDegC'] ?? null)) {
+                $sensors->push(new Sensor([
+                    'sensor_class' => 'temperature',
+                    'sensor_oid' => ".1.3.6.1.4.1.476.1.42.3.4.1.3.3.1.50.$index",
+                    'sensor_index' => "lgpEnvTemperatureMeasurementTenthsDegC.$index",
+                    'sensor_type' => 'liebert',
+                    'sensor_descr' => $descr,
+                    'sensor_divisor' => 10,
+                    'sensor_limit_low' => isset($row['LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvTemperatureLowThresholdTenthsDegC']) ? $row['LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvTemperatureLowThresholdTenthsDegC'] / 10 : null,
+                    'sensor_limit' => isset($row['LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvTemperatureHighThresholdTenthsDegC']) ? $row['LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvTemperatureHighThresholdTenthsDegC'] / 10 : null,
+                    'sensor_current' => $row['LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvTemperatureMeasurementTenthsDegC'] / 10,
+                ]));
+            } elseif (is_numeric($row['LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvTemperatureMeasurementDegC'] ?? null)) {
+                $sensors->push(new Sensor([
+                    'sensor_class' => 'temperature',
+                    'sensor_oid' => ".1.3.6.1.4.1.476.1.42.3.4.1.3.3.1.3.$index",
+                    'sensor_index' => "lgpEnvTemperatureDescrDegC.$index",
+                    'sensor_type' => 'liebert',
+                    'sensor_descr' => $descr,
+                    'sensor_limit_low' => $row['LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvTemperatureLowThresholdDegC'] ?? null,
+                    'sensor_limit' => $row['LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvTemperatureHighThresholdDegC'] ?? null,
+                    'sensor_current' => $row['LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvTemperatureMeasurementDegC'],
+                ]));
+            }
+
+            if (is_numeric($row['LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvTemperatureSetPointDegC'] ?? null)) {
+                $sensors->push(new Sensor([
+                    'sensor_class' => 'temperature',
+                    'sensor_oid' => ".1.3.6.1.4.1.476.1.42.3.4.1.3.3.1.6.$index",
+                    'sensor_index' => "lgpEnvTemperatureSetPointDegC.$index",
+                    'sensor_type' => 'liebert',
+                    'sensor_descr' => "Setpoint for $descr",
+                    'sensor_current' => $row['LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvTemperatureSetPointDegC'],
+                ]));
+            }
+        }
+
+        return $sensors;
+    }
+
+    /**
+     * @return Collection<int, Sensor>
+     */
+    #[DiscoversSensors('environmental-humidity', SensorType::Humidity)]
+    protected function discoverEnvironmentalHumidity(): Collection
+    {
+        $sensors = new Collection;
+
+        foreach (SnmpQuery::walk('LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvHumidityTableRel')->throwIfConnectionError()->valuesByIndex() as $index => $row) {
+            // the description is an OID, like LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvReturnAirHumidity
+            $descr = Str::after($row['LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvHumidityDescrRel'] ?? '', '::');
+
+            if (is_numeric($row['LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvHumidityMeasurementRelTenths'] ?? null)) {
+                $sensors->push(new Sensor([
+                    'sensor_class' => 'humidity',
+                    'sensor_oid' => ".1.3.6.1.4.1.476.1.42.3.4.2.2.3.1.50.$index",
+                    'sensor_index' => "lgpEnvHumidityMeasurementRelTenths.$index",
+                    'sensor_type' => 'liebert',
+                    'sensor_descr' => $descr,
+                    'sensor_divisor' => 10,
+                    'sensor_limit_low' => isset($row['LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvHumidityLowThresholdRelTenths']) ? $row['LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvHumidityLowThresholdRelTenths'] / 10 : null,
+                    'sensor_limit' => isset($row['LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvHumidityHighThresholdRelTenths']) ? $row['LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvHumidityHighThresholdRelTenths'] / 10 : null,
+                    'sensor_current' => $row['LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvHumidityMeasurementRelTenths'] / 10,
+                ]));
+            } elseif (is_numeric($row['LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvHumidityMeasurementRel'] ?? null)) {
+                $sensors->push(new Sensor([
+                    'sensor_class' => 'humidity',
+                    'sensor_oid' => ".1.3.6.1.4.1.476.1.42.3.4.2.2.3.1.3.$index",
+                    'sensor_index' => "lgpEnvHumidityMeasurementRel.$index",
+                    'sensor_type' => 'liebert',
+                    'sensor_descr' => $descr,
+                    'sensor_limit_low' => $row['LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvHumidityLowThresholdRel'] ?? null,
+                    'sensor_limit' => $row['LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvHumidityHighThresholdRel'] ?? null,
+                    'sensor_current' => $row['LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvHumidityMeasurementRel'],
+                ]));
+            }
+
+            if (is_numeric($row['LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvHumiditySetPoint'] ?? null)) {
+                $sensors->push(new Sensor([
+                    'sensor_class' => 'humidity',
+                    'sensor_oid' => ".1.3.6.1.4.1.476.1.42.3.4.2.2.3.1.6.$index",
+                    'sensor_index' => "lgpEnvHumiditySetPoint.$index",
+                    'sensor_type' => 'liebert',
+                    'sensor_descr' => "Setpoint for $descr",
+                    'sensor_current' => $row['LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvHumiditySetPoint'],
+                ]));
+            }
+        }
+
+        return $sensors;
+    }
+
+    /**
+     * @return Collection<int, Sensor>
+     */
+    #[DiscoversSensors('operating-time', SensorType::Count)]
+    protected function discoverOperatingTime(): Collection
+    {
+        $sensors = new Collection;
+
+        foreach (SnmpQuery::walk('LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvOperationalTimeTable')->throwIfConnectionError()->valuesByIndex() as $index => $row) {
+            if (! is_numeric($row['LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvOperationTimeValue'] ?? null)) {
+                continue;
+            }
+
+            $sensors->push(new Sensor([
+                'sensor_class' => 'count',
+                'sensor_oid' => ".1.3.6.1.4.1.476.1.42.3.4.4.32.1.5.$index",
+                'sensor_index' => ".1.3.6.1.4.1.476.1.42.3.4.4.32.1.1.$index",
+                'sensor_type' => 'liebert',
+                // the point is an OID, like LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvFanPoint
+                'sensor_descr' => Str::after($row['LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvOperationTimePoint'] ?? '', '::') . ' - ID ' . ($row['LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvOperationTimeSubID'] ?? ''),
+                'sensor_current' => $row['LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvOperationTimeValue'],
+                'group' => 'Operating Time',
+            ]));
+        }
+
+        return $sensors;
+    }
+
+    /**
+     * Currents of rack PDUs, their thresholds are a percentage of the rated current
+     *
+     * @return Collection<int, Sensor>
+     */
+    #[DiscoversSensors('pdu-current', SensorType::Current)]
+    protected function discoverPduCurrents(): Collection
+    {
+        $sensors = new Collection;
+        $powerSources = SnmpQuery::numericIndex()->walk('LIEBERT-GP-PDU-MIB::lgpPduPsTable')->throwIfConnectionError()->valuesByIndex();
+        // the rated current is in 0.1 A
+        $limit = fn (?string $rated, ?string $percent): ?float => is_numeric($rated) && $rated > 0 && is_numeric($percent) ? $rated * $percent / 1000 : null;
+
+        foreach (SnmpQuery::numericIndex()->walk('LIEBERT-GP-PDU-MIB::lgpPduPsLineTable')->throwIfConnectionError()->valuesByIndex() as $index => $line) {
+            // the line index is the index of its power source and the line
+            $rated = $powerSources[Str::beforeLast($index, '.')]['LIEBERT-GP-PDU-MIB::lgpPduPsEntryEcInputRated'] ?? null;
+
+            if (is_numeric($line['LIEBERT-GP-PDU-MIB::lgpPduPsLineEntryEcHundredths'] ?? null)) {
+                $sensors->push(new Sensor([
+                    'sensor_class' => 'current',
+                    'sensor_oid' => ".1.3.6.1.4.1.476.1.42.3.8.30.40.1.22.$index",
+                    'sensor_index' => "{$index}lgpPduPsLineEntryEcHundredths",
+                    'sensor_type' => 'liebert',
+                    'sensor_descr' => trim('Total Input Line ' . ($line['LIEBERT-GP-PDU-MIB::lgpPduPsLineEntryId'] ?? '')),
+                    'sensor_divisor' => 100,
+                    'sensor_limit_low' => $limit($rated, $line['LIEBERT-GP-PDU-MIB::lgpPduPsLineEntryEcThrshldUndrAlarm'] ?? null),
+                    'sensor_limit_warn' => $limit($rated, $line['LIEBERT-GP-PDU-MIB::lgpPduPsLineEntryEcThrshldOvrWarn'] ?? null),
+                    'sensor_limit' => $limit($rated, $line['LIEBERT-GP-PDU-MIB::lgpPduPsLineEntryEcThrshldOvrAlarm'] ?? null),
+                    'sensor_current' => $line['LIEBERT-GP-PDU-MIB::lgpPduPsLineEntryEcHundredths'] / 100,
+                ]));
+            }
+        }
+
+        foreach ($powerSources as $index => $powerSource) {
+            $rated = $powerSource['LIEBERT-GP-PDU-MIB::lgpPduPsEntryEcInputRated'] ?? null;
+
+            if (is_numeric($powerSource['LIEBERT-GP-PDU-MIB::lgpPduPsEntryEcNeutral'] ?? null)) {
+                $sensors->push(new Sensor([
+                    'sensor_class' => 'current',
+                    'sensor_oid' => ".1.3.6.1.4.1.476.1.42.3.8.30.20.1.70.$index",
+                    'sensor_index' => "{$index}lgpPduPsEntryEcNeutral",
+                    'sensor_type' => 'liebert',
+                    'sensor_descr' => trim('Neutral ' . ($powerSource['LIEBERT-GP-PDU-MIB::lgpPduPsEntryId'] ?? '')),
+                    'sensor_divisor' => 10,
+                    'sensor_limit_warn' => $limit($rated, $powerSource['LIEBERT-GP-PDU-MIB::lgpPduPsEntryEcNeutralThrshldOvrWarn'] ?? null),
+                    'sensor_limit' => $limit($rated, $powerSource['LIEBERT-GP-PDU-MIB::lgpPduPsEntryEcNeutralThrshldOvrAlarm'] ?? null),
+                    'sensor_current' => $powerSource['LIEBERT-GP-PDU-MIB::lgpPduPsEntryEcNeutral'] / 10,
+                ]));
+            }
+        }
+
+        foreach (SnmpQuery::numericIndex()->walk('LIEBERT-GP-PDU-MIB::lgpPduRbTable')->throwIfConnectionError()->valuesByIndex() as $index => $branch) {
+            $rated = $branch['LIEBERT-GP-PDU-MIB::lgpPduRbEntryEcRated'] ?? null;
+
+            if (is_numeric($branch['LIEBERT-GP-PDU-MIB::lgpPduRbEntryEcHundredths'] ?? null)) {
+                $sensors->push(new Sensor([
+                    'sensor_class' => 'current',
+                    'sensor_oid' => ".1.3.6.1.4.1.476.1.42.3.8.40.20.1.130.$index",
+                    'sensor_index' => "{$index}lgpPduRbEntryEcHundredths",
+                    'sensor_type' => 'liebert',
+                    'sensor_descr' => trim('RMS ' . ($branch['LIEBERT-GP-PDU-MIB::lgpPduRbEntryUsrLabel'] ?? '')),
+                    'group' => 'Line to Neutral',
+                    'sensor_divisor' => 100,
+                    'sensor_limit_low' => $limit($rated, $branch['LIEBERT-GP-PDU-MIB::lgpPduRbEntryEcThrshldUndrAlm'] ?? null),
+                    'sensor_limit_warn' => $limit($rated, $branch['LIEBERT-GP-PDU-MIB::lgpPduRbEntryEcThrshldOvrWarn'] ?? null),
+                    'sensor_limit' => $limit($rated, $branch['LIEBERT-GP-PDU-MIB::lgpPduRbEntryEcThrshldOvrAlm'] ?? null),
+                    'sensor_current' => $branch['LIEBERT-GP-PDU-MIB::lgpPduRbEntryEcHundredths'] / 100,
+                ]));
+            }
+        }
+
+        return $sensors;
+    }
 }

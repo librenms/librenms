@@ -16,3 +16,13 @@ modules:
                     states:
                         - { value: 1, descr: good, generic: 0 }
                         - { value: 2, descr: bad, generic: 2 }
+        temperature:
+            data:
+                -
+                    oid: MIMOSA-NETWORKS-BFIVE-MIB::mimosaInternalTemp
+                    num_oid: '.1.3.6.1.4.1.43356.2.1.2.1.8.{{ $index }}'
+                    descr: 'Internal Temp'
+                    sensor_type: mimosaInternalTemp
+                    divisor: 10
+                    low_limit: 0
+                    high_limit: 65
