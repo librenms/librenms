@@ -29,6 +29,7 @@ use LibreNMS\Modules\Ports;
 use LibreNMS\OS;
 use LibreNMS\OS\Bison;
 use LibreNMS\OS\CxrTs;
+use LibreNMS\OS\Edgeos;
 use LibreNMS\OS\ExalinkFusion;
 use LibreNMS\OS\Junos;
 use LibreNMS\OS\MxNos;
@@ -564,6 +565,39 @@ final class PortsTest extends InMemoryDbTestCase
         $this->assertDatabaseHas('ports', ['port_id' => $port->port_id, 'ifDescr' => 'eth7', 'ifVlan' => '10', 'ifDuplex' => 'fullDuplex', 'deleted' => 0]);
     }
 
+    public function testEdgeosEndlessDescriptionWalkDoesNotBlockPorts(): void
+    {
+        LibrenmsConfig::set('snmp.max_oid', 1); // poll with walks
+        $device = Device::factory()->create(['os' => 'edgeos']);
+        DeviceCache::setPrimary($device->device_id);
+        $device->ports()->create(['ifIndex' => 1, 'ifName' => 'eth0', 'ifAlias' => 'old']);
+        $device->ports()->create(['ifIndex' => 2, 'ifName' => 'eth1', 'ifAlias' => 'uplink']);
+        $os = Mockery::mock(Edgeos::class)->makePartial();
+        $os->allows('getDevice')->andReturn($device);
+        $os->allows('dataSource')->andReturn($os);
+        $device->setRelation('pollingMethods', collect([new DevicePollingMethod(['method_type' => PollingMethodType::Snmp, 'enabled' => true])]));
+        $this->fakeDevice([
+            'IF-MIB::ifTable' => ['IF-MIB::ifDescr.1' => 'eth0', 'IF-MIB::ifDescr.2' => 'eth1'],
+            'IF-MIB::ifXTable' => [
+                'IF-MIB::ifName.1' => 'eth0', 'IF-MIB::ifName.2' => 'eth1',
+                'IF-MIB::ifHCInOctets.1' => '500', 'IF-MIB::ifHCInOctets.2' => '600',
+                'IF-MIB::ifAlias.1' => 'new',
+            ],
+        ], ['IF-MIB::ifAlias' => "Error: OID not increasing: IF-MIB::ifAlias[1]\n >= IF-MIB::ifAlias[1]"]);
+
+        new Ports()->discover($os);
+        $ports = $device->ports()->isValid()->get()->keyBy('ifIndex');
+        $samples = $os->pollPorts($ports);
+
+        $this->assertSame([1 => 'new', 2 => 'uplink'], $ports->pluck('ifAlias', 'ifIndex')->all());
+        $this->assertSame(['500', '600'], [$samples[1]->counters['ifInOctets'], $samples[2]->counters['ifInOctets']]);
+
+        $otherOs = Mockery::mock(OS::class)->makePartial();
+        $otherOs->allows('getDevice')->andReturn($device);
+        $this->expectException(SnmpException::class);
+        $otherOs->discoverPorts();
+    }
+
     public function testCxrRetainsPortsAfterAnInterruptedWalkAndSyncsAfterAnEmptyWalk(): void
     {
         $device = Device::factory()->create(['os' => 'cxr-ts']);
@@ -1073,7 +1107,7 @@ final class PortsTest extends InMemoryDbTestCase
                 [...$oids, ...array_keys($values)], fn (string $oid): bool => $oid === $broken || str_starts_with($oid, "$broken."),
             ));
 
-            return $message === null ? new SnmpResponse($values) : new SnmpResponse([], $message, 1);
+            return $message === null ? new SnmpResponse($values) : new SnmpResponse($values, $message, 1);
         };
         $backend = $this->mock(SnmpBackendInterface::class);
         $backend->allows('walk')->andReturnUsing(fn (string $target, string $oid, SnmpConfig $config, SnmpQueryOptions $options): SnmpResponse => $respond(

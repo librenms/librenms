@@ -273,7 +273,7 @@ trait IfMib
      * @param  list<string>  $columns
      * @return array<array-key, array<string, mixed>>
      */
-    private function walkPortColumns(array $columns, string $context = ''): array
+    protected function walkPortColumns(array $columns, string $context = ''): array
     {
         $rows = [];
         $query = SnmpQuery::context($context)->enumStrings();
