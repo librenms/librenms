@@ -21,3 +21,11 @@
         @endforelse
     </ul>
 </x-panel>
+
+@pushOnce('styles', 'mktree-css')
+    <link href="{{ asset('css/mktree.css') }}" rel="stylesheet">
+@endPushOnce
+
+@pushOnce('scripts', 'mktree-js')
+    <script src="{{ asset('js/mktree.js') }}"></script>
+@endPushOnce
