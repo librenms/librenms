@@ -10,14 +10,14 @@ modules:
     processors:
         data:
             -
-                oid: RemoteKVMDevice-MIB::systemUsageCPU
+                table: RemoteKVMDevice-MIB::systemUsageCPU
                 num_oid: '.1.3.6.1.4.1.13742.3.1.2.{{ $index }}'
                 descr: 'Processor'
     sensors:
         state:
             data:
                 -
-                    oid: RemoteKVMDevice-MIB::systemPowerSupplyTable
+                    table: RemoteKVMDevice-MIB::systemPowerSupplyTable
                     value: RemoteKVMDevice-MIB::systemPowerSupplyPowerOn
                     num_oid: '.1.3.6.1.4.1.13742.3.1.3.1.2.{{ $index }}'
                     descr: 'PSU {{ $index }}'
@@ -27,7 +27,7 @@ modules:
                         - { value: 1, descr: 'on',  generic: 0 }
                         - { value: 2, descr: 'off', generic: 2 }
                 -
-                    oid: RemoteKVMDevice-MIB::portDataTable
+                    table: RemoteKVMDevice-MIB::portDataTable
                     value: RemoteKVMDevice-MIB::portDataStatus
                     num_oid: '.1.3.6.1.4.1.13742.3.1.4.1.5.{{ $index }}'
                     descr: '{{ $index }}: {{ RemoteKVMDevice-MIB::portDataName }}'
@@ -44,7 +44,7 @@ modules:
                             op: '='
                             value: 'Internal Modem'
                 -
-                    oid: RemoteKVMDevice-MIB::portDataTable
+                    table: RemoteKVMDevice-MIB::portDataTable
                     value: RemoteKVMDevice-MIB::portDataStatus
                     num_oid: '.1.3.6.1.4.1.13742.3.1.4.1.5.{{ $index }}'
                     descr: '{{ RemoteKVMDevice-MIB::portDataName }}'

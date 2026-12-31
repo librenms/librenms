@@ -19,7 +19,7 @@ final class Aos7DdmTest extends TestCase
 
         foreach (['current', 'dbm', 'temperature', 'voltage'] as $class) {
             foreach ($sensors[$class]['data'] as $definition) {
-                if ($definition['oid'] !== 'ALCATEL-IND1-PORT-MIB::ddmPortInfoTable') {
+                if ($definition['table'] !== 'ALCATEL-IND1-PORT-MIB::ddmPortInfoTable') {
                     continue;
                 }
 

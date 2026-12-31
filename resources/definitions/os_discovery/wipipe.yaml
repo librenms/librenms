@@ -5,7 +5,7 @@ modules:
     dbm:
       data:
         -
-          oid: WIPIPE-MIB::mdmTable
+          table: WIPIPE-MIB::mdmTable
           value: WIPIPE-MIB::mdmSignalStrength
           num_oid: '.1.3.6.1.4.1.20992.1.2.2.1.4.{{ $index }}'
           index: 'mdmSignalStrength.{{ $index }}'
@@ -14,7 +14,7 @@ modules:
     state:
       data:
         -
-          oid: WIPIPE-MIB::mdmTable
+          table: WIPIPE-MIB::mdmTable
           value: WIPIPE-MIB::mdmStatus
           num_oid: '.1.3.6.1.4.1.20992.1.2.2.1.5.{{ $index }}'
           descr: 'mdmStatus - {{ WIPIPE-MIB::mdmDescr }} - {{ WIPIPE-MIB::mdmMDN }}'

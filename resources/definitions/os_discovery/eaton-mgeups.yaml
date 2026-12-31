@@ -7,13 +7,13 @@ modules:
         temperature:
             data:
                 -
-                    oid: EATON-EMP-MIB::xupsEnvRemoteTemp
+                    table: EATON-EMP-MIB::xupsEnvRemoteTemp
                     value: EATON-EMP-MIB::xupsEnvRemoteTemp
                     num_oid: '.1.3.6.1.4.1.534.1.6.5.{{ $index }}'
                     descr: 'Remote'
                     index: 'xupsEnvRemoteTemp.{{ $index }}'
                 -
-                    oid: XUPS-MIB::xupsEnvAmbientTemp
+                    table: XUPS-MIB::xupsEnvAmbientTemp
                     value: XUPS-MIB::xupsEnvAmbientTemp
                     num_oid: '.1.3.6.1.4.1.534.1.6.1.{{ $index }}'
                     descr: 'Ambient'
@@ -21,7 +21,7 @@ modules:
         humidity:
             data:
                 -
-                    oid: EATON-EMP-MIB::xupsEnvRemoteHumidity
+                    table: EATON-EMP-MIB::xupsEnvRemoteHumidity
                     value: EATON-EMP-MIB::xupsEnvRemoteHumidity
                     num_oid: '.1.3.6.1.4.1.534.1.6.6.{{ $index }}'
                     descr: 'Environment'
@@ -29,7 +29,7 @@ modules:
         state:
             data:
                 -
-                    oid: XUPS-MIB::xupsAlarms
+                    table: XUPS-MIB::xupsAlarms
                     value: XUPS-MIB::xupsAlarms
                     num_oid: '.1.3.6.1.4.1.534.1.7.1.{{ $index }}'
                     descr: 'XUPS Alarm'

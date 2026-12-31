@@ -57,7 +57,7 @@ final class YamlSnmpDataTest extends TestCase
             ],
         );
 
-        $item = ['oid' => 'ACME-MIB::sensorTable', 'high_limit' => 'ACME-MIB::limit.1'];
+        $item = ['table' => 'ACME-MIB::sensorTable', 'high_limit' => 'ACME-MIB::limit.1'];
 
         $this->assertSame('42', $data->get('ACME-MIB::temp', '1.2', $item));
         $this->assertSame('100', $data->get('ACME-MIB::globalMax.0', '1.2', $item));
@@ -83,7 +83,7 @@ final class YamlSnmpDataTest extends TestCase
 
         $base->merge($override);
 
-        $this->assertSame('new', $base->get('ACME-MIB::c', '1', ['oid' => 'ACME-MIB::t']));
+        $this->assertSame('new', $base->get('ACME-MIB::c', '1', ['table' => 'ACME-MIB::t']));
         $this->assertSame('20', $base->scalar('ACME-MIB::s.0'));
         $this->assertSame('30', $base->scalar('ACME-MIB::extra.0'));
         $this->assertFalse($base->hasData('ACME-MIB::absent.0'));
@@ -294,7 +294,7 @@ final class YamlSnmpDataTest extends TestCase
 
         $processors = $def->discover([
             'data' => [
-                ['oid' => '.1.3.6.1.4.1.99999.1.5'],
+                ['table' => '.1.3.6.1.4.1.99999.1.5'],
             ],
         ]);
 
@@ -317,7 +317,7 @@ final class YamlSnmpDataTest extends TestCase
         $sections = [[
             'data' => [
                 ['value' => 'ACME-MIB::temp.0', 'num_oid' => '.1.3.6.1.4.1.99999.1.0'],
-                ['oid' => 'ACME-MIB::fanTable', 'num_oid' => '.1.3.6.1.4.1.99999.2.{{ $index }}'],
+                ['table' => 'ACME-MIB::fanTable', 'num_oid' => '.1.3.6.1.4.1.99999.2.{{ $index }}'],
             ],
         ]];
 
@@ -331,6 +331,33 @@ final class YamlSnmpDataTest extends TestCase
         $reused = $fetcher->fetch($sections, data: $first);
         $this->assertNotSame($first, $reused);
         $this->assertSame('42', $reused->scalar('ACME-MIB::temp.0'));
-        $this->assertSame('1200', $reused->get('ACME-MIB::fanTable', '1', ['oid' => 'ACME-MIB::fanTable']));
+        $this->assertSame('1200', $reused->get('ACME-MIB::fanTable', '1', ['table' => 'ACME-MIB::fanTable']));
+    }
+
+    public function testLegacyOidKeyStillWorksForYamlDiscoveryDefinition(): void
+    {
+        $backend = $this->fakeSnmpBackend();
+        $backend->shouldNotReceive('get');
+        $backend->shouldReceive('walk')
+            ->once()
+            ->withArgs(fn (string $target, string $oid): bool => $oid === 'ACME-MIB::cpuLoad')
+            ->andReturn(new SnmpResponse([
+                'ACME-MIB::cpuLoad.1' => '25',
+            ]));
+
+        $def = YamlDiscoveryDefinition::make(Processor::class)
+            ->addField(new OidField('value', 'processor_usage'))
+            ->addField(new IndexField('index', 'processor_index'));
+
+        $processors = $def->discover([
+            'data' => [
+                ['oid' => 'ACME-MIB::cpuLoad', 'num_oid' => '.1.3.6.1.4.1.99999.1.{{ $index }}'],
+            ],
+        ]);
+
+        $this->assertCount(1, $processors);
+        $this->assertSame('1', $processors->first()->processor_index);
+        $this->assertSame('.1.3.6.1.4.1.99999.1.1', $processors->first()->processor_oid);
+        $this->assertSame(25, $processors->first()->processor_usage);
     }
 }

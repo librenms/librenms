@@ -25,7 +25,7 @@ final class ZynosHardwareThresholdTest extends TestCase
         foreach ($cases as [$class, $prefix, $thresholdOid, $current, $maximum, $minimum, $threshold, $fault]) {
             $definition = $definitions[$class]['data'][0];
             $prefix = "ZYXEL-HW-MONITOR-MIB::zyHwMonitor$prefix";
-            $cache = new YamlSnmpData([$definition['oid'] => ['1' => [
+            $cache = new YamlSnmpData([$definition['table'] => ['1' => [
                 $prefix . 'CurrentValue' => $current,
                 $prefix . 'MaxValue' => $maximum,
                 $prefix . 'MinValue' => $minimum,

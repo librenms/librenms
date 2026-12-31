@@ -8,7 +8,7 @@ modules:
         dbm:
             data:
                 -
-                    oid: KYMATA-AMP-MIB::rfOut
+                    table: KYMATA-AMP-MIB::rfOut
                     num_oid: .1.3.6.1.4.1.60429.1.3.12.{{ $index }}
                     index: 'rfOut.{{ $index }}'
                     descr: 'Tx Power'
@@ -16,21 +16,21 @@ modules:
         count:
             data:
                 -
-                    oid: KYMATA-AMP-MIB::packetCounter
+                    table: KYMATA-AMP-MIB::packetCounter
                     num_oid: .1.3.6.1.4.1.60429.1.3.14.{{ $index }}
                     index: 'packetCounter.{{ $index }}'
                     descr: 'Packets/min'
         temperature:
             data:
                 -
-                    oid: KYMATA-AMP-MIB::temperature
+                    table: KYMATA-AMP-MIB::temperature
                     num_oid: .1.3.6.1.4.1.60429.1.3.10.{{ $index }}
                     index: 'temperature.{{ $index }}'
                     descr: 'Internal'
         state:
             data:
                 -
-                    oid: KYMATA-AMP-MIB::alarmStatus
+                    table: KYMATA-AMP-MIB::alarmStatus
                     num_oid: .1.3.6.1.4.1.60429.1.3.1.{{ $index }}
                     index: 'alarmStatus.{{ $index }}'
                     descr: 'Alarm'
@@ -42,7 +42,7 @@ modules:
                          - { value: 3, generic: 2, descr: 'PCBA RF Board Power Supply Problem' }
                          - { value: 4, generic: 2, descr: 'Temperature above 75C' }
                 -
-                    oid: KYMATA-AMP-MIB::activityAP
+                    table: KYMATA-AMP-MIB::activityAP
                     num_oid: .1.3.6.1.4.1.60429.1.3.15.{{ $index }}
                     index: 'activityAP.{{ $index }}'
                     descr: 'AP Activity'
@@ -52,7 +52,7 @@ modules:
                          - { value: 1, generic: 1, descr: 'Beacon' }
                          - { value: 2, generic: 0, descr: 'Client/Traffic' }
                 -
-                    oid: KYMATA-AMP-MIB::pcbPowerProblem
+                    table: KYMATA-AMP-MIB::pcbPowerProblem
                     num_oid: .1.3.6.1.4.1.60429.1.3.16.{{ $index }}
                     index: 'pcbPowerProblem.{{ $index }}'
                     descr: 'PCB Power Problem'
@@ -63,7 +63,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: KYMATA-AMP-MIB::voltage5V
+                    table: KYMATA-AMP-MIB::voltage5V
                     num_oid: .1.3.6.1.4.1.60429.1.3.11.{{ $index }}
                     index: 'voltage5V.{{ $index }}'
                     divisor: 1000

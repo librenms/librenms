@@ -53,7 +53,9 @@ class YamlDiscoveryField
     {
         if (array_key_exists($this->key, $yaml)) {
             $key = $this->key;
-        } elseif ($this->key === 'value' && ! array_key_exists('value', $yaml) && array_key_exists('oid', $yaml)) {
+        } elseif ($this->key === 'value' && isset($yaml['table'])) {
+            $key = 'table';
+        } elseif ($this->key === 'value' && isset($yaml['oid'])) {
             $key = 'oid';
         } else {
             $key = is_int($this->default) ? $this->default : (string) $this->default;

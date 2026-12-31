@@ -6,7 +6,7 @@ modules:
             data:
                 -
                     descr: Temperature {{ $index }}
-                    oid: WAYSTREAM-MIB::wsTempEntry
+                    table: WAYSTREAM-MIB::wsTempEntry
                     value: WAYSTREAM-MIB::wsTempMeasured
                     num_oid: '.1.3.6.1.4.1.9303.4.1.2.1.1.2.{{ $index }}'
                     low_warn_limit: WAYSTREAM-MIB::wsTempThresholdLow
@@ -17,7 +17,7 @@ modules:
             data:
                 -
                     descr: Voltage {{ $index }}
-                    oid: WAYSTREAM-MIB::wsVoltEntry
+                    table: WAYSTREAM-MIB::wsVoltEntry
                     value: WAYSTREAM-MIB::wsVoltMeasured
                     num_oid: '.1.3.6.1.4.1.9303.4.1.2.2.1.3.{{ $index }}'
                     low_warn_limit: WAYSTREAM-MIB::wsVoltThresholdLow
@@ -29,7 +29,7 @@ modules:
             data:
                 -
                     descr: Fan speed {{ $index }}
-                    oid: WAYSTREAM-MIB::wsFanEntry
+                    table: WAYSTREAM-MIB::wsFanEntry
                     value: WAYSTREAM-MIB::wsFanRPM
                     num_oid: '.1.3.6.1.4.1.9303.4.1.2.3.1.2.{{ $index }}'
 
@@ -39,7 +39,7 @@ modules:
                 skip_values: 0
             data:
                 -
-                    oid: WAYSTREAM-MIB::wsSFPEntry
+                    table: WAYSTREAM-MIB::wsSFPEntry
                     descr: Receive power {{ $index }}
                     value: WAYSTREAM-MIB::wsSFPRXdBmPower
                     index: 'wsSFPRXdBmPower.{{ $index }}'
@@ -48,7 +48,7 @@ modules:
                     warn_limit: WAYSTREAM-MIB::wsSFPRXInputPowNormalHighdBm
 
                 -
-                    oid: WAYSTREAM-MIB::wsSFPEntry
+                    table: WAYSTREAM-MIB::wsSFPEntry
                     descr: Transmit power {{ $index }}
                     value: WAYSTREAM-MIB::wsSFPTXdBmPower
                     index: 'wsSFPTXdBmPower.{{ $index }}'

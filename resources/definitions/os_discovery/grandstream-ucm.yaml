@@ -14,7 +14,7 @@ modules:
     processors:
         data:
             -
-                oid: GS-UCM63XX-SNMP-MIB::sCpuUsage
+                table: GS-UCM63XX-SNMP-MIB::sCpuUsage
                 num_oid: '.1.3.6.1.4.1.12581.2.2.8.{{ $index }}'
                 descr: 'System CPU'
     storage:
@@ -26,55 +26,55 @@ modules:
         count:
             data:
                 -
-                    oid: GS-UCM63XX-SNMP-MIB::concurrentCall
+                    table: GS-UCM63XX-SNMP-MIB::concurrentCall
                     num_oid: '.1.3.6.1.4.1.12581.2.2.9.{{ $index }}'
                     descr: 'Concurrent Calls'
                     index: 'concurrentCall.{{ $index }}'
                     group: Calls
                 -
-                    oid: GS-UCM63XX-SNMP-MIB::sTotalCalls
+                    table: GS-UCM63XX-SNMP-MIB::sTotalCalls
                     num_oid: '.1.3.6.1.4.1.12581.2.1.1.{{ $index }}'
                     descr: 'Total Calls'
                     index: 'sTotalCalls.{{ $index }}'
                     group: Calls
                 -
-                    oid: GS-UCM63XX-SNMP-MIB::sInternalCalls
+                    table: GS-UCM63XX-SNMP-MIB::sInternalCalls
                     num_oid: '.1.3.6.1.4.1.12581.2.1.2.{{ $index }}'
                     descr: 'Internal Calls'
                     index: 'sInternalCalls.{{ $index }}'
                     group: Calls
                 -
-                    oid: GS-UCM63XX-SNMP-MIB::sOutboundCalls
+                    table: GS-UCM63XX-SNMP-MIB::sOutboundCalls
                     num_oid: '.1.3.6.1.4.1.12581.2.1.3.{{ $index }}'
                     descr: 'Outbound Calls'
                     index: 'sOutboundCalls.{{ $index }}'
                     group: Calls
                 -
-                    oid: GS-UCM63XX-SNMP-MIB::sInboundCalls
+                    table: GS-UCM63XX-SNMP-MIB::sInboundCalls
                     num_oid: '.1.3.6.1.4.1.12581.2.1.4.{{ $index }}'
                     descr: 'Inbound Calls'
                     index: 'sInboundCalls.{{ $index }}'
                     group: Calls
                 -
-                    oid: GS-UCM63XX-SNMP-MIB::sAnsweredCalls
+                    table: GS-UCM63XX-SNMP-MIB::sAnsweredCalls
                     num_oid: '.1.3.6.1.4.1.12581.2.1.5.{{ $index }}'
                     descr: 'Answered Calls'
                     index: 'sAnsweredCalls.{{ $index }}'
                     group: Calls
                 -
-                    oid: GS-UCM63XX-SNMP-MIB::sFailedCalls
+                    table: GS-UCM63XX-SNMP-MIB::sFailedCalls
                     num_oid: '.1.3.6.1.4.1.12581.2.1.6.{{ $index }}'
                     descr: 'Failed Calls'
                     index: 'sFailedCalls.{{ $index }}'
                     group: Calls
                 -
-                    oid: GS-UCM63XX-SNMP-MIB::sBusyCalls
+                    table: GS-UCM63XX-SNMP-MIB::sBusyCalls
                     num_oid: '.1.3.6.1.4.1.12581.2.1.7.{{ $index }}'
                     descr: 'Busy Calls'
                     index: 'sBusyCalls.{{ $index }}'
                     group: Calls
                 -
-                    oid: GS-UCM63XX-SNMP-MIB::sNoAnsweredCalls
+                    table: GS-UCM63XX-SNMP-MIB::sNoAnsweredCalls
                     num_oid: '.1.3.6.1.4.1.12581.2.1.8.{{ $index }}'
                     descr: 'Unanswered Calls'
                     index: 'sNoAnsweredCalls.{{ $index }}'
@@ -82,7 +82,7 @@ modules:
         state:
             data:
                 -
-                    oid: GS-UCM63XX-SNMP-MIB::sTrunksTable
+                    table: GS-UCM63XX-SNMP-MIB::sTrunksTable
                     value: GS-UCM63XX-SNMP-MIB::sTrunksStatus
                     num_oid: '.1.3.6.1.4.1.12581.2.5.1.1.4.{{ $index }}'
                     descr: GS-UCM63XX-SNMP-MIB::sTrunksName

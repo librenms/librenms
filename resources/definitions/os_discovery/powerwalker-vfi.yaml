@@ -8,12 +8,12 @@ modules:
     runtime:
        data:
          -
-           oid: UPS-MIB::upsEstimatedMinutesRemaining
+           table: UPS-MIB::upsEstimatedMinutesRemaining
            num_oid: '.1.3.6.1.2.1.33.1.2.3.{{ $index }}'
            index: 'upsEstimatedMinutesRemaining.{{ $index }}'
            descr: Estimated time on battery
          -
-           oid: UPS-MIB::upsSecondsOnBattery
+           table: UPS-MIB::upsSecondsOnBattery
            num_oid: '.1.3.6.1.2.1.33.1.2.2.{{ $index }}'
            index: 'upsSecondsOnBattery.{{ $index }}'
            descr: Current time on battery
@@ -21,36 +21,36 @@ modules:
     charge:
        data:      
          -
-           oid: UPS-MIB::upsEstimatedChargeRemaining
+           table: UPS-MIB::upsEstimatedChargeRemaining
            num_oid: '.1.3.6.1.2.1.33.1.2.4.{{ $index }}'
            index: 'upsEstimatedChargeRemaining.{{ $index }}'
            descr: Battery charge remaining
     temperature:
        data:
          -
-           oid: UPS-MIB::upsBatteryTemperature
+           table: UPS-MIB::upsBatteryTemperature
            num_oid: '.1.3.6.1.2.1.33.1.2.7.{{ $index }}'
            index: 'upsBatteryTemperature.{{ $index }}'
            descr: Battery Temperature
     voltage:
         data:
           -
-           oid: UPS-MIB::upsInputVoltage
+           table: UPS-MIB::upsInputVoltage
            num_oid: '.1.3.6.1.2.1.33.1.3.3.1.3.{{ $index }}'
            index: 'upsInputVoltage.{{ $index }}'
            descr: 'Input Phase {{ $subindex0 }}'
           -
-           oid: UPS-MIB::upsOutputVoltage
+           table: UPS-MIB::upsOutputVoltage
            num_oid: '.1.3.6.1.2.1.33.1.4.4.1.2.{{ $index }}'
            index: 'upsOutputVoltage.{{ $index }}'
            descr: 'Output Phase {{ $subindex0 }}'
           -
-           oid: UPS-MIB::upsBypassVoltage
+           table: UPS-MIB::upsBypassVoltage
            num_oid: '.1.3.6.1.2.1.33.1.5.3.1.2.{{ $index }}'
            index: 'upsBypassputVoltage.{{ $index }}'
            descr: 'Bypass Phase {{ $subindex0 }}'
           -
-           oid: UPS-MIB::upsBatteryVoltage
+           table: UPS-MIB::upsBatteryVoltage
            num_oid: '.1.3.6.1.2.1.33.1.2.5.{{ $index }}'
            index: 'upsBatteryVoltage.{{ $index }}'
            descr: Battery Voltage
@@ -58,25 +58,25 @@ modules:
     current:
         data:
           -
-           oid: UPS-MIB::upsInputCurrent
+           table: UPS-MIB::upsInputCurrent
            num_oid: '.1.3.6.1.2.1.33.1.3.3.1.4.{{ $index }}'
            index: 'upsInputCurrent.{{ $index }}'
            descr: 'Input Phase {{ $subindex0 }}'
            divisor: 10
           -
-           oid: UPS-MIB::upsOutputCurrent
+           table: UPS-MIB::upsOutputCurrent
            num_oid: '.1.3.6.1.2.1.33.1.4.4.1.3.{{ $index }}'
            index: 'upsOutputCurrent.{{ $index }}'
            descr: 'Output Phase {{ $subindex0 }}'
            divisor: 10
           -
-           oid: UPS-MIB::upsBypassCurrent
+           table: UPS-MIB::upsBypassCurrent
            num_oid: '.1.3.6.1.2.1.33.1.5.3.1.3.{{ $index }}'
            index: 'upsBypassputCurrent.{{ $index }}'
            descr: 'Bypass Phase {{ $subindex0 }}'
            divisor: 10
           -
-           oid: UPS-MIB::upsBatteryCurrent
+           table: UPS-MIB::upsBatteryCurrent
            num_oid: '.1.3.6.1.2.1.33.1.2.6.{{ $index }}'
            index: 'upsBatteryCurrent.{{ $index }}'
            descr: Battery
@@ -85,17 +85,17 @@ modules:
     power:
        data:
           -
-           oid: UPS-MIB::upsInputTruePower
+           table: UPS-MIB::upsInputTruePower
            num_oid: '.1.3.6.1.2.1.33.1.3.3.1.5.{{ $index }}'
            index: 'upsInputTruePower.{{ $index }}'
            descr: 'System Input Watts {{ $subindex0 }}'
           -
-           oid: UPS-MIB::upsOutputPower
+           table: UPS-MIB::upsOutputPower
            num_oid: '.1.3.6.1.2.1.33.1.4.4.1.4.{{ $index }}'
            index: 'upsOutputPower.{{ $index }}'
            descr: 'System Output Watts {{ $subindex0 }}'
           -
-           oid: UPS-MIB::upsBypassPower
+           table: UPS-MIB::upsBypassPower
            num_oid: '.1.3.6.1.2.1.33.1.5.3.1.4.{{ $index }}'
            index: 'upsBypassPower.{{ $index }}'
            descr: 'System Bypass Watts {{ $subindex0 }}'
@@ -103,19 +103,19 @@ modules:
     frequency:
        data:
           -
-           oid: UPS-MIB::upsInputFrequency
+           table: UPS-MIB::upsInputFrequency
            num_oid: '.1.3.6.1.2.1.33.1.3.3.1.2.{{ $index }}'
            index: 'upsInputFrequency.{{ $index }}'
            descr: 'Input Frequency {{ $subindex0 }}'
            divisor: 10
           -
-           oid: UPS-MIB::upsOutputFrequency
+           table: UPS-MIB::upsOutputFrequency
            num_oid: '.1.3.6.1.2.1.33.1.4.2.{{ $index }}'
            index: 'upsOutputFrequency.{{ $index }}'
            descr: 'Output Frequency {{ $subindex0 }}'
            divisor: 10
           -
-           oid: UPS-MIB::upsBypassFrequency
+           table: UPS-MIB::upsBypassFrequency
            num_oid: '.1.3.6.1.2.1.33.1.5.1.{{ $index }}'
            index: 'upsBypassputFrequency.{{ $index }}'
            descr: 'Bypass Frequency {{ $subindex0 }}'
@@ -124,14 +124,14 @@ modules:
     load:
        data:
           -
-           oid: UPS-MIB::upsOutputPercentLoad
+           table: UPS-MIB::upsOutputPercentLoad
            num_oid: '.1.3.6.1.2.1.33.1.4.4.1.5.{{ $index }}'
            index: 'upsOutputPercentLoad.{{ $index }}'
            descr: 'Percentage Load {{ $subindex0 }}'
     state:
        data:
          -
-          oid: UPS-MIB::upsBatteryStatus
+          table: UPS-MIB::upsBatteryStatus
           num_oid: '.1.3.6.1.2.1.33.1.2.1.{{ $index }}'
           descr: Battery Status
           state_name: upsBatteryStatus
@@ -141,7 +141,7 @@ modules:
             - { descr: batteryLow, value: 3, generic: 1 }
             - { descr: batteryDepleted, value: 4, generic: 2 }
          -
-          oid: UPS-MIB::upsOutputSource
+          table: UPS-MIB::upsOutputSource
           num_oid: '.1.3.6.1.2.1.33.1.4.1.{{ $index }}'
           descr: Output Source
           state_name: upsOutputSource

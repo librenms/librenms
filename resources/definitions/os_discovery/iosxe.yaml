@@ -11,14 +11,14 @@ modules:
         power:
             data:
                 -
-                    oid: POWER-ETHERNET-MIB::pethMainPseTable
+                    table: POWER-ETHERNET-MIB::pethMainPseTable
                     value: POWER-ETHERNET-MIB::pethMainPsePower
                     num_oid: '.1.3.6.1.2.1.105.1.3.1.1.2.{{ $index }}'
                     index: 'pethMainPsePower.{{ $index }}'
                     group: "PoE"
                     descr: "PoE Budget Total - ID {{ $index }}"
                 -
-                    oid: CISCO-POWER-ETHERNET-EXT-MIB::cpeExtMainPseTable
+                    table: CISCO-POWER-ETHERNET-EXT-MIB::cpeExtMainPseTable
                     value: CISCO-POWER-ETHERNET-EXT-MIB::cpeExtMainPseUsedPower
                     divisor: 1000
                     num_oid: '.1.3.6.1.4.1.9.9.402.1.3.1.4.{{ $index }}'
@@ -26,7 +26,7 @@ modules:
                     group: "PoE"
                     descr: "PoE Budget Consumed - {{ CISCO-POWER-ETHERNET-EXT-MIB::cpeExtMainPseDescr }}"
                 -
-                    oid: CISCO-POWER-ETHERNET-EXT-MIB::cpeExtMainPseTable
+                    table: CISCO-POWER-ETHERNET-EXT-MIB::cpeExtMainPseTable
                     value: CISCO-POWER-ETHERNET-EXT-MIB::cpeExtMainPseRemainingPower
                     divisor: 1000
                     num_oid: '.1.3.6.1.4.1.9.9.402.1.3.1.5.{{ $index }}'
@@ -37,13 +37,13 @@ modules:
         count:
             data:
                 -
-                    oid: CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPdStatistics
+                    table: CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPdStatistics
                     value:  CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPdStatsTotalDevices
                     num_oid: '.1.3.6.1.4.1.9.9.402.1.4.1.{{ $index }}'
                     group: "PoE"
                     descr: "PoE Devices Connected"
                 -
-                    oid: CISCO-VOICE-DIAL-CONTROL-MIB::cvCallVolConnActiveConnection
+                    table: CISCO-VOICE-DIAL-CONTROL-MIB::cvCallVolConnActiveConnection
                     num_oid: '.1.3.6.1.4.1.9.9.63.1.3.8.1.1.2.{{ $index }}'
                     group: "Voice"
                     descr: "SIP Active Connections"
@@ -57,14 +57,14 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: CISCO-VOICE-DIAL-CONTROL-MIB::cvCallVolPeerTable
+                    table: CISCO-VOICE-DIAL-CONTROL-MIB::cvCallVolPeerTable
                     value: CISCO-VOICE-DIAL-CONTROL-MIB::cvCallVolPeerIncomingCalls
                     num_oid: '.1.3.6.1.4.1.9.9.63.1.3.8.4.1.1.{{ $index }}'
                     descr: "Dialpeer {{ $index }} - Incoming Calls"
                     group: "Voice"
                     index: 'cvCallVolPeerIncomingCalls.{{ $index }}'
                 -
-                    oid: CISCO-VOICE-DIAL-CONTROL-MIB::cvCallVolPeerTable
+                    table: CISCO-VOICE-DIAL-CONTROL-MIB::cvCallVolPeerTable
                     value: CISCO-VOICE-DIAL-CONTROL-MIB::cvCallVolPeerOutgoingCalls
                     num_oid: '.1.3.6.1.4.1.9.9.63.1.3.8.4.1.2.{{ $index }}'
                     descr: "Dialpeer {{ $index }} - Outgoing Calls"
@@ -73,7 +73,7 @@ modules:
         state:
             data:
                 -
-                    oid: OLD-CISCO-TS-MIB::ltsLineTable
+                    table: OLD-CISCO-TS-MIB::ltsLineTable
                     value: OLD-CISCO-TS-MIB::tsLineActive
                     num_oid: '.1.3.6.1.4.1.9.2.9.2.1.1.{{ $index }}'
                     descr: '{{ OLD-CISCO-TS-MIB::tsLineLoc }} Status'

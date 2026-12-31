@@ -8,14 +8,14 @@ modules:
     processors:
         data:
             -
-                oid: F5-PLATFORM-STATS-MIB::cpuUtilizationStatsTable
+                table: F5-PLATFORM-STATS-MIB::cpuUtilizationStatsTable
                 value: F5-PLATFORM-STATS-MIB::cpuTotal1minAvg
                 num_oid: '.1.3.6.1.4.1.12276.1.2.1.1.2.1.4.{{ $index }}'
                 descr: cpuCore
     mempools:
         data:
             -
-                oid: F5-PLATFORM-STATS-MIB::memoryStatsTable
+                table: F5-PLATFORM-STATS-MIB::memoryStatsTable
                 free: F5-PLATFORM-STATS-MIB::memPlatformUsed
                 total: F5-PLATFORM-STATS-MIB::memPlatformTotal
                 index: 0
@@ -23,7 +23,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: F5-PLATFORM-STATS-MIB::temperatureStatsTable
+                    table: F5-PLATFORM-STATS-MIB::temperatureStatsTable
                     value: F5-PLATFORM-STATS-MIB::tempCurrent
                     num_oid: '.1.3.6.1.4.1.12276.1.2.1.3.1.1.2.{{ $index }}'
                     descr: System Temp
@@ -32,7 +32,7 @@ modules:
                     skip_values:
                         - { oid: F5-PLATFORM-STATS-MIB::tempCurrent, op: contains, value: '.' }
                 -
-                    oid: F5-PLATFORM-STATS-MIB::temperatureStatsTable
+                    table: F5-PLATFORM-STATS-MIB::temperatureStatsTable
                     value: F5-PLATFORM-STATS-MIB::tempCurrent
                     num_oid: '.1.3.6.1.4.1.12276.1.2.1.3.1.1.2.{{ $index }}'
                     descr: System Temp
@@ -42,84 +42,84 @@ modules:
         fanspeed:
             data:
                 -
-                    oid: F5-PLATFORM-STATS-MIB::fantrayStatsTable
+                    table: F5-PLATFORM-STATS-MIB::fantrayStatsTable
                     value: F5-PLATFORM-STATS-MIB::fan-1-speed
                     num_oid: '.1.3.6.1.4.1.12276.1.2.1.7.1.1.1.{{ $index }}'
                     descr: fan-1-speed
                     index: 0
                     snmp_flags: ['-OQUb']
                 -
-                    oid: F5-PLATFORM-STATS-MIB::fantrayStatsTable
+                    table: F5-PLATFORM-STATS-MIB::fantrayStatsTable
                     value: F5-PLATFORM-STATS-MIB::fan-2-speed
                     num_oid: '.1.3.6.1.4.1.12276.1.2.1.7.1.1.2.{{ $index }}'
                     descr: fan-2-speed
                     index: 1
                     snmp_flags: ['-OQUb']
                 -
-                    oid: F5-PLATFORM-STATS-MIB::fantrayStatsTable
+                    table: F5-PLATFORM-STATS-MIB::fantrayStatsTable
                     value: F5-PLATFORM-STATS-MIB::fan-3-speed
                     num_oid: '.1.3.6.1.4.1.12276.1.2.1.7.1.1.3.{{ $index }}'
                     descr: fan-3-speed
                     index: 2
                     snmp_flags: ['-OQUb']
                 -
-                    oid: F5-PLATFORM-STATS-MIB::fantrayStatsTable
+                    table: F5-PLATFORM-STATS-MIB::fantrayStatsTable
                     value: F5-PLATFORM-STATS-MIB::fan-4-speed
                     num_oid: '.1.3.6.1.4.1.12276.1.2.1.7.1.1.4.{{ $index }}'
                     descr: fan-4-speed
                     index: 3
                     snmp_flags: ['-OQUb']
                 -
-                    oid: F5-PLATFORM-STATS-MIB::fantrayStatsTable
+                    table: F5-PLATFORM-STATS-MIB::fantrayStatsTable
                     value: F5-PLATFORM-STATS-MIB::fan-5-speed
                     num_oid: '.1.3.6.1.4.1.12276.1.2.1.7.1.1.5.{{ $index }}'
                     descr: fan-5-speed
                     index: 4
                     snmp_flags: ['-OQUb']
                 -
-                    oid: F5-PLATFORM-STATS-MIB::fantrayStatsTable
+                    table: F5-PLATFORM-STATS-MIB::fantrayStatsTable
                     value: F5-PLATFORM-STATS-MIB::fan-6-speed
                     num_oid: '.1.3.6.1.4.1.12276.1.2.1.7.1.1.6.{{ $index }}'
                     descr: fan-6-speed
                     index: 5
                     snmp_flags: ['-OQUb']
                 -
-                    oid: F5-PLATFORM-STATS-MIB::fantrayStatsTable
+                    table: F5-PLATFORM-STATS-MIB::fantrayStatsTable
                     value: F5-PLATFORM-STATS-MIB::fan-7-speed
                     num_oid: '.1.3.6.1.4.1.12276.1.2.1.7.1.1.7.{{ $index }}'
                     descr: fan-7-speed
                     index: 6
                     snmp_flags: ['-OQUb']
                 -
-                    oid: F5-PLATFORM-STATS-MIB::fantrayStatsTable
+                    table: F5-PLATFORM-STATS-MIB::fantrayStatsTable
                     value: F5-PLATFORM-STATS-MIB::fan-8-speed
                     num_oid: '.1.3.6.1.4.1.12276.1.2.1.7.1.1.8.{{ $index }}'
                     descr: fan-8-speed
                     index: 7
                     snmp_flags: ['-OQUb']
                 -
-                    oid: F5-PLATFORM-STATS-MIB::fantrayStatsTable
+                    table: F5-PLATFORM-STATS-MIB::fantrayStatsTable
                     value: F5-PLATFORM-STATS-MIB::fan-9-speed
                     num_oid: '.1.3.6.1.4.1.12276.1.2.1.7.1.1.9.{{ $index }}'
                     descr: fan-9-speed
                     index: 8
                     snmp_flags: ['-OQUb']
                 -
-                    oid: F5-PLATFORM-STATS-MIB::fantrayStatsTable
+                    table: F5-PLATFORM-STATS-MIB::fantrayStatsTable
                     value: F5-PLATFORM-STATS-MIB::fan-10-speed
                     num_oid: '.1.3.6.1.4.1.12276.1.2.1.7.1.1.10.{{ $index }}'
                     descr: fan-10-speed
                     index: 9
                     snmp_flags: ['-OQUb']
                 -
-                    oid: F5-PLATFORM-STATS-MIB::fantrayStatsTable
+                    table: F5-PLATFORM-STATS-MIB::fantrayStatsTable
                     value: F5-PLATFORM-STATS-MIB::fan-11-speed
                     num_oid: '.1.3.6.1.4.1.12276.1.2.1.7.1.1.11.{{ $index }}'
                     descr: fan-11-speed
                     index: 10
                     snmp_flags: ['-OQUb']
                 -
-                    oid: F5-PLATFORM-STATS-MIB::fantrayStatsTable
+                    table: F5-PLATFORM-STATS-MIB::fantrayStatsTable
                     value: F5-PLATFORM-STATS-MIB::fan-12-speed
                     num_oid: '.1.3.6.1.4.1.12276.1.2.1.7.1.1.12.{{ $index }}'
                     descr: fan-12-speed
@@ -128,7 +128,7 @@ modules:
         count:
             data:
                 -
-                    oid: F5-PLATFORM-STATS-MIB::diskUtilizationStatsTable
+                    table: F5-PLATFORM-STATS-MIB::diskUtilizationStatsTable
                     value: F5-PLATFORM-STATS-MIB::diskTotalIops
                     num_oid: .1.3.6.1.4.1.12276.1.2.1.2.2.1.4.{{ $index }}
                     descr: Total IOPS
@@ -136,7 +136,7 @@ modules:
                     rrd_type: COUNTER
                     index: diskTotalIops0
                 -
-                    oid: F5-PLATFORM-STATS-MIB::diskUtilizationStatsTable
+                    table: F5-PLATFORM-STATS-MIB::diskUtilizationStatsTable
                     value: F5-PLATFORM-STATS-MIB::diskReadIops
                     num_oid: .1.3.6.1.4.1.12276.1.2.1.2.2.1.5.{{ $index }}
                     descr: Read IOPS
@@ -144,7 +144,7 @@ modules:
                     rrd_type: COUNTER
                     index: diskReadIops
                 -
-                    oid: F5-PLATFORM-STATS-MIB::diskUtilizationStatsTable
+                    table: F5-PLATFORM-STATS-MIB::diskUtilizationStatsTable
                     value: F5-PLATFORM-STATS-MIB::diskReadMerged
                     num_oid: .1.3.6.1.4.1.12276.1.2.1.2.2.1.6.{{ $index }}
                     descr: Read Merged
@@ -152,7 +152,7 @@ modules:
                     rrd_type: COUNTER
                     index: diskReadMerged
                 -
-                    oid: F5-PLATFORM-STATS-MIB::diskUtilizationStatsTable
+                    table: F5-PLATFORM-STATS-MIB::diskUtilizationStatsTable
                     value: F5-PLATFORM-STATS-MIB::diskReadBytes
                     num_oid: .1.3.6.1.4.1.12276.1.2.1.2.2.1.7.{{ $index }}
                     descr: Read Bytes
@@ -160,7 +160,7 @@ modules:
                     rrd_type: COUNTER
                     index: diskReadBytes
                 -
-                    oid: F5-PLATFORM-STATS-MIB::diskUtilizationStatsTable
+                    table: F5-PLATFORM-STATS-MIB::diskUtilizationStatsTable
                     value: F5-PLATFORM-STATS-MIB::diskReadLatencyMs
                     num_oid: .1.3.6.1.4.1.12276.1.2.1.2.2.1.8.{{ $index }}
                     descr: Read Latency
@@ -168,7 +168,7 @@ modules:
                     rrd_type: COUNTER
                     index: diskReadLatencyMs
                 -
-                    oid: F5-PLATFORM-STATS-MIB::diskUtilizationStatsTable
+                    table: F5-PLATFORM-STATS-MIB::diskUtilizationStatsTable
                     value: F5-PLATFORM-STATS-MIB::diskWriteIops
                     num_oid: .1.3.6.1.4.1.12276.1.2.1.2.2.1.9.{{ $index }}
                     descr: Write IOPS
@@ -176,7 +176,7 @@ modules:
                     rrd_type: COUNTER
                     index: diskWriteIops
                 -
-                    oid: F5-PLATFORM-STATS-MIB::diskUtilizationStatsTable
+                    table: F5-PLATFORM-STATS-MIB::diskUtilizationStatsTable
                     value: F5-PLATFORM-STATS-MIB::diskWriteMerged
                     num_oid: .1.3.6.1.4.1.12276.1.2.1.2.2.1.10.{{ $index }}
                     descr: Write Merged
@@ -184,7 +184,7 @@ modules:
                     rrd_type: COUNTER
                     index: diskWriteMerged
                 -
-                    oid: F5-PLATFORM-STATS-MIB::diskUtilizationStatsTable
+                    table: F5-PLATFORM-STATS-MIB::diskUtilizationStatsTable
                     value: F5-PLATFORM-STATS-MIB::diskWriteBytes
                     num_oid: .1.3.6.1.4.1.12276.1.2.1.2.2.1.11.{{ $index }}
                     descr: Write Bytes
@@ -192,7 +192,7 @@ modules:
                     rrd_type: COUNTER
                     index: diskWriteBytes
                 -
-                    oid: F5-PLATFORM-STATS-MIB::diskUtilizationStatsTable
+                    table: F5-PLATFORM-STATS-MIB::diskUtilizationStatsTable
                     value: F5-PLATFORM-STATS-MIB::diskWriteLatencyMs
                     num_oid: .1.3.6.1.4.1.12276.1.2.1.2.2.1.12.{{ $index }}
                     descr: Write Latency

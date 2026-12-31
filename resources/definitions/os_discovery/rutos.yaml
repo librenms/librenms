@@ -8,7 +8,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: TELTONIKA-MIB::Temperature
+                    table: TELTONIKA-MIB::Temperature
                     value: TELTONIKA-MIB::Temperature
                     num_oid: '.1.3.6.1.4.1.48690.2.9.{{ $index }}'
                     descr: system
@@ -18,7 +18,7 @@ modules:
         state:
             data:
                 -
-                    oid: TELTONIKA-MIB::PinState
+                    table: TELTONIKA-MIB::PinState
                     value: TELTONIKA-MIB::PinState
                     num_oid: '.1.3.6.1.4.1.48690.2.2.{{ $index }}'
                     descr: Pinstate
@@ -29,7 +29,7 @@ modules:
                         - { descr: not READY, value: 1, generic: 2 }
 
                 -
-                    oid: TELTONIKA-MIB::ConnectionState
+                    table: TELTONIKA-MIB::ConnectionState
                     value: TELTONIKA-MIB::ConnectionState
                     num_oid: '.1.3.6.1.4.1.48690.2.7.{{ $index }}'
                     descr: "{{ TELTONIKA-MIB::Operator }}"
@@ -40,7 +40,7 @@ modules:
                         - { descr: not connected, value: 1, generic: 2 }
 
                 -
-                    oid: TELTONIKA-MIB::ConnectionType
+                    table: TELTONIKA-MIB::ConnectionType
                     value: TELTONIKA-MIB::ConnectionType
                     num_oid: '.1.3.6.1.4.1.48690.2.8.{{ $index }}'
                     descr: "{{ TELTONIKA-MIB::Operator }}"
@@ -55,7 +55,7 @@ modules:
         dbm:
             data:
                 -
-                    oid: TELTONIKA-MIB::Signal
+                    table: TELTONIKA-MIB::Signal
                     value: TELTONIKA-MIB::Signal
                     num_oid: '.1.3.6.1.4.1.48690.2.4.{{ $index }}'
                     entPhysicalIndex: '{{ $index }}'

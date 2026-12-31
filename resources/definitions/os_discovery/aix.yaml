@@ -15,7 +15,7 @@ modules:
   storage:
       data:
           -
-              oid: IBM-AIX-MIB::aixFsTable
+              table: IBM-AIX-MIB::aixFsTable
               type: IBM-AIX-MIB::aixFsType
               descr: IBM-AIX-MIB::aixFsMountPoint
               size: IBM-AIX-MIB::aixFsSize

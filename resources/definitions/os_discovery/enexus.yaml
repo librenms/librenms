@@ -17,7 +17,7 @@ modules:
         state:
             data:
                 -
-                    oid: SP2-MIB::powerSystem
+                    table: SP2-MIB::powerSystem
                     value: SP2-MIB::powerSystemStatus
                     num_oid: '.1.3.6.1.4.1.12148.10.2.1.{{ $index }}'
                     descr: System Status
@@ -47,7 +47,7 @@ modules:
                         - { descr: warning, value: 19, generic: 1 }
                     skip_values: 4
                 -
-                    oid: SP2-MIB::mains
+                    table: SP2-MIB::mains
                     value: SP2-MIB::mainsStatus
                     num_oid: '.1.3.6.1.4.1.12148.10.3.1.{{ $index }}'
                     descr: Mains Status
@@ -78,7 +78,7 @@ modules:
                     skip_values: 4
 
                 -
-                    oid: SP2-MIB::mainsMainsFailure
+                    table: SP2-MIB::mainsMainsFailure
                     value: SP2-MIB::mainsMainsFailureStatus
                     num_oid: '.1.3.6.1.4.1.12148.10.3.2.1.{{ $index }}'
                     descr: 'Mains Failure Status'
@@ -107,7 +107,7 @@ modules:
                         - { descr: warning, value: 19, generic: 1 }
                     skip_values: 4
                 -
-                    oid: SP2-MIB::rectifierTable
+                    table: SP2-MIB::rectifierTable
                     value: SP2-MIB::rectifierStatus
                     num_oid: '.1.3.6.1.4.1.12148.10.5.6.1.2.{{ $index }}'
                     descr: '{{ SP2-MIB::rectifierType }} {{ $index }} Status'
@@ -138,7 +138,7 @@ modules:
                         - { descr: warning, value: 19, generic: 1 }
                     skip_values: 4
                 -
-                    oid: SP2-MIB::rectifiers
+                    table: SP2-MIB::rectifiers
                     value: SP2-MIB::rectifiersStatus
                     num_oid: '.1.3.6.1.4.1.12148.10.5.1.{{ $index }}'
                     descr: Overall Rectifier Status
@@ -169,7 +169,7 @@ modules:
                     skip_values: 4
 
                 -
-                    oid: SP2-MIB::load
+                    table: SP2-MIB::load
                     value: SP2-MIB::loadFusesStatus
                     num_oid: '.1.3.6.1.4.1.12148.10.9.3.{{ $index }}'
                     descr: Overall Load Fuses Status
@@ -198,7 +198,7 @@ modules:
                         - { descr: critical, value: 18, generic: 2 }
                         - { descr: warning, value: 19, generic: 1 }
                 -
-                    oid: SP2-MIB::loadFuseTable
+                    table: SP2-MIB::loadFuseTable
                     value: SP2-MIB::loadFuseStatus
                     num_oid: '.1.3.6.1.4.1.12148.10.9.7.1.1.{{ $index }}'
                     descr: SP2-MIB::loadFuseDescription
@@ -220,7 +220,7 @@ modules:
                         - { descr: minorHigh, value: 11, generic: 1 }
                     skip_values: 4
                 -
-                    oid: SP2-MIB::battery
+                    table: SP2-MIB::battery
                     value: SP2-MIB::batteryStatus
                     num_oid: '.1.3.6.1.4.1.12148.10.10.1.{{ $index }}'
                     descr: Overall Battery Status
@@ -249,7 +249,7 @@ modules:
                         - { descr: critical, value: 18, generic: 2 }
                         - { descr: warning, value: 19, generic: 1 }
                 -
-                    oid: SP2-MIB::batteryBankTable
+                    table: SP2-MIB::batteryBankTable
                     value: SP2-MIB::batteryBankStatus
                     num_oid: '.1.3.6.1.4.1.12148.10.10.18.2.1.2.{{ $index }}'
                     descr: Battery Bank {{ $index }} Status
@@ -279,7 +279,7 @@ modules:
                         - { descr: warning, value: 19, generic: 1 }
                     skip_values: 4
                 -
-                    oid: SP2-MIB::batteryBankFuseTable
+                    table: SP2-MIB::batteryBankFuseTable
                     value: SP2-MIB::batteryFuseStatus
                     num_oid: '.1.3.6.1.4.1.12148.10.10.18.5.1.2.{{ $index }}'
                     descr: SP2-MIB::batteryFuseDescription
@@ -308,7 +308,7 @@ modules:
                         - { descr: warning, value: 19, generic: 1 }
                     skip_values: 4
                 -
-                    oid: SP2-MIB::inputControlUnitInputTable
+                    table: SP2-MIB::inputControlUnitInputTable
                     value: SP2-MIB::inputControlUnitInputStatus
                     num_oid: '.1.3.6.1.4.1.12148.10.11.2.1.2.{{ $index }}'
                     descr: 'Input {{ SP2-MIB::inputControlUnitInputDescription }}'
@@ -337,7 +337,7 @@ modules:
                         - { descr: warning, value: 19, generic: 1 }
                     skip_values: 4
                 -
-                    oid: SP2-MIB::outputControlUnitOutputTable
+                    table: SP2-MIB::outputControlUnitOutputTable
                     value: SP2-MIB::outputControlUnitOutputStatus
                     num_oid: '.1.3.6.1.4.1.12148.10.12.2.1.2.{{ $index }}'
                     descr: 'Output {{ SP2-MIB::outputControlUnitOutputDescription }}'
@@ -350,7 +350,7 @@ modules:
                         - { descr: connected, value: 3, generic: 0 }
                     skip_values: 4
                 -
-                    oid: SP2-MIB::powerSystem
+                    table: SP2-MIB::powerSystem
                     value: SP2-MIB::powerSystemMode
                     num_oid: '.1.3.6.1.4.1.12148.10.2.3.{{ $index }}'
                     descr: System Mode
@@ -362,7 +362,7 @@ modules:
                         - { descr: boost, value: 2, generic: 0 }
                         - { descr: float, value: 3, generic: 0 }
                 -
-                    oid: SP2-MIB::inputIoUnitProgInputTable
+                    table: SP2-MIB::inputIoUnitProgInputTable
                     value: SP2-MIB::inputIoUnitProgInputStatus
                     num_oid: '.1.3.6.1.4.1.12148.10.11.4.1.2.{{ $index }}'
                     descr: 'IO Input {{ SP2-MIB::inputIoUnitProgInputDescription }}'
@@ -394,7 +394,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: SP2-MIB::mainsVoltageTable
+                    table: SP2-MIB::mainsVoltageTable
                     value: SP2-MIB::mainsVoltageValue
                     num_oid: '.1.3.6.1.4.1.12148.10.3.4.1.6.{{ $index }}'
                     descr: SP2-MIB::mainsVoltageDescription
@@ -405,7 +405,7 @@ modules:
                     warn_limit: SP2-MIB::mainsVoltageMinorHighLevel
                     high_limit: SP2-MIB::mainsVoltageMajorHighLevel
                 -
-                    oid: SP2-MIB::rectifierTable
+                    table: SP2-MIB::rectifierTable
                     value: SP2-MIB::rectifierInputVoltageValue
                     num_oid: '.1.3.6.1.4.1.12148.10.5.6.1.4.{{ $index }}'
                     descr:  '{{ SP2-MIB::rectifierType }} {{ $index }} Input Voltage'
@@ -417,7 +417,7 @@ modules:
                     warn_limit: 260
                     high_limit: 280
                 -
-                    oid: SP2-MIB::batteryVoltage
+                    table: SP2-MIB::batteryVoltage
                     value: SP2-MIB::batteryVoltageValue
                     num_oid: '.1.3.6.1.4.1.12148.10.10.5.5.{{ $index }}'
                     descr: SP2-MIB::batteryVoltageDescription
@@ -430,7 +430,7 @@ modules:
                     warn_limit: SP2-MIB::batteryVoltageMinorHighLevel
                     high_limit: SP2-MIB::batteryVoltageMajorHighLevel
                 -
-                    oid: SP2-MIB::batteryBankSymmetryTable
+                    table: SP2-MIB::batteryBankSymmetryTable
                     value: SP2-MIB::batteryBankSymmetryMeasureValue
                     num_oid: '.1.3.6.1.4.1.12148.10.10.18.6.1.6.{{ $index }}'
                     descr: SP2-MIB::batteryBankSymmetryDescription
@@ -446,7 +446,7 @@ modules:
                             op: '='
                             value: 4
                 -
-                    oid: SP2-MIB::batteryMonitorSymmetryTable
+                    table: SP2-MIB::batteryMonitorSymmetryTable
                     value: SP2-MIB::batteryMonitorSymmetryDeltaValue
                     num_oid: '.1.3.6.1.4.1.12148.10.10.19.6.1.7.{{ $index }}'
                     descr: SP2-MIB::batteryMonitorSymmetryDescription
@@ -463,7 +463,7 @@ modules:
         current:
             data:
                 -   # Ampere mode (powerSystemCurrentDecimalSetting = 0)
-                    oid: SP2-MIB::rectifiersCurrent
+                    table: SP2-MIB::rectifiersCurrent
                     value: SP2-MIB::rectifiersCurrentValue
                     num_oid: '.1.3.6.1.4.1.12148.10.5.2.5.{{ $index }}'
                     descr: Rectifier Output Current
@@ -477,7 +477,7 @@ modules:
                             op: '!='
                             value: 0
                 -   # deciAmpere mode (powerSystemCurrentDecimalSetting = 1, or flag absent)
-                    oid: SP2-MIB::rectifiersCurrent
+                    table: SP2-MIB::rectifiersCurrent
                     value: SP2-MIB::rectifiersCurrentValue
                     num_oid: '.1.3.6.1.4.1.12148.10.5.2.5.{{ $index }}'
                     descr: Rectifier Output Current
@@ -492,7 +492,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SP2-MIB::rectifierTable
+                    table: SP2-MIB::rectifierTable
                     value: SP2-MIB::rectifierOutputCurrentValue
                     num_oid: '.1.3.6.1.4.1.12148.10.5.6.1.3.{{ $index }}'
                     descr: '{{ SP2-MIB::rectifierType }} {{ $index }} Output Current'
@@ -501,7 +501,7 @@ modules:
                     group: Rectifier
                     divisor: 10
                 -
-                    oid: SP2-MIB::batteryCurrents
+                    table: SP2-MIB::batteryCurrents
                     value: SP2-MIB::batteryCurrentsValue
                     num_oid: '.1.3.6.1.4.1.12148.10.10.6.5.{{ $index }}'
                     descr: Overall Battery Current
@@ -518,7 +518,7 @@ modules:
                     warn_limit: SP2-MIB::batteryCurrentsMinorHighLevel
                     high_limit: SP2-MIB::batteryCurrentsMajorHighLevel
                 -
-                    oid: SP2-MIB::batteryCurrents
+                    table: SP2-MIB::batteryCurrents
                     value: SP2-MIB::batteryCurrentsValue
                     num_oid: '.1.3.6.1.4.1.12148.10.10.6.5.{{ $index }}'
                     descr: Overall Battery Current
@@ -536,7 +536,7 @@ modules:
                     warn_limit: SP2-MIB::batteryCurrentsMinorHighLevel
                     high_limit: SP2-MIB::batteryCurrentsMajorHighLevel
                 -
-                    oid: SP2-MIB::batteryBankCurrentTable
+                    table: SP2-MIB::batteryBankCurrentTable
                     value: SP2-MIB::batteryCurrentValue
                     num_oid: '.1.3.6.1.4.1.12148.10.10.18.4.1.6.{{ $index }}'
                     descr: 'Battery {{ $index }} Current'
@@ -553,7 +553,7 @@ modules:
                     warn_limit: SP2-MIB::batteryCurrentMinorHighLevel
                     high_limit: SP2-MIB::batteryCurrentMajorHighLevel
                 -
-                    oid: SP2-MIB::batteryBankCurrentTable
+                    table: SP2-MIB::batteryBankCurrentTable
                     value: SP2-MIB::batteryCurrentValue
                     num_oid: '.1.3.6.1.4.1.12148.10.10.18.4.1.6.{{ $index }}'
                     descr: 'Battery {{ $index }} Current'
@@ -571,7 +571,7 @@ modules:
                     warn_limit: SP2-MIB::batteryCurrentMinorHighLevel
                     high_limit: SP2-MIB::batteryCurrentMajorHighLevel
                 -
-                    oid: SP2-MIB::loadCurrent
+                    table: SP2-MIB::loadCurrent
                     value: SP2-MIB::loadCurrentValue
                     num_oid: '.1.3.6.1.4.1.12148.10.9.2.5.{{ $index }}'
                     descr: SP2-MIB::loadCurrentDescription
@@ -586,7 +586,7 @@ modules:
                     warn_limit: SP2-MIB::loadCurrentMinorHighLevel
                     high_limit: SP2-MIB::loadCurrentMajorHighLevel
                 -
-                    oid: SP2-MIB::loadCurrent
+                    table: SP2-MIB::loadCurrent
                     value: SP2-MIB::loadCurrentValue
                     num_oid: '.1.3.6.1.4.1.12148.10.9.2.5.{{ $index }}'
                     descr: SP2-MIB::loadCurrentDescription
@@ -604,7 +604,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: SP2-MIB::batteryTemperatures
+                    table: SP2-MIB::batteryTemperatures
                     value: SP2-MIB::batteryTemperaturesValue
                     num_oid: '.1.3.6.1.4.1.12148.10.10.7.5.{{ $index }}'
                     descr: Overall Battery Temperature
@@ -615,7 +615,7 @@ modules:
                     warn_limit: SP2-MIB::batteryTemperaturesMinorHighLevel
                     high_limit: SP2-MIB::batteryTemperaturesMajorHighLevel
                 -
-                    oid: SP2-MIB::batteryBankTemperatureTable
+                    table: SP2-MIB::batteryBankTemperatureTable
                     value: SP2-MIB::batteryTemperatureValue
                     num_oid: '.1.3.6.1.4.1.12148.10.10.18.3.1.6.{{ $index }}'
                     descr: SP2-MIB::batteryTemperatureDescription
@@ -631,7 +631,7 @@ modules:
                             op: '='
                             value: 4
                 -
-                    oid: SP2-MIB::ambientTemperature
+                    table: SP2-MIB::ambientTemperature
                     value: SP2-MIB::ambientTemperatureValue
                     num_oid: '.1.3.6.1.4.1.12148.10.13.13.5.{{ $index }}'
                     descr: SP2-MIB::ambientTemperatureDescription
@@ -649,7 +649,7 @@ modules:
         runtime:
             data:
                 -
-                    oid: SP2-MIB::batteryTimeLeft
+                    table: SP2-MIB::batteryTimeLeft
                     value: SP2-MIB::batteryTimeLeftValue
                     num_oid: '.1.3.6.1.4.1.12148.10.10.8.5.{{ $index }}'
                     descr: SP2-MIB::batteryTimeLeftDescription
@@ -658,7 +658,7 @@ modules:
                     low_limit: SP2-MIB::batteryTimeLeftMajorAlarmLevel
                 # every row has the same index, the last test result replaces the earlier ones
                 -
-                    oid: SP2-MIB::batteryTestResultTable
+                    table: SP2-MIB::batteryTestResultTable
                     value: SP2-MIB::batteryTestResultDuration
                     num_oid: '.1.3.6.1.4.1.12148.10.10.16.4.1.3{{ $noindex }}'
                     descr: Battery Test Duration
@@ -668,7 +668,7 @@ modules:
             data:
                 # every row has the same index, the last test result replaces the earlier ones
                 -
-                    oid: SP2-MIB::batteryTestResultTable
+                    table: SP2-MIB::batteryTestResultTable
                     value: SP2-MIB::batteryTestResultQuality
                     num_oid: '.1.3.6.1.4.1.12148.10.10.16.4.1.5{{ $noindex }}'
                     descr: Battery Test Quality
@@ -677,7 +677,7 @@ modules:
         load:
             data:
                 -
-                    oid: SP2-MIB::rectifiersCapacity
+                    table: SP2-MIB::rectifiersCapacity
                     value: SP2-MIB::rectifiersCapacityValue
                     num_oid: '.1.3.6.1.4.1.12148.10.5.3.5.{{ $index }}'
                     descr: 'Rectifiers Capacity'
@@ -685,7 +685,7 @@ modules:
                     high_limit: SP2-MIB::rectifiersCapacityMajorAlarmLevel
                     index: 'rectifiersCapacity.{{ $index }}'
                 -
-                    oid: SP2-MIB::batteryQuality
+                    table: SP2-MIB::batteryQuality
                     value: SP2-MIB::batteryQualityValue
                     num_oid: '.1.3.6.1.4.1.12148.10.10.12.5.{{ $index }}'
                     descr: 'Battery Quality'
@@ -696,7 +696,7 @@ modules:
         count:
             data:
                 -
-                    oid: SP2-MIB::batteryRemainingCapacity
+                    table: SP2-MIB::batteryRemainingCapacity
                     value: SP2-MIB::batteryRemainingCapacityValue
                     num_oid: '.1.3.6.1.4.1.12148.10.10.9.5.{{ $index }}'
                     descr: 'Battery Remaining Capacity (Ah)'
@@ -705,7 +705,7 @@ modules:
                     low_limit: SP2-MIB::batteryRemainingCapacityMajorLowLevel
                     index: 'batteryRemainingCapacity.{{ $index }}'
                 -
-                    oid: SP2-MIB::batteryUsedCapacity
+                    table: SP2-MIB::batteryUsedCapacity
                     value: SP2-MIB::batteryUsedCapacityValue
                     num_oid: '.1.3.6.1.4.1.12148.10.10.10.5.{{ $index }}'
                     descr: 'Battery Used Capacity (Ah)'
@@ -714,7 +714,7 @@ modules:
                     high_limit: SP2-MIB::batteryUsedCapacityMajorAlarmLevel
                     index: 'batteryUsedCapacity.{{ $index }}'
                 -
-                    oid: SP2-MIB::batteryAhCharged
+                    table: SP2-MIB::batteryAhCharged
                     value: SP2-MIB::batteryAhChargedValue
                     num_oid: '.1.3.6.1.4.1.12148.10.10.23.5.{{ $index }}'
                     descr: 'Battery Ah Charged (cumulative)'
@@ -724,7 +724,7 @@ modules:
                     warn_limit: SP2-MIB::batteryAhChargedMinorHighLevel
                     high_limit: SP2-MIB::batteryAhChargedMajorHighLevel
                 -
-                    oid: SP2-MIB::batteryTotalCapacity
+                    table: SP2-MIB::batteryTotalCapacity
                     value: SP2-MIB::batteryTotalCapacityValue
                     num_oid: '.1.3.6.1.4.1.12148.10.10.11.5.{{ $index }}'
                     descr: 'Battery Total Capacity (Ah)'
@@ -733,27 +733,27 @@ modules:
                     low_warn_limit: SP2-MIB::batteryTotalCapacityMinorLowLevel
                     low_limit: SP2-MIB::batteryTotalCapacityMajorLowLevel
                 -
-                    oid: SP2-MIB::batteryBankNumberOfBanks
+                    table: SP2-MIB::batteryBankNumberOfBanks
                     index: 'batteryBankNumberOfBanks.0'
                     num_oid: '.1.3.6.1.4.1.12148.10.10.18.1.{{ $index }}'
                     descr: Battery bank number of banks
                 -
-                    oid: SP2-MIB::mainsNumberOfPhases
+                    table: SP2-MIB::mainsNumberOfPhases
                     index: 'mainsNumberOfPhases.0'
                     num_oid: '.1.3.6.1.4.1.12148.10.3.3.{{ $index }}'
                     descr: Mains number of phases
                 -
-                    oid: SP2-MIB::rectifiersNumberOfRectifiers
+                    table: SP2-MIB::rectifiersNumberOfRectifiers
                     index: 'rectifiersNumberOfRectifiers.0'
                     num_oid: '.1.3.6.1.4.1.12148.10.5.5.{{ $index }}'
                     descr: Rectifier Modules
                 -
-                    oid: SP2-MIB::batteryTestNumberOfResults
+                    table: SP2-MIB::batteryTestNumberOfResults
                     index: 'batteryTestNumberOfResults.0'
                     num_oid: '.1.3.6.1.4.1.12148.10.10.16.3.{{ $index }}'
                     descr: Battery test number of results
                 -
-                    oid: SP2-MIB::batteryTest.5.0
+                    table: SP2-MIB::batteryTest.5.0
                     value: SP2-MIB::batteryTest
                     index: 'batteryTest.{{ $index }}'
                     num_oid: '.1.3.6.1.4.1.12148.10.10.16.5.{{ $index }}'

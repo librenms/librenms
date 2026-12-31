@@ -15,7 +15,7 @@ modules:
     processors:
         data:
             - 
-                oid: RUIJIE-PROCESS-MIB::ruijieNodeCPUTotalTable
+                table: RUIJIE-PROCESS-MIB::ruijieNodeCPUTotalTable
                 descr: RUIJIE-PROCESS-MIB::ruijieNodeCPUTotalName
                 value: RUIJIE-PROCESS-MIB::ruijieNodeCPUTotal5min
                 num_oid: '.1.3.6.1.4.1.4881.1.1.10.2.36.1.2.1.5.{{ $index }}'
@@ -24,7 +24,7 @@ modules:
         dbm:
             data:
                 - 
-                    oid: RUIJIE-FIBER-MIB::ruijieFiberTable
+                    table: RUIJIE-FIBER-MIB::ruijieFiberTable
                     value: RUIJIE-FIBER-MIB::ruijieFiberRXpower
                     num_oid: '.1.3.6.1.4.1.4881.1.1.10.2.105.1.1.1.76.{{ $index }}'
                     descr: "{{ RUIJIE-FIBER-MIB::ruijieFiberPortDescr }} RX"
@@ -44,7 +44,7 @@ modules:
                             op: '='
                             value: -10000
                 - 
-                    oid: RUIJIE-FIBER-MIB::ruijieFiberTable
+                    table: RUIJIE-FIBER-MIB::ruijieFiberTable
                     value: RUIJIE-FIBER-MIB::ruijieFiberTXpower
                     num_oid: '.1.3.6.1.4.1.4881.1.1.10.2.105.1.1.1.81.{{ $index }}'
                     descr: "{{ RUIJIE-FIBER-MIB::ruijieFiberPortDescr }} TX"
@@ -66,21 +66,21 @@ modules:
         fanspeed:
             data:
                 -
-                    oid: RUIJIE-SYSTEM-MIB::ruijieSystemFanStatusTable
+                    table: RUIJIE-SYSTEM-MIB::ruijieSystemFanStatusTable
                     value: RUIJIE-SYSTEM-MIB::ruijieSystemFanStatusSpeed
                     num_oid: '.1.3.6.1.4.1.4881.1.1.10.2.1.1.43.1.6.{{ $index }}'
                     descr: 'Fan {{ $subindex0 }}/{{ $subindex1 }}'
         temperature:
             data:
                 -
-                    oid: RUIJIE-SYSTEM-MIB::ruijieSystemMultipleTemperatureTable
+                    table: RUIJIE-SYSTEM-MIB::ruijieSystemMultipleTemperatureTable
                     value: RUIJIE-SYSTEM-MIB::ruijieSystemMultipleTemperatureCurrent
                     num_oid: '.1.3.6.1.4.1.4881.1.1.10.2.1.1.44.1.5.{{ $index }}'
                     warn_limit: RUIJIE-SYSTEM-MIB::ruijieSystemMultipleTemperatureWarning
                     high_limit: RUIJIE-SYSTEM-MIB::ruijieSystemMultipleTemperatureCritical
                     descr: "{{ RUIJIE-SYSTEM-MIB::ruijieSystemMultipleTemperatureName }} {{ $subindex0 }}/{{ $subindex1 }}"
                 -
-                    oid: RUIJIE-FIBER-MIB::ruijieFiberTable
+                    table: RUIJIE-FIBER-MIB::ruijieFiberTable
                     value: RUIJIE-FIBER-MIB::ruijieFiberTemp
                     num_oid: '.1.3.6.1.4.1.4881.1.1.10.2.105.1.1.1.17.{{ $index }}'
                     descr: "{{ RUIJIE-FIBER-MIB::ruijieFiberPortDescr }}"
@@ -98,21 +98,21 @@ modules:
         voltage:
             data:
                 -
-                    oid: RUIJIE-SYSTEM-MIB::ruijieSystemElectricalInformationTable
+                    table: RUIJIE-SYSTEM-MIB::ruijieSystemElectricalInformationTable
                     value: RUIJIE-SYSTEM-MIB::ruijieSystemElectricalInformationInVoltage
                     num_oid: '.1.3.6.1.4.1.4881.1.1.10.2.1.1.41.1.11.{{ $index }}'
                     descr: 'Power supply {{ $subindex0 }}/{{ $subindex1 }}'
         power:
             data:
                 -
-                    oid: RUIJIE-SYSTEM-MIB::ruijieSystemElectricalInformationTable
+                    table: RUIJIE-SYSTEM-MIB::ruijieSystemElectricalInformationTable
                     value: RUIJIE-SYSTEM-MIB::ruijieSystemElectricalInformationOutPower
                     num_oid: '.1.3.6.1.4.1.4881.1.1.10.2.1.1.41.1.15.{{ $index }}'
                     descr: 'Power supply {{ $subindex0 }}/{{ $subindex1 }}'
         state:
             data:
                 -
-                    oid: RUIJIE-SYSTEM-MIB::ruijieSystemFanStatusTable
+                    table: RUIJIE-SYSTEM-MIB::ruijieSystemFanStatusTable
                     value: RUIJIE-SYSTEM-MIB::ruijieSystemFanStatus
                     num_oid: '.1.3.6.1.4.1.4881.1.1.10.2.1.1.43.1.4.{{ $index }}'
                     descr: 'Fan {{ $subindex0 }}/{{ $subindex1 }}'
@@ -127,7 +127,7 @@ modules:
                         - { value: 5, generic: 2, descr: 'powerbutabnormal' }
                         - { value: 6, generic: 3, descr: 'unknown' }
                 -
-                    oid: RUIJIE-FIBER-MIB::ruijieFiberTable
+                    table: RUIJIE-FIBER-MIB::ruijieFiberTable
                     value: RUIJIE-FIBER-MIB::ruijieFiberTempStatus
                     num_oid: '.1.3.6.1.4.1.4881.1.1.10.2.105.1.1.1.18.{{ $index }}'
                     descr: '{{ RUIJIE-FIBER-MIB::ruijieFiberPortDescr }} Temperature'
@@ -141,7 +141,7 @@ modules:
                         - { value: 3, generic: 1, descr: 'warning' }
                         - { value: 4, generic: 2, descr: 'alarm' }
                 -
-                    oid: RUIJIE-SYSTEM-MIB::ruijieSystemElectricalInformationTable
+                    table: RUIJIE-SYSTEM-MIB::ruijieSystemElectricalInformationTable
                     value: RUIJIE-SYSTEM-MIB::ruijieSystemElectricalInformationStatus
                     num_oid: '.1.3.6.1.4.1.4881.1.1.10.2.1.1.41.1.3.{{ $index }}'
                     descr: 'Power supply {{ $subindex0 }}/{{ $subindex1 }}'

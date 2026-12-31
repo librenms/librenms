@@ -14,13 +14,13 @@ modules:
         temperature:
             data:
                 -   
-                    oid: NMS-SYS-MIB::temperatureTable
+                    table: NMS-SYS-MIB::temperatureTable
                     value: NMS-SYS-MIB::temperatureValue
                     num_oid: '.1.3.6.1.4.1.56166.1.2.4.1.2.{{ $index }}'
                     index: 'temperatureValue.{{ $index }}'
                     descr: 'Temperature {{ $index }}'
                 - 
-                    oid: NMS-OPTICAL-MIB::opticalModuleInfoTable
+                    table: NMS-OPTICAL-MIB::opticalModuleInfoTable
                     value: NMS-OPTICAL-MIB::opticalTemperature
                     num_oid: '.1.3.6.1.4.1.56166.1.8.2.1.10.{{ $index }}'
                     descr: '{{ IF-MIB::ifName }} Transceiver Temperature'
@@ -40,7 +40,7 @@ modules:
         state:
             data:
                 - 
-                    oid: NMS-SYS-MIB::powerTable
+                    table: NMS-SYS-MIB::powerTable
                     value: NMS-SYS-MIB::powerState
                     num_oid: '.1.3.6.1.4.1.56166.1.2.3.1.3.{{ $index }}'
                     index: 'powerState.{{ $index }}'
@@ -50,7 +50,7 @@ modules:
                         - { descr: 'on', value: 1, generic: 0 }
                         - { descr: 'off', value: 2, generic: 2 }
                 -   
-                    oid: NMS-SYS-MIB::fanStatusTable
+                    table: NMS-SYS-MIB::fanStatusTable
                     value: NMS-SYS-MIB::fanStatus
                     num_oid: '.1.3.6.1.4.1.56166.1.2.5.1.3.{{ $index }}'
                     index: 'fanStatus.{{ $index }}'
@@ -60,7 +60,7 @@ modules:
                         - { descr: normal, value: 1, generic: 0 }
                         - { descr: failure, value: 2, generic: 2 }
                 - 
-                    oid: NMS-SYS-MIB::fanStatusTable
+                    table: NMS-SYS-MIB::fanStatusTable
                     value: NMS-SYS-MIB::fanSpeedStatus
                     num_oid: '.1.3.6.1.4.1.56166.1.2.5.1.2.{{ $index }}'
                     descr: 'Fan {{ $index }} speed'
@@ -74,7 +74,7 @@ modules:
         dbm:
             data:
                 - 
-                    oid: NMS-OPTICAL-MIB::opticalModuleInfoTable
+                    table: NMS-OPTICAL-MIB::opticalModuleInfoTable
                     value: NMS-OPTICAL-MIB::opticalRxPower
                     num_oid: '.1.3.6.1.4.1.56166.1.8.2.1.13.{{ $index }}'
                     descr: '{{ IF-MIB::ifName }} Transceiver Receive Power'
@@ -93,7 +93,7 @@ modules:
                             op: '!='
                             value: '1'
                 - 
-                    oid: NMS-OPTICAL-MIB::opticalModuleInfoTable
+                    table: NMS-OPTICAL-MIB::opticalModuleInfoTable
                     value: NMS-OPTICAL-MIB::opticalTxPower
                     num_oid: '.1.3.6.1.4.1.56166.1.8.2.1.14.{{ $index }}'
                     descr: '{{ IF-MIB::ifName }} Transceiver Transmit Power'
@@ -114,7 +114,7 @@ modules:
         current:
             data:
                 - 
-                    oid: NMS-OPTICAL-MIB::opticalModuleInfoTable
+                    table: NMS-OPTICAL-MIB::opticalModuleInfoTable
                     value: NMS-OPTICAL-MIB::opticalBiasCurrent
                     num_oid: '.1.3.6.1.4.1.56166.1.8.2.1.12.{{ $index }}'
                     descr: '{{ IF-MIB::ifName }} Transceiver Bias Current'
@@ -135,7 +135,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: NMS-OPTICAL-MIB::opticalModuleInfoTable
+                    table: NMS-OPTICAL-MIB::opticalModuleInfoTable
                     value: NMS-OPTICAL-MIB::opticalVoltage
                     num_oid: '.1.3.6.1.4.1.56166.1.8.2.1.11.{{ $index }}'
                     descr: '{{ IF-MIB::ifName }} Transceiver Voltage'

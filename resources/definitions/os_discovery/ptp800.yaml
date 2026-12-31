@@ -5,7 +5,7 @@ modules:
         state:
             data:
                 -
-                    oid: CAMBIUM-PTP800-MIB::transmitModulation
+                    table: CAMBIUM-PTP800-MIB::transmitModulation
                     num_oid: '.1.3.6.1.4.1.17713.8.12.9.{{ $index }}'
                     index: 'transmitModulation.{{ $index }}'
                     descr: Transmit Modulation Mode
@@ -19,7 +19,7 @@ modules:
                         - { value: 5, generic: 0, descr: mod128QAM }
                         - { value: 6, generic: 0, descr: mod256QAM }
                 -
-                    oid: CAMBIUM-PTP800-MIB::receiveModulation
+                    table: CAMBIUM-PTP800-MIB::receiveModulation
                     num_oid: '.1.3.6.1.4.1.17713.8.12.8.{{ $index }}'
                     index: 'receiveModulation.{{ $index }}'
                     descr: Receive Modulation Mode

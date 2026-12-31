@@ -16,7 +16,7 @@ modules:
                 - ENTITY-MIB::entPhysicalName
         data:
             -
-                oid: HUAWEI-ENTITY-EXTENT-MIB::hwEntityStateTable
+                table: HUAWEI-ENTITY-EXTENT-MIB::hwEntityStateTable
                 value: HUAWEI-ENTITY-EXTENT-MIB::hwEntityCpuUsage
                 num_oid: '.1.3.6.1.4.1.2011.5.25.31.1.1.1.1.5.{{ $index }}'
                 descr: '{{ ENTITY-MIB::entPhysicalName }} Processor'
@@ -33,14 +33,14 @@ modules:
         percent:
             data:
                 -
-                    oid: HUAWEI-ENTITY-EXTENT-MIB::hwFanStatusTable
+                    table: HUAWEI-ENTITY-EXTENT-MIB::hwFanStatusTable
                     value: HUAWEI-ENTITY-EXTENT-MIB::hwEntityFanSpeed
                     num_oid: '.1.3.6.1.4.1.2011.5.25.31.1.1.10.1.5.{{ $index }}'
                     descr: 'Slot {{ $subindex0 }} Fan {{ $subindex1 }} Speed'
         state:
             data:
                 -
-                    oid: HUAWEI-ENTITY-EXTENT-MIB::hwFanStatusTable
+                    table: HUAWEI-ENTITY-EXTENT-MIB::hwFanStatusTable
                     value: HUAWEI-ENTITY-EXTENT-MIB::hwEntityFanState
                     num_oid: '.1.3.6.1.4.1.2011.5.25.31.1.1.10.1.7.{{ $index }}'
                     descr: 'Slot {{ $subindex0 }} Fan {{ $subindex1 }} Status'
@@ -50,7 +50,7 @@ modules:
                         - { descr: Normal, value: 1, generic: 0 }
                         - { descr: Abnormal, value: 2, generic: 2 }
                 -
-                    oid: HUAWEI-STACK-MIB::hwStackMemberInfoTable
+                    table: HUAWEI-STACK-MIB::hwStackMemberInfoTable
                     value: HUAWEI-STACK-MIB::hwMemberStackRole
                     num_oid: '.1.3.6.1.4.1.2011.5.25.183.1.20.1.3.{{ $index }}'
                     descr: 'Unit {{ $index }} {{ HUAWEI-STACK-MIB::hwMemberStackDeviceType }} Status'

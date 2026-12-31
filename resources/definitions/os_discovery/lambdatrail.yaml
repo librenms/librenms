@@ -9,7 +9,7 @@ modules:
             data:
                 #LT2-S Variant
                 -
-                    oid: Lambdatrail2s-MIB::lt2sMgmtPortTable
+                    table: Lambdatrail2s-MIB::lt2sMgmtPortTable
                     value: Lambdatrail2s-MIB::lt2sMgmtSfpLaserTemp
                     num_oid: '.1.3.6.1.4.1.35616.5.1.26.1.15.{{ $index }}'
                     descr: Mgmt {{ $index }} Temp
@@ -20,25 +20,25 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: Lambdatrail2s-MIB::lt2sPortTable
+                    table: Lambdatrail2s-MIB::lt2sPortTable
                     value: Lambdatrail2s-MIB::lt2sLineLaserTemp
                     num_oid: '.1.3.6.1.4.1.35616.5.3.1.1.15.{{ $index }}'
                     descr: Line {{ $index }} Temp
                     index: 'lt2sLineLaserTemp.{{ $index }}'
                 -
-                    oid: Lambdatrail2s-MIB::lt2sPortTable
+                    table: Lambdatrail2s-MIB::lt2sPortTable
                     value: Lambdatrail2s-MIB::lt2sClientLaserTemp
                     num_oid: '.1.3.6.1.4.1.35616.5.3.1.1.28.{{ $index }}'
                     descr: Client {{ $index }} Temp
                     index: 'lt2sClientLaserTemp.{{ $index }}'
                 -
-                    oid: Lambdatrail2s-MIB::lt2sTemperature
+                    table: Lambdatrail2s-MIB::lt2sTemperature
                     value: Lambdatrail2s-MIB::lt2sTemperature
                     num_oid: '.1.3.6.1.4.1.35616.5.2.1.{{ $index }}'
                     descr: Chassis Temp
                 #HS variant
                 -
-                    oid: LAMBDATRAIL-MIB::portEntry
+                    table: LAMBDATRAIL-MIB::portEntry
                     value: LAMBDATRAIL-MIB::portClientLaserTemp
                     num_oid: '.1.3.6.1.4.1.35616.2.1.1.12.1.17.{{ $index }}'
                     descr: Client {{ $index }} Temp
@@ -49,13 +49,13 @@ modules:
                             op: '='
                             value: -1
                 -
-                    oid: LAMBDATRAIL-MIB::systemTemperature
+                    table: LAMBDATRAIL-MIB::systemTemperature
                     value: LAMBDATRAIL-MIB::systemTemperature
                     num_oid: '.1.3.6.1.4.1.35616.2.1.1.1.{{ $index }}'
                     descr: Chassis Temp
                 #Third hardware variant
                 -
-                    oid: ENT35616-9-MIB::opticsTable
+                    table: ENT35616-9-MIB::opticsTable
                     value: ENT35616-9-MIB::lineTemp
                     num_oid: '.1.3.6.1.4.1.35616.9.3.2.1.10.{{ $index }}'
                     descr: Line {{ $index }} Temp
@@ -66,7 +66,7 @@ modules:
                             op: '='
                             value: '---'
                 -
-                    oid: ENT35616-9-MIB::opticsTable
+                    table: ENT35616-9-MIB::opticsTable
                     value: ENT35616-9-MIB::clientTemp
                     num_oid: '.1.3.6.1.4.1.35616.9.3.2.1.20.{{ $index }}'
                     descr: Client {{ $index }} Temp
@@ -77,7 +77,7 @@ modules:
                             op: '='
                             value: '---'
                 -
-                    oid: ENT35616-9-MIB::chassisTemp
+                    table: ENT35616-9-MIB::chassisTemp
                     value: ENT35616-9-MIB::chassisTemp
                     num_oid: '.1.3.6.1.4.1.35616.9.2.1.{{ $index }}'
                     descr: Chassis Temp
@@ -86,7 +86,7 @@ modules:
             data:
                 #LT2-S Variant
                 -
-                    oid: Lambdatrail2s-MIB::lt2sMgmtPortTable
+                    table: Lambdatrail2s-MIB::lt2sMgmtPortTable
                     value: Lambdatrail2s-MIB::lt2sMgmtSfpRxPower
                     num_oid: '.1.3.6.1.4.1.35616.5.1.26.1.14.{{ $index }}'
                     descr: Mgmt {{ $index }} Rx
@@ -103,7 +103,7 @@ modules:
                             op: '='
                             value: -1
                 -
-                    oid: Lambdatrail2s-MIB::lt2sMgmtPortTable
+                    table: Lambdatrail2s-MIB::lt2sMgmtPortTable
                     value: Lambdatrail2s-MIB::lt2sMgmtSfpTxPower
                     num_oid: '.1.3.6.1.4.1.35616.5.1.26.1.13.{{ $index }}'
                     index: 'lt2sMgmtSfpTxPower.{{ $index }}'
@@ -120,7 +120,7 @@ modules:
                             op: '='
                             value: -1
                 -
-                    oid: Lambdatrail2s-MIB::lt2sPortTable
+                    table: Lambdatrail2s-MIB::lt2sPortTable
                     value: Lambdatrail2s-MIB::lt2sLineTxPower
                     num_oid: '.1.3.6.1.4.1.35616.5.3.1.1.13.{{ $index }}'
                     index: 'lt2sLineTxPower.{{ $index }}'
@@ -131,7 +131,7 @@ modules:
                     divisor: 1000
 
                 -
-                    oid: Lambdatrail2s-MIB::lt2sPortTable
+                    table: Lambdatrail2s-MIB::lt2sPortTable
                     value: Lambdatrail2s-MIB::lt2sLineRxPower
                     num_oid: '.1.3.6.1.4.1.35616.5.3.1.1.14.{{ $index }}'
                     index: 'lt2sLineRxPower.{{ $index }}'
@@ -141,7 +141,7 @@ modules:
                     # high_limit: Lambdatrail2s-MIB::lt2sLineRxHigh
                     divisor: 1000
                 -
-                    oid: Lambdatrail2s-MIB::lt2sPortTable
+                    table: Lambdatrail2s-MIB::lt2sPortTable
                     value: Lambdatrail2s-MIB::lt2sClientTxPower
                     num_oid: '.1.3.6.1.4.1.35616.5.3.1.1.26.{{ $index }}'
                     index: 'lt2sClientTxPower.{{ $index }}'
@@ -151,7 +151,7 @@ modules:
                     # high_limit: Lambdatrail2s-MIB::lt2sClientTxHigh
                     divisor: 1000
                 -
-                    oid: Lambdatrail2s-MIB::lt2sPortTable
+                    table: Lambdatrail2s-MIB::lt2sPortTable
                     value: Lambdatrail2s-MIB::lt2sClientRxPower
                     num_oid: '.1.3.6.1.4.1.35616.5.3.1.1.27.{{ $index }}'
                     index: 'lt2sClientRxPower.{{ $index }}'
@@ -162,7 +162,7 @@ modules:
                     divisor: 1000
                 #HS variantes
                 -
-                    oid: LAMBDATRAIL-MIB::portEntry
+                    table: LAMBDATRAIL-MIB::portEntry
                     value: LAMBDATRAIL-MIB::portLineTxPower
                     num_oid: '.1.3.6.1.4.1.35616.2.1.1.12.1.8.{{ $index }}'
                     index: 'portLineTxPower.{{ $index }}'
@@ -179,7 +179,7 @@ modules:
                             op: '='
                             value: -1
                 -
-                    oid: LAMBDATRAIL-MIB::portEntry
+                    table: LAMBDATRAIL-MIB::portEntry
                     value: LAMBDATRAIL-MIB::portLineRxPower
                     num_oid: '.1.3.6.1.4.1.35616.2.1.1.12.1.9.{{ $index }}'
                     index: 'portLineRxPower.{{ $index }}'
@@ -196,7 +196,7 @@ modules:
                             op: '='
                             value: -1
                 -
-                    oid: LAMBDATRAIL-MIB::portEntry
+                    table: LAMBDATRAIL-MIB::portEntry
                     value: LAMBDATRAIL-MIB::portClientTxPower
                     num_oid: '.1.3.6.1.4.1.35616.2.1.1.12.1.15.{{ $index }}'
                     index: 'portClientTxPower.{{ $index }}'
@@ -213,7 +213,7 @@ modules:
                             op: '='
                             value: -1
                 -
-                    oid: LAMBDATRAIL-MIB::portEntry
+                    table: LAMBDATRAIL-MIB::portEntry
                     value: LAMBDATRAIL-MIB::portClientRxPower
                     num_oid: '.1.3.6.1.4.1.35616.2.1.1.12.1.16.{{ $index }}'
                     index: 'portClientRxPower.{{ $index }}'
@@ -231,7 +231,7 @@ modules:
                             value: -1
                 #Third hardware variant
                 -
-                    oid: ENT35616-9-MIB::opticsTable
+                    table: ENT35616-9-MIB::opticsTable
                     value: ENT35616-9-MIB::lineTxDbm
                     num_oid: '.1.3.6.1.4.1.35616.9.3.2.1.8.{{ $index }}'
                     index: 'lineTxDbm.{{ $index }}'
@@ -243,7 +243,7 @@ modules:
                             op: '='
                             value: '---'
                 -
-                    oid: ENT35616-9-MIB::opticsTable
+                    table: ENT35616-9-MIB::opticsTable
                     value: ENT35616-9-MIB::lineRxDbm
                     num_oid: '.1.3.6.1.4.1.35616.9.3.2.1.9.{{ $index }}'
                     index: 'lineRxDbm.{{ $index }}'
@@ -255,7 +255,7 @@ modules:
                             op: '='
                             value: '---'
                 -
-                    oid: ENT35616-9-MIB::opticsTable
+                    table: ENT35616-9-MIB::opticsTable
                     value: ENT35616-9-MIB::clientTxDbm
                     num_oid: '.1.3.6.1.4.1.35616.9.3.2.1.18.{{ $index }}'
                     index: 'clientTxDbm.{{ $index }}'
@@ -267,7 +267,7 @@ modules:
                             op: '='
                             value: '---'
                 -
-                    oid: ENT35616-9-MIB::opticsTable
+                    table: ENT35616-9-MIB::opticsTable
                     value: ENT35616-9-MIB::clientRxDbm
                     num_oid: '.1.3.6.1.4.1.35616.9.3.2.1.19.{{ $index }}'
                     index: 'clientRxDbm.{{ $index }}'
@@ -281,7 +281,7 @@ modules:
         state:
             data:
                 -
-                    oid: Lambdatrail2s-MIB::lt2sPortTable
+                    table: Lambdatrail2s-MIB::lt2sPortTable
                     value: Lambdatrail2s-MIB::lt2sClientLink
                     num_oid: '.1.3.6.1.4.1.35616.5.3.1.1.22.{{ $index }}'
                     descr: 'Client {{ $index }} State'
@@ -291,7 +291,7 @@ modules:
                         - { descr: Down, value: 1, generic: 3 }
                         - { descr: Up, value: 2, generic: 0 }
                 -
-                    oid: Lambdatrail2s-MIB::lt2sPortTable
+                    table: Lambdatrail2s-MIB::lt2sPortTable
                     value: Lambdatrail2s-MIB::lt2sLineLink
                     num_oid: '.1.3.6.1.4.1.35616.5.3.1.1.22.{{ $index }}'
                     descr: 'Line {{ $index }} State'
@@ -301,7 +301,7 @@ modules:
                         - { descr: Down, value: 1, generic: 3 }
                         - { descr: Up, value: 2, generic: 0 }
                 -
-                    oid: Lambdatrail2s-MIB::lt2sPowerFanStatus
+                    table: Lambdatrail2s-MIB::lt2sPowerFanStatus
                     value: Lambdatrail2s-MIB::lt2sPowerFanStatus
                     num_oid: '.1.3.6.1.4.1.35616.5.2.4.{{ $index }}'
                     descr: 'Fan State'
@@ -312,7 +312,7 @@ modules:
                         - { descr: On, value: 2, generic: 0 }
                         - { descr: Off, value: 3, generic: 0 }
                 -
-                    oid: Lambdatrail2s-MIB::lt2sPowerFanMode
+                    table: Lambdatrail2s-MIB::lt2sPowerFanMode
                     value: Lambdatrail2s-MIB::lt2sPowerFanMode
                     num_oid: '.1.3.6.1.4.1.35616.5.2.6.{{ $index }}'
                     descr: 'Fan Mode'
@@ -324,7 +324,7 @@ modules:
                         - { descr: byTemperature, value: 3, generic: 0 }
                 #HS Variant
                 -
-                    oid: LAMBDATRAIL-MIB::systemFan1
+                    table: LAMBDATRAIL-MIB::systemFan1
                     value: LAMBDATRAIL-MIB::systemFan1
                     num_oid: '.1.3.6.1.4.1.35616.2.1.1.4.{{ $index }}'
                     descr: 'Fan Status'
@@ -335,7 +335,7 @@ modules:
                         - { descr: Off, value: 2, generic: 0 }
                         - { descr: On, value: 3, generic: 0 }
                 -
-                    oid: LAMBDATRAIL-MIB::systemFan2
+                    table: LAMBDATRAIL-MIB::systemFan2
                     value: LAMBDATRAIL-MIB::systemFan2
                     num_oid: '.1.3.6.1.4.1.35616.2.1.1.5.{{ $index }}'
                     descr: 'Fan Status'
@@ -346,7 +346,7 @@ modules:
                         - { descr: Off, value: 2, generic: 0 }
                         - { descr: On, value: 3, generic: 0 }
                 -
-                    oid: LAMBDATRAIL-MIB::systemPower1
+                    table: LAMBDATRAIL-MIB::systemPower1
                     value: LAMBDATRAIL-MIB::systemPower1
                     num_oid: '.1.3.6.1.4.1.35616.2.1.1.3.{{ $index }}'
                     descr: 'Power1'
@@ -357,7 +357,7 @@ modules:
                         - { descr: Off, value: 2, generic: 0 }
                         - { descr: On, value: 3, generic: 0 }
                 -
-                    oid: LAMBDATRAIL-MIB::systemPower2
+                    table: LAMBDATRAIL-MIB::systemPower2
                     value: LAMBDATRAIL-MIB::systemPower2
                     num_oid: '.1.3.6.1.4.1.35616.2.1.1.3.{{ $index }}'
                     descr: 'Power2'
@@ -369,7 +369,7 @@ modules:
                         - { descr: On, value: 3, generic: 0 }
                 #Third hardware variant
                 -
-                    oid: ENT35616-9-MIB::powerTable
+                    table: ENT35616-9-MIB::powerTable
                     value: ENT35616-9-MIB::powerStatus
                     num_oid: '.1.3.6.1.4.1.35616.9.2.2.1.4.{{ $index }}'
                     descr: 'Powersupply {{ $index }} State'
@@ -380,7 +380,7 @@ modules:
                         - { descr: On, value: 1, generic: 0 }
                         - { descr: Off, value: 0, generic: 3 }
                 -
-                    oid: ENT35616-9-MIB::fanTable
+                    table: ENT35616-9-MIB::fanTable
                     value: ENT35616-9-MIB::fanStatus
                     num_oid: '.1.3.6.1.4.1.35616.9.2.3.1.2.{{ $index }}'
                     descr: 'Fan {{ $index }} State'
@@ -393,13 +393,13 @@ modules:
         fanspeed:
             data:
                 -
-                    oid: Lambdatrail2s-MIB::lt2sPowerFanRPM
+                    table: Lambdatrail2s-MIB::lt2sPowerFanRPM
                     value: Lambdatrail2s-MIB::lt2sPowerFanRPM
                     num_oid: '.1.3.6.1.4.1.35616.5.2.5.{{ $index }}'
                     descr: 'Fan Speed'
                 #Third hardware variant
                 -
-                    oid: ENT35616-9-MIB::fanTable
+                    table: ENT35616-9-MIB::fanTable
                     value: ENT35616-9-MIB::fanSpeed
                     num_oid: '.1.3.6.1.4.1.35616.9.2.3.1.3.{{ $index }}'
                     descr: 'Fan {{ $index }} Speed'

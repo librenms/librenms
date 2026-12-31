@@ -15,7 +15,7 @@ modules:
         state:
             data:
                 -
-                    oid: SIAE-POWER-SUPPLY-MIB::pwrSupplyTable
+                    table: SIAE-POWER-SUPPLY-MIB::pwrSupplyTable
                     value: SIAE-POWER-SUPPLY-MIB::pwrSupplyRowStatus
                     num_oid: '.1.3.6.1.4.1.3373.1103.89.2.1.4.{{ $index }}'
                     descr: SIAE-POWER-SUPPLY-MIB::pwrSupplyLabel
@@ -29,7 +29,7 @@ modules:
                         - { descr: 'Create and wait', value: 5, generic: 3 }
                         - { descr: 'Destroy', value: 6, generic: 3 }
                 -
-                    oid: SIAE-SFP-MIB::sfpDiagnosticTable
+                    table: SIAE-SFP-MIB::sfpDiagnosticTable
                     value: SIAE-SFP-MIB::sfpLOSPinOut
                     num_oid: '.1.3.6.1.4.1.3373.1103.74.7.1.2.{{ $index }}'
                     descr: '{{ $SIAE-SFP-MIB::sfpLabel }} LOS'
@@ -44,7 +44,7 @@ modules:
                             op: '='
                             value: 2
                 -
-                    oid: SIAE-SFP-MIB::sfpDiagnosticTable
+                    table: SIAE-SFP-MIB::sfpDiagnosticTable
                     value: SIAE-SFP-MIB::sfpTxFaultPinOut
                     num_oid: '.1.3.6.1.4.1.3373.1103.74.7.1.3.{{ $index }}'
                     descr: '{{ $SIAE-SFP-MIB::sfpLabel }} Tx Status'
@@ -59,7 +59,7 @@ modules:
                             op: '='
                             value: 2
                 -
-                    oid: SIAE-RADIO-SYSTEM-MIB::linkStatusTable
+                    table: SIAE-RADIO-SYSTEM-MIB::linkStatusTable
                     value: SIAE-RADIO-SYSTEM-MIB::linkAcmRxModulation
                     num_oid: '.1.3.6.1.4.1.3373.1103.80.17.1.6.{{ $index }}'
                     descr: '{{ SIAE-RADIO-SYSTEM-MIB::linkLabel:0 }} Rx {{ SIAE-RADIO-SYSTEM-MIB::radioLabel:1 }}'
@@ -79,7 +79,7 @@ modules:
                         - { descr: 2048QAM, value: 11, generic: 0 }
                         - { descr: 4096QAM, value: 12, generic: 0 }
                 -
-                    oid: SIAE-RADIO-SYSTEM-MIB::linkStatusTable
+                    table: SIAE-RADIO-SYSTEM-MIB::linkStatusTable
                     value: SIAE-RADIO-SYSTEM-MIB::linkAcmTxModulation
                     num_oid: '.1.3.6.1.4.1.3373.1103.80.17.1.7.{{ $index }}'
                     descr: '{{ SIAE-RADIO-SYSTEM-MIB::linkLabel:0 }} Tx {{ SIAE-RADIO-SYSTEM-MIB::radioLabel:1 }}'
@@ -101,7 +101,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: SIAE-SFP-MIB::sfpDiagnosticTable
+                    table: SIAE-SFP-MIB::sfpDiagnosticTable
                     value: SIAE-SFP-MIB::sfpTemperature
                     num_oid: '.1.3.6.1.4.1.3373.1103.74.7.1.6.{{ $index }}'
                     descr: SIAE-SFP-MIB::sfpLabel
@@ -115,7 +115,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: SIAE-SFP-MIB::sfpDiagnosticTable
+                    table: SIAE-SFP-MIB::sfpDiagnosticTable
                     value: SIAE-SFP-MIB::sfpVoltage
                     num_oid: '.1.3.6.1.4.1.3373.1103.74.7.1.7.{{ $index }}'
                     descr: SIAE-SFP-MIB::sfpLabel
@@ -129,7 +129,7 @@ modules:
         current:
             data:
                 -
-                    oid: SIAE-SFP-MIB::sfpDiagnosticTable
+                    table: SIAE-SFP-MIB::sfpDiagnosticTable
                     value: SIAE-SFP-MIB::sfpTxBias
                     num_oid: '.1.3.6.1.4.1.3373.1103.74.7.1.8.{{ $index }}'
                     descr: SIAE-SFP-MIB::sfpLabel
@@ -147,7 +147,7 @@ modules:
         power:
             data:
                 -
-                    oid: SIAE-SFP-MIB::sfpDiagnosticTable
+                    table: SIAE-SFP-MIB::sfpDiagnosticTable
                     value: SIAE-SFP-MIB::sfpTxPower
                     num_oid: '.1.3.6.1.4.1.3373.1103.74.7.1.9.{{ $index }}'
                     descr: SIAE-SFP-MIB::sfpLabel
@@ -165,7 +165,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SIAE-SFP-MIB::sfpDiagnosticTable
+                    table: SIAE-SFP-MIB::sfpDiagnosticTable
                     value: SIAE-SFP-MIB::sfpRxPower
                     num_oid: '.1.3.6.1.4.1.3373.1103.74.7.1.10.{{ $index }}'
                     descr: SIAE-SFP-MIB::sfpLabel

@@ -3,7 +3,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS01-AmbientTemperature
+                    table: SUPERCAPBATTERY-MIB::BMS01-AmbientTemperature
                     value: SUPERCAPBATTERY-MIB::BMS01-AmbientTemperature
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.2{{ $noindex }}'
                     descr: 'BMS 01 Ambient Temperature'
@@ -16,7 +16,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS01-PowerTemperature
+                    table: SUPERCAPBATTERY-MIB::BMS01-PowerTemperature
                     value: SUPERCAPBATTERY-MIB::BMS01-PowerTemperature
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.3{{ $noindex }}'
                     descr: 'BMS 01 Power Temperature'
@@ -29,7 +29,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS02-AmbientTemperature
+                    table: SUPERCAPBATTERY-MIB::BMS02-AmbientTemperature
                     value: SUPERCAPBATTERY-MIB::BMS02-AmbientTemperature
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.15{{ $noindex }}'
                     descr: 'BMS 02 Ambient Temperature'
@@ -42,7 +42,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS02-PowerTemperature
+                    table: SUPERCAPBATTERY-MIB::BMS02-PowerTemperature
                     value: SUPERCAPBATTERY-MIB::BMS02-PowerTemperature
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.16{{ $noindex }}'
                     descr: 'BMS 02 Power Temperature'
@@ -55,7 +55,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS03-AmbientTemperature
+                    table: SUPERCAPBATTERY-MIB::BMS03-AmbientTemperature
                     value: SUPERCAPBATTERY-MIB::BMS03-AmbientTemperature
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.28{{ $noindex }}'
                     descr: 'BMS 03 Ambient Temperature'
@@ -68,7 +68,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS03-PowerTemperature
+                    table: SUPERCAPBATTERY-MIB::BMS03-PowerTemperature
                     value: SUPERCAPBATTERY-MIB::BMS03-PowerTemperature
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.29{{ $noindex }}'
                     descr: 'BMS 03 Power Temperature'
@@ -81,7 +81,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS04-AmbientTemperature
+                    table: SUPERCAPBATTERY-MIB::BMS04-AmbientTemperature
                     value: SUPERCAPBATTERY-MIB::BMS04-AmbientTemperature
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.41{{ $noindex }}'
                     descr: 'BMS 04 Ambient Temperature'
@@ -94,7 +94,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS04-PowerTemperature
+                    table: SUPERCAPBATTERY-MIB::BMS04-PowerTemperature
                     value: SUPERCAPBATTERY-MIB::BMS04-PowerTemperature
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.42{{ $noindex }}'
                     descr: 'BMS 04 Power Temperature'
@@ -107,7 +107,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS05-AmbientTemperature
+                    table: SUPERCAPBATTERY-MIB::BMS05-AmbientTemperature
                     value: SUPERCAPBATTERY-MIB::BMS05-AmbientTemperature
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.54{{ $noindex }}'
                     descr: 'BMS 05 Ambient Temperature'
@@ -120,7 +120,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS05-PowerTemperature
+                    table: SUPERCAPBATTERY-MIB::BMS05-PowerTemperature
                     value: SUPERCAPBATTERY-MIB::BMS05-PowerTemperature
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.55{{ $noindex }}'
                     descr: 'BMS 05 Power Temperature'
@@ -133,7 +133,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS06-AmbientTemperature
+                    table: SUPERCAPBATTERY-MIB::BMS06-AmbientTemperature
                     value: SUPERCAPBATTERY-MIB::BMS06-AmbientTemperature
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.67{{ $noindex }}'
                     descr: 'BMS 06 Ambient Temperature'
@@ -146,7 +146,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS06-PowerTemperature
+                    table: SUPERCAPBATTERY-MIB::BMS06-PowerTemperature
                     value: SUPERCAPBATTERY-MIB::BMS06-PowerTemperature
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.68{{ $noindex }}'
                     descr: 'BMS 06 Power Temperature'
@@ -159,7 +159,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS07-AmbientTemperature
+                    table: SUPERCAPBATTERY-MIB::BMS07-AmbientTemperature
                     value: SUPERCAPBATTERY-MIB::BMS07-AmbientTemperature
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.80{{ $noindex }}'
                     descr: 'BMS 07 Ambient Temperature'
@@ -172,7 +172,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS07-PowerTemperature
+                    table: SUPERCAPBATTERY-MIB::BMS07-PowerTemperature
                     value: SUPERCAPBATTERY-MIB::BMS07-PowerTemperature
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.81{{ $noindex }}'
                     descr: 'BMS 07 Power Temperature'
@@ -185,7 +185,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS08-AmbientTemperature
+                    table: SUPERCAPBATTERY-MIB::BMS08-AmbientTemperature
                     value: SUPERCAPBATTERY-MIB::BMS08-AmbientTemperature
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.93{{ $noindex }}'
                     descr: 'BMS 08 Ambient Temperature'
@@ -198,7 +198,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS08-PowerTemperature
+                    table: SUPERCAPBATTERY-MIB::BMS08-PowerTemperature
                     value: SUPERCAPBATTERY-MIB::BMS08-PowerTemperature
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.94{{ $noindex }}'
                     descr: 'BMS 08 Power Temperature'
@@ -211,7 +211,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS09-AmbientTemperature
+                    table: SUPERCAPBATTERY-MIB::BMS09-AmbientTemperature
                     value: SUPERCAPBATTERY-MIB::BMS09-AmbientTemperature
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.106{{ $noindex }}'
                     descr: 'BMS 09 Ambient Temperature'
@@ -224,7 +224,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS09-PowerTemperature
+                    table: SUPERCAPBATTERY-MIB::BMS09-PowerTemperature
                     value: SUPERCAPBATTERY-MIB::BMS09-PowerTemperature
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.107{{ $noindex }}'
                     descr: 'BMS 09 Power Temperature'
@@ -237,7 +237,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS10-AmbientTemperature
+                    table: SUPERCAPBATTERY-MIB::BMS10-AmbientTemperature
                     value: SUPERCAPBATTERY-MIB::BMS10-AmbientTemperature
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.119{{ $noindex }}'
                     descr: 'BMS 10 Ambient Temperature'
@@ -250,7 +250,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS10-PowerTemperature
+                    table: SUPERCAPBATTERY-MIB::BMS10-PowerTemperature
                     value: SUPERCAPBATTERY-MIB::BMS10-PowerTemperature
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.120{{ $noindex }}'
                     descr: 'BMS 10 Power Temperature'
@@ -263,7 +263,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS11-AmbientTemperature
+                    table: SUPERCAPBATTERY-MIB::BMS11-AmbientTemperature
                     value: SUPERCAPBATTERY-MIB::BMS11-AmbientTemperature
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.132{{ $noindex }}'
                     descr: 'BMS 11 Ambient Temperature'
@@ -276,7 +276,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS11-PowerTemperature
+                    table: SUPERCAPBATTERY-MIB::BMS11-PowerTemperature
                     value: SUPERCAPBATTERY-MIB::BMS11-PowerTemperature
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.133{{ $noindex }}'
                     descr: 'BMS 11 Power Temperature'
@@ -289,7 +289,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS12-AmbientTemperature
+                    table: SUPERCAPBATTERY-MIB::BMS12-AmbientTemperature
                     value: SUPERCAPBATTERY-MIB::BMS12-AmbientTemperature
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.145{{ $noindex }}'
                     descr: 'BMS 12 Ambient Temperature'
@@ -302,7 +302,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS12-PowerTemperature
+                    table: SUPERCAPBATTERY-MIB::BMS12-PowerTemperature
                     value: SUPERCAPBATTERY-MIB::BMS12-PowerTemperature
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.146{{ $noindex }}'
                     descr: 'BMS 12 Power Temperature'
@@ -315,7 +315,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS13-AmbientTemperature
+                    table: SUPERCAPBATTERY-MIB::BMS13-AmbientTemperature
                     value: SUPERCAPBATTERY-MIB::BMS13-AmbientTemperature
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.158{{ $noindex }}'
                     descr: 'BMS 13 Ambient Temperature'
@@ -328,7 +328,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS13-PowerTemperature
+                    table: SUPERCAPBATTERY-MIB::BMS13-PowerTemperature
                     value: SUPERCAPBATTERY-MIB::BMS13-PowerTemperature
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.159{{ $noindex }}'
                     descr: 'BMS 13 Power Temperature'
@@ -341,7 +341,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS14-AmbientTemperature
+                    table: SUPERCAPBATTERY-MIB::BMS14-AmbientTemperature
                     value: SUPERCAPBATTERY-MIB::BMS14-AmbientTemperature
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.171{{ $noindex }}'
                     descr: 'BMS 14 Ambient Temperature'
@@ -354,7 +354,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS14-PowerTemperature
+                    table: SUPERCAPBATTERY-MIB::BMS14-PowerTemperature
                     value: SUPERCAPBATTERY-MIB::BMS14-PowerTemperature
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.172{{ $noindex }}'
                     descr: 'BMS 14 Power Temperature'
@@ -367,7 +367,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS15-AmbientTemperature
+                    table: SUPERCAPBATTERY-MIB::BMS15-AmbientTemperature
                     value: SUPERCAPBATTERY-MIB::BMS15-AmbientTemperature
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.184{{ $noindex }}'
                     descr: 'BMS 15 Ambient Temperature'
@@ -380,7 +380,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS15-PowerTemperature
+                    table: SUPERCAPBATTERY-MIB::BMS15-PowerTemperature
                     value: SUPERCAPBATTERY-MIB::BMS15-PowerTemperature
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.185{{ $noindex }}'
                     descr: 'BMS 15 Power Temperature'
@@ -395,7 +395,7 @@ modules:
         current:
             data:
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS01-Current
+                    table: SUPERCAPBATTERY-MIB::BMS01-Current
                     value: SUPERCAPBATTERY-MIB::BMS01-Current
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.4{{ $noindex }}'
                     descr: 'BMS 01 Current'
@@ -408,7 +408,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS02-Current
+                    table: SUPERCAPBATTERY-MIB::BMS02-Current
                     value: SUPERCAPBATTERY-MIB::BMS02-Current
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.17{{ $noindex }}'
                     descr: 'BMS 02 Current'
@@ -421,7 +421,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS03-Current
+                    table: SUPERCAPBATTERY-MIB::BMS03-Current
                     value: SUPERCAPBATTERY-MIB::BMS03-Current
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.30{{ $noindex }}'
                     descr: 'BMS 03 Current'
@@ -434,7 +434,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS04-Current
+                    table: SUPERCAPBATTERY-MIB::BMS04-Current
                     value: SUPERCAPBATTERY-MIB::BMS04-Current
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.43{{ $noindex }}'
                     descr: 'BMS 04 Current'
@@ -447,7 +447,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS05-Current
+                    table: SUPERCAPBATTERY-MIB::BMS05-Current
                     value: SUPERCAPBATTERY-MIB::BMS05-Current
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.56{{ $noindex }}'
                     descr: 'BMS 05 Current'
@@ -460,7 +460,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS06-Current
+                    table: SUPERCAPBATTERY-MIB::BMS06-Current
                     value: SUPERCAPBATTERY-MIB::BMS06-Current
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.69{{ $noindex }}'
                     descr: 'BMS 06 Current'
@@ -473,7 +473,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS07-Current
+                    table: SUPERCAPBATTERY-MIB::BMS07-Current
                     value: SUPERCAPBATTERY-MIB::BMS07-Current
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.82{{ $noindex }}'
                     descr: 'BMS 07 Current'
@@ -486,7 +486,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS08-Current
+                    table: SUPERCAPBATTERY-MIB::BMS08-Current
                     value: SUPERCAPBATTERY-MIB::BMS08-Current
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.95{{ $noindex }}'
                     descr: 'BMS 08 Current'
@@ -499,7 +499,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS09-Current
+                    table: SUPERCAPBATTERY-MIB::BMS09-Current
                     value: SUPERCAPBATTERY-MIB::BMS09-Current
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.108{{ $noindex }}'
                     descr: 'BMS 09 Current'
@@ -512,7 +512,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS10-Current
+                    table: SUPERCAPBATTERY-MIB::BMS10-Current
                     value: SUPERCAPBATTERY-MIB::BMS10-Current
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.121{{ $noindex }}'
                     descr: 'BMS 10 Current'
@@ -525,7 +525,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS11-Current
+                    table: SUPERCAPBATTERY-MIB::BMS11-Current
                     value: SUPERCAPBATTERY-MIB::BMS11-Current
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.134{{ $noindex }}'
                     descr: 'BMS 11 Current'
@@ -538,7 +538,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS12-Current
+                    table: SUPERCAPBATTERY-MIB::BMS12-Current
                     value: SUPERCAPBATTERY-MIB::BMS12-Current
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.147{{ $noindex }}'
                     descr: 'BMS 12 Current'
@@ -551,7 +551,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS13-Current
+                    table: SUPERCAPBATTERY-MIB::BMS13-Current
                     value: SUPERCAPBATTERY-MIB::BMS13-Current
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.160{{ $noindex }}'
                     descr: 'BMS 13 Current'
@@ -564,7 +564,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS14-Current
+                    table: SUPERCAPBATTERY-MIB::BMS14-Current
                     value: SUPERCAPBATTERY-MIB::BMS14-Current
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.173{{ $noindex }}'
                     descr: 'BMS 14 Current'
@@ -577,7 +577,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS15-Current
+                    table: SUPERCAPBATTERY-MIB::BMS15-Current
                     value: SUPERCAPBATTERY-MIB::BMS15-Current
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.186{{ $noindex }}'
                     descr: 'BMS 15 Current'
@@ -590,7 +590,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS01-RemainingCapacity
+                    table: SUPERCAPBATTERY-MIB::BMS01-RemainingCapacity
                     value: SUPERCAPBATTERY-MIB::BMS01-RemainingCapacity
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.6{{ $noindex }}'
                     descr: 'BMS 01 Remaining Capacity (AH)'
@@ -603,7 +603,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS01-TotalCapacity
+                    table: SUPERCAPBATTERY-MIB::BMS01-TotalCapacity
                     value: SUPERCAPBATTERY-MIB::BMS01-TotalCapacity
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.7{{ $noindex }}'
                     descr: 'BMS 01 Total Capacity (AH)'
@@ -616,7 +616,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS01-TotalDischargeCapacity
+                    table: SUPERCAPBATTERY-MIB::BMS01-TotalDischargeCapacity
                     value: SUPERCAPBATTERY-MIB::BMS01-TotalDischargeCapacity
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.9{{ $noindex }}'
                     descr: 'BMS 01 Total Discharge Capacity (AH)'
@@ -628,7 +628,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS02-RemainingCapacity   
+                    table: SUPERCAPBATTERY-MIB::BMS02-RemainingCapacity   
                     value: SUPERCAPBATTERY-MIB::BMS02-RemainingCapacity
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.19{{ $noindex }}'
                     descr: 'BMS 02 Remaining Capacity (AH)'
@@ -641,7 +641,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS02-TotalCapacity
+                    table: SUPERCAPBATTERY-MIB::BMS02-TotalCapacity
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.20{{ $noindex }}'
                     descr: 'BMS 02 Total Capacity (AH)'
                     index: 'BMS02-TotalCapacity'
@@ -653,7 +653,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS02-TotalDischargeCapacity
+                    table: SUPERCAPBATTERY-MIB::BMS02-TotalDischargeCapacity
                     value: SUPERCAPBATTERY-MIB::BMS02-TotalDischargeCapacity
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.21{{ $noindex }}'
                     descr: 'BMS 02 Total Discharge Capacity (AH)'
@@ -665,7 +665,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS03-RemainingCapacity
+                    table: SUPERCAPBATTERY-MIB::BMS03-RemainingCapacity
                     value: SUPERCAPBATTERY-MIB::BMS03-RemainingCapacity
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.32{{ $noindex }}'
                     descr: 'BMS 03 Remaining Capacity (AH)'
@@ -678,7 +678,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS03-TotalCapacity
+                    table: SUPERCAPBATTERY-MIB::BMS03-TotalCapacity
                     value: SUPERCAPBATTERY-MIB::BMS03-TotalCapacity
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.33{{ $noindex }}'
                     descr: 'BMS 03 Total Capacity (AH)'
@@ -691,7 +691,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS03-TotalDischargeCapacity
+                    table: SUPERCAPBATTERY-MIB::BMS03-TotalDischargeCapacity
                     value: SUPERCAPBATTERY-MIB::BMS03-TotalDischargeCapacity
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.35{{ $noindex }}'
                     descr: 'BMS 03 Total Discharge Capacity (AH)'
@@ -703,7 +703,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS04-RemainingCapacity
+                    table: SUPERCAPBATTERY-MIB::BMS04-RemainingCapacity
                     value: SUPERCAPBATTERY-MIB::BMS04-RemainingCapacity
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.45{{ $noindex }}'
                     descr: 'BMS 04 Remaining Capacity (AH)'
@@ -716,7 +716,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS04-TotalCapacity
+                    table: SUPERCAPBATTERY-MIB::BMS04-TotalCapacity
                     value: SUPERCAPBATTERY-MIB::BMS04-TotalCapacity
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.46{{ $noindex }}'
                     descr: 'BMS 04 Total Capacity (AH)'
@@ -729,7 +729,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS04-TotalDischargeCapacity
+                    table: SUPERCAPBATTERY-MIB::BMS04-TotalDischargeCapacity
                     value: SUPERCAPBATTERY-MIB::BMS04-TotalDischargeCapacity
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.48{{ $noindex }}'
                     descr: 'BMS 04 Total Discharge Capacity (AH)'
@@ -741,7 +741,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS05-RemainingCapacity
+                    table: SUPERCAPBATTERY-MIB::BMS05-RemainingCapacity
                     value: SUPERCAPBATTERY-MIB::BMS05-RemainingCapacity
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.58{{ $noindex }}'
                     descr: 'BMS 05 Remaining Capacity (AH)'
@@ -754,7 +754,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS05-TotalCapacity
+                    table: SUPERCAPBATTERY-MIB::BMS05-TotalCapacity
                     value: SUPERCAPBATTERY-MIB::BMS05-TotalCapacity
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.59{{ $noindex }}'
                     descr: 'BMS 05 Total Capacity (AH)'
@@ -767,7 +767,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS05-TotalDischargeCapacity
+                    table: SUPERCAPBATTERY-MIB::BMS05-TotalDischargeCapacity
                     value: SUPERCAPBATTERY-MIB::BMS05-TotalDischargeCapacity
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.61{{ $noindex }}'
                     descr: 'BMS 05 Total Discharge Capacity (AH)'
@@ -779,7 +779,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS06-RemainingCapacity
+                    table: SUPERCAPBATTERY-MIB::BMS06-RemainingCapacity
                     value: SUPERCAPBATTERY-MIB::BMS06-RemainingCapacity
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.71{{ $noindex }}'
                     descr: 'BMS 06 Remaining Capacity (AH)'
@@ -792,7 +792,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS06-TotalCapacity
+                    table: SUPERCAPBATTERY-MIB::BMS06-TotalCapacity
                     value: SUPERCAPBATTERY-MIB::BMS06-TotalCapacity
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.72{{ $noindex }}'
                     descr: 'BMS 06 Total Capacity (AH)'
@@ -805,7 +805,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS06-TotalDischargeCapacity
+                    table: SUPERCAPBATTERY-MIB::BMS06-TotalDischargeCapacity
                     value: SUPERCAPBATTERY-MIB::BMS06-TotalDischargeCapacity
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.74{{ $noindex }}'
                     descr: 'BMS 06 Total Discharge Capacity (AH)'
@@ -817,7 +817,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS07-RemainingCapacity
+                    table: SUPERCAPBATTERY-MIB::BMS07-RemainingCapacity
                     value: SUPERCAPBATTERY-MIB::BMS07-RemainingCapacity
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.84{{ $noindex }}'
                     descr: 'BMS 07 Remaining Capacity (AH)'
@@ -830,7 +830,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS07-TotalCapacity
+                    table: SUPERCAPBATTERY-MIB::BMS07-TotalCapacity
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.85{{ $noindex }}'
                     descr: 'BMS 07 Total Capacity (AH)'
                     index: 'BMS07-TotalCapacity'
@@ -842,7 +842,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS07-TotalDischargeCapacity
+                    table: SUPERCAPBATTERY-MIB::BMS07-TotalDischargeCapacity
                     value: SUPERCAPBATTERY-MIB::BMS07-TotalDischargeCapacity
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.87{{ $noindex }}'
                     descr: 'BMS 07 Total Discharge Capacity (AH)'
@@ -854,7 +854,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS08-RemainingCapacity
+                    table: SUPERCAPBATTERY-MIB::BMS08-RemainingCapacity
                     value: SUPERCAPBATTERY-MIB::BMS08-RemainingCapacity
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.97{{ $noindex }}'
                     descr: 'BMS 08 Remaining Capacity (AH)'
@@ -867,7 +867,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS08-TotalCapacity
+                    table: SUPERCAPBATTERY-MIB::BMS08-TotalCapacity
                     value: SUPERCAPBATTERY-MIB::BMS08-TotalCapacity
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.98{{ $noindex }}'
                     descr: 'BMS 08 Total Capacity (AH)'
@@ -880,7 +880,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS08-TotalDischargeCapacity
+                    table: SUPERCAPBATTERY-MIB::BMS08-TotalDischargeCapacity
                     value: SUPERCAPBATTERY-MIB::BMS08-TotalDischargeCapacity
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.100{{ $noindex }}'
                     descr: 'BMS 08 Total Discharge Capacity (AH)'
@@ -892,7 +892,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS09-RemainingCapacity
+                    table: SUPERCAPBATTERY-MIB::BMS09-RemainingCapacity
                     value: SUPERCAPBATTERY-MIB::BMS09-RemainingCapacity
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.110{{ $noindex }}'
                     descr: 'BMS 09 Remaining Capacity (AH)'
@@ -905,7 +905,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS09-TotalCapacity
+                    table: SUPERCAPBATTERY-MIB::BMS09-TotalCapacity
                     value: SUPERCAPBATTERY-MIB::BMS09-TotalCapacity
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.111{{ $noindex }}'
                     descr: 'BMS 09 Total Capacity (AH)'
@@ -918,7 +918,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS09-TotalDischargeCapacity
+                    table: SUPERCAPBATTERY-MIB::BMS09-TotalDischargeCapacity
                     value: SUPERCAPBATTERY-MIB::BMS09-TotalDischargeCapacity
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.113{{ $noindex }}'
                     descr: 'BMS 09 Total Discharge Capacity (AH)'
@@ -930,7 +930,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS10-RemainingCapacity
+                    table: SUPERCAPBATTERY-MIB::BMS10-RemainingCapacity
                     value: SUPERCAPBATTERY-MIB::BMS10-RemainingCapacity
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.123{{ $noindex }}'
                     descr: 'BMS 10 Remaining Capacity (AH)'
@@ -943,7 +943,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS10-TotalCapacity
+                    table: SUPERCAPBATTERY-MIB::BMS10-TotalCapacity
                     value: SUPERCAPBATTERY-MIB::BMS10-TotalCapacity
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.124{{ $noindex }}'
                     descr: 'BMS 10 Total Capacity (AH)'
@@ -956,7 +956,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS10-TotalDischargeCapacity
+                    table: SUPERCAPBATTERY-MIB::BMS10-TotalDischargeCapacity
                     value: SUPERCAPBATTERY-MIB::BMS10-TotalDischargeCapacity
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.126{{ $noindex }}'
                     descr: 'BMS 10 Total Discharge Capacity (AH)'
@@ -968,7 +968,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS11-RemainingCapacity
+                    table: SUPERCAPBATTERY-MIB::BMS11-RemainingCapacity
                     value: SUPERCAPBATTERY-MIB::BMS11-RemainingCapacity
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.136{{ $noindex }}'
                     descr: 'BMS 11 Remaining Capacity (AH)'
@@ -981,7 +981,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS11-TotalCapacity
+                    table: SUPERCAPBATTERY-MIB::BMS11-TotalCapacity
                     value: SUPERCAPBATTERY-MIB::BMS11-TotalCapacity
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.137{{ $noindex }}'
                     descr: 'BMS 11 Total Capacity (AH)'
@@ -994,7 +994,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS11-TotalDischargeCapacity
+                    table: SUPERCAPBATTERY-MIB::BMS11-TotalDischargeCapacity
                     value: SUPERCAPBATTERY-MIB::BMS11-TotalDischargeCapacity
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.139{{ $noindex }}'
                     descr: 'BMS 11 Total Discharge Capacity (AH)'
@@ -1006,7 +1006,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS12-RemainingCapacity
+                    table: SUPERCAPBATTERY-MIB::BMS12-RemainingCapacity
                     value: SUPERCAPBATTERY-MIB::BMS12-RemainingCapacity
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.149{{ $noindex }}'
                     descr: 'BMS 12 Remaining Capacity (AH)'
@@ -1019,7 +1019,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS12-TotalCapacity
+                    table: SUPERCAPBATTERY-MIB::BMS12-TotalCapacity
                     value: SUPERCAPBATTERY-MIB::BMS12-TotalCapacity
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.150{{ $noindex }}'
                     descr: 'BMS 12 Total Capacity (AH)'
@@ -1032,7 +1032,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS12-TotalDischargeCapacity
+                    table: SUPERCAPBATTERY-MIB::BMS12-TotalDischargeCapacity
                     value: SUPERCAPBATTERY-MIB::BMS12-TotalDischargeCapacity
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.152{{ $noindex }}'
                     descr: 'BMS 12 Total Discharge Capacity (AH)'
@@ -1044,7 +1044,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS13-RemainingCapacity
+                    table: SUPERCAPBATTERY-MIB::BMS13-RemainingCapacity
                     value: SUPERCAPBATTERY-MIB::BMS13-RemainingCapacity
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.162{{ $noindex }}'
                     descr: 'BMS 13 Remaining Capacity (AH)'
@@ -1057,7 +1057,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS13-TotalCapacity
+                    table: SUPERCAPBATTERY-MIB::BMS13-TotalCapacity
                     value: SUPERCAPBATTERY-MIB::BMS13-TotalCapacity
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.163{{ $noindex }}'
                     descr: 'BMS 13 Total Capacity (AH)'
@@ -1070,7 +1070,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS13-TotalDischargeCapacity
+                    table: SUPERCAPBATTERY-MIB::BMS13-TotalDischargeCapacity
                     value: SUPERCAPBATTERY-MIB::BMS13-TotalDischargeCapacity
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.165{{ $noindex }}'
                     descr: 'BMS 13 Total Discharge Capacity (AH)'
@@ -1082,7 +1082,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS14-RemainingCapacity
+                    table: SUPERCAPBATTERY-MIB::BMS14-RemainingCapacity
                     value: SUPERCAPBATTERY-MIB::BMS14-RemainingCapacity
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.175{{ $noindex }}'
                     descr: 'BMS 14 Remaining Capacity (AH)'
@@ -1095,7 +1095,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS14-TotalCapacity
+                    table: SUPERCAPBATTERY-MIB::BMS14-TotalCapacity
                     value: SUPERCAPBATTERY-MIB::BMS14-TotalCapacity
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.176{{ $noindex }}'
                     descr: 'BMS 14 Total Capacity (AH)'
@@ -1108,7 +1108,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS14-TotalDischargeCapacity
+                    table: SUPERCAPBATTERY-MIB::BMS14-TotalDischargeCapacity
                     value: SUPERCAPBATTERY-MIB::BMS14-TotalDischargeCapacity
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.178{{ $noindex }}'
                     descr: 'BMS 14 Total Discharge Capacity (AH)'
@@ -1120,7 +1120,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS15-RemainingCapacity
+                    table: SUPERCAPBATTERY-MIB::BMS15-RemainingCapacity
                     value: SUPERCAPBATTERY-MIB::BMS15-RemainingCapacity
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.188{{ $noindex }}'
                     descr: 'BMS 15 Remaining Capacity (AH)'
@@ -1133,7 +1133,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS15-TotalCapacity
+                    table: SUPERCAPBATTERY-MIB::BMS15-TotalCapacity
                     value: SUPERCAPBATTERY-MIB::BMS15-TotalCapacity
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.189{{ $noindex }}'
                     descr: 'BMS 15 Total Capacity (AH)'
@@ -1146,7 +1146,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS15-TotalDischargeCapacity
+                    table: SUPERCAPBATTERY-MIB::BMS15-TotalDischargeCapacity
                     value: SUPERCAPBATTERY-MIB::BMS15-TotalDischargeCapacity
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.191{{ $noindex }}'
                     descr: 'BMS 15 Total Discharge Capacity (AH)'
@@ -1160,7 +1160,7 @@ modules:
         count:
             data:
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS01-Cycles
+                    table: SUPERCAPBATTERY-MIB::BMS01-Cycles
                     value: SUPERCAPBATTERY-MIB::BMS01-Cycles
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.8{{ $noindex }}'
                     descr: 'BMS 01 Cycles'
@@ -1172,7 +1172,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS02-Cycles
+                    table: SUPERCAPBATTERY-MIB::BMS02-Cycles
                     value: SUPERCAPBATTERY-MIB::BMS02-Cycles
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.21{{ $noindex }}'
                     descr: 'BMS 02 Cycles'
@@ -1184,7 +1184,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS03-Cycles
+                    table: SUPERCAPBATTERY-MIB::BMS03-Cycles
                     value: SUPERCAPBATTERY-MIB::BMS03-Cycles
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.34{{ $noindex }}'
                     descr: 'BMS 03 Cycles'
@@ -1196,7 +1196,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS04-Cycles
+                    table: SUPERCAPBATTERY-MIB::BMS04-Cycles
                     value: SUPERCAPBATTERY-MIB::BMS04-Cycles
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.47{{ $noindex }}'
                     descr: 'BMS 04 Cycles'
@@ -1208,7 +1208,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS05-Cycles
+                    table: SUPERCAPBATTERY-MIB::BMS05-Cycles
                     value: SUPERCAPBATTERY-MIB::BMS05-Cycles
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.60{{ $noindex }}'
                     descr: 'BMS 05 Cycles'
@@ -1220,7 +1220,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS06-Cycles
+                    table: SUPERCAPBATTERY-MIB::BMS06-Cycles
                     value: SUPERCAPBATTERY-MIB::BMS06-Cycles
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.73{{ $noindex }}'
                     descr: 'BMS 06 Cycles'
@@ -1232,7 +1232,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS07-Cycles
+                    table: SUPERCAPBATTERY-MIB::BMS07-Cycles
                     value: SUPERCAPBATTERY-MIB::BMS07-Cycles
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.86{{ $noindex }}'
                     descr: 'BMS 07 Cycles'
@@ -1244,7 +1244,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS08-Cycles
+                    table: SUPERCAPBATTERY-MIB::BMS08-Cycles
                     value: SUPERCAPBATTERY-MIB::BMS08-Cycles
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.99{{ $noindex }}'
                     descr: 'BMS 08 Cycles'
@@ -1256,7 +1256,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS09-Cycles
+                    table: SUPERCAPBATTERY-MIB::BMS09-Cycles
                     value: SUPERCAPBATTERY-MIB::BMS09-Cycles
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.112{{ $noindex }}'
                     descr: 'BMS 09 Cycles'
@@ -1268,7 +1268,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS10-Cycles
+                    table: SUPERCAPBATTERY-MIB::BMS10-Cycles
                     value: SUPERCAPBATTERY-MIB::BMS10-Cycles
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.125{{ $noindex }}'
                     descr: 'BMS 10 Cycles'
@@ -1280,7 +1280,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS11-Cycles
+                    table: SUPERCAPBATTERY-MIB::BMS11-Cycles
                     value: SUPERCAPBATTERY-MIB::BMS11-Cycles
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.138{{ $noindex }}'
                     descr: 'BMS 11 Cycles'
@@ -1292,7 +1292,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS12-Cycles
+                    table: SUPERCAPBATTERY-MIB::BMS12-Cycles
                     value: SUPERCAPBATTERY-MIB::BMS12-Cycles
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.151{{ $noindex }}'
                     descr: 'BMS 12 Cycles'
@@ -1304,7 +1304,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS13-Cycles
+                    table: SUPERCAPBATTERY-MIB::BMS13-Cycles
                     value: SUPERCAPBATTERY-MIB::BMS13-Cycles
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.164{{ $noindex }}'
                     descr: 'BMS 13 Cycles'
@@ -1316,7 +1316,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS14-Cycles
+                    table: SUPERCAPBATTERY-MIB::BMS14-Cycles
                     value: SUPERCAPBATTERY-MIB::BMS14-Cycles
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.177{{ $noindex }}'
                     descr: 'BMS 14 Cycles'
@@ -1328,7 +1328,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS15-Cycles
+                    table: SUPERCAPBATTERY-MIB::BMS15-Cycles
                     value: SUPERCAPBATTERY-MIB::BMS15-Cycles
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.190{{ $noindex }}'
                     descr: 'BMS 15 Cycles'
@@ -1342,7 +1342,7 @@ modules:
         percent:
             data:
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS01-HealthStatus
+                    table: SUPERCAPBATTERY-MIB::BMS01-HealthStatus
                     value: SUPERCAPBATTERY-MIB::BMS01-HealthStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.10{{ $noindex }}'
                     descr: 'BMS 01 Health Status (%)'
@@ -1355,7 +1355,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS02-HealthStatus
+                    table: SUPERCAPBATTERY-MIB::BMS02-HealthStatus
                     value: SUPERCAPBATTERY-MIB::BMS02-HealthStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.23{{ $noindex }}'
                     descr: 'BMS 02 Health Status (%)'
@@ -1368,7 +1368,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS03-HealthStatus
+                    table: SUPERCAPBATTERY-MIB::BMS03-HealthStatus
                     value: SUPERCAPBATTERY-MIB::BMS03-HealthStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.36{{ $noindex }}'
                     descr: 'BMS 03 Health Status (%)'
@@ -1381,7 +1381,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS04-HealthStatus
+                    table: SUPERCAPBATTERY-MIB::BMS04-HealthStatus
                     value: SUPERCAPBATTERY-MIB::BMS04-HealthStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.49{{ $noindex }}'
                     descr: 'BMS 04 Health Status (%)'
@@ -1394,7 +1394,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS05-HealthStatus
+                    table: SUPERCAPBATTERY-MIB::BMS05-HealthStatus
                     value: SUPERCAPBATTERY-MIB::BMS05-HealthStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.62{{ $noindex }}'
                     descr: 'BMS 05 Health Status (%)'
@@ -1407,7 +1407,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS06-HealthStatus
+                    table: SUPERCAPBATTERY-MIB::BMS06-HealthStatus
                     value: SUPERCAPBATTERY-MIB::BMS06-HealthStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.75{{ $noindex }}'
                     descr: 'BMS 06 Health Status (%)'
@@ -1420,7 +1420,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS07-HealthStatus
+                    table: SUPERCAPBATTERY-MIB::BMS07-HealthStatus
                     value: SUPERCAPBATTERY-MIB::BMS07-HealthStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.88{{ $noindex }}'
                     descr: 'BMS 07 Health Status (%)'
@@ -1433,7 +1433,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS08-HealthStatus
+                    table: SUPERCAPBATTERY-MIB::BMS08-HealthStatus
                     value: SUPERCAPBATTERY-MIB::BMS08-HealthStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.101{{ $noindex }}'
                     descr: 'BMS 08 Health Status (%)'
@@ -1446,7 +1446,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS09-HealthStatus
+                    table: SUPERCAPBATTERY-MIB::BMS09-HealthStatus
                     value: SUPERCAPBATTERY-MIB::BMS09-HealthStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.114{{ $noindex }}'
                     descr: 'BMS 09 Health Status (%)'
@@ -1459,7 +1459,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS10-HealthStatus
+                    table: SUPERCAPBATTERY-MIB::BMS10-HealthStatus
                     value: SUPERCAPBATTERY-MIB::BMS10-HealthStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.127{{ $noindex }}'
                     descr: 'BMS 10 Health Status (%)'
@@ -1472,7 +1472,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS11-HealthStatus
+                    table: SUPERCAPBATTERY-MIB::BMS11-HealthStatus
                     value: SUPERCAPBATTERY-MIB::BMS11-HealthStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.140{{ $noindex }}'
                     descr: 'BMS 11 Health Status (%)'
@@ -1485,7 +1485,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS12-HealthStatus
+                    table: SUPERCAPBATTERY-MIB::BMS12-HealthStatus
                     value: SUPERCAPBATTERY-MIB::BMS12-HealthStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.153{{ $noindex }}'
                     descr: 'BMS 12 Health Status (%)'
@@ -1498,7 +1498,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS13-HealthStatus
+                    table: SUPERCAPBATTERY-MIB::BMS13-HealthStatus
                     value: SUPERCAPBATTERY-MIB::BMS13-HealthStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.166{{ $noindex }}'
                     descr: 'BMS 13 Health Status (%)'
@@ -1511,7 +1511,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS14-HealthStatus
+                    table: SUPERCAPBATTERY-MIB::BMS14-HealthStatus
                     value: SUPERCAPBATTERY-MIB::BMS14-HealthStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.179{{ $noindex }}'
                     descr: 'BMS 14 Health Status (%)'
@@ -1524,7 +1524,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS15-HealthStatus
+                    table: SUPERCAPBATTERY-MIB::BMS15-HealthStatus
                     value: SUPERCAPBATTERY-MIB::BMS15-HealthStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.192{{ $noindex }}'
                     descr: 'BMS 15 Health Status (%)'
@@ -1539,7 +1539,7 @@ modules:
         state:
             data:
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS01-AmbientTempAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS01-AmbientTempAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS01-AmbientTempAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.11{{ $noindex }}'
                     descr: 'BMS 01 Ambient Temperature Alarm Status'
@@ -1556,7 +1556,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS01-PowerTempAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS01-PowerTempAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS01-PowerTempAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.12{{ $noindex }}'
                     descr: 'BMS 01 Power Temperature Alarm Status'
@@ -1573,7 +1573,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS01-ChargeDischargeCurrentAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS01-ChargeDischargeCurrentAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS01-ChargeDischargeCurrentAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.13{{ $noindex }}'
                     descr: 'BMS 01 Charge Discharge Current Alarm Status'
@@ -1590,7 +1590,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS01-BatteryVoltageAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS01-BatteryVoltageAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS01-BatteryVoltageAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.14{{ $noindex }}'
                     descr: 'BMS 01 Battery Voltage Alarm Status'
@@ -1607,7 +1607,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS02-AmbientTempAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS02-AmbientTempAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS02-AmbientTempAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.24{{ $noindex }}'
                     descr: 'BMS 02 Ambient Temperature Alarm Status'
@@ -1624,7 +1624,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS02-PowerTempAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS02-PowerTempAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS02-PowerTempAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.25{{ $noindex }}'
                     descr: 'BMS 02 Power Temperature Alarm Status'
@@ -1641,7 +1641,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS02-ChargeDischargeCurrentAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS02-ChargeDischargeCurrentAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS02-ChargeDischargeCurrentAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.26{{ $noindex }}'
                     descr: 'BMS 02 Charge Discharge Current Alarm Status'
@@ -1658,7 +1658,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS02-BatteryVoltageAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS02-BatteryVoltageAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS02-BatteryVoltageAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.27{{ $noindex }}'
                     descr: 'BMS 02 Battery Voltage Alarm Status'
@@ -1675,7 +1675,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS03-AmbientTempAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS03-AmbientTempAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS03-AmbientTempAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.37{{ $noindex }}'
                     descr: 'BMS 03 Ambient Temperature Alarm Status'
@@ -1692,7 +1692,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS03-PowerTempAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS03-PowerTempAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS03-PowerTempAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.38{{ $noindex }}'
                     descr: 'BMS 03 Power Temperature Alarm Status'
@@ -1709,7 +1709,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS03-ChargeDischargeCurrentAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS03-ChargeDischargeCurrentAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS03-ChargeDischargeCurrentAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.39{{ $noindex }}'
                     descr: 'BMS 03 Charge Discharge Current Alarm Status'
@@ -1726,7 +1726,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS03-BatteryVoltageAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS03-BatteryVoltageAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS03-BatteryVoltageAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.40{{ $noindex }}'
                     descr: 'BMS 03 Battery Voltage Alarm Status'
@@ -1743,7 +1743,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS04-AmbientTempAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS04-AmbientTempAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS04-AmbientTempAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.50{{ $noindex }}'
                     descr: 'BMS 04 Ambient Temperature Alarm Status'
@@ -1760,7 +1760,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS04-PowerTempAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS04-PowerTempAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS04-PowerTempAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.51{{ $noindex }}'
                     descr: 'BMS 04 Power Temperature Alarm Status'
@@ -1777,7 +1777,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS04-ChargeDischargeCurrentAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS04-ChargeDischargeCurrentAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS04-ChargeDischargeCurrentAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.52{{ $noindex }}'
                     descr: 'BMS 04 Charge Discharge Current Alarm Status'
@@ -1794,7 +1794,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS04-BatteryVoltageAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS04-BatteryVoltageAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS04-BatteryVoltageAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.53{{ $noindex }}'
                     descr: 'BMS 04 Battery Voltage Alarm Status'
@@ -1811,7 +1811,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS05-AmbientTempAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS05-AmbientTempAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS05-AmbientTempAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.63{{ $noindex }}'
                     descr: 'BMS 05 Ambient Temperature Alarm Status'
@@ -1828,7 +1828,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS05-PowerTempAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS05-PowerTempAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS05-PowerTempAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.64{{ $noindex }}'
                     descr: 'BMS 05 Power Temperature Alarm Status'
@@ -1845,7 +1845,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS05-ChargeDischargeCurrentAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS05-ChargeDischargeCurrentAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS05-ChargeDischargeCurrentAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.65{{ $noindex }}'
                     descr: 'BMS 05 Charge Discharge Current Alarm Status'
@@ -1862,7 +1862,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS05-BatteryVoltageAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS05-BatteryVoltageAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS05-BatteryVoltageAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.66{{ $noindex }}'
                     descr: 'BMS 05 Battery Voltage Alarm Status'
@@ -1879,7 +1879,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS06-AmbientTempAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS06-AmbientTempAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS06-AmbientTempAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.76{{ $noindex }}'
                     descr: 'BMS 06 Ambient Temperature Alarm Status'
@@ -1896,7 +1896,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS06-PowerTempAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS06-PowerTempAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS06-PowerTempAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.77{{ $noindex }}'
                     descr: 'BMS 06 Power Temperature Alarm Status'
@@ -1913,7 +1913,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS06-ChargeDischargeCurrentAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS06-ChargeDischargeCurrentAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS06-ChargeDischargeCurrentAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.78{{ $noindex }}'
                     descr: 'BMS 06 Charge Discharge Current Alarm Status'
@@ -1930,7 +1930,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS06-BatteryVoltageAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS06-BatteryVoltageAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS06-BatteryVoltageAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.79{{ $noindex }}'
                     descr: 'BMS 06 Battery Voltage Alarm Status'
@@ -1947,7 +1947,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS07-AmbientTempAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS07-AmbientTempAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS07-AmbientTempAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.89{{ $noindex }}'
                     descr: 'BMS 07 Ambient Temperature Alarm Status'
@@ -1964,7 +1964,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS07-PowerTempAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS07-PowerTempAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS07-PowerTempAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.90{{ $noindex }}'
                     descr: 'BMS 07 Power Temperature Alarm Status'
@@ -1981,7 +1981,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS07-ChargeDischargeCurrentAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS07-ChargeDischargeCurrentAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS07-ChargeDischargeCurrentAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.91{{ $noindex }}'
                     descr: 'BMS 07 Charge Discharge Current Alarm Status'
@@ -1998,7 +1998,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS07-BatteryVoltageAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS07-BatteryVoltageAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS07-BatteryVoltageAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.92{{ $noindex }}'
                     descr: 'BMS 07 Battery Voltage Alarm Status'
@@ -2015,7 +2015,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS08-AmbientTempAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS08-AmbientTempAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS08-AmbientTempAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.102{{ $noindex }}'
                     descr: 'BMS 08 Ambient Temperature Alarm Status'
@@ -2032,7 +2032,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS08-PowerTempAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS08-PowerTempAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS08-PowerTempAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.103{{ $noindex }}'
                     descr: 'BMS 08 Power Temperature Alarm Status'
@@ -2049,7 +2049,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS08-ChargeDischargeCurrentAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS08-ChargeDischargeCurrentAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS08-ChargeDischargeCurrentAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.104{{ $noindex }}'
                     descr: 'BMS 08 Charge Discharge Current Alarm Status'
@@ -2066,7 +2066,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS08-BatteryVoltageAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS08-BatteryVoltageAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS08-BatteryVoltageAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.105{{ $noindex }}'
                     descr: 'BMS 08 Battery Voltage Alarm Status'
@@ -2083,7 +2083,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS09-AmbientTempAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS09-AmbientTempAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS09-AmbientTempAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.115{{ $noindex }}'
                     descr: 'BMS 09 Ambient Temperature Alarm Status'
@@ -2100,7 +2100,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS09-PowerTempAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS09-PowerTempAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS09-PowerTempAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.116{{ $noindex }}'
                     descr: 'BMS 09 Power Temperature Alarm Status'
@@ -2117,7 +2117,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS09-ChargeDischargeCurrentAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS09-ChargeDischargeCurrentAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS09-ChargeDischargeCurrentAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.117{{ $noindex }}'
                     descr: 'BMS 09 Charge Discharge Current Alarm Status'
@@ -2134,7 +2134,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS09-BatteryVoltageAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS09-BatteryVoltageAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS09-BatteryVoltageAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.118{{ $noindex }}'
                     descr: 'BMS 09 Battery Voltage Alarm Status'
@@ -2151,7 +2151,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS10-AmbientTempAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS10-AmbientTempAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS10-AmbientTempAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.128{{ $noindex }}'
                     descr: 'BMS 10 Ambient Temperature Alarm Status'
@@ -2168,7 +2168,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS10-PowerTempAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS10-PowerTempAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS10-PowerTempAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.129{{ $noindex }}'
                     descr: 'BMS 10 Power Temperature Alarm Status'
@@ -2185,7 +2185,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS10-ChargeDischargeCurrentAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS10-ChargeDischargeCurrentAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS10-ChargeDischargeCurrentAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.130{{ $noindex }}'
                     descr: 'BMS 10 Charge Discharge Current Alarm Status'
@@ -2202,7 +2202,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS10-BatteryVoltageAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS10-BatteryVoltageAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS10-BatteryVoltageAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.131{{ $noindex }}'
                     descr: 'BMS 10 Battery Voltage Alarm Status'
@@ -2219,7 +2219,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS11-AmbientTempAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS11-AmbientTempAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS11-AmbientTempAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.141{{ $noindex }}'
                     descr: 'BMS 11 Ambient Temperature Alarm Status'
@@ -2236,7 +2236,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS11-PowerTempAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS11-PowerTempAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS11-PowerTempAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.142{{ $noindex }}'
                     descr: 'BMS 11 Power Temperature Alarm Status'
@@ -2253,7 +2253,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS11-ChargeDischargeCurrentAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS11-ChargeDischargeCurrentAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS11-ChargeDischargeCurrentAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.143{{ $noindex }}'
                     descr: 'BMS 11 Charge Discharge Current Alarm Status'
@@ -2270,7 +2270,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS11-BatteryVoltageAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS11-BatteryVoltageAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS11-BatteryVoltageAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.144{{ $noindex }}'
                     descr: 'BMS 11 Battery Voltage Alarm Status'
@@ -2287,7 +2287,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS12-AmbientTempAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS12-AmbientTempAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS12-AmbientTempAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.154{{ $noindex }}'
                     descr: 'BMS 12 Ambient Temperature Alarm Status'
@@ -2304,7 +2304,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS12-PowerTempAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS12-PowerTempAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS12-PowerTempAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.155{{ $noindex }}'
                     descr: 'BMS 12 Power Temperature Alarm Status'
@@ -2321,7 +2321,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS12-ChargeDischargeCurrentAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS12-ChargeDischargeCurrentAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS12-ChargeDischargeCurrentAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.156{{ $noindex }}'
                     descr: 'BMS 12 Charge Discharge Current Alarm Status'
@@ -2338,7 +2338,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS12-BatteryVoltageAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS12-BatteryVoltageAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS12-BatteryVoltageAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.157{{ $noindex }}'
                     descr: 'BMS 12 Battery Voltage Alarm Status'
@@ -2355,7 +2355,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS13-AmbientTempAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS13-AmbientTempAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS13-AmbientTempAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.167{{ $noindex }}'
                     descr: 'BMS 13 Ambient Temperature Alarm Status'
@@ -2372,7 +2372,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS13-PowerTempAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS13-PowerTempAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS13-PowerTempAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.168{{ $noindex }}'
                     descr: 'BMS 13 Power Temperature Alarm Status'
@@ -2389,7 +2389,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS13-ChargeDischargeCurrentAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS13-ChargeDischargeCurrentAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS13-ChargeDischargeCurrentAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.169{{ $noindex }}'
                     descr: 'BMS 13 Charge Discharge Current Alarm Status'
@@ -2406,7 +2406,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS13-BatteryVoltageAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS13-BatteryVoltageAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS13-BatteryVoltageAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.170{{ $noindex }}'
                     descr: 'BMS 13 Battery Voltage Alarm Status'
@@ -2423,7 +2423,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS14-AmbientTempAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS14-AmbientTempAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS14-AmbientTempAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.180{{ $noindex }}'
                     descr: 'BMS 14 Ambient Temperature Alarm Status'
@@ -2440,7 +2440,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS14-PowerTempAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS14-PowerTempAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS14-PowerTempAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.181{{ $noindex }}'
                     descr: 'BMS 14 Power Temperature Alarm Status'
@@ -2457,7 +2457,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS14-ChargeDischargeCurrentAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS14-ChargeDischargeCurrentAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS14-ChargeDischargeCurrentAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.182{{ $noindex }}'
                     descr: 'BMS 14 Charge Discharge Current Alarm Status'
@@ -2474,7 +2474,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS14-BatteryVoltageAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS14-BatteryVoltageAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS14-BatteryVoltageAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.183{{ $noindex }}'
                     descr: 'BMS 14 Battery Voltage Alarm Status'
@@ -2491,7 +2491,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS15-AmbientTempAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS15-AmbientTempAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS15-AmbientTempAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.193{{ $noindex }}'
                     descr: 'BMS 15 Ambient Temperature Alarm Status'
@@ -2508,7 +2508,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS15-PowerTempAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS15-PowerTempAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS15-PowerTempAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.194{{ $noindex }}'
                     descr: 'BMS 15 Power Temperature Alarm Status'
@@ -2525,7 +2525,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS15-ChargeDischargeCurrentAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS15-ChargeDischargeCurrentAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS15-ChargeDischargeCurrentAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.195{{ $noindex }}'
                     descr: 'BMS 15 Charge Discharge Current Alarm Status'
@@ -2542,7 +2542,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS15-BatteryVoltageAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS15-BatteryVoltageAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS15-BatteryVoltageAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.196{{ $noindex }}'
                     descr: 'BMS 15 Battery Voltage Alarm Status'
@@ -2559,7 +2559,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS01-ChargeDischargeCurrentAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS01-ChargeDischargeCurrentAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS01-ChargeDischargeCurrentAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.13{{ $noindex }}'
                     descr: 'BMS 01 Charge Discharge Current Alarm Status'
@@ -2576,7 +2576,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS02-ChargeDischargeCurrentAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS02-ChargeDischargeCurrentAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS02-ChargeDischargeCurrentAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.26{{ $noindex }}'
                     descr: 'BMS 02 Charge Discharge Current Alarm Status'
@@ -2593,7 +2593,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS03-ChargeDischargeCurrentAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS03-ChargeDischargeCurrentAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS03-ChargeDischargeCurrentAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.39{{ $noindex }}'
                     descr: 'BMS 03 Charge Discharge Current Alarm Status'
@@ -2610,7 +2610,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS04-ChargeDischargeCurrentAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS04-ChargeDischargeCurrentAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS04-ChargeDischargeCurrentAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.52{{ $noindex }}'
                     descr: 'BMS 04 Charge Discharge Current Alarm Status'
@@ -2627,7 +2627,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS05-ChargeDischargeCurrentAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS05-ChargeDischargeCurrentAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS05-ChargeDischargeCurrentAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.65{{ $noindex }}'
                     descr: 'BMS 05 Charge Discharge Current Alarm Status'
@@ -2644,7 +2644,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS06-ChargeDischargeCurrentAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS06-ChargeDischargeCurrentAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS06-ChargeDischargeCurrentAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.78{{ $noindex }}'
                     descr: 'BMS 06 Charge Discharge Current Alarm Status'
@@ -2661,7 +2661,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS07-ChargeDischargeCurrentAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS07-ChargeDischargeCurrentAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS07-ChargeDischargeCurrentAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.91{{ $noindex }}'
                     descr: 'BMS 07 Charge Discharge Current Alarm Status'
@@ -2678,7 +2678,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS08-ChargeDischargeCurrentAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS08-ChargeDischargeCurrentAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS08-ChargeDischargeCurrentAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.104{{ $noindex }}'
                     descr: 'BMS 08 Charge Discharge Current Alarm Status'
@@ -2695,7 +2695,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS09-ChargeDischargeCurrentAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS09-ChargeDischargeCurrentAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS09-ChargeDischargeCurrentAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.117{{ $noindex }}'
                     descr: 'BMS 09 Charge Discharge Current Alarm Status'
@@ -2712,7 +2712,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS10-ChargeDischargeCurrentAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS10-ChargeDischargeCurrentAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS10-ChargeDischargeCurrentAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.130{{ $noindex }}'
                     descr: 'BMS 10 Charge Discharge Current Alarm Status'
@@ -2729,7 +2729,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS11-ChargeDischargeCurrentAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS11-ChargeDischargeCurrentAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS11-ChargeDischargeCurrentAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.143{{ $noindex }}'
                     descr: 'BMS 11 Charge Discharge Current Alarm Status'
@@ -2746,7 +2746,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS12-ChargeDischargeCurrentAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS12-ChargeDischargeCurrentAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS12-ChargeDischargeCurrentAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.156{{ $noindex }}'
                     descr: 'BMS 12 Charge Discharge Current Alarm Status'
@@ -2763,7 +2763,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS13-ChargeDischargeCurrentAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS13-ChargeDischargeCurrentAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS13-ChargeDischargeCurrentAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.169{{ $noindex }}'
                     descr: 'BMS 13 Charge Discharge Current Alarm Status'
@@ -2780,7 +2780,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS14-ChargeDischargeCurrentAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS14-ChargeDischargeCurrentAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS14-ChargeDischargeCurrentAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.182{{ $noindex }}'
                     descr: 'BMS 14 Charge Discharge Current Alarm Status'
@@ -2797,7 +2797,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS15-ChargeDischargeCurrentAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS15-ChargeDischargeCurrentAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS15-ChargeDischargeCurrentAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.195{{ $noindex }}'
                     descr: 'BMS 15 Charge Discharge Current Alarm Status'
@@ -2814,7 +2814,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS01-BatteryVoltageAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS01-BatteryVoltageAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS01-BatteryVoltageAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.14{{ $noindex }}'
                     descr: 'BMS 01 Battery Voltage Alarm Status'
@@ -2831,7 +2831,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS02-BatteryVoltageAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS02-BatteryVoltageAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS02-BatteryVoltageAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.27{{ $noindex }}'
                     descr: 'BMS 02 Battery Voltage Alarm Status'
@@ -2848,7 +2848,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS03-BatteryVoltageAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS03-BatteryVoltageAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS03-BatteryVoltageAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.40{{ $noindex }}'
                     descr: 'BMS 03 Battery Voltage Alarm Status'
@@ -2865,7 +2865,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS04-BatteryVoltageAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS04-BatteryVoltageAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS04-BatteryVoltageAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.53{{ $noindex }}'
                     descr: 'BMS 04 Battery Voltage Alarm Status'
@@ -2882,7 +2882,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS05-BatteryVoltageAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS05-BatteryVoltageAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS05-BatteryVoltageAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.66{{ $noindex }}'
                     descr: 'BMS 05 Battery Voltage Alarm Status'
@@ -2899,7 +2899,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS06-BatteryVoltageAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS06-BatteryVoltageAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS06-BatteryVoltageAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.79{{ $noindex }}'
                     descr: 'BMS 06 Battery Voltage Alarm Status'
@@ -2916,7 +2916,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS07-BatteryVoltageAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS07-BatteryVoltageAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS07-BatteryVoltageAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.92{{ $noindex }}'
                     descr: 'BMS 07 Battery Voltage Alarm Status'
@@ -2933,7 +2933,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS08-BatteryVoltageAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS08-BatteryVoltageAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS08-BatteryVoltageAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.105{{ $noindex }}'
                     descr: 'BMS 08 Battery Voltage Alarm Status'
@@ -2950,7 +2950,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS09-BatteryVoltageAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS09-BatteryVoltageAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS09-BatteryVoltageAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.118{{ $noindex }}'
                     descr: 'BMS 09 Battery Voltage Alarm Status'
@@ -2967,7 +2967,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS10-BatteryVoltageAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS10-BatteryVoltageAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS10-BatteryVoltageAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.131{{ $noindex }}'
                     descr: 'BMS 10 Battery Voltage Alarm Status'
@@ -2984,7 +2984,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS11-BatteryVoltageAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS11-BatteryVoltageAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS11-BatteryVoltageAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.144{{ $noindex }}'
                     descr: 'BMS 11 Battery Voltage Alarm Status'
@@ -3001,7 +3001,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS12-BatteryVoltageAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS12-BatteryVoltageAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS12-BatteryVoltageAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.157{{ $noindex }}'
                     descr: 'BMS 12 Battery Voltage Alarm Status'
@@ -3018,7 +3018,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS13-BatteryVoltageAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS13-BatteryVoltageAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS13-BatteryVoltageAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.170{{ $noindex }}'
                     descr: 'BMS 13 Battery Voltage Alarm Status'
@@ -3035,7 +3035,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS14-BatteryVoltageAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS14-BatteryVoltageAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS14-BatteryVoltageAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.183{{ $noindex }}'
                     descr: 'BMS 14 Battery Voltage Alarm Status'
@@ -3052,7 +3052,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS15-BatteryVoltageAlarmStatus
+                    table: SUPERCAPBATTERY-MIB::BMS15-BatteryVoltageAlarmStatus
                     value: SUPERCAPBATTERY-MIB::BMS15-BatteryVoltageAlarmStatus
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.196{{ $noindex }}'
                     descr: 'BMS 15 Battery Voltage Alarm Status'
@@ -3071,7 +3071,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS01-Voltage
+                    table: SUPERCAPBATTERY-MIB::BMS01-Voltage
                     value: SUPERCAPBATTERY-MIB::BMS01-Voltage
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.5{{ $noindex }}'
                     descr: 'Total Voltage BMS 01'
@@ -3084,7 +3084,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS02-Voltage
+                    table: SUPERCAPBATTERY-MIB::BMS02-Voltage
                     value: SUPERCAPBATTERY-MIB::BMS02-Voltage
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.18{{ $noindex }}'
                     descr: 'Total Voltage BMS 02'
@@ -3097,7 +3097,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS03-Voltage
+                    table: SUPERCAPBATTERY-MIB::BMS03-Voltage
                     value: SUPERCAPBATTERY-MIB::BMS03-Voltage
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.31{{ $noindex }}'
                     descr: 'Total Voltage BMS 03'
@@ -3110,7 +3110,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS04-Voltage
+                    table: SUPERCAPBATTERY-MIB::BMS04-Voltage
                     value: SUPERCAPBATTERY-MIB::BMS04-Voltage
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.44{{ $noindex }}'
                     descr: 'Total Voltage BMS 04'
@@ -3123,7 +3123,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS05-Voltage
+                    table: SUPERCAPBATTERY-MIB::BMS05-Voltage
                     value: SUPERCAPBATTERY-MIB::BMS05-Voltage
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.57{{ $noindex }}'
                     descr: 'Total Voltage BMS 05'
@@ -3136,7 +3136,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS06-Voltage
+                    table: SUPERCAPBATTERY-MIB::BMS06-Voltage
                     value: SUPERCAPBATTERY-MIB::BMS06-Voltage
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.70{{ $noindex }}'
                     descr: 'Total Voltage BMS 06'
@@ -3149,7 +3149,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS07-Voltage
+                    table: SUPERCAPBATTERY-MIB::BMS07-Voltage
                     value: SUPERCAPBATTERY-MIB::BMS07-Voltage
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.83{{ $noindex }}'
                     descr: 'Total Voltage BMS 07'
@@ -3162,7 +3162,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS08-Voltage
+                    table: SUPERCAPBATTERY-MIB::BMS08-Voltage
                     value: SUPERCAPBATTERY-MIB::BMS08-Voltage
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.96{{ $noindex }}'
                     descr: 'Total Voltage BMS 08'
@@ -3175,7 +3175,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS09-Voltage
+                    table: SUPERCAPBATTERY-MIB::BMS09-Voltage
                     value: SUPERCAPBATTERY-MIB::BMS09-Voltage
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.109{{ $noindex }}'
                     descr: 'Total Voltage BMS 09'
@@ -3188,7 +3188,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS10-Voltage
+                    table: SUPERCAPBATTERY-MIB::BMS10-Voltage
                     value: SUPERCAPBATTERY-MIB::BMS10-Voltage
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.122{{ $noindex }}'
                     descr: 'Total Voltage BMS 10'
@@ -3201,7 +3201,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS11-Voltage
+                    table: SUPERCAPBATTERY-MIB::BMS11-Voltage
                     value: SUPERCAPBATTERY-MIB::BMS11-Voltage
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.135{{ $noindex }}'
                     descr: 'Total Voltage BMS 11'
@@ -3214,7 +3214,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS12-Voltage
+                    table: SUPERCAPBATTERY-MIB::BMS12-Voltage
                     value: SUPERCAPBATTERY-MIB::BMS12-Voltage
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.148{{ $noindex }}'
                     descr: 'Total Voltage BMS 12'
@@ -3227,7 +3227,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS13-Voltage
+                    table: SUPERCAPBATTERY-MIB::BMS13-Voltage
                     value: SUPERCAPBATTERY-MIB::BMS13-Voltage
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.161{{ $noindex }}'
                     descr: 'Total Voltage BMS 13'
@@ -3240,7 +3240,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS14-Voltage
+                    table: SUPERCAPBATTERY-MIB::BMS14-Voltage
                     value: SUPERCAPBATTERY-MIB::BMS14-Voltage
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.174{{ $noindex }}'
                     descr: 'Total Voltage BMS 14'
@@ -3253,7 +3253,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SUPERCAPBATTERY-MIB::BMS15-Voltage
+                    table: SUPERCAPBATTERY-MIB::BMS15-Voltage
                     value: SUPERCAPBATTERY-MIB::BMS15-Voltage
                     num_oid: '.1.3.6.1.2.1.555.1.1.1.187{{ $noindex }}'
                     descr: 'Total Voltage BMS 15'

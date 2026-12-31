@@ -7,7 +7,7 @@ modules:
         state:
             data:
                 -
-                    oid: SEMI-MIB::hpHttpMgHealth
+                    table: SEMI-MIB::hpHttpMgHealth
                     num_oid: '.1.3.6.1.4.1.11.2.36.1.1.2.3.{{ $index }}'
                     index: 'hpHttpMgHealth.{{ $index }}'
                     descr: SEMI-MIB::Operating Status

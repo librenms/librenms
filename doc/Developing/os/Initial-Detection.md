@@ -239,7 +239,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: ACME-SYSTEM-MIB::acmeTempTable
+                    table: ACME-SYSTEM-MIB::acmeTempTable
                     value: ACME-SYSTEM-MIB::acmeTempValue
                     num_oid: '.1.3.6.1.4.1.99999.1.1.{{ $index }}'
                     descr: '{{ ACME-SYSTEM-MIB::acmeTempDescr }}'

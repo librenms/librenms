@@ -6,7 +6,7 @@ modules:
   sensors:
     state:
       data:
-        - oid: L-AM3440-A-Private::dualPowerTable
+        - table: L-AM3440-A-Private::dualPowerTable
           value: L-AM3440-A-Private::power1Status
           state_name: power1Status
           num_oid: ".1.3.6.1.4.1.823.34441.1.10.3.{{ $index }}"
@@ -22,7 +22,7 @@ modules:
             - { value: 6, generic: 3, descr: none }
             - { value: 7, generic: 0, descr: dc-125v }
 
-        - oid: L-AM3440-A-Private::dualPowerTable
+        - table: L-AM3440-A-Private::dualPowerTable
           value: L-AM3440-A-Private::power2Status
           state_name: dualPowerTable
           num_oid: ".1.3.6.1.4.1.823.34441.1.10.4.{{ $index }}"
@@ -38,7 +38,7 @@ modules:
             - { value: 6, generic: 3, descr: none }
             - { value: 7, generic: 0, descr: dc-125v }
 
-        - oid: L-AM3440-A-Private::ccConsoleStatus
+        - table: L-AM3440-A-Private::ccConsoleStatus
           state_name: ccConsoleStatus
           num_oid: ".1.3.6.1.4.1.823.34441.1.4.21.{{ $index }}"
           index: 'ccConsoleStatus.{{ $index }}'
@@ -59,7 +59,7 @@ modules:
             - { value: 18, generic: 0, descr: ssh4-active }
             - { value: 19, generic: 0, descr: ssh5-active }
 
-        - oid: L-AM3440-A-Private::ccConsoleLockoutState
+        - table: L-AM3440-A-Private::ccConsoleLockoutState
           state_name: ccConsoleLockoutState
           num_oid: ".1.3.6.1.4.1.823.34441.1.4.34.{{ $index }}"
           index: 'ccConsoleLockoutState.{{ $index }}'
@@ -69,7 +69,7 @@ modules:
             - { value: 1, generic: 2, descr: 'Locked' }
             - { value: 2, generic: 0, descr: 'Open' }
 
-        - oid: L-AM3440-A-Private::ccTelnetLockoutState
+        - table: L-AM3440-A-Private::ccTelnetLockoutState
           state_name: ccTelnetLockoutState
           num_oid: ".1.3.6.1.4.1.823.34441.1.4.35.{{ $index }}"
           index: 'ccTelnetLockoutState.{{ $index }}'
@@ -81,21 +81,21 @@ modules:
 
     power:
       data:
-        - oid: L-AM3440-A-Private::dualPowerTable
+        - table: L-AM3440-A-Private::dualPowerTable
           value: L-AM3440-A-Private::powerConsumption
           num_oid: ".1.3.6.1.4.1.823.34441.1.10.5.{{ $index }}"
           index: "powerConsumption.{{ $index }}"
           descr: Power consumption
     temperature:
       data:
-        - oid: L-AM3440-A-Private::c1Temperature
+        - table: L-AM3440-A-Private::c1Temperature
           num_oid: '.1.3.6.1.4.1.823.34441.1.10.11.{{ $index }}'
           snmp_flags: '-OQUSb'
           index: 'c1Temperature.{{ $index }}'
           descr: Chassis 1
           high_limit: 90
 
-        - oid: L-AM3440-A-Private::dpwmTemperature
+        - table: L-AM3440-A-Private::dpwmTemperature
           num_oid: '.1.3.6.1.4.1.823.34441.1.10.16.{{ $index }}'
           snmp_flags: '-OQUSb'
           index: ' dpwmTemperature.{{ $index }}'
@@ -104,48 +104,48 @@ modules:
 
     voltage:
       data:
-        - oid: L-AM3440-A-Private::dpwmInputVoltage
+        - table: L-AM3440-A-Private::dpwmInputVoltage
           num_oid: '.1.3.6.1.4.1.823.34441.1.10.15.{{ $index }}'
           descr:  DWMP Input Voltage
           index: 'dpwmInputVoltage.{{ $index }}'
 
-        - oid: L-AM3440-A-Private::dpwmCH0Voltage
+        - table: L-AM3440-A-Private::dpwmCH0Voltage
           num_oid: '.1.3.6.1.4.1.823.34441.1.10.17.{{ $index }}'
           descr:  DWMP Chanel 0 Voltage
           index: 'dpwmCH0Voltage.{{ $index }}'
 
-        - oid: L-AM3440-A-Private::dpwmCH1Voltage
+        - table: L-AM3440-A-Private::dpwmCH1Voltage
           num_oid: '.1.3.6.1.4.1.823.34441.1.10.18.{{ $index }}'
           descr:  DWMP Chanel 1 Voltage
           index: 'dpwmCH1Voltage.{{ $index }}'
 
-        - oid: L-AM3440-A-Private::dpwmCH2Voltage
+        - table: L-AM3440-A-Private::dpwmCH2Voltage
           num_oid: '.1.3.6.1.4.1.823.34441.1.10.19.{{ $index }}'
           descr:  DWMP Chanel 2 Voltage
           index: 'dpwmCH2Voltage.{{ $index }}'
 
-        - oid: L-AM3440-A-Private::dpwmCH3Voltage
+        - table: L-AM3440-A-Private::dpwmCH3Voltage
           num_oid: '.1.3.6.1.4.1.823.34441.1.10.20.{{ $index }}'
           descr:  DWMP Chanel 3 Voltage
           index: 'dpwmCH3Voltage.{{ $index }}'
     current:
       data:
-        - oid: L-AM3440-A-Private::dpwmCH0Current
+        - table: L-AM3440-A-Private::dpwmCH0Current
           num_oid: '.1.3.6.1.4.1.823.34441.1.10.21.{{ $index }}'
           descr:  DWMP Chanel 0 current
           index: 'dpwmCH0Current.{{ $index }}'
 
-        - oid: L-AM3440-A-Private::dpwmCH1Current
+        - table: L-AM3440-A-Private::dpwmCH1Current
           num_oid: '.1.3.6.1.4.1.823.34441.1.10.22.{{ $index }}'
           descr:  DWMP Chanel 1 current
           index: 'dpwmCH1Current.{{ $index }}'
 
-        - oid: L-AM3440-A-Private::dpwmCH2Current
+        - table: L-AM3440-A-Private::dpwmCH2Current
           num_oid: '.1.3.6.1.4.1.823.34441.1.10.23.{{ $index }}'
           descr:  DWMP Chanel 2 current
           index: 'dpwmCH2Current.{{ $index }}'
 
-        - oid: L-AM3440-A-Private::dpwmCH3Current
+        - table: L-AM3440-A-Private::dpwmCH3Current
           num_oid: '.1.3.6.1.4.1.823.34441.1.10.24.{{ $index }}'
           descr:  DWMP Chanel 3 current
           index: 'dpwmCH3Current.{{ $index }}'

@@ -5,7 +5,7 @@ modules:
         current:
             data:
                 -
-                    oid: CPQPOWER-MIB::pduOutputBreakerTable
+                    table: CPQPOWER-MIB::pduOutputBreakerTable
                     value: CPQPOWER-MIB::breakerCurrent
                     num_oid: '.1.3.6.1.4.1.232.165.2.3.2.1.3.{{ $index }}'
                     index: 'breakerCurrent.{{ $index }}'
@@ -15,7 +15,7 @@ modules:
         load:
             data:
                 -
-                    oid: CPQPOWER-MIB::pduOutputBreakerTable
+                    table: CPQPOWER-MIB::pduOutputBreakerTable
                     value: CPQPOWER-MIB::breakerPercentLoad
                     num_oid: '.1.3.6.1.4.1.232.165.2.3.2.1.4.{{ $index }}'
                     index: 'breakerPercentLoad.{{ $index }}'
@@ -23,7 +23,7 @@ modules:
                     group: 'PDU {{ $subindex0 }}'
                     skip_values: -1
                 -
-                    oid: CPQPOWER-MIB::pduOutputTable
+                    table: CPQPOWER-MIB::pduOutputTable
                     value: CPQPOWER-MIB::pduOutputLoad
                     num_oid: '.1.3.6.1.4.1.232.165.2.3.1.1.2.{{ $index }}'
                     index: 'pduOutputLoad.{{ $index }}'
@@ -34,7 +34,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: CPQPOWER-MIB::pduOutputBreakerTable
+                    table: CPQPOWER-MIB::pduOutputBreakerTable
                     value: CPQPOWER-MIB::breakerVoltage
                     num_oid: '.1.3.6.1.4.1.232.165.2.3.2.1.2.{{ $index }}'
                     index: 'breakerVoltage.{{ $index }}'
@@ -44,7 +44,7 @@ modules:
         power:
             data:
                 -
-                    oid: CPQPOWER-MIB::pduOutputTable
+                    table: CPQPOWER-MIB::pduOutputTable
                     value: CPQPOWER-MIB::pduOutputPower
                     num_oid: '.1.3.6.1.4.1.232.165.2.3.1.1.4.{{ $index }}'
                     index: 'pduOutputPower.{{ $index }}'
@@ -53,7 +53,7 @@ modules:
         state:
             data:
                 -
-                    oid: CPQPOWER-MIB::pduIdentTable
+                    table: CPQPOWER-MIB::pduIdentTable
                     value: CPQPOWER-MIB::pduStatus
                     num_oid: '.1.3.6.1.4.1.232.165.2.1.2.1.8.{{ $index }}'
                     state_name: pduIdentTable

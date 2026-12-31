@@ -13,7 +13,7 @@ modules:
         count:
             data:
                 -
-                    oid: CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPdStatistics
+                    table: CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPdStatistics
                     value: CISCO-POWER-ETHERNET-EXT-MIB::cpeExtPdStatsTotalDevices
                     num_oid: '.1.3.6.1.4.1.9.9.402.1.4.1.{{ $index }}'
                     group: "PoE"
@@ -21,7 +21,7 @@ modules:
         state:
             data:
                 -
-                    oid: CISCO-ENTITY-FRU-CONTROL-MIB::cefcModuleOperStatus
+                    table: CISCO-ENTITY-FRU-CONTROL-MIB::cefcModuleOperStatus
                     value: CISCO-ENTITY-FRU-CONTROL-MIB::cefcModuleOperStatus
                     num_oid: '.1.3.6.1.4.1.9.9.117.1.2.1.1.2.{{ $index }}'
                     descr: 'Operating Status - {{ ENTITY-MIB::entPhysicalName }}'

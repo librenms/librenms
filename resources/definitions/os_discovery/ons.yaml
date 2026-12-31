@@ -8,7 +8,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: CERENT-ENVMON-MIB::cerentEnvMonVoltageStatsTable
+                    table: CERENT-ENVMON-MIB::cerentEnvMonVoltageStatsTable
                     num_oid: '.1.3.6.1.4.1.3607.2.80.10.1.30.{{ $index }}'
                     value: CERENT-ENVMON-MIB::cerentEnvMonVoltageStatsCurrentValue
                     index: 'cerentEnvMonVoltageStats.{{ $index }}'
@@ -21,7 +21,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: CERENT-ENVMON-MIB::cerentEnvMonTemperatureStatsTable
+                    table: CERENT-ENVMON-MIB::cerentEnvMonTemperatureStatsTable
                     num_oid: '.1.3.6.1.4.1.3607.2.80.20.1.30.{{ $index }}'
                     value: CERENT-ENVMON-MIB::cerentEnvMonTemperatureStatsCurrentValue
                     index: 'cerentEnvMonTemperatureStats.{{ $index }}'
