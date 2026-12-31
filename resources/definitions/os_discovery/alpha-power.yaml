@@ -77,18 +77,6 @@ modules:
         frequency:
             data:
                 -
-                    oid: SCTE-HMS-COMMON-MIB::commonReturnPathFrequency
-                    num_oid: '.1.3.6.1.4.1.5591.1.3.5.1.{{ $index }}'
-                    descr: 'Return Path Frequency'
-                    index: 'scteCommonReturnPathFrequency.{{ $index }}'
-                    group: 'Transponder RF'
-                -
-                    oid: SCTE-HMS-COMMON-MIB::commonForwardPathFrequency
-                    num_oid: '.1.3.6.1.4.1.5591.1.3.5.2.{{ $index }}'
-                    descr: 'Forward Path Frequency'
-                    index: 'scteCommonForwardPathFrequency.{{ $index }}'
-                    group: 'Transponder RF'
-                -
                     oid: SCTE-HMS-PS-MIB::psDeviceTable
                     value: SCTE-HMS-PS-MIB::psFrequencyOut
                     num_oid: '.1.3.6.1.4.1.5591.1.4.2.1.31.{{ $index }}'
@@ -219,16 +207,8 @@ modules:
                     descr: 'Temperature PSU {{ $subindex0 }} Sensor {{ $subindex1 }}'
                     index: 'sctePsTemperature.{{ $subindex0 }}.{{ $subindex1 }}'
                     group: 'Power Supply'
-
-        tv_signal:
-            data:
-                -
-                    oid: SCTE-HMS-COMMON-MIB::commonForwardPathReceiveLevel
-                    num_oid: '.1.3.6.1.4.1.5591.1.3.5.4.{{ $index }}'
-                    descr: 'Forward Path Receive Level'
-                    index: 'scteCommonForwardPathReceiveLevel.{{ $index }}'
-                    group: 'Transponder RF'
-                    divisor: 10
+                    low_limit: -40
+                    high_limit: 65
 
         voltage:
             data:
