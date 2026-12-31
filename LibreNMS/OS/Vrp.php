@@ -47,9 +47,11 @@ use Carbon\Carbon;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
+use LibreNMS\Data\Source\Snmp\SnmpQueryOptions;
 use LibreNMS\DB\SyncsModels;
 use LibreNMS\Device\WirelessSensor;
 use LibreNMS\Enum\PoeStatus;
+use LibreNMS\Enum\SnmpStringOutput;
 use LibreNMS\Enum\WirelessSensorType;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Discovery\BgpAddressFamilyDiscovery;
@@ -680,13 +682,18 @@ class Vrp extends OS implements
 
     public function discoverVlans(): Collection
     {
-        $vlansData = SnmpQuery::enumStrings()->walk([
+        // hwL2VlanDescr is an OCTET STRING (0..80), fetch it as hex so non-ASCII (UTF-8) names and
+        // names that look like hex (ex. "00") are decoded the same way
+        $options = SnmpQueryOptions::quickPrint();
+        $options->allowUnderscores = true;
+        $options->stringFormat = SnmpStringOutput::Hex;
+
+        $vlansData = SnmpQuery::options($options)->enumStrings()->walk([
             'HUAWEI-L2VLAN-MIB::hwL2VlanDescr',
             // 'HUAWEI-L2VLAN-MIB::hwL2VlanRowStatus', // for filtering only active vlans
             'HUAWEI-L2VLAN-MIB::hwL2VlanType',
         ])->mapTable(fn ($vlanArray, $vlanId): Vlan => new Vlan([
-            // OCTET STRING (0..80): net-snmp outputs non-ASCII names (UTF-8) as Hex-STRING, vlan_name is varchar(64)
-            'vlan_name' => mb_substr(StringHelpers::decodeSnmpHexText((string) ($vlanArray['HUAWEI-L2VLAN-MIB::hwL2VlanDescr'] ?? '')), 0, 64),
+            'vlan_name' => $this->decodeVlanName((string) ($vlanArray['HUAWEI-L2VLAN-MIB::hwL2VlanDescr'] ?? '')),
             'vlan_vlan' => $vlanId,
             'vlan_domain' => 1,
             'vlan_type' => $vlanArray['HUAWEI-L2VLAN-MIB::hwL2VlanType'] ?? '',
@@ -697,6 +704,17 @@ class Vrp extends OS implements
         }
 
         return $vlansData;
+    }
+
+    /**
+     * hwL2VlanDescr fetched as hex: decode the bytes (UTF-8, GBK, etc.), cut to vlans.vlan_name (varchar(64))
+     */
+    private function decodeVlanName(string $value): string
+    {
+        $hex = (string) preg_replace('/\s+/', '', $value);
+        $name = StringHelpers::isHex($hex) ? (string) StringHelpers::inferEncoding(rtrim((string) hex2bin($hex), "\0")) : $value;
+
+        return mb_substr($name, 0, 64);
     }
 
     public function discoverVlanPorts(Collection $vlans): Collection

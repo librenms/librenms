@@ -6437,6 +6437,13 @@
                     "vlan_state": 1
                 },
                 {
+                    "vlan_vlan": 1223,
+                    "vlan_domain": 1,
+                    "vlan_name": "00",
+                    "vlan_type": "commonVlan",
+                    "vlan_state": 1
+                },
+                {
                     "vlan_vlan": 2941,
                     "vlan_domain": 1,
                     "vlan_name": "VLAN 2941",
