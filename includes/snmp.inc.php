@@ -18,7 +18,6 @@
 
 use App\Events\SnmpQueryExecuted;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use LibreNMS\Data\Source\Snmp\NetSnmpOptions;
 use LibreNMS\Data\Source\Snmp\SnmpBackendInterface;
@@ -283,46 +282,6 @@ function snmpwalk_cache_oid($device, $oid, $array = [], $mib = null, $mibdir = n
 
     return $array;
 }//end snmpwalk_cache_oid()
-
-/**
- * @deprecated Please use SnmpQuery instead
- */
-function snmpwalk_cache_multi_oid($device, $oid, $array = [], $mib = null, $mibdir = null, $snmpflags = '-OQUs')
-{
-    $cache_key = 'snmpwalk_cache_multi_oid:' . $device['device_id'] . ':' . $oid;
-
-    return Cache::driver('device')->rememberForever($cache_key, function () use ($device, $oid, $array, $mib, $mibdir, $snmpflags) {
-        $data = snmp_walk($device, $oid, $snmpflags, $mib, $mibdir);
-
-        if (! empty($data)) {
-            foreach (explode("\n", (string) $data) as $entry) {
-                if (! Str::contains($entry, ' =')) {
-                    if (! empty($entry) && isset($index, $r_oid)) {
-                        $array[$index][$r_oid] .= "\n$entry"; // multi-line value, append to previous entry
-                    }
-
-                    continue;
-                }
-
-                [$r_oid,$value] = explode('=', $entry, 2);
-                $r_oid = trim($r_oid);
-                $value = trim($value);
-                $oid_parts = explode('.', $r_oid);
-                $r_oid = array_shift($oid_parts);
-                $index = array_shift($oid_parts);
-                foreach ($oid_parts as $tmp_oid) {
-                    $index .= '.' . $tmp_oid;
-                }
-
-                if (! strstr($value, 'at this OID') && isset($r_oid) && isset($index)) {
-                    $array[$index][$r_oid] = $value;
-                }
-            }//end foreach
-        }
-
-        return $array;
-    });
-}//end snmpwalk_cache_multi_oid()
 
 /**
  * Walk an snmp mib oid and group items together based on the index.

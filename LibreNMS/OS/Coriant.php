@@ -35,6 +35,7 @@ use Illuminate\Support\Facades\Log;
 use LibreNMS\Enum\Severity;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Polling\OSPolling;
+use SnmpQuery;
 
 class Coriant extends \LibreNMS\OS implements OSPolling
 {
@@ -50,16 +51,21 @@ class Coriant extends \LibreNMS\OS implements OSPolling
         $c_list = [];
         ModuleModelObserver::observe(TnmsneInfo::class);
 
-        foreach (snmpwalk_cache_multi_oid($this->getDeviceArray(), 'enmsNETable', [], 'TNMS-NBI-MIB') as $index => $ne) {
+        $enmsNeTable = SnmpQuery::enumStrings()
+            ->walk('TNMS-NBI-MIB::enmsNETable')
+            ->throwIfConnectionError()
+            ->valuesByIndex();
+
+        foreach ($enmsNeTable as $index => $ne) {
             $ne = TnmsneInfo::firstOrNew(['device_id' => $this->getDeviceId(), 'neID' => $index], [
                 'device_id' => $this->getDeviceId(),
                 'neID' => $index,
-                'neType' => $ne['enmsNeType'],
-                'neName' => $ne['enmsNeName'],
-                'neLocation' => $ne['enmsNeLocation'],
-                'neAlarm' => $ne['enmsNeAlarmSeverity'],
-                'neOpMode' => $ne['enmsNeOperatingMode'],
-                'neOpState' => $ne['enmsNeOpState'],
+                'neType' => $ne['TNMS-NBI-MIB::enmsNeType'] ?? '',
+                'neName' => $ne['TNMS-NBI-MIB::enmsNeName'] ?? '',
+                'neLocation' => $ne['TNMS-NBI-MIB::enmsNeLocation'] ?? '',
+                'neAlarm' => $ne['TNMS-NBI-MIB::enmsNeAlarmSeverity'] ?? '',
+                'neOpMode' => $ne['TNMS-NBI-MIB::enmsNeOperatingMode'] ?? '',
+                'neOpState' => $ne['TNMS-NBI-MIB::enmsNeOpState'] ?? '',
             ]);
 
             if ($ne->isDirty()) {
