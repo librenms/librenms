@@ -12,6 +12,7 @@ use App\Graphs\Device\JunosDhcpGraph;
 use App\Graphs\GraphFactory;
 use App\Models\Device;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use LibreNMS\Data\Source\Snmp\SnmpBackendInterface;
 use LibreNMS\Data\Source\Snmp\SnmpQueryBuilder;
 use LibreNMS\Data\Source\Snmp\SnmpResponse;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
@@ -86,8 +87,31 @@ final class JunosDhcpTest extends DBTestCase
 
         $stored = $this->poll($os, array_map(fn (): string => '0', self::MX960));
 
-        $this->assertSame(['junos_dhcpv4_server'], array_keys($stored));
+        $this->assertSame(['junos_dhcpv4_server' => [
+            'discover' => '0', 'request' => '0', 'inform' => '0', 'decline' => '0', 'release' => '0',
+            'offer' => '0', 'ack' => '0', 'nak' => '0',
+        ]], $stored);
         $this->assertSame(['junos_dhcpv4_server'], $this->graphs($os));
+    }
+
+    public function testKeepsTheGraphWhenTheDeviceDoesNotAnswer(): void
+    {
+        $os = $this->os();
+        $os->getDevice()->graphs()->create(['graph' => 'junos_dhcpv4_server']);
+
+        $stored = $this->poll($os, [], 'Timeout: No Response from udp:192.0.2.1:161.');
+
+        $this->assertSame([], $stored);
+        $this->assertSame(['junos_dhcpv4_server'], $this->graphs($os));
+    }
+
+    public function testRemovesTheGraphWhenTheDeviceNoLongerReportsDhcp(): void
+    {
+        $os = $this->os();
+        $os->getDevice()->graphs()->create(['graph' => 'junos_dhcpv4_server']);
+
+        $this->assertSame([], $this->poll($os, []));
+        $this->assertSame([], $this->graphs($os));
     }
 
     public function testMessageTheDeviceDoesNotReportIsUnknown(): void
@@ -112,6 +136,8 @@ final class JunosDhcpTest extends DBTestCase
             'v4 relay' => ['junos_dhcpv4_relay', sprintf($v4, 'Relay'), ['offer', 'ack', 'nak']],
             'v6 server' => ['junos_dhcpv6_server', sprintf($v6, 'LocalServer'), ['advertise', 'reply', 'reconfigure']],
             'v6 relay' => ['junos_dhcpv6_relay', sprintf($v6, 'Relay'), ['advertise', 'reply', 'reconfigure']],
+            'v6 server without solicits' => ['junos_dhcpv6_server', 'JUNIPER-JDHCPV6-MIB::jnxJdhcpv6LocalServerInformationRequestReceived.0', ['advertise', 'reply', 'reconfigure']],
+            'v6 relay without solicits' => ['junos_dhcpv6_relay', 'JUNIPER-JDHCPV6-MIB::jnxJdhcpv6RelayRenewReceived.0', ['advertise', 'reply', 'reconfigure']],
         ];
     }
 
@@ -148,13 +174,18 @@ final class JunosDhcpTest extends DBTestCase
      * @param  array<string, string>  $counters
      * @return array<string, array<string, string|null>> stored fields by measurement
      */
-    private function poll(Junos $os, array $counters): array
+    private function poll(Junos $os, array $counters, string $error = ''): array
     {
         $query = Mockery::mock(SnmpQueryBuilder::class);
         $query->shouldReceive('get')->andReturnUsing(
-            fn (array|string $oids): SnmpResponse => new SnmpResponse(array_intersect_key($counters, array_flip((array) $oids)))
+            fn (array|string $oids): SnmpResponse => new SnmpResponse(array_intersect_key($counters, array_flip((array) $oids)), $error)
         );
         $this->app->instance(SnmpQueryBuilder::class, $query);
+
+        // the flow sessions of SRX firewalls are read with a legacy helper
+        $backend = Mockery::mock(SnmpBackendInterface::class);
+        $backend->shouldReceive('get')->andReturn(new SnmpResponse);
+        $this->app->instance(SnmpBackendInterface::class, $backend);
 
         $stored = [];
         $datastore = Mockery::mock(DataStorageInterface::class);

@@ -73,12 +73,22 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
         EntityMib::discoverEntityPhysical as discoverBaseEntityPhysical;
     }
 
-    /** Received messages that show the DHCP service is in use, by graph */
+    /** Received messages that show the DHCP service is in use, by graph. They fit in one request of 10 OIDs. */
     private const array DHCP_ACTIVITY_OIDS = [
-        'junos_dhcpv4_server' => 'JUNIPER-JDHCP-MIB::jnxJdhcpLocalServerBootRequestReceived.0',
-        'junos_dhcpv4_relay' => 'JUNIPER-JDHCP-MIB::jnxJdhcpRelayBootRequestReceived.0',
-        'junos_dhcpv6_server' => 'JUNIPER-JDHCPV6-MIB::jnxJdhcpv6LocalServerSolicitReceived.0',
-        'junos_dhcpv6_relay' => 'JUNIPER-JDHCPV6-MIB::jnxJdhcpv6RelaySolicitReceived.0',
+        'junos_dhcpv4_server' => ['JUNIPER-JDHCP-MIB::jnxJdhcpLocalServerBootRequestReceived.0'],
+        'junos_dhcpv4_relay' => ['JUNIPER-JDHCP-MIB::jnxJdhcpRelayBootRequestReceived.0'],
+        'junos_dhcpv6_server' => [
+            'JUNIPER-JDHCPV6-MIB::jnxJdhcpv6LocalServerSolicitReceived.0',
+            'JUNIPER-JDHCPV6-MIB::jnxJdhcpv6LocalServerRenewReceived.0',
+            'JUNIPER-JDHCPV6-MIB::jnxJdhcpv6LocalServerRebindReceived.0',
+            'JUNIPER-JDHCPV6-MIB::jnxJdhcpv6LocalServerInformationRequestReceived.0',
+        ],
+        'junos_dhcpv6_relay' => [
+            'JUNIPER-JDHCPV6-MIB::jnxJdhcpv6RelaySolicitReceived.0',
+            'JUNIPER-JDHCPV6-MIB::jnxJdhcpv6RelayRenewReceived.0',
+            'JUNIPER-JDHCPV6-MIB::jnxJdhcpv6RelayRebindReceived.0',
+            'JUNIPER-JDHCPV6-MIB::jnxJdhcpv6RelayInformationRequestReceived.0',
+        ],
     ];
 
     private const array DHCP_MESSAGE_OIDS = [
@@ -289,13 +299,13 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
 
     public function pollOS(DataStorageInterface $datastore): void
     {
-        $flowSessions = SnmpQuery::get('JUNIPER-SRX5000-SPU-MONITORING-MIB::jnxJsSPUMonitoringCurrentFlowSession.0')->value();
+        $data = snmp_get_multi($this->getDeviceArray(), 'jnxJsSPUMonitoringCurrentFlowSession.0', '-OUQs', 'JUNIPER-SRX5000-SPU-MONITORING-MIB');
 
-        if (is_numeric($flowSessions)) {
+        if (is_numeric($data[0]['jnxJsSPUMonitoringCurrentFlowSession'] ?? null)) {
             $datastore->put($this->getDeviceArray(), 'junos_jsrx_spu_sessions', [
                 'rrd_def' => RrdDefinition::make()->addDataset('spu_flow_sessions', 'GAUGE', 0),
             ], [
-                'spu_flow_sessions' => $flowSessions,
+                'spu_flow_sessions' => $data[0]['jnxJsSPUMonitoringCurrentFlowSession'],
             ]);
 
             $this->enableGraph('junos_jsrx_spu_sessions');
@@ -306,14 +316,23 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
 
     private function pollDhcp(DataStorageInterface $datastore): void
     {
-        $activity = SnmpQuery::get(array_values(self::DHCP_ACTIVITY_OIDS));
+        $activity = SnmpQuery::get(array_merge(...array_values(self::DHCP_ACTIVITY_OIDS)));
         $enabledGraphs = $this->getDevice()->graphs->pluck('graph');
 
-        foreach (self::DHCP_ACTIVITY_OIDS as $graph => $activityOid) {
-            $received = $activity->value($activityOid);
+        foreach (self::DHCP_ACTIVITY_OIDS as $graph => $activityOids) {
+            $received = array_filter(array_map(fn (string $oid): string => $activity->value($oid), $activityOids), is_numeric(...));
+
+            if ($received === []) {
+                // keep an existing graph when the device did not answer
+                if ($activity->hasConnectionError() && $enabledGraphs->contains($graph)) {
+                    $this->enableGraph($graph);
+                }
+
+                continue;
+            }
 
             // keep an existing graph when the counters were cleared, so an outage is recorded
-            if (! is_numeric($received) || ($received == 0 && ! $enabledGraphs->contains($graph))) {
+            if (array_sum($received) == 0 && ! $enabledGraphs->contains($graph)) {
                 continue;
             }
 
