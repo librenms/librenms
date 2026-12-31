@@ -1,4 +1,5 @@
 include:
+    - docs-if-cm
     - scte-hms-common
 modules:
     os:
@@ -68,43 +69,6 @@ modules:
                     group: 'DOCSIS RF'
                     low_limit: 5000000 # DOCSIS band
                     high_limit: 85000000
-
-        tv_signal:
-            data:
-                -
-                    oid: DOCS-IF-MIB::docsIfDownstreamChannelTable
-                    value: DOCS-IF-MIB::docsIfDownChannelPower
-                    num_oid: '.1.3.6.1.2.1.10.127.1.1.1.1.6.{{ $index }}'
-                    descr: 'DOCSIS Downstream Receive Power'
-                    group: 'DOCSIS RF'
-                    divisor: 10
-                    low_limit: -15
-                    low_warn_limit: -10
-                    warn_limit: 10
-                    high_limit: 15
-                -
-                    oid: DOCS-IF-MIB::docsIfCmStatusTable
-                    value: DOCS-IF-MIB::docsIfCmStatusTxPower
-                    num_oid: '.1.3.6.1.2.1.10.127.1.2.2.1.3.{{ $index }}'
-                    descr: 'DOCSIS Upstream Transmit Power'
-                    group: 'DOCSIS RF'
-                    divisor: 10
-                    low_limit: 8
-                    warn_limit: 50
-                    high_limit: 54
-
-        snr:
-            data:
-                -
-                    oid: DOCS-IF-MIB::docsIfSignalQualityTable
-                    value: DOCS-IF-MIB::docsIfSigQSignalNoise
-                    num_oid: '.1.3.6.1.2.1.10.127.1.1.4.1.5.{{ $index }}'
-                    descr: 'DOCSIS Downstream SNR'
-                    group: 'DOCSIS RF'
-                    divisor: 10
-                    low_limit: 30
-                    low_warn_limit: 33
-                    high_limit: 100
 
         state:
             data:
