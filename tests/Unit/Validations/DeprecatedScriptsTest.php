@@ -57,7 +57,7 @@ final class DeprecatedScriptsTest extends TestCase
         ], $result->getList());
         $this->assertSame([
             'Replace discovery.php -h <devices> with lnms device:discover <devices>',
-            'Replace gen_smokeping.php with lnms smokeping:generate',
+            'Replace gen_smokeping.php with lnms smokeping:generate --targets --no-header --no-dns --single-process --compat',
         ], $result->getFix());
     }
 }

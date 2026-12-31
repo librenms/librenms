@@ -38,7 +38,7 @@ class CheckDeprecatedScripts implements Validation
         'delhost.php' => ['delhost.php <device>', 'lnms device:remove <device>'],
         'renamehost.php' => ['renamehost.php <device> <new hostname>', 'lnms device:rename <device> <new hostname>'],
         'snmp-scan.py' => ['snmp-scan.py', 'lnms scan:network'],
-        'gen_smokeping.php' => ['gen_smokeping.php', 'lnms smokeping:generate'],
+        'gen_smokeping.php' => ['gen_smokeping.php', 'lnms smokeping:generate --targets --no-header --no-dns --single-process --compat'],
         'github-apply' => ['github-apply', 'lnms patch:apply'],
         'github-remove' => ['github-remove', 'lnms patch:remove'],
     ];
