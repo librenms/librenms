@@ -17,13 +17,13 @@ return new class extends Migration
             ->where('sensor_type', 'fortigate')
             ->where('sensor_index', 'like', 'fgLicContractExpiry.%')
             ->whereNull('user_func')
-            ->update(['user_func' => '\LibreNMS\OS\Fortigate::daysUntil']);
+            ->update(['user_func' => LibreNMS\OS\Fortigate::class . '::daysUntil']);
     }
 
     public function down(): void
     {
         DB::table('sensors')
-            ->where('user_func', '\LibreNMS\OS\Fortigate::daysUntil')
+            ->where('user_func', LibreNMS\OS\Fortigate::class . '::daysUntil')
             ->update(['user_func' => null]);
     }
 };
