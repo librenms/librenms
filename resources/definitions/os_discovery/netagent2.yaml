@@ -409,3 +409,235 @@ modules:
                             oid: UPS-MIB::upsInputNumLines.0
                             op: '!='
                             value: 3
+        voltage:
+            data:
+                -
+                    value: XPPC-MIB::upsSmartInputLineVoltage.0
+                    num_oid: '.1.3.6.1.4.1.935.1.1.1.3.2.1.0'
+                    descr: Input
+                    index: 0
+                    divisor: 10
+                    low_limit: 210
+                    low_warn_limit: 216
+                    warn_limit: 253
+                    high_limit: 270
+                    skip_values:
+                        -
+                            oid: UPS-MIB::upsInputNumLines.0
+                            op: '!='
+                            value: 1
+                -
+                    value: XPPC-MIB::upsSmartOutputVoltage.0
+                    num_oid: '.1.3.6.1.4.1.935.1.1.1.4.2.1.0'
+                    descr: Output
+                    index: 1
+                    divisor: 10
+                    low_limit: 210
+                    low_warn_limit: 216
+                    warn_limit: 253
+                    high_limit: 270
+                    skip_values:
+                        -
+                            oid: UPS-MIB::upsInputNumLines.0
+                            op: '!='
+                            value: 1
+                -
+                    value: XPPC-MIB::upsSmartBatteryVoltage.0
+                    num_oid: '.1.3.6.1.4.1.935.1.1.1.2.2.2.0'
+                    descr: Battery
+                    index: 2
+                    divisor: 10
+                    skip_values:
+                        -
+                            oid: UPS-MIB::upsInputNumLines.0
+                            op: '!='
+                            value: 1
+                -
+                    # some UPS report the voltage of a single cell in XPPC-MIB
+                    value: UPS-MIB::upsBatteryVoltage.0
+                    num_oid: '.1.3.6.1.2.1.33.1.2.5.0'
+                    descr: Battery String
+                    index: 3
+                    divisor: 10
+                    skip_values:
+                        -
+                            oid: UPS-MIB::upsInputNumLines.0
+                            op: '!='
+                            value: 1
+                        -
+                            oid: XPPC-MIB::upsSmartBatteryVoltage.0
+                            op: '>='
+                            value: 50
+                -
+                    value: XPPC-MIB::upsThreePhaseInputVoltageR.0
+                    num_oid: '.1.3.6.1.4.1.935.1.1.1.8.2.2.0'
+                    descr: In L1
+                    index: 0
+                    divisor: 10
+                    low_limit: 210
+                    low_warn_limit: 216
+                    warn_limit: 253
+                    high_limit: 270
+                    skip_values:
+                        -
+                            oid: UPS-MIB::upsInputNumLines.0
+                            op: '!='
+                            value: 3
+                -
+                    value: XPPC-MIB::upsThreePhaseInputVoltageS.0
+                    num_oid: '.1.3.6.1.4.1.935.1.1.1.8.2.3.0'
+                    descr: In L2
+                    index: 1
+                    divisor: 10
+                    low_limit: 210
+                    low_warn_limit: 216
+                    warn_limit: 253
+                    high_limit: 270
+                    skip_values:
+                        -
+                            oid: UPS-MIB::upsInputNumLines.0
+                            op: '!='
+                            value: 3
+                -
+                    value: XPPC-MIB::upsThreePhaseInputVoltageT.0
+                    num_oid: '.1.3.6.1.4.1.935.1.1.1.8.2.4.0'
+                    descr: In L3
+                    index: 2
+                    divisor: 10
+                    low_limit: 210
+                    low_warn_limit: 216
+                    warn_limit: 253
+                    high_limit: 270
+                    skip_values:
+                        -
+                            oid: UPS-MIB::upsInputNumLines.0
+                            op: '!='
+                            value: 3
+                -
+                    value: XPPC-MIB::upsThreePhaseOutputVoltageR.0
+                    num_oid: '.1.3.6.1.4.1.935.1.1.1.8.3.2.0'
+                    descr: Out L1
+                    index: 3
+                    divisor: 10
+                    low_limit: 210
+                    low_warn_limit: 216
+                    warn_limit: 253
+                    high_limit: 270
+                    skip_values:
+                        -
+                            oid: UPS-MIB::upsOutputNumLines.0
+                            op: '!='
+                            value: 3
+                -
+                    value: XPPC-MIB::upsThreePhaseOutputVoltageS.0
+                    num_oid: '.1.3.6.1.4.1.935.1.1.1.8.3.3.0'
+                    descr: Out L2
+                    index: 4
+                    divisor: 10
+                    low_limit: 210
+                    low_warn_limit: 216
+                    warn_limit: 253
+                    high_limit: 270
+                    skip_values:
+                        -
+                            oid: UPS-MIB::upsOutputNumLines.0
+                            op: '!='
+                            value: 3
+                -
+                    value: XPPC-MIB::upsThreePhaseOutputVoltageT.0
+                    num_oid: '.1.3.6.1.4.1.935.1.1.1.8.3.4.0'
+                    descr: Out L3
+                    index: 5
+                    divisor: 10
+                    low_limit: 210
+                    low_warn_limit: 216
+                    warn_limit: 253
+                    high_limit: 270
+                    skip_values:
+                        -
+                            oid: UPS-MIB::upsOutputNumLines.0
+                            op: '!='
+                            value: 3
+                -
+                    value: XPPC-MIB::upsThreePhaseBypssSourceVoltageR.0
+                    num_oid: '.1.3.6.1.4.1.935.1.1.1.8.4.2.0'
+                    descr: Bypass L1
+                    index: 6
+                    divisor: 10
+                    low_limit: 210
+                    low_warn_limit: 216
+                    warn_limit: 253
+                    high_limit: 270
+                    skip_values:
+                        -
+                            oid: UPS-MIB::upsOutputNumLines.0
+                            op: '!='
+                            value: 3
+                -
+                    value: XPPC-MIB::upsThreePhaseBypssSourceVoltageS.0
+                    num_oid: '.1.3.6.1.4.1.935.1.1.1.8.4.3.0'
+                    descr: Bypass L2
+                    index: 7
+                    divisor: 10
+                    low_limit: 210
+                    low_warn_limit: 216
+                    warn_limit: 253
+                    high_limit: 270
+                    skip_values:
+                        -
+                            oid: UPS-MIB::upsOutputNumLines.0
+                            op: '!='
+                            value: 3
+                -
+                    value: XPPC-MIB::upsThreePhaseBypssSourceVoltageT.0
+                    num_oid: '.1.3.6.1.4.1.935.1.1.1.8.4.4.0'
+                    descr: Bypass L3
+                    index: 8
+                    divisor: 10
+                    low_limit: 210
+                    low_warn_limit: 216
+                    warn_limit: 253
+                    high_limit: 270
+                    skip_values:
+                        -
+                            oid: UPS-MIB::upsOutputNumLines.0
+                            op: '!='
+                            value: 3
+                -
+                    value: UPS-MIB::upsBatteryVoltage.0
+                    num_oid: '.1.3.6.1.2.1.33.1.2.5.0'
+                    descr: Battery
+                    index: 9
+                    divisor: 10
+                    low_limit: 210
+                    low_warn_limit: 215
+                    warn_limit: 270
+                    high_limit: 270
+                    skip_values:
+                        -
+                            oid: UPS-MIB::upsInputNumLines.0
+                            op: '!='
+                            value: 3
+                        -
+                            oid: UPS-MIB::upsOutputNumLines.0
+                            op: '!='
+                            value: 3
+                -
+                    value: UPS-MIB::upsBatteryVoltage.0
+                    num_oid: '.1.3.6.1.2.1.33.1.2.5.0'
+                    descr: Battery
+                    index: 3
+                    divisor: 10
+                    low_limit: 210
+                    low_warn_limit: 215
+                    warn_limit: 270
+                    high_limit: 270
+                    skip_values:
+                        -
+                            oid: UPS-MIB::upsInputNumLines.0
+                            op: '!='
+                            value: 3
+                        -
+                            oid: UPS-MIB::upsOutputNumLines.0
+                            op: '='
+                            value: 3
