@@ -46,6 +46,9 @@ class F5Source extends TableLoadBalancerSource
         };
     }
 
+    /**
+     * @return LoadBalancerType[]
+     */
     protected function types(): array
     {
         return [

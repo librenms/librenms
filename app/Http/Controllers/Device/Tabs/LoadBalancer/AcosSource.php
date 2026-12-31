@@ -43,6 +43,9 @@ class AcosSource extends TableLoadBalancerSource
         };
     }
 
+    /**
+     * @return LoadBalancerType[]
+     */
     protected function types(): array
     {
         return [

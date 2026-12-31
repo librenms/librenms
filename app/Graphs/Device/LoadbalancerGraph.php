@@ -41,7 +41,7 @@ abstract class LoadbalancerGraph extends DeviceGraph
      */
     protected function loadbalancers(): Collection
     {
-        if ($this->items !== null) {
+        if ($this->items instanceof Collection) {
             return $this->items;
         }
 
