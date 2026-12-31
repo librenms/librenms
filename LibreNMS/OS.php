@@ -58,6 +58,7 @@ use LibreNMS\Interfaces\Discovery\MempoolsDiscovery;
 use LibreNMS\Interfaces\Discovery\NeighborDiscovery;
 use LibreNMS\Interfaces\Discovery\OSDiscovery;
 use LibreNMS\Interfaces\Discovery\PackagesDiscovery;
+use LibreNMS\Interfaces\Discovery\PrinterSuppliesDiscovery;
 use LibreNMS\Interfaces\Discovery\ProcessorDiscovery;
 use LibreNMS\Interfaces\Discovery\SensorsDiscovery;
 use LibreNMS\Interfaces\Discovery\StorageDiscovery;
@@ -76,6 +77,7 @@ use LibreNMS\Interfaces\Polling\Netstats\SnmpNetstatsPolling;
 use LibreNMS\Interfaces\Polling\Netstats\TcpNetstatsPolling;
 use LibreNMS\Interfaces\Polling\Netstats\UdpNetstatsPolling;
 use LibreNMS\Interfaces\Polling\PortDataSource;
+use LibreNMS\Interfaces\Polling\PrinterSuppliesPolling;
 use LibreNMS\Interfaces\Polling\SensorsPolling;
 use LibreNMS\Interfaces\Polling\StpInstancePolling;
 use LibreNMS\Interfaces\Polling\StpPortPolling;
@@ -94,6 +96,7 @@ use LibreNMS\OS\Traits\LmSensorsMib;
 use LibreNMS\OS\Traits\MefUniEvcMib;
 use LibreNMS\OS\Traits\MplsVpnMib;
 use LibreNMS\OS\Traits\NetstatsPolling;
+use LibreNMS\OS\Traits\PrinterMib;
 use LibreNMS\OS\Traits\QBridgeMib;
 use LibreNMS\OS\Traits\UcdResources;
 use LibreNMS\OS\Traits\UpsMib;
@@ -119,6 +122,8 @@ class OS implements
     MempoolsDiscovery,
     MempoolsPolling,
     PackagesDiscovery,
+    PrinterSuppliesDiscovery,
+    PrinterSuppliesPolling,
     StpInstanceDiscovery,
     StpPortDiscovery,
     EntityPhysicalDiscovery,
@@ -172,6 +177,7 @@ class OS implements
     use LldpMib;
     use MefUniEvcMib;
     use MplsVpnMib;
+    use PrinterMib;
     use QBridgeMib;
 
     /**
