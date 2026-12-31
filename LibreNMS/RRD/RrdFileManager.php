@@ -91,6 +91,10 @@ final readonly class RrdFileManager
 
     public static function checkDirExists(RrdPath $rrdpath): bool
     {
+        if (! LibrenmsConfig::get('rrd.enable', true)) {
+            return false;
+        }
+
         if (app(RrdBackendInterface::class)->remote()) {
             return true;
         }

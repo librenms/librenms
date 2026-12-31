@@ -226,6 +226,21 @@ final class RrdNameTest extends TestCase
         $this->checkDirExistsCreates('unix:/var/run/rrdcached.sock');
     }
 
+    public function testCheckDirExistsDoesNotCreateDirectoryWhenRrdIsDisabled(): void
+    {
+        $rrd_dir = sys_get_temp_dir() . '/librenms-rrd-test-' . uniqid();
+        LibrenmsConfig::set('rrd_dir', $rrd_dir);
+        LibrenmsConfig::set('rrdcached', '');
+        LibrenmsConfig::set('rrd.enable', false);
+
+        try {
+            $this->assertFalse(RrdFileManager::checkDirExists(RrdPath::make('newhost')));
+            $this->assertDirectoryDoesNotExist("$rrd_dir/newhost");
+        } finally {
+            File::deleteDirectory($rrd_dir);
+        }
+    }
+
     public function testCheckDirExistsSkipsRemoteBackend(): void
     {
         $rrd_dir = sys_get_temp_dir() . '/librenms-rrd-test-' . uniqid();
