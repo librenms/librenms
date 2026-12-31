@@ -130,43 +130,6 @@ class Powerconnect extends OS implements ProcessorDiscovery, ProcessorPolling, N
     }
 
     /**
-     * Rated for 0 to 45 C. There is no Dell MIB for this OID, the RADLAN MIBs differ in what it is.
-     *
-     * @return Collection<int, Sensor>
-     */
-    #[DiscoversSensors('internal-temperature', SensorType::Temperature)]
-    protected function discoverInternalTemperature(): Collection
-    {
-        $sensors = new Collection;
-        if (! in_array($this->getDevice()->sysObjectID, [
-            '.1.3.6.1.4.1.674.10895.3017', // PowerConnect 3548
-            '.1.3.6.1.4.1.674.10895.3019', // PowerConnect 3548P
-            '.1.3.6.1.4.1.674.10895.3028', // PowerConnect 2824, 2848
-            '.1.3.6.1.4.1.674.10895.3031', // PowerConnect 5548
-        ])) {
-            return $sensors;
-        }
-
-        $temperature = SnmpQuery::get('.1.3.6.1.4.1.89.53.15.1.9.1')->throwIfConnectionError()->value();
-        if (is_numeric($temperature)) {
-            $sensors->push(new Sensor([
-                'sensor_class' => SensorType::Temperature->value,
-                'sensor_oid' => '.1.3.6.1.4.1.89.53.15.1.9.1',
-                'sensor_index' => 0,
-                'sensor_type' => 'powerconnect',
-                'sensor_descr' => 'Internal Temperature',
-                'sensor_current' => $temperature,
-                'sensor_limit_low' => 0,
-                'sensor_limit_low_warn' => null,
-                'sensor_limit_warn' => null,
-                'sensor_limit' => 45,
-            ]));
-        }
-
-        return $sensors;
-    }
-
-    /**
      * Newer firmware indexes boxServicesTempSensorsTable by unit and sensor, with the temperature in a column
      * that FASTPATH-BOXSERVICES-PRIVATE-MIB does not have. Sensor 1 of each unit is the CPU.
      *
