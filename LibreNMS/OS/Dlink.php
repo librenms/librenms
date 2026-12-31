@@ -50,6 +50,11 @@ class Dlink extends \LibreNMS\OS implements PoeDiscovery, PoePolling
         }
     }
 
+    /**
+     * The DGS-1210 rev. F MIB declares dot1qVlanName as the index, but the switches use the VLAN ID.
+     *
+     * @return Collection<int, Vlan>
+     */
     public function discoverVlans(): Collection
     {
         $vlans = parent::discoverVlans();
@@ -57,7 +62,6 @@ class Dlink extends \LibreNMS\OS implements PoeDiscovery, PoePolling
             return $vlans;
         }
 
-        // the MIB declares dot1qVlanName as the index, but the switches use the VLAN ID
         return SnmpQuery::numericIndex()->walk('DLINK-DGS-1210-Fx-SERIES-MIB::dot1qVlanName')->throwIfConnectionError()
             ->mapTable(fn (array $data, int|string $vlan_id): Vlan => new Vlan([
                 'vlan_vlan' => $vlan_id,
