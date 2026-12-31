@@ -183275,5 +183275,416 @@
                 }
             ]
         }
+    },
+    "fdb-table": {
+        "discovery": {
+            "ports_fdb": [
+                {
+                    "mac_address": "0004f289d9bb",
+                    "vlan": 30,
+                    "ifIndex": 557
+                },
+                {
+                    "mac_address": "787b8ab5958d",
+                    "vlan": 32,
+                    "ifIndex": 665
+                },
+                {
+                    "mac_address": "e80688cd4d33",
+                    "vlan": 32,
+                    "ifIndex": 667
+                },
+                {
+                    "mac_address": "0010dbff1001",
+                    "vlan": 6,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "005056a7430b",
+                    "vlan": 6,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "005056a74f6c",
+                    "vlan": 6,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "005056a75f54",
+                    "vlan": 6,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "005056a78d64",
+                    "vlan": 6,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "005056a7abf8",
+                    "vlan": 6,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "005056a7c3e8",
+                    "vlan": 6,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "0010dbff1001",
+                    "vlan": 7,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "005056a79d75",
+                    "vlan": 7,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "f01898f2718b",
+                    "vlan": 7,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "0010dbff1001",
+                    "vlan": 9,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "005056a7a708",
+                    "vlan": 9,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "005056a7cb8d",
+                    "vlan": 9,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "0010dbff1001",
+                    "vlan": 10,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "005056ac4f24",
+                    "vlan": 10,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "0010dbff1001",
+                    "vlan": 11,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "005056a7ecbd",
+                    "vlan": 11,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "0010dbff1001",
+                    "vlan": 13,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "0010dbff1001",
+                    "vlan": 14,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "0010dbff1001",
+                    "vlan": 17,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "005056a74c00",
+                    "vlan": 17,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "005056a76faf",
+                    "vlan": 17,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "005056a7d81a",
+                    "vlan": 17,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "0010dbff1001",
+                    "vlan": 18,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "0090fb664366",
+                    "vlan": 18,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "0cc47af30d8c",
+                    "vlan": 18,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "80711fc13263",
+                    "vlan": 18,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "80a235f07b80",
+                    "vlan": 18,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "a4badb21b2bf",
+                    "vlan": 18,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "a4badb21b321",
+                    "vlan": 18,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "ac1f6b5aea5b",
+                    "vlan": 18,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "ac1f6b5af900",
+                    "vlan": 18,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "ac1f6bc5aa7c",
+                    "vlan": 18,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "ac1f6bccbd4a",
+                    "vlan": 18,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "ac1f6bccbd4b",
+                    "vlan": 18,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "ec0d9acf037e",
+                    "vlan": 18,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "00005e000101",
+                    "vlan": 19,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "000743389580",
+                    "vlan": 19,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "0010dbff1001",
+                    "vlan": 19,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "003048fbcd06",
+                    "vlan": 19,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "30b64faf4e40",
+                    "vlan": 19,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "0010dbff1001",
+                    "vlan": 20,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "005056a73d44",
+                    "vlan": 20,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "005056a74d57",
+                    "vlan": 20,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "005056b20030",
+                    "vlan": 20,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "005056b20031",
+                    "vlan": 20,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "005056bc9448",
+                    "vlan": 20,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "005056bcb3ea",
+                    "vlan": 20,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "0010dbff1001",
+                    "vlan": 24,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "005056881854",
+                    "vlan": 24,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "005056a7b922",
+                    "vlan": 24,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "0010dbff1001",
+                    "vlan": 30,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "0010dbff1001",
+                    "vlan": 31,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "0010dbff1001",
+                    "vlan": 32,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "0010dbff1001",
+                    "vlan": 40,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "0010dbff2001",
+                    "vlan": 40,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "00005e00010a",
+                    "vlan": 53,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "0010dbff1001",
+                    "vlan": 53,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "0cc47a56d3fd",
+                    "vlan": 53,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "0cc47a56d3fe",
+                    "vlan": 53,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "0cc47a579a26",
+                    "vlan": 53,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "0010dbff1001",
+                    "vlan": 73,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "00505665f694",
+                    "vlan": 73,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "005056683c75",
+                    "vlan": 73,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "0050566daa1b",
+                    "vlan": 73,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "0050566e6d50",
+                    "vlan": 73,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "00005e000101",
+                    "vlan": 250,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "000743389580",
+                    "vlan": 250,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "0010dbff1001",
+                    "vlan": 250,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "0050cc7dd636",
+                    "vlan": 250,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "0050cc7dd66c",
+                    "vlan": 250,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "0050cc7dd66e",
+                    "vlan": 250,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "30b64faf4e40",
+                    "vlan": 250,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "54e0328d6281",
+                    "vlan": 250,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "a0369f739278",
+                    "vlan": 250,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "b033a67110f7",
+                    "vlan": 250,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "0010dbff1001",
+                    "vlan": 300,
+                    "ifIndex": 998
+                },
+                {
+                    "mac_address": "0010dbff1001",
+                    "vlan": 669,
+                    "ifIndex": 998
+                }
+            ]
+        }
     }
 }

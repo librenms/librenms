@@ -58,7 +58,7 @@ class ServiceTemplate extends BaseModel
         'disabled' => '0',
     ];
 
-    public static function boot(): void
+    protected static function boot(): void
     {
         parent::boot();
 

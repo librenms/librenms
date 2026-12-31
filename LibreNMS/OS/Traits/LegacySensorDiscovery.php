@@ -29,7 +29,8 @@ namespace LibreNMS\OS\Traits;
 use App\Discovery\Sensor as SensorCollector;
 use App\Models\Sensor;
 use Illuminate\Support\Collection;
-use LibreNMS\Discovery\YamlDiscoveryDefinition;
+use LibreNMS\Discovery\Yaml\YamlSnmpData;
+use LibreNMS\Discovery\Yaml\YamlSnmpFetcher;
 use LibreNMS\Enum\SensorType;
 use LibreNMS\Exceptions\SnmpConnectionException;
 use LibreNMS\Util\Debug;
@@ -42,6 +43,8 @@ trait LegacySensorDiscovery
 {
     /** @var array<string, mixed>|null */
     private ?array $legacyPreCacheData = null;
+
+    private ?YamlSnmpData $legacyYamlData = null;
 
     /**
      * The sensors of the classes discovered by legacy includes, in the order they ran before.
@@ -112,18 +115,22 @@ trait LegacySensorDiscovery
         $this->legacyPreCacheData = $pre_cache;
 
         if ($withYaml) {
-            $sections = [];
-            foreach ($this->getDiscovery()['modules'] ?? [] as $data) {
-                foreach ($data as $key => $section) {
-                    if ($key === 'data') {
-                        $sections[] = ['data' => $section];
-                    } elseif (isset($section['data'])) {
-                        $sections[] = $section;
+            if ($this->legacyYamlData === null) {
+                $sections = [];
+                foreach ($this->getDiscovery()['modules'] ?? [] as $data) {
+                    foreach ($data as $key => $section) {
+                        if ($key === 'data') {
+                            $sections[] = ['data' => $section];
+                        } elseif (isset($section['data'])) {
+                            $sections[] = $section;
+                        }
                     }
                 }
+
+                $this->legacyYamlData = new YamlSnmpFetcher()->fetch($sections);
             }
 
-            $pre_cache += YamlDiscoveryDefinition::walkAll($sections);
+            $pre_cache += $this->legacyYamlData->toArray();
         }
 
         return $pre_cache;

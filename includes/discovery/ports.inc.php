@@ -5,6 +5,7 @@ use App\Facades\DeviceCache;
 use App\Facades\LibrenmsConfig;
 use App\Models\PortGroup;
 use Illuminate\Support\Facades\Schema;
+use LibreNMS\OS\InfineraGroove;
 use LibreNMS\Ports\PortFilter;
 use LibreNMS\Util\ProgressList;
 
@@ -99,11 +100,15 @@ if ($device['os'] == 'wavence') {
     require base_path('includes/discovery/ports/wavence.inc.php');
 }
 
+// Get Infinera Groove client ports, it has no IF-MIB
+if ($os instanceof InfineraGroove) {
+    $port_stats = $os->addClientPorts($port_stats);
+}
+
 // Get Sonus SBC ports
 if ($device['os'] == 'sonus-sbc') {
     require base_path('includes/discovery/ports/sonus-sbc.inc.php');
-}
-
+    
 // End Building SNMP Cache Array
 d_echo($port_stats);
 
@@ -144,7 +149,7 @@ foreach ($port_stats as $ifIndex => $snmp_data) {
     if ($port_filter->accepts($snmp_data)) {
         port_fill_missing_and_trim($snmp_data, $device);
         $unknown_columns = array_diff_key($snmp_data, $port_columns);
-        if (! empty($unknown_columns)) {
+        if ($unknown_columns !== []) {
             d_echo('Ignoring unknown port columns for ifIndex ' . $ifIndex . ': ' . implode(', ', array_keys($unknown_columns)));
             $snmp_data = array_intersect_key($snmp_data, $port_columns);
         }

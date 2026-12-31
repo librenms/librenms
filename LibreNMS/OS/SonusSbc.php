@@ -1,108 +1,69 @@
 <?php
 
-/**
- * SonusSbc.php
- *
- * Sonus SBC
- *
- * This program is free software: you can redistribute it and/or modify
- * it under the terms of the GNU General Public License as published by
- * the Free Software Foundation, either version 3 of the License, or
- * (at your option) any later version.
- *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.See the
- * GNU General Public License for more details.
- *
- * You should have received a copy of the GNU General Public License
- * along with this program.  If not, see <https://www.gnu.org/licenses/>.
- *
- * @link       https://www.librenms.org
- *
- * @copyright  2026 Sofia El Khalifi
- * @author     Sofia El Khalifi <sofiaelkhalifi@netsf.fr>
- */
+declare(strict_types=1);
 
 namespace LibreNMS\OS;
 
-use App\Facades\DeviceCache;
-use App\Models\Device;
 use App\Models\Mempool;
+use App\Models\Sensor;
+use App\Models\StateTranslation;
 use Illuminate\Support\Collection;
-use App\Models\Processor;
-use LibreNMS\Interfaces\Discovery\ProcessorDiscovery;
+use LibreNMS\Discovery\DiscoversSensors;
+use LibreNMS\Enum\SensorType;
+use LibreNMS\Enum\Severity;
 use LibreNMS\OS;
+use LibreNMS\Util\IP;
 use LibreNMS\Util\Oid;
 use SnmpQuery;
 
-class SonusSbc extends OS implements ProcessorDiscovery
+class SonusSbc extends OS
 {
-    public function discoverOS(Device $device): void
-    {
-        parent::discoverOS($device);
-        $this->discoverMempools();
-    }
-
     /**
+     * SBC 1000 and 2000 do not implement the Sonus MIBs, only HOST-RESOURCES-MIB
+     *
      * @return Collection<int, Mempool>
      */
     public function discoverMempools(): Collection
     {
-        $deviceModel = DeviceCache::get($this->getDeviceId());
-        /** @var Collection<int, Mempool> $mempools */
-        $mempools = new Collection;
-        $mempools_array = SnmpQuery::device($deviceModel)->walk('SONUS-SYSTEM-MIB::sonusSystemMemoryUtilCurrentStatisticsAverage')->table(1);
-        $perc_base = SnmpQuery::device($deviceModel)->numeric()->translate('SONUS-SYSTEM-MIB::sonusSystemMemoryUtilCurrentStatisticsAverage');
-        $size = 100;
+        $mempools = $this->discoverYamlMempools()->each(function (Mempool $mempool): void {
+            // node names can be longer than mempool_index
+            $mempool->mempool_index = (string) crc32($mempool->mempool_index);
+        });
 
-        foreach ($mempools_array as $device_text => $data) {
-            $value = $data['SONUS-SYSTEM-MIB::sonusSystemMemoryUtilCurrentStatisticsAverage'];
-
-            if ($value != 0) {
-                $mempools->push((new Mempool([
-                    'mempool_index' => $device_text,
-                    'mempool_type' => 'sonus-sbc',
-                    'mempool_class' => 'system',
-                    'mempool_descr' => 'Memory Utilization - ' . $device_text,
-                    'mempool_perc_oid' => $perc_base . '.' . Oid::encodeString((string) $device_text),
-                    'mempool_perc_warn' => 90,
-                ]))->fillUsage(null, $size, null, $value));
-            }
-        }
-
-        // Models without the Sonus memory table still report their memory through HOST-RESOURCES-MIB
-        return $mempools->isNotEmpty() ? $mempools : parent::discoverMempools();
+        return $mempools->isNotEmpty() ? $mempools : $this->discoverHrMempools();
     }
 
     /**
-     * @return Collection<int, Processor>
+     * The address of the peer is only in the index, yaml can not decode it
+     *
+     * @return Collection<int, Sensor>
      */
-    public function discoverProcessors(): Collection
+    #[DiscoversSensors('ntpPeers', SensorType::State)]
+    protected function discoverNtpPeerSensors(): Collection
     {
-        $deviceModel = DeviceCache::get($this->getDeviceId());
-        $data = SnmpQuery::device($deviceModel)->walk('SONUS-SYSTEM-MIB::sonusSystemCpuUtilCurrentStatisticsAverage')->table(2);
-        $proc_base = SnmpQuery::device($deviceModel)->numeric()->translate('SONUS-SYSTEM-MIB::sonusSystemCpuUtilCurrentStatisticsAverage');
-        /** @var Collection<int, Processor> $processors */
-        $processors = new Collection;
+        $sensors = new Collection;
+        $peers = SnmpQuery::numericIndex()->walk('SONUS-GEN2-NTP-SERVICES-MIB::sonusNtpPeerStatusState')
+            ->throwIfConnectionError()
+            ->pluck('SONUS-GEN2-NTP-SERVICES-MIB::sonusNtpPeerStatusState');
 
-        foreach ($data as $device_text => $cpus) {
-            foreach ($cpus as $cpu => $values) {
-                $processor_descr = 'CPU ' . $cpu . ' - ' . $device_text;
-                $processor_type = 'sonus-fixed';
+        foreach ($peers as $index => $state) {
+            $ceName = Oid::stringFromOid($index);
+            $peer = IP::fromSnmpString(implode('.', array_slice(explode('.', $index), strlen($ceName) + 2)), true);
 
-                $processors->push(new Processor([
-                    'processor_type' => $processor_type,
-                    'processor_oid' => $proc_base . '.' . Oid::encodeString((string) $device_text) . '.' . $cpu,
-                    'processor_index' => $device_text . '.' . $cpu,
-                    'processor_descr' => $processor_descr,
-                    'processor_precision' => 1,
-                    'processor_usage' => $values['SONUS-SYSTEM-MIB::sonusSystemCpuUtilCurrentStatisticsAverage'],
-                ]));
-            }
+            $sensors->push(new Sensor([
+                'sensor_class' => SensorType::State->value,
+                'sensor_oid' => ".1.3.6.1.4.1.2879.2.8.7.1.3.1.3.$index",
+                'sensor_index' => "ntp.$ceName.$peer",
+                'sensor_type' => 'sonusNtpPeerState',
+                'sensor_descr' => "$ceName NTP peer $peer",
+                'sensor_current' => $state,
+            ])->withStates([
+                StateTranslation::define('outofsync', 1, Severity::Error),
+                StateTranslation::define('insync', 2, Severity::Ok),
+                StateTranslation::define('reachable', 3, Severity::Warning),
+            ]));
         }
 
-        // Models without the Sonus CPU table still report their CPU through HOST-RESOURCES-MIB
-        return $processors->isNotEmpty() ? $processors : parent::discoverProcessors();
+        return $sensors;
     }
 }

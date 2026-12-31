@@ -272,6 +272,19 @@ final class FdbTableTest extends DBTestCase
         ], $fdb);
     }
 
+    public function testJunosMapsVlanIdsToTags(): void
+    {
+        $this->port(10);
+
+        $fdb = $this->osFdb('junos', [
+            '|Q-BRIDGE-MIB::dot1qTpFdbPort' => ['Q-BRIDGE-MIB::dot1qTpFdbPort[7][0:11:22:33:aa:1]' => '1'],
+            '|JUNIPER-VLAN-MIB::jnxExVlanTag' => ['JUNIPER-VLAN-MIB::jnxExVlanTag[7]' => '100'],
+            '|BRIDGE-MIB::dot1dBasePortIfIndex' => ['BRIDGE-MIB::dot1dBasePortIfIndex[1]' => '10'],
+        ]);
+
+        $this->assertSame([[self::MAC_A, $this->portId(10), 100]], $fdb);
+    }
+
     public function testQBridgeReportsSharedFdbIdsAsUnknownVlan(): void
     {
         $this->port(10);
@@ -340,17 +353,48 @@ final class FdbTableTest extends DBTestCase
                 'CISCO-VTP-MIB::vtpVlanState[1][100]' => '1',
                 'CISCO-VTP-MIB::vtpVlanState[1][200]' => '2', // suspended
                 'CISCO-VTP-MIB::vtpVlanState[1][300]' => '1', // ignored
-                'CISCO-VTP-MIB::vtpVlanState[1][1002]' => '1', // reserved
             ],
             '100|BRIDGE-MIB::dot1dTpFdbPort' => ['BRIDGE-MIB::dot1dTpFdbPort[0:11:22:33:aa:1]' => '1', 'BRIDGE-MIB::dot1dTpFdbPort[0:11:22:33:aa:2]' => '2'],
             '100|BRIDGE-MIB::dot1dBasePortIfIndex' => ['BRIDGE-MIB::dot1dBasePortIfIndex[1]' => '10'],
             '200|BRIDGE-MIB::dot1dTpFdbPort' => ['BRIDGE-MIB::dot1dTpFdbPort[0:11:22:33:bb:1]' => '1'],
             '300|BRIDGE-MIB::dot1dTpFdbPort' => ['BRIDGE-MIB::dot1dTpFdbPort[0:11:22:33:cc:1]' => '1'],
-            '1002|BRIDGE-MIB::dot1dTpFdbPort' => ['BRIDGE-MIB::dot1dTpFdbPort[0:11:22:33:dd:1]' => '1'],
         ]);
 
         // MAC_B has no known bridge port in this context
         $this->assertSame([[self::MAC_A, $this->portId(10), 100]], $fdb);
+    }
+
+    /**
+     * @param  list<int>  $expectedVlans
+     */
+    #[DataProvider('ciscoReservedVlans')]
+    public function testCiscoReservedVlansAreOnlySkippedWhenTheOsIgnoresThem(string $os, array $expectedVlans): void
+    {
+        $this->port(10);
+
+        $walks = ['|CISCO-VTP-MIB::vtpVlanState' => []];
+        foreach ([1001, 1002, 1003, 1004, 1005, 1006] as $vlan) {
+            $walks['|CISCO-VTP-MIB::vtpVlanState']["CISCO-VTP-MIB::vtpVlanState[1][$vlan]"] = '1';
+            $walks["$vlan|BRIDGE-MIB::dot1dTpFdbPort"] = ['BRIDGE-MIB::dot1dTpFdbPort[0:11:22:33:aa:1]' => '1'];
+            $walks["$vlan|BRIDGE-MIB::dot1dBasePortIfIndex"] = ['BRIDGE-MIB::dot1dBasePortIfIndex[1]' => '10'];
+        }
+
+        $portId = $this->portId(10);
+        $expected = array_map(fn (int $vlan): array => [self::MAC_A, $portId, $vlan], $expectedVlans);
+
+        $this->assertSame($expected, $this->osFdb($os, $walks));
+    }
+
+    /**
+     * @return array<string, array{string, list<int>}>
+     */
+    public static function ciscoReservedVlans(): array
+    {
+        return [
+            'nxos uses them as normal vlans' => ['nxos', [1001, 1002, 1003, 1004, 1005, 1006]],
+            'ios reserves them' => ['ios', [1001, 1006]],
+            'iosxe reserves them' => ['iosxe', [1001, 1006]],
+        ];
     }
 
     public function testCiscoDoesNotCreateVlans(): void

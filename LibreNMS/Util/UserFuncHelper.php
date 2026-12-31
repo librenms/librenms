@@ -63,7 +63,7 @@ class UserFuncHelper
         $method = self::LEGACY_NAMES[$function] ?? $function;
 
         if (method_exists(self::class, $method)) {
-            return new self($value, $raw, $sensor)->$method();
+            return new self($value, $raw, $sensor)->{$method}();
         }
 
         if (! is_callable($function)) {
@@ -146,6 +146,18 @@ class UserFuncHelper
         $channel = Str::afterLast($this->sensor['sensor_index'], '.');
 
         return Number::cast(explode(',', $this->value_raw)[$channel] ?? '') * $this->sensor['sensor_multiplier'] / $this->sensor['sensor_divisor'];
+    }
+
+    /**
+     * Minus infinity is no light when receiving (-60, below any limit) and not measured when transmitting
+     */
+    public function ifotecOpticalPower(): int|float|null
+    {
+        if ($this->value >= -60) {
+            return $this->value;
+        }
+
+        return str_starts_with((string) $this->sensor['sensor_index'], 'ifoSFPrx') ? -60 : null;
     }
 
     public function hhmmssToMinutes(): int

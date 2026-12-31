@@ -51,7 +51,7 @@ class Axos extends OS implements OSDiscovery, TransceiverDiscovery
 
     public function discoverTransceivers(): Collection
     {
-        return SnmpQuery::cache()->walk('Axos-Card-MIB::axosOltPonPortTable')->mapTable(function ($data, $ifIndex): ?Transceiver {
+        return SnmpQuery::walk('Axos-Card-MIB::axosOltPonPortTable')->mapTable(function ($data, $ifIndex): ?Transceiver {
             if (($data['Axos-Card-MIB::axosOltPonPortStatus'] ?? 0) == 0) {
                 return null;
             }

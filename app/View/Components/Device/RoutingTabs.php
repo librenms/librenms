@@ -45,7 +45,6 @@ class RoutingTabs extends BladeComponent
         'cef' => 'cefSwitching',
         'mpls' => 'mplsServices',
         'cisco-otv' => 'cisco_otv',
-        'ipsec-tunnels' => 'ipsecTunnels',
         'routes' => 'routes',
     ];
 
@@ -157,7 +156,6 @@ class RoutingTabs extends BladeComponent
     public static function getTabLabels(): array
     {
         return [
-            'ipsec-tunnels' => __('IPSEC Tunnels'),
             'bgp' => __('BGP'),
             'cef' => __('CEF'),
             'ospf' => __('OSPF'),

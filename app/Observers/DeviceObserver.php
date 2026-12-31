@@ -50,7 +50,7 @@ class DeviceObserver
         // key attribute changes
         foreach (['os', 'sysName', 'version', 'hardware', 'features', 'serial', 'icon', 'type', 'ip'] as $attribute) {
             if ($device->isDirty($attribute)) {
-                Eventlog::log(self::attributeChangedMessage($attribute, $device->$attribute, $device->getOriginal($attribute)), $device, 'system', Severity::Notice);
+                Eventlog::log(self::attributeChangedMessage($attribute, $device->{$attribute}, $device->getOriginal($attribute)), $device, 'system', Severity::Notice);
             }
         }
         if ($device->isDirty('location_id')) {
@@ -160,7 +160,6 @@ class DeviceObserver
         $device->eventlogs()->delete();
         $device->hostResources()->delete();
         $device->hostResourceValues()->delete();
-        $device->ipsecTunnels()->delete();
         $device->ipv4()->delete();
         $device->ipv6()->delete();
         $device->isisAdjacencies()->delete();
@@ -210,6 +209,7 @@ class DeviceObserver
         $device->tnmsNeInfo()->delete();
         $device->vlans()->delete();
         $device->vminfo()->delete();
+        $device->vpnTunnels()->forceDelete();
         $device->vrfs()->delete();
         $device->vServers()->delete();
         $device->wirelessSensors()->delete();
