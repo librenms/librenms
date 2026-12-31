@@ -32,9 +32,12 @@ use App\Models\StateTranslation;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use LibreNMS\Data\Source\Snmp\SnmpQueryOptions;
 use LibreNMS\Discovery\DiscoversSensors;
 use LibreNMS\Enum\SensorType;
 use LibreNMS\Enum\Severity;
+use LibreNMS\Enum\SnmpQuickPrint;
+use LibreNMS\Enum\SnmpStringOutput;
 use LibreNMS\Util\StringHelpers;
 use SnmpQuery;
 
@@ -94,7 +97,7 @@ class Printer extends \LibreNMS\OS
             ]));
         }
 
-        $errorState = SnmpQuery::get('HOST-RESOURCES-MIB::hrPrinterDetectedErrorState.1')->throwIfConnectionError()->value();
+        $errorState = $this->fetchErrorState();
         if ($errorState !== '') {
             $sensors->push(new Sensor([
                 'sensor_class' => SensorType::State->value,
@@ -178,10 +181,22 @@ class Printer extends \LibreNMS\OS
         $values = parent::pollSensors($sensors);
 
         foreach ($sensors->where('sensor_class', 'state')->where('sensor_type', 'hrPrinterDetectedErrorState') as $sensor) {
-            $values[$sensor->sensor_id] = $this->parseErrorState((string) ($values[$sensor->sensor_id] ?? ''));
+            $values[$sensor->sensor_id] = $this->parseErrorState($this->fetchErrorState());
         }
 
         return $values;
+    }
+
+    /**
+     * Always as hex, a single byte such as 0x40 (no paper) is a printable character
+     */
+    private function fetchErrorState(): string
+    {
+        return SnmpQuery::options(new SnmpQueryOptions(
+            printUnits: false,
+            stringFormat: SnmpStringOutput::Hex,
+            quickPrint: SnmpQuickPrint::Equals,
+        ))->get('HOST-RESOURCES-MIB::hrPrinterDetectedErrorState.1')->throwIfConnectionError()->value();
     }
 
     /**
