@@ -1,0 +1,328 @@
+modules:
+    sensors:
+        count:
+            data:
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4TIClsClsCurCon
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.19.{{ $index }}'
+                    index: cFSStatsR4TIClsClsCurCon
+                    descr: Calls currently connected
+                    group: 'Traffic Information: Calls'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4TIClsCallsCurrConnecting
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.20.{{ $index }}'
+                    index: cFSStatsR4TIClsCallsCurrConnecting
+                    descr: Calls currently connecting
+                    group: 'Traffic Information: Calls'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4TIClsCallsCurrDisconnecting
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.21.{{ $index }}'
+                    index: cFSStatsR4TIClsCallsCurrDisconnecting
+                    descr: Calls currently disconnecting
+                    group: 'Traffic Information: Calls'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4TrfcIEmgncyCallsClsCurCon
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.23.{{ $index }}'
+                    index: cFSStatsR4TrfcIEmgncyCallsClsCurCon
+                    descr: Emergency calls currently connected
+                    group: 'Traffic Information: Emergency Calls'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4TrfcIEmgncyCallsCallsCurrConnecting
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.24.{{ $index }}'
+                    index: cFSStatsR4TrfcIEmgncyCallsCallsCurrConnecting
+                    descr: Emergency calls currently connecting
+                    group: 'Traffic Information: Emergency Calls'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4CAtsSubscr
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.26.{{ $index }}'
+                    index: cFSStatsR4CAtsSubscr
+                    descr: Total call attempts
+                    group: 'Traffic Information: Calls originated on-switch'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4CAtsTrnk
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.27.{{ $index }}'
+                    index: cFSStatsR4CAtsTrnk
+                    descr: Total call attempts
+                    group: 'Traffic Information: Calls from trunks'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4CFlsTotSubscr
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.29.{{ $index }}'
+                    index: cFSStatsR4CFlsTotSubscr
+                    descr: Failed call attempt
+                    group: 'Traffic Information: Calls originated on-switch'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4CFlsTotTrnk
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.30.{{ $index }}'
+                    index: cFSStatsR4CFlsTotTrnk
+                    descr: Failed call attempts
+                    group: 'Traffic Information: Calls from trunks'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4CFlsSubBusySubscr
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.32.{{ $index }}'
+                    index: cFSStatsR4CFlsSubBusySubscr
+                    descr: Calls originated on-switch subscriber busy
+                    group: 'Call attempt failures: Called on-switch subscriber busy'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4CFlsSubBusyTrnk
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.33.{{ $index }}'
+                    index: cFSStatsR4CFlsSubBusyTrnk
+                    descr: Calls from trunks subscribers busy
+                    group: 'Call attempt failures: Called on-switch subscriber busy'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4CFlsSubUnavailSubscr
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.35.{{ $index }}'
+                    index: cFSStatsR4CFlsSubUnavailSubscr
+                    descr: Calls originated on-switch subscriber device unavailable
+                    group: 'Call attempt failures: Called on-switch subscriber device unavailable'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4CFlsSubUnavailTrnk
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.36.{{ $index }}'
+                    index: cFSStatsR4CFlsSubUnavailTrnk
+                    descr: Calls from trunks subscriber device unavailable
+                    group: 'Call attempt failures: Called on-switch subscriber device unavailable'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4CFlsTrnkNetBOrFSubscr
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.41.{{ $index }}'
+                    index: cFSStatsR4CFlsTrnkNetBOrFSubscr
+                    descr: On-switch remote called subscriber or remote trunk busy
+                    group: 'Call attempt failures: Remote called subscriber or remote trunk busy'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4CFlsTrnkNetBOrFTrnk
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.42.{{ $index }}'
+                    index: cFSStatsR4CFlsTrnkNetBOrFTrnk
+                    descr: Trunks remote called subscriber or remote trunk busy
+                    group: 'Call attempt failures: Remote called subscriber or remote trunk busy'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4CFlsRtgFaildSubscr
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.53.{{ $index }}'
+                    index: cFSStatsR4CFlsRtgFaildSubscr
+                    descr: Calls originated on-switch routing failed
+                    group: 'Call attempt failures: Routing failed'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4CFlsRtgFaildTrnk
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.54.{{ $index }}'
+                    index: cFSStatsR4CFlsRtgFaildTrnk
+                    descr: Calls from trunks routing failed
+                    group: 'Call attempt failures: Routing failed'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4CFlsSigFaildSubscr
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.62.{{ $index }}'
+                    index: cFSStatsR4CFlsSigFaildSubscr
+                    descr: Calls originated on-switch signaling failed
+                    group: 'Call attempt failures: Signaling failed'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4CFlsSigFaildTrnk
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.63.{{ $index }}'
+                    index: cFSStatsR4CFlsSigFaildTrnk
+                    descr: Calls from trunks signaling failed
+                    group: 'Call attempt failures: Signaling failed'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4CFlsSysCgstnSubscr
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.65.{{ $index }}'
+                    index: cFSStatsR4CFlsSysCgstnSubscr
+                    descr: Calls originated on-switch system congestion
+                    group: 'Call attempt failures: System congestion'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4CFlsSysCgstnTrnk
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.66.{{ $index }}'
+                    index: cFSStatsR4CFlsSysCgstnTrnk
+                    descr: Calls from trunks system congestion
+                    group: 'Call attempt failures: System congestion'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4ActCFlsSubscr
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.71.{{ $index }}'
+                    index: cFSStatsR4ActCFlsSubscr
+                    descr: Calls originated on-switch
+                    group: 'Traffic Information: Connected call failures'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4ActCFlsTrnk
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.72.{{ $index }}'
+                    index: cFSStatsR4ActCFlsTrnk
+                    descr: Calls from trunks
+                    group: 'Traffic Information: Connected call failures'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4CFlsCallServsSubscr
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.73.{{ $index }}'
+                    index: cFSStatsR4CFlsCallServsSubscr
+                    descr: Calls originated on-switch calls service failures
+                    group: 'Calls attempt failures: Handled by Call Service'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4CFlsCallServsTrnk
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.74.{{ $index }}'
+                    index: cFSStatsR4CFlsCallServsTrnk
+                    descr: Calls from trunks calls service failures
+                    group: 'Calls attempt failures: Handled by Call Service'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4SubOrigCallsNum
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.75.{{ $index }}'
+                    index: cFSStatsR4SubOrigCallsNum
+                    descr: Calls in progress
+                    group: 'Traffic Information: Calls originated on-switch'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4SubOrigCallsHighWaterMark
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.76.{{ $index }}'
+                    index: cFSStatsR4SubOrigCallsHighWaterMark
+                    descr: Calls in progress (high)
+                    group: 'Traffic Information: Calls originated on-switch'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4SubOrigCallsLowWaterMark
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.77.{{ $index }}'
+                    index: cFSStatsR4SubOrigCallsLowWaterMark
+                    descr: Calls in progress (low)
+                    group: 'Traffic Information: Calls originated on-switch'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4TIClsOriginatedOnSwitchCallUsage
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.78.{{ $index }}'
+                    index: cFSStatsR4TIClsOriginatedOnSwitchCallUsage
+                    descr: Call usage
+                    group: 'Traffic Information: Calls originated on-switch'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4InTrnkCallsNum
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.79.{{ $index }}'
+                    index: cFSStatsR4InTrnkCallsNum
+                    descr: Calls in progress
+                    group: 'Traffic Information: Calls from trunks'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4InTrnkCallsHighWaterMark
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.80.{{ $index }}'
+                    index: cFSStatsR4InTrnkCallsHighWaterMark
+                    descr: Calls in progress (high)
+                    group: 'Traffic Information: Calls from trunks'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4InTrnkCallsLowWaterMark
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.81.{{ $index }}'
+                    index: cFSStatsR4InTrnkCallsLowWaterMark
+                    descr: Calls in progress (low)
+                    group: 'Traffic Information: Calls from trunks'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4TrfcITrnksCallUsage
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.82.{{ $index }}'
+                    index: cFSStatsR4TrfcITrnksCallUsage
+                    descr: Call usage
+                    group: 'Traffic Information: Calls from trunks'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4CTpOnSwSuccessfulCallAttempts
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.83.{{ $index }}'
+                    index: cFSStatsR4CTpOnSwSuccessfulCallAttempts
+                    descr: On-switch successful call attempts
+                    group: 'Call topology: On-switch'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4CTpOnSwClsCCon
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.84.{{ $index }}'
+                    index: cFSStatsR4CTpOnSwClsCCon
+                    descr: On-switch Calls currently connected
+                    group: 'Call topology: On-switch'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4CTpOnSwClsCConHighWaterMark
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.85.{{ $index }}'
+                    index: cFSStatsR4CTpOnSwClsCConHighWaterMark
+                    descr: On-switch Calls currently connected (high)
+                    group: 'Call topology: On-switch'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4CTpOnSwClsCConLowWaterMark
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.86.{{ $index }}'
+                    index: cFSStatsR4CTpOnSwClsCConLowWaterMark
+                    descr: On-switch Calls currently connected (low)
+                    group: 'Call topology: On-switch'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4CTpOnSwCallUsage
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.87.{{ $index }}'
+                    index: cFSStatsR4CTpOnSwCallUsage
+                    descr: On-switch Call usage
+                    group: 'Call topology: On-switch'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4CTpOnSwSubToTrnkSuccessfulCallAttempts
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.88.{{ $index }}'
+                    index: cFSStatsR4CTpOnSwSubToTrnkSuccessfulCallAttempts
+                    descr: On-switch subscriber to trunk - Successful call attempts
+                    group: 'Call topology: On-switch Subscriber to Trunk'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4CTOnSwSbTrClsCCon
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.89.{{ $index }}'
+                    index: cFSStatsR4CTOnSwSbTrClsCCon
+                    descr: On-switch subscriber to trunk - Calls currently connected
+                    group: 'Call topology: On-switch Subscriber to Trunk'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4CTOnSwSbTrClsCConHighWaterMark
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.90.{{ $index }}'
+                    index: cFSStatsR4CTOnSwSbTrClsCConHighWaterMark
+                    descr: On-switch subscriber to trunk - Calls currently connected (high)
+                    group: 'Call topology: On-switch Subscriber to Trunk'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4CTOnSwSbTrClsCConLowWaterMark
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.91.{{ $index }}'
+                    index: cFSStatsR4CTOnSwSbTrClsCConLowWaterMark
+                    descr: On-switch subscriber to trunk - Calls currently connected (low)
+                    group: 'Call topology: On-switch Subscriber to Trunk'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4CTpOnSwSubToTrnkCallUsage
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.92.{{ $index }}'
+                    index: cFSStatsR4CTpOnSwSubToTrnkCallUsage
+                    descr: On-switch subscriber to trunk - Call usage
+                    group: 'Call topology: On-switch Subscriber to Trunk'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4CTpOnSwSubToIVRSuccessfulCallAttempts
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.93.{{ $index }}'
+                    index: cFSStatsR4CTpOnSwSubToIVRSuccessfulCallAttempts
+                    descr: On-switch subscriber to IVR - Successful call attempts
+                    group: 'Call topology: On-switch Subscriber to IVR'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4CTpSwSubToIVRCCon
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.94.{{ $index }}'
+                    index: cFSStatsR4CTpSwSubToIVRCCon
+                    descr: On-switch subscriber to IVR - Calls currently connected
+                    group: 'Call topology: On-switch Subscriber to IVR'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4CTpSwSubToIVRCConHighWaterMark
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.95.{{ $index }}'
+                    index: cFSStatsR4CTpSwSubToIVRCConHighWaterMark
+                    descr: On-switch subscriber to IVR - Calls currently connected (high)
+                    group: 'Call topology: On-switch Subscriber to IVR'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4CTpSwSubToIVRCConLowWaterMark
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.96.{{ $index }}'
+                    index: cFSStatsR4CTpSwSubToIVRCConLowWaterMark
+                    descr: On-switch subscriber to IVR - Calls currently connected (low)
+                    group: 'Call topology: On-switch Subscriber to IVR'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4CTpOnSwSubToIVRCallUsage
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.97.{{ $index }}'
+                    index: cFSStatsR4CTpSwSubToIVRCCallUsage # not the name of the column, keeps the graph history
+                    descr: On-switch subscriber to IVR - Call usage
+                    group: 'Call topology: On-switch Subscriber to IVR'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4CTpTrOnSwSbSuccessfulCallAttempts
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.98.{{ $index }}'
+                    index: cFSStatsR4CTpTrOnSwSbSuccessfulCallAttempts
+                    descr: Trunk to on-switch subscriber - Successful call attempts
+                    group: 'Call topology: Trunk to On-switch Subscriber'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4CTpTrOnSwSbClsCCon
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.99.{{ $index }}'
+                    index: cFSStatsR4CTpTrOnSwSbClsCCon
+                    descr: Trunk to on-switch subscriber - Calls currently connected
+                    group: 'Call topology: Trunk to On-switch Subscriber'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4CTpTrOnSwSbClsCConHighWaterMark
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.100.{{ $index }}'
+                    index: cFSStatsR4CTpTrOnSwSbClsCConHighWaterMark
+                    descr: Trunk to on-switch subscriber - Calls currently connected (high)
+                    group: 'Call topology: Trunk to On-switch Subscriber'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4CTpTrOnSwSbClsCConLowWaterMark
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.101.{{ $index }}'
+                    index: cFSStatsR4CTpTrOnSwSbClsCConLowWaterMark
+                    descr: Trunk to on-switch subscriber - Calls currently connected (low)
+                    group: 'Call topology: Trunk to On-switch Subscriber'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4CTpTrOnSwSbCallUsage
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.102.{{ $index }}'
+                    index: cFSStatsR4CTpTrSubToOnSwSuccessfulCallAttempts # not the name of the column, keeps the graph history
+                    descr: Trunk to on-switch - Call usage
+                    group: 'Call topology: Trunk to On-switch Subscriber'
+                -
+                    oid: METASWITCH-MIB::cFSStatsR4TrfcIConnectedCallFailsCallsReachingMaxDurn
+                    num_oid: '.1.2.826.0.1.1578918.6.1579.1.118.{{ $index }}'
+                    index: cFSStatsR4TrfcIConnectedCallFailsCallsReachingMaxDurn
+                    descr: Calls reaching max duration
+                    group: 'Traffic Information: Connected call failures'
