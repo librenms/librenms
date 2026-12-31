@@ -26,7 +26,6 @@
 
 namespace LibreNMS\Discovery\Yaml;
 
-use App\Models\Eventlog;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\Data\Source\Snmp\SnmpResponse;
@@ -88,7 +87,7 @@ class YamlSnmpFetcher
     }
 
     /**
-     * Walk section-level `additional_oids` (or deprecated `pre-cache`) used by mempools and processors.
+     * Walk section-level `additional_oids` used by mempools and processors.
      *
      * @param  array<string, mixed>  $section
      *
@@ -96,13 +95,9 @@ class YamlSnmpFetcher
      */
     private function fetchAdditionalOids(YamlSnmpData $data, array $section): void
     {
-        $extra = $section['additional_oids'] ?? $section['pre-cache'] ?? [];
+        $extra = $section['additional_oids'] ?? [];
         if (empty($extra['oids'])) {
             return;
-        }
-
-        if (isset($section['pre-cache'])) {
-            Eventlog::log('This device discovery yaml is using deprecated pre-cache key, use additional_oids instead.  pre-cache will be removed in a future version.');
         }
 
         foreach (Arr::wrap($extra['oids']) as $oid) {
