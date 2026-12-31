@@ -55,37 +55,9 @@ modules:
                     divisor: 1
         dbm:
             data:
-                # Rx and Tx have three definitions each with the same index, a later one replaces the earlier ones:
-                # total power in 0.01 dBm, total power in uW (devices without negative values), lane power in 0.01 dBm.
+                # These replace the total power from huawei/optical, which has the same index:
+                # total power in uW (devices without negative values), then lane power in 0.01 dBm.
                 # The thresholds are always 0.01 dBm, uw_to_dbm would convert them too.
-                # -1 and -5000 are thresholds the transceiver does not have, pad keeps -1 from matching the start of -1410.
-                -
-                    oid: HUAWEI-ENTITY-EXTENT-MIB::hwOpticalModuleInfoTable
-                    value: HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalRxPower
-                    num_oid: '.1.3.6.1.4.1.2011.5.25.31.1.1.3.1.8.{{ $index }}'
-                    descr: '{{ ENTITY-MIB::entPhysicalName }} Rx'
-                    entPhysicalIndex: '{{ $index }}'
-                    entPhysicalIndex_measured: 'ports'
-                    group: transceiver
-                    index: 'rx-{{ $index }}'
-                    divisor: 100
-                    low_limit: "{{ HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalRxLowThreshold|pad(6)|replace('    -1', '')|replace('-5000', '') }}"
-                    low_warn_limit: "{{ HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalRxLowWarnThreshold|pad(6)|replace('    -1', '')|replace('-5000', '') }}"
-                    warn_limit: "{{ HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalRxHighWarnThreshold|pad(6)|replace('    -1', '')|replace('-5000', '') }}"
-                    high_limit: "{{ HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalRxHighThreshold|pad(6)|replace('    -1', '')|replace('-5000', '') }}"
-                    skip_values:
-                        -
-                            oid: HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalVoltage
-                            op: '<='
-                            value: 0
-                        -
-                            oid: HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalBiasCurrent
-                            op: '='
-                            value: 2147483647
-                        -
-                            oid: HUAWEI-ENTITY-EXTENT-MIB::hwEntityAdminStatus
-                            op: '='
-                            value: 12
                 -
                     oid: HUAWEI-ENTITY-EXTENT-MIB::hwOpticalModuleInfoTable
                     value: HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalRxPower
@@ -116,52 +88,6 @@ modules:
                             value: 12
                 -
                     oid: HUAWEI-ENTITY-EXTENT-MIB::hwOpticalModuleInfoTable
-                    value: HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalLaneRxPower
-                    num_oid: '.1.3.6.1.4.1.2011.5.25.31.1.1.3.1.32.{{ $index }}'
-                    descr: '{{ ENTITY-MIB::entPhysicalName }} Rx'
-                    entPhysicalIndex: '{{ $index }}'
-                    entPhysicalIndex_measured: 'ports'
-                    group: transceiver
-                    index: 'rx-{{ $index }}'
-                    divisor: 100
-                    low_limit: "{{ HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalRxLowThreshold|pad(6)|replace('    -1', '')|replace('-5000', '') }}"
-                    low_warn_limit: "{{ HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalRxLowWarnThreshold|pad(6)|replace('    -1', '')|replace('-5000', '') }}"
-                    warn_limit: "{{ HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalRxHighWarnThreshold|pad(6)|replace('    -1', '')|replace('-5000', '') }}"
-                    high_limit: "{{ HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalRxHighThreshold|pad(6)|replace('    -1', '')|replace('-5000', '') }}"
-                    skip_values:
-                        -
-                            oid: HUAWEI-ENTITY-EXTENT-MIB::hwEntityAdminStatus
-                            op: '='
-                            value: 12
-                -
-                    oid: HUAWEI-ENTITY-EXTENT-MIB::hwOpticalModuleInfoTable
-                    value: HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalTxPower
-                    num_oid: '.1.3.6.1.4.1.2011.5.25.31.1.1.3.1.9.{{ $index }}'
-                    descr: '{{ ENTITY-MIB::entPhysicalName }} Tx'
-                    entPhysicalIndex: '{{ $index }}'
-                    entPhysicalIndex_measured: 'ports'
-                    group: transceiver
-                    index: 'tx-{{ $index }}'
-                    divisor: 100
-                    low_limit: "{{ HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalTxLowThreshold|pad(6)|replace('    -1', '')|replace('-5000', '') }}"
-                    low_warn_limit: "{{ HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalTxLowWarnThreshold|pad(6)|replace('    -1', '')|replace('-5000', '') }}"
-                    warn_limit: "{{ HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalTxHighWarnThreshold|pad(6)|replace('    -1', '')|replace('-5000', '') }}"
-                    high_limit: "{{ HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalTxHighThreshold|pad(6)|replace('    -1', '')|replace('-5000', '') }}"
-                    skip_values:
-                        -
-                            oid: HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalVoltage
-                            op: '<='
-                            value: 0
-                        -
-                            oid: HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalBiasCurrent
-                            op: '='
-                            value: 2147483647
-                        -
-                            oid: HUAWEI-ENTITY-EXTENT-MIB::hwEntityAdminStatus
-                            op: '='
-                            value: 12
-                -
-                    oid: HUAWEI-ENTITY-EXTENT-MIB::hwOpticalModuleInfoTable
                     value: HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalTxPower
                     num_oid: '.1.3.6.1.4.1.2011.5.25.31.1.1.3.1.9.{{ $index }}'
                     descr: '{{ ENTITY-MIB::entPhysicalName }} Tx'
@@ -184,6 +110,25 @@ modules:
                             oid: HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalRxPower
                             op: '<'
                             value: 0
+                        -
+                            oid: HUAWEI-ENTITY-EXTENT-MIB::hwEntityAdminStatus
+                            op: '='
+                            value: 12
+                -
+                    oid: HUAWEI-ENTITY-EXTENT-MIB::hwOpticalModuleInfoTable
+                    value: HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalLaneRxPower
+                    num_oid: '.1.3.6.1.4.1.2011.5.25.31.1.1.3.1.32.{{ $index }}'
+                    descr: '{{ ENTITY-MIB::entPhysicalName }} Rx'
+                    entPhysicalIndex: '{{ $index }}'
+                    entPhysicalIndex_measured: 'ports'
+                    group: transceiver
+                    index: 'rx-{{ $index }}'
+                    divisor: 100
+                    low_limit: "{{ HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalRxLowThreshold|pad(6)|replace('    -1', '')|replace('-5000', '') }}"
+                    low_warn_limit: "{{ HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalRxLowWarnThreshold|pad(6)|replace('    -1', '')|replace('-5000', '') }}"
+                    warn_limit: "{{ HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalRxHighWarnThreshold|pad(6)|replace('    -1', '')|replace('-5000', '') }}"
+                    high_limit: "{{ HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalRxHighThreshold|pad(6)|replace('    -1', '')|replace('-5000', '') }}"
+                    skip_values:
                         -
                             oid: HUAWEI-ENTITY-EXTENT-MIB::hwEntityAdminStatus
                             op: '='
