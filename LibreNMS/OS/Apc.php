@@ -34,7 +34,6 @@ use Illuminate\Support\Collection;
 use LibreNMS\Discovery\DiscoversSensors;
 use LibreNMS\Enum\SensorState;
 use LibreNMS\Enum\SensorType;
-use LibreNMS\Enum\Severity;
 use LibreNMS\Interfaces\Discovery\OSDiscovery;
 use LibreNMS\OS;
 use SnmpQuery;
@@ -347,116 +346,6 @@ class Apc extends OS implements OSDiscovery
         }
 
         return $sensors;
-    }
-
-    /**
-     * Input contacts of the Universal I/O ports, or of the Integrated Environmental Monitor of NMC1 cards
-     *
-     * @return Collection<int, Sensor>
-     */
-    #[DiscoversSensors('contacts', SensorType::State)]
-    protected function discoverContactSensors(): Collection
-    {
-        $sensors = new Collection;
-        $contacts = SnmpQuery::walk('PowerNet-MIB::uioInputContactStatusTable')->throwIfConnectionError()->valuesByIndex();
-
-        if (! empty($contacts)) {
-            foreach ($contacts as $index => $contact) {
-                $status = $contact['PowerNet-MIB::uioInputContactStatusAlarmStatus'] ?? null;
-                // 4 is not applicable
-                if (! is_numeric($status) || $status == 4) {
-                    continue;
-                }
-
-                $name = $contact['PowerNet-MIB::uioInputContactStatusContactName'] ?? '';
-                $sensors->push(new Sensor([
-                    'sensor_class' => SensorType::State->value,
-                    'sensor_oid' => ".1.3.6.1.4.1.318.1.1.25.2.2.1.6.$index",
-                    'sensor_index' => "$name." . $this->uioIndex($index),
-                    'sensor_type' => $name,
-                    'sensor_descr' => $name,
-                    'sensor_current' => $status,
-                ])->withStates([
-                    StateTranslation::define('normal', 1, Severity::Ok),
-                    StateTranslation::define('warning', 2, Severity::Warning),
-                    StateTranslation::define('critical', 3, Severity::Error),
-                ]));
-            }
-
-            return $sensors;
-        }
-
-        $contacts = SnmpQuery::walk(['PowerNet-MIB::iemConfigContactsTable', 'PowerNet-MIB::iemStatusContactsTable'])->throwIfConnectionError()->valuesByIndex();
-        foreach ($contacts as $index => $contact) {
-            // 2 is enabled
-            if (($contact['PowerNet-MIB::iemConfigContactEnable'] ?? null) != 2) {
-                continue;
-            }
-
-            $name = $contact['PowerNet-MIB::iemConfigContactName'] ?? '';
-            // 1 is critical
-            $faultSeverity = ($contact['PowerNet-MIB::iemConfigContactSeverity'] ?? null) == 1 ? Severity::Error : Severity::Warning;
-            $status = $contact['PowerNet-MIB::iemStatusContactStatus'] ?? null;
-            $sensors->push(new Sensor([
-                'sensor_class' => SensorType::State->value,
-                'sensor_oid' => ".1.3.6.1.4.1.318.1.1.10.2.3.4.1.3.$index",
-                'sensor_index' => "$name.$index",
-                'sensor_type' => $name,
-                'sensor_descr' => $name,
-                'sensor_current' => is_numeric($status) ? $status : null,
-            ])->withStates([
-                StateTranslation::define('noFault', 1, Severity::Ok),
-                StateTranslation::define('fault', 2, $faultSeverity),
-                StateTranslation::define('disabled', 3, Severity::Ok),
-            ]));
-        }
-
-        return $sensors;
-    }
-
-    /**
-     * Output relays and switched outlets of the Environmental Monitoring System, named by the user
-     *
-     * @return Collection<int, Sensor>
-     */
-    #[DiscoversSensors('ems-control', SensorType::State)]
-    protected function discoverEmsControlSensors(): Collection
-    {
-        $sensors = new Collection;
-
-        foreach (SnmpQuery::walk('PowerNet-MIB::emsOutputRelayControlTable')->throwIfConnectionError()->valuesByIndex() as $index => $relay) {
-            $oid = ".1.3.6.1.4.1.318.1.1.10.3.2.1.1.3.$index";
-            $name = $relay['PowerNet-MIB::emsOutputRelayControlOutputRelayName'] ?? '';
-            $sensors->push(new Sensor([
-                'sensor_class' => SensorType::State->value,
-                'sensor_oid' => $oid,
-                'sensor_index' => $oid,
-                'sensor_type' => $name,
-                'sensor_descr' => $name,
-                'sensor_current' => $relay['PowerNet-MIB::emsOutputRelayControlOutputRelayCommand'] ?? null,
-            ])->withStates([
-                StateTranslation::define('immediateCloseEMS', 1, Severity::Error),
-                StateTranslation::define('immediateOpenEMS', 2, Severity::Ok),
-            ]));
-        }
-
-        foreach (SnmpQuery::walk('PowerNet-MIB::emsOutletControlTable')->throwIfConnectionError()->valuesByIndex() as $index => $outlet) {
-            $oid = ".1.3.6.1.4.1.318.1.1.10.3.3.1.1.3.$index";
-            $name = $outlet['PowerNet-MIB::emsOutletControlOutletName'] ?? '';
-            $sensors->push(new Sensor([
-                'sensor_class' => SensorType::State->value,
-                'sensor_oid' => $oid,
-                'sensor_index' => $oid,
-                'sensor_type' => $name,
-                'sensor_descr' => $name,
-                'sensor_current' => $outlet['PowerNet-MIB::emsOutletControlOutletCommand'] ?? null,
-            ])->withStates([
-                StateTranslation::define('immediateOnEMS', 1, Severity::Error),
-                StateTranslation::define('immediateOffEMS', 2, Severity::Ok),
-            ]));
-        }
-
-        return $sensors->filter(fn (Sensor $sensor): bool => is_numeric($sensor->sensor_current))->values();
     }
 
     /**

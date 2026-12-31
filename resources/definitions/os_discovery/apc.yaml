@@ -703,7 +703,78 @@ modules:
                             oid: PowerNet-MIB::memSensorsStatusSensorName
                             op: '!='
                             value: ''
-
+                -
+                    oid: PowerNet-MIB::uioInputContactStatusTable
+                    value: PowerNet-MIB::uioInputContactStatusAlarmStatus
+                    num_oid: '.1.3.6.1.4.1.318.1.1.25.2.2.1.6.{{ $index }}'
+                    index: 'uioInputContact.{{ $index }}'
+                    descr: '{{ PowerNet-MIB::uioInputContactStatusContactName }}'
+                    state_name: uioInputContactStatusAlarmStatus
+                    skip_values: 4 # not applicable
+                    states:
+                        - { value: 1, descr: normal, generic: 0 }
+                        - { value: 2, descr: warning, generic: 1 }
+                        - { value: 3, descr: critical, generic: 2 }
+                -
+                    oid: PowerNet-MIB::iemStatusContactsTable
+                    value: PowerNet-MIB::iemStatusContactStatus
+                    num_oid: '.1.3.6.1.4.1.318.1.1.10.2.3.4.1.3.{{ $index }}'
+                    index: 'iemContact.{{ $index }}'
+                    descr: '{{ PowerNet-MIB::iemStatusContactName }}'
+                    state_name: iemStatusContactStatusCritical
+                    skip_values:
+                        -
+                            oid: PowerNet-MIB::iemConfigContactEnable
+                            op: '!='
+                            value: 2 # enabled
+                        -
+                            oid: PowerNet-MIB::iemConfigContactSeverity
+                            op: '!='
+                            value: 1 # critical
+                    states:
+                        - { value: 1, descr: noFault, generic: 0 }
+                        - { value: 2, descr: fault, generic: 2 }
+                        - { value: 3, descr: disabled, generic: 0 }
+                -
+                    oid: PowerNet-MIB::iemStatusContactsTable
+                    value: PowerNet-MIB::iemStatusContactStatus
+                    num_oid: '.1.3.6.1.4.1.318.1.1.10.2.3.4.1.3.{{ $index }}'
+                    index: 'iemContact.{{ $index }}'
+                    descr: '{{ PowerNet-MIB::iemStatusContactName }}'
+                    state_name: iemStatusContactStatusWarning
+                    skip_values:
+                        -
+                            oid: PowerNet-MIB::iemConfigContactEnable
+                            op: '!='
+                            value: 2 # enabled
+                        -
+                            oid: PowerNet-MIB::iemConfigContactSeverity
+                            op: '='
+                            value: 1 # critical
+                    states:
+                        - { value: 1, descr: noFault, generic: 0 }
+                        - { value: 2, descr: fault, generic: 1 }
+                        - { value: 3, descr: disabled, generic: 0 }
+                -
+                    oid: PowerNet-MIB::emsOutputRelayControlTable
+                    value: PowerNet-MIB::emsOutputRelayControlOutputRelayCommand
+                    num_oid: '.1.3.6.1.4.1.318.1.1.10.3.2.1.1.3.{{ $index }}'
+                    index: 'emsOutputRelay.{{ $index }}'
+                    descr: '{{ PowerNet-MIB::emsOutputRelayControlOutputRelayName }}'
+                    state_name: emsOutputRelayControlOutputRelayCommand
+                    states:
+                        - { value: 1, descr: immediateCloseEMS, generic: 0 }
+                        - { value: 2, descr: immediateOpenEMS, generic: 0 }
+                -
+                    oid: PowerNet-MIB::emsOutletControlTable
+                    value: PowerNet-MIB::emsOutletControlOutletCommand
+                    num_oid: '.1.3.6.1.4.1.318.1.1.10.3.3.1.1.3.{{ $index }}'
+                    index: 'emsOutlet.{{ $index }}'
+                    descr: '{{ PowerNet-MIB::emsOutletControlOutletName }}'
+                    state_name: emsOutletControlOutletCommand
+                    states:
+                        - { value: 1, descr: immediateOnEMS, generic: 0 }
+                        - { value: 2, descr: immediateOffEMS, generic: 0 }
         temperature:
             data:
                 -
