@@ -42,7 +42,3 @@ if (token) {
 //     cluster: import.meta.env.VITE_PUSHER_APP_CLUSTER,
 //     encrypted: true
 // });
-
-// Polyfills
-
-import 'es6-object-assign/auto';
