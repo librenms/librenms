@@ -167,9 +167,8 @@ exit
     If a proxy supplies the internet access, this script can fail.
     The correction is a manual installation of the `composer` package. For a global installation:
     ```
-    wget https://getcomposer.org/composer-stable.phar
-    mv composer-stable.phar /usr/bin/composer
-    chmod +x /usr/bin/composer
+    curl -fsSL --compressed https://getcomposer.org/composer-stable.phar -o /usr/local/bin/composer
+    chmod +x /usr/local/bin/composer
     ```
 
 ## Set timezone
@@ -727,10 +726,10 @@ chmod 644 /etc/cron.d/librenms
 ## Enable the scheduler
 
 ```
-cp /opt/librenms/dist/librenms-scheduler.service /opt/librenms/dist/librenms-scheduler.timer /etc/systemd/system/
+cp /opt/librenms/dist/librenms-scheduler.service /etc/systemd/system/
 
-systemctl enable librenms-scheduler.timer
-systemctl start librenms-scheduler.timer
+systemctl daemon-reload
+systemctl enable --now librenms-scheduler.service
 ```
 
 ## Enable logrotate

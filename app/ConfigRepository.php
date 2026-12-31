@@ -34,7 +34,6 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use LibreNMS\DB\Eloquent;
-use LibreNMS\Util\Binaries;
 use LibreNMS\Util\Debug;
 use Log;
 use Symfony\Component\Yaml\Yaml;
@@ -64,7 +63,7 @@ class ConfigRepository
 
         // load config settings that can be cached
         $cache_ttl = config('librenms.config_cache_ttl');
-        $this->config = Cache::driver($cache_ttl == 0 ? 'null' : 'file')->remember($this->cacheKey(), $cache_ttl, function () {
+        $this->config = Cache::driver($cache_ttl == 0 ? 'null' : 'file')->remember($this->cacheKey(), $cache_ttl, function (): array {
             $this->config = [];
             // merge all config sources together config_definitions.json & os defs > db config > config.php
             $this->loadPreUserConfigDefaults();
@@ -95,7 +94,7 @@ class ConfigRepository
      *
      * @param  array<string, mixed>  $config  (this should be $this->config)
      */
-    private function loadUserConfigFile(&$config): void
+    private function loadUserConfigFile(array &$config): void
     {
         // Load user config file
         $file = $this->get('install_dir') . '/config.php';
@@ -109,7 +108,6 @@ class ConfigRepository
      *
      * @param  string  $key  period separated config variable name
      * @param  mixed  $default  optional value to return if the setting is not set
-     * @return mixed
      */
     public function get($key, $default = null): mixed
     {
@@ -144,7 +142,6 @@ class ConfigRepository
      * @param  string  $key  Name of setting to fetch
      * @param  string  $global_prefix  specify where the global setting lives in the global config
      * @param  mixed  $default  will be returned if the setting is not set on the device or globally
-     * @return mixed
      */
     public function getDeviceSetting($device, $key, $global_prefix = null, $default = null): mixed
     {
@@ -165,7 +162,6 @@ class ConfigRepository
      * @param  string|null  $os  The os name
      * @param  string  $key  period separated config variable name
      * @param  mixed  $default  optional value to return if the setting is not set
-     * @return mixed
      */
     public function getOsSetting($os, $key, $default = null): mixed
     {
@@ -244,20 +240,20 @@ class ConfigRepository
             $this->invalidateCache(); // config has been changed, it will need to be reloaded
 
             return true;
-        } catch (Exception $e) {
+        } catch (Exception $exception) {
             if (class_exists(Log::class)) {
-                Log::error($e);
+                Log::error($exception);
             }
             if (Debug::isEnabled()) {
-                echo $e;
+                echo $exception;
             }
 
-            if ($e instanceof QueryException && $e->getCode() !== '42S02' && ! str_contains($e->getMessage(), 'no such table')) {
+            if ($exception instanceof QueryException && $exception->getCode() !== '42S02' && ! str_contains($exception->getMessage(), 'no such table')) {
                 // re-throw, else Config service provider get stuck in a loop
                 // if there is an error (database not connected)
                 // unless it is table not found (migrations have not been run yet)
 
-                throw $e;
+                throw $exception;
             }
 
             return false;
@@ -290,7 +286,6 @@ class ConfigRepository
      * Check if a setting is set
      *
      * @param  string  $key  period separated config variable name
-     * @return bool
      */
     public function has($key): bool
     {
@@ -307,8 +302,6 @@ class ConfigRepository
 
     /**
      * Serialise the whole configuration to json for use in external processes.
-     *
-     * @return string
      */
     public function toJson(): string
     {
@@ -448,29 +441,7 @@ class ConfigRepository
 //        $this->setDefault('email_from', '"%s" <%s@' . php_uname('n') . '>', ['project_name', 'email_user']);  // FIXME email_from set because alerting config
 
         // deprecated variables
-        $this->deprecatedVariable('rrdgraph_real_95th', 'rrdgraph_real_percentile');
-        $this->deprecatedVariable('fping_options.millisec', 'fping_options.interval');
-        $this->deprecatedVariable('discovery_modules.cisco-vrf', 'discovery_modules.vrf');
-        $this->deprecatedVariable('discovery_modules.toner', 'discovery_modules.printer-supplies');
-        $this->deprecatedVariable('poller_modules.toner', 'poller_modules.printer-supplies');
-        $this->deprecatedVariable('discovery_modules.cisco-sla', 'discovery_modules.slas');
-        $this->deprecatedVariable('poller_modules.cisco-sla', 'poller_modules.slas');
-        $this->deprecatedVariable('discovery_modules.cisco-mac-accounting', 'discovery_modules.mac-accounting');
-        $this->deprecatedVariable('poller_modules.cisco-mac-accounting', 'poller_modules.mac-accounting');
-        $this->deprecatedVariable('poller_modules.ipSystemStats', 'poller_modules.ip-system-stats');
-        $this->deprecatedVariable('oxidized.group', 'oxidized.maps.group');
-
-        // migrate device display
-        if (! $this->has('device_display_default')) {
-            $display_value = '{{ $hostname }}';
-            if ($this->get('force_hostname_to_sysname')) {
-                $display_value = '{{ $sysName }}';
-            } elseif ($this->get('force_ip_to_sysname')) {
-                $display_value = '{{ $sysName_fallback }}';
-            }
-
-            $this->persistDefault('device_display_default', $display_value);
-        }
+        $this->deprecatedVariable('webui.graph_stacked', 'graphs.split_axis', invert: true);
 
         // populate legacy DB credentials, just in case something external uses them.  Maybe remove this later
         $this->populateLegacyDbCredentials();
@@ -495,64 +466,29 @@ class ConfigRepository
     /**
      * Set default values for defaults that depend on other settings, if they are not already loaded
      *
-     * @param  string  $key
      * @param  string  $value  value to set to key or vsprintf() format string for values below
      * @param  array<string>  $format_values  array of keys to send to vsprintf()
      */
-    private function setDefault($key, $value, $format_values = []): void
+    private function setDefault(string $key, string $value, array $format_values = []): void
     {
         if (! $this->has($key)) {
-            if (is_string($value)) {
-                $format_values = array_map($this->get(...), $format_values);
-                $this->set($key, vsprintf($value, $format_values));
-            } else {
-                $this->set($key, $value);
-            }
+            $format_values = array_map($this->get(...), $format_values);
+            $this->set($key, vsprintf($value, $format_values));
         }
-    }
-
-    private function persistDefault(string $key, mixed $value): void
-    {
-        if ($this->loadUserConfiguration) {
-            $this->persist($key, $value);
-
-            return;
-        }
-
-        $this->set($key, $value);
     }
 
     /**
      * Copy data from old variables to new ones.
-     *
-     * @param  string  $old
-     * @param  string  $new
      */
-    private function deprecatedVariable($old, $new): void
+    private function deprecatedVariable(string $old, string $new, bool $invert = false): void
     {
         if ($this->has($old)) {
             if (Debug::isEnabled()) {
                 echo "Copied deprecated config $old to $new\n";
             }
-            $this->set($new, $this->get($old));
+            $value = $this->get($old);
+            $this->set($new, $invert ? ! $value : $value);
         }
-    }
-
-    /**
-     * Locate the actual path of a binary
-     *
-     * @param  string  $binary
-     * @return mixed
-     *
-     * @deprecated use LibreNMS\Util\Binaries
-     */
-    public function locateBinary($binary): mixed
-    {
-        if (Str::contains($binary, '/')) {
-            return $binary;
-        }
-
-        return resolve(Binaries::class)->path($binary);
     }
 
     private function populateTime(): void

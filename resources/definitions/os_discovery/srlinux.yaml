@@ -13,7 +13,7 @@ modules:
     processors:
         data:
             -
-                oid: TIMETRA-SYSTEM-MIB::sgiCpuUsage
+                table: TIMETRA-SYSTEM-MIB::sgiCpuUsage
                 num_oid: '.1.3.6.1.4.1.6527.3.1.2.1.1.1.{{ $index }}'
                 type: nokia
                 descr: 'CPU'
@@ -21,7 +21,7 @@ modules:
         state:
             data:
                 -
-                    oid: TIMETRA-CHASSIS-MIB::tmnxPhysChassisFanEntry
+                    table: TIMETRA-CHASSIS-MIB::tmnxPhysChassisFanEntry
                     value: TIMETRA-CHASSIS-MIB::tmnxPhysChassisFanOperStatus
                     num_oid: '.1.3.6.1.4.1.6527.3.1.2.2.1.24.1.1.2.{{ $index }}'
                     descr: 'Fan {{ $subindex2 }}'
@@ -37,7 +37,7 @@ modules:
                         - { value: 6, generic: 1, descr: NotProvisioned }
                         - { value: 7, generic: 3, descr: NotApplicable }
                 -
-                    oid: TIMETRA-BGP-MIB::tBgpPeerNgTable
+                    table: TIMETRA-BGP-MIB::tBgpPeerNgTable
                     value: TIMETRA-BGP-MIB::tBgpPeerNgConnState
                     num_oid: '.1.3.6.1.4.1.6527.3.1.2.14.4.7.1.59.{{ $index }}'
                     group: 'BGP Peer State'
@@ -57,7 +57,7 @@ modules:
                       op: '=='
                       value: ""
                 -
-                    oid: TIMETRA-BGP-MIB::tBgpPeerNgTable
+                    table: TIMETRA-BGP-MIB::tBgpPeerNgTable
                     value: TIMETRA-BGP-MIB::tBgpPeerNgConnState
                     num_oid: '.1.3.6.1.4.1.6527.3.1.2.14.4.7.1.59.{{ $index }}'
                     group: 'BGP Peer State'
@@ -79,7 +79,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: TIMETRA-CHASSIS-MIB::tmnxHwTable
+                    table: TIMETRA-CHASSIS-MIB::tmnxHwTable
                     value: TIMETRA-CHASSIS-MIB::tmnxHwTemperature
                     num_oid: '.1.3.6.1.4.1.6527.3.1.2.2.1.8.1.18.{{ $index }}'
                     descr: 'CPU {{ TIMETRA-CHASSIS-MIB::tmnxHwName }}'
@@ -90,7 +90,7 @@ modules:
                       op: '!='
                       value: 9 # TIMETRA-CHASSIS-MIB::tmnxHwClass.1.150995105 = INTEGER: cpmModule(9)
                 -
-                    oid: TIMETRA-CHASSIS-MIB::tmnxHwTable
+                    table: TIMETRA-CHASSIS-MIB::tmnxHwTable
                     value: TIMETRA-CHASSIS-MIB::tmnxHwTemperature
                     num_oid: '.1.3.6.1.4.1.6527.3.1.2.2.1.8.1.18.{{ $index }}'
                     descr: 'PSU {{ TIMETRA-CHASSIS-MIB::tmnxHwName }}'
@@ -104,7 +104,7 @@ modules:
         percent:
             data:
                 -
-                    oid: TIMETRA-CHASSIS-MIB::tmnxPhysChassisFanTable
+                    table: TIMETRA-CHASSIS-MIB::tmnxPhysChassisFanTable
                     value: TIMETRA-CHASSIS-MIB::tmnxPhysChassisFanSpeedPercent
                     num_oid: '.1.3.6.1.4.1.6527.3.1.2.2.1.24.1.1.5.{{ $index }}'
                     descr: 'Fan {{ $subindex2 }}'

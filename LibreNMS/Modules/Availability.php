@@ -26,7 +26,6 @@
 
 namespace LibreNMS\Modules;
 
-use App\Actions\Device\DeviceMtuTest;
 use App\Facades\LibrenmsConfig;
 use App\Models\Device;
 use LibreNMS\Enum\PollingMethodType;
@@ -48,6 +47,8 @@ class Availability implements Module
 
     /**
      * The methods of the device that affect availability, only they are checked for it.
+     *
+     * @return PollingMethodType[]
      */
     public function pollingMethods(Device $device): array
     {
@@ -82,22 +83,20 @@ class Availability implements Module
      */
     public function poll(OS $os, DataStorageInterface $datastore): void
     {
-        if ($os->getMethodResults()->isAvailable(PollingMethodType::Icmp)) {
-            $os->getDevice()->mtu_status = app(DeviceMtuTest::class)->execute($os->getDevice());
-        }
-
         $os->enableGraph('availability');
 
-        $valid_ids = [];
-        foreach (LibrenmsConfig::get('graphing.availability') as $duration) {
-            // update database with current calculation
-            $avail = \App\Models\Availability::updateOrCreate([
-                'device_id' => $os->getDeviceId(),
-                'duration' => $duration,
-            ], [
-                'availability_perc' => \LibreNMS\Device\Availability::availability($os->getDevice(), $duration),
-            ]);
-            $valid_ids[] = $avail->availability_id;
+        $device = $os->getDevice();
+        $durations = LibrenmsConfig::get('graphing.availability');
+        $percentages = \LibreNMS\Device\Availability::availabilities($device, $durations);
+        $existing = $device->availability()->get()->keyBy('duration');
+
+        foreach ($percentages as $duration => $percentage) {
+            // update database with current calculation, only write rows that changed
+            $avail = $existing->pull($duration) ?? new \App\Models\Availability(['device_id' => $device->device_id, 'duration' => $duration]);
+            if (! $avail->exists || (float) $avail->availability_perc !== (float) $percentage) {
+                $avail->availability_perc = $percentage;
+                $avail->save();
+            }
 
             // update rrd
             $datastore->put($os->getDeviceArray(), 'availability', [
@@ -105,16 +104,18 @@ class Availability implements Module
                 'rrd_def' => RrdDefinition::make()->addDataset('availability', 'GAUGE', 0, 100),
                 'rrd_name' => ['availability', $duration],
             ], [
-                'availability' => $avail->availability_perc,
+                'availability' => $percentage,
             ]);
 
             // output info
             $human_duration = Time::formatInterval($duration, parts: 1);
-            \Log::info(str_pad($human_duration, 7) . ' : ' . $avail->availability_perc . '%');
+            \Log::info(str_pad($human_duration, 7) . ' : ' . $percentage . '%');
         }
 
-        // cleanup
-        $os->getDevice()->availability()->whereNotIn('availability_id', $valid_ids)->delete();
+        // cleanup durations no longer graphed
+        if ($existing->isNotEmpty()) {
+            $device->availability()->whereIn('availability_id', $existing->pluck('availability_id'))->delete();
+        }
     }
 
     public function dataExists(Device $device): bool
@@ -135,7 +136,7 @@ class Availability implements Module
      */
     public function dump(Device $device, string $type): ?array
     {
-        if ($type == 'discovery') {
+        if ($type === 'discovery') {
             return null;
         }
 

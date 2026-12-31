@@ -45,17 +45,17 @@ class Component extends DeviceRelatedModel
 
     // ---- Accessors/Mutators ----
 
-    public function setStatusAttribute($status)
+    public function setStatusAttribute($status): void
     {
         $this->attributes['status'] = (int) $status;
     }
 
-    public function setDisabledAttribute($disabled)
+    public function setDisabledAttribute($disabled): void
     {
         $this->attributes['disabled'] = (int) $disabled;
     }
 
-    public function setIgnoreAttribute($ignore)
+    public function setIgnoreAttribute($ignore): void
     {
         $this->attributes['ignore'] = (int) $ignore;
     }
@@ -63,27 +63,27 @@ class Component extends DeviceRelatedModel
     protected function error(): Attribute
     {
         return Attribute::make(
-            set: fn (?string $value) => is_null($value) ? null : substr($value, 0, 255),
+            set: fn (?string $value): ?string => is_null($value) ? null : substr($value, 0, 255),
         );
     }
 
     protected function label(): Attribute
     {
         return Attribute::make(
-            set: fn (?string $value) => is_null($value) ? null : substr($value, 0, 255),
+            set: fn (?string $value): ?string => is_null($value) ? null : substr($value, 0, 255),
         );
     }
 
     protected function type(): Attribute
     {
         return Attribute::make(
-            set: fn (?string $value) => is_null($value) ? null : substr($value, 0, 50),
+            set: fn (?string $value): ?string => is_null($value) ? null : substr($value, 0, 50),
         );
     }
 
     // ---- Define Relationships ----
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\ComponentStatusLog, $this>
+     * @return HasMany<ComponentStatusLog, $this>
      */
     public function logs(): HasMany
     {
@@ -91,7 +91,7 @@ class Component extends DeviceRelatedModel
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\ComponentPref, $this>
+     * @return HasMany<ComponentPref, $this>
      */
     public function prefs(): HasMany
     {

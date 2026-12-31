@@ -1,7 +1,9 @@
 os: ciscowlc
 text: 'Cisco WLC'
 type: wireless
-ifname: true
+ports:
+    label:
+        source: ifName
 over:
     - { graph: device_bits, text: 'Device Traffic' }
     - { graph: device_processor, text: 'CPU Usage' }
@@ -14,7 +16,6 @@ poller_modules:
     cisco-remote-access-monitor: true
     slas: true
     cisco-ipsec-flow-monitor: true
-    cipsec-tunnels: true
     cisco-otv: true
 discovery_modules:
     cisco-cef: true

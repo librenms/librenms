@@ -7,6 +7,7 @@ use App\Models\Package;
 use App\Models\Sensor;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
+use LibreNMS\Exceptions\DataSourceUnavailable;
 use LibreNMS\Interfaces\Discovery\MempoolsDiscovery;
 use LibreNMS\Interfaces\Discovery\PackagesDiscovery;
 use LibreNMS\Interfaces\Discovery\SensorsDiscovery;
@@ -40,11 +41,11 @@ final readonly class UnixAgentDataSource implements MempoolsDiscovery, MempoolsP
     private array $meminfo;
 
     /**
-     * The installed packages parsed from the agent output. Empty when the agent sent no package section.
+     * The installed packages parsed from the agent output. Empty when the agent sent no package section, null when the fetch timed out.
      *
-     * @var Collection<int, Package>
+     * @var Collection<int, Package>|null
      */
-    private Collection $packages;
+    private ?Collection $packages;
 
     /**
      * Disks of the <<<hddtemp>>> section, keyed by sensor_index (the position of the disk, from 1).
@@ -67,9 +68,7 @@ final readonly class UnixAgentDataSource implements MempoolsDiscovery, MempoolsP
 
         $this->meminfo = $meminfo;
 
-        // a timed-out fetch truncates the package list, so a partial output would delete the
-        // packages it did not reach; keep the existing set until a complete fetch succeeds
-        $this->packages = $result->stat('timed_out') ? new Collection : $this->parsePackages($agent_data);
+        $this->packages = $result->stat('timed_out') ? null : $this->parsePackages($agent_data);
         $this->disks = self::parseHddtemp(is_string($agent_data['hddtemp'] ?? null) ? $agent_data['hddtemp'] : '');
     }
 
@@ -105,15 +104,17 @@ final readonly class UnixAgentDataSource implements MempoolsDiscovery, MempoolsP
      */
     public function pollMempools(EloquentCollection $mempools): EloquentCollection
     {
-        return empty($this->meminfo) ? new EloquentCollection : $mempools->each($this->fill(...));
+        return $this->meminfo === [] ? new EloquentCollection : $mempools->each($this->fill(...));
     }
 
     /**
      * @return Collection<int, Package>
+     *
+     * @throws DataSourceUnavailable when the fetch timed out, a truncated list would delete the packages it did not reach
      */
     public function discoverPackages(): Collection
     {
-        return $this->packages;
+        return $this->packages ?? throw new DataSourceUnavailable('The unix agent timed out, its package list is incomplete');
     }
 
     private function fill(Mempool $mempool): Mempool
@@ -161,7 +162,7 @@ final readonly class UnixAgentDataSource implements MempoolsDiscovery, MempoolsP
                 continue;
             }
 
-            if ($package = $this->parsePackageLine($manager, $line)) {
+            if (($package = $this->parsePackageLine($manager, $line)) instanceof Package) {
                 $packages->push($package);
             }
         }
@@ -219,7 +220,7 @@ final readonly class UnixAgentDataSource implements MempoolsDiscovery, MempoolsP
      *
      * @return Collection<int, Sensor>
      */
-    public function discoverSensors(): Collection
+    public function discoverSensors(array $types): Collection
     {
         $sensors = new Collection;
 

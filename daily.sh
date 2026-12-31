@@ -426,7 +426,6 @@ main () {
                                "recalculate_device_dependencies"
                                "eventlog"
                                "authlog"
-                               "callback"
                                "purgeusers"
                                "bill_data"
                                "alert_log"

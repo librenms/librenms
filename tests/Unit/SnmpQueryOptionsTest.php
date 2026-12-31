@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit;
 
 use LibreNMS\Data\Source\Snmp\NetSnmpOptions;
@@ -9,7 +11,7 @@ use LibreNMS\Enum\SnmpQuickPrint;
 use LibreNMS\Enum\SnmpStringOutput;
 use LibreNMS\Tests\TestCase;
 
-class SnmpQueryOptionsTest extends TestCase
+final class SnmpQueryOptionsTest extends TestCase
 {
     public function testDefaultOptions(): void
     {

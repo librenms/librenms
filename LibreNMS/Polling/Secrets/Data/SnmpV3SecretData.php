@@ -36,6 +36,6 @@ readonly class SnmpV3SecretData implements SecretData
      */
     public function toArray(): array
     {
-        return array_filter(get_object_vars($this), fn ($v) => $v !== null);
+        return array_filter(get_object_vars($this), fn ($v): bool => $v !== null);
     }
 }

@@ -16,13 +16,13 @@ modules:
     processors:
         data:
             -
-                oid: ZYXEL-ES-COMMON::sysMgmtCPUUsage
+                table: ZYXEL-ES-COMMON::sysMgmtCPUUsage
                 num_oid: '.1.3.6.1.4.1.890.1.15.3.2.4.{{ $index }}'
     sensors:
         count:
             data:
                 -
-                    oid: ZYXEL-ES-COMMON::sysActiveSessionNum
+                    table: ZYXEL-ES-COMMON::sysActiveSessionNum
                     value: ZYXEL-ES-COMMON::sysActiveSessionNum
                     num_oid: '.1.3.6.1.4.1.890.1.15.3.1.19.{{ $index }}'
                     descr: 'Active Sessions'

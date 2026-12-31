@@ -3,10 +3,34 @@ modules:
         hardware: ICT-PDU-MIB::deviceModel.0
         version: ICT-PDU-MIB::deviceFirmware.0
     sensors:
+        current:
+            data:
+                -
+                    table: ICT-PDU-MIB::outputTable
+                    value: ICT-PDU-MIB::outputCurrent
+                    num_oid: '.1.3.6.1.4.1.39145.10.8.1.3.{{ $index }}'
+                    descr: "Output Current #{{ $count }} {{ ICT-PDU-MIB::outputName|trim('.') }}"
+                -
+                    table: ICT-PDU-MIB::systemCurrent
+                    num_oid: '.1.3.6.1.4.1.39145.10.7.{{ $index }}'
+                    index: '7.{{ $index }}'
+                    descr: 'System Current'
+        state:
+            data:
+                -
+                    table: ICT-PDU-MIB::outputTable
+                    value: ICT-PDU-MIB::outputFuseStatus
+                    num_oid: '.1.3.6.1.4.1.39145.10.8.1.4.{{ $index }}'
+                    descr: 'Fuse #{{ $count }}'
+                    entPhysicalIndex: '{{ $index }}'
+                    state_name: outputFuseStatus
+                    states:
+                        - { value: 1, descr: OK, generic: 0 }
+                        - { value: 2, descr: OPEN, generic: 2 }
         voltage:
             data:
                 -
-                    oid: ICT-PDU-MIB::systemVoltage
+                    table: ICT-PDU-MIB::systemVoltage
                     num_oid: '.1.3.6.1.4.1.39145.10.6.{{ $index }}'
                     descr: 'System Voltage'
                     skip_values: 0

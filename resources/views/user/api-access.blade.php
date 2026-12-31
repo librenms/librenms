@@ -4,7 +4,7 @@
 
 @section('content')
 <div class="container-fluid" x-data="apiAccessManager()">
-    <legend>{{ __('API Tokens') }}</legend>
+    @include('user.api-navigation', ['isReferencePage' => false])
 
     @if (session('status'))
         <div class="alert alert-info">{{ session('status') }}</div>
@@ -30,7 +30,7 @@
         </div>
     @endif
 
-    <p class="text-muted">{{ __('Tokens are shown only once when created or reset. Use with the REST API via the X-Auth-Token or Authorization: Bearer <token> header.') }}</p>
+    <p class="text-muted">{{ __('Copy tokens when created or reset. Send Authorization: Bearer <token>. API v0 also accepts X-Auth-Token.') }}</p>
 
     <table class="table table-bordered table-condensed">
         <thead>

@@ -1,11 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\Data\Graphing;
 
 use App\Data\Graphing\GraphInput;
 use LibreNMS\Tests\TestCase;
 
-class GraphInputTest extends TestCase
+final class GraphInputTest extends TestCase
 {
     public function test_it_parses_strict_types(): void
     {

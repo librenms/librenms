@@ -126,6 +126,9 @@ class AlertFault extends DeviceRelatedModel
         ];
     }
 
+    /**
+     * @param  array<string, mixed>  $config
+     */
     public function filterUnreachable(Builder $query, mixed $value, array $config): void
     {
         $this->scopeUnreachable($query, (bool) $value xor ($config['not'] ?? false));

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Interfaces\Data;
 
 interface WriteInterface
@@ -10,7 +12,8 @@ interface WriteInterface
      * metadata known keys:
      *   device      App\Models\Device  non-primary device to write statistics for
      *   metric      App\Data\TimeSeries\MetricIdentity: the identity of a metric, it decides where datastores keep it,
-     *                                                      under the names it had before when datastore.canonical_metrics is off
+     *                                                      under the names it had before when datastore.canonical_metrics is off.
+     *                                                      Its tags and labels replace $tags.
      *   rrd_def     RrdDefinition
      *   rrd_name    array|string: the rrd filename, will be processed with rrd_name()
      *   rrd_oldname array|string: old rrd filename to rename, will be processed with rrd_name()
@@ -18,7 +21,7 @@ interface WriteInterface
      *
      * @param  string  $measurement  Name of this measurement
      * @param  array<string, scalar>  $tags  tags for the data to be able to diffrentiate data sets
-     * @param  array<string, scalar>  $fields  The data to update in an associative array
+     * @param  array<string, scalar|null>  $fields  The data to update in an associative array
      * @param  array<string, mixed>  $meta  additional data for the datastore (such ass rrd_def)
      */
     public function write(string $measurement, array $fields, array $tags = [], array $meta = []): void;

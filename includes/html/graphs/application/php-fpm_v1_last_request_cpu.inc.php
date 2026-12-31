@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 $descr = 'CPU Time %';
 $stat = 'last_request_cpu';
 

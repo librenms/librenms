@@ -3,3 +3,108 @@ modules:
         hardware: NSCRTV-HFCEMS-COMMON-MIB::commonDeviceModelNumber.1
         serial: NSCRTV-HFCEMS-COMMON-MIB::commonDeviceSerialNumber.1
         version: NSCRTV-HFCEMS-COMMON-MIB::commonDeviceVendorInfo.1
+    sensors:
+        temperature:
+            data:
+                -
+                    value: NSCRTV-HFCEMS-OPTICALAMPLIFIER-MIB::oaPumpTemp.1
+                    num_oid: '.1.3.6.1.4.1.17409.1.11.4.1.4.1'
+                    index: oaPumpTemp1
+                    descr: 'Temperature Pump - 1'
+                    divisor: 10
+                    low_limit: NSCRTV-HFCEMS-PROPERTY-MIB::analogAlarmLOLO.13.1.3.6.1.4.1.17409.1.11.4.1.4.1
+                    low_warn_limit: NSCRTV-HFCEMS-PROPERTY-MIB::analogAlarmLO.13.1.3.6.1.4.1.17409.1.11.4.1.4.1
+                    warn_limit: NSCRTV-HFCEMS-PROPERTY-MIB::analogAlarmHI.13.1.3.6.1.4.1.17409.1.11.4.1.4.1
+                    high_limit: NSCRTV-HFCEMS-PROPERTY-MIB::analogAlarmHIHI.13.1.3.6.1.4.1.17409.1.11.4.1.4.1
+                -
+                    value: NSCRTV-HFCEMS-COMMON-MIB::commonDeviceInternalTemperature.1
+                    num_oid: '.1.3.6.1.4.1.17409.1.3.3.2.2.1.12.1'
+                    index: commonDeviceInternalTemperature.1
+                    descr: 'Internal Temp'
+                    low_limit: NSCRTV-HFCEMS-PROPERTY-MIB::analogAlarmLOLO.12.1.3.6.1.4.1.17409.1.3.1.13.0 # commonInternalTemperature.0
+                    low_warn_limit: NSCRTV-HFCEMS-PROPERTY-MIB::analogAlarmLO.12.1.3.6.1.4.1.17409.1.3.1.13.0
+                    warn_limit: NSCRTV-HFCEMS-PROPERTY-MIB::analogAlarmHI.12.1.3.6.1.4.1.17409.1.3.1.13.0
+                    high_limit: NSCRTV-HFCEMS-PROPERTY-MIB::analogAlarmHIHI.12.1.3.6.1.4.1.17409.1.3.1.13.0
+        voltage:
+            data:
+                -
+                    value: NSCRTV-HFCEMS-OPTICALAMPLIFIER-MIB::oaDCPowerVoltage.1
+                    num_oid: '.1.3.6.1.4.1.17409.1.11.7.1.2.1'
+                    index: oaDCPowerVoltage1
+                    descr: 'DC +5V - 1'
+                    divisor: 10
+                    low_limit: NSCRTV-HFCEMS-PROPERTY-MIB::analogAlarmLOLO.13.1.3.6.1.4.1.17409.1.11.7.1.2.1
+                    low_warn_limit: NSCRTV-HFCEMS-PROPERTY-MIB::analogAlarmLO.13.1.3.6.1.4.1.17409.1.11.7.1.2.1
+                    warn_limit: NSCRTV-HFCEMS-PROPERTY-MIB::analogAlarmHI.13.1.3.6.1.4.1.17409.1.11.7.1.2.1
+                    high_limit: NSCRTV-HFCEMS-PROPERTY-MIB::analogAlarmHIHI.13.1.3.6.1.4.1.17409.1.11.7.1.2.1
+        current:
+            data:
+                -
+                    value: NSCRTV-HFCEMS-OPTICALAMPLIFIER-MIB::oaPumpBIAS.1
+                    num_oid: '.1.3.6.1.4.1.17409.1.11.4.1.2.1'
+                    index: oaPumpBIAS1
+                    descr: 'BIAS Pump - 1'
+                    divisor: 1000
+                    low_limit: NSCRTV-HFCEMS-PROPERTY-MIB::analogAlarmLOLO.13.1.3.6.1.4.1.17409.1.11.4.1.2.1
+                    low_warn_limit: NSCRTV-HFCEMS-PROPERTY-MIB::analogAlarmLO.13.1.3.6.1.4.1.17409.1.11.4.1.2.1
+                    warn_limit: NSCRTV-HFCEMS-PROPERTY-MIB::analogAlarmHI.13.1.3.6.1.4.1.17409.1.11.4.1.2.1
+                    high_limit: NSCRTV-HFCEMS-PROPERTY-MIB::analogAlarmHIHI.13.1.3.6.1.4.1.17409.1.11.4.1.2.1
+                -
+                    value: NSCRTV-HFCEMS-OPTICALAMPLIFIER-MIB::oaPumpBIAS.2
+                    num_oid: '.1.3.6.1.4.1.17409.1.11.4.1.2.2'
+                    index: oaPumpBIAS2
+                    descr: 'BIAS Pump - 2'
+                    divisor: 1000
+                    low_limit: NSCRTV-HFCEMS-PROPERTY-MIB::analogAlarmLOLO.13.1.3.6.1.4.1.17409.1.11.4.1.2.2
+                    low_warn_limit: NSCRTV-HFCEMS-PROPERTY-MIB::analogAlarmLO.13.1.3.6.1.4.1.17409.1.11.4.1.2.2
+                    warn_limit: NSCRTV-HFCEMS-PROPERTY-MIB::analogAlarmHI.13.1.3.6.1.4.1.17409.1.11.4.1.2.2
+                    high_limit: NSCRTV-HFCEMS-PROPERTY-MIB::analogAlarmHIHI.13.1.3.6.1.4.1.17409.1.11.4.1.2.2
+                -
+                    value: NSCRTV-HFCEMS-OPTICALAMPLIFIER-MIB::oaPumpTEC.1
+                    num_oid: '.1.3.6.1.4.1.17409.1.11.4.1.3.1'
+                    index: oaPumpTEC1
+                    descr: 'TEC Pump - 1'
+                    divisor: 100
+                    low_limit: NSCRTV-HFCEMS-PROPERTY-MIB::analogAlarmLOLO.13.1.3.6.1.4.1.17409.1.11.4.1.3.1
+                    low_warn_limit: NSCRTV-HFCEMS-PROPERTY-MIB::analogAlarmLO.13.1.3.6.1.4.1.17409.1.11.4.1.3.1
+                    warn_limit: NSCRTV-HFCEMS-PROPERTY-MIB::analogAlarmHI.13.1.3.6.1.4.1.17409.1.11.4.1.3.1
+                    high_limit: NSCRTV-HFCEMS-PROPERTY-MIB::analogAlarmHIHI.13.1.3.6.1.4.1.17409.1.11.4.1.3.1
+        dbm:
+            data:
+                -
+                    value: NSCRTV-HFCEMS-OPTICALAMPLIFIER-MIB::oaOutputOpticalPower.0
+                    num_oid: '.1.3.6.1.4.1.17409.1.11.2.0'
+                    index: oaOutputOpticalPower.0
+                    descr: 'Per Output Power'
+                    divisor: 10
+                    low_limit: NSCRTV-HFCEMS-PROPERTY-MIB::analogAlarmLOLO.11.1.3.6.1.4.1.17409.1.11.2.0
+                    low_warn_limit: NSCRTV-HFCEMS-PROPERTY-MIB::analogAlarmLO.11.1.3.6.1.4.1.17409.1.11.2.0
+                    warn_limit: NSCRTV-HFCEMS-PROPERTY-MIB::analogAlarmHI.11.1.3.6.1.4.1.17409.1.11.2.0
+                    high_limit: NSCRTV-HFCEMS-PROPERTY-MIB::analogAlarmHIHI.11.1.3.6.1.4.1.17409.1.11.2.0
+                -
+                    value: NSCRTV-HFCEMS-OPTICALAMPLIFIER-MIB::oaInputOpticalPower.0
+                    num_oid: '.1.3.6.1.4.1.17409.1.11.3.0'
+                    index: oaInputOpticalPower.0
+                    descr: 'Input Power'
+                    divisor: 10
+                    low_limit: NSCRTV-HFCEMS-PROPERTY-MIB::analogAlarmLOLO.11.1.3.6.1.4.1.17409.1.11.3.0
+                    low_warn_limit: NSCRTV-HFCEMS-PROPERTY-MIB::analogAlarmLO.11.1.3.6.1.4.1.17409.1.11.3.0
+                    warn_limit: NSCRTV-HFCEMS-PROPERTY-MIB::analogAlarmHI.11.1.3.6.1.4.1.17409.1.11.3.0
+                    high_limit: NSCRTV-HFCEMS-PROPERTY-MIB::analogAlarmHIHI.11.1.3.6.1.4.1.17409.1.11.3.0
+        state:
+            data:
+                -
+                    value: '.1.3.6.1.4.1.17409.1.1.2.1.4.11.1.3.6.1.4.1.17409.1.11.100.0.2'
+                    index: PowerSupplyState1
+                    descr: 'Power Supply 1'
+                    state_name: PowerSupplyState
+                    states: &power_supply_states
+                        - { value: 1, descr: normal, generic: 0 }
+                        - { value: 7, descr: warning, generic: 1 }
+                        - { value: 6, descr: critical, generic: 2 }
+                -
+                    value: '.1.3.6.1.4.1.17409.1.1.2.1.4.11.1.3.6.1.4.1.17409.1.11.101.0.2'
+                    index: PowerSupplyState2
+                    descr: 'Power Supply 2'
+                    state_name: PowerSupplyState
+                    states: *power_supply_states

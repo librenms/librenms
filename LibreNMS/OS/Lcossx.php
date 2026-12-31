@@ -87,7 +87,7 @@ class Lcossx extends OS implements ProcessorDiscovery, ProcessorPolling
     public function pollProcessors(Collection $processors): Collection
     {
         $data = snmpwalk_array_num($this->getDeviceArray(), $this->procOid);
-        if (get_debug_type($data) != 'array') {
+        if (get_debug_type($data) !== 'array') {
             return $processors; // usage stays null
         }
 

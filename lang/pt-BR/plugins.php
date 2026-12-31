@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'settings_page' => 'Configurações do :plugin',
     'admin_page' => 'Administração de Plugins',

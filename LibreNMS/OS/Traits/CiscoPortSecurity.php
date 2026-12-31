@@ -45,7 +45,7 @@ trait CiscoPortSecurity
             'CISCO-PORT-SECURITY-MIB::cpsIfViolationCount',
             'CISCO-PORT-SECURITY-MIB::cpsIfSecureLastMacAddress',
             'CISCO-PORT-SECURITY-MIB::cpsIfStickyEnable',
-        ])->mapTable(function ($snmp, $ifIndex) use ($os) {
+        ])->mapTable(function ($snmp, $ifIndex) use ($os): ?PortSecurity {
             if (! array_key_exists('CISCO-PORT-SECURITY-MIB::cpsIfPortSecurityEnable', $snmp)) {
                 return null;
             }

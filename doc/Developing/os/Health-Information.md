@@ -50,8 +50,10 @@ therefore do not need PHP knowledge.
 
 All the YAML files are in `resources/definitions/os_discovery/$os.yaml`.
 You can use scalar values in the sensors module instead of only tables.
-For SNMP tables, give the table in `oid:` and the column in `value:`.
-For scalar sensors, give the scalar OID in `oid:` and omit `value:`.
+For SNMP tables, give the table in `table:` and the column in `value:`.
+For scalar sensors, omit `table:` and give the scalar OID (including its
+instance suffix, such as `.0`, or a numeric OID) in `value:`. Scalar
+sensors are fetched in batched SNMP `get` requests instead of being walked.
 
 The example below shows a table-based sensor for netbotz:
 
@@ -63,7 +65,7 @@ modules:
         airflow:
             data:
                 -
-                    oid: NETBOTZV2-MIB::airFlowSensorTable
+                    table: NETBOTZV2-MIB::airFlowSensorTable
                     value: NETBOTZV2-MIB::airFlowSensorValue
                     skip_value_lt: 0
                     divisor: 10
@@ -72,7 +74,7 @@ modules:
                     index: 'airFlowSensorValue.{{ $index }}'
 ```
 
-The example below shows a scalar sensor:
+The example below shows scalar sensors (textual and numeric):
 
 ```yaml
 modules:
@@ -80,14 +82,18 @@ modules:
         temperature:
             data:
                 -
-                    oid: ACME-SYSTEM-MIB::acmeChassisTemp.0
+                    value: ACME-SYSTEM-MIB::acmeChassisTemp.0
                     num_oid: '.1.3.6.1.4.1.99999.3.2.0'
                     descr: 'Chassis Temperature'
+                -
+                    value: '.1.3.6.1.4.1.99999.3.3.0'
+                    index: 'intake'
+                    descr: 'Intake Temperature'
 ```
 
-Always prefer textual OIDs over numeric OIDs in discovery files. The
-sensors module only supports textual OIDs for `oid:` and `value:`. Never
-use numeric OIDs for `oid:` or `value:`.
+Prefer textual OIDs over numeric OIDs when a MIB is available. For scalar
+sensors, numeric OIDs are also supported in `value:` (and `num_oid:` may
+be omitted since `value:` is already numeric).
 
 Avoid using `options:` at the class level. Define settings explicitly on each
 sensor entry under `data:`. It is better to be explicit.
@@ -97,20 +103,23 @@ sensor entry under `data:`. It is better to be explicit.
 This example defines only the airflow sensor. These options are
 available:
 
-- `oid` (required): the name of the table for the SNMP walk, with the
-  MIB name in front. An example is `NETBOTZV2-MIB::airFlowSensorTable`.
-  Do not use `*Entry` names; use `*Table` instead. For scalar sensors,
-  provide the scalar OID. The sensors module only supports textual OIDs.
-- `value` (optional): the key of the value in the table, with the MIB
-  name in front. An example is `NETBOTZV2-MIB::airFlowSensorValue`.
-  If the sensors use an SNMP table, `oid` must be the table, and `value`
-  must be the column in that table. Omit this option if `value` matches
-  `oid` (such as for scalar sensors). Without this option, LibreNMS uses `oid`.
-  The sensors module only supports textual OIDs.
-- `num_oid` (required for pull requests): the numeric OID of `value`.
-  Without this option, the discovery process calculates it. A pull
-  request still needs this parameter. It usually holds `{{ $index }}`.
-the string to the equivalent OID representation.
+- `table` (required for table sensors, omitted for scalar sensors): the name
+  of the table for the SNMP walk, with the MIB name in front. An example is
+  `NETBOTZV2-MIB::airFlowSensorTable`. Do not use `*Entry` names; use
+  `*Table` instead. Omit `table:` for scalar sensors so LibreNMS fetches them
+  with batched `get` requests instead of walking.
+- `value` (required for scalar sensors, optional for table sensors): for a
+  table sensor, the column in that table with the MIB name in front (for
+  example, `NETBOTZV2-MIB::airFlowSensorValue`); without this option,
+  LibreNMS uses `table`. For a scalar sensor (no `table:`), the scalar OID to
+  fetch via `get`, either textual with instance suffix (for example,
+  `ACME-SYSTEM-MIB::acmeChassisTemp.0`) or numeric (for example,
+  `.1.3.6.1.4.1.99999.3.2.0`).
+- `num_oid` (required for pull requests, except scalar sensors with a
+  numeric `value:`): the numeric OID of `value`. Without this option, the
+  discovery process calculates it (or reuses `value:` directly when `value:`
+  is numeric). For table sensors, it holds `{{ $index }}`. For scalar
+  sensors, it is a fixed numeric OID such as `.1.3.6.1.4.1.99999.3.2.0`.
 - `divisor` (optional): the divisor of the returned `value`.
 - `multiplier` (optional): the multiplier of the returned `value`.
 - `low_limit` (optional): the critical low threshold of `value`, for
@@ -129,6 +138,9 @@ the string to the equivalent OID representation.
   values of the limits from an OID. With the value true, LibreNMS skips
   the divisor and the multiplier for the `_limit` values. It still
   applies `user_func` to the `_limit` values
+- `sensor_type` (optional): replaces the OS name as the sensor type. Only
+  use it to match sensors moved from legacy PHP discovery, so they keep
+  their history.
 - `descr` (required): the visible label of this sensor. It is a key in
   the table or a fixed string. It can hold `{{ index }}`.
 - `group` (optional): it groups the sensors in the web interface under
@@ -214,14 +226,14 @@ sensors:
                         - Stulz-WIB8000-MIB::unitsettingName
         data:
             -
-                oid: Stulz-WIB8000-MIB::unitTemperature
+                table: Stulz-WIB8000-MIB::unitTemperature
                 value: Stulz-WIB8000-MIB::unitTemperature
                 num_oid: '.1.3.6.1.4.1.29462.10.2.1.1.1.1.1.1.1.1170.{{ $index }}'
                 index: 'unitTemperature.{{ $index }}'
                 descr: 'Unit {{ Stulz-WIB8000-MIB::unitsettingName:0-1 }} temp'
                 divisor: 10
             -
-                oid: Stulz-WIB8000-MIB::unitSupplyAirTemperature
+                table: Stulz-WIB8000-MIB::unitSupplyAirTemperature
                 value: Stulz-WIB8000-MIB::unitSupplyAirTemperature
                 num_oid: '.1.3.6.1.4.1.29462.10.2.1.1.1.1.1.1.1.1193.{{ $index }}'
                 index: 'unitSupplyAirTemperature.{{ $index }}'
@@ -326,7 +338,7 @@ Example:
                             - ENTITY-MIB::entPhysicalName
             data:
                 -
-                    oid: HUAWEI-ENTITY-EXTENT-MIB::hwOpticalModuleInfoTable
+                    table: HUAWEI-ENTITY-EXTENT-MIB::hwOpticalModuleInfoTable
                     value: HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalTemperature
                     descr: '{{ ENTITY-MIB::entPhysicalName }}'
                     index: '{{ $index }}'
@@ -346,25 +358,105 @@ PHP class of the OS, `LibreNMS/OS/$Os.php`. Use YAML where YAML is
 possible. We usually reject PHP discovery in that case, because PHP
 causes more problems later.
 
-The sensors module gets the sensors from `discoverSensors()` of the OS.
-It discovers, in this order:
+The sensors module discovers all sensor classes, or only those of
+`-m sensors/<class>`, such as `-m sensors/dbm,sensors/temperature`.
+The OS discovers, in this order:
 
-1. ENTITY-SENSOR-MIB sensors (`discoverEntitySensors()`).
-   Shared\Cisco adds CISCO-ENTITY-SENSOR-MIB sensors, they replace the
-   ENTITY-SENSOR-MIB sensors of the same entity.
-2. The sensors of the OS code, `discoverOsSensors()`. OS that run on
-   servers (Unix, Windows, VMware ESXi) use the `ServerHardware` trait,
-   it adds the sensors of the Dell OpenManage, HP Insight or Supermicro
-   SuperDoctor agent that answers.
-3. UPS-MIB sensors when the OS has the `rfc1628_compat` setting.
-4. The YAML sensors.
+1. The sensors of the methods with the `DiscoversSensors` attribute,
+   those of parent classes and traits first. Every OS has:
+   - ENTITY-SENSOR-MIB sensors (`discoverEntitySensors()`). OS that use
+     the `CiscoEntitySensorMib` trait add CISCO-ENTITY-SENSOR-MIB
+     sensors, they replace the ENTITY-SENSOR-MIB sensors of the same
+     entity.
+   - UPS-MIB sensors when the OS has the `rfc1628_compat` setting.
+   - LM-SENSORS-MIB sensors of the Net-SNMP agent when the OS has the
+     `sensors.sources.lm-sensors` setting.
+
+   OS that run on servers (Unix, Windows, VMware ESXi) use the
+   `ServerHardware` trait, it adds the sensors of the Dell OpenManage,
+   HP Insight or Supermicro SuperDoctor agent that answers.
+2. The YAML sensors.
 
 A sensor replaces earlier sensors of the same class, type and index.
 
-To add sensors, override `discoverOsSensors()` and return a Collection
-of `App\Models\Sensor` models. Include the sensors of the parent class,
-the OS may extend a group class with sensors of its own. The
-attributes of a sensor are:
+To add sensors, add a protected method to the OS class that returns a
+Collection of `App\Models\Sensor` models. Its `#[DiscoversSensors(...)]`
+attribute names the source and lists the sensor classes it returns.
+The method only runs when one of its classes is discovered, and sensors
+of classes the attribute does not list are dropped. Walk a table that has sensors of
+several classes once, in one method that lists all of them. The name of
+the method is free, name it after what it discovers. Methods of a
+parent class and its traits run too, you do not need to call them.
+
+```php
+#[DiscoversSensors('health', SensorType::Fanspeed, SensorType::Temperature)]
+protected function discoverHealthSensors(): Collection
+```
+
+The source is a short name for what the method discovers, unique in the
+OS. Its sensors are tagged with it (`sensor_source`). An override of a
+method keeps the source and classes of its attribute, unless it has an
+attribute of its own. Follow the rules of
+[When sensors are kept or removed](#when-sensors-are-kept-or-removed).
+
+#### When sensors are kept or removed
+
+Discovery replaces the sensors of each discovered class with the
+sensors the sources return. A sensor that a source no longer returns is
+removed, with its history and its settings, so a source must only leave
+out a sensor when the device says the sensor is gone.
+
+Sensors are removed when:
+
+- The source ran and the device answered its queries without the
+  sensor. An empty table, or `No Such Object` for a MIB the device does
+  not support, is an answer: the device has no such sensor.
+- The sensor class is disabled with `disabled_sensors` or
+  `disabled_sensors_regex`.
+- The polling method of the sensor is removed from the device.
+
+Sensors are kept when:
+
+- Their class is not discovered, such as the other classes with
+  `-m sensors/<class>`.
+- The polling method is not available, the device did not answer its
+  check. IPMI and unix agent sensors are also kept when the tool reports
+  no sensors.
+- Their source throws. A query that was not answered (a timeout or an
+  authentication failure) means the data may be partial, other
+  exceptions are bugs. Only the sensors of that source are kept, the
+  other sources are still discovered. Sensors discovered before sensors
+  had a source are kept when a source of their class throws.
+
+The rules for a source:
+
+- Call `throwIfConnectionError()` on the queries that decide which
+  sensors exist and how they are identified and read: the tables whose
+  rows become sensors, the checks that choose between products, agents
+  or MIBs, and the values of the index, type, oid or divisor. Helper
+  methods and hooks the source calls follow the same rule. A walk that
+  times out partway returns partial data, the check catches it too.
+- Do not check the queries that only add details, such as descriptions,
+  names, groups, limits or the current value. When they are not
+  answered, the sensors are discovered without the detail until the
+  next discovery, instead of keeping all the sensors of the source
+  unchanged.
+- A query for a MIB the device does not support is answered without
+  data and never throws, so a source can try several MIBs. Return no
+  sensors for an answer without data, otherwise the sensors are never
+  removed.
+- Do not catch exceptions in a source, discovery handles them.
+- A source is kept or updated as a whole. Put tables that give
+  independent sensors in separate sources when one of them should not
+  hold back the others.
+
+The YAML walks are checked. The legacy includes use the old snmp
+functions, which return no data when the device does not answer, and
+cannot tell which queries matter: any query of the includes that is not
+answered keeps all the legacy sensors. Converting an include to a
+source method fixes that.
+
+The attributes of a sensor are:
 
 - `sensor_class` = required. The sensor class from the table above, such
   as humidity.
@@ -457,14 +549,15 @@ statistics of CM-PERFORMANCE-MIB. It adds the code to the OS class,
 `LibreNMS/OS/AdvaFsp150.php`:
 
 ```php
-protected function discoverOsSensors(): Collection
+#[DiscoversSensors('optical-power', SensorType::Dbm)]
+protected function discoverOpticalPowerSensors(): Collection
 {
-    $sensors = parent::discoverOsSensors();
+    $sensors = new Collection;
     $data = SnmpQuery::walk([
         'CM-FACILITY-MIB::cmEthernetTrafficPortTable',
         'CM-PERFORMANCE-MIB::cmEthernetTrafficPortStatsOPT',
         'CM-PERFORMANCE-MIB::cmEthernetTrafficPortStatsOPR',
-    ])->valuesByIndex();
+    ])->throwIfConnectionError()->valuesByIndex();
 
     foreach ($data as $index => $entry) {
         if (($entry['CM-FACILITY-MIB::cmEthernetTrafficPortMediaType'] ?? null) != 'fiber') {
@@ -519,7 +612,10 @@ port. The sensor graphs then also appear on the page of that port, and
 not only on the Health page.
 
 To test the code, run the discovery manually with
-`lnms device:discover $device_id -m sensors`. The flag `-vv` shows the
+`lnms device:discover $device_id -m sensors`. To discover only some
+classes, add them to the module, for example
+`-m sensors/dbm,sensors/temperature`. The sensors of the other classes
+are not changed. The flag `-vv` shows the
 debug output. The flag `-vvv` shows the unredacted debug output. 
 
 The output under `#### Load discovery module sensors ####` holds a list of the

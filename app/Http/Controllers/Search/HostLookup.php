@@ -45,7 +45,7 @@ use LibreNMS\Util\IP;
 use LibreNMS\Util\IPv4;
 use LibreNMS\Util\IPv6;
 
-class HostLookup
+readonly class HostLookup
 {
     /** Entries further apart than this are old data */
     private const int STALE_AFTER_SECONDS = 86400;
@@ -53,7 +53,7 @@ class HostLookup
     /** Keeps a MAC with a huge number of addresses in check, scaled so hosts in a batch don't take each other's share */
     private const int MAX_ENTRIES_PER_HOST = 2000;
 
-    public function __construct(private readonly User $user)
+    public function __construct(private User $user)
     {
     }
 
@@ -78,10 +78,10 @@ class HostLookup
 
         $interfaces = new SubnetLookup($this->user)->portsWithIps($allIps);
         $devices = Device::hasAccess($this->user)->whereIn('ip', $allIps->map(fn (IP $ip) => $ip->packed()))->get()
-            ->keyBy(fn (Device $device) => (string) IP::parse((string) $device->ip, true)?->compressed());
+            ->keyBy(fn (Device $device): string => (string) IP::parse((string) $device->ip, true)?->compressed());
 
         $macs = $allMacs->merge($entries->pluck('mac'))
-            ->merge($interfaces->map(fn (Port $port) => (string) $port->getRawOriginal('ifPhysAddress'))->values())
+            ->merge($interfaces->map(fn (Port $port): string => (string) $port->getRawOriginal('ifPhysAddress'))->values())
             ->unique()->diff(HostListQuery::JUNK_MACS)->values();
         $locations = $this->fdbLocations($macs)->groupBy('mac');
         $owners = Port::hasAccess($this->user)->isNotDeleted()->with('device')->whereIn('ifPhysAddress', $macs)->get()

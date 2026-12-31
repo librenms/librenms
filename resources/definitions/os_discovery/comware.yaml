@@ -1,13 +1,15 @@
 modules:
     os:
-        sysDescr_regex: '/Version (?<version>[0-9.]+).*(Release|ESS) (?<features>[R0-9P]+).*[\n ](HPE |HPE FF |HP |H3C )(?<hardware>.*)[\r ][\n ]/'
+        sysDescr_regex:
+            - '/Version (?<version>[0-9.]+).*(Release|ESS) (?<features>[R0-9P]+).*[\n ](HPE |HPE FF |HP |H3C )(?<hardware>.*)[\r ][\n ]/'
+            - '/^(HPE |HP |H3C )?(?<hardware>((?!Comware ).)+?) Software Version (?<version>[0-9.]+),? (Release|ESS) (?<features>[R0-9P]+)/'
     processors:
         additional_oids:
             oids:
                 - ENTITY-MIB::entPhysicalName
         data:
             -
-                oid: HH3C-ENTITY-EXT-MIB::hh3cEntityExtCpuUsage
+                table: HH3C-ENTITY-EXT-MIB::hh3cEntityExtCpuUsage
                 num_oid: '.1.3.6.1.4.1.25506.2.6.1.1.1.1.6.{{ $index }}'
                 descr: '{{ ENTITY-MIB::entPhysicalName }}'
                 skip_values: 0
@@ -21,7 +23,7 @@ modules:
         state:
             data:
                 -
-                    oid: HH3C-LswDEVM-MIB::hh3cdevMFanStatusTable
+                    table: HH3C-LswDEVM-MIB::hh3cdevMFanStatusTable
                     value: HH3C-LswDEVM-MIB::hh3cDevMFanStatus
                     state_name: 'hh3cdevMFanStatusTable'
                     num_oid: '.1.3.6.1.4.1.25506.8.35.9.1.1.1.2.{{ $index }}'
@@ -33,7 +35,7 @@ modules:
                         - { value: 3, descr: not-install, generic: 3 }
                         - { value: 4, descr: unsupport, generic: 1 }
                 -
-                    oid: HH3C-LswDEVM-MIB::hh3cdevMPowerStatusTable
+                    table: HH3C-LswDEVM-MIB::hh3cdevMPowerStatusTable
                     value: HH3C-LswDEVM-MIB::hh3cDevMPowerStatus
                     state_name: 'hh3cdevMPowerStatusTable'
                     num_oid: '.1.3.6.1.4.1.25506.8.35.9.1.2.1.2.{{ $index }}'
@@ -44,13 +46,74 @@ modules:
                         - { value: 2, descr: deactive, generic: 2 }
                         - { value: 3, descr: not-install, generic: 3 }
                         - { value: 4, descr: unsupport, generic: 1 }
+                -
+                    table: HH3C-DOT11-APMT-MIB::hh3cDot11APOperationStatus
+                    state_name: hh3cDot11APOperationStatus
+                    num_oid: '.1.3.6.1.4.1.25506.2.75.2.1.1.1.4.{{ $index }}'
+                    descr: 'H3C Wireless AP {{ $index }}'
+                    index: 'h3cApStatus.{{ $index }}'
+                    states:
+                        - { value: 1, descr: joining, generic: 1 }
+                        - { value: 2, descr: join-confirmation, generic: 1 }
+                        - { value: 3, descr: downloading, generic: 1 }
+                        - { value: 4, descr: configuring, generic: 1 }
+                        - { value: 5, descr: running, generic: 0 }
         power:
             data:
                 -
-                    oid: HH3C-ENTITY-EXT-MIB::hh3cEntityExtPowerEntry
+                    table: HH3C-ENTITY-EXT-MIB::hh3cEntityExtPowerEntry
                     value: HH3C-ENTITY-EXT-MIB::hh3cEntityExtCurrentPower
                     num_oid: '.1.3.6.1.4.1.25506.2.6.1.3.1.1.3.{{ $index }}'
                     descr: '{{ ENTITY-MIB::entPhysicalName }} Power Usage'
                     index: 'hh3cEntityExtCurrentPower.{{ $index }}'
                     divisor: 1000
                     skip_values: 0
+        temperature:
+            data:
+                -
+                    table: HH3C-ENTITY-EXT-MIB::hh3cEntityExtTemperature
+                    num_oid: '.1.3.6.1.4.1.25506.2.6.1.1.1.1.12.{{ $index }}'
+                    descr: '{{ ENTITY-MIB::entPhysicalName }}'
+                    index: 'temp-{{ $index }}'
+                    entPhysicalIndex: '{{ $index }}'
+                    high_limit: HH3C-ENTITY-EXT-MIB::hh3cEntityExtTemperatureThreshold
+                    skip_values:
+                        -
+                            oid: HH3C-ENTITY-EXT-MIB::hh3cEntityExtTemperature
+                            op: '='
+                            value: 65535
+                        -
+                            oid: HH3C-ENTITY-EXT-MIB::hh3cEntityExtTemperatureThreshold
+                            op: '='
+                            value: 65535 # no threshold
+                        -
+                            oid: ENTITY-MIB::entPhysicalClass
+                            op: 'not_in_array'
+                            value: [8, 9] # sensor, module
+                        -
+                            oid: ENTITY-MIB::entPhysicalName
+                            op: '='
+                            value: ''
+                -
+                    table: HH3C-ENTITY-EXT-MIB::hh3cEntityExtTemperature
+                    num_oid: '.1.3.6.1.4.1.25506.2.6.1.1.1.1.12.{{ $index }}'
+                    descr: '{{ ENTITY-MIB::entPhysicalName }}'
+                    index: 'temp-{{ $index }}'
+                    entPhysicalIndex: '{{ $index }}'
+                    skip_values:
+                        -
+                            oid: HH3C-ENTITY-EXT-MIB::hh3cEntityExtTemperature
+                            op: '='
+                            value: 65535
+                        -
+                            oid: HH3C-ENTITY-EXT-MIB::hh3cEntityExtTemperatureThreshold
+                            op: '!='
+                            value: 65535 # no threshold
+                        -
+                            oid: ENTITY-MIB::entPhysicalClass
+                            op: 'not_in_array'
+                            value: [8, 9] # sensor, module
+                        -
+                            oid: ENTITY-MIB::entPhysicalName
+                            op: '='
+                            value: ''

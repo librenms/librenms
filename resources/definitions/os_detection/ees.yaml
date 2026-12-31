@@ -12,3 +12,4 @@ discovery:
   - sysDescr:
       - 'Linux ES_Controller'
       - 'Linux AT9263'
+      - 'uCOS ENP_SCUP'

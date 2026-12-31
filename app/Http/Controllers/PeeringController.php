@@ -33,7 +33,7 @@ class PeeringController extends Controller
             ->distinct()
             ->orderBy('bgpLocalAs')
             ->pluck('bgpLocalAs')
-            ->mapWithKeys(fn ($asn) => [(int) $asn => AutonomousSystem::get($asn)->name()]);
+            ->mapWithKeys(fn ($asn): array => [(int) $asn => AutonomousSystem::get($asn)->name()]);
 
         $cached = PeeringdbIx::min('timestamp');
 

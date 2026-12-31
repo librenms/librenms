@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\OS;
 
 use LibreNMS\Device\WirelessSensor;
@@ -12,7 +14,10 @@ use LibreNMS\OS;
 
 class HorizonDuo extends OS implements WirelessSnrDiscovery, WirelessPowerDiscovery, WirelessRssiDiscovery, WirelessErrorsDiscovery
 {
-    public function discoverWirelessSnr()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessSnr(): array
     {
         $oid = '.1.3.6.1.4.1.7262.2.3.5.2.2.1.9.1';
 
@@ -21,7 +26,10 @@ class HorizonDuo extends OS implements WirelessSnrDiscovery, WirelessPowerDiscov
         ];
     }
 
-    public function discoverWirelessPower()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessPower(): array
     {
         $oid = '.1.3.6.1.4.1.7262.2.3.5.4.1.1.10.1';
 
@@ -30,7 +38,10 @@ class HorizonDuo extends OS implements WirelessSnrDiscovery, WirelessPowerDiscov
         ];
     }
 
-    public function discoverWirelessRssi()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessRssi(): array
     {
         $oid = '.1.3.6.1.4.1.7262.2.3.5.2.2.1.4.1';
 
@@ -39,7 +50,10 @@ class HorizonDuo extends OS implements WirelessSnrDiscovery, WirelessPowerDiscov
         ];
     }
 
-    public function discoverWirelessErrors()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessErrors(): array
     {
         $oid = '.1.3.6.1.4.1.7262.2.3.5.2.3.1.4.1';
 

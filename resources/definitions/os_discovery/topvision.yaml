@@ -10,14 +10,14 @@ modules:
         frequency:
             data:
                 -
-                    oid: DOCS-IF-MIB::docsIfUpstreamChannelTable
+                    table: DOCS-IF-MIB::docsIfUpstreamChannelTable
                     value: DOCS-IF-MIB::docsIfUpChannelFrequency
                     num_oid: '.1.3.6.1.2.1.10.127.1.1.2.1.2.{{ $index }}'
                     descr: Upstream Channel {{ DOCS-IF-MIB::docsIfUpChannelId }}
         snr:
             data:
                 -
-                    oid: DOCS-IF-MIB::docsIfSignalQualityTable
+                    table: DOCS-IF-MIB::docsIfSignalQualityTable
                     value: DOCS-IF-MIB::docsIfSigQSignalNoise
                     divisor: 10
                     num_oid: '.1.3.6.1.2.1.10.127.1.1.4.1.5.{{ $index }}'

@@ -6,7 +6,7 @@ modules:
         state:
             data:
                 -
-                    oid: WTI-POWER-MIB::plugTable
+                    table: WTI-POWER-MIB::plugTable
                     value: WTI-POWER-MIB::plugStatus
                     num_oid: '.1.3.6.1.4.1.2634.3.100.200.1.3.{{ $index }}'
                     state_name: plugTable
@@ -20,14 +20,14 @@ modules:
         temperature:
             data:
                 -
-                    oid: WTI-POWER-MIB::environmentUnitTemperature
+                    table: WTI-POWER-MIB::environmentUnitTemperature
                     num_oid: '.1.3.6.1.4.1.2634.3.200.10.1.3.{{ $index }}'
                     index: 'environmentUnitTemperature.{{ $index }}'
                     descr: 'Unit temperature'
         voltage:
             data:
                 -
-                    oid: WTI-POWER-MIB::environmentUnitVoltageA
+                    table: WTI-POWER-MIB::environmentUnitVoltageA
                     num_oid: '.1.3.6.1.4.1.2634.3.200.10.1.5.{{ $index }}'
                     index: 'environmentUnitVoltageA.{{ $index }}'
                     descr: 'Branch A Voltage'
@@ -37,7 +37,7 @@ modules:
                       op: '=='
                       value: "0"
                 -
-                    oid: WTI-POWER-MIB::environmentUnitVoltageB
+                    table: WTI-POWER-MIB::environmentUnitVoltageB
                     num_oid: '.1.3.6.1.4.1.2634.3.200.10.1.8.{{ $index }}'
                     index: 'environmentUnitVoltageB.{{ $index }}'
                     descr: 'Branch B Voltage'
@@ -47,7 +47,7 @@ modules:
                       op: '=='
                       value: "0"
                 -
-                    oid: WTI-POWER-MIB::environmentUnitVoltageC
+                    table: WTI-POWER-MIB::environmentUnitVoltageC
                     num_oid: '.1.3.6.1.4.1.2634.3.200.10.1.11.{{ $index }}'
                     index: 'environmentUnitVoltageC.{{ $index }}'
                     descr: 'Branch C Voltage'
@@ -57,7 +57,7 @@ modules:
                       op: '=='
                       value: "0"
                 -
-                    oid: WTI-POWER-MIB::environmentUnitVoltageD
+                    table: WTI-POWER-MIB::environmentUnitVoltageD
                     num_oid: '.1.3.6.1.4.1.2634.3.200.10.1.14.{{ $index }}'
                     index: 'environmentUnitVoltageD.{{ $index }}'
                     descr: 'Branch D Voltage'
@@ -69,21 +69,21 @@ modules:
         current:
             data:
                 -
-                    oid: WTI-POWER-MIB::plugTable
+                    table: WTI-POWER-MIB::plugTable
                     value: WTI-POWER-MIB::plugCurrent
                     num_oid: '.1.3.6.1.4.1.2634.3.100.200.1.7.{{ $index }}'
                     index: 'plugCurrent.{{ $index }}'
                     descr: '{{ WTI-POWER-MIB::plugName }} Current'
                     divisor: 10
                 -
-                    oid: WTI-POWER-MIB::environmentTables
+                    table: WTI-POWER-MIB::environmentTables
                     value: WTI-POWER-MIB::environmentSystemTotalCurrent
                     num_oid: '.1.3.6.1.4.1.2634.3.200.60.{{ $index }}'
                     index: 'environmentSystemTotalCurrent.{{ $index }}'
                     descr: 'Total Unit Current'
                     divisor: 10
                 -
-                    oid: WTI-POWER-MIB::environmentTables
+                    table: WTI-POWER-MIB::environmentTables
                     value: WTI-POWER-MIB::environmentBranchATotalCurrent
                     num_oid: '.1.3.6.1.4.1.2634.3.200.20.{{ $index }}'
                     index: 'environmentBranchATotalCurrent.{{ $index }}'
@@ -95,7 +95,7 @@ modules:
                       op: '=='
                       value: "0"
                 -
-                    oid: WTI-POWER-MIB::environmentTables
+                    table: WTI-POWER-MIB::environmentTables
                     value: WTI-POWER-MIB::environmentBranchBTotalCurrent
                     num_oid: '.1.3.6.1.4.1.2634.3.200.40.{{ $index }}'
                     index: 'environmentBranchBTotalCurrent.{{ $index }}'
@@ -107,7 +107,7 @@ modules:
                       op: '=='
                       value: "0"
                 -
-                    oid: WTI-POWER-MIB::environmentTables
+                    table: WTI-POWER-MIB::environmentTables
                     value: WTI-POWER-MIB::environmentBranchCTotalCurrent
                     num_oid: '.1.3.6.1.4.1.2634.3.200.51.{{ $index }}'
                     index: 'environmentBranchCTotalCurrent.{{ $index }}'
@@ -119,7 +119,7 @@ modules:
                       op: '=='
                       value: "0"
                 -
-                    oid: WTI-POWER-MIB::environmentTables
+                    table: WTI-POWER-MIB::environmentTables
                     value: WTI-POWER-MIB::environmentBranchDTotalCurrent
                     num_oid: '.1.3.6.1.4.1.2634.3.200.53.{{ $index }}'
                     index: 'environmentBranchDTotalCurrent.{{ $index }}'
@@ -133,18 +133,18 @@ modules:
         power:
             data:
                 -
-                    oid: WTI-POWER-MIB::plugTable
+                    table: WTI-POWER-MIB::plugTable
                     value: WTI-POWER-MIB::plugPower
                     num_oid: '.1.3.6.1.4.1.2634.3.100.200.1.8.{{ $index }}'
                     index: 'plugPower.{{ $index }}'
                     descr: '{{ WTI-POWER-MIB::plugName }} Power'
                 -
-                    oid: WTI-POWER-MIB::environmentSystemTotalPower
+                    table: WTI-POWER-MIB::environmentSystemTotalPower
                     num_oid: '.1.3.6.1.4.1.2634.3.200.70.{{ $index }}'
                     index: 'environmentSystemTotalPower.{{ $index }}'
                     descr: 'Total Unit Power'
                 -
-                    oid: WTI-POWER-MIB::environmentTables
+                    table: WTI-POWER-MIB::environmentTables
                     value: WTI-POWER-MIB::environmentBranchATotalPower
                     num_oid: '.1.3.6.1.4.1.2634.3.200.30.{{ $index }}'
                     index: 'environmentBranchATotalPower.{{ $index }}'
@@ -155,7 +155,7 @@ modules:
                       op: '=='
                       value: "0"
                 -
-                    oid: WTI-POWER-MIB::environmentTables
+                    table: WTI-POWER-MIB::environmentTables
                     value: WTI-POWER-MIB::environmentBranchBTotalPower
                     num_oid: '.1.3.6.1.4.1.2634.3.200.50.{{ $index }}'
                     index: 'environmentBranchBTotalPower.{{ $index }}'
@@ -166,7 +166,7 @@ modules:
                       op: '=='
                       value: "0"
                 -
-                    oid: WTI-POWER-MIB::environmentTables
+                    table: WTI-POWER-MIB::environmentTables
                     value: WTI-POWER-MIB::environmentBranchCTotalPower
                     num_oid: '.1.3.6.1.4.1.2634.3.200.52.{{ $index }}'
                     index: 'environmentBranchCTotalPower.{{ $index }}'
@@ -177,7 +177,7 @@ modules:
                       op: '=='
                       value: "0"
                 -
-                    oid: WTI-POWER-MIB::environmentTables
+                    table: WTI-POWER-MIB::environmentTables
                     value: WTI-POWER-MIB::environmentBranchDTotalPower
                     num_oid: '.1.3.6.1.4.1.2634.3.200.54.{{ $index }}'
                     index: 'environmentBranchDTotalPower.{{ $index }}'

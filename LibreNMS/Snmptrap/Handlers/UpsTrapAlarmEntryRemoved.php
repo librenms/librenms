@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * UpsTrapAlarmEntryRemoved.php
  *
@@ -33,12 +35,8 @@ class UpsTrapAlarmEntryRemoved extends UpsAlarm implements SnmptrapHandler
     /**
      * Handle snmptrap.
      * Data is pre-parsed and delivered as a Trap.
-     *
-     * @param  Device  $device
-     * @param  Trap  $trap
-     * @return void
      */
-    public function handle(Device $device, Trap $trap)
+    public function handle(Device $device, Trap $trap): void
     {
         $trap->log($this->describe($trap) . ' cleared', Severity::Ok);
     }

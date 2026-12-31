@@ -9,6 +9,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\DB\SyncsModels;
 use LibreNMS\Enum\PollingMethodType;
+use LibreNMS\Exceptions\DataSourceUnavailable;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Discovery\PackagesDiscovery;
 use LibreNMS\Interfaces\Module;
@@ -48,7 +49,7 @@ class Packages implements Module, RemovesMethodData
     /**
      * Packages come from one method: the most preferred enabled method that has packages for this device.
      * Its packages replace those of other methods, so a device using several methods has no duplicates.
-     * If a method is down or times out, keep the existing inventory.
+     * If a method is down or can not read its packages, keep the existing inventory.
      */
     public function discover(OS $os): void
     {
@@ -59,7 +60,13 @@ class Packages implements Module, RemovesMethodData
                 break;
             }
 
-            $packages = $os->dataSource($type, PackagesDiscovery::class)?->discoverPackages() ?? new Collection;
+            try {
+                $packages = $os->dataSource($type, PackagesDiscovery::class)?->discoverPackages() ?? new Collection;
+            } catch (DataSourceUnavailable $e) {
+                Log::warning("{$type->value}: {$e->getMessage()}");
+                break;
+            }
+
             if ($packages->isNotEmpty()) {
                 ModuleModelObserver::observe(Package::class);
                 $this->syncModelsFromMethod($device, 'packages', $type, $packages);
@@ -67,11 +74,6 @@ class Packages implements Module, RemovesMethodData
                 Log::info("{$type->value}: {$packages->count()} packages");
 
                 return;
-            }
-
-            // a timed-out fetch is incomplete, so do not fall back to the next method — keep the existing inventory
-            if ($os->getMethodResults()->result($type)?->stat('timed_out')) {
-                break;
             }
         }
 

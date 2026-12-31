@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /* This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
@@ -23,17 +25,19 @@
 
 namespace LibreNMS\Alert\Transport;
 
+use LibreNMS\Alert\AlertData;
 use LibreNMS\Alert\Transport;
+use LibreNMS\Interfaces\Alert\AlertTransport;
 
-class Signal extends Transport
+class Signal extends Transport implements AlertTransport
 {
-    public function deliverAlert(array $alert_data): bool
+    public function deliver(AlertData $alert_data): bool
     {
         exec(escapeshellarg((string) $this->config['path'])
            . ' --dbus-system send'
            . (($this->config['recipient-type'] == 'group') ? ' -g ' : ' ')
            . escapeshellarg((string) $this->config['recipient'])
-           . ' -m ' . escapeshellarg((string) $alert_data['title']));
+           . ' -m ' . escapeshellarg((string) $alert_data->title));
 
         return true;
     }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * TransceiverDiscovery.php
  *
@@ -31,7 +33,6 @@ use Illuminate\Support\Collection;
 interface TransceiverDiscovery
 {
     /**
-     * Discover transceivers.
      * Distance is in meters.
      *
      * @return Collection<\App\Models\Transceiver>

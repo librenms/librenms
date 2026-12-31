@@ -7,7 +7,7 @@ modules:
         state:
             data:
                 -
-                    oid: DCS-MIB::mpduMpscomTable
+                    table: DCS-MIB::mpduMpscomTable
                     value: DCS-MIB::mpduMpscom2ProductType
                     num_oid: '.1.3.6.1.4.1.13400.3.2.225.1.1.2.{{ $index }}'
                     descr: 'PDU {{ $index }} Type'
@@ -24,7 +24,7 @@ modules:
                         - { descr: 'bitcurrentipmeter',        value: 7, generic: 0 }
                         - { descr: 'bitcurrentipswitch',       value: 1, generic: 0 }
                 -
-                    oid: DCS-MIB::mpduMpscomTable
+                    table: DCS-MIB::mpduMpscomTable
                     value: DCS-MIB::mpduMpscom51CommunicateStatus
                     num_oid: '.1.3.6.1.4.1.13400.3.2.225.1.1.51.{{ $index }}'
                     descr: 'PDU {{ $index }} Status'
@@ -34,7 +34,7 @@ modules:
                         - { descr: 'normal',    value: 0, generic: 0 }
                         - { descr: 'alarm',     value: 1, generic: 2 }
                 -
-                    oid: DCS-MIB::mpduMpscomTable
+                    table: DCS-MIB::mpduMpscomTable
                     value: DCS-MIB::mpduMpscom52Outlet1Status
                     num_oid: '.1.3.6.1.4.1.13400.3.2.225.1.1.52.{{ $index }}'
                     descr: 'PDU {{ $index }} Outlet 01 Status'
@@ -49,7 +49,7 @@ modules:
                       op: '!='
                       value: 1 | 0
                 -
-                    oid: DCS-MIB::mpduMpscomTable
+                    table: DCS-MIB::mpduMpscomTable
                     value: DCS-MIB::mpduMpscom53Outlet2Status
                     num_oid: '.1.3.6.1.4.1.13400.3.2.225.1.1.53.{{ $index }}'
                     descr: 'PDU {{ $index }} Outlet 02 Status'
@@ -64,7 +64,7 @@ modules:
                       op: '!='
                       value: 1 | 0
                 -
-                    oid: DCS-MIB::mpduMpscomTable
+                    table: DCS-MIB::mpduMpscomTable
                     value: DCS-MIB::mpduMpscom54Outlet3Status
                     num_oid: '.1.3.6.1.4.1.13400.3.2.225.1.1.54.{{ $index }}'
                     descr: 'PDU {{ $index }} Outlet 03 Status'
@@ -79,7 +79,7 @@ modules:
                       op: '!='
                       value: 1 | 0
                 -
-                    oid: DCS-MIB::mpduMpscomTable
+                    table: DCS-MIB::mpduMpscomTable
                     value: DCS-MIB::mpduMpscom55Outlet4Status
                     num_oid: '.1.3.6.1.4.1.13400.3.2.225.1.1.55.{{ $index }}'
                     descr: 'PDU {{ $index }} Outlet 04 Status'
@@ -94,7 +94,7 @@ modules:
                       op: '!='
                       value: 1 | 0
                 -
-                    oid: DCS-MIB::mpduMpscomTable
+                    table: DCS-MIB::mpduMpscomTable
                     value: DCS-MIB::mpduMpscom56Outlet5Status
                     num_oid: '.1.3.6.1.4.1.13400.3.2.225.1.1.56.{{ $index }}'
                     descr: 'PDU {{ $index }} Outlet 05 Status'
@@ -109,7 +109,7 @@ modules:
                       op: '!='
                       value: 1 | 0
                 -
-                    oid: DCS-MIB::mpduMpscomTable
+                    table: DCS-MIB::mpduMpscomTable
                     value: DCS-MIB::mpduMpscom57Outlet6Status
                     num_oid: '.1.3.6.1.4.1.13400.3.2.225.1.1.57.{{ $index }}'
                     descr: 'PDU {{ $index }} Outlet 06 Status'
@@ -124,7 +124,7 @@ modules:
                       op: '!='
                       value: 1 | 0
                 -
-                    oid: DCS-MIB::mpduMpscomTable
+                    table: DCS-MIB::mpduMpscomTable
                     value: DCS-MIB::mpduMpscom58Outlet7Status
                     num_oid: '.1.3.6.1.4.1.13400.3.2.225.1.1.58.{{ $index }}'
                     descr: 'PDU {{ $index }} Outlet 07 Status'
@@ -139,7 +139,7 @@ modules:
                       op: '!='
                       value: 1 | 0
                 -
-                    oid: DCS-MIB::mpduMpscomTable
+                    table: DCS-MIB::mpduMpscomTable
                     value: DCS-MIB::mpduMpscom59Outlet8Status
                     num_oid: '.1.3.6.1.4.1.13400.3.2.225.1.1.59.{{ $index }}'
                     descr: 'PDU {{ $index }} Outlet 08 Status'
@@ -154,7 +154,7 @@ modules:
                       op: '!='
                       value: 1 | 0
                 -
-                    oid: DCS-MIB::mpduMpscomTable
+                    table: DCS-MIB::mpduMpscomTable
                     value: DCS-MIB::mpduMpscom60Outlet9Status
                     num_oid: '.1.3.6.1.4.1.13400.3.2.225.1.1.60.{{ $index }}'
                     descr: 'PDU {{ $index }} Outlet 09 Status'
@@ -169,7 +169,7 @@ modules:
                       op: '!='
                       value: 1 | 0
                 -
-                    oid: DCS-MIB::mpduMpscomTable
+                    table: DCS-MIB::mpduMpscomTable
                     value: DCS-MIB::mpduMpscom61Outlet10Status
                     num_oid: '.1.3.6.1.4.1.13400.3.2.225.1.1.61.{{ $index }}'
                     descr: 'PDU {{ $index }} Outlet 10 Status'
@@ -184,7 +184,7 @@ modules:
                       op: '!='
                       value: 1 | 0
                 -
-                    oid: DCS-MIB::mpduMpscomTable
+                    table: DCS-MIB::mpduMpscomTable
                     value: DCS-MIB::mpduMpscom62Outlet11Status
                     num_oid: '.1.3.6.1.4.1.13400.3.2.225.1.1.62.{{ $index }}'
                     descr: 'PDU {{ $index }} Outlet 11 Status'
@@ -199,7 +199,7 @@ modules:
                       op: '!='
                       value: 1 | 0
                 -
-                    oid: DCS-MIB::mpduMpscomTable
+                    table: DCS-MIB::mpduMpscomTable
                     value: DCS-MIB::mpduMpscom63Outlet12Status
                     num_oid: '.1.3.6.1.4.1.13400.3.2.225.1.1.63.{{ $index }}'
                     descr: 'PDU {{ $index }} Outlet 12 Status'
@@ -214,7 +214,7 @@ modules:
                       op: '!='
                       value: 1 | 0
                 -
-                    oid: DCS-MIB::mpduMpscomTable
+                    table: DCS-MIB::mpduMpscomTable
                     value: DCS-MIB::mpduMpscom64Outlet13Status
                     num_oid: '.1.3.6.1.4.1.13400.3.2.225.1.1.64.{{ $index }}'
                     descr: 'PDU {{ $index }} Outlet 13 Status'
@@ -229,7 +229,7 @@ modules:
                       op: '!='
                       value: 1 | 0
                 -
-                    oid: DCS-MIB::mpduMpscomTable
+                    table: DCS-MIB::mpduMpscomTable
                     value: DCS-MIB::mpduMpscom65Outlet14Status
                     num_oid: '.1.3.6.1.4.1.13400.3.2.225.1.1.65.{{ $index }}'
                     descr: 'PDU {{ $index }} Outlet 14 Status'
@@ -244,7 +244,7 @@ modules:
                       op: '!='
                       value: 1 | 0
                 -
-                    oid: DCS-MIB::mpduMpscomTable
+                    table: DCS-MIB::mpduMpscomTable
                     value: DCS-MIB::mpduMpscom66Outlet15Status
                     num_oid: '.1.3.6.1.4.1.13400.3.2.225.1.1.66.{{ $index }}'
                     descr: 'PDU {{ $index }} Outlet 15 Status'
@@ -259,7 +259,7 @@ modules:
                       op: '!='
                       value: 1 | 0
                 -
-                    oid: DCS-MIB::mpduMpscomTable
+                    table: DCS-MIB::mpduMpscomTable
                     value: DCS-MIB::mpduMpscom67Outlet16Status
                     num_oid: '.1.3.6.1.4.1.13400.3.2.225.1.1.67.{{ $index }}'
                     descr: 'PDU {{ $index }} Outlet 16 Status'
@@ -274,7 +274,7 @@ modules:
                       op: '!='
                       value: 1 | 0
                 -
-                    oid: DCS-MIB::mpduMpscomTable
+                    table: DCS-MIB::mpduMpscomTable
                     value: DCS-MIB::mpduMpscom68Outlet17Status
                     num_oid: '.1.3.6.1.4.1.13400.3.2.225.1.1.68.{{ $index }}'
                     descr: 'PDU {{ $index }} Outlet 17 Status'
@@ -289,7 +289,7 @@ modules:
                       op: '!='
                       value: 1 | 0
                 -
-                    oid: DCS-MIB::mpduMpscomTable
+                    table: DCS-MIB::mpduMpscomTable
                     value: DCS-MIB::mpduMpscom69Outlet18Status
                     num_oid: '.1.3.6.1.4.1.13400.3.2.225.1.1.69.{{ $index }}'
                     descr: 'PDU {{ $index }} Outlet 18 Status'
@@ -304,7 +304,7 @@ modules:
                       op: '!='
                       value: 1 | 0
                 -
-                    oid: DCS-MIB::mpduMpscomTable
+                    table: DCS-MIB::mpduMpscomTable
                     value: DCS-MIB::mpduMpscom70Outlet19Status
                     num_oid: '.1.3.6.1.4.1.13400.3.2.225.1.1.70.{{ $index }}'
                     descr: 'PDU {{ $index }} Outlet 19 Status'
@@ -319,7 +319,7 @@ modules:
                       op: '!='
                       value: 1 | 0
                 -
-                    oid: DCS-MIB::mpduMpscomTable
+                    table: DCS-MIB::mpduMpscomTable
                     value: DCS-MIB::mpduMpscom71Outlet20Status
                     num_oid: '.1.3.6.1.4.1.13400.3.2.225.1.1.71.{{ $index }}'
                     descr: 'PDU {{ $index }} Outlet 20 Status'
@@ -334,7 +334,7 @@ modules:
                       op: '!='
                       value: 1 | 0
                 -
-                    oid: DCS-MIB::mpduMpscomTable
+                    table: DCS-MIB::mpduMpscomTable
                     value: DCS-MIB::mpduMpscom72Outlet21Status
                     num_oid: '.1.3.6.1.4.1.13400.3.2.225.1.1.72.{{ $index }}'
                     descr: 'PDU {{ $index }} Outlet 21 Status'
@@ -349,7 +349,7 @@ modules:
                       op: '!='
                       value: 1 | 0
                 -
-                    oid: DCS-MIB::mpduMpscomTable
+                    table: DCS-MIB::mpduMpscomTable
                     value: DCS-MIB::mpduMpscom73Outlet22Status
                     num_oid: '.1.3.6.1.4.1.13400.3.2.225.1.1.73.{{ $index }}'
                     descr: 'PDU {{ $index }} Outlet 22 Status'
@@ -364,7 +364,7 @@ modules:
                       op: '!='
                       value: 1 | 0
                 -
-                    oid: DCS-MIB::mpduMpscomTable
+                    table: DCS-MIB::mpduMpscomTable
                     value: DCS-MIB::mpduMpscom74Outlet23Status
                     num_oid: '.1.3.6.1.4.1.13400.3.2.225.1.1.74.{{ $index }}'
                     descr: 'PDU {{ $index }} Outlet 23 Status'
@@ -379,7 +379,7 @@ modules:
                       op: '!='
                       value: 1 | 0
                 -
-                    oid: DCS-MIB::mpduMpscomTable
+                    table: DCS-MIB::mpduMpscomTable
                     value: DCS-MIB::mpduMpscom75Outlet24Status
                     num_oid: '.1.3.6.1.4.1.13400.3.2.225.1.1.75.{{ $index }}'
                     descr: 'PDU {{ $index }} Outlet 24 Status'
@@ -394,7 +394,7 @@ modules:
                       op: '!='
                       value: 1 | 0
                 -
-                    oid: DCS-MIB::acOuTable
+                    table: DCS-MIB::acOuTable
                     value: DCS-MIB::acOu72CommunicateStatus
                     num_oid: '.1.3.6.1.4.1.13400.3.3.3031.1.1.72.{{ $index }}'
                     descr: 'AC Comm Status'
@@ -409,7 +409,7 @@ modules:
                       op: '!='
                       value: 1 | 0
                 -
-                    oid: DCS-MIB::acOuTable
+                    table: DCS-MIB::acOuTable
                     value: DCS-MIB::acOu75Airconditioningrunningstatus
                     num_oid: '.1.3.6.1.4.1.13400.3.3.3031.1.1.75.{{ $index }}'
                     descr: 'AC Running Status'
@@ -424,7 +424,7 @@ modules:
                       op: '!='
                       value: 1 | 0
                 -
-                    oid: DCS-MIB::acOuTable
+                    table: DCS-MIB::acOuTable
                     value: DCS-MIB::acOu111Filtermaintenance
                     num_oid: '.1.3.6.1.4.1.13400.3.3.3031.1.1.111.{{ $index }}'
                     descr: 'AC Filter Maintenance'
@@ -439,7 +439,7 @@ modules:
                       op: '!='
                       value: 1 | 0
                 -
-                    oid: DCS-MIB::upsIta2comTable
+                    table: DCS-MIB::upsIta2comTable
                     value: DCS-MIB::upsIta2com75PowerSupply
                     num_oid: '.1.3.6.1.4.1.13400.3.4.491.1.1.75.{{ $index }}'
                     descr: 'UPS Power Supply Status'
@@ -451,7 +451,7 @@ modules:
                         - { descr: 'onbypass',        value: 2, generic: 1 }
                         - { descr: 'upsonunionmode',  value: 3, generic: 0 }
                 -
-                    oid: DCS-MIB::upsIta2comTable
+                    table: DCS-MIB::upsIta2comTable
                     value: DCS-MIB::upsIta2com76InputPowerStatus
                     num_oid: '.1.3.6.1.4.1.13400.3.4.491.1.1.76.{{ $index }}'
                     descr: 'UPS Input Power Status'
@@ -463,7 +463,7 @@ modules:
                         - { descr: 'upsonunionmode',   value: 2, generic: 0 }
                         - { descr: 'upsshutdown',      value: 3, generic: 2 }
                 -
-                    oid: DCS-MIB::upsIta2comTable
+                    table: DCS-MIB::upsIta2comTable
                     value: DCS-MIB::upsIta2com77BatStatus
                     num_oid: '.1.3.6.1.4.1.13400.3.4.491.1.1.77.{{ $index }}'
                     descr: 'UPS Battery Status'
@@ -480,7 +480,7 @@ modules:
                         - { descr: 'precharge',            value: 7, generic: 0 }
                         - { descr: 'fastcharging',         value: 8, generic: 0 }
                 -
-                    oid: DCS-MIB::upsIta2comTable
+                    table: DCS-MIB::upsIta2comTable
                     value: DCS-MIB::upsIta2com79ChargerStatus
                     num_oid: '.1.3.6.1.4.1.13400.3.4.491.1.1.79.{{ $index }}'
                     descr: 'UPS Charger Status'
@@ -490,7 +490,7 @@ modules:
                         - { descr: 'chargeron',      value: 0, generic: 0 }
                         - { descr: 'chargeroff',     value: 1, generic: 0 }
                 -
-                    oid: DCS-MIB::envTdicomEntry
+                    table: DCS-MIB::envTdicomEntry
                     value: DCS-MIB::envTdicom4FrontDoor
                     num_oid: '.1.3.6.1.4.1.13400.3.5.541.1.1.4.{{ $index }}'
                     descr: 'ENV Front Door Status'
@@ -502,7 +502,7 @@ modules:
                         - { descr: 'uninstalled',    value: 2, generic: 1 }
                         - { descr: 'leave',          value: 3, generic: 3 }
                 -
-                    oid: DCS-MIB::envTdicomEntry
+                    table: DCS-MIB::envTdicomEntry
                     value: DCS-MIB::envTdicom5RearDoor
                     num_oid: '.1.3.6.1.4.1.13400.3.5.541.1.1.5.{{ $index }}'
                     descr: 'ENV Rear Door Status'
@@ -514,7 +514,7 @@ modules:
                         - { descr: 'uninstalled',    value: 2, generic: 1 }
                         - { descr: 'leave',          value: 3, generic: 3 }
                 -
-                    oid: DCS-MIB::envTdicomEntry
+                    table: DCS-MIB::envTdicomEntry
                     value: DCS-MIB::envTdicom6Water
                     num_oid: '.1.3.6.1.4.1.13400.3.5.541.1.1.6.{{ $index }}'
                     descr: 'ENV Water Status'
@@ -526,7 +526,7 @@ modules:
                         - { descr: 'uninstalled',    value: 2, generic: 1 }
                         - { descr: 'leave',          value: 3, generic: 3 }
                 -
-                    oid: DCS-MIB::envFirefightingTable
+                    table: DCS-MIB::envFirefightingTable
                     value: DCS-MIB::envFirefighting2FireAlarmStatus
                     num_oid: '.1.3.6.1.4.1.13400.3.5.559.1.1.2.{{ $index }}'
                     descr: 'ENV Fire Alarm Status'
@@ -538,7 +538,7 @@ modules:
                         - { descr: 'uninstalled',    value: 2, generic: 2 }
                         - { descr: 'leave',          value: 3, generic: 3 }
                 -
-                    oid: DCS-MIB::envFirefightingTable
+                    table: DCS-MIB::envFirefightingTable
                     value: DCS-MIB::envFirefighting3FireSensor4DICommStatus
                     num_oid: '.1.3.6.1.4.1.13400.3.5.559.1.1.2.{{ $index }}'
                     descr: 'ENV Fire Alarm DI Comm Status'
@@ -550,7 +550,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: DCS-MIB::mpduMpscomTable
+                    table: DCS-MIB::mpduMpscomTable
                     value: DCS-MIB::mpduMpscom3Voltage
                     num_oid: '.1.3.6.1.4.1.13400.3.2.225.1.1.3.{{ $index }}'
                     descr: 'PDU {{ $index }} Voltage'
@@ -563,7 +563,7 @@ modules:
                       op: '=='
                       value: -9999
                 -
-                    oid: DCS-MIB::acOuTable
+                    table: DCS-MIB::acOuTable
                     value: DCS-MIB::acOu64Powervoltage
                     num_oid: '.1.3.6.1.4.1.13400.3.3.3031.1.1.64.{{ $index }}'
                     descr: 'AC Voltage'
@@ -575,7 +575,7 @@ modules:
                       op: '=='
                       value: -9999
                 -
-                    oid: DCS-MIB::upsIta2comTable
+                    table: DCS-MIB::upsIta2comTable
                     value: DCS-MIB::upsIta2com2PhaseAInputVoltage
                     num_oid: '.1.3.6.1.4.1.13400.3.4.491.1.1.2.{{ $index }}'
                     descr: 'UPS Phase A Input Voltage'
@@ -587,7 +587,7 @@ modules:
                       op: '=='
                       value: -9999
                 -
-                    oid: DCS-MIB::upsIta2comTable
+                    table: DCS-MIB::upsIta2comTable
                     value: DCS-MIB::upsIta2com3PhaseBInputVoltage
                     num_oid: '.1.3.6.1.4.1.13400.3.4.491.1.1.3.{{ $index }}'
                     descr: 'UPS Phase B Input Voltage'
@@ -599,7 +599,7 @@ modules:
                       op: '=='
                       value: -9999
                 -
-                    oid: DCS-MIB::upsIta2comTable
+                    table: DCS-MIB::upsIta2comTable
                     value: DCS-MIB::upsIta2com4PhaseCInputVoltage
                     num_oid: '.1.3.6.1.4.1.13400.3.4.491.1.1.4.{{ $index }}'
                     descr: 'UPS Phase C Input Voltage'
@@ -611,7 +611,7 @@ modules:
                       op: '=='
                       value: -9999
                 -
-                    oid: DCS-MIB::upsIta2comTable
+                    table: DCS-MIB::upsIta2comTable
                     value: DCS-MIB::upsIta2com5PhaseAOutputVoltage
                     num_oid: '.1.3.6.1.4.1.13400.3.4.491.1.1.5.{{ $index }}'
                     descr: 'UPS Phase A Output Voltage'
@@ -623,7 +623,7 @@ modules:
                       op: '=='
                       value: -9999
                 -
-                    oid: DCS-MIB::upsIta2comTable
+                    table: DCS-MIB::upsIta2comTable
                     value: DCS-MIB::upsIta2com6PhaseBOutputVoltage
                     num_oid: '.1.3.6.1.4.1.13400.3.4.491.1.1.6.{{ $index }}'
                     descr: 'UPS Phase B Output Voltage'
@@ -635,7 +635,7 @@ modules:
                       op: '=='
                       value: -9999
                 -
-                    oid: DCS-MIB::upsIta2comTable
+                    table: DCS-MIB::upsIta2comTable
                     value: DCS-MIB::upsIta2com7PhaseCOutputVoltage
                     num_oid: '.1.3.6.1.4.1.13400.3.4.491.1.1.7.{{ $index }}'
                     descr: 'UPS Phase C Output Voltage'
@@ -647,7 +647,7 @@ modules:
                       op: '=='
                       value: -9999
                 -
-                    oid: DCS-MIB::upsIta2comTable
+                    table: DCS-MIB::upsIta2comTable
                     value: DCS-MIB::upsIta2com23BypassAVoltageA
                     num_oid: '.1.3.6.1.4.1.13400.3.4.491.1.1.23.{{ $index }}'
                     descr: 'UPS Phase A Bypass Voltage'
@@ -659,7 +659,7 @@ modules:
                       op: '=='
                       value: -9999
                 -
-                    oid: DCS-MIB::upsIta2comTable
+                    table: DCS-MIB::upsIta2comTable
                     value: DCS-MIB::upsIta2com24BypassBVoltageB
                     num_oid: '.1.3.6.1.4.1.13400.3.4.491.1.1.24.{{ $index }}'
                     descr: 'UPS Phase B Bypass Voltage'
@@ -671,7 +671,7 @@ modules:
                       op: '=='
                       value: -9999
                 -
-                    oid: DCS-MIB::upsIta2comTable
+                    table: DCS-MIB::upsIta2comTable
                     value: DCS-MIB::upsIta2com25BypassCVoltageC
                     num_oid: '.1.3.6.1.4.1.13400.3.4.491.1.1.25.{{ $index }}'
                     descr: 'UPS Phase C Bypass Voltage'
@@ -683,7 +683,7 @@ modules:
                       op: '=='
                       value: -9999
                 -
-                    oid: DCS-MIB::upsIta2comTable
+                    table: DCS-MIB::upsIta2comTable
                     value: DCS-MIB::upsIta2com30BusvoltageP
                     num_oid: '.1.3.6.1.4.1.13400.3.4.491.1.1.30.{{ $index }}'
                     descr: 'UPS Bus Voltage Positive'
@@ -695,7 +695,7 @@ modules:
                       op: '=='
                       value: -9999
                 -
-                    oid: DCS-MIB::upsIta2comTable
+                    table: DCS-MIB::upsIta2comTable
                     value: DCS-MIB::upsIta2com31BusvoltageN
                     num_oid: '.1.3.6.1.4.1.13400.3.4.491.1.1.31.{{ $index }}'
                     descr: 'UPS Bus Voltage Negative'
@@ -707,7 +707,7 @@ modules:
                       op: '=='
                       value: -9999
                 -
-                    oid: DCS-MIB::upsIta2comTable
+                    table: DCS-MIB::upsIta2comTable
                     value: DCS-MIB::upsIta2com59BatVoltage
                     num_oid: '.1.3.6.1.4.1.13400.3.4.491.1.1.59.{{ $index }}'
                     descr: 'UPS Battery Voltage'
@@ -721,7 +721,7 @@ modules:
         current:
             data:
                 -
-                    oid: DCS-MIB::mpduMpscomTable
+                    table: DCS-MIB::mpduMpscomTable
                     value: DCS-MIB::mpduMpscom4TotalCurrent
                     num_oid: '.1.3.6.1.4.1.13400.3.2.225.1.1.4.{{ $index }}'
                     descr: 'PDU {{ $index }} Total Current'
@@ -733,7 +733,7 @@ modules:
                       op: '=='
                       value: -9999
                 -
-                    oid: DCS-MIB::mpduMpscomTable
+                    table: DCS-MIB::mpduMpscomTable
                     value: DCS-MIB::mpduMpscom5Branch1Current
                     num_oid: '.1.3.6.1.4.1.13400.3.2.225.1.1.5.{{ $index }}'
                     descr: 'PDU {{ $index }} Branch 1 Current'
@@ -745,7 +745,7 @@ modules:
                       op: '=='
                       value: -9999
                 -
-                    oid: DCS-MIB::mpduMpscomTable
+                    table: DCS-MIB::mpduMpscomTable
                     value: DCS-MIB::mpduMpscom6Branch2Current
                     num_oid: '.1.3.6.1.4.1.13400.3.2.225.1.1.6.{{ $index }}'
                     descr: 'PDU {{ $index }} Branch 2 Current'
@@ -757,7 +757,7 @@ modules:
                       op: '=='
                       value: -9999
                 -
-                    oid: DCS-MIB::mpduMpscomTable
+                    table: DCS-MIB::mpduMpscomTable
                     value: DCS-MIB::mpduMpscom7Branch3Current
                     num_oid: '.1.3.6.1.4.1.13400.3.2.225.1.1.7.{{ $index }}'
                     descr: 'PDU {{ $index }} Branch 3 Current'
@@ -769,7 +769,7 @@ modules:
                       op: '=='
                       value: -9999
                 -
-                    oid: DCS-MIB::upsIta2comTable
+                    table: DCS-MIB::upsIta2comTable
                     value: DCS-MIB::upsIta2com8PhaseAOutputCurrent
                     num_oid: '.1.3.6.1.4.1.13400.3.4.491.1.1.8.{{ $index }}'
                     descr: 'UPS Phase A Output Current'
@@ -781,7 +781,7 @@ modules:
                       op: '=='
                       value: -9999
                 -
-                    oid: DCS-MIB::upsIta2comTable
+                    table: DCS-MIB::upsIta2comTable
                     value: DCS-MIB::upsIta2com9PhaseBOutputCurrent
                     num_oid: '.1.3.6.1.4.1.13400.3.4.491.1.1.9.{{ $index }}'
                     descr: 'UPS Phase B Output Current'
@@ -793,7 +793,7 @@ modules:
                       op: '=='
                       value: -9999
                 -
-                    oid: DCS-MIB::upsIta2comTable
+                    table: DCS-MIB::upsIta2comTable
                     value: DCS-MIB::upsIta2com10PhaseCOutputCurrent
                     num_oid: '.1.3.6.1.4.1.13400.3.4.491.1.1.10.{{ $index }}'
                     descr: 'UPS Phase C Output Current'
@@ -805,7 +805,7 @@ modules:
                       op: '=='
                       value: -9999
                 -
-                    oid: DCS-MIB::upsIta2comTable
+                    table: DCS-MIB::upsIta2comTable
                     value: DCS-MIB::upsIta2com16PhaseAInputCurrent
                     num_oid: '.1.3.6.1.4.1.13400.3.4.491.1.1.16.{{ $index }}'
                     descr: 'UPS Phase A Input Current'
@@ -817,7 +817,7 @@ modules:
                       op: '=='
                       value: -9999
                 -
-                    oid: DCS-MIB::upsIta2comTable
+                    table: DCS-MIB::upsIta2comTable
                     value: DCS-MIB::upsIta2com17PhaseBInputCurrent
                     num_oid: '.1.3.6.1.4.1.13400.3.4.491.1.1.17.{{ $index }}'
                     descr: 'UPS Phase B Input Current'
@@ -829,7 +829,7 @@ modules:
                       op: '=='
                       value: -9999
                 -
-                    oid: DCS-MIB::upsIta2comTable
+                    table: DCS-MIB::upsIta2comTable
                     value: DCS-MIB::upsIta2com18PhaseCInputCurrent
                     num_oid: '.1.3.6.1.4.1.13400.3.4.491.1.1.18.{{ $index }}'
                     descr: 'UPS Phase C Input Current'
@@ -843,7 +843,7 @@ modules:
         power:
             data:
                 -
-                    oid: DCS-MIB::mpduMpscomTable
+                    table: DCS-MIB::mpduMpscomTable
                     value: DCS-MIB::mpduMpscom8ActivePower
                     num_oid: '.1.3.6.1.4.1.13400.3.2.225.1.1.8.{{ $index }}'
                     descr: 'PDU {{ $index }} Active Power'
@@ -857,35 +857,35 @@ modules:
         frequency:
             data:
                 -
-                    oid: DCS-MIB::mpduMpscomTable
+                    table: DCS-MIB::mpduMpscomTable
                     value: DCS-MIB::mpduMpscom11Frequency
                     num_oid: '.1.3.6.1.4.1.13400.3.2.225.1.1.11.{{ $index }}'
                     descr: 'PDU {{ $index }} Frequency'
                     index: 'mpduMpscom11Frequency.{{ $index }}'
                     divisor: 10
                 -
-                    oid: DCS-MIB::mpduMpscomTable
+                    table: DCS-MIB::mpduMpscomTable
                     value: DCS-MIB::acOu65Powerfrequency
                     num_oid: '.1.3.6.1.4.1.13400.3.2.225.1.1.65.{{ $index }}'
                     descr: 'AC Frequency'
                     index: 'acOu65Powerfrequency.{{ $index }}'
                     divisor: 10
                 -
-                    oid: DCS-MIB::upsIta2comTable
+                    table: DCS-MIB::upsIta2comTable
                     value: DCS-MIB::upsIta2com11OutputFrequency
                     num_oid: '.1.3.6.1.4.1.13400.3.4.491.1.1.11.{{ $index }}'
                     descr: 'UPS Output Frequency'
                     index: 'upsIta2com11OutputFrequency.{{ $index }}'
                     divisor: 10
                 -
-                    oid: DCS-MIB::upsIta2comTable
+                    table: DCS-MIB::upsIta2comTable
                     value: DCS-MIB::upsIta2com19SystemInputFrequency
                     num_oid: '.1.3.6.1.4.1.13400.3.4.491.1.1.19.{{ $index }}'
                     descr: 'UPS Input Frequency'
                     index: 'upsIta2com19SystemInputFrequency.{{ $index }}'
                     divisor: 10
                 -
-                    oid: DCS-MIB::upsIta2comTable
+                    table: DCS-MIB::upsIta2comTable
                     value: DCS-MIB::upsIta2com29BypassFrequency
                     num_oid: '.1.3.6.1.4.1.13400.3.4.491.1.1.29.{{ $index }}'
                     descr: 'UPS Bypass Frequency'
@@ -894,7 +894,7 @@ modules:
         load:
             data:
                 -
-                    oid: DCS-MIB::mpduMpscomTable
+                    table: DCS-MIB::mpduMpscomTable
                     value: DCS-MIB::mpduMpscom12LoadCurrent
                     num_oid: '.1.3.6.1.4.1.13400.3.2.225.1.1.12.{{ $index }}'
                     descr: 'PDU {{ $index }} Load'
@@ -906,7 +906,7 @@ modules:
                       op: '=='
                       value: -9999
                 -
-                    oid: DCS-MIB::acOuTable
+                    table: DCS-MIB::acOuTable
                     value: DCS-MIB::acOu76Compressorcapacityactualvalu
                     num_oid: '.1.3.6.1.4.1.13400.3.3.3031.1.1.76.{{ $index }}'
                     descr: 'AC Compressor Load'
@@ -918,7 +918,7 @@ modules:
                       op: '=='
                       value: -9999
                 -
-                    oid: DCS-MIB::upsIta2comTable
+                    table: DCS-MIB::upsIta2comTable
                     value: DCS-MIB::upsIta2com45LPhaseAOutputLoadPercent
                     num_oid: '.1.3.6.1.4.1.13400.3.4.491.1.1.45.{{ $index }}'
                     descr: 'UPS Phase A Load'
@@ -930,7 +930,7 @@ modules:
                       op: '=='
                       value: -9999
                 -
-                    oid: DCS-MIB::upsIta2comTable
+                    table: DCS-MIB::upsIta2comTable
                     value: DCS-MIB::upsIta2com46LPhaseBOutputLoadPercent
                     num_oid: '.1.3.6.1.4.1.13400.3.4.491.1.1.46.{{ $index }}'
                     descr: 'UPS Phase B Load'
@@ -942,7 +942,7 @@ modules:
                       op: '=='
                       value: -9999
                 -
-                    oid: DCS-MIB::upsIta2comTable
+                    table: DCS-MIB::upsIta2comTable
                     value: DCS-MIB::upsIta2com47LPhaseCOutputLoadPercent
                     num_oid: '.1.3.6.1.4.1.13400.3.4.491.1.1.47.{{ $index }}'
                     descr: 'UPS Phase C Load'
@@ -956,7 +956,7 @@ modules:
         power_consumed:
             data:
                 -
-                    oid: DCS-MIB::mpduMpscomTable
+                    table: DCS-MIB::mpduMpscomTable
                     value: DCS-MIB::mpduMpscom13PowerConsumption
                     num_oid: '.1.3.6.1.4.1.13400.3.2.225.1.1.13.{{ $index }}'
                     descr: 'PDU {{ $index }} Power Consumption'
@@ -965,7 +965,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: DCS-MIB::acOuTable
+                    table: DCS-MIB::acOuTable
                     value: DCS-MIB::acOu56Supplyairtemperature
                     num_oid: '.1.3.6.1.4.1.13400.3.3.3031.1.1.56.{{ $index }}'
                     descr: 'AC Supply Air Temperature'
@@ -977,7 +977,7 @@ modules:
                       op: '=='
                       value: -9999
                 -
-                    oid: DCS-MIB::acOuTable
+                    table: DCS-MIB::acOuTable
                     value: DCS-MIB::acOu57Returnairtemperature
                     num_oid: '.1.3.6.1.4.1.13400.3.3.3031.1.1.57.{{ $index }}'
                     descr: 'AC Return Air Temperature'
@@ -989,7 +989,7 @@ modules:
                       op: '=='
                       value: -9999
                 -
-                    oid: DCS-MIB::acOuTable
+                    table: DCS-MIB::acOuTable
                     value: DCS-MIB::acOu58Outsidetemperature
                     num_oid: '.1.3.6.1.4.1.13400.3.3.3031.1.1.58.{{ $index }}'
                     descr: 'AC Outside Air Temperature'
@@ -1001,7 +1001,7 @@ modules:
                       op: '=='
                       value: -9999
                 -
-                    oid: DCS-MIB::acOuTable
+                    table: DCS-MIB::acOuTable
                     value: DCS-MIB::acOu59Exhausttemperature
                     num_oid: '.1.3.6.1.4.1.13400.3.3.3031.1.1.59.{{ $index }}'
                     descr: 'AC Exhaust Air Temperature'
@@ -1013,7 +1013,7 @@ modules:
                       op: '=='
                       value: -9999
                 -
-                    oid: DCS-MIB::upsIta2comTable
+                    table: DCS-MIB::upsIta2comTable
                     value: DCS-MIB::upsIta2com67Ambienttemp
                     num_oid: '.1.3.6.1.4.1.13400.3.4.491.1.1.67.{{ $index }}'
                     descr: 'UPS Ambient Temperature'
@@ -1025,7 +1025,7 @@ modules:
                       op: '=='
                       value: -9999
                 -
-                    oid: DCS-MIB::envTdicomTable
+                    table: DCS-MIB::envTdicomTable
                     value: DCS-MIB::envTdicom2FrontTemp
                     num_oid: '.1.3.6.1.4.1.13400.3.5.541.1.1.2.{{ $index }}'
                     descr: 'ENV Front Temperature'
@@ -1037,7 +1037,7 @@ modules:
                       op: '=='
                       value: -9999
                 -
-                    oid: DCS-MIB::envTdicomTable
+                    table: DCS-MIB::envTdicomTable
                     value: DCS-MIB::envTdicom3RearTemp
                     num_oid: '.1.3.6.1.4.1.13400.3.5.541.1.1.3.{{ $index }}'
                     descr: 'ENV Rear Temperature'
@@ -1049,7 +1049,7 @@ modules:
                       op: '=='
                       value: -9999
                 -
-                    oid: DCS-MIB::envTdicomTable
+                    table: DCS-MIB::envTdicomTable
                     value: DCS-MIB::envTdicom19OutsideCabinetTemp
                     num_oid: '.1.3.6.1.4.1.13400.3.5.541.1.1.19.{{ $index }}'
                     descr: 'ENV Outside Cabinet Temperature'
@@ -1063,7 +1063,7 @@ modules:
         humidity:
             data:
                 -
-                    oid: DCS-MIB::envTdicomTable
+                    table: DCS-MIB::envTdicomTable
                     value: DCS-MIB::envTdicom20OutsideCabinetHum
                     num_oid: '.1.3.6.1.4.1.13400.3.5.541.1.1.20.{{ $index }}'
                     descr: 'ENV Outside Cabinet'
@@ -1072,14 +1072,14 @@ modules:
         percent:
             data:
                 -
-                    oid: DCS-MIB::acOuTable
+                    table: DCS-MIB::acOuTable
                     value: DCS-MIB::acOu77Fanspeed
                     num_oid: '.1.3.6.1.4.1.13400.3.3.3031.1.1.77.{{ $index }}'
                     descr: 'AC Fan Speed'
                     index: 'acOu77Fanspeed.{{ $index }}'
                     divisor: 100
                 -
-                    oid: DCS-MIB::acOuTable
+                    table: DCS-MIB::acOuTable
                     value: DCS-MIB::acOu78Expansionvalveopening
                     num_oid: '.1.3.6.1.4.1.13400.3.3.3031.1.1.78.{{ $index }}'
                     descr: 'AC Expansion Valve Opening'
@@ -1088,7 +1088,7 @@ modules:
         runtime:
             data:
                 -
-                    oid: DCS-MIB::upsIta2comTable
+                    table: DCS-MIB::upsIta2comTable
                     value: DCS-MIB::upsIta2com65BatBackupTime
                     num_oid: '.1.3.6.1.4.1.13400.3.4.491.1.1.65.{{ $index }}'
                     descr: 'UPS Runtime'
@@ -1098,7 +1098,7 @@ modules:
         charge:
             data:
                 -
-                    oid: DCS-MIB::upsIta2comTable
+                    table: DCS-MIB::upsIta2comTable
                     value: DCS-MIB::upsIta2com68BatCurrentCapacity
                     num_oid: '.1.3.6.1.4.1.13400.3.4.491.1.1.68.{{ $index }}'
                     descr: 'UPS Battery Charge'

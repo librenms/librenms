@@ -1,18 +1,25 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature;
 
+use App\Facades\LibrenmsConfig;
 use App\Models\Bill;
 use App\Models\BillData;
 use App\Models\BillHistory;
+use App\Models\User;
 use Exception;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use InvalidArgumentException;
 use LibreNMS\Billing;
 use LibreNMS\Tests\DBTestCase;
+use LibreNMS\Util\Number;
+use Spatie\Permission\Models\Permission;
+use Spatie\Permission\Models\Role;
 
-class BillingTest extends DBTestCase
+final class BillingTest extends DBTestCase
 {
     use RefreshDatabase;
 
@@ -22,7 +29,26 @@ class BillingTest extends DBTestCase
     {
         parent::setUp();
 
-        $this->start = (int) strtotime('2026-01-15 12:00:00');
+        $this->start = strtotime('2026-01-15 12:00:00');
+    }
+
+    public function testBillFiltersMatchZeroCustomerIdAndReference(): void
+    {
+        Role::findOrCreate('admin');
+        $user = User::factory()->admin()->create(['enabled' => 1]);
+        $headers = ['X-Auth-Token' => $user->createToken('test')->plainTextToken];
+        Bill::factory()->create(['bill_name' => 'First', 'bill_quota' => 1000, 'bill_custid' => '0', 'bill_ref' => '1']);
+        Bill::factory()->create(['bill_name' => 'Second', 'bill_quota' => 1000, 'bill_custid' => '1', 'bill_ref' => '0']);
+
+        $this->getJson('/api/v0/bills?custid=0', $headers)
+            ->assertOk()
+            ->assertJsonCount(1, 'bills')
+            ->assertJsonPath('bills.0.bill_name', 'First');
+
+        $this->getJson('/api/v0/bills?ref=0', $headers)
+            ->assertOk()
+            ->assertJsonCount(1, 'bills')
+            ->assertJsonPath('bills.0.bill_name', 'Second');
     }
 
     public function testGetRatesTotalsAndAverages(): void
@@ -51,9 +77,9 @@ class BillingTest extends DBTestCase
 
         $rates = Billing::getRates($bill->bill_id, $this->dbDate($this->start), $this->dbDate($this->start + 30000), 'agg');
 
-        $this->assertEquals(752, $rates['rate_95th_in']);
-        $this->assertEquals(1504, $rates['rate_95th_out']);
-        $this->assertEquals(2256, $rates['rate_95th']);
+        $this->assertEquals(760, $rates['rate_95th_in']);
+        $this->assertEquals(1520, $rates['rate_95th_out']);
+        $this->assertEquals(2280, $rates['rate_95th']);
         $this->assertEquals('agg', $rates['dir_95th']);
     }
 
@@ -257,6 +283,44 @@ class BillingTest extends DBTestCase
         $this->assertNull(Billing::getHistoryBitsGraphData($bill->bill_id, 999999, 1));
     }
 
+    public function testPreviousPeriodUsesHistoricalAllowance(): void
+    {
+        LibrenmsConfig::set('enable_billing', true);
+        $user = User::factory()->create(['enabled' => 1]);
+        Permission::findOrCreate('bill.viewAll');
+        $user->givePermissionTo('bill.viewAll');
+        $headers = ['X-Auth-Token' => $user->createToken('test')->plainTextToken];
+
+        foreach (['CDR', 'Quota'] as $type) {
+            $bill = Bill::factory()->create([
+                'bill_type' => strtolower($type),
+                'bill_cdr' => 2000000,
+                'bill_quota' => 2000000,
+                'bill_ref' => $type,
+            ]);
+            $this->addHistory($bill, now()->subDays(30)->timestamp, now()->subDay()->timestamp, [
+                'bill_type' => $type,
+                'bill_allowed' => 1000000,
+                'bill_used' => 1500000,
+                'bill_overuse' => 500000,
+                'bill_percent' => 150,
+                'rate_95th' => 1500000,
+                'traf_total' => 1500000,
+            ]);
+
+            $this->getJson("/api/v0/bills?ref=$type&period=previous", $headers)
+                ->assertOk()
+                ->assertJsonCount(1, 'bills')
+                ->assertJsonPath('bills.0.percent', 150)
+                ->assertJsonPath('bills.0.allowed', $type === 'CDR' ? Number::formatSi(1000000, 2, 0, '') . 'bps' : Billing::formatBytes(1000000))
+                ->assertJsonPath('bills.0.overuse', $type === 'CDR' ? Number::formatSi(500000, 2, 0, '') : Billing::formatBytes(500000));
+
+            $this->getJson("/api/v0/bills?ref=$type", $headers)
+                ->assertOk()
+                ->assertJsonPath('bills.0.allowed', $type === 'CDR' ? Number::formatSi(2000000, 2, 0, '') . 'bps' : Billing::formatBytes(2000000));
+        }
+    }
+
     public function testHistoricTransferGraphDataLimitsToNewestTwelve(): void
     {
         $bill = Bill::factory()->create();
@@ -303,8 +367,8 @@ class BillingTest extends DBTestCase
     public function testBandwidthGraphDataByDay(): void
     {
         $bill = Bill::factory()->create();
-        $dayOne = (int) strtotime('2026-01-15 12:00:00');
-        $dayTwo = (int) strtotime('2026-01-16 12:00:00');
+        $dayOne = strtotime('2026-01-15 12:00:00');
+        $dayTwo = strtotime('2026-01-16 12:00:00');
         $this->addSample($bill, $dayOne, 300, 100, 200);
         $this->addSample($bill, $dayOne + 3600, 300, 100, 200);
         $this->addSample($bill, $dayTwo, 300, 300, 400);
@@ -322,7 +386,7 @@ class BillingTest extends DBTestCase
     public function testBandwidthGraphDataByHour(): void
     {
         $bill = Bill::factory()->create();
-        $noon = (int) strtotime('2026-01-15 12:00:00');
+        $noon = strtotime('2026-01-15 12:00:00');
         $this->addSample($bill, $noon, 300, 100, 200);
         $this->addSample($bill, $noon + 3600, 300, 300, 400);
         $this->addSample($bill, $noon + 86400, 300, 500, 600);
@@ -340,7 +404,7 @@ class BillingTest extends DBTestCase
     public function testBandwidthGraphDataUsesHistoryRange(): void
     {
         $bill = Bill::factory()->create();
-        $noon = (int) strtotime('2026-01-15 12:00:00');
+        $noon = strtotime('2026-01-15 12:00:00');
         $this->addSample($bill, $noon, 300, 100, 200);
         $this->addSample($bill, $noon + 7200, 300, 500, 600);
         $history = $this->addHistory($bill, $noon, $noon + 3600);

@@ -37,7 +37,7 @@ class Strongswan extends ApplicationDefinition
         $tunnel = $page->option('tunnel');
         $page->addFilter('Tunnels', 'tunnel', $choices, $tunnel);
         $label = $choices[$tunnel ?? ''] ?? substr($tunnel, 4);
-        $page->addGraphs(array_map(fn (string $title) => "$title — $label", self::TUNNEL_GRAPHS), ['tunnel' => $tunnel]);
+        $page->addGraphs(array_map(fn (string $title): string => "$title — $label", self::TUNNEL_GRAPHS), ['tunnel' => $tunnel]);
         $page->addGraphs(self::GLOBAL_GRAPHS);
     }
 }

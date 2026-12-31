@@ -30,6 +30,7 @@ use App\Facades\PortCache;
 use App\Models\Sensor;
 use Illuminate\Support\Collection;
 use LibreNMS\Enum\SensorType;
+use LibreNMS\Exceptions\SnmpConnectionException;
 use LibreNMS\Util\Rewrite;
 use SnmpQuery;
 
@@ -47,16 +48,17 @@ trait CiscoEntitySensorMib
     /**
      * CISCO-ENTITY-SENSOR-MIB sensors replace the ENTITY-SENSOR-MIB sensors of the same entity.
      *
-     * @param  Collection<int, Sensor>  $sensors
      * @return Collection<int, Sensor>
+     *
+     * @throws SnmpConnectionException when the device did not answer
      */
-    protected function withCiscoEntitySensors(Collection $sensors): Collection
+    public function discoverEntitySensors(): Collection
     {
+        $entity = parent::discoverEntitySensors();
         $cisco = $this->discoverCiscoEntitySensors();
-        $keys = $cisco->map(fn (Sensor $sensor) => "$sensor->sensor_class-$sensor->sensor_index")->flip();
+        $keys = $cisco->map(fn (Sensor $sensor): string => "$sensor->sensor_class-$sensor->sensor_index")->flip();
 
-        return $cisco->merge($sensors->reject(fn (Sensor $sensor) => $sensor->sensor_type == 'entity-sensor'
-            && $keys->has("$sensor->sensor_class-$sensor->sensor_index")));
+        return $cisco->merge($entity->reject(fn (Sensor $sensor) => $keys->has("$sensor->sensor_class-$sensor->sensor_index")));
     }
 
     /**
@@ -71,7 +73,7 @@ trait CiscoEntitySensorMib
             'CISCO-ENTITY-SENSOR-MIB::entSensorValue',
             'CISCO-ENTITY-SENSOR-MIB::entSensorMeasuredEntity',
             'CISCO-ENTITY-SENSOR-MIB::entSensorPrecision',
-        ])->table(1);
+        ])->throwIfConnectionError()->table(1);
 
         if (empty($data)) {
             return $sensors;
@@ -83,7 +85,7 @@ trait CiscoEntitySensorMib
             'ENTITY-MIB::entPhysicalName',
             'ENTITY-MIB::entPhysicalClass',
             'ENTITY-MIB::entPhysicalContainedIn',
-        ])->table(1);
+        ])->throwIfConnectionError()->table(1);
         SnmpQuery::enumStrings()->walk('ENTITY-MIB::entAliasMappingIdentifier')->table(2, $entities);
 
         $thresholds = SnmpQuery::enumStrings()->walk([
@@ -99,7 +101,7 @@ trait CiscoEntitySensorMib
             $value = $entry['CISCO-ENTITY-SENSOR-MIB::entSensorValue'] ?? null;
             $class = $this->ciscoEntitySensorClass($entry['CISCO-ENTITY-SENSOR-MIB::entSensorType'] ?? null);
 
-            if ($class === null || ! is_numeric($value) || ! is_numeric($index)) {
+            if (! $class instanceof SensorType || ! is_numeric($value) || ! is_numeric($index)) {
                 continue;
             }
 
@@ -166,7 +168,7 @@ trait CiscoEntitySensorMib
      */
     protected function ciscoEntitySensorName(int $index, array $entities): string
     {
-        return ($entities[$index]['ENTITY-MIB::entPhysicalName'] ?? null) ?: $entities[$index]['ENTITY-MIB::entPhysicalDescr'] ?? '';
+        return ($entities[$index]['ENTITY-MIB::entPhysicalName'] ?? '') ?: $entities[$index]['ENTITY-MIB::entPhysicalDescr'] ?? '';
     }
 
     private function ciscoEntitySensorClass(?string $type): ?SensorType
@@ -189,7 +191,7 @@ trait CiscoEntitySensorMib
      */
     private function fillCiscoEntitySensorLimits(Sensor $sensor, SensorType $class, array $thresholds): void
     {
-        $limits = [];
+        $limits = array_fill_keys(Sensor::LIMITS, null);
 
         foreach ($thresholds as $threshold) {
             $value = $threshold['CISCO-ENTITY-SENSOR-MIB::entSensorThresholdValue'] ?? null;
@@ -212,6 +214,14 @@ trait CiscoEntitySensorMib
             }
 
             $limits[$limit] = $value * $sensor->sensor_multiplier / $sensor->sensor_divisor;
+        }
+
+        // equal thresholds put every reading in alarm, the low one is not set and at 0 neither is
+        foreach (['sensor_limit_low' => 'sensor_limit', 'sensor_limit_low_warn' => 'sensor_limit_warn'] as $low => $high) {
+            if ($limits[$low] !== null && $limits[$low] === $limits[$high]) {
+                $limits[$low] = null;
+                $limits[$high] = $limits[$high] ?: null;
+            }
         }
 
         // some platforms (ISR) only have the other severity, use it as the critical limit
@@ -268,7 +278,7 @@ trait CiscoEntitySensorMib
         }
 
         // the port page finds the sensors of a port by its ifIndex
-        if ($ifIndex != 0 && PortCache::getIdFromIfIndex($ifIndex, $this->getDevice())) {
+        if ($ifIndex !== 0 && PortCache::getIdFromIfIndex($ifIndex, $this->getDevice())) {
             $sensor->fill(['entPhysicalIndex' => $ifIndex, 'entPhysicalIndex_measured' => 'ports', 'group' => 'transceiver']);
         }
     }

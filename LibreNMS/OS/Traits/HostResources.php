@@ -96,7 +96,6 @@ trait HostResources
     ];
 
     /**
-     * Discover processors.
      * Returns a Collection of Processor models that have been discovered
      *
      * @return Collection<Processor>
@@ -108,7 +107,7 @@ trait HostResources
         return SnmpQuery::abortOnFailure()->walk([
             'HOST-RESOURCES-MIB::hrProcessorLoad',
             'HOST-RESOURCES-MIB::hrDeviceDescr',
-        ])->mapTable(function ($data, $hrDeviceIndex) {
+        ])->mapTable(function ($data, $hrDeviceIndex): ?Processor {
             if (! isset($data['HOST-RESOURCES-MIB::hrProcessorLoad']) || ! is_numeric($data['HOST-RESOURCES-MIB::hrProcessorLoad'])) {
                 return null;
             }
@@ -157,7 +156,7 @@ trait HostResources
             : (isset($hr_storage[1]['hrStorageSize']) ? $hr_storage[1]['hrStorageSize'] * $hr_storage[1]['hrStorageAllocationUnits'] : 0);
 
         return collect($hr_storage)->filter($this->memValid(...))
-            ->map(function ($storage, $index) use ($ram_bytes) {
+            ->map(function ($storage, $index) use ($ram_bytes): Mempool {
                 $total = $storage['hrStorageSize'] ?? null;
                 if (Str::contains($storage['hrStorageDescr'], 'Real Memory Metrics') || ($storage['hrStorageType'] == 'hrStorageOther' && $total != 0)) {
                     // use total RAM for buffers, cached, and shared
@@ -206,7 +205,7 @@ trait HostResources
             }
 
             return $storage;
-        })->filter(function ($storage, $index) {
+        })->filter(function ($storage, $index): bool {
             if (empty($storage['hrStorageType'])) {
                 Log::debug("Host Resources: skipped storage ($index) due to missing hrStorageType");
 
@@ -226,7 +225,7 @@ trait HostResources
             }
 
             return ! in_array($storage['hrStorageType'], $this->storageIgnoreTypes);
-        })->map(fn ($storage) => new Storage([
+        })->map(fn ($storage): Storage => new Storage([
             'type' => 'hrstorage',
             'storage_index' => $storage['hrStorageIndex'],
             'storage_type' => $storage['hrStorageType'],

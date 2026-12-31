@@ -1,4 +1,5 @@
 @include('map.partials.vis-popups')
+@include('map.partials.custom-map-via')
 @once
 <div id="custom-map-context-menu"
      class="tw:hidden tw:fixed tw:z-50 tw:min-w-48 tw:bg-white tw:dark:bg-dark-gray-400 tw:text-slate-800 tw:dark:text-dark-white-100 tw:border tw:border-gray-200 tw:dark:border-dark-gray-100 tw:rounded-lg tw:shadow-xl tw:py-1 tw:text-sm">
@@ -333,12 +334,7 @@
         },
 
         getEdgeCfg: function (edgeid, edge, fromto, reverse_arrows) {
-            var arrows;
-            if (Boolean(reverse_arrows)) {
-                arrows = {from: {enabled: true, scaleFactor: 0.6}, to: {enabled: false}};
-            } else {
-                arrows = {to: {enabled: true, scaleFactor: 0.6}, from: {enabled: false}};
-            }
+            var arrows = customMapVia.getArrows(reverse_arrows, edge.arrow_type, edge.arrow_scale);
 
             var edge_cfg = {
                 id: edgeid + "_" + fromto,
@@ -359,7 +355,7 @@
                         maxVisible: 100000
                     }
                 },
-                smooth: {type: edge.style},
+                smooth: customMapVia.smoothForStyle(edge.style),
                 arrowStrikethrough: false,
                 physics: false
             };
@@ -509,7 +505,6 @@
                 this.baseUrl = config.baseUrl || '';
                 this.customImageBase = this.baseUrl + 'images/custommap/icons/';
                 this.enableKeyboard = Boolean(config.enableKeyboard);
-                this.autoRefresh = config.autoRefresh || 0;
                 this.alertId = config.alertId;
                 this.alertRowId = config.alertRowId;
                 this.isWidget = Boolean(config.isWidget);
@@ -519,7 +514,6 @@
                 this.networkEdges = new vis.DataSet({ queue: { delay: 100 } });
                 this.edgePortMap = {};
                 this.resizeObserver = null;
-                this.refreshInterval = null;
                 this.isDestroyed = false;
 
                 custommap.baseUrl = this.baseUrl;
@@ -551,22 +545,25 @@
                     .done(function (data) {
                         if (self.isDestroyed) return;
 
+                        // Collect all changes and apply them in a single call per DataSet.
+                        // Every DataSet operation emits an event that (with physics disabled)
+                        // triggers a synchronous full redraw of the network, so per-item
+                        // updates froze the browser for seconds on maps with hundreds of items.
+                        var nodeUpdates = [];
+                        var edgeUpdates = [];
+                        var nodeRemovals = [];
+                        var edgeRemovals = [];
+
                         // Add/update nodes
                         if (data.nodes) {
                             $.each(data.nodes, function (nodeid, node) {
-                                var node_cfg = custommap.getNodeCfg(nodeid, node, self.screenshot, self.customImageBase);
-                                if (self.networkNodes.get(nodeid)) {
-                                    self.networkNodes.update(node_cfg);
-                                } else {
-                                    self.networkNodes.add([node_cfg]);
-                                }
+                                nodeUpdates.push(custommap.getNodeCfg(nodeid, node, self.screenshot, self.customImageBase));
                             });
                         }
 
                         // Add/update edges
                         if (data.edges) {
                             $.each(data.edges, function (edgeid, edge) {
-                                var mid = custommap.getEdgeMidCfg(edgeid, edge, self.screenshot);
                                 var edge1 = custommap.getEdgeCfg(edgeid, edge, "from", self.reverseArrows);
                                 var edge2 = custommap.getEdgeCfg(edgeid, edge, "to", self.reverseArrows);
                                 if (edge.port_id) {
@@ -574,14 +571,15 @@
                                 } else {
                                     delete self.edgePortMap[edgeid];
                                 }
-                                if (self.networkNodes.get(mid.id)) {
-                                    self.networkNodes.update(mid);
-                                    self.networkEdges.update(edge1);
-                                    self.networkEdges.update(edge2);
-                                } else {
-                                    self.networkNodes.add([mid]);
-                                    self.networkEdges.add([edge1, edge2]);
-                                }
+
+                                // VIA waypoints: reroute the canonical segments through any waypoint nodes
+                                var wps = edge.waypoints || {};
+                                var midPos = {x: edge.mid_x, y: edge.mid_y};
+                                var fromExtras = customMapVia.getEdgeExtras(edgeid, edge1, "from", wps.from, customMapVia.nodePos(data.nodes, edge.custom_map_node1_id), midPos, 0);
+                                var toExtras = customMapVia.getEdgeExtras(edgeid, edge2, "to", wps.to, customMapVia.nodePos(data.nodes, edge.custom_map_node2_id), midPos, 0);
+
+                                nodeUpdates.push(custommap.getEdgeMidCfg(edgeid, edge, self.screenshot), ...fromExtras.nodes, ...toExtras.nodes);
+                                edgeUpdates.push(edge1, edge2, ...fromExtras.segments, ...toExtras.segments);
                             });
                         }
 
@@ -590,17 +588,42 @@
                             if (nodeid.endsWith('_mid')) {
                                 var edgeid = nodeid.split("_")[0];
                                 if (!data.edges || !(edgeid in data.edges)) {
-                                    self.networkNodes.remove(edgeid + "_mid");
-                                    self.networkEdges.remove(edgeid + "_to");
-                                    self.networkEdges.remove(edgeid + "_from");
+                                    nodeRemovals.push(edgeid + "_mid");
+                                    edgeRemovals.push(edgeid + "_to", edgeid + "_from");
                                     delete self.edgePortMap[edgeid];
                                 }
+                            } else if (customMapVia.parseWaypointId(nodeid)) {
+                                // waypoint node - handled by the stale waypoint pass below
                             } else if (!nodeid.startsWith('legend_')) {
                                 if (!data.nodes || !(nodeid in data.nodes)) {
-                                    self.networkNodes.remove(nodeid);
+                                    nodeRemovals.push(nodeid);
                                 }
                             }
                         });
+
+                        // Drop waypoint nodes/segments of deleted edges, or of edges whose waypoint count shrank
+                        var isStaleWaypoint = function (edgeid, half, index) {
+                            var edge = data.edges ? data.edges[edgeid] : null;
+                            return !(edge && edge.waypoints && edge.waypoints[half] && index < edge.waypoints[half].length);
+                        };
+                        self.networkEdges.getIds().forEach(function (eid) {
+                            var m = customMapVia.isWaypointSegmentId(eid) ? eid.match(/^(.+)_(from|to)_seg_(\d+)$/) : null;
+                            if (m && isStaleWaypoint(m[1], m[2], parseInt(m[3]))) {
+                                edgeRemovals.push(eid);
+                            }
+                        });
+                        self.networkNodes.getIds().forEach(function (nid) {
+                            var wp = customMapVia.parseWaypointId(nid);
+                            if (wp && isStaleWaypoint(wp.edgeid, wp.half, wp.index)) {
+                                nodeRemovals.push(nid);
+                            }
+                        });
+
+                        // update() adds missing items and updates existing ones
+                        if (nodeUpdates.length) self.networkNodes.update(nodeUpdates);
+                        if (edgeUpdates.length) self.networkEdges.update(edgeUpdates);
+                        if (nodeRemovals.length) self.networkNodes.remove(nodeRemovals);
+                        if (edgeRemovals.length) self.networkEdges.remove(edgeRemovals);
 
                         // Redraw legend
                         if (self.legend && self.legend.steps !== undefined) {
@@ -886,16 +909,7 @@
                     });
                 }
 
-                if (this.autoRefresh > 0) {
-                    this.refreshInterval = setInterval(function () {
-                        self.refresh();
-                    }, this.autoRefresh * 1000);
-                }
-
                 var $cont = $('#' + this.containerId);
-                $cont.on('refresh', function () {
-                    self.refresh();
-                });
                 $cont.on('destroy', function () {
                     self.destroy();
                 });
@@ -903,17 +917,13 @@
 
             destroy() {
                 this.isDestroyed = true;
-                if (this.refreshInterval) {
-                    clearInterval(this.refreshInterval);
-                    this.refreshInterval = null;
-                }
                 if (this.resizeObserver) {
                     this.resizeObserver.disconnect();
                     this.resizeObserver = null;
                 }
                 $(window).off('resize.custommap_' + this.elementId);
                 $(document).off('keydown.custommap_' + this.elementId);
-                $('#' + this.containerId).off('refresh destroy');
+                $('#' + this.containerId).off('destroy');
                 if (this.network) {
                     this.network.destroy();
                     this.network = null;

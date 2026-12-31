@@ -11,7 +11,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: ALGSMXS-v0-MIB::SensorValues
+                    table: ALGSMXS-v0-MIB::SensorValues
                     num_oid: '.1.3.6.1.4.1.49136.100.3.{{ $index }}'
                     descr: ALGSMXS-v0-MIB::SensorNames
                     high_limit: ALGSMXS-v0-MIB::SensorThrMax
@@ -22,10 +22,21 @@ modules:
                             oid: ALGSMXS-v0-MIB::SensorUnits
                             op: '!='
                             value: Fahrenheit
+                -
+                    table: ALGSMXS-v0-MIB::SensorValues
+                    num_oid: '.1.3.6.1.4.1.49136.100.3.{{ $index }}'
+                    descr: ALGSMXS-v0-MIB::SensorNames
+                    high_limit: ALGSMXS-v0-MIB::SensorThrMax
+                    low_limit: ALGSMXS-v0-MIB::SensorThrMin
+                    skip_values:
+                        -
+                            oid: ALGSMXS-v0-MIB::SensorUnits
+                            op: '!='
+                            value: Celsius
         humidity:
             data:
                 -
-                    oid: ALGSMXS-v0-MIB::SensorValues
+                    table: ALGSMXS-v0-MIB::SensorValues
                     num_oid: '.1.3.6.1.4.1.49136.100.3.{{ $index }}'
                     descr: ALGSMXS-v0-MIB::SensorNames
                     high_limit: ALGSMXS-v0-MIB::SensorThrMax
@@ -38,7 +49,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: ALGSMXS-v0-MIB::SensorValues
+                    table: ALGSMXS-v0-MIB::SensorValues
                     num_oid: '.1.3.6.1.4.1.49136.100.3.{{ $index }}'
                     divisor: 1000
                     descr: ALGSMXS-v0-MIB::SensorNames
@@ -52,7 +63,7 @@ modules:
         state:
             data:
                 -
-                    oid: ALGSMXS-v0-MIB::SensorValues
+                    table: ALGSMXS-v0-MIB::SensorValues
                     num_oid: '.1.3.6.1.4.1.49136.100.3.{{ $index }}'
                     descr: ALGSMXS-v0-MIB::SensorNames
                     high_limit: ALGSMXS-v0-MIB::SensorThrMax

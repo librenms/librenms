@@ -28,7 +28,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: BKTEL-HFC862-OA-V01-MIB::oaMeasuringValuesTable
+                    table: BKTEL-HFC862-OA-V01-MIB::oaMeasuringValuesTable
                     value: BKTEL-HFC862-OA-V01-MIB::oaTemperatureValue
                     divisor: 10
                     num_oid: '.1.3.6.1.4.1.7501.1.2.116.5.1.1.3.{{ $index }}'
@@ -44,7 +44,7 @@ modules:
                 skip_values: 0
             data:
                 -
-                    oid: BKTEL-HFC862-OA-V01-MIB::oaMeasuringValuesTable
+                    table: BKTEL-HFC862-OA-V01-MIB::oaMeasuringValuesTable
                     value: BKTEL-HFC862-OA-V01-MIB::oaInputPowerValue
                     divisor: 10
                     num_oid: '.1.3.6.1.4.1.7501.1.2.116.5.1.1.8.{{ $index }}'
@@ -57,7 +57,7 @@ modules:
                     low_warn_limit: BKTEL-HFC862-OA-V01-MIB::oaInputPowerLo
 
                 -
-                    oid: BKTEL-HFC862-OA-V01-MIB::oaMeasuringValuesTable
+                    table: BKTEL-HFC862-OA-V01-MIB::oaMeasuringValuesTable
                     value: BKTEL-HFC862-OA-V01-MIB::oaOutputPwrOrGainValue
                     divisor: 10
                     num_oid: '.1.3.6.1.4.1.7501.1.2.116.5.1.1.13.{{ $index }}'
@@ -72,7 +72,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: BKTEL-HFC862-OA-V01-MIB::oaMeasuringValuesTable
+                    table: BKTEL-HFC862-OA-V01-MIB::oaMeasuringValuesTable
                     value: BKTEL-HFC862-OA-V01-MIB::oaInputVoltageValue
                     divisor: 10
                     num_oid: '.1.3.6.1.4.1.7501.1.2.116.5.1.1.23.{{ $index }}'

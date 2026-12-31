@@ -20,6 +20,80 @@
         },
         "poller": "matches discovery"
     },
+    "processors": {
+        "discovery": {
+            "processors": [
+                {
+                    "hrDeviceIndex": 0,
+                    "processor_oid": ".1.3.6.1.4.1.34774.4.1.23.5.2.1.8.2.48.65",
+                    "processor_index": "2.48.65",
+                    "processor_type": "oceanstor",
+                    "processor_usage": 22,
+                    "processor_descr": "CTE0.A Kunpeng920 24 Cores 2.6GHz",
+                    "processor_precision": 1,
+                    "processor_perc_warn": 75
+                },
+                {
+                    "hrDeviceIndex": 0,
+                    "processor_oid": ".1.3.6.1.4.1.34774.4.1.23.5.2.1.8.2.48.66",
+                    "processor_index": "2.48.66",
+                    "processor_type": "oceanstor",
+                    "processor_usage": 17,
+                    "processor_descr": "CTE0.B Kunpeng920 24 Cores 2.6GHz",
+                    "processor_precision": 1,
+                    "processor_perc_warn": 75
+                }
+            ]
+        },
+        "poller": "matches discovery"
+    },
+    "mempools": {
+        "discovery": {
+            "mempools": [
+                {
+                    "mempool_index": "2.48.65",
+                    "entPhysicalIndex": null,
+                    "mempool_type": "oceanstor",
+                    "mempool_class": "controller",
+                    "mempool_precision": 1,
+                    "mempool_descr": "Controller CTE0.A Memory",
+                    "mempool_perc": 71,
+                    "mempool_perc_oid": ".1.3.6.1.4.1.34774.4.1.23.5.2.1.9.2.48.65",
+                    "mempool_used": 71,
+                    "mempool_used_oid": null,
+                    "mempool_free": 29,
+                    "mempool_free_oid": null,
+                    "mempool_total": 100,
+                    "mempool_total_oid": null,
+                    "mempool_largestfree": null,
+                    "mempool_lowestfree": null,
+                    "mempool_deleted": 0,
+                    "mempool_perc_warn": 99
+                },
+                {
+                    "mempool_index": "2.48.66",
+                    "entPhysicalIndex": null,
+                    "mempool_type": "oceanstor",
+                    "mempool_class": "controller",
+                    "mempool_precision": 1,
+                    "mempool_descr": "Controller CTE0.B Memory",
+                    "mempool_perc": 98,
+                    "mempool_perc_oid": ".1.3.6.1.4.1.34774.4.1.23.5.2.1.9.2.48.66",
+                    "mempool_used": 98,
+                    "mempool_used_oid": null,
+                    "mempool_free": 2,
+                    "mempool_free_oid": null,
+                    "mempool_total": 100,
+                    "mempool_total_oid": null,
+                    "mempool_largestfree": null,
+                    "mempool_lowestfree": null,
+                    "mempool_deleted": 0,
+                    "mempool_perc_warn": 99
+                }
+            ]
+        },
+        "poller": "matches discovery"
+    },
     "sensors": {
         "discovery": {
             "sensors": [
@@ -30,6 +104,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.34774.4.1.23.5.2.1.2.2.48.65",
                     "sensor_index": "2.48.65",
                     "sensor_type": "hwInfoControllerHealthStatus",
+                    "sensor_source": "yaml",
                     "sensor_descr": "CTE0.A",
                     "group": "Controllers",
                     "category": null,
@@ -56,6 +131,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.34774.4.1.23.5.2.1.2.2.48.66",
                     "sensor_index": "2.48.66",
                     "sensor_type": "hwInfoControllerHealthStatus",
+                    "sensor_source": "yaml",
                     "sensor_descr": "CTE0.B",
                     "group": "Controllers",
                     "category": null,
@@ -82,6 +158,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.34774.4.1.23.5.1.1.2.9.49.51.52.50.49.55.55.50.56",
                     "sensor_index": "9.49.51.52.50.49.55.55.50.56",
                     "sensor_type": "hwInfoDiskHealthStatus",
+                    "sensor_source": "yaml",
                     "sensor_descr": "CTE0.0 HUAWEI HSSD-D7223AL3T8N",
                     "group": "Disks",
                     "category": null,
@@ -108,6 +185,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.34774.4.1.23.5.1.1.2.9.49.51.52.50.49.55.55.50.57",
                     "sensor_index": "9.49.51.52.50.49.55.55.50.57",
                     "sensor_type": "hwInfoDiskHealthStatus",
+                    "sensor_source": "yaml",
                     "sensor_descr": "CTE0.1 HUAWEI HSSD-D7223AL3T8N",
                     "group": "Disks",
                     "category": null,
@@ -134,6 +212,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.34774.4.1.23.5.1.1.2.9.49.51.52.50.49.55.55.51.48",
                     "sensor_index": "9.49.51.52.50.49.55.55.51.48",
                     "sensor_type": "hwInfoDiskHealthStatus",
+                    "sensor_source": "yaml",
                     "sensor_descr": "CTE0.2 HUAWEI HSSD-D7223AL3T8N",
                     "group": "Disks",
                     "category": null,
@@ -160,6 +239,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.34774.4.1.23.5.1.1.2.9.49.51.52.50.49.55.55.51.49",
                     "sensor_index": "9.49.51.52.50.49.55.55.51.49",
                     "sensor_type": "hwInfoDiskHealthStatus",
+                    "sensor_source": "yaml",
                     "sensor_descr": "CTE0.3 HUAWEI HSSD-D7223AL3T8N",
                     "group": "Disks",
                     "category": null,
@@ -186,6 +266,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.34774.4.1.23.5.1.1.2.9.49.51.52.50.49.55.55.51.50",
                     "sensor_index": "9.49.51.52.50.49.55.55.51.50",
                     "sensor_type": "hwInfoDiskHealthStatus",
+                    "sensor_source": "yaml",
                     "sensor_descr": "CTE0.4 HUAWEI HSSD-D7223AL3T8N",
                     "group": "Disks",
                     "category": null,
@@ -212,6 +293,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.34774.4.1.23.5.1.1.2.9.49.51.52.50.49.55.55.51.51",
                     "sensor_index": "9.49.51.52.50.49.55.55.51.51",
                     "sensor_type": "hwInfoDiskHealthStatus",
+                    "sensor_source": "yaml",
                     "sensor_descr": "CTE0.5 HUAWEI HSSD-D7223AL3T8N",
                     "group": "Disks",
                     "category": null,
@@ -238,6 +320,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.34774.4.1.23.5.1.1.2.9.49.51.52.50.49.55.55.51.52",
                     "sensor_index": "9.49.51.52.50.49.55.55.51.52",
                     "sensor_type": "hwInfoDiskHealthStatus",
+                    "sensor_source": "yaml",
                     "sensor_descr": "CTE0.6 HUAWEI HSSD-D7223AL3T8N",
                     "group": "Disks",
                     "category": null,
@@ -264,6 +347,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.34774.4.1.23.5.1.1.2.9.49.51.52.50.49.55.55.51.53",
                     "sensor_index": "9.49.51.52.50.49.55.55.51.53",
                     "sensor_type": "hwInfoDiskHealthStatus",
+                    "sensor_source": "yaml",
                     "sensor_descr": "CTE0.7 HUAWEI HSSD-D7223AL3T8N",
                     "group": "Disks",
                     "category": null,
@@ -290,6 +374,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.34774.4.1.23.5.1.1.2.9.49.51.52.50.49.55.55.51.54",
                     "sensor_index": "9.49.51.52.50.49.55.55.51.54",
                     "sensor_type": "hwInfoDiskHealthStatus",
+                    "sensor_source": "yaml",
                     "sensor_descr": "CTE0.8 HUAWEI HSSD-D7223AL3T8N",
                     "group": "Disks",
                     "category": null,
@@ -316,6 +401,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.34774.4.1.23.5.1.1.2.9.49.51.52.50.49.55.55.51.55",
                     "sensor_index": "9.49.51.52.50.49.55.55.51.55",
                     "sensor_type": "hwInfoDiskHealthStatus",
+                    "sensor_source": "yaml",
                     "sensor_descr": "CTE0.9 HUAWEI HSSD-D7223AL3T8N",
                     "group": "Disks",
                     "category": null,
@@ -342,6 +428,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.34774.4.1.23.5.1.1.2.9.49.51.52.50.49.55.55.51.56",
                     "sensor_index": "9.49.51.52.50.49.55.55.51.56",
                     "sensor_type": "hwInfoDiskHealthStatus",
+                    "sensor_source": "yaml",
                     "sensor_descr": "CTE0.10 HUAWEI HSSD-D7223AL3T8N",
                     "group": "Disks",
                     "category": null,
@@ -368,6 +455,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.34774.4.1.23.5.1.1.2.9.49.51.52.50.49.55.55.51.57",
                     "sensor_index": "9.49.51.52.50.49.55.55.51.57",
                     "sensor_type": "hwInfoDiskHealthStatus",
+                    "sensor_source": "yaml",
                     "sensor_descr": "CTE0.11 HUAWEI HSSD-D7223AL3T8N",
                     "group": "Disks",
                     "category": null,
@@ -394,6 +482,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.34774.4.1.23.4.8.1.9.1.48",
                     "sensor_index": "1.48",
                     "sensor_type": "hwInfoLunHealthStatus",
+                    "sensor_source": "yaml",
                     "sensor_descr": "LUN-03",
                     "group": "LUNs",
                     "category": null,
@@ -420,6 +509,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.34774.4.1.23.4.8.1.9.1.49",
                     "sensor_index": "1.49",
                     "sensor_type": "hwInfoLunHealthStatus",
+                    "sensor_source": "yaml",
                     "sensor_descr": "LUN-01",
                     "group": "LUNs",
                     "category": null,
@@ -446,6 +536,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.34774.4.1.23.4.8.1.9.1.50",
                     "sensor_index": "1.50",
                     "sensor_type": "hwInfoLunHealthStatus",
+                    "sensor_source": "yaml",
                     "sensor_descr": "LUN-02",
                     "group": "LUNs",
                     "category": null,
@@ -472,6 +563,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.34774.4.1.23.4.8.1.9.1.51",
                     "sensor_index": "1.51",
                     "sensor_type": "hwInfoLunHealthStatus",
+                    "sensor_source": "yaml",
                     "sensor_descr": "LUN-R640",
                     "group": "LUNs",
                     "category": null,
@@ -498,6 +590,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.34774.4.1.23.4.2.1.5.1.49",
                     "sensor_index": "1.49",
                     "sensor_type": "hwInfoStoragePoolHealthStatus",
+                    "sensor_source": "yaml",
                     "sensor_descr": "Pool-1",
                     "group": "Storage Pools",
                     "category": null,
@@ -524,6 +617,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.34774.4.1.23.5.1.1.11.9.49.51.52.50.49.55.55.50.56",
                     "sensor_index": "9.49.51.52.50.49.55.55.50.56",
                     "sensor_type": "oceanstor",
+                    "sensor_source": "yaml",
                     "sensor_descr": "CTE0.0 HUAWEI HSSD-D7223AL3T8N",
                     "group": "Disks",
                     "category": null,
@@ -550,6 +644,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.34774.4.1.23.5.1.1.11.9.49.51.52.50.49.55.55.50.57",
                     "sensor_index": "9.49.51.52.50.49.55.55.50.57",
                     "sensor_type": "oceanstor",
+                    "sensor_source": "yaml",
                     "sensor_descr": "CTE0.1 HUAWEI HSSD-D7223AL3T8N",
                     "group": "Disks",
                     "category": null,
@@ -576,6 +671,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.34774.4.1.23.5.1.1.11.9.49.51.52.50.49.55.55.51.48",
                     "sensor_index": "9.49.51.52.50.49.55.55.51.48",
                     "sensor_type": "oceanstor",
+                    "sensor_source": "yaml",
                     "sensor_descr": "CTE0.2 HUAWEI HSSD-D7223AL3T8N",
                     "group": "Disks",
                     "category": null,
@@ -602,6 +698,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.34774.4.1.23.5.1.1.11.9.49.51.52.50.49.55.55.51.49",
                     "sensor_index": "9.49.51.52.50.49.55.55.51.49",
                     "sensor_type": "oceanstor",
+                    "sensor_source": "yaml",
                     "sensor_descr": "CTE0.3 HUAWEI HSSD-D7223AL3T8N",
                     "group": "Disks",
                     "category": null,
@@ -628,6 +725,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.34774.4.1.23.5.1.1.11.9.49.51.52.50.49.55.55.51.50",
                     "sensor_index": "9.49.51.52.50.49.55.55.51.50",
                     "sensor_type": "oceanstor",
+                    "sensor_source": "yaml",
                     "sensor_descr": "CTE0.4 HUAWEI HSSD-D7223AL3T8N",
                     "group": "Disks",
                     "category": null,
@@ -654,6 +752,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.34774.4.1.23.5.1.1.11.9.49.51.52.50.49.55.55.51.51",
                     "sensor_index": "9.49.51.52.50.49.55.55.51.51",
                     "sensor_type": "oceanstor",
+                    "sensor_source": "yaml",
                     "sensor_descr": "CTE0.5 HUAWEI HSSD-D7223AL3T8N",
                     "group": "Disks",
                     "category": null,
@@ -680,6 +779,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.34774.4.1.23.5.1.1.11.9.49.51.52.50.49.55.55.51.52",
                     "sensor_index": "9.49.51.52.50.49.55.55.51.52",
                     "sensor_type": "oceanstor",
+                    "sensor_source": "yaml",
                     "sensor_descr": "CTE0.6 HUAWEI HSSD-D7223AL3T8N",
                     "group": "Disks",
                     "category": null,
@@ -706,6 +806,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.34774.4.1.23.5.1.1.11.9.49.51.52.50.49.55.55.51.53",
                     "sensor_index": "9.49.51.52.50.49.55.55.51.53",
                     "sensor_type": "oceanstor",
+                    "sensor_source": "yaml",
                     "sensor_descr": "CTE0.7 HUAWEI HSSD-D7223AL3T8N",
                     "group": "Disks",
                     "category": null,
@@ -732,6 +833,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.34774.4.1.23.5.1.1.11.9.49.51.52.50.49.55.55.51.54",
                     "sensor_index": "9.49.51.52.50.49.55.55.51.54",
                     "sensor_type": "oceanstor",
+                    "sensor_source": "yaml",
                     "sensor_descr": "CTE0.8 HUAWEI HSSD-D7223AL3T8N",
                     "group": "Disks",
                     "category": null,
@@ -758,6 +860,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.34774.4.1.23.5.1.1.11.9.49.51.52.50.49.55.55.51.55",
                     "sensor_index": "9.49.51.52.50.49.55.55.51.55",
                     "sensor_type": "oceanstor",
+                    "sensor_source": "yaml",
                     "sensor_descr": "CTE0.9 HUAWEI HSSD-D7223AL3T8N",
                     "group": "Disks",
                     "category": null,
@@ -784,6 +887,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.34774.4.1.23.5.1.1.11.9.49.51.52.50.49.55.55.51.56",
                     "sensor_index": "9.49.51.52.50.49.55.55.51.56",
                     "sensor_type": "oceanstor",
+                    "sensor_source": "yaml",
                     "sensor_descr": "CTE0.10 HUAWEI HSSD-D7223AL3T8N",
                     "group": "Disks",
                     "category": null,
@@ -810,6 +914,7 @@
                     "sensor_oid": ".1.3.6.1.4.1.34774.4.1.23.5.1.1.11.9.49.51.52.50.49.55.55.51.57",
                     "sensor_index": "9.49.51.52.50.49.55.55.51.57",
                     "sensor_type": "oceanstor",
+                    "sensor_source": "yaml",
                     "sensor_descr": "CTE0.11 HUAWEI HSSD-D7223AL3T8N",
                     "group": "Disks",
                     "category": null,
@@ -819,6 +924,60 @@
                     "sensor_limit": 50,
                     "sensor_limit_warn": null,
                     "sensor_limit_low": 20,
+                    "sensor_limit_low_warn": null,
+                    "sensor_alert": 1,
+                    "sensor_custom": "No",
+                    "entPhysicalIndex": null,
+                    "entPhysicalIndex_measured": null,
+                    "sensor_prev": null,
+                    "user_func": null,
+                    "rrd_type": "GAUGE",
+                    "state_name": null
+                },
+                {
+                    "sensor_deleted": 0,
+                    "sensor_class": "voltage",
+                    "poller_type": "snmp",
+                    "sensor_oid": ".1.3.6.1.4.1.34774.4.1.23.5.2.1.10.2.48.65",
+                    "sensor_index": "controller.2.48.65",
+                    "sensor_type": "oceanstor",
+                    "sensor_source": "yaml",
+                    "sensor_descr": "Controller CTE0.A",
+                    "group": "Controllers",
+                    "category": null,
+                    "sensor_divisor": 10,
+                    "sensor_multiplier": 1,
+                    "sensor_current": 12,
+                    "sensor_limit": 13.8,
+                    "sensor_limit_warn": null,
+                    "sensor_limit_low": 10.2,
+                    "sensor_limit_low_warn": null,
+                    "sensor_alert": 1,
+                    "sensor_custom": "No",
+                    "entPhysicalIndex": null,
+                    "entPhysicalIndex_measured": null,
+                    "sensor_prev": null,
+                    "user_func": null,
+                    "rrd_type": "GAUGE",
+                    "state_name": null
+                },
+                {
+                    "sensor_deleted": 0,
+                    "sensor_class": "voltage",
+                    "poller_type": "snmp",
+                    "sensor_oid": ".1.3.6.1.4.1.34774.4.1.23.5.2.1.10.2.48.66",
+                    "sensor_index": "controller.2.48.66",
+                    "sensor_type": "oceanstor",
+                    "sensor_source": "yaml",
+                    "sensor_descr": "Controller CTE0.B",
+                    "group": "Controllers",
+                    "category": null,
+                    "sensor_divisor": 10,
+                    "sensor_multiplier": 1,
+                    "sensor_current": 12,
+                    "sensor_limit": 13.8,
+                    "sensor_limit_warn": null,
+                    "sensor_limit_low": 10.2,
                     "sensor_limit_low_warn": null,
                     "sensor_alert": 1,
                     "sensor_custom": "No",
@@ -869,7 +1028,7 @@
                 },
                 {
                     "state_name": "hwInfoControllerHealthStatus",
-                    "state_descr": "Bit sectors found",
+                    "state_descr": "Bit errors found",
                     "state_value": 7,
                     "state_generic_value": 1
                 },
@@ -877,7 +1036,7 @@
                     "state_name": "hwInfoControllerHealthStatus",
                     "state_descr": "Consistent",
                     "state_value": 8,
-                    "state_generic_value": 1
+                    "state_generic_value": 0
                 },
                 {
                     "state_name": "hwInfoControllerHealthStatus",
@@ -895,7 +1054,7 @@
                     "state_name": "hwInfoControllerHealthStatus",
                     "state_descr": "No input",
                     "state_value": 11,
-                    "state_generic_value": 1
+                    "state_generic_value": 2
                 },
                 {
                     "state_name": "hwInfoControllerHealthStatus",
@@ -913,13 +1072,31 @@
                     "state_name": "hwInfoControllerHealthStatus",
                     "state_descr": "Invalid",
                     "state_value": 14,
-                    "state_generic_value": 1
+                    "state_generic_value": 3
                 },
                 {
                     "state_name": "hwInfoControllerHealthStatus",
                     "state_descr": "Write protect",
                     "state_value": 15,
                     "state_generic_value": 1
+                },
+                {
+                    "state_name": "hwInfoControllerHealthStatus",
+                    "state_descr": "Single link",
+                    "state_value": 16,
+                    "state_generic_value": 1
+                },
+                {
+                    "state_name": "hwInfoControllerHealthStatus",
+                    "state_descr": "No redundant link",
+                    "state_value": 17,
+                    "state_generic_value": 1
+                },
+                {
+                    "state_name": "hwInfoControllerHealthStatus",
+                    "state_descr": "Offline",
+                    "state_value": 18,
+                    "state_generic_value": 2
                 },
                 {
                     "state_name": "hwInfoDiskHealthStatus",
@@ -959,7 +1136,7 @@
                 },
                 {
                     "state_name": "hwInfoDiskHealthStatus",
-                    "state_descr": "Bit sectors found",
+                    "state_descr": "Bit errors found",
                     "state_value": 7,
                     "state_generic_value": 1
                 },
@@ -967,7 +1144,7 @@
                     "state_name": "hwInfoDiskHealthStatus",
                     "state_descr": "Consistent",
                     "state_value": 8,
-                    "state_generic_value": 1
+                    "state_generic_value": 0
                 },
                 {
                     "state_name": "hwInfoDiskHealthStatus",
@@ -985,7 +1162,7 @@
                     "state_name": "hwInfoDiskHealthStatus",
                     "state_descr": "No input",
                     "state_value": 11,
-                    "state_generic_value": 1
+                    "state_generic_value": 2
                 },
                 {
                     "state_name": "hwInfoDiskHealthStatus",
@@ -1003,13 +1180,31 @@
                     "state_name": "hwInfoDiskHealthStatus",
                     "state_descr": "Invalid",
                     "state_value": 14,
-                    "state_generic_value": 1
+                    "state_generic_value": 3
                 },
                 {
                     "state_name": "hwInfoDiskHealthStatus",
                     "state_descr": "Write protect",
                     "state_value": 15,
                     "state_generic_value": 1
+                },
+                {
+                    "state_name": "hwInfoDiskHealthStatus",
+                    "state_descr": "Single link",
+                    "state_value": 16,
+                    "state_generic_value": 1
+                },
+                {
+                    "state_name": "hwInfoDiskHealthStatus",
+                    "state_descr": "No redundant link",
+                    "state_value": 17,
+                    "state_generic_value": 1
+                },
+                {
+                    "state_name": "hwInfoDiskHealthStatus",
+                    "state_descr": "Offline",
+                    "state_value": 18,
+                    "state_generic_value": 2
                 },
                 {
                     "state_name": "hwInfoLunHealthStatus",
@@ -1049,7 +1244,7 @@
                 },
                 {
                     "state_name": "hwInfoLunHealthStatus",
-                    "state_descr": "Bit sectors found",
+                    "state_descr": "Bit errors found",
                     "state_value": 7,
                     "state_generic_value": 1
                 },
@@ -1057,7 +1252,7 @@
                     "state_name": "hwInfoLunHealthStatus",
                     "state_descr": "Consistent",
                     "state_value": 8,
-                    "state_generic_value": 1
+                    "state_generic_value": 0
                 },
                 {
                     "state_name": "hwInfoLunHealthStatus",
@@ -1075,7 +1270,7 @@
                     "state_name": "hwInfoLunHealthStatus",
                     "state_descr": "No input",
                     "state_value": 11,
-                    "state_generic_value": 1
+                    "state_generic_value": 2
                 },
                 {
                     "state_name": "hwInfoLunHealthStatus",
@@ -1093,13 +1288,31 @@
                     "state_name": "hwInfoLunHealthStatus",
                     "state_descr": "Invalid",
                     "state_value": 14,
-                    "state_generic_value": 1
+                    "state_generic_value": 3
                 },
                 {
                     "state_name": "hwInfoLunHealthStatus",
                     "state_descr": "Write protect",
                     "state_value": 15,
                     "state_generic_value": 1
+                },
+                {
+                    "state_name": "hwInfoLunHealthStatus",
+                    "state_descr": "Single link",
+                    "state_value": 16,
+                    "state_generic_value": 1
+                },
+                {
+                    "state_name": "hwInfoLunHealthStatus",
+                    "state_descr": "No redundant link",
+                    "state_value": 17,
+                    "state_generic_value": 1
+                },
+                {
+                    "state_name": "hwInfoLunHealthStatus",
+                    "state_descr": "Offline",
+                    "state_value": 18,
+                    "state_generic_value": 2
                 },
                 {
                     "state_name": "hwInfoStoragePoolHealthStatus",
@@ -1139,7 +1352,7 @@
                 },
                 {
                     "state_name": "hwInfoStoragePoolHealthStatus",
-                    "state_descr": "Bit sectors found",
+                    "state_descr": "Bit errors found",
                     "state_value": 7,
                     "state_generic_value": 1
                 },
@@ -1147,7 +1360,7 @@
                     "state_name": "hwInfoStoragePoolHealthStatus",
                     "state_descr": "Consistent",
                     "state_value": 8,
-                    "state_generic_value": 1
+                    "state_generic_value": 0
                 },
                 {
                     "state_name": "hwInfoStoragePoolHealthStatus",
@@ -1165,7 +1378,7 @@
                     "state_name": "hwInfoStoragePoolHealthStatus",
                     "state_descr": "No input",
                     "state_value": 11,
-                    "state_generic_value": 1
+                    "state_generic_value": 2
                 },
                 {
                     "state_name": "hwInfoStoragePoolHealthStatus",
@@ -1183,13 +1396,31 @@
                     "state_name": "hwInfoStoragePoolHealthStatus",
                     "state_descr": "Invalid",
                     "state_value": 14,
-                    "state_generic_value": 1
+                    "state_generic_value": 3
                 },
                 {
                     "state_name": "hwInfoStoragePoolHealthStatus",
                     "state_descr": "Write protect",
                     "state_value": 15,
                     "state_generic_value": 1
+                },
+                {
+                    "state_name": "hwInfoStoragePoolHealthStatus",
+                    "state_descr": "Single link",
+                    "state_value": 16,
+                    "state_generic_value": 1
+                },
+                {
+                    "state_name": "hwInfoStoragePoolHealthStatus",
+                    "state_descr": "No redundant link",
+                    "state_value": 17,
+                    "state_generic_value": 1
+                },
+                {
+                    "state_name": "hwInfoStoragePoolHealthStatus",
+                    "state_descr": "Offline",
+                    "state_value": 18,
+                    "state_generic_value": 2
                 }
             ]
         },
@@ -1213,6 +1444,22 @@
                     "storage_perc": 2,
                     "storage_perc_oid": null,
                     "storage_perc_warn": 60
+                },
+                {
+                    "type": "oceanstor",
+                    "storage_index": "1.49",
+                    "storage_type": "pool",
+                    "storage_descr": "Pool Pool-1",
+                    "storage_size": 30965807185920,
+                    "storage_size_oid": null,
+                    "storage_units": 1048576,
+                    "storage_used": 1820678160384,
+                    "storage_used_oid": null,
+                    "storage_free": 29145129025536,
+                    "storage_free_oid": ".1.3.6.1.4.1.34774.4.1.23.4.2.1.9.1.49",
+                    "storage_perc": 6,
+                    "storage_perc_oid": null,
+                    "storage_perc_warn": 80
                 }
             ]
         },

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * WirelessNoiseFloorPolling.php
  *
@@ -29,7 +31,6 @@ namespace LibreNMS\Interfaces\Polling\Sensors;
 interface WirelessNoiseFloorPolling
 {
     /**
-     * Poll wireless noise floor
      * The returned array should be sensor_id => value pairs
      *
      * @param  array  $sensors  Array of sensors needed to be polled

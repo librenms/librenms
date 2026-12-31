@@ -9,7 +9,11 @@
             <x-slot:heading class="tw:flex tw:justify-between">
                 <h3 class="panel-title">{{ __('Inventory') }}</h3>
                 @if($show_purge)
-                    <a href="{{ route('inventory.purge') }}"><i class="fa fa-trash"></i> @lang('inventory.purge')</a>
+                    <form action="{{ route('inventory.purge') }}" method="post">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-link tw:p-0"><i class="fa fa-trash"></i> @lang('inventory.purge')</button>
+                    </form>
                 @endif
             </x-slot>
 

@@ -47,6 +47,9 @@ class Transceivers implements Module
         return ['ports'];
     }
 
+    /**
+     * @return PollingMethodType[]
+     */
     public function pollingMethods(Device $device): array
     {
         return [PollingMethodType::Snmp];
@@ -90,7 +93,7 @@ class Transceivers implements Module
 
     public function dump(Device $device, string $type): ?array
     {
-        if ($type == 'poller') {
+        if ($type === 'poller') {
             return null;
         }
 

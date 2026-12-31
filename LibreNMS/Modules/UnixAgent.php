@@ -89,6 +89,9 @@ class UnixAgent implements Module
         return [];
     }
 
+    /**
+     * @return PollingMethodType[]
+     */
     public function pollingMethods(Device $device): array
     {
         return [PollingMethodType::UnixAgent];
@@ -245,7 +248,7 @@ class UnixAgent implements Module
      */
     private function pollMunin(OS $os, DataStorageInterface $datastore, array $plugins): void
     {
-        if (empty($plugins)) {
+        if ($plugins === []) {
             return;
         }
 
@@ -330,7 +333,7 @@ class UnixAgent implements Module
 
         $device->processes()->delete();
         foreach ($processes->chunk(1000) as $chunk) {
-            Process::insert($chunk->map(fn ($process) => ['device_id' => $device->device_id] + $process)->all());
+            Process::insert($chunk->map(fn ($process): array => ['device_id' => $device->device_id] + $process)->all());
         }
     }
 
@@ -447,7 +450,7 @@ class UnixAgent implements Module
      */
     private function updateHardwareFromDmi(Device $device, array $dmi): void
     {
-        if (empty($dmi)) {
+        if ($dmi === []) {
             return;
         }
 

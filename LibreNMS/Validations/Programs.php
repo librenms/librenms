@@ -26,9 +26,8 @@
 
 namespace LibreNMS\Validations;
 
-use App\Models\Config;
+use App\Facades\LibrenmsConfig;
 use Illuminate\Support\Str;
-use LibreNMS\DB\Eloquent;
 use LibreNMS\Util\Binaries;
 use LibreNMS\Util\Version;
 use LibreNMS\Validator;
@@ -43,8 +42,6 @@ class Programs extends BaseValidation
     /**
      * Validate this module.
      * To return ValidationResults, call ok, warn, fail, or result methods on the $validator
-     *
-     * @param  Validator  $validator
      */
     public function validate(Validator $validator): void
     {
@@ -57,57 +54,25 @@ class Programs extends BaseValidation
                     "$bin location is incorrect or bin not installed.",
                     "Install $bin or, if it is installed somewhere else or under another name, add " . self::envVariable($bin) . "=/path/to/$bin to .env."
                 );
-            } elseif ($bin == 'fping') {
+            } elseif ($bin === 'fping') {
                 $this->checkFpingVersion($validator, Version::get()->fping());
                 $this->extraFpingChecks($validator, $cmd);
                 $this->checkFping6($validator, $cmd);
             }
         }
 
-        $this->checkLegacySettings($validator);
+        $this->checkMtuPing($validator);
     }
 
     /**
-     * Binary paths set in the LibreNMS config are still used, but support for them will be removed
+     * The MTU test uses ping
      */
-    public function checkLegacySettings(Validator $validator): void
+    public function checkMtuPing(Validator $validator): void
     {
-        $binaries = resolve(Binaries::class);
-
-        foreach (Binaries::LEGACY_SETTINGS as $bin => $name) {
-            if ($binaries->configured($bin) !== null) {
-                continue; // set in .env, the setting is not used
-            }
-
-            $setting = $binaries->legacySetting($bin);
-            if ($setting === null) {
-                continue;
-            }
-
-            $found = $binaries->search($bin);
-            if ($found !== null && realpath($found) === realpath($setting)) {
-                continue; // found without the setting
-            }
-
-            // config.php is loaded after the database and overrides it
-            $stored = Eloquent::isConnected() ? Config::query()->where('config_name', $name)->first()?->config_value : null;
-            $remove = $stored === $setting
-                ? "remove the setting with: lnms config:set $name"
-                : "remove \$config['$name'] from config.php";
-
-            if (array_key_exists($bin, (array) config('librenms.binaries'))) {
-                $fix = "To keep using $setting, add " . self::envVariable($bin) . "=$setting to .env, then $remove.";
-            } else {
-                $fix = $found === null ? "Install $bin in a standard location, then $remove." : '';
-            }
-
-            if ($found !== null) {
-                $fix .= " To use $found, $remove.";
-            }
-
+        if (LibrenmsConfig::get('mtu_options.bytes') !== null && resolve(Binaries::class)->find('ping') === null) {
             $validator->fail(
-                "$name is set to $setting in the LibreNMS config. Support for this setting will be removed, then " . ($found === null ? "$bin will not be found." : "$found will be used."),
-                trim($fix)
+                'ping location is incorrect or bin not installed, the MTU test needs it.',
+                'Install ping or, if it is installed somewhere else or under another name, add ' . self::envVariable('ping') . '=/path/to/ping to .env.'
             );
         }
     }
@@ -126,18 +91,18 @@ class Programs extends BaseValidation
         }
     }
 
-    public function checkFping6(Validator $validator, $fping)
+    public function checkFping6(Validator $validator, $fping): void
     {
         $fping6 = resolve(Binaries::class)->find('fping6') ?? "$fping -6";
 
         $validator->execAsUser("$fping6 ::1 2>&1", $output, $return);
         $output = implode(' ', $output);
 
-        if ($return === 0 && $output == '::1 is alive') {
+        if ($return === 0 && $output === '::1 is alive') {
             return; // fping is working
         }
 
-        if ($output == '::1 address not found') {
+        if ($output === '::1 address not found') {
             $validator->warn('fping does not have IPv6 support?!?!');
 
             return;
@@ -154,19 +119,19 @@ class Programs extends BaseValidation
         }
     }
 
-    public function extraFpingChecks(Validator $validator, $cmd)
+    public function extraFpingChecks(Validator $validator, $cmd): void
     {
         $validator->execAsUser("$cmd 127.0.0.1 2>&1", $output, $return);
         $output = implode(' ', $output);
 
-        if ($return === 0 && $output == '127.0.0.1 is alive') {
+        if ($return === 0 && $output === '127.0.0.1 is alive') {
             return; // fping is working
         }
 
         $this->failFping($validator, $cmd, $output);
     }
 
-    private function failFping($validator, $cmd, $output)
+    private function failFping(Validator $validator, $cmd, string $output): void
     {
         $validator->info('fping FAILURES can be ignored if running LibreNMS in a jail without ::1. You may want to test it manually: fping ::1');
         $validator->fail(

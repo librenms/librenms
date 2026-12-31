@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Models\AlertFault;
@@ -12,7 +14,7 @@ use LibreNMS\Enum\AlertState;
 use LibreNMS\Tests\TestCase;
 use Spatie\Permission\Models\Role;
 
-class AlertsTableWidgetIdTest extends TestCase
+final class AlertsTableWidgetIdTest extends TestCase
 {
     use RefreshDatabase;
 

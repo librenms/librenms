@@ -16,6 +16,11 @@ abstract class PollingMethodDefinition implements HasFieldSchema
 
     abstract public function icon(): string;
 
+    public function forDeviceAddForm(): self
+    {
+        return $this;
+    }
+
     /**
      * Form fields that show the given defaults for fields left empty.
      *

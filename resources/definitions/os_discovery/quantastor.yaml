@@ -3,23 +3,16 @@ modules:
         temperature:
             data:
                 -
-                    oid: QUANTASTOR-SYS-STATS::hwDiskTable
+                    table: QUANTASTOR-SYS-STATS::hwDiskTable
                     value: QUANTASTOR-SYS-STATS::hwDisk-DriveTemp
                     num_oid: '.1.3.6.1.4.1.39324.1.1.48.1.1.30.{{ $index }}'
                     index: '{{ QUANTASTOR-SYS-STATS::hwDisk-Index }}.{{ $index }}'
                     descr: '{{ QUANTASTOR-SYS-STATS::hwDisk-Name }}'
                     group: 'HDD'
-                -
-                    oid: LM-SENSORS-MIB::lmTempSensorsTable
-                    value: LM-SENSORS-MIB::lmTempSensorsValue
-                    divisor: 1000
-                    num_oid: '.1.3.6.1.4.1.2021.13.16.2.1.3.{{ $index }}'
-                    descr: '{{ LM-SENSORS-MIB::lmTempSensorsDevice }}'
-                    group: 'LM-SENSORS'
         state:
             data:
                 -
-                    oid: QUANTASTOR-SYS-STATS::licenseTable
+                    table: QUANTASTOR-SYS-STATS::licenseTable
                     value: QUANTASTOR-SYS-STATS::license-State
                     num_oid: '.1.3.6.1.4.1.39324.1.1.21.1.1.5.{{ $index }}'
                     descr: 'License'
@@ -28,7 +21,7 @@ modules:
                     states:
                         - { value: 0, generic: 0, descr: 'OK' }
                 -
-                    oid: QUANTASTOR-SYS-STATS::hwDiskTable
+                    table: QUANTASTOR-SYS-STATS::hwDiskTable
                     value: QUANTASTOR-SYS-STATS::hwDisk-State
                     num_oid: '.1.3.6.1.4.1.39324.1.1.48.1.1.5.{{ $index }}'
                     index: '{{ $index }}'
@@ -39,7 +32,7 @@ modules:
                         - { value: 0, generic: 0, descr: 'OK' }
                         - { value: 1, generic: 1, descr: 'Rebuilding' }
                 -
-                    oid: QUANTASTOR-SYS-STATS::hwUnitTable
+                    table: QUANTASTOR-SYS-STATS::hwUnitTable
                     value: QUANTASTOR-SYS-STATS::hwUnit-State
                     num_oid: '.1.3.6.1.4.1.39324.1.1.49.1.1.5.{{ $index }}'
                     index: '{{ $index }}'
@@ -49,7 +42,7 @@ modules:
                     states:
                         - { value: 0, generic: 0, descr: 'OK' }
                 -
-                    oid: QUANTASTOR-SYS-STATS::hwEnclosureTable
+                    table: QUANTASTOR-SYS-STATS::hwEnclosureTable
                     value: QUANTASTOR-SYS-STATS::hwEnclosure-State
                     num_oid: '.1.3.6.1.4.1.39324.1.1.50.1.1.5.{{ $index }}'
                     index: '{{ $index }}'
@@ -59,7 +52,7 @@ modules:
                     states:
                         - { value: 0, generic: 0, descr: 'OK' }
                 -
-                    oid: QUANTASTOR-SYS-STATS::hwEnclosureTable
+                    table: QUANTASTOR-SYS-STATS::hwEnclosureTable
                     value: QUANTASTOR-SYS-STATS::hwEnclosure-AlarmCount
                     num_oid: '.1.3.6.1.4.1.39324.1.1.50.1.1.22.{{ $index }}'
                     index: '{{ $index }}'
@@ -69,7 +62,7 @@ modules:
                     states:
                         - { value: 0, generic: 0, descr: 'OK' }
                 -
-                    oid: QUANTASTOR-SYS-STATS::fcTargetPortTable
+                    table: QUANTASTOR-SYS-STATS::fcTargetPortTable
                     value: QUANTASTOR-SYS-STATS::fcTargetPort-State
                     num_oid: '.1.3.6.1.4.1.39324.1.1.68.1.1.5.{{ $index }}'
                     index: '{{ $index }}'
@@ -79,7 +72,7 @@ modules:
                     states:
                         - { value: 0, generic: 0, descr: 'OK' }
                 -
-                    oid: QUANTASTOR-SYS-STATS::fcTargetPortTable
+                    table: QUANTASTOR-SYS-STATS::fcTargetPortTable
                     value: QUANTASTOR-SYS-STATS::fcTargetPort-IsTargetModeEnabled
                     num_oid: '.1.3.6.1.4.1.39324.1.1.68.1.1.33.{{ $index }}'
                     index: '{{ $index }}'
@@ -89,7 +82,7 @@ modules:
                     states:
                         - { value: 1, generic: 0, descr: 'Enabled' }
                 -
-                    oid: QUANTASTOR-SYS-STATS::hwEnclosureTable
+                    table: QUANTASTOR-SYS-STATS::hwEnclosureTable
                     value: QUANTASTOR-SYS-STATS::hwEnclosure-TempSensorUnits
                     num_oid: '.1.3.6.1.4.1.39324.1.1.50.1.1.20.{{ $index }}'
                     index: '{{ $index }}'
@@ -99,7 +92,7 @@ modules:
                     states:
                         - { value: 0, generic: 0, descr: 'OK' }
                 -
-                    oid: QUANTASTOR-SYS-STATS::hwEnclosureTable
+                    table: QUANTASTOR-SYS-STATS::hwEnclosureTable
                     value: QUANTASTOR-SYS-STATS::hwEnclosure-PowerSupplyUnits
                     num_oid: '.1.3.6.1.4.1.39324.1.1.50.1.1.21.{{ $index }}'
                     index: '{{ $index }}'
@@ -109,7 +102,7 @@ modules:
                     states:
                         - { value: 0, generic: 0, descr: 'OK' }
                 -
-                    oid: QUANTASTOR-SYS-STATS::storagePoolTable
+                    table: QUANTASTOR-SYS-STATS::storagePoolTable
                     value: QUANTASTOR-SYS-STATS::storagePool-State
                     num_oid: '.1.3.6.1.4.1.39324.1.1.7.1.1.5.{{ $index }}'
                     index: '{{ $index }}'
@@ -119,7 +112,7 @@ modules:
                     states:
                         - { value: 0, generic: 0, descr: 'OK' }
                 -
-                    oid: QUANTASTOR-SYS-STATS::storageVolumeTable
+                    table: QUANTASTOR-SYS-STATS::storageVolumeTable
                     value: QUANTASTOR-SYS-STATS::storageVolume-State
                     num_oid: '.1.3.6.1.4.1.39324.1.1.3.1.1.5.{{ $index }}'
                     index: '{{ $index }}'

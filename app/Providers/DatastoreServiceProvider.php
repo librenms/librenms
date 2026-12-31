@@ -56,7 +56,7 @@ class DatastoreServiceProvider extends ServiceProvider
         }
 
         // bind the Datastore object
-        $this->app->singleton('Datastore', function (Application $app) {
+        $this->app->singleton('Datastore', function (Application $app): Datastore {
             // only datastores enabled by config
             $stores = array_filter(self::STORES, fn (string $store): bool => $store::isEnabled());
 

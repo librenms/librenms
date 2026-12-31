@@ -13,12 +13,14 @@ use App\Http\Controllers\AlertTemplateController;
 use App\Http\Controllers\AlertTransportController;
 use App\Http\Controllers\AlertTransportGroupController;
 use App\Http\Controllers\ApiAccessController;
+use App\Http\Controllers\ApiV1SpecificationController;
 use App\Http\Controllers\AppsController;
 use App\Http\Controllers\Auth;
 use App\Http\Controllers\Auth\SocialiteController;
 use App\Http\Controllers\AuthLogController;
 use App\Http\Controllers\BillController;
 use App\Http\Controllers\CustomoidController;
+use App\Http\Controllers\CveController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DashboardWidgetController;
 use App\Http\Controllers\Device;
@@ -29,6 +31,7 @@ use App\Http\Controllers\DevicesController;
 use App\Http\Controllers\FaultsController;
 use App\Http\Controllers\FirstRunController;
 use App\Http\Controllers\GraphController;
+use App\Http\Controllers\GraphAnnotationsController;
 use App\Http\Controllers\GraphDataController;
 use App\Http\Controllers\GraphsPageController;
 use App\Http\Controllers\Install;
@@ -87,6 +90,7 @@ use App\Http\Controllers\WidgetSettingsController;
 use App\Http\Controllers\WirelessSensorController;
 use App\Http\Controllers\ZiggyRoutesController;
 use App\Http\Middleware\AuthenticateGraph;
+use App\Http\Middleware\EnsureApiV1Enabled;
 use Illuminate\Support\Facades\Auth as AuthFacade;
 use Illuminate\Support\Facades\Route;
 
@@ -141,9 +145,10 @@ Route::middleware(['auth'])->group(function (): void {
     Route::get('device-dependencies', [DeviceDependencyController::class, 'index'])->name('device-dependencies.index');
     Route::post('device-groups/{device_group}/rediscover', [DeviceGroupController::class, 'rediscover'])->name('device-groups.rediscover');
     Route::get('graph-data', GraphDataController::class)->name('graph.data');
+    Route::get('graph-annotations', GraphAnnotationsController::class)->name('graph.annotations');
     Route::get('graphs/{path?}', GraphsPageController::class)->where('path', '.*')->name('graphs');
     Route::any('inventory', App\Http\Controllers\InventoryController::class)->middleware('saved-filter:inventory')->name('inventory');
-    Route::get('inventory/purge', [App\Http\Controllers\InventoryController::class, 'purge'])->name('inventory.purge');
+    Route::delete('inventory/purge', [App\Http\Controllers\InventoryController::class, 'purge'])->name('inventory.purge');
     Route::get('outages', [OutagesController::class, 'index'])->name('outages');
     Route::get('oxidized', [OxidizedController::class, 'index'])->name('oxidized');
     Route::post('oxidized/search', [OxidizedController::class, 'search'])->name('oxidized.search');
@@ -164,6 +169,7 @@ Route::middleware(['auth'])->group(function (): void {
     Route::put('port/{port}/notes', [PortController::class, 'notes'])->name('port.notes.update');
     Route::get('port/{port}/popup', App\Http\Controllers\PortPopupController::class)->name('port.popup');
     Route::get('vlans', [App\Http\Controllers\VlansController::class, 'index'])->name('vlans.index');
+    Route::get('vpn/tunnels', App\Http\Controllers\Vpn\TunnelsController::class)->middleware('can:viewAny,App\Models\VpnTunnel')->name('vpn.tunnels');
     Route::prefix('routing')->name('routing.')->middleware('can:viewAny,App\Models\Route')->group(function (): void {
         Route::get('bgp', Routing\BgpController::class)->name('bgp');
         Route::get('cef', Routing\CefController::class)->name('cef');
@@ -235,6 +241,11 @@ Route::middleware(['auth'])->group(function (): void {
         Route::patch('api-access/{id}', [ApiAccessController::class, 'update'])->name('api-access.update')->whereNumber('id');
         Route::post('api-access/{id}/reset', [ApiAccessController::class, 'reset'])->name('api-access.reset')->whereNumber('id');
         Route::delete('api-access/{id}', [ApiAccessController::class, 'destroy'])->name('api-access.destroy')->whereNumber('id');
+
+        Route::prefix('api-docs/v1')->name('api-docs.v1.')->middleware(EnsureApiV1Enabled::class)->group(function (): void {
+            Route::view('/', 'api-docs.v1')->name('index');
+            Route::get('openapi.json', ApiV1SpecificationController::class)->name('specification');
+        });
     });
     Route::resource('users', UserController::class);
     Route::prefix('users/{user}/permissions')->name('users.permissions.')->group(function (): void {
@@ -262,6 +273,7 @@ Route::middleware(['auth'])->group(function (): void {
     Route::get('overview', [OverviewController::class, 'index'])->name('overview');
     Route::get('/', [OverviewController::class, 'index'])->name('home');
     Route::get('vminfo', [VminfoController::class, 'index'])->name('vminfo.index');
+    Route::get('vulnerabilities', [CveController::class, 'index'])->middleware('saved-filter:cves')->name('vulnerabilities.index');
     Route::get('apps', [AppsController::class, 'index'])->name('apps.index');
     Route::get('apps/{vars}', [AppsController::class, 'legacy'])->where('vars', '.+');
 
@@ -322,7 +334,7 @@ Route::middleware(['auth'])->group(function (): void {
         Route::delete('', [DeviceController::class, 'destroy'])->name('destroy');
 
         Route::get('', [DeviceController::class, 'index'])->whereNumber('device')->name('overview');
-        foreach (['accesspoints', 'capture', 'config', 'inventory', 'latency', 'mef', 'munin', 'nac', 'notes', 'printer', 'processes', 'services', 'tnmsne', 'vlans', 'vm'] as $tab) {
+        foreach (['accesspoints', 'capture', 'config', 'inventory', 'latency', 'mef', 'munin', 'nac', 'notes', 'printer', 'processes', 'services', 'tnmsne', 'vlans', 'vm', 'vulnerabilities'] as $tab) {
             Route::get($tab, [DeviceController::class, 'index'])
                 ->whereNumber('device')->defaults('tab', $tab)->name($tab);
         }
@@ -334,6 +346,9 @@ Route::middleware(['auth'])->group(function (): void {
         Route::get('ports/portsecurity', [DeviceController::class, 'index'])
             ->whereNumber('device')->defaults('tab', 'ports')->defaults('view', 'portsecurity')
             ->middleware('saved-filter:device.port-security')->name('ports.security');
+        Route::get('vulnerabilities', [DeviceController::class, 'index'])
+            ->whereNumber('device')->defaults('tab', 'vulnerabilities')
+            ->middleware('saved-filter:device.cves')->name('vulnerabilities');
 
         Route::get('faults', [Device\Tabs\FaultsController::class, 'index'])
             ->middleware('saved-filter:device.faults')->name('faults');
@@ -359,13 +374,14 @@ Route::middleware(['auth'])->group(function (): void {
         Route::get('slas', [Device\Tabs\SlasController::class, 'index'])->name('slas')->whereNumber('device');
         Route::get('slas/{sla}', [Device\Tabs\SlasController::class, 'show'])->name('slas.show')->scopeBindings()->whereNumber(['device', 'sla']);
         Route::get('stp', [Device\Tabs\StpController::class, 'index'])->name('stp')->whereNumber('device');
+        Route::get('vpn', [Device\Tabs\VpnController::class, 'index'])->name('vpn')->whereNumber('device');
         Route::get('wireless', [Device\Tabs\WirelessController::class, 'index'])->name('wireless')->whereNumber('device');
         Route::get('routing', [Device\Tabs\RoutingController::class, 'index'])->name('routing')->whereNumber('device');
         Route::prefix('routing')->name('routing.')->group(function (): void {
             Route::get('bgp', Device\Tabs\Routing\BgpController::class)->name('bgp');
             Route::get('cef', Device\Tabs\Routing\CefController::class)->name('cef');
             Route::get('cisco-otv', Device\Tabs\Routing\CiscoOtvController::class)->name('cisco-otv');
-            Route::get('ipsec-tunnels', Device\Tabs\Routing\IpsecTunnelsController::class)->name('ipsec-tunnels');
+            Route::redirect('ipsec-tunnels', '../vpn')->name('ipsec-tunnels');
             Route::get('isis', Device\Tabs\Routing\IsisController::class)->name('isis');
             Route::get('mpls', Device\Tabs\Routing\MplsController::class)->name('mpls');
             Route::get('ospf', Device\Tabs\Routing\OspfController::class)->name('ospf');
@@ -455,7 +471,7 @@ Route::middleware(['auth'])->group(function (): void {
     Route::put('settings/{name}', [SettingsController::class, 'update'])->name('settings.update');
     Route::delete('settings/{name}', [SettingsController::class, 'destroy'])->name('settings.destroy');
 
-    Route::resource('roles', RoleController::class);
+    Route::resource('roles', RoleController::class)->except(['show']);
 
     Route::post('alert/transports/{transport}/test', [AlertTransportController::class, 'test'])->name('alert.transports.test');
     Route::get('alert-transports', [AlertTransportController::class, 'index'])->name('alert-transports.index');
@@ -585,6 +601,8 @@ Route::middleware(['auth'])->group(function (): void {
             Route::post('alert-schedule', Table\AlertScheduleController::class)->name('table.alert-schedule');
             Route::post('access-points', Table\AccessPointController::class)->name('table.access-points');
             Route::post('customers', Table\CustomersController::class)->name('table.customers');
+            Route::post('cves', Table\CveController::class)->name('table.cves');
+            Route::get('cves/export', [Table\CveController::class, 'export'])->name('table.cves.export');
             Route::post('diskio', Table\DiskioController::class)->name('table.diskio');
             Route::post('device', Table\DeviceController::class)->name('table.device');
             Route::post('device-dependencies', Table\DeviceDependenciesController::class)->name('table.device-dependencies');
@@ -594,6 +612,7 @@ Route::middleware(['auth'])->group(function (): void {
             Route::post('graylog', Table\GraylogController::class)->name('table.graylog');
             Route::post('inventory', Table\InventoryController::class)->name('table.inventory');
             Route::get('inventory/export', [Table\InventoryController::class, 'export'])->name('table.inventory.export');
+            Route::post('ipv6-nd', Table\Ipv6NdTableController::class)->name('table.ipv6-nd');
             Route::post('location', Table\LocationController::class)->name('table.location');
             Route::get('location/export', [Table\LocationController::class, 'export'])->name('table.location.export');
             Route::post('mempools', Table\MempoolsController::class)->name('table.mempools');

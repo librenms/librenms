@@ -3,7 +3,7 @@ modules:
         state:
             data:
                 -
-                    oid: PLANET-MC1610MR-MIB::chassisPowerStatus
+                    table: PLANET-MC1610MR-MIB::chassisPowerStatus
                     value: PLANET-MC1610MR-MIB::chassisPowerStatus
                     num_oid: '.1.3.6.1.4.1.10456.2.625.4.{{ $index }}'
                     descr: 'Power Supply {{ $index }}'
@@ -13,7 +13,7 @@ modules:
                         - { value: 1, descr: 'on', generic: 0 }
                         - { value: 2, descr: fail, generic: 2 }
                 -
-                    oid: PLANET-MC1610MR-MIB::chassisFanStatus
+                    table: PLANET-MC1610MR-MIB::chassisFanStatus
                     value: PLANET-MC1610MR-MIB::chassisFanStatus
                     num_oid: '.1.3.6.1.4.1.10456.2.625.5.{{ $index }}'
                     descr: 'Fan {{ $index }}'

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * VmwareEsxi.php
  *
@@ -59,12 +61,5 @@ class VmwareEsxi extends \LibreNMS\OS implements VminfoDiscovery, VminfoPolling
         $polled = $this->discoverVmInfo();
 
         return $polled->isEmpty() ? $vms : $polled;
-    }
-
-    protected function discoverOsSensors(): Collection
-    {
-        return parent::discoverOsSensors()
-            ->merge($this->discoverServerHardwareSensors())
-            ->merge($this->discoverNetSnmpSensors());
     }
 }

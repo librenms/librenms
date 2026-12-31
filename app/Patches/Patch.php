@@ -102,7 +102,7 @@ class Patch
 
     public function changesDependencies(): bool
     {
-        return array_any($this->files, fn ($file) => in_array($file['path'], ['composer.json', 'composer.lock']));
+        return array_any($this->files, fn ($file): bool => in_array($file['path'], ['composer.json', 'composer.lock']));
     }
 
     /**

@@ -223,7 +223,7 @@ class Nokia1830 extends OS implements EntityPhysicalDiscovery, TransceiverDiscov
             'TROPIC-OPTICALPORT-MIB::tnSfpPortAcronymCode',
             'TROPIC-OPTICALPORT-MIB::tnSfpPortPowerClass',
             'TROPIC-OPTICALPORT-MIB::tnSfpPortFirmwareVersion',
-        ])->mapTable(function ($data, $ifIndex) {
+        ])->mapTable(function ($data, $ifIndex): ?Transceiver {
             // Check if SFP is present by looking for serial number or vendor
             // Empty serial and vendor means no SFP module installed in this slot
             $serial = trim($data['TROPIC-OPTICALPORT-MIB::tnSfpPortModuleVendorSerNo'] ?? '');
@@ -291,7 +291,7 @@ class Nokia1830 extends OS implements EntityPhysicalDiscovery, TransceiverDiscov
      */
     private function discoverPssTransceiversFromAmplifierPorts(): Collection
     {
-        $ifNames = SnmpQuery::cache()->walk('IF-MIB::ifName')->pluck();
+        $ifNames = SnmpQuery::walk('IF-MIB::ifName')->pluck();
 
         // Check for ports with OSC SFP data (indicates transceiver presence)
         // tnAmplifierPortInfoOSCSfpTxPowerOut (.23) and tnAmplifierPortInfoOSCSfpRxPowerIn (.24)
@@ -361,7 +361,7 @@ class Nokia1830 extends OS implements EntityPhysicalDiscovery, TransceiverDiscov
             'TROPIC-PSD-MIB::tnPsdSfpInfoVendorDate',
             'TROPIC-PSD-MIB::tnPsdSfpInfoNokiaPartNumber',
             'TROPIC-PSD-MIB::tnPsdSfpInfoConnectorType',
-        ])->mapTable(function ($data, $ifIndex) {
+        ])->mapTable(function ($data, $ifIndex): ?Transceiver {
             // Check if SFP is present (invStatus should be available(1))
             $invStatus = $data['TROPIC-PSD-MIB::tnPsdSfpInfoInvStatus'] ?? '';
             if ($invStatus !== 'available' && $invStatus !== '1') {
@@ -427,7 +427,7 @@ class Nokia1830 extends OS implements EntityPhysicalDiscovery, TransceiverDiscov
      */
     private function discoverPsdTransceiversFromDdm(): Collection
     {
-        $ifNames = SnmpQuery::cache()->walk('IF-MIB::ifName')->pluck();
+        $ifNames = SnmpQuery::walk('IF-MIB::ifName')->pluck();
         $ddmData = SnmpQuery::enumStrings()->walk('TROPIC-PSD-MIB::tnPsdDdmDataValue')->table(2);
 
         $transceivers = new Collection;
@@ -614,5 +614,19 @@ class Nokia1830 extends OS implements EntityPhysicalDiscovery, TransceiverDiscov
         $value = trim($value);
 
         return $value !== '' ? $value : null;
+    }
+
+    /**
+     * @copyright  2026 LibreNMS Contributors
+     */
+    protected function modifyPortData(array $ports): array
+    {
+        foreach ($ports as &$port) {
+            if (empty($port['ifDescr'])) {
+                $port['ifDescr'] = $port['ifName'] ?? '';
+            }
+        }
+
+        return $ports;
     }
 }

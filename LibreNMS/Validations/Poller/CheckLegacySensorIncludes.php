@@ -1,9 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * CheckLegacySensorIncludes.php
  *
- * Find sensor polling includes, support for them will be removed
+ * Find legacy sensor discovery and polling includes, support for them will be removed
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -30,15 +32,22 @@ use LibreNMS\Interfaces\Validation;
 use LibreNMS\ValidationResult;
 
 /**
- * LibreNMS no longer ships these includes, any that exist were added locally (see LegacySensorPolling)
+ * LibreNMS no longer ships these includes, any that exist were added locally (see LegacySensorDiscovery, LegacySensorPolling)
  */
-class CheckLegacySensorIncludes implements Validation
+readonly class CheckLegacySensorIncludes implements Validation
 {
-    private readonly string $directory;
+    /** @var list<string> */
+    private array $directories;
 
-    public function __construct(?string $directory = null)
+    /**
+     * @param  list<string>|null  $directories
+     */
+    public function __construct(?array $directories = null)
     {
-        $this->directory = $directory ?? base_path('includes/polling/sensors');
+        $this->directories = $directories ?? [
+            base_path('includes/discovery/sensors'),
+            base_path('includes/polling/sensors'),
+        ];
     }
 
     /**
@@ -55,14 +64,21 @@ class CheckLegacySensorIncludes implements Validation
      */
     public function enabled(): bool
     {
-        return ! empty($this->files());
+        return $this->files() !== [];
     }
 
     /**
-     * @return string[]
+     * @return list<string>
      */
     private function files(): array
     {
-        return glob("$this->directory/*/*.inc.php") ?: [];
+        $files = [];
+        foreach ($this->directories as $directory) {
+            array_push($files, ...(glob("$directory/*/*.inc.php") ?: []));
+        }
+
+        sort($files);
+
+        return $files;
     }
 }

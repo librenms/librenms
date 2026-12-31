@@ -73,7 +73,7 @@ modules:
         state:
             data:
                 -
-                    oid: NETBOTZV2-MIB::dryContactSensorTable
+                    table: NETBOTZV2-MIB::dryContactSensorTable
                     value: NETBOTZV2-MIB::dryContactSensorValue
                     num_oid: '.1.3.6.1.4.1.5528.100.4.2.1.1.2.{{ $index }}'
                     descr: NETBOTZV2-MIB::dryContactSensorLabel
@@ -85,7 +85,7 @@ modules:
                         - { value:  0, generic: 0, graph: 0, descr: open }
                         - { value:  1, generic: 2, graph: 0, descr: closed }
                 -
-                    oid: NETBOTZV2-MIB::doorSwitchSensorTable
+                    table: NETBOTZV2-MIB::doorSwitchSensorTable
                     value: NETBOTZV2-MIB::doorSwitchSensorValue
                     num_oid: '.1.3.6.1.4.1.5528.100.4.2.2.1.2.{{ $index }}'
                     descr: NETBOTZV2-MIB::doorSwitchSensorLabel
@@ -97,7 +97,7 @@ modules:
                         - { value:  0, generic: 0, graph: 0, descr: open }
                         - { value:  1, generic: 2, graph: 0, descr: closed }
                 -
-                    oid: NETBOTZV2-MIB::cameraMotionSensorTable
+                    table: NETBOTZV2-MIB::cameraMotionSensorTable
                     value: NETBOTZV2-MIB::cameraMotionSensorValue
                     num_oid: '.1.3.6.1.4.1.5528.100.4.2.3.1.2.{{ $index }}'
                     descr: NETBOTZV2-MIB::cameraMotionSensorLabel
@@ -109,7 +109,7 @@ modules:
                         - { value:  0, generic: 0, graph: 0, descr: noMotion }
                         - { value:  1, generic: 2, graph: 0, descr: motionDetected }
                 -
-                    oid: NETBOTZV2-MIB::otherStateSensorTable
+                    table: NETBOTZV2-MIB::otherStateSensorTable
                     value: NETBOTZV2-MIB::otherStateSensorErrorStatus
                     num_oid: '.1.3.6.1.4.1.5528.100.4.2.10.1.3.{{ $index }}'
                     descr: NETBOTZV2-MIB::otherStateSensorLabel
@@ -126,8 +126,9 @@ modules:
 
 ## Advanced Example
 
-For advanced state discovery, add the sensors to `discoverOsSensors()`
-of the OS class (see [Health Information](os/Health-Information.md)).
+For advanced state discovery, add a method with the
+`#[DiscoversSensors('<source>', SensorType::State)]` attribute to the OS class
+(see [Health Information](os/Health-Information.md)).
 A state sensor carries its state translations, set them with
 `withStates()`. The state name is the `sensor_type` of the sensor.
 
@@ -135,9 +136,10 @@ This example gives full state support for the power supplies of Cisco
 switches.
 
 ```php
-protected function discoverOsSensors(): Collection
+#[DiscoversSensors('power-supplies', SensorType::State)]
+protected function discoverPowerSupplySensors(): Collection
 {
-    $sensors = parent::discoverOsSensors();
+    $sensors = new Collection;
     $states = [
         ['value' => 1, 'generic' => 0, 'descr' => 'normal'],
         ['value' => 2, 'generic' => 1, 'descr' => 'warning'],
@@ -147,7 +149,7 @@ protected function discoverOsSensors(): Collection
         ['value' => 6, 'generic' => 2, 'descr' => 'notFunctioning'],
     ];
 
-    $supplies = SnmpQuery::hideMib()->walk('CISCO-ENVMON-MIB::ciscoEnvMonSupplyStatusTable')->valuesByIndex();
+    $supplies = SnmpQuery::hideMib()->walk('CISCO-ENVMON-MIB::ciscoEnvMonSupplyStatusTable')->throwIfConnectionError()->valuesByIndex();
     foreach ($supplies as $index => $entry) {
         $sensors->push(new Sensor([
             'poller_type' => 'snmp',

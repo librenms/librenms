@@ -19,7 +19,7 @@ modules:
         current:
             data:
                 -
-                    oid: ATS-MIB::atsOutputGroupOutputCurrent
+                    table: ATS-MIB::atsOutputGroupOutputCurrent
                     value: ATS-MIB::atsOutputGroupOutputCurrent
                     num_oid: '.1.3.6.1.4.1.37662.1.2.2.1.1.3.4.{{ $index }}'
                     divisor: 10
@@ -29,7 +29,7 @@ modules:
         load:
             data:
                 -
-                    oid: ATS-MIB::atsOutputGroupLoad
+                    table: ATS-MIB::atsOutputGroupLoad
                     value: ATS-MIB::atsOutputGroupLoad
                     num_oid: '.1.3.6.1.4.1.37662.1.2.2.1.1.3.5.{{ $index }}'
                     descr: 'Output'
@@ -38,7 +38,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: ATS-MIB::atsInputGroupSourceAinputVoltage
+                    table: ATS-MIB::atsInputGroupSourceAinputVoltage
                     value: ATS-MIB::atsInputGroupSourceAinputVoltage
                     num_oid: '.1.3.6.1.4.1.37662.1.2.2.1.1.2.3.{{ $index }}'
                     descr: 'Input A'
@@ -46,7 +46,7 @@ modules:
                     high_limit: ATS-MIB::atsInputGroupSourceAvoltageUpperLimit
                     low_limit: ATS-MIB::atsInputGroupSourceAvoltageLowerLimit
                 -
-                    oid: ATS-MIB::atsInputGroupSourceBinputVoltage
+                    table: ATS-MIB::atsInputGroupSourceBinputVoltage
                     value: ATS-MIB::atsInputGroupSourceBinputVoltage
                     num_oid: '.1.3.6.1.4.1.37662.1.2.2.1.1.2.6.{{ $index }}'
                     descr: 'Input B'
@@ -56,7 +56,7 @@ modules:
         frequency:
             data:
                 -
-                    oid: ATS-MIB::atsInputGroupSourceAinputFrequency
+                    table: ATS-MIB::atsInputGroupSourceAinputFrequency
                     value: ATS-MIB::atsInputGroupSourceAinputFrequency
                     num_oid: '.1.3.6.1.4.1.37662.1.2.2.1.1.2.4.{{ $index }}'
                     divisor: 10
@@ -65,7 +65,7 @@ modules:
                     high_limit: ATS-MIB::atsInputGroupSourceAfrequencyUpperLimit
                     low_limit: ATS-MIB::atsInputGroupSourceAfrequencyLowerLimit
                 -
-                    oid: ATS-MIB::atsInputGroupSourceBinputFrequency
+                    table: ATS-MIB::atsInputGroupSourceBinputFrequency
                     value: ATS-MIB::atsInputGroupSourceBinputFrequency
                     num_oid: '.1.3.6.1.4.1.37662.1.2.2.1.1.2.4.{{ $index }}'
                     divisor: 10
@@ -76,7 +76,7 @@ modules:
         state:
             data:
                 -
-                    oid: ATS-MIB::atsInputGroupSourceAstatus
+                    table: ATS-MIB::atsInputGroupSourceAstatus
                     value: ATS-MIB::atsInputGroupSourceAstatus
                     num_oid: '.1.3.6.1.4.1.37662.1.2.2.1.1.2.2.{{ $index }}'
                     descr: 'Input A'
@@ -86,7 +86,7 @@ modules:
                         - { descr: Ok, value: 2, generic: 0 }
                         - { descr: Fail, value: 1, generic: 2 }
                 -
-                    oid: ATS-MIB::atsInputGroupSourceBstatus
+                    table: ATS-MIB::atsInputGroupSourceBstatus
                     value: ATS-MIB::atsInputGroupSourceBstatus
                     num_oid: '.1.3.6.1.4.1.37662.1.2.2.1.1.2.5.{{ $index }}'
                     descr: 'Input B'
@@ -96,7 +96,7 @@ modules:
                         - { descr: Ok, value: 2, generic: 0 }
                         - { descr: Fail, value: 1, generic: 2 }
                 -
-                    oid: ATS-MIB::atsHmiSwitchGroupBuzzer
+                    table: ATS-MIB::atsHmiSwitchGroupBuzzer
                     value: ATS-MIB::atsHmiSwitchGroupBuzzer
                     num_oid: '.1.3.6.1.4.1.37662.1.2.2.1.1.4.1.{{ $index }}'
                     descr: 'Buzzer'

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'title' => 'Configurações',
     'readonly' => 'Definido em config.php, remova de config.php para habilitar.',
@@ -1497,8 +1499,8 @@ return [
             'mac-accounting' => [
                 'description' => 'MAC Accounting',
             ],
-            'cipsec-tunnels' => [
-                'description' => 'Túneis Cipsec',
+            'vpn-tunnels' => [
+                'description' => 'Túneis VPN',
             ],
             'cisco-ace-loadbalancer' => [
                 'description' => 'Balanceador de Carga Cisco ACE',

@@ -9,9 +9,9 @@ use LibreNMS\Exceptions\AuthenticationException;
 
 class MysqlAuthorizer extends AuthorizerBase
 {
-    protected static $HAS_AUTH_USERMANAGEMENT = true;
-    protected static $CAN_UPDATE_USER = true;
-    protected static $CAN_UPDATE_PASSWORDS = true;
+    protected static bool $HAS_AUTH_USERMANAGEMENT = true;
+    protected static bool $CAN_UPDATE_USER = true;
+    protected static bool $CAN_UPDATE_PASSWORDS = true;
 
     private bool $fallback = false;
 
@@ -34,7 +34,7 @@ class MysqlAuthorizer extends AuthorizerBase
         return $this->fallback ? User::where('auth_type', 'mysql') : User::thisAuth();
     }
 
-    public function authenticate($credentials)
+    public function authenticate($credentials): bool
     {
         $username = $credentials['username'] ?? null;
         $password = $credentials['password'] ?? null;
@@ -74,11 +74,12 @@ class MysqlAuthorizer extends AuthorizerBase
 
         if (! static::$CAN_UPDATE_PASSWORDS) {
             return false;
-        } elseif (empty($username) || ! $this->userExists($username)) {
-            return true;
-        } else {
-            return $this->users()->where('username', $username)->value('can_modify_passwd');
         }
+        if (empty($username) || ! $this->userExists($username)) {
+            return true;
+        }
+
+        return $this->users()->where('username', $username)->value('can_modify_passwd');
     }
 
     public function userExists($username, $throw_exception = false)

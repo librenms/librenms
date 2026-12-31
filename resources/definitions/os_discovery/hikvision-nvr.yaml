@@ -12,7 +12,7 @@ modules:
         state:
             data:
                 -
-                    oid: HIKVISION-MIB::hikDiskTable
+                    table: HIKVISION-MIB::hikDiskTable
                     value: HIKVISION-MIB::hikDiskStatus
                     num_oid: '.1.3.6.1.4.1.50001.1.241.1.3.{{ $index }}'
                     descr: HIKVISION-MIB::hikDiskVolume
@@ -32,7 +32,7 @@ modules:
     storage:
         data:
             -
-                oid: HIKVISION-MIB::hikDiskTable
+                table: HIKVISION-MIB::hikDiskTable
                 type: hikvision-disk
                 descr: HIKVISION-MIB::hikDiskVolume
                 size: HIKVISION-MIB::hikDiskCapability
