@@ -50,6 +50,7 @@ abstract class JunosDhcpGraph extends DeviceGraph
     {
         return new GraphOptions(
             unitsExponent: 0,
+            palette: 'rainbow',
             verticalLabel: __('graph.device.junos_dhcp.messages_per_minute'),
         );
     }
