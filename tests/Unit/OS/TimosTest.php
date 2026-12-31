@@ -25,5 +25,11 @@ final class TimosTest extends TestCase
             'sapBaseStatsIngressQchipDroppedLoPrioOctets' => '91753197',
             'sapBaseStatsIngressQchipForwardedInProfOctets' => '46360257011',
         ], '7705 SAR-8 v2'));
+        // 7750 SR-7, offered low plus uncolored equals the queue counters of this SAP
+        $this->assertSame(3658173843826, Timos::sapIngressOctets([
+            'sapBaseStatsIngressPchipOfferedLoPrioOctets' => '3658133068527',
+            'sapBaseStatsIngressPchipOfferedUncoloredOctets' => '40775299',
+            'sapBaseStatsIngressQchipForwardedOutProfOctets' => '3658173843826',
+        ], '7750 SR-7'));
     }
 }
