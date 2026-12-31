@@ -229,12 +229,6 @@ return [
                 'description' => 'Issue alerts to sysContact (deprecated)',
                 'help' => 'Does not affect Mail alert transports. Use a Mail alert transport with Contact Type "Device sysContact" instead.',
             ],
-            'transports' => [
-                'mail' => [
-                    'description' => 'Enable email alerting (deprecated)',
-                    'help' => 'Does not affect Mail alert transports. Sends an extra email to the deprecated contacts in General Alert Settings. Use Mail alert transports and choose the recipients with Contact Type instead.',
-                ],
-            ],
             'tolerance_window' => [
                 'description' => 'Tolerance window for cron',
                 'help' => 'Tolerance window in seconds',
