@@ -1,6 +1,7 @@
 os: minkelsrms
 text: 'Minkels RMS'
 type: environment
+mib_dir: akcp
 over:
     - { graph: device_temperature, text: temperature }
 discovery:
