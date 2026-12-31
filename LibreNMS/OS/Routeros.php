@@ -1204,7 +1204,7 @@ class Routeros extends OS implements
 
         if (! empty($scriptIndex)) {
             $data = SnmpQuery::cache()->get('MIKROTIK-MIB::mtxrScriptRunOutput.' . $scriptIndex)->value();
-            $ifNames = array_flip(SnmpQuery::cache()->walk('IF-MIB::ifName')->pluck());
+            $ifNames = array_flip(SnmpQuery::walk('IF-MIB::ifName')->pluck());
 
             foreach (preg_split("/((\r?\n)|(\r\n?))/", (string) $data) as $line) {
                 if (! empty($line)) {
