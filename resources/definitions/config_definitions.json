@@ -304,13 +304,6 @@
             "order": 5,
             "type": "boolean"
         },
-        "alert.transports.mail": {
-            "default": false,
-            "group": "alerting",
-            "section": "email",
-            "order": 0,
-            "type": "boolean"
-        },
         "alert.tolerance_window": {
             "default": 5,
             "group": "alerting",
@@ -340,13 +333,6 @@
         },
         "alerts.bgp.whitelist": {
             "type": "array"
-        },
-        "alerts.email.default_only": {
-            "type": "boolean"
-        },
-        "alerts.email.enable": {
-            "default": false,
-            "type": "boolean"
         },
         "alert_rule.severity": {
             "default": "warning",
@@ -1554,6 +1540,7 @@
             }
         },
         "device_display_default": {
+            "default": "{{ $hostname }}",
             "group": "webui",
             "section": "device",
             "order": 1,

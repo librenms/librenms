@@ -140,7 +140,7 @@ return [
                 'fix' => 'Implement LibreNMS\Interfaces\Alert\AlertTransport and replace deliverAlert(array $alert_data) with deliver(AlertData $alert_data). See https://docs.librenms.org/Alerting/Creating-Transport/',
             ],
             'CheckDeprecatedSettings' => [
-                'warn' => 'Deprecated settings are in use. They will stop working in the next release.',
+                'warn' => 'Deprecated settings are configured and no longer have any effect.',
                 'list' => 'Settings',
                 'step_rename' => 'Rename :old to :new:',
                 'step_device_display' => 'Remove :setting. device_display_default (Global Settings > Web UI > Device Settings) has already replaced it:',
