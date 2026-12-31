@@ -27232,11 +27232,7 @@ sonusAddressContextSipActiveRegisterNameStatusMobileCountryCode OBJECT-TYPE
     MAX-ACCESS  read-only
     STATUS      current
     DESCRIPTION "
-<<<<<<< HEAD
-Mobile Country Code.
-=======
 Mobile Conutry Code.
->>>>>>> master
 "
     ::= { sonusAddressContextSipActiveRegisterNameStatusEntry 27 }
 
@@ -28090,11 +28086,7 @@ sonusAddressContextSipActiveRegistrationCurrentStatisticsMobileCountryCode OBJEC
     MAX-ACCESS  read-only
     STATUS      current
     DESCRIPTION "
-<<<<<<< HEAD
-Mobile Country Code.
-=======
 Mobile Conutry Code.
->>>>>>> master
 "
     ::= { sonusAddressContextSipActiveRegistrationCurrentStatisticsEntry 25 }
 
@@ -29414,11 +29406,7 @@ sonusAddressContextCnfSipActiveRegisterNameStatusMobileCountryCode OBJECT-TYPE
     MAX-ACCESS  read-only
     STATUS      current
     DESCRIPTION "
-<<<<<<< HEAD
-Mobile Country Code.
-=======
 Mobile Conutry Code.
->>>>>>> master
 "
     ::= { sonusAddressContextCnfSipActiveRegisterNameStatusEntry 27 }
 
