@@ -130,7 +130,7 @@ return [
                 'remove' => 'Remove :old (no longer used)',
             ],
             'CheckDeprecatedScripts' => [
-                'warn' => 'Deprecated scripts are scheduled to run. These scripts will be removed in the next release.',
+                'warn' => 'Removed scripts are scheduled to run.',
                 'list' => 'Entries',
                 'fix' => 'Replace :script with :command',
             ],

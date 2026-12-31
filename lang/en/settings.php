@@ -2245,7 +2245,7 @@ return [
                 'help' => 'Poller task schedule method. Legacy uses cron if the crontab entry exists. Legacy uses the dispatcher service if the legacy config option service_poller_enabled is true.',
                 'options' => [
                     'legacy' => 'Legacy (Unrestricted)',
-                    'cron' => 'Cron (poller.php)',
+                    'cron' => 'Cron (lnms device:poll)',
                     'dispatcher' => 'Dispatcher Service',
                     'worker' => 'Queue Workers (experimental)',
                 ],
