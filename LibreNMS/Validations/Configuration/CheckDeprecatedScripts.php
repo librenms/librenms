@@ -3,7 +3,7 @@
 /**
  * CheckDeprecatedScripts.php
  *
- * Find cron jobs and systemd units that run deprecated scripts, the scripts will be removed
+ * Find cron jobs and systemd units that run removed scripts
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by

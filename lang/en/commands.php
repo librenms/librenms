@@ -252,7 +252,7 @@ return [
     'device:discover' => [
         'description' => 'Discover information about existing devices. This defines what is polled.',
         'arguments' => [
-            'device spec' => 'Device spec to discover: device_id, hostname, wildcard (*), odd, even, all',
+            'device spec' => 'Device spec to discover: device_id, hostname, wildcard (*), odd, even, all, new',
         ],
         'options' => [
             'modules' => 'Specify the module(s) to run. To add a submodule, use /. Multiple values are allowed.',
