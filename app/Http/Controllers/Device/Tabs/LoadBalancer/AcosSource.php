@@ -31,42 +31,6 @@ use LibreNMS\Enum\LoadBalancerType;
 
 class AcosSource extends TableLoadBalancerSource
 {
-    private const array SECTION_GRAPHS = [
-        'virtual-servers' => [
-            'device_acos_slb_allvs_curconns' => 'Current Connections',
-            'device_acos_slb_allvs_bytesin' => 'Bytes In',
-            'device_acos_slb_allvs_bytesout' => 'Bytes Out',
-        ],
-        'virtual-services' => [
-            'device_acos_slb_allvport_curconns' => 'Current Connections',
-            'device_acos_slb_allvport_bytesin' => 'Bytes In',
-            'device_acos_slb_allvport_bytesout' => 'Bytes Out',
-        ],
-    ];
-
-    private const array ITEM_GRAPHS = [
-        'virtual-servers' => [
-            'device_acos_slb_vs_curconns' => 'Current Connections',
-            'device_acos_slb_vs_bytesin' => 'Bytes In',
-            'device_acos_slb_vs_bytesout' => 'Bytes Out',
-        ],
-        'virtual-services' => [
-            'device_acos_slb_vport_curconns' => 'Current Connections',
-            'device_acos_slb_vport_bytesin' => 'Bytes In',
-            'device_acos_slb_vport_bytesout' => 'Bytes Out',
-        ],
-        'pools' => [
-            'device_acos_slb_allpm_curconns' => 'Current Connections',
-            'device_acos_slb_allpm_bytesin' => 'Bytes In',
-            'device_acos_slb_allpm_bytesout' => 'Bytes Out',
-        ],
-        'real-servers' => [
-            'device_acos_slb_server_curconns' => 'Current Connections',
-            'device_acos_slb_server_bytesin' => 'Bytes In',
-            'device_acos_slb_server_bytesout' => 'Bytes Out',
-        ],
-    ];
-
     /** @var array<string, string>|null real server addresses by name */
     private ?array $serverAddresses = null;
 
@@ -79,19 +43,6 @@ class AcosSource extends TableLoadBalancerSource
         };
     }
 
-    public function sectionGraphs(LoadBalancerSection $section): array
-    {
-        return self::SECTION_GRAPHS[$section->value] ?? [];
-    }
-
-    public function itemGraphs(LoadBalancerSection $section): array
-    {
-        return self::ITEM_GRAPHS[$section->value] ?? [];
-    }
-
-    /**
-     * @return LoadBalancerType[]
-     */
     protected function types(): array
     {
         return [

@@ -1,0 +1,33 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Graphs\Device;
+
+use App\Data\Graphing\DataSeries;
+use App\Data\Graphing\GraphOptions;
+use App\Data\Graphing\SeriesRole;
+use App\Data\Graphing\SeriesSum;
+
+class LoadbalancerDroppedBitsGraph extends LoadbalancerGraph
+{
+    /**
+     * @return array<string, DataSeries|SeriesSum>
+     */
+    public function getSeries(): array
+    {
+        return $this->multiMetricSeries(
+            $this->loadbalancers(),
+            'loadbalancer',
+            'bytesdropped',
+            'bps',
+            8,
+            SeriesRole::Discard,
+        );
+    }
+
+    protected function options(): GraphOptions
+    {
+        return new GraphOptions(scaleMin: 0, legendTitle: 'bps', palette: 'manycolours');
+    }
+}

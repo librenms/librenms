@@ -29,6 +29,7 @@ namespace LibreNMS\OS;
 use App\Models\Loadbalancer;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
+use LibreNMS\Data\Store\MetricNames;
 use LibreNMS\Enum\LoadBalancerStatus;
 use LibreNMS\Enum\LoadBalancerType;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
@@ -515,7 +516,7 @@ class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPol
                 continue;
             }
 
-            $this->writeMetric($datastore, 'f5-ltm-bwc', $item->name, $item->hash(), $rrdDef, [
+            $this->writeMetric($datastore, $item, 'loadbalancer', $rrdDef, [
                 'pktsin' => $row['F5-BIGIP-LOCAL-MIB::ltmBwcPolicyStatPacketsIn'] ?? null,
                 'bytesin' => $row['F5-BIGIP-LOCAL-MIB::ltmBwcPolicyStatBytesIn'] ?? null,
                 'bytesdropped' => $row['F5-BIGIP-LOCAL-MIB::ltmBwcPolicyStatBytesDropped'] ?? null,
@@ -547,9 +548,6 @@ class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPol
             ->addDataset('bytesout', 'COUNTER', 0)
             ->addDataset('totconns', 'COUNTER', 0);
 
-        $currConnsRrdDef = RrdDefinition::make()
-            ->addDataset('currconns', 'GAUGE', 0);
-
         foreach ($items as $item) {
             $row = $rows[$item->lb_index] ?? null;
             if ($row === null) {
@@ -565,8 +563,7 @@ class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPol
                 $item->status_message = $message;
             }
 
-            $hash = $item->hash();
-            $this->writeMetric($datastore, 'f5-ltm-vs', $item->name, $hash, $trafficRrdDef, [
+            $this->writeMetric($datastore, $item, 'loadbalancer', $trafficRrdDef, [
                 'pktsin' => $row['F5-BIGIP-LOCAL-MIB::ltmVirtualServStatClientPktsIn'] ?? null,
                 'pktsout' => $row['F5-BIGIP-LOCAL-MIB::ltmVirtualServStatClientPktsOut'] ?? null,
                 'bytesin' => $row['F5-BIGIP-LOCAL-MIB::ltmVirtualServStatClientBytesIn'] ?? null,
@@ -574,9 +571,7 @@ class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPol
                 'totconns' => $row['F5-BIGIP-LOCAL-MIB::ltmVirtualServStatClientTotConns'] ?? null,
             ]);
 
-            $this->writeMetric($datastore, 'f5-ltm-vs', $item->name, $hash, $currConnsRrdDef, [
-                'currconns' => $row['F5-BIGIP-LOCAL-MIB::ltmVirtualServStatClientCurConns'] ?? null,
-            ], 'currconns');
+            $this->writeCurrconnsMetric($datastore, $item, $row['F5-BIGIP-LOCAL-MIB::ltmVirtualServStatClientCurConns'] ?? null);
         }
     }
 
@@ -627,7 +622,7 @@ class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPol
                 $item->status_message = $message;
             }
 
-            $this->writeMetric($datastore, 'f5-ltm-pool', $item->name, $item->hash(), $rrdDef, [
+            $this->writeMetric($datastore, $item, 'loadbalancer', $rrdDef, [
                 'minup' => $minUp,
                 'currup' => $currentUp,
             ]);
@@ -658,9 +653,6 @@ class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPol
             ->addDataset('bytesout', 'COUNTER', 0)
             ->addDataset('totconns', 'COUNTER', 0);
 
-        $currConnsRrdDef = RrdDefinition::make()
-            ->addDataset('currconns', 'GAUGE', 0);
-
         foreach ($items as $item) {
             $row = $rows[$item->lb_index] ?? null;
             if ($row === null) {
@@ -677,11 +669,7 @@ class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPol
                 $item->status_message = $message;
             }
 
-            // Legacy RRD files for pool members use the pool name as the label segment
-            $rrdLabel = (string) ($item->pool ?: $item->name);
-            $hash = $item->hash();
-
-            $this->writeMetric($datastore, 'f5-ltm-poolmember', $rrdLabel, $hash, $trafficRrdDef, [
+            $this->writeMetric($datastore, $item, 'loadbalancer', $trafficRrdDef, [
                 'pktsin' => $row['F5-BIGIP-LOCAL-MIB::ltmPoolMemberStatServerPktsIn'] ?? null,
                 'pktsout' => $row['F5-BIGIP-LOCAL-MIB::ltmPoolMemberStatServerPktsOut'] ?? null,
                 'bytesin' => $row['F5-BIGIP-LOCAL-MIB::ltmPoolMemberStatServerBytesIn'] ?? null,
@@ -689,9 +677,7 @@ class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPol
                 'totconns' => $row['F5-BIGIP-LOCAL-MIB::ltmPoolMemberStatServerTotConns'] ?? null,
             ]);
 
-            $this->writeMetric($datastore, 'f5-ltm-poolmember', $rrdLabel, $hash, $currConnsRrdDef, [
-                'currconns' => $row['F5-BIGIP-LOCAL-MIB::ltmPoolMemberStatServerCurConns'] ?? null,
-            ], 'currconns');
+            $this->writeCurrconnsMetric($datastore, $item, $row['F5-BIGIP-LOCAL-MIB::ltmPoolMemberStatServerCurConns'] ?? null);
         }
     }
 
@@ -728,7 +714,7 @@ class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPol
                 $item->status_message = $message;
             }
 
-            $this->writeMetric($datastore, 'f5-gtm-wide', $item->name, $item->hash(), $rrdDef, [
+            $this->writeMetric($datastore, $item, 'loadbalancer', $rrdDef, [
                 'requests' => $row['F5-BIGIP-GLOBAL-MIB::gtmWideipStatRequests'] ?? null,
                 'resolved' => $row['F5-BIGIP-GLOBAL-MIB::gtmWideipStatResolutions'] ?? null,
                 'dropped' => $row['F5-BIGIP-GLOBAL-MIB::gtmWideipStatDropped'] ?? null,
@@ -756,7 +742,7 @@ class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPol
                 continue;
             }
 
-            $this->writeMetric($datastore, 'f5-gtm-pool', $item->name, $item->hash(), $rrdDef, [
+            $this->writeMetric($datastore, $item, 'loadbalancer', $rrdDef, [
                 'resolved' => $row['F5-BIGIP-GLOBAL-MIB::gtmPoolStatPreferred'] ?? null,
                 'dropped' => $row['F5-BIGIP-GLOBAL-MIB::gtmPoolStatDropped'] ?? null,
             ]);
@@ -768,22 +754,29 @@ class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPol
      */
     private function writeMetric(
         WriteInterface $datastore,
-        string $legacyType,
-        string $label,
-        string $hash,
+        Loadbalancer $item,
+        string $measurement,
         RrdDefinition $rrdDef,
         array $fields,
-        ?string $suffix = null,
     ): void {
-        $rrdName = $suffix !== null ? [$legacyType, $label, $hash, $suffix] : [$legacyType, $label, $hash];
+        $metric = $item->metricIdentity($measurement);
 
-        $datastore->write($legacyType, $fields, [
-            'type' => $legacyType,
-            'hash' => $hash,
-            'label' => $label,
-        ], [
-            'rrd_name' => $rrdName,
+        $datastore->write($metric->measurement, $fields, $metric->tags, [
+            'metric' => $metric,
             'rrd_def' => $rrdDef,
+        ]);
+    }
+
+    private function writeCurrconnsMetric(WriteInterface $datastore, Loadbalancer $item, mixed $value): void
+    {
+        $metric = $item->metricIdentity('loadbalancer_currconns');
+        $dataset = app(MetricNames::class)->storedAs($metric)?->rrdField('curconns') ?? 'curconns';
+
+        $datastore->write($metric->measurement, [
+            'curconns' => is_scalar($value) ? $value : null,
+        ], $metric->tags, [
+            'metric' => $metric,
+            'rrd_def' => RrdDefinition::make()->addDataset($dataset, 'GAUGE', 0),
         ]);
     }
 

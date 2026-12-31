@@ -16,6 +16,20 @@ use LibreNMS\Enum\LoadBalancerType;
  */
 abstract class TableLoadBalancerSource implements LoadBalancerSource
 {
+    private const array TRAFFIC_SECTION_GRAPHS = [
+        'device_loadbalancer_currconns' => 'Current Connections',
+        'device_loadbalancer_conns' => 'Connections',
+        'device_loadbalancer_bits' => 'Bits',
+        'device_loadbalancer_pkts' => 'Packets',
+    ];
+
+    private const array TRAFFIC_ITEM_GRAPHS = [
+        'loadbalancer_currconns' => 'Current Connections',
+        'loadbalancer_conns' => 'Connections',
+        'loadbalancer_bits' => 'Bits',
+        'loadbalancer_pkts' => 'Packets',
+    ];
+
     /** @var array<string, int>|null */
     private ?array $counts = null;
 
@@ -35,6 +49,51 @@ abstract class TableLoadBalancerSource implements LoadBalancerSource
      * @return array<string, mixed>
      */
     abstract protected function sectionFields(LoadBalancerSection $section, Loadbalancer $record): array;
+
+    public function sectionGraphs(LoadBalancerSection $section): array
+    {
+        return match ($section) {
+            LoadBalancerSection::VirtualServers,
+            LoadBalancerSection::VirtualServices,
+            LoadBalancerSection::RealServers => self::TRAFFIC_SECTION_GRAPHS,
+            LoadBalancerSection::BandwidthControllers => [
+                'device_loadbalancer_bits' => 'Traffic',
+                'device_loadbalancer_dropped_bits' => 'Traffic Dropped',
+                'device_loadbalancer_pkts' => 'Packets',
+            ],
+            LoadBalancerSection::WideIps => [
+                'device_loadbalancer_requests' => 'Total Requests',
+                'device_loadbalancer_resolved' => 'Resolved Requests',
+                'device_loadbalancer_dropped' => 'Dropped Requests',
+            ],
+            LoadBalancerSection::GslbPools => [
+                'device_loadbalancer_resolved' => 'Resolved Requests',
+                'device_loadbalancer_dropped' => 'Dropped Requests',
+            ],
+            default => [],
+        };
+    }
+
+    public function itemGraphs(LoadBalancerSection $section): array
+    {
+        return match ($section) {
+            LoadBalancerSection::VirtualServers,
+            LoadBalancerSection::VirtualServices,
+            LoadBalancerSection::Pools,
+            LoadBalancerSection::PoolMembers,
+            LoadBalancerSection::RealServers => self::TRAFFIC_ITEM_GRAPHS,
+            LoadBalancerSection::BandwidthControllers => [
+                'loadbalancer_bits' => 'Traffic',
+                'loadbalancer_dropped_bits' => 'Traffic Dropped',
+                'loadbalancer_pkts' => 'Packets',
+            ],
+            LoadBalancerSection::WideIps,
+            LoadBalancerSection::GslbPools => [
+                'loadbalancer_requests' => 'Requests',
+            ],
+            default => [],
+        };
+    }
 
     public function counts(): array
     {

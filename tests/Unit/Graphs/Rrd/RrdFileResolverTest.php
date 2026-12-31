@@ -164,4 +164,12 @@ final class RrdFileResolverTest extends TestCase
         $this->assertNull($this->rrdFiles->pathFor(new MetricIdentity('netstats-ip')));
         $this->assertNull($this->rrdFiles->pathFor(new MetricIdentity('netstats-ip', ['hostname' => ''])));
     }
+
+    public function test_it_maps_legacy_rrd_fields_only_when_reading_the_legacy_file(): void
+    {
+        $metric = new MetricIdentity('loadbalancer_currconns', ['hostname' => 'f5.local', 'type' => 'virtual_server', 'index' => 'deadbeef'], ['name' => 'web', 'os' => 'f5']);
+
+        $this->assertSame('currconns', RrdFileResolver::fieldFor($metric, 'f5.local/f5-ltm-vs-web-deadbeef-currconns.rrd', 'curconns'));
+        $this->assertSame('curconns', RrdFileResolver::fieldFor($metric, 'f5.local/loadbalancer_currconns-virtual_server-deadbeef.rrd', 'curconns'));
+    }
 }

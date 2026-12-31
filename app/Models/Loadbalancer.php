@@ -4,13 +4,15 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Data\TimeSeries\MetricIdentity;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use LibreNMS\Enum\LoadBalancerStatus;
 use LibreNMS\Enum\LoadBalancerType;
+use LibreNMS\Interfaces\Models\HasMetrics;
 use LibreNMS\Interfaces\Models\HasSyncProtectedAttributes;
 use LibreNMS\Interfaces\Models\Keyable;
 
-class Loadbalancer extends DeviceRelatedModel implements HasSyncProtectedAttributes, Keyable
+class Loadbalancer extends DeviceRelatedModel implements HasMetrics, HasSyncProtectedAttributes, Keyable
 {
     /** @use HasFactory<\Database\Factories\LoadbalancerFactory> */
     use HasFactory;
@@ -69,5 +71,19 @@ class Loadbalancer extends DeviceRelatedModel implements HasSyncProtectedAttribu
     public function extra(string $key, mixed $default = null): mixed
     {
         return $this->extra[$key] ?? $default;
+    }
+
+    public function metricIdentity(string $measurement = 'loadbalancer'): MetricIdentity
+    {
+        return new MetricIdentity($measurement, [
+            'hostname' => (string) $this->device?->hostname,
+            'type' => $this->type->value,
+            'index' => $this->hash(),
+        ], [
+            'name' => $this->name,
+            'pool' => $this->pool,
+            'port' => $this->port,
+            'os' => $this->device?->os,
+        ]);
     }
 }

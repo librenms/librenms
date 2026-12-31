@@ -113,4 +113,31 @@ final class MetricNamesTest extends TestCase
     {
         $this->assertNull(new MetricNames()->storedAs(new MetricIdentity('vm.cpu', ['cluster' => 'proxmox-abc', 'id' => 100])));
     }
+
+    public function testLoadbalancersKeepLegacyF5AndAcosNamesWhileNewOsUseCanonical(): void
+    {
+        $names = new MetricNames;
+
+        $f5Vs = new MetricIdentity('loadbalancer', ['hostname' => 'f5.local', 'type' => 'virtual_server', 'index' => 'deadbeef'], ['name' => '/Common/web', 'os' => 'f5']);
+        $legacy = $names->storedAs($f5Vs);
+        $this->assertNotNull($legacy);
+        $this->assertSame('f5-ltm-vs', $legacy->measurement);
+        $this->assertSame(['f5-ltm-vs', '/Common/web', 'deadbeef'], $legacy->rrdNameOf($f5Vs));
+
+        $f5Curr = new MetricIdentity('loadbalancer_currconns', ['hostname' => 'f5.local', 'type' => 'pool_member', 'index' => 'deadbeef'], ['name' => 'node1', 'pool' => '/Common/pool1', 'os' => 'f5']);
+        $legacyCurr = $names->storedAs($f5Curr);
+        $this->assertNotNull($legacyCurr);
+        $this->assertSame(['f5-ltm-poolmember', '/Common/pool1', 'deadbeef', 'currconns'], $legacyCurr->rrdNameOf($f5Curr));
+        $this->assertSame('currconns', $legacyCurr->rrdField('curconns'));
+
+        $acosMember = new MetricIdentity('loadbalancer_currconns', ['hostname' => 'acos.local', 'type' => 'pool_member', 'index' => '12345678'], ['name' => 'web1', 'port' => 80, 'os' => 'acos']);
+        $legacyAcos = $names->storedAs($acosMember);
+        $this->assertNotNull($legacyAcos);
+        $this->assertSame('acos-slb-member', $legacyAcos->measurement);
+        $this->assertSame(['acos-slb-member', 'web1:80', '12345678'], $legacyAcos->rrdNameOf($acosMember));
+        $this->assertSame('curconns', $legacyAcos->rrdField('curconns'));
+
+        $generic = new MetricIdentity('loadbalancer', ['hostname' => 'ha.local', 'type' => 'virtual_server', 'index' => '12345678'], ['name' => 'web', 'os' => 'haproxy']);
+        $this->assertNull($names->storedAs($generic));
+    }
 }

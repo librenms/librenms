@@ -33,62 +33,6 @@ use LibreNMS\Enum\LoadBalancerType;
 
 class F5Source extends TableLoadBalancerSource
 {
-    private const array SECTION_GRAPHS = [
-        'virtual-servers' => [
-            'device_bigip_ltm_allvs_currconns' => 'Current Connections',
-            'device_bigip_ltm_allvs_conns' => 'Connections',
-            'device_bigip_ltm_allvs_bytesin' => 'Bytes In',
-            'device_bigip_ltm_allvs_bytesout' => 'Bytes Out',
-            'device_bigip_ltm_allvs_pktsin' => 'Packets In',
-            'device_bigip_ltm_allvs_pktsout' => 'Packets Out',
-        ],
-        'bandwidth-controllers' => [
-            'device_bigip_ltm_allbwc_BitsDropped' => 'Traffic Dropped',
-            'device_bigip_ltm_allbwc_Bitsin' => 'Traffic In',
-            'device_bigip_ltm_allbwc_pktsin' => 'Packets In',
-        ],
-        'wide-ips' => [
-            'device_bigip_gtm_allwide_requests' => 'Total Requests',
-            'device_bigip_gtm_allwide_resolved' => 'Resolved Requests',
-            'device_bigip_gtm_allwide_dropped' => 'Dropped Requests',
-        ],
-        'gslb-pools' => [
-            'device_bigip_gtm_allpool_requests' => 'Resolved Requests',
-            'device_bigip_gtm_allpool_dropped' => 'Dropped Requests',
-        ],
-    ];
-
-    private const array ITEM_GRAPHS = [
-        'virtual-servers' => [
-            'device_bigip_ltm_vs_currconns' => 'Current Connections',
-            'device_bigip_ltm_vs_conns' => 'Connections',
-            'device_bigip_ltm_vs_bytes' => 'Bytes',
-            'device_bigip_ltm_vs_pkts' => 'Packets',
-        ],
-        'pools' => [
-            'device_bigip_ltm_allpm_currconns' => 'Current Connections',
-            'device_bigip_ltm_allpm_conns' => 'Connections',
-            'device_bigip_ltm_allpm_bytesin' => 'Bytes In',
-            'device_bigip_ltm_allpm_bytesout' => 'Bytes Out',
-            'device_bigip_ltm_allpm_pktsin' => 'Packets In',
-            'device_bigip_ltm_allpm_pktsout' => 'Packets Out',
-        ],
-        'bandwidth-controllers' => [
-            'device_bigip_ltm_bwc_BitsDropped' => 'Traffic Dropped',
-            'device_bigip_ltm_bwc_Bits' => 'Traffic In',
-            'device_bigip_ltm_bwc_pkts' => 'Packets In',
-        ],
-        'wide-ips' => [
-            'device_bigip_gtm_wide_requests' => 'Total Requests',
-            'device_bigip_gtm_wide_resolved' => 'Resolved Requests',
-            'device_bigip_gtm_wide_dropped' => 'Dropped Requests',
-        ],
-        'gslb-pools' => [
-            'device_bigip_gtm_pool_requests' => 'Resolved Requests',
-            'device_bigip_gtm_pool_dropped' => 'Dropped Requests',
-        ],
-    ];
-
     public function columns(LoadBalancerSection $section): array
     {
         return match ($section) {
@@ -102,19 +46,6 @@ class F5Source extends TableLoadBalancerSource
         };
     }
 
-    public function sectionGraphs(LoadBalancerSection $section): array
-    {
-        return self::SECTION_GRAPHS[$section->value] ?? [];
-    }
-
-    public function itemGraphs(LoadBalancerSection $section): array
-    {
-        return self::ITEM_GRAPHS[$section->value] ?? [];
-    }
-
-    /**
-     * @return LoadBalancerType[]
-     */
     protected function types(): array
     {
         return [

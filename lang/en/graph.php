@@ -285,6 +285,14 @@ return [
         'device_avg' => 'Device Avg',
         'poller_module' => 'Poller Time :: :module',
     ],
+    'loadbalancer' => [
+        'subtitle' => ' :: :type :: :name',
+        'connections' => 'Connections',
+        'current_connections' => 'Current Connections',
+        'requests' => 'Requests',
+        'resolved' => 'Resolved',
+        'dropped' => 'Dropped',
+    ],
     'mempool' => [
         'subtitle' => ' :: Memory Pool :: :descr',
     ],

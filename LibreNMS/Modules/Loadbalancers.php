@@ -79,7 +79,9 @@ class Loadbalancers implements Module
             return;
         }
 
-        $items = $os->getDevice()->loadbalancers()->where('disabled', false)->get();
+        $device = $os->getDevice();
+        $items = $device->loadbalancers()->where('disabled', false)->get()
+            ->each(fn (Loadbalancer $item) => $item->setRelation('device', $device));
         if ($items->isEmpty()) {
             return;
         }

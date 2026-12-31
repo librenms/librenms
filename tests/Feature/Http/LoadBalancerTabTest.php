@@ -73,8 +73,9 @@ final class LoadBalancerTabTest extends TestCase
             ->assertSee('192.0.2.1:443')
             ->assertSee('Missing Pool')
             ->assertSee('type=pools&amp;id=' . $pool->id, false)
-            ->assertSee('type=device_bigip_ltm_allvs_conns', false)
-            ->assertSee('graph=device_bigip_ltm_vs_conns', false)
+            ->assertSee('type=device_loadbalancer_conns', false)
+            ->assertSee('lb_type=virtual_server', false)
+            ->assertSee('graph=loadbalancer_conns', false)
             ->assertDontSee('Disabled VS');
 
         $this->assertLabel('label-danger', 'Offline', (string) $response->getContent());
@@ -87,9 +88,9 @@ final class LoadBalancerTabTest extends TestCase
         $vs = $this->createLoadbalancer($device, LoadBalancerType::VirtualServer, 'VS 1');
 
         $this->actingAs($this->admin())
-            ->get(route('device.loadbalancer', ['device' => $device, 'graph' => 'device_bigip_ltm_vs_bytes']))
+            ->get(route('device.loadbalancer', ['device' => $device, 'graph' => 'loadbalancer_bits']))
             ->assertOk()
-            ->assertSee('type=device_bigip_ltm_vs_bytes&legend=yes')
+            ->assertSee('type=loadbalancer_bits&legend=yes')
             ->assertSee('id=' . $vs->id, false);
 
         $this->actingAs($this->admin())
@@ -123,7 +124,7 @@ final class LoadBalancerTabTest extends TestCase
             ->assertSee('Node &lt;A&gt;', false)
             ->assertSee('192.0.2.5:80')
             ->assertDontSee('Other Node')
-            ->assertSee('type=device_bigip_ltm_allpm_conns', false)
+            ->assertSee('type=loadbalancer_conns', false)
             ->assertSee('id=' . $pool->id, false);
     }
 
@@ -166,14 +167,15 @@ final class LoadBalancerTabTest extends TestCase
             ->assertOk()
             ->assertSee('Wide IPs (1)')
             ->assertSee('type=wide-ips&amp;id=' . $wide->id, false)
-            ->assertSee('type=device_bigip_gtm_allwide_requests', false);
+            ->assertSee('type=device_loadbalancer_requests', false)
+            ->assertSee('lb_type=wide_ip', false);
 
         $this->actingAs($this->admin())
             ->get(route('device.loadbalancer', ['device' => $device, 'type' => 'wide-ips', 'id' => $wide->id]))
             ->assertOk()
             ->assertSee('www.example.com')
-            ->assertSee('type=device_bigip_gtm_wide_requests', false)
-            ->assertDontSee('type=device_bigip_gtm_allwide_requests', false);
+            ->assertSee('type=loadbalancer_requests', false)
+            ->assertDontSee('type=device_loadbalancer_requests', false);
     }
 
     public function testNetscalerVirtualServers(): void
@@ -382,8 +384,9 @@ final class LoadBalancerTabTest extends TestCase
             ->assertSeeInOrder(['Virtual Servers (1)', 'Virtual Services (1)', 'Pools (1)', 'Pool Members (1)', 'Real Servers (1)'])
             ->assertSee('vs &lt;web&gt;', false)
             ->assertSee('10.0.0.10')
-            ->assertSee('type=device_acos_slb_allvs_curconns', false)
-            ->assertSee('graph=device_acos_slb_vs_curconns', false)
+            ->assertSee('type=device_loadbalancer_currconns', false)
+            ->assertSee('lb_type=virtual_server', false)
+            ->assertSee('graph=loadbalancer_currconns', false)
             ->assertDontSee('Disabled VS');
 
         $this->assertLabel('label-danger', 'Virtual Server is Down', (string) $response->getContent());
@@ -404,7 +407,7 @@ final class LoadBalancerTabTest extends TestCase
         $this->actingAs($this->admin())
             ->get(route('device.loadbalancer', ['device' => $device, 'type' => 'virtual-servers', 'id' => $vs->id]))
             ->assertOk()
-            ->assertSee('type=device_acos_slb_vs_bytesin', false)
+            ->assertSee('type=loadbalancer_bits', false)
             ->assertSee('id=' . $vs->id, false);
     }
 
@@ -434,7 +437,7 @@ final class LoadBalancerTabTest extends TestCase
             ->assertSee('10.1.0.1:80')
             ->assertSee('Pool Member is Down')
             ->assertDontSee('other')
-            ->assertSee('type=device_acos_slb_allpm_curconns', false);
+            ->assertSee('type=loadbalancer_currconns', false);
     }
 
     /**

@@ -6,6 +6,7 @@ namespace LibreNMS\OS;
 
 use App\Models\Loadbalancer;
 use Illuminate\Support\Collection;
+use LibreNMS\Data\Store\MetricNames;
 use LibreNMS\Enum\LoadBalancerStatus;
 use LibreNMS\Enum\LoadBalancerType;
 use LibreNMS\Interfaces\Data\WriteInterface;
@@ -359,8 +360,7 @@ class Acos extends OS implements LoadBalancerDiscovery, LoadBalancerPolling
                 $row['A10-AX-MIB::axVirtualServerStatDisplayStatus'] ?? null,
             ));
 
-            $hash = $item->hash();
-            $this->writeMetric($datastore, 'acos-slb-vs', $item->name, $hash, $rrdDef, [
+            $this->writeTrafficMetric($datastore, $item, $rrdDef, [
                 'pktsin' => $row['A10-AX-MIB::axVirtualServerStatPktsIn'] ?? null,
                 'pktsout' => $row['A10-AX-MIB::axVirtualServerStatPktsOut'] ?? null,
                 'bytesin' => $row['A10-AX-MIB::axVirtualServerStatBytesIn'] ?? null,
@@ -370,7 +370,7 @@ class Acos extends OS implements LoadBalancerDiscovery, LoadBalancerPolling
                 'peakconns' => $row['A10-AX-MIB::axVirtualServerStatPeakConns'] ?? null,
             ]);
 
-            $this->writeL7Metric($datastore, 'acos-slb-vs', $item->name, $hash, [
+            $this->writeL7Metric($datastore, $item, [
                 'l7reqs' => $row['A10-AX-MIB::axVirtualServerStatTotalL7Reqs'] ?? null,
                 'l7succreqs' => $row['A10-AX-MIB::axVirtualServerStatTotalSuccL7Reqs'] ?? null,
                 'l7currreqs' => $row['A10-AX-MIB::axVirtualServerStatTotalCurrL7Reqs'] ?? null,
@@ -409,8 +409,7 @@ class Acos extends OS implements LoadBalancerDiscovery, LoadBalancerPolling
                 $row['A10-AX-MIB::axVirtualServerStatPortStatus'] ?? null,
             ));
 
-            $hash = $item->hash();
-            $this->writeMetric($datastore, 'acos-slb-vport', $item->name, $hash, $rrdDef, [
+            $this->writeTrafficMetric($datastore, $item, $rrdDef, [
                 'pktsin' => $row['A10-AX-MIB::axVirtualServerPortStatPktsIn'] ?? null,
                 'pktsout' => $row['A10-AX-MIB::axVirtualServerPortStatPktsOut'] ?? null,
                 'bytesin' => $row['A10-AX-MIB::axVirtualServerPortStatBytesIn'] ?? null,
@@ -420,7 +419,7 @@ class Acos extends OS implements LoadBalancerDiscovery, LoadBalancerPolling
                 'peakconns' => $row['A10-AX-MIB::axVirtualServerPortStatPeakConns'] ?? null,
             ]);
 
-            $this->writeL7Metric($datastore, 'acos-slb-vport', $item->name, $hash, [
+            $this->writeL7Metric($datastore, $item, [
                 'l7reqs' => $row['A10-AX-MIB::axVirtualServerPortStatTotalL7Reqs'] ?? null,
                 'l7succreqs' => $row['A10-AX-MIB::axVirtualServerPortStatTotalSuccL7Reqs'] ?? null,
                 'l7currreqs' => $row['A10-AX-MIB::axVirtualServerPortStatTotalCurrL7Reqs'] ?? null,
@@ -459,8 +458,7 @@ class Acos extends OS implements LoadBalancerDiscovery, LoadBalancerPolling
                 $row['A10-AX-MIB::axServiceGroupStatDisplayStatus'] ?? null,
             ));
 
-            $hash = $item->hash();
-            $this->writeMetric($datastore, 'acos-slb-pool', $item->name, $hash, $rrdDef, [
+            $this->writeTrafficMetric($datastore, $item, $rrdDef, [
                 'pktsin' => $row['A10-AX-MIB::axServiceGroupStatPktsIn'] ?? null,
                 'pktsout' => $row['A10-AX-MIB::axServiceGroupStatPktsOut'] ?? null,
                 'bytesin' => $row['A10-AX-MIB::axServiceGroupStatBytesIn'] ?? null,
@@ -470,7 +468,7 @@ class Acos extends OS implements LoadBalancerDiscovery, LoadBalancerPolling
                 'peakconns' => $row['A10-AX-MIB::axServiceGroupStatPeakConns'] ?? null,
             ]);
 
-            $this->writeL7Metric($datastore, 'acos-slb-pool', $item->name, $hash, [
+            $this->writeL7Metric($datastore, $item, [
                 'l7reqs' => $row['A10-AX-MIB::axServiceGroupStatTotalL7Reqs'] ?? null,
                 'l7succreqs' => $row['A10-AX-MIB::axServiceGroupStatTotalSuccL7Reqs'] ?? null,
                 'l7currreqs' => $row['A10-AX-MIB::axServiceGroupStatTotalCurrL7Reqs'] ?? null,
@@ -509,8 +507,7 @@ class Acos extends OS implements LoadBalancerDiscovery, LoadBalancerPolling
                 'Pool Member',
             ));
 
-            $label = "{$item->name}:{$item->port}";
-            $this->writeMetric($datastore, 'acos-slb-member', $label, $item->hash(), $rrdDef, [
+            $this->writeTrafficMetric($datastore, $item, $rrdDef, [
                 'pktsin' => $row['A10-AX-MIB::axServiceGroupMemberStatPktsIn'] ?? null,
                 'pktsout' => $row['A10-AX-MIB::axServiceGroupMemberStatPktsOut'] ?? null,
                 'bytesin' => $row['A10-AX-MIB::axServiceGroupMemberStatBytesIn'] ?? null,
@@ -555,8 +552,7 @@ class Acos extends OS implements LoadBalancerDiscovery, LoadBalancerPolling
                 'Real Server',
             ));
 
-            $hash = $item->hash();
-            $this->writeMetric($datastore, 'acos-slb-server', $item->name, $hash, $rrdDef, [
+            $this->writeTrafficMetric($datastore, $item, $rrdDef, [
                 'pktsin' => $row['A10-AX-MIB::axServerStatServerPktsIn'] ?? null,
                 'pktsout' => $row['A10-AX-MIB::axServerStatServerPktsOut'] ?? null,
                 'bytesin' => $row['A10-AX-MIB::axServerStatServerBytesIn'] ?? null,
@@ -566,7 +562,7 @@ class Acos extends OS implements LoadBalancerDiscovery, LoadBalancerPolling
                 'peakconns' => $row['A10-AX-MIB::axServerStatServerPeakConns'] ?? null,
             ]);
 
-            $this->writeL7Metric($datastore, 'acos-slb-server', $item->name, $hash, [
+            $this->writeL7Metric($datastore, $item, [
                 'l7reqs' => $row['A10-AX-MIB::axServerStatServerTotalL7Reqs'] ?? null,
                 'l7succreqs' => $row['A10-AX-MIB::axServerStatServerTotalSuccL7Reqs'] ?? null,
                 'l7currreqs' => $row['A10-AX-MIB::axServerStatServerTotalCurrL7Reqs'] ?? null,
@@ -589,22 +585,27 @@ class Acos extends OS implements LoadBalancerDiscovery, LoadBalancerPolling
     /**
      * @param  array<string, scalar|null>  $fields
      */
-    private function writeMetric(
+    private function writeTrafficMetric(
         WriteInterface $datastore,
-        string $legacyType,
-        string $label,
-        string $hash,
+        Loadbalancer $item,
         RrdDefinition $rrdDef,
         array $fields,
     ): void {
-        $datastore->write($legacyType, $fields, [
-            'type' => $legacyType,
-            'hash' => $hash,
-            'label' => $label,
-        ], [
-            'rrd_name' => [$legacyType, $label, $hash],
+        $metric = $item->metricIdentity('loadbalancer');
+        $datastore->write($metric->measurement, $fields, $metric->tags, [
+            'metric' => $metric,
             'rrd_def' => $rrdDef,
         ]);
+
+        if (app(MetricNames::class)->isCanonical()) {
+            $currMetric = $item->metricIdentity('loadbalancer_currconns');
+            $datastore->write($currMetric->measurement, [
+                'curconns' => $fields['curconns'] ?? null,
+            ], $currMetric->tags, [
+                'metric' => $currMetric,
+                'rrd_def' => RrdDefinition::make()->addDataset('curconns', 'GAUGE', 0),
+            ]);
+        }
     }
 
     /**
@@ -612,22 +613,17 @@ class Acos extends OS implements LoadBalancerDiscovery, LoadBalancerPolling
      */
     private function writeL7Metric(
         WriteInterface $datastore,
-        string $legacyType,
-        string $label,
-        string $hash,
+        Loadbalancer $item,
         array $fields,
     ): void {
+        $metric = $item->metricIdentity('loadbalancer_l7');
         $rrdDef = RrdDefinition::make()
             ->addDataset('l7reqs', 'COUNTER', 0)
             ->addDataset('l7succreqs', 'COUNTER', 0)
             ->addDataset('l7currreqs', 'GAUGE', 0);
 
-        $datastore->write("$legacyType-l7", $fields, [
-            'type' => "$legacyType-l7",
-            'hash' => $hash,
-            'label' => $label,
-        ], [
-            'rrd_name' => [$legacyType, 'l7', $label, $hash],
+        $datastore->write($metric->measurement, $fields, $metric->tags, [
+            'metric' => $metric,
             'rrd_def' => $rrdDef,
         ]);
     }

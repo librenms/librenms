@@ -16,9 +16,11 @@ use Illuminate\Support\Str;
 use LibreNMS\Data\Source\Snmp\SnmpBackendInterface;
 use LibreNMS\Data\Source\Snmp\SnmpQueryBuilder;
 use LibreNMS\Data\Source\Snmp\SnmpResponse;
+use LibreNMS\Data\Store\Datastore;
 use LibreNMS\Enum\LoadBalancerStatus;
 use LibreNMS\Enum\LoadBalancerType;
 use LibreNMS\Enum\Severity;
+use LibreNMS\Interfaces\Data\Datastore as DatastoreContract;
 use LibreNMS\Interfaces\Data\WriteInterface;
 use LibreNMS\Modules\Loadbalancers;
 use LibreNMS\OS;
@@ -443,8 +445,8 @@ final class LoadbalancersTest extends DBTestCase
      */
     private function collectWrites(array &$writes): WriteInterface
     {
-        $datastore = Mockery::mock(WriteInterface::class);
-        $datastore->shouldReceive('write')->andReturnUsing(function (string $measurement, array $fields, array $tags, array $meta) use (&$writes): void {
+        $store = Mockery::mock(DatastoreContract::class);
+        $store->shouldReceive('write')->andReturnUsing(function (string $measurement, array $fields, array $tags, array $meta) use (&$writes): void {
             $this->assertSame(
                 array_keys($fields),
                 array_map(fn (string $ds): string => explode(':', $ds)[1], $meta['rrd_def']->getArguments()),
@@ -457,6 +459,6 @@ final class LoadbalancersTest extends DBTestCase
             ];
         });
 
-        return $datastore;
+        return new Datastore([$store]);
     }
 }

@@ -59,6 +59,7 @@ final class DeviceDataPolicyTest extends TestCase
             'Availability' => [\App\Models\Availability::class, 'device'],
             'CefSwitching' => [\App\Models\CefSwitching::class, 'device'],
             'DiskIo' => [\App\Models\DiskIo::class, 'diskio'],
+            'Loadbalancer' => [\App\Models\Loadbalancer::class, 'device'],
             'VpnTunnel' => [\App\Models\VpnTunnel::class, 'device'],
             'Sla' => [Sla::class, 'device'],
             'Stp' => [\App\Models\Stp::class, 'device'],
