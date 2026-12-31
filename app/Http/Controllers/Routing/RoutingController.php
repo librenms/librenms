@@ -50,7 +50,7 @@ class RoutingController extends Controller
             unset($options['view']);
         }
 
-        $options = array_filter($options, fn ($value) => $value !== 'NULL' && $value !== '');
+        $options = array_filter($options, fn ($value): bool => $value !== 'NULL' && $value !== '');
 
         return redirect()->route("routing.$protocol", $options);
     }

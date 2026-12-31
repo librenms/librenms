@@ -1,3 +1,62 @@
 modules:
   os:
     sysDescr_regex: '/(?<hardware>SP\d+)/'
+  sensors:
+    temperature:
+      data:
+        -
+          oid: SPAGENT-MIB::sensorProbeTempTable
+          value: SPAGENT-MIB::sensorProbeTempDegree
+          num_oid: '.1.3.6.1.4.1.3854.1.2.2.1.16.1.3.{{ $index }}'
+          sensor_type: akcp
+          descr: '{{ SPAGENT-MIB::sensorProbeTempDescription }}'
+          low_limit: SPAGENT-MIB::sensorProbeTempLowCritical
+          low_warn_limit: SPAGENT-MIB::sensorProbeTempLowWarning
+          warn_limit: SPAGENT-MIB::sensorProbeTempHighWarning
+          high_limit: SPAGENT-MIB::sensorProbeTempHighCritical
+          skip_values:
+            -
+              oid: SPAGENT-MIB::sensorProbeTempStatus
+              op: not_in_array
+              value: [2, 3, 4, 5, 6] # normal, or a limit is crossed
+            -
+              oid: SPAGENT-MIB::sensorProbeTempDegreeType
+              op: regex
+              value: '/^0$/'
+        -
+          oid: SPAGENT-MIB::sensorProbeTempTable
+          value: SPAGENT-MIB::sensorProbeTempDegree
+          num_oid: '.1.3.6.1.4.1.3854.1.2.2.1.16.1.3.{{ $index }}'
+          sensor_type: akcp
+          descr: '{{ SPAGENT-MIB::sensorProbeTempDescription }}'
+          low_limit: SPAGENT-MIB::sensorProbeTempLowCritical
+          low_warn_limit: SPAGENT-MIB::sensorProbeTempLowWarning
+          warn_limit: SPAGENT-MIB::sensorProbeTempHighWarning
+          high_limit: SPAGENT-MIB::sensorProbeTempHighCritical
+          user_func: fahrenheit_to_celsius
+          skip_values:
+            -
+              oid: SPAGENT-MIB::sensorProbeTempStatus
+              op: not_in_array
+              value: [2, 3, 4, 5, 6] # normal, or a limit is crossed
+            -
+              oid: SPAGENT-MIB::sensorProbeTempDegreeType
+              op: not_regex
+              value: '/^0$/'
+    humidity:
+      data:
+        -
+          oid: SPAGENT-MIB::sensorProbeHumidityTable
+          value: SPAGENT-MIB::sensorProbeHumidityPercent
+          num_oid: '.1.3.6.1.4.1.3854.1.2.2.1.17.1.3.{{ $index }}'
+          sensor_type: akcp
+          descr: '{{ SPAGENT-MIB::sensorProbeHumidityDescription }}'
+          low_limit: SPAGENT-MIB::sensorProbeHumidityLowCritical
+          low_warn_limit: SPAGENT-MIB::sensorProbeHumidityLowWarning
+          warn_limit: SPAGENT-MIB::sensorProbeHumidityHighWarning
+          high_limit: SPAGENT-MIB::sensorProbeHumidityHighCritical
+          skip_values:
+            -
+              oid: SPAGENT-MIB::sensorProbeHumidityStatus
+              op: not_in_array
+              value: [2, 3, 4, 5, 6] # normal, or a limit is crossed

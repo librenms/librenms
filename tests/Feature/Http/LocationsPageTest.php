@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Models\Device;
@@ -9,7 +11,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use LibreNMS\Tests\TestCase;
 use Spatie\Permission\Models\Role;
 
-class LocationsPageTest extends TestCase
+final class LocationsPageTest extends TestCase
 {
     use RefreshDatabase;
 

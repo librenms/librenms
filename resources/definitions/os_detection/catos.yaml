@@ -1,7 +1,9 @@
 os: catos
+nvd:
+    vendor: cisco
+    product: catos
 group: cisco
 text: 'Cisco CatOS'
-ifname: true
 type: network
 icon: cisco-old
 over:
@@ -15,7 +17,6 @@ poller_modules:
     cisco-remote-access-monitor: true
     slas: true
     cisco-ipsec-flow-monitor: true
-    cipsec-tunnels: true
     cisco-otv: true
     ipmi: false
 discovery_modules:
@@ -27,5 +28,9 @@ discovery:
     -
         sysDescr:
             - 'Cisco Catalyst Operating System Software'
-bad_if:
-    - vlan
+ports:
+    label:
+        source: ifName
+    exclude:
+        ifDescr:
+            - vlan

@@ -133,7 +133,7 @@ class Number
     {
         if (preg_match('/^([\d.]+)\s?([kKMGTPEZY]?)(i?)([bB]\w*)?$/', $formatted, $matches)) {
             [, $number, $magnitude, $baseIndicator] = $matches;
-            $base = $baseIndicator == 'i' ? 1024 : 1000;
+            $base = $baseIndicator === 'i' ? 1024 : 1000;
             $exponent = ['k' => 1, 'K' => 1, 'M' => 2, 'G' => 3, 'T' => 4, 'P' => 5, 'E' => 6, 'Z' => 7, 'Y' => 8];
 
             return self::cast($number) * $base ** ($exponent[$magnitude] ?? 0);
@@ -188,9 +188,6 @@ class Number
     /**
      * Cast string to int or float.
      * Returns 0 if string is not numeric
-     *
-     * @param  mixed  $number
-     * @return float|int
      */
     public static function cast(mixed $number): float|int
     {
@@ -228,8 +225,6 @@ class Number
      *
      * @param  int|float  $part
      * @param  int|float  $total
-     * @param  int  $precision
-     * @return float
      */
     public static function calculatePercent($part, $total, int $precision = 2): float
     {
@@ -280,7 +275,6 @@ class Number
      *
      * @param  int|null  $value  The value to correct
      * @param  int|null  $max  an upper bounds on the corrected value
-     * @return int|null
      *
      * @throws UncorrectableNegativeException
      */

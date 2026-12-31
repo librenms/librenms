@@ -1,0 +1,98 @@
+modules:
+    sensors:
+        state:
+            data:
+                -
+                    oid: GS-HT8XX-MIB::hookStatus
+                    value: GS-HT8XX-MIB::hookStatus1
+                    num_oid: '.1.3.6.1.4.1.42397.1.2.2.1.1.{{ $index }}'
+                    index: 'hookStatus1'
+                    descr: 'Port 1 Hook Status'
+                    group: Hook
+                    state_name: hookStatus
+                    states: &hookStatus
+                        - { value: 0, generic: 0, descr: 'On Hook' }
+                        - { value: 1, generic: 0, descr: 'Off Hook' }
+                -
+                    oid: GS-HT8XX-MIB::hookStatus
+                    value: GS-HT8XX-MIB::hookStatus2
+                    num_oid: '.1.3.6.1.4.1.42397.1.2.2.1.2.{{ $index }}'
+                    index: 'hookStatus2'
+                    descr: 'Port 2 Hook Status'
+                    group: Hook
+                    state_name: hookStatus
+                    states: *hookStatus
+                -
+                    oid: GS-HT8XX-MIB::hookStatus
+                    value: GS-HT8XX-MIB::hookStatus3
+                    num_oid: '.1.3.6.1.4.1.42397.1.2.2.1.3.{{ $index }}'
+                    index: 'hookStatus3'
+                    descr: 'Port 3 Hook Status'
+                    group: Hook
+                    state_name: hookStatus
+                    states: *hookStatus
+                -
+                    oid: GS-HT8XX-MIB::hookStatus
+                    value: GS-HT8XX-MIB::hookStatus4
+                    num_oid: '.1.3.6.1.4.1.42397.1.2.2.1.4.{{ $index }}'
+                    index: 'hookStatus4'
+                    descr: 'Port 4 Hook Status'
+                    group: Hook
+                    state_name: hookStatus
+                    states: *hookStatus
+                # ports the MIB does not name
+                -
+                    oid: GS-HT8XX-MIB::hookStatus
+                    num_oid: '.1.3.6.1.4.1.42397.1.2.2.1.{{ $index }}'
+                    index: 'hookStatus{{ $subindex0 }}'
+                    descr: 'Port {{ $subindex0 }} Hook Status'
+                    group: Hook
+                    state_name: hookStatus
+                    states: *hookStatus
+                -
+                    oid: GS-HT8XX-MIB::regStatus
+                    value: GS-HT8XX-MIB::regStatus1
+                    num_oid: '.1.3.6.1.4.1.42397.1.2.2.2.1.{{ $index }}'
+                    index: 'regStatus1'
+                    descr: 'Port 1 Reg Status'
+                    group: Registration
+                    state_name: regStatus
+                    states: &regStatus
+                        - { value: 0, generic: 0, descr: 'Registered' }
+                        - { value: 1, generic: 2, descr: 'Not Registered' }
+                -
+                    oid: GS-HT8XX-MIB::regStatus
+                    value: GS-HT8XX-MIB::regStatus2
+                    num_oid: '.1.3.6.1.4.1.42397.1.2.2.2.2.{{ $index }}'
+                    index: 'regStatus2'
+                    descr: 'Port 2 Reg Status'
+                    group: Registration
+                    state_name: regStatus
+                    states: *regStatus
+                -
+                    oid: GS-HT8XX-MIB::regStatus
+                    value: GS-HT8XX-MIB::regStatus3
+                    num_oid: '.1.3.6.1.4.1.42397.1.2.2.2.3.{{ $index }}'
+                    index: 'regStatus3'
+                    descr: 'Port 3 Reg Status'
+                    group: Registration
+                    state_name: regStatus
+                    states: *regStatus
+                -
+                    oid: GS-HT8XX-MIB::regStatus
+                    value: GS-HT8XX-MIB::regStatus4
+                    num_oid: '.1.3.6.1.4.1.42397.1.2.2.2.4.{{ $index }}'
+                    index: 'regStatus4'
+                    descr: 'Port 4 Reg Status'
+                    group: Registration
+                    state_name: regStatus
+                    states: *regStatus
+                # ports the MIB does not name
+                -
+                    oid: GS-HT8XX-MIB::regStatus
+                    num_oid: '.1.3.6.1.4.1.42397.1.2.2.2.{{ $index }}'
+                    index: 'regStatus{{ $subindex0 }}'
+                    descr: 'Port {{ $subindex0 }} Reg Status'
+                    group: Registration
+                    state_name: regStatus
+                    states: *regStatus

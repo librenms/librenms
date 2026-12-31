@@ -9,6 +9,6 @@
                 </span>
             </h3>
         </x-slot:heading>
-        <x-graph-row type="storage_usage" :device="$device" :vars="['id' => $storage->storage_id]" columns="responsive" />
+        <x-graph-row type="storage_usage" :device="$device" :vars="['id' => $storage->storage_id]" columns="responsive" legend="yes" />
     </x-panel>
 @endforeach

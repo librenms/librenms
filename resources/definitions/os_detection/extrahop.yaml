@@ -3,6 +3,9 @@ type: network
 group: unix
 text: 'Extrahop Appliance'
 icon: extrahop
+sensors:
+    sources:
+        lm-sensors: true
 over:
     - { graph: device_bits, text: 'Device Traffic' }
     - { graph: device_processor, text: 'Processor Usage' }

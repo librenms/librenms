@@ -41,7 +41,7 @@ class ValidateDeviceUniqueness
 
         $existing = Device::findByIp($ip);
 
-        if ($existing) {
+        if ($existing instanceof Device) {
             throw new HostIpExistsException($device->hostname, $existing->hostname, $ip);
         }
     }

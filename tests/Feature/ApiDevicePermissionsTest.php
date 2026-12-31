@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature;
 
 use App\Facades\LibrenmsConfig;
@@ -12,7 +14,6 @@ use App\Models\BgpPeer;
 use App\Models\BgpPeerCbgp;
 use App\Models\Device;
 use App\Models\Eventlog;
-use App\Models\IpsecTunnel;
 use App\Models\Ipv4Address;
 use App\Models\Ipv4Mac;
 use App\Models\Ipv4Network;
@@ -23,7 +24,9 @@ use App\Models\Service;
 use App\Models\Syslog;
 use App\Models\User;
 use App\Models\Vlan;
+use App\Models\VpnTunnel;
 use App\Models\Vrf;
+use App\Models\WirelessSensor;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
 use LibreNMS\Enum\AlertState;
@@ -71,7 +74,7 @@ final class ApiDevicePermissionsTest extends DBTestCase
             $this->ids['bgp'][$key] = BgpPeer::factory()->create(['device_id' => $device->device_id, 'bgpPeerState' => 'established'])->bgpPeer_id;
             $this->ids['vrf'][$key] = Vrf::factory()->create(['device_id' => $device->device_id])->vrf_id;
             $this->ids['link'][$key] = Link::factory()->create(['local_device_id' => $device->device_id, 'local_port_id' => $port->port_id, 'remote_device_id' => 0])->id;
-            $this->ids['ipsec'][$key] = IpsecTunnel::factory()->create(['device_id' => $device->device_id])->tunnel_id;
+            $this->ids['ipsec'][$key] = VpnTunnel::factory()->create(['device_id' => $device->device_id])->tunnel_id;
             $this->ids['ospf'][$key] = OspfNbr::factory()->create(['device_id' => $device->device_id, 'port_id' => $port->port_id])->id;
             $this->ids['service'][$key] = Service::factory()->create(['device_id' => $device->device_id])->service_id;
             $this->ids['eventlog'][$key] = Eventlog::factory()->create(['device_id' => $device->device_id])->event_id;
@@ -146,6 +149,38 @@ final class ApiDevicePermissionsTest extends DBTestCase
         $this->json('GET', '/api/v0/logs/authlog', [], $headers)->assertForbidden();
     }
 
+    public function testAlertRulesAreLimitedToRulesForPermittedDevices(): void
+    {
+        $allowedRule = AlertRule::factory()->create();
+        $allowedRule->devices()->attach($this->allowed->device_id);
+        $deniedRule = AlertRule::factory()->create();
+        $deniedRule->devices()->attach($this->denied->device_id);
+        $user = User::factory()->create();
+        $user->assignRole('user');
+        $user->devicesOwned()->attach($this->allowed->device_id);
+        Permissions::invalidateCache();
+        $headers = ['X-Auth-Token' => $user->createToken('test')->plainTextToken];
+
+        $this->assertEquals([$allowedRule->id], $this->json('GET', '/api/v0/rules', [], $headers)->assertOk()->json('rules.*.id'));
+        $this->json('GET', "/api/v0/rules/$allowedRule->id", [], $headers)->assertOk()->assertJsonPath('rules.0.id', $allowedRule->id);
+        $this->json('GET', "/api/v0/rules/$deniedRule->id", [], $headers)->assertOk()->assertJsonPath('rules', []);
+    }
+
+    public function testWirelessSensorLookupIsScopedToTheRouteDevice(): void
+    {
+        $allowedSensor = WirelessSensor::factory()->for($this->allowed)->create(['sensor_class' => 'clients']);
+        $deniedSensor = WirelessSensor::factory()->for($this->denied)->create(['sensor_class' => 'clients']);
+        $user = User::factory()->create();
+        $user->assignRole('user');
+        $user->devicesOwned()->attach($this->allowed->device_id);
+        Permissions::invalidateCache();
+        $headers = ['X-Auth-Token' => $user->createToken('test')->plainTextToken];
+
+        $uri = "/api/v0/devices/{$this->allowed->hostname}/wireless/device_wireless_clients";
+        $this->json('GET', "$uri/$allowedSensor->sensor_id", [], $headers)->assertOk()->assertJsonPath('graphs.0.sensor_id', $allowedSensor->sensor_id);
+        $this->json('GET', "$uri/$deniedSensor->sensor_id", [], $headers)->assertOk()->assertJsonPath('graphs', []);
+    }
+
     public function testAdminSeesAllDevices(): void
     {
         AuthLog::factory()->create();
@@ -193,7 +228,7 @@ final class ApiDevicePermissionsTest extends DBTestCase
     public function testAssignableViewAllPermissionsHavePolicyAbility(): void
     {
         $models = [
-            'alert-log.viewAll' => \App\Models\AlertLog::class,
+            'alert-log.viewAll' => AlertLog::class,
             'application.viewAll' => \App\Models\Application::class,
             'eventlog.viewAll' => Eventlog::class,
             'inventory.viewAll' => \App\Models\EntPhysical::class,

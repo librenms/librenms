@@ -3,6 +3,17 @@ text: 'Cambium CMM'
 type: wireless
 icon: cambium
 group: cambium
+ports:
+    ifXTable:
+        unsupported_columns:
+            - ifHCInOctets
+            - ifHCInUcastPkts
+            - ifHCInMulticastPkts
+            - ifHCInBroadcastPkts
+            - ifHCOutOctets
+            - ifHCOutUcastPkts
+            - ifHCOutMulticastPkts
+            - ifHCOutBroadcastPkts
 over:
     - { graph: device_bits, text: 'Device Traffic' }
     - { graph: device_state, text: 'Power Status' }

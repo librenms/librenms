@@ -41,6 +41,9 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  */
 trait SensorTrait
 {
+    /**
+     * @return array<int, string>
+     */
     protected function sortFields(Request $request): array
     {
         return [
@@ -52,6 +55,9 @@ trait SensorTrait
         ];
     }
 
+    /**
+     * @return array<int, string>
+     */
     protected function searchFields(Request $request): array
     {
         return [
@@ -84,7 +90,7 @@ trait SensorTrait
             : route('device.health', ['device' => $model->device_id, 'metric' => $model->sensor_class]);
         $descr = Url::graphPopup($graph_array, htmlentities((string) $model->sensor_descr), $link);
         $mini_graph = Url::graphPopup($graph_array);
-        $sensor_current = Html::severityToLabel($model->currentStatus(), $model->formatValue());
+        $sensor_current = Html::severityToLabel($model->currentStatus(), e($model->formatValue()));
         $alert = $model->currentStatus() == Severity::Error ? '<i class="fa fa-flag fa-lg" style="color:red" aria-hidden="true"></i>' : '';
 
         // show graph row inline
@@ -102,13 +108,15 @@ trait SensorTrait
             'graph' => $mini_graph,
             'alert' => $alert,
             'sensor_current' => $sensor_current,
-            'sensor_limit_low' => Html::severityToLabel(Severity::Unknown, $model->formatValue('sensor_limit_low')),
-            'sensor_limit' => Html::severityToLabel(Severity::Unknown, $model->formatValue('sensor_limit')),
+            'sensor_limit_low' => Html::severityToLabel(Severity::Unknown, e($model->formatValue('sensor_limit_low'))),
+            'sensor_limit' => Html::severityToLabel(Severity::Unknown, e($model->formatValue('sensor_limit'))),
         ];
     }
 
     /**
      * Get headers for CSV export
+     *
+     * @return array<int, string>
      */
     protected function getExportHeaders(): array
     {
@@ -127,7 +135,7 @@ trait SensorTrait
      * Format a row for CSV export
      *
      * @param  TModel  $sensor
-     * @return array
+     * @return array<int, mixed>
      */
     protected function formatExportRow(Model $sensor): array
     {

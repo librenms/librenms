@@ -25,9 +25,9 @@ try {
 
 $version = intval($version);
 
-if ($version == 1) {
+if ($version === 1) {
     $output = 'LEGACY';
-} elseif ($version == 2) {
+} elseif ($version === 2) {
     $output = 'OK';
 } else {
     $output = 'UNSUPPORTED';

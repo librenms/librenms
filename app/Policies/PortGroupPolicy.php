@@ -2,7 +2,6 @@
 
 namespace App\Policies;
 
-use App\Facades\Permissions;
 use App\Models\PortGroup;
 use App\Models\User;
 
@@ -38,16 +37,17 @@ class PortGroupPolicy
     }
 
     /**
-     * Determine whether the user can view the port group.
+     * Determine whether the user can view the model: the same rule as the list, PortGroup::scopeHasAccess().
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
      */
-    public function view(User $user, PortGroup $portGroup): bool
+    public function view(User $user, ?PortGroup $portGroup = null): bool
     {
-        if ($this->hasGlobalPermission($user, 'viewAll')) {
-            return true;
+        if (! $portGroup instanceof PortGroup) {
+            return $this->viewAll($user) || $this->hasGlobalPermission($user, 'view', true);
         }
 
-        return $this->hasGlobalPermission($user, 'view', true)
-            && Permissions::canAccessPortGroup($portGroup, $user);
+        return PortGroup::query()->hasAccess($user)->whereKey($portGroup->getKey())->exists();
     }
 
     public function create(User $user): bool
@@ -56,20 +56,20 @@ class PortGroupPolicy
     }
 
     /**
-     * Determine whether the user can update the port group.
+     * Determine whether the user can update the model: the update permission and view of the model.
      */
-    public function update(User $user, PortGroup $portGroup): bool
+    public function update(User $user, ?PortGroup $portGroup = null): bool
     {
         return $this->hasGlobalPermission($user, 'update')
-            && Permissions::canAccessPortGroup($portGroup, $user);
+            && $this->view($user, $portGroup);
     }
 
     /**
-     * Determine whether the user can delete the port group.
+     * Determine whether the user can delete the model: the delete permission and view of the model.
      */
-    public function delete(User $user, PortGroup $portGroup): bool
+    public function delete(User $user, ?PortGroup $portGroup = null): bool
     {
         return $this->hasGlobalPermission($user, 'delete')
-            && Permissions::canAccessPortGroup($portGroup, $user);
+            && $this->view($user, $portGroup);
     }
 }

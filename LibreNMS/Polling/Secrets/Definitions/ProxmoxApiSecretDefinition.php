@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * ProxmoxApiSecretDefinition.php
  *
@@ -32,6 +34,8 @@ class ProxmoxApiSecretDefinition extends SecretDefinition
 {
     /**
      * @inheritDoc
+     *
+     * @return array<string, FieldDefinition>
      */
     public function fields(): array
     {

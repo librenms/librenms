@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\RRD;
 
 use App\Facades\LibrenmsConfig;
@@ -14,7 +16,7 @@ use LibreNMS\RRD\RrdProcess;
 use LibreNMS\Tests\TestCase;
 use Mockery;
 
-class RrdNameTest extends TestCase
+final class RrdNameTest extends TestCase
 {
     public function testPath(): void
     {

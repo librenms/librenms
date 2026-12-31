@@ -23,7 +23,7 @@ abstract class AtmvpGraph extends PortGraph
 
     protected function isAuthorized(): bool
     {
-        return parent::isAuthorized() && $this->findVp() !== null;
+        return parent::isAuthorized() && $this->findVp() instanceof JuniAtmVp;
     }
 
     public function getPageContext(): GraphPageContext
@@ -72,7 +72,7 @@ abstract class AtmvpGraph extends PortGraph
         $port = $this->requestedPort();
         $vpId = $this->params->input->int('vp');
 
-        if ($port === null || $vpId === null) {
+        if (! $port instanceof \App\Models\Port || $vpId === null) {
             return null;
         }
 

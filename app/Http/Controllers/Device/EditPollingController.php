@@ -213,12 +213,12 @@ class EditPollingController
         }
 
         $secret = $this->resolveSecret->execute($device, $type, $request->validated());
-        if ($secret !== null && ! $secret->exists) {
+        if ($secret instanceof Secret && ! $secret->exists) {
             $this->authorize('create', Secret::class);
         } elseif ($secret?->isDirty()) {
             $this->authorize('update', $secret);
         }
-        if ($secret !== null) {
+        if ($secret instanceof Secret) {
             $deviceMethod->setRelation('secret', $secret);
         }
         $deviceMethod->setRelation('device', $device);
@@ -227,7 +227,7 @@ class EditPollingController
 
         if ($deviceMethod->enabled) {
             $probeResult = $request->boolean('force_save') ? null : $this->discoverMethod->execute($device, $deviceMethod);
-            if ($probeResult && ! $probeResult->isSuccess()) {
+            if ($probeResult instanceof ProbeResult && ! $probeResult->isSuccess()) {
                 return $this->reachabilityFailedResponse($request, $device, $type, $probeResult, $toast);
             }
 
@@ -237,7 +237,7 @@ class EditPollingController
         }
 
         DB::transaction(function () use ($device, $deviceMethod, $secret): void {
-            if ($secret !== null) {
+            if ($secret instanceof Secret) {
                 $secret->save();
                 $deviceMethod->secret()->associate($secret);
             }

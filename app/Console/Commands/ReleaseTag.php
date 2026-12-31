@@ -79,8 +79,8 @@ class ReleaseTag extends LnmsCommand
                     $this->error('Failed to create release, check github to see what was completed.');
                 }
             }
-        } catch (\Throwable $e) {
-            $this->error($e->getMessage());
+        } catch (\Throwable $throwable) {
+            $this->error($throwable->getMessage());
         }
 
         // remove changelog modifications

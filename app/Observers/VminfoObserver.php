@@ -11,9 +11,6 @@ class VminfoObserver
 {
     /**
      * Handle the Vminfo "created" event.
-     *
-     * @param  Vminfo  $vminfo
-     * @return void
      */
     public function created(Vminfo $vminfo): void
     {
@@ -22,11 +19,8 @@ class VminfoObserver
 
     /**
      * Handle the Vminfo "updated" event.
-     *
-     * @param  Vminfo  $vminfo
-     * @return void
      */
-    public function updating(Vminfo $vminfo)
+    public function updating(Vminfo $vminfo): void
     {
         foreach ($vminfo->getDirty() as $field => $value) {
             if ($field === 'device_id') {
@@ -42,9 +36,6 @@ class VminfoObserver
 
     /**
      * Handle the Vminfo "deleted" event.
-     *
-     * @param  Vminfo  $vminfo
-     * @return void
      */
     public function deleted(Vminfo $vminfo): void
     {
@@ -53,9 +44,6 @@ class VminfoObserver
 
     /**
      * Handle the Vminfo "restored" event.
-     *
-     * @param  Vminfo  $vminfo
-     * @return void
      */
     public function restored(Vminfo $vminfo): void
     {
@@ -64,9 +52,6 @@ class VminfoObserver
 
     /**
      * Handle the Vminfo "force deleted" event.
-     *
-     * @param  Vminfo  $vminfo
-     * @return void
      */
     public function forceDeleted(Vminfo $vminfo): void
     {

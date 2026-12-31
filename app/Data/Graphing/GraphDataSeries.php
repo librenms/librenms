@@ -50,7 +50,7 @@ readonly class GraphDataSeries
     public static function fromReadings(array $series, SeriesData $data, GraphTheme $theme, bool $invert, int $range): array
     {
         $styles = ResolvedStyle::resolve(array_intersect_key($series, $data->series), $theme, $invert);
-        $css = fn (?string $hex) => $hex === null ? null : "#$hex";
+        $css = fn (?string $hex): ?string => $hex === null ? null : "#$hex";
 
         $drawn = [];
         foreach ($styles as $key => $style) {
@@ -75,7 +75,7 @@ readonly class GraphDataSeries
             $drawn[] = $item;
             if (! $style->legendOnly) {
                 $averages = RollingAverage::forStyle($series[$key]->style, $theme, $range);
-                array_push($drawn, ...array_map(fn (RollingAverage $average) => self::rollingAverage($item, $average, $data->timestamps), $averages));
+                array_push($drawn, ...array_map(fn (RollingAverage $average): GraphDataSeries => self::rollingAverage($item, $average, $data->timestamps), $averages));
             }
         }
 
@@ -91,14 +91,14 @@ readonly class GraphDataSeries
     private static function rollingAverage(self $base, RollingAverage $average, array $timestamps): self
     {
         // rrdtool consolidates into periods ending at multiples of the step, a point is in the period its interval ends in
-        $periodOf = fn (int $time) => intdiv($time + $average->step - 1, $average->step);
+        $periodOf = fn (int $time): int => intdiv($time + $average->step - 1, $average->step);
         $periods = [];
         foreach ($timestamps as $index => $time) {
             if ($base->avg[$index] !== null) {
                 $periods[$periodOf($time)][] = $base->avg[$index];
             }
         }
-        $averages = array_map(fn (array $values) => array_sum($values) / count($values), $periods);
+        $averages = array_map(fn (array $values): float => array_sum($values) / count($values), $periods);
 
         return new self(
             key: "$base->key.$average->name",

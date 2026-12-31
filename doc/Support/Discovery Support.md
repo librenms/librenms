@@ -79,12 +79,14 @@ the web interface at Device -> Settings -> Modules.
     lnms config:set discovery_modules.os true
     lnms config:set discovery_modules.ports true
     lnms config:set discovery_modules.ports-stack true
+    lnms config:set discovery_modules.ports-poe true
     lnms config:set discovery_modules.entity-physical true
     lnms config:set discovery_modules.entity-state false
     lnms config:set discovery_modules.processors true
     lnms config:set discovery_modules.mempools true
     lnms config:set discovery_modules.mac-accounting true
     lnms config:set discovery_modules.cisco-pw false
+    lnms config:set discovery_modules.vpn-tunnels true
     lnms config:set discovery_modules.vrf true
     lnms config:set discovery_modules.cisco-cef false
     lnms config:set discovery_modules.slas false
@@ -142,6 +144,9 @@ ports that the configuration options ignore.
 
 `ports-stack`: the same as `ports`, but for stacks.
 
+`ports-poe`: finds the ports that supply Power over Ethernet. The
+`ports-poe` poller module only polls devices with discovered PoE ports.
+
 `xdsl`: this module collects more metrics for xDSL interfaces.
 
 `entity-physical`: this module finds the hardware support of the device.
@@ -184,6 +189,8 @@ with history data.
 `mac-accounting`: MAC address account support.
 
 `cisco-pw`: pseudowire detection and support.
+
+`vpn-tunnels`: VPN tunnel detection for Check Point, Cisco, Firebrick, FortiGate and Junos devices.
 
 `vrf`: VRF detection, the interfaces in each VRF and the SNMP contexts that expose them.
 Contexts come from the device (CISCO-CONTEXT-MAPPING-MIB) or are added under Device -> Edit -> Routing.

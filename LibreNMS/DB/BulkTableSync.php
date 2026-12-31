@@ -123,7 +123,10 @@ final readonly class BulkTableSync
      */
     private function syncChunk(array $pending, string $timestamp, ?Closure $merge): array
     {
-        $matched = $unchanged = $changed = $duplicates = [];
+        $matched = [];
+        $unchanged = [];
+        $changed = [];
+        $duplicates = [];
 
         foreach ($this->existing($pending) as $record) {
             $key = $this->key($record);
@@ -139,8 +142,8 @@ final readonly class BulkTableSync
             unset($pending[$key]);
             $matched[$key] = true;
 
-            $changes = $this->changes($merge ? $merge($row, $record) : $row, $record);
-            if ($changes) {
+            $changes = $this->changes($merge instanceof Closure ? $merge($row, $record) : $row, $record);
+            if ($changes !== []) {
                 $changed[] = array_replace($record, $changes, [$this->updatedAt => $timestamp]);
             } else {
                 $unchanged[] = $record[$this->primaryKey];
@@ -171,7 +174,7 @@ final readonly class BulkTableSync
     {
         $lookup = array_values(array_unique(array_column($rows, $this->lookupColumn), SORT_STRING));
 
-        return array_map(fn (object $record) => (array) $record, $this->query()->reorder()
+        return array_map(fn (object $record): array => (array) $record, $this->query()->reorder()
             ->whereIn($this->lookupColumn, $lookup)
             ->orderBy($this->primaryKey)
             ->get()->all());

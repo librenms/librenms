@@ -178,12 +178,12 @@ class Netscaler extends \LibreNMS\OS implements OSPolling
      *
      * @return Collection<int, Sensor>
      */
-    #[DiscoversSensors(SensorType::Fanspeed, SensorType::Temperature, SensorType::Voltage)]
+    #[DiscoversSensors('netscaler-health', SensorType::Fanspeed, SensorType::Temperature, SensorType::Voltage)]
     protected function discoverHealthCounterSensors(): Collection
     {
         $sensors = new Collection;
 
-        foreach (SnmpQuery::walk('NS-ROOT-MIB::sysHealthCounterValue')->table(1) as $name => $data) {
+        foreach (SnmpQuery::walk('NS-ROOT-MIB::sysHealthCounterValue')->throwIfConnectionError()->table(1) as $name => $data) {
             $name = trim((string) $name, '"');
             $value = $data['NS-ROOT-MIB::sysHealthCounterValue'] ?? null;
             $divisor = 1;

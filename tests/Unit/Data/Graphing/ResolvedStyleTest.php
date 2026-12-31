@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\Data\Graphing;
 
 use App\Data\Graphing\DataSeries;
@@ -12,7 +14,7 @@ use App\Facades\LibrenmsConfig;
 use App\Graphs\Rrd\GraphTheme;
 use LibreNMS\Tests\TestCase;
 
-class ResolvedStyleTest extends TestCase
+final class ResolvedStyleTest extends TestCase
 {
     public function test_drawn_series_take_the_colors_of_their_role_in_order(): void
     {
@@ -26,7 +28,7 @@ class ResolvedStyleTest extends TestCase
             'c' => $this->series(),
         ], new GraphTheme(false, 'test'));
 
-        $this->assertSame(['a' => 'aa0000', 'errors' => 'FF3300', 'total' => null, 'b' => 'bb0000', 'c' => 'aa0000'], array_map(fn (ResolvedStyle $style) => $style->color, $styles));
+        $this->assertSame(['a' => 'aa0000', 'errors' => 'FF3300', 'total' => null, 'b' => 'bb0000', 'c' => 'aa0000'], array_map(fn (ResolvedStyle $style): ?string => $style->color, $styles));
         $this->assertTrue($styles['total']->legendOnly, 'legend only series are not drawn and take no color');
     }
 

@@ -37,8 +37,6 @@ class PageTabs extends Component
 {
     public array $tabs = [];
     public readonly string $currentTab;
-    public array $primaryDeviceLink = [];
-    public array $deviceLinks = [];
     public static array $tabsClasses = [
         'overview' => \App\Http\Controllers\Device\Tabs\OverviewController::class,
         'graphs' => \App\Http\Controllers\Device\Tabs\GraphsController::class,
@@ -57,6 +55,7 @@ class PageTabs extends Component
         'tnmsne' => \App\Http\Controllers\Device\Tabs\TnmsneController::class,
         'loadbalancer' => \App\Http\Controllers\Device\Tabs\LoadBalancerController::class,
         'routing' => \App\Http\Controllers\Device\Tabs\RoutingController::class,
+        'vpn' => \App\Http\Controllers\Device\Tabs\VpnController::class,
         'pseudowires' => \App\Http\Controllers\Device\Tabs\PseudowiresController::class,
         'neighbours' => \App\Http\Controllers\Device\Tabs\NeighboursController::class,
         'stp' => \App\Http\Controllers\Device\Tabs\StpController::class,
@@ -73,6 +72,7 @@ class PageTabs extends Component
         'nac' => \App\Http\Controllers\Device\Tabs\NacController::class,
         'notes' => \App\Http\Controllers\Device\Tabs\NotesController::class,
         'capture' => \App\Http\Controllers\Device\Tabs\CaptureController::class,
+        'vulnerabilities' => \App\Http\Controllers\Device\Tabs\VulnerabilitiesController::class,
     ];
 
     public function __construct(
@@ -84,10 +84,6 @@ class PageTabs extends Component
         foreach (self::$tabsClasses as $tab => $class) {
             $this->tabs[$tab] = app()->make($class);
         }
-
-        $pageLinks = new PageLinks($device, $this->currentTab, $this->dropdownLinks);
-        $this->primaryDeviceLink = $pageLinks->primaryDeviceLink;
-        $this->deviceLinks = $pageLinks->deviceLinks;
     }
 
     /**

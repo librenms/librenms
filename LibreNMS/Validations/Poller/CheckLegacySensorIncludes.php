@@ -32,9 +32,9 @@ use LibreNMS\ValidationResult;
 /**
  * LibreNMS no longer ships these includes, any that exist were added locally (see LegacySensorPolling)
  */
-class CheckLegacySensorIncludes implements Validation
+readonly class CheckLegacySensorIncludes implements Validation
 {
-    private readonly string $directory;
+    private string $directory;
 
     public function __construct(?string $directory = null)
     {

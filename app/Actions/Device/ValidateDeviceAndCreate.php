@@ -43,7 +43,6 @@ readonly class ValidateDeviceAndCreate
         private DiscoverDeviceMetadata $discoverMetadata,
         private PersistDeviceWithPollingMethods $persister,
         private PollingMethodRegistry $registry,
-        private BuildPollingMethodCandidates $candidates,
     ) {
     }
 
@@ -93,14 +92,15 @@ readonly class ValidateDeviceAndCreate
 
         // methods that were not checked have not found credentials, they get the first ones that would be tried
         foreach ($pollingMethods as $deviceMethod) {
-            if ($deviceMethod->secret === null && $this->registry->get($deviceMethod->method_type)->secretTypes() !== []) {
-                $candidate = $this->candidates->execute($device, $deviceMethod)[0] ?? throw new MissingSecretException($deviceMethod->method_type);
-                $this->candidates->apply($candidate, $deviceMethod);
+            $method = $this->registry->get($deviceMethod->method_type);
+            if ($deviceMethod->secret === null && $method->secretTypes() !== []) {
+                $candidate = $method->candidates($device, $deviceMethod)[0] ?? throw new MissingSecretException($deviceMethod->method_type);
+                $method->useCandidate($candidate, $deviceMethod);
             }
         }
 
         // The OS is detected via SNMP, without it the device is ping only
-        $hasSnmp = $pollingMethods->contains(fn (DevicePollingMethod $m) => $m->method_type === PollingMethodType::Snmp && $m->enabled);
+        $hasSnmp = $pollingMethods->contains(fn (DevicePollingMethod $m): bool => $m->method_type === PollingMethodType::Snmp && $m->enabled);
         if (! $hasSnmp && $device->os === 'generic') {
             $device->os = 'ping';
         }

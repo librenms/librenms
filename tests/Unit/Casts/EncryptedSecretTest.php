@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\Casts;
 
 use App\Casts\EncryptedSecret;
@@ -57,6 +59,17 @@ final class EncryptedSecretTest extends TestCase
         $this->assertSame(['community' => 'private'], $secret->data);
         $this->assertSame(['community' => 'private'], $secret->data);
         $this->assertSame(3, $decrypts->count);
+    }
+
+    public function testSameDataIsNotDirty(): void
+    {
+        $secret = (new Secret)->setRawAttributes(['data' => (new EncryptedSecret)->set(new Secret, 'data', ['a' => '1', 'b' => '2'], [])], true);
+
+        $secret->data = ['b' => '2', 'a' => '1'];
+        $this->assertFalse($secret->isDirty('data'));
+
+        $secret->data = ['a' => '01', 'b' => '2'];
+        $this->assertTrue($secret->isDirty('data'));
     }
 
     public function testInvalidPayloadThrows(): void

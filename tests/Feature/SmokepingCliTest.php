@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * SmokepingCliTest.php
  *
@@ -97,7 +99,7 @@ final class SmokepingCliTest extends DBTestCase
         ],
     ];
 
-    private $instance = null;
+    private SmokepingGenerateCommand $instance;
 
     protected function setUp(): void
     {
@@ -139,7 +141,7 @@ final class SmokepingCliTest extends DBTestCase
             $this->assertTrue(Str::contains($line, array_merge($warnings, [__('commands.smokeping:generate.header-first'), __('commands.smokeping:generate.header-second'), __('commands.smokeping:generate.header-third')])), $line);
         }
 
-        $this->assertEquals($this->instance->buildHeader(true, false), []);
+        $this->assertEquals([], $this->instance->buildHeader(true, false));
     }
 
     public function testAssembleProbes(): void
@@ -411,7 +413,7 @@ final class SmokepingCliTest extends DBTestCase
         $new = \Artisan::output();
         $old = $this->legacyAlgo($data);
 
-        $this->assertEquals($this->canonicalise($new), $this->canonicalise($old));
+        $this->assertSame($this->canonicalise($new), $this->canonicalise($old));
     }
 
     public function testTargetsUseTheSnmpTransport(): void
@@ -460,7 +462,7 @@ final class SmokepingCliTest extends DBTestCase
         $this->assertMatchesRegularExpression('/\+\+ v6only_example_com\n.*\n.*\n   probe = lnmsFPing6-\d+\n/', $output);
     }
 
-    public function legacyAlgo($data)
+    public function legacyAlgo($data): string
     {
         // This is the code taken from the old gen_smokeping script, with echos and sql queries replaced
         $lines = [];
@@ -486,7 +488,7 @@ final class SmokepingCliTest extends DBTestCase
         return implode('', $lines);
     }
 
-    public function canonicalise($input)
+    public function canonicalise($input): string
     {
         $input = explode(PHP_EOL, (string) $input);
 

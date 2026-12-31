@@ -4,3 +4,186 @@ modules:
         serial_regex: '/\(SN (?<serial>\S+)\)/'
         version: IPOMANII-MIB::ipmIdentAgentSoftwareVersion.0
         version_regex: '/v(?<version>\S+)/'
+    sensors:
+        current:
+            data:
+                -
+                    oid: IPOMANII-MIB::ipmDeviceInletStatusTable
+                    value: IPOMANII-MIB::inletStatusCurrent
+                    num_oid: '.1.3.6.1.4.1.2468.1.4.2.1.3.1.3.1.3.{{ $index }}'
+                    index: '1.3.1.3.{{ $index }}'
+                    descr: '{{ IPOMANII-MIB::inletConfigDesc }}'
+                    divisor: 1000
+                    high_limit: '{{ IPOMANII-MIB::inletConfigCurrentHigh }}e2' # 0.1 A to mA
+                    skip_values:
+                        -
+                            oid: IPOMANII-MIB::inletConfigDesc
+                            op: regex
+                            value: '/^$/'
+                -
+                    oid: IPOMANII-MIB::ipmDeviceInletStatusTable
+                    value: IPOMANII-MIB::inletStatusCurrent
+                    num_oid: '.1.3.6.1.4.1.2468.1.4.2.1.3.1.3.1.3.{{ $index }}'
+                    index: '1.3.1.3.{{ $index }}'
+                    descr: 'Inlet {{ $index }}'
+                    divisor: 1000
+                    high_limit: '{{ IPOMANII-MIB::inletConfigCurrentHigh }}e2' # 0.1 A to mA
+                    skip_values:
+                        -
+                            oid: IPOMANII-MIB::inletConfigDesc
+                            op: not_regex
+                            value: '/^$/'
+                -
+                    oid: IPOMANII-MIB::ipmDeviceOutletStatusTable
+                    value: IPOMANII-MIB::outletStatusCurrent
+                    num_oid: '.1.3.6.1.4.1.2468.1.4.2.1.3.2.3.1.3.{{ $index }}'
+                    index: '2.3.1.3.{{ $index }}'
+                    descr: '{{ IPOMANII-MIB::outletConfigDesc }}'
+                    divisor: 1000
+                    high_limit: '{{ IPOMANII-MIB::outletConfigCurrentHigh }}e2' # 0.1 A to mA
+                    skip_values:
+                        -
+                            oid: IPOMANII-MIB::outletConfigDesc
+                            op: regex
+                            value: '/^$/'
+                -
+                    oid: IPOMANII-MIB::ipmDeviceOutletStatusTable
+                    value: IPOMANII-MIB::outletStatusCurrent
+                    num_oid: '.1.3.6.1.4.1.2468.1.4.2.1.3.2.3.1.3.{{ $index }}'
+                    index: '2.3.1.3.{{ $index }}'
+                    descr: 'Output {{ $index }}'
+                    divisor: 1000
+                    high_limit: '{{ IPOMANII-MIB::outletConfigCurrentHigh }}e2' # 0.1 A to mA
+                    skip_values:
+                        -
+                            oid: IPOMANII-MIB::outletConfigDesc
+                            op: not_regex
+                            value: '/^$/'
+        frequency:
+            data:
+                -
+                    oid: IPOMANII-MIB::ipmDeviceInletStatusTable
+                    value: IPOMANII-MIB::inletStatusFrequency
+                    num_oid: '.1.3.6.1.4.1.2468.1.4.2.1.3.1.3.1.4.{{ $index }}'
+                    descr: '{{ IPOMANII-MIB::inletConfigDesc }}'
+                    divisor: 10
+                    low_limit: IPOMANII-MIB::inletConfigFrequencyLow
+                    high_limit: IPOMANII-MIB::inletConfigFrequencyHigh
+                    skip_limits_calc: true
+                    skip_values:
+                        -
+                            oid: IPOMANII-MIB::inletConfigDesc
+                            op: regex
+                            value: '/^$/'
+                -
+                    oid: IPOMANII-MIB::ipmDeviceInletStatusTable
+                    value: IPOMANII-MIB::inletStatusFrequency
+                    num_oid: '.1.3.6.1.4.1.2468.1.4.2.1.3.1.3.1.4.{{ $index }}'
+                    descr: 'Inlet {{ $index }}'
+                    divisor: 10
+                    low_limit: IPOMANII-MIB::inletConfigFrequencyLow
+                    high_limit: IPOMANII-MIB::inletConfigFrequencyHigh
+                    skip_limits_calc: true
+                    skip_values:
+                        -
+                            oid: IPOMANII-MIB::inletConfigDesc
+                            op: not_regex
+                            value: '/^$/'
+        humidity:
+            data:
+                -
+                    value: IPOMANII-MIB::ipmEnvEmdStatusHumidity.0
+                    num_oid: '.1.3.6.1.4.1.2468.1.4.2.1.5.1.1.3.0'
+                    index: 1
+                    descr: '{{ IPOMANII-MIB::ipmEnvEmdConfigHumiName.0 }}'
+                    divisor: 10
+                    low_limit: IPOMANII-MIB::ipmEnvEmdConfigHumiLowSetPoint.0
+                    high_limit: IPOMANII-MIB::ipmEnvEmdConfigHumiHighSetPoint.0
+                    skip_limits_calc: true
+                    skip_value_lt: 1
+                    skip_values:
+                        -
+                            oid: IPOMANII-MIB::ipmEnvEmdStatusEmdType.0
+                            op: '!='
+                            value: 3 # eMD-HT
+                        -
+                            oid: IPOMANII-MIB::ipmEnvEmdConfigHumiName.0
+                            op: regex
+                            value: '/^$/'
+        power_consumed:
+            data:
+                -
+                    oid: IPOMANII-MIB::ipmDeviceOutletStatusTable
+                    value: IPOMANII-MIB::outletStatusKwatt
+                    num_oid: '.1.3.6.1.4.1.2468.1.4.2.1.3.2.3.1.4.{{ $index }}'
+                    index: '.1.3.6.1.4.1.2468.1.4.2.1.3.2.3.1.4.{{ $index }}'
+                    descr: '{{ IPOMANII-MIB::outletConfigDesc }}'
+                    divisor: 1000
+                    skip_values:
+                        -
+                            oid: IPOMANII-MIB::outletConfigDesc
+                            op: regex
+                            value: '/^$/'
+                -
+                    oid: IPOMANII-MIB::ipmDeviceOutletStatusTable
+                    value: IPOMANII-MIB::outletStatusKwatt
+                    num_oid: '.1.3.6.1.4.1.2468.1.4.2.1.3.2.3.1.4.{{ $index }}'
+                    index: '.1.3.6.1.4.1.2468.1.4.2.1.3.2.3.1.4.{{ $index }}'
+                    descr: 'Output {{ $index }}'
+                    divisor: 1000
+                    skip_values:
+                        -
+                            oid: IPOMANII-MIB::outletConfigDesc
+                            op: not_regex
+                            value: '/^$/'
+        temperature:
+            data:
+                -
+                    value: IPOMANII-MIB::ipmEnvEmdStatusTemperature.0
+                    num_oid: '.1.3.6.1.4.1.2468.1.4.2.1.5.1.1.2.0'
+                    index: 1
+                    descr: '{{ IPOMANII-MIB::ipmEnvEmdConfigTempName.0 }}'
+                    divisor: 10
+                    low_limit: IPOMANII-MIB::ipmEnvEmdConfigTempLowSetPoint.0
+                    high_limit: IPOMANII-MIB::ipmEnvEmdConfigTempHighSetPoint.0
+                    skip_limits_calc: true
+                    skip_value_lt: 1
+                    skip_values:
+                        -
+                            oid: IPOMANII-MIB::ipmEnvEmdStatusEmdType.0
+                            op: '='
+                            value: 2 # disabled
+                        -
+                            oid: IPOMANII-MIB::ipmEnvEmdConfigTempName.0
+                            op: regex
+                            value: '/^$/'
+        voltage:
+            data:
+                -
+                    oid: IPOMANII-MIB::ipmDeviceInletStatusTable
+                    value: IPOMANII-MIB::inletStatusVoltage
+                    num_oid: '.1.3.6.1.4.1.2468.1.4.2.1.3.1.3.1.2.{{ $index }}'
+                    descr: '{{ IPOMANII-MIB::inletConfigDesc }}'
+                    divisor: 10
+                    low_limit: IPOMANII-MIB::inletConfigVoltageLow
+                    high_limit: IPOMANII-MIB::inletConfigVoltageHigh
+                    skip_limits_calc: true
+                    skip_values:
+                        -
+                            oid: IPOMANII-MIB::inletConfigDesc
+                            op: regex
+                            value: '/^$/'
+                -
+                    oid: IPOMANII-MIB::ipmDeviceInletStatusTable
+                    value: IPOMANII-MIB::inletStatusVoltage
+                    num_oid: '.1.3.6.1.4.1.2468.1.4.2.1.3.1.3.1.2.{{ $index }}'
+                    descr: 'Inlet {{ $index }}'
+                    divisor: 10
+                    low_limit: IPOMANII-MIB::inletConfigVoltageLow
+                    high_limit: IPOMANII-MIB::inletConfigVoltageHigh
+                    skip_limits_calc: true
+                    skip_values:
+                        -
+                            oid: IPOMANII-MIB::inletConfigDesc
+                            op: not_regex
+                            value: '/^$/'

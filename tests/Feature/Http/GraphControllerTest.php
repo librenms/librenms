@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Facades\LibrenmsConfig;
@@ -15,7 +17,7 @@ use LibreNMS\Tests\TestCase;
 use Mockery;
 use Spatie\Permission\Models\Role;
 
-class GraphControllerTest extends TestCase
+final class GraphControllerTest extends TestCase
 {
     use RefreshDatabase;
 

@@ -119,7 +119,7 @@ class MplsTable extends Component
         $this->loadAddressDevices($lsps->pluck('mplsLspToAddr'));
         $this->loadVrfNames($lsps->pluck('device_id'));
 
-        return $lsps->map(function (MplsLsp $lsp) {
+        return $lsps->map(function (MplsLsp $lsp): array {
             $configured = $lsp->mplsLspConfiguredPaths + $lsp->mplsLspStandbyPaths;
             if ($configured == $lsp->mplsLspOperationalPaths) {
                 $pathColor = 'success';
@@ -161,7 +161,7 @@ class MplsTable extends Component
     {
         $this->loadAddressDevices($paths->pluck('mplsLspPathFailNodeAddr'));
 
-        return $paths->map(fn (MplsLspPath $path) => [
+        return $paths->map(fn (MplsLspPath $path): array => [
             'device' => $this->showDevice ? $path->device : null,
             'name' => $path->lsp?->mplsLspName,
             'path_oid' => $path->path_oid,
@@ -192,7 +192,7 @@ class MplsTable extends Component
     {
         $this->loadAddressDevices($sdps->pluck('sdpFarEndInetAddress'));
 
-        return $sdps->map(fn (MplsSdp $sdp) => [
+        return $sdps->map(fn (MplsSdp $sdp): array => [
             'device' => $this->showDevice ? $sdp->device : null,
             'sdp_oid' => $sdp->sdp_oid,
             'destination_device' => $this->addressDevices[$sdp->sdpFarEndInetAddress] ?? null,
@@ -217,7 +217,7 @@ class MplsTable extends Component
      */
     private function sdpBindRows(Collection $binds): array
     {
-        return $binds->map(fn (MplsSdpBind $bind) => [
+        return $binds->map(fn (MplsSdpBind $bind): array => [
             'device' => $this->showDevice ? $bind->device : null,
             'svc_oid' => $bind->service?->svc_oid,
             'bind_id' => "$bind->sdp_oid:$bind->svc_oid",
@@ -244,7 +244,7 @@ class MplsTable extends Component
     {
         $this->loadVrfNames($services->pluck('device_id'));
 
-        return $services->map(function (MplsService $svc) {
+        return $services->map(function (MplsService $svc): array {
             $fdbUsage = Number::calculatePercent($svc->svcTlsFdbNumEntries, $svc->svcTlsFdbTableSize);
             if ($fdbUsage > 95) {
                 $fdbColor = 'danger';
@@ -290,9 +290,9 @@ class MplsTable extends Component
             ->whereIn('device_id', $saps->pluck('device_id')->unique())
             ->whereIn('ifName', $saps->pluck('ifName')->filter()->unique())
             ->get()
-            ->keyBy(fn (Port $port) => "$port->device_id|$port->ifName");
+            ->keyBy(fn (Port $port): string => "$port->device_id|$port->ifName");
 
-        return $saps->map(fn (MplsSap $sap) => [
+        return $saps->map(fn (MplsSap $sap): array => [
             'device' => $this->showDevice ? $sap->device : null,
             'svc_oid' => $sap->svc_oid,
             // QinQ wildcard saps are stored with encap 4095
@@ -344,8 +344,8 @@ class MplsTable extends Component
         $this->addressDevices = Ipv4Address::whereIn('ipv4_address', $addresses)
             ->with('port.device')
             ->get()
-            ->filter(fn (Ipv4Address $ip) => $ip->port?->device !== null)
-            ->mapWithKeys(fn (Ipv4Address $ip) => [$ip->ipv4_address => $ip->port->device])
+            ->filter(fn (Ipv4Address $ip): bool => $ip->port?->device !== null)
+            ->mapWithKeys(fn (Ipv4Address $ip): array => [$ip->ipv4_address => $ip->port->device])
             ->all();
     }
 
@@ -363,7 +363,7 @@ class MplsTable extends Component
         $this->vrfNames = Vrf::query()
             ->whereIn('device_id', $deviceIds->unique())
             ->get(['device_id', 'vrf_oid', 'vrf_name'])
-            ->mapWithKeys(fn (Vrf $vrf) => ["$vrf->device_id|$vrf->vrf_oid" => (string) $vrf->vrf_name])
+            ->mapWithKeys(fn (Vrf $vrf): array => ["$vrf->device_id|$vrf->vrf_oid" => (string) $vrf->vrf_name])
             ->all();
     }
 

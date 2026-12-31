@@ -13,7 +13,7 @@
                     "location": "<private>",
                     "os": "edgeswitch",
                     "type": "network",
-                    "serial": null,
+                    "serial": "245a4c19bf12",
                     "icon": "ubiquiti.svg"
                 }
             ]

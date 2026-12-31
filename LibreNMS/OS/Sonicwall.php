@@ -19,16 +19,19 @@
 namespace LibreNMS\OS;
 
 use App\Models\Processor;
+use App\Models\Sensor;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use LibreNMS\Discovery\DiscoversSensors;
+use LibreNMS\Enum\SensorType;
 use LibreNMS\Interfaces\Discovery\ProcessorDiscovery;
 use LibreNMS\OS;
+use LibreNMS\Util\Number;
 use SnmpQuery;
 
 class Sonicwall extends OS implements ProcessorDiscovery
 {
     /**
-     * Discover processors.
      * Returns a Collection of Processor models that have been discovered
      *
      * @return Collection<Processor>
@@ -69,5 +72,44 @@ class Sonicwall extends OS implements ProcessorDiscovery
         }
 
         return $processors;
+    }
+
+    /**
+     * SSL VPN users of SRA and SMA appliances, limited by the number of licensed users
+     *
+     * @return Collection<int, Sensor>
+     */
+    #[DiscoversSensors('ssl-vpn', SensorType::Count)]
+    protected function discoverSslVpnSensors(): Collection
+    {
+        if (! Str::startsWith($this->getDevice()->sysObjectID, '.1.3.6.1.4.1.8741.6')) {
+            return new Collection;
+        }
+
+        $response = SnmpQuery::get([
+            'SNWL-SSLVPN-MIB::activeUserLicense.0',
+            'SNWL-SSLVPN-MIB::userLicense.0',
+        ])->throwIfConnectionError();
+        $activeUsers = $response->value('SNWL-SSLVPN-MIB::activeUserLicense.0');
+        $licensedUsers = Number::extract($response->value('SNWL-SSLVPN-MIB::userLicense.0')); // a string like "125 Users"
+
+        if (! is_numeric($activeUsers)) {
+            return new Collection;
+        }
+
+        return new Collection([
+            new Sensor([
+                'sensor_class' => 'count',
+                'sensor_oid' => '.1.3.6.1.4.1.8741.6.2.1.9.0',
+                'sensor_index' => 0,
+                'sensor_type' => 'sonicwall',
+                'sensor_descr' => 'SSL VPN clients',
+                'sensor_current' => $activeUsers,
+                'sensor_limit_low' => null,
+                'sensor_limit_low_warn' => 0,
+                'sensor_limit_warn' => $licensedUsers > 10 ? $licensedUsers - 10 : null,
+                'sensor_limit' => $licensedUsers ?: null,
+            ]),
+        ]);
     }
 }

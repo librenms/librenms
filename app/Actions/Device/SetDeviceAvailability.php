@@ -10,7 +10,6 @@ class SetDeviceAvailability
      * Set status and status_reason fields based on availability results.
      * Does not persist to the database unless $commit is true.
      *
-     * @param  Device  $device
      * @param  bool  $commit  Save changes to the database
      * @return bool true if the status changed
      */

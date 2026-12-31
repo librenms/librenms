@@ -63,7 +63,7 @@ class CiscoAceSource implements LoadBalancerSource
                 ->get()
                 ->keyBy('classmap_id')
                 ->toBase()
-                ->map(fn (LoadbalancerVserver $vserver) => new LoadBalancerItem(
+                ->map(fn (LoadbalancerVserver $vserver): LoadBalancerItem => new LoadBalancerItem(
                     id: $vserver->classmap_id,
                     name: (string) $vserver->classmap,
                     severity: $vserver->serverstate == 'inService' ? Severity::Ok : Severity::Error,
@@ -75,7 +75,7 @@ class CiscoAceSource implements LoadBalancerSource
                 ->get()
                 ->keyBy('rserver_id')
                 ->toBase()
-                ->map(fn (LoadbalancerRserver $farm) => new LoadBalancerItem(
+                ->map(fn (LoadbalancerRserver $farm): LoadBalancerItem => new LoadBalancerItem(
                     id: $farm->rserver_id,
                     name: (string) $farm->farm_id,
                     severity: $farm->StateDescr == 'Server is now operational' ? Severity::Ok : Severity::Error,

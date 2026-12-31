@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit;
 
 use App\Actions\Device\CheckDeviceAvailability;
@@ -110,25 +112,25 @@ final class PollingMethodAvailabilityTest extends TestCase
         // ping up, snmp up
         $this->assertTrue(app(CheckDeviceAvailability::class)->execute(new PerDeviceMethodResults($device)));
         $this->assertTrue($device->status);
-        $this->assertEquals('', $device->status_reason);
+        $this->assertSame('', $device->status_reason);
         $this->assertTrue($device->polling()->failedAvailabilityChecks()->isEmpty());
 
         // ping down, snmp up
         $this->assertTrue(app(CheckDeviceAvailability::class)->execute(new PerDeviceMethodResults($device)));
         $this->assertTrue($device->status);
-        $this->assertEquals('', $device->status_reason);
+        $this->assertSame('', $device->status_reason);
         $this->assertTrue($device->polling()->failedAvailabilityChecks()->isEmpty());
 
         // ping up, snmp down
         $this->assertFalse(app(CheckDeviceAvailability::class)->execute(new PerDeviceMethodResults($device)));
         $this->assertFalse($device->status);
-        $this->assertEquals('snmp', $device->status_reason);
+        $this->assertSame('snmp', $device->status_reason);
         $this->assertFalse($device->polling()->failedAvailabilityChecks()->isEmpty());
 
         // ping down, snmp down
         $this->assertFalse(app(CheckDeviceAvailability::class)->execute(new PerDeviceMethodResults($device)));
         $this->assertFalse($device->status);
-        $this->assertEquals('snmp', $device->status_reason);
+        $this->assertSame('snmp', $device->status_reason);
         $this->assertFalse($device->polling()->failedAvailabilityChecks()->isEmpty());
 
         /** ping enabled and snmp disabled */
@@ -140,25 +142,25 @@ final class PollingMethodAvailabilityTest extends TestCase
         // ping up, snmp up
         $this->assertTrue(app(CheckDeviceAvailability::class)->execute(new PerDeviceMethodResults($device)));
         $this->assertTrue($device->status);
-        $this->assertEquals('', $device->status_reason);
+        $this->assertSame('', $device->status_reason);
         $this->assertTrue($device->polling()->failedAvailabilityChecks()->isEmpty());
 
         // ping down, snmp up
         $this->assertFalse(app(CheckDeviceAvailability::class)->execute(new PerDeviceMethodResults($device)));
         $this->assertFalse($device->status);
-        $this->assertEquals('icmp', $device->status_reason);
+        $this->assertSame('icmp', $device->status_reason);
         $this->assertFalse($device->polling()->failedAvailabilityChecks()->isEmpty());
 
         // ping up, snmp down
         $this->assertTrue(app(CheckDeviceAvailability::class)->execute(new PerDeviceMethodResults($device)));
         $this->assertTrue($device->status);
-        $this->assertEquals('', $device->status_reason);
+        $this->assertSame('', $device->status_reason);
         $this->assertTrue($device->polling()->failedAvailabilityChecks()->isEmpty());
 
         // ping down, snmp down
         $this->assertFalse(app(CheckDeviceAvailability::class)->execute(new PerDeviceMethodResults($device)));
         $this->assertFalse($device->status);
-        $this->assertEquals('icmp', $device->status_reason);
+        $this->assertSame('icmp', $device->status_reason);
         $this->assertFalse($device->polling()->failedAvailabilityChecks()->isEmpty());
 
         /** ping and snmp disabled */
@@ -170,25 +172,25 @@ final class PollingMethodAvailabilityTest extends TestCase
         // ping up, snmp up
         $this->assertTrue(app(CheckDeviceAvailability::class)->execute(new PerDeviceMethodResults($device)));
         $this->assertTrue($device->status);
-        $this->assertEquals('', $device->status_reason);
+        $this->assertSame('', $device->status_reason);
         $this->assertTrue($device->polling()->failedAvailabilityChecks()->isEmpty());
 
         // ping down, snmp up
         $this->assertTrue(app(CheckDeviceAvailability::class)->execute(new PerDeviceMethodResults($device)));
         $this->assertTrue($device->status);
-        $this->assertEquals('', $device->status_reason);
+        $this->assertSame('', $device->status_reason);
         $this->assertTrue($device->polling()->failedAvailabilityChecks()->isEmpty());
 
         // ping up, snmp down
         $this->assertTrue(app(CheckDeviceAvailability::class)->execute(new PerDeviceMethodResults($device)));
         $this->assertTrue($device->status);
-        $this->assertEquals('', $device->status_reason);
+        $this->assertSame('', $device->status_reason);
         $this->assertTrue($device->polling()->failedAvailabilityChecks()->isEmpty());
 
         // ping down, snmp down
         $this->assertTrue(app(CheckDeviceAvailability::class)->execute(new PerDeviceMethodResults($device)));
         $this->assertTrue($device->status);
-        $this->assertEquals('', $device->status_reason);
+        $this->assertSame('', $device->status_reason);
         $this->assertTrue($device->polling()->failedAvailabilityChecks()->isEmpty());
     }
 

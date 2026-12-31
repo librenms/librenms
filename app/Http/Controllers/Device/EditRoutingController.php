@@ -71,7 +71,7 @@ class EditRoutingController
                     return;
                 }
 
-                $vrf = $device->vrfs->first(fn (VrfModel $vrf) => strcasecmp((string) $vrf->vrf_name, $value) == 0);
+                $vrf = $device->vrfs->first(fn (VrfModel $vrf): bool => strcasecmp((string) $vrf->vrf_name, $value) === 0);
                 if ($vrf !== null) {
                     $fail(__('VRF :vrf exists, set its context in the table.', ['vrf' => $vrf->vrf_name]));
                 }
@@ -143,7 +143,7 @@ class EditRoutingController
     private function unusedContext(Device $device, ?VrfModel $except = null): Closure
     {
         return function (string $attribute, mixed $value, Closure $fail) use ($device, $except): void {
-            $vrf = $device->vrfs->first(fn (VrfModel $vrf) => $vrf->context_name === $value && $vrf->vrf_id !== $except?->vrf_id);
+            $vrf = $device->vrfs->first(fn (VrfModel $vrf): bool => $vrf->context_name === $value && $vrf->vrf_id !== $except?->vrf_id);
             if ($vrf !== null) {
                 $fail(__('Context :context is used by VRF :vrf.', ['context' => $value, 'vrf' => $vrf->vrf_name]));
             }
@@ -164,7 +164,7 @@ class EditRoutingController
      */
     private function vrfs(Device $device): array
     {
-        return $device->vrfs()->orderBy('vrf_name')->get()->map(fn (VrfModel $vrf) => $this->vrfData($device, $vrf))->all();
+        return $device->vrfs()->orderBy('vrf_name')->get()->map(fn (VrfModel $vrf): array => $this->vrfData($device, $vrf))->all();
     }
 
     /**

@@ -81,7 +81,7 @@ class Ntp extends ApplicationDefinition
                 continue;
             }
             if ($peerView === 'error') {
-                $devicePeers = array_filter($devicePeers, fn (array $peer) => ($peer['status'] ?? null) == 2);
+                $devicePeers = array_filter($devicePeers, fn (array $peer): bool => ($peer['status'] ?? null) == 2);
             }
             if ($devicePeers) {
                 $peers[$deviceId] = $devicePeers;

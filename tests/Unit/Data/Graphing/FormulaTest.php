@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\Data\Graphing;
 
 use App\Data\Graphing\Formula;
@@ -7,7 +9,7 @@ use InvalidArgumentException;
 use LibreNMS\Tests\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-class FormulaTest extends TestCase
+final class FormulaTest extends TestCase
 {
     public function test_fields_are_the_names_that_are_not_operators(): void
     {

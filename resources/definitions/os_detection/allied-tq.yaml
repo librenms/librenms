@@ -3,7 +3,9 @@ text: 'Allied Telesis Wireless (TQ)'
 type: wireless
 icon: alliedtelesis
 group: allied
-ifname: true
+ports:
+    label:
+        source: ifName
 over:
     - { graph: device_bits, text: Traffic }
 discovery:

@@ -103,7 +103,7 @@ class AcosSource implements LoadBalancerSource
             ->pluck('total', 'type');
 
         return $this->counts = collect(self::TYPES)
-            ->map(fn (string $type) => (int) ($counts[$type] ?? 0))
+            ->map(fn (string $type): int => (int) ($counts[$type] ?? 0))
             ->filter()
             ->all();
     }
@@ -207,7 +207,7 @@ class AcosSource implements LoadBalancerSource
     private function serverAddresses(): array
     {
         return $this->serverAddresses ??= $this->components(self::TYPES['real-servers'])
-            ->mapWithKeys(fn (Component $component) => [(string) $component->label => (string) ($component->prefs->pluck('value', 'attribute')['address'] ?? '')])
+            ->mapWithKeys(fn (Component $component): array => [(string) $component->label => (string) ($component->prefs->pluck('value', 'attribute')['address'] ?? '')])
             ->filter()
             ->all();
     }

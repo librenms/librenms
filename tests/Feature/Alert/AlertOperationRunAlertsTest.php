@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * AlertOperationRunAlertsTest.php
  *
@@ -32,18 +34,26 @@ use App\Models\AlertFault;
 use App\Models\AlertLog;
 use App\Models\AlertOperation;
 use App\Models\AlertRule;
+use App\Models\AlertSchedule;
 use App\Models\AlertTransport;
 use App\Models\Device;
 use App\Models\Eventlog;
 use App\Models\Port;
 use App\Models\Processor;
 use App\Models\User;
+use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
+use LibreNMS\Alert\AlertData;
 use LibreNMS\Alert\AlertRules;
 use LibreNMS\Alert\AlertUtil;
 use LibreNMS\Alert\RunAlerts;
+use LibreNMS\Alert\Transport;
 use LibreNMS\Enum\AlertState;
+use LibreNMS\Enum\MaintenanceBehavior;
+use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Tests\TestCase;
 use Mockery;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -52,6 +62,86 @@ use Spatie\Permission\Models\Role;
 final class AlertOperationRunAlertsTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function testLiveIcmpAlertKeepsDeliveringAfterAWebhookFailure(): void
+    {
+        Http::preventStrayRequests();
+        Http::fake([
+            'https://alerts.example.test/slack' => Http::response('unavailable', 503),
+            'https://alerts.example.test/api*' => Http::response(),
+            'https://alerts.example.test/jsm' => Http::response(),
+        ]);
+
+        $context = $this->makeActiveAlert([
+            ['type' => 'slack'],
+            ['type' => 'api'],
+            ['type' => 'jsm'],
+        ]);
+        $device = $context['device'];
+        $device->pollingMethods()->updateOrCreate(['method_type' => PollingMethodType::Icmp], ['enabled' => true]);
+        $pingTime = now()->startOfSecond();
+        $device->stats()->updateOrCreate([], ['ping_last_timestamp' => $pingTime, 'ping_rtt_last' => 2.5]);
+        $context['segments'][0]['transport']->update(['transport_config' => ['slack-url' => 'https://alerts.example.test/slack']]);
+        $context['segments'][1]['transport']->update(['transport_config' => [
+            'api-url' => 'https://alerts.example.test/api',
+            'api-method' => 'post',
+            'api-auth-username' => '',
+            'api-auth-password' => '',
+            'api-body' => '{{ hostname }}',
+            'api-options' => 'device={{ device_id }}',
+        ]]);
+        $context['segments'][2]['transport']->update(['transport_config' => ['jsm-url' => 'https://alerts.example.test/jsm']]);
+
+        (new RunAlerts)->runAlerts();
+
+        Http::assertSent(fn (Request $request): bool => $request->url() === 'https://alerts.example.test/api?device=' . $device->device_id
+            && $request->body() === $device->hostname);
+        [$request] = Http::recorded(fn (Request $request): bool => $request->url() === 'https://alerts.example.test/jsm')->sole();
+        $payload = json_decode($request->body(), true, flags: JSON_THROW_ON_ERROR);
+        $this->assertSame($device->hostname, $payload['alert']['hostname']);
+        $this->assertSame($pingTime->toJSON(), $payload['ping_timestamp']);
+        $this->assertArrayNotHasKey('ping_min', $payload);
+        $this->assertArrayNotHasKey('diff', $payload);
+
+        $failure = Eventlog::query()->where('device_id', $device->device_id)->where('type', 'error')->sole();
+        $this->assertStringContainsString('Transport delivery failed with 503', $failure->message);
+    }
+
+    public function testCustomArrayTransportReceivesLegacyPayload(): void
+    {
+        $transport = new class extends Transport
+        {
+            public static array $payload = [];
+
+            public function deliverAlert(array $alert_data): bool
+            {
+                self::$payload = $alert_data;
+
+                return true;
+            }
+
+            public static function configTemplate(): array
+            {
+                return [];
+            }
+        };
+        class_alias($transport::class, Transport::getClass('legacyArrayTest'));
+        $device = Device::factory()->create();
+        $alert = new AlertData([
+            'device_id' => $device->device_id,
+            'hostname' => $device->hostname,
+            'state' => AlertState::ACTIVE,
+        ]);
+
+        (new RunAlerts)->extTransports($alert, [
+            ['transport_id' => null, 'transport_type' => 'legacyArrayTest', 'transport_name' => 'Legacy transport'],
+        ]);
+
+        $this->assertSame($device->hostname, $transport::$payload['hostname']);
+        $this->assertSame($device->hostname, $transport::$payload['alert']->hostname);
+        $this->assertArrayHasKey('msg', $transport::$payload);
+        $this->assertArrayHasKey('template', $transport::$payload);
+    }
 
     public function testActiveAlertIssuesDueSegmentTransportAndRespectsTimer(): void
     {
@@ -66,8 +156,8 @@ final class AlertOperationRunAlertsTest extends TestCase
         $this->assertCount(1, $captured, 'Segment should fire once, then be held off by its timer');
         $this->assertSame(
             ['api'],
-            array_map(static fn ($t) => $t['transport_type'], $captured[0]),
-            'The due segment\'s transport should be notified'
+            array_map(static fn (array $t): mixed => $t['transport_type'], $captured[0]),
+            "The due segment's transport should be notified"
         );
 
         // alerts.alerted is advanced to the active state
@@ -97,7 +187,7 @@ final class AlertOperationRunAlertsTest extends TestCase
         $this->assertCount(1, $captured);
         $this->assertSame(
             ['mail'],
-            array_map(static fn ($t) => $t['transport_type'], $captured[0]),
+            array_map(static fn (array $t): mixed => $t['transport_type'], $captured[0]),
             'Only the segment whose timer is due should be notified'
         );
     }
@@ -115,7 +205,7 @@ final class AlertOperationRunAlertsTest extends TestCase
         $this->assertCount(1, $captured);
         $this->assertEqualsCanonicalizing(
             ['mail', 'slack'],
-            array_map(static fn ($t) => $t['transport_type'], $captured[0]),
+            array_map(static fn (array $t): mixed => $t['transport_type'], $captured[0]),
             'Both due segments should be notified in a single cycle'
         );
     }
@@ -147,7 +237,7 @@ final class AlertOperationRunAlertsTest extends TestCase
         ]);
 
         $objs = [];
-        /** @var RunAlerts&\Mockery\MockInterface $runAlerts */
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
         $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
         $runAlerts->shouldReceive('extTransports')->andReturnUsing(function ($obj) use (&$objs): void {
             $objs[] = $obj;
@@ -179,6 +269,66 @@ final class AlertOperationRunAlertsTest extends TestCase
         $this->assertEquals(AlertState::ACKNOWLEDGED, $alerted);
     }
 
+    public function testAcknowledgementNotificationIncludesFaultNotes(): void
+    {
+        $context = $this->makeActiveAlert([
+            ['type' => 'api', 'start' => 0, 'dur' => 3600],
+        ]);
+
+        $objs = [];
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
+        $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
+        $runAlerts->shouldReceive('extTransports')->andReturnUsing(function ($obj) use (&$objs): void {
+            $objs[] = $obj;
+        });
+
+        $runAlerts->runAlerts();
+
+        AlertFault::query()
+            ->where('rule_id', $context['rule']->id)
+            ->where('device_id', $context['device']->device_id)
+            ->where('open', 1)
+            ->update(['state' => AlertState::ACKNOWLEDGED, 'note' => '2026-01-01 - Ack (admin) Planned maintenance']);
+        new AlertRules($context['device']->device_id)->syncAlertState($context['rule']);
+
+        $objs = [];
+        $runAlerts->runAlerts();
+        $runAlerts->runAcks();
+
+        $acks = array_values(array_filter($objs, static fn (AlertData $obj): bool => $obj->state === AlertState::ACKNOWLEDGED));
+        $this->assertNotEmpty($acks, 'An acknowledgement notification must be sent');
+        $this->assertStringContainsString('Planned maintenance', $acks[0]->alert_notes);
+    }
+
+    public function testAcknowledgementWithoutNoteStillNotifies(): void
+    {
+        $context = $this->makeActiveAlert([
+            ['type' => 'api', 'start' => 0, 'dur' => 3600],
+        ]);
+
+        $objs = [];
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
+        $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
+        $runAlerts->shouldReceive('extTransports')->andReturnUsing(function ($obj) use (&$objs): void {
+            $objs[] = $obj;
+        });
+
+        $runAlerts->runAlerts();
+
+        AlertFault::query()
+            ->where('rule_id', $context['rule']->id)
+            ->where('device_id', $context['device']->device_id)
+            ->where('open', 1)
+            ->update(['state' => AlertState::ACKNOWLEDGED, 'note' => null]);
+        new AlertRules($context['device']->device_id)->syncAlertState($context['rule']);
+
+        $objs = [];
+        $runAlerts->runAlerts();
+        $runAlerts->runAcks();
+
+        $this->assertContains(AlertState::ACKNOWLEDGED, $this->issuedStates($objs), 'Ack without a note must still notify');
+    }
+
     public function testAcknowledgedFaultsSendWhileAggregateStillActive(): void
     {
         $context = $this->makeActiveAlert([
@@ -186,7 +336,7 @@ final class AlertOperationRunAlertsTest extends TestCase
         ]);
 
         $objs = [];
-        /** @var RunAlerts&\Mockery\MockInterface $runAlerts */
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
         $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
         $runAlerts->shouldReceive('extTransports')->andReturnUsing(function ($obj) use (&$objs): void {
             $objs[] = $obj;
@@ -249,7 +399,7 @@ final class AlertOperationRunAlertsTest extends TestCase
         $acked->save();
 
         $objs = [];
-        /** @var RunAlerts&\Mockery\MockInterface $runAlerts */
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
         $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
         $runAlerts->shouldReceive('extTransports')->andReturnUsing(function ($obj) use (&$objs): void {
             $objs[] = $obj;
@@ -296,7 +446,7 @@ final class AlertOperationRunAlertsTest extends TestCase
         $this->actingAs($admin);
 
         $objs = [];
-        /** @var RunAlerts&\Mockery\MockInterface $runAlerts */
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
         $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
         $runAlerts->shouldReceive('extTransports')->andReturnUsing(function ($obj) use (&$objs): void {
             $objs[] = $obj;
@@ -382,7 +532,7 @@ final class AlertOperationRunAlertsTest extends TestCase
         $a = Port::factory()->for($device)->create(['ifOperStatus' => 'down']);
         $b = Port::factory()->for($device)->create(['ifOperStatus' => 'up']);
         $objs = [];
-        /** @var RunAlerts&\Mockery\MockInterface $runAlerts */
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
         $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
         $runAlerts->shouldReceive('extTransports')->andReturnUsing(function ($obj) use (&$objs): void {
             $objs[] = $obj;
@@ -479,7 +629,7 @@ final class AlertOperationRunAlertsTest extends TestCase
 
         $objs = [];
 
-        /** @var RunAlerts&\Mockery\MockInterface $runAlerts */
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
         $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
         $runAlerts->shouldReceive('extTransports')->andReturnUsing(function ($obj) use (&$objs): void {
             $objs[] = $obj;
@@ -512,7 +662,7 @@ final class AlertOperationRunAlertsTest extends TestCase
             'query' => 'SELECT * FROM processors WHERE device_id = ? AND processor_usage >= 90',
         ]);
 
-        $keep = Processor::factory()->for($context['device'])->create([
+        Processor::factory()->for($context['device'])->create([
             'processor_index' => '1',
             'processor_type' => 'hr',
             'processor_usage' => 95,
@@ -527,7 +677,7 @@ final class AlertOperationRunAlertsTest extends TestCase
         $alertRules->run();
 
         $objs = [];
-        /** @var RunAlerts&\Mockery\MockInterface $runAlerts */
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
         $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
         $runAlerts->shouldReceive('extTransports')->andReturnUsing(function ($obj) use (&$objs): void {
             $objs[] = $obj;
@@ -627,17 +777,17 @@ final class AlertOperationRunAlertsTest extends TestCase
 
         $objs = [];
 
-        /** @var RunAlerts&\Mockery\MockInterface $runAlerts */
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
         $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
         $runAlerts->shouldReceive('extTransports')->andReturnUsing(function ($obj) use (&$objs): void {
             $objs[] = $obj;
         });
         $runAlerts->runAlerts();
 
-        $recovery = collect($objs)->first(fn ($obj) => (int) $obj['state'] === AlertState::RECOVERED);
+        $recovery = collect($objs)->first(fn (AlertData $obj): bool => $obj->state === AlertState::RECOVERED);
         $this->assertNotNull($recovery, 'Per-entity rules send a recovery as each entity clears');
-        $this->assertSame($recoveredLog->id, $recovery['uid'], 'Recovery must use the fault RECOVERED log, not a later BETTER log');
-        $this->assertSame($recoveredActiveLog->id, $recovery['id'], 'elapsed/previousLog must be the recovered fault\'s prior incident');
+        $this->assertSame($recoveredLog->id, $recovery->uid, 'Recovery must use the fault RECOVERED log, not a later BETTER log');
+        $this->assertSame($recoveredActiveLog->id, $recovery->id, "elapsed/previousLog must be the recovered fault's prior incident");
         $this->assertSame(0, (int) $recovered->fresh()->open, 'The recovered fault must be closed after delivery');
         $keep = AlertFault::query()
             ->where('rule_id', $context['rule']->id)
@@ -701,7 +851,7 @@ final class AlertOperationRunAlertsTest extends TestCase
 
         $objs = [];
 
-        /** @var RunAlerts&\Mockery\MockInterface $runAlerts */
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
         $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
         $runAlerts->shouldReceive('extTransports')->andReturnUsing(function ($obj) use (&$objs): void {
             $objs[] = $obj;
@@ -709,7 +859,7 @@ final class AlertOperationRunAlertsTest extends TestCase
         $runAlerts->runAlerts();
 
         $this->assertEmpty(
-            array_filter($objs, fn ($obj) => (int) $obj['state'] === AlertState::RECOVERED),
+            array_filter($objs, fn (AlertData $obj): bool => $obj->state === AlertState::RECOVERED),
             'A recovered entity must not get a recovery notification when its problem was never sent'
         );
         $this->assertSame(0, (int) $recovered->fresh()->open, 'The unnotified recovered fault must still be closed');
@@ -752,7 +902,7 @@ final class AlertOperationRunAlertsTest extends TestCase
         $this->assertFalse(AlertUtil::shouldSendRecovery($context['rule']->id, $context['device']->device_id));
 
         $objs = [];
-        /** @var RunAlerts&\Mockery\MockInterface $runAlerts */
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
         $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
         $runAlerts->shouldReceive('extTransports')->andReturnUsing(function ($obj) use (&$objs): void {
             $objs[] = $obj;
@@ -801,7 +951,7 @@ final class AlertOperationRunAlertsTest extends TestCase
 
         $objs = [];
 
-        /** @var RunAlerts&\Mockery\MockInterface $runAlerts */
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
         $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
         $runAlerts->shouldReceive('extTransports')->andReturnUsing(function ($obj) use (&$objs): void {
             $objs[] = $obj;
@@ -809,7 +959,7 @@ final class AlertOperationRunAlertsTest extends TestCase
         $runAlerts->runAlerts();
 
         $this->assertCount(1, $objs);
-        $this->assertSame(AlertState::RECOVERED, (int) $objs[0]['state']);
+        $this->assertSame(AlertState::RECOVERED, $objs[0]->state);
         $this->assertSame(0, (int) $fault->fresh()->open);
         $this->assertDatabaseHas('alerts', [
             'rule_id' => $context['rule']->id,
@@ -856,7 +1006,7 @@ final class AlertOperationRunAlertsTest extends TestCase
             ]);
 
         $objs = [];
-        /** @var RunAlerts&\Mockery\MockInterface $runAlerts */
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
         $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
         $runAlerts->shouldReceive('extTransports')->andReturnUsing(function ($obj) use (&$objs): void {
             $objs[] = $obj;
@@ -904,7 +1054,7 @@ final class AlertOperationRunAlertsTest extends TestCase
         $alertRules->run();
 
         $objs = [];
-        /** @var RunAlerts&\Mockery\MockInterface $runAlerts */
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
         $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
         $runAlerts->shouldReceive('extTransports')->andReturnUsing(function ($obj) use (&$objs): void {
             $objs[] = $obj;
@@ -999,7 +1149,7 @@ final class AlertOperationRunAlertsTest extends TestCase
         $this->assertCount(1, $captured, 'Alert must fire as soon as parent recovers with child still down');
         $this->assertSame(
             ['api'],
-            array_map(static fn ($t) => $t['transport_type'], $captured[0]),
+            array_map(static fn (array $t): mixed => $t['transport_type'], $captured[0]),
             'The correct transport should be notified on the first unsuppressed cycle'
         );
 
@@ -1051,7 +1201,7 @@ final class AlertOperationRunAlertsTest extends TestCase
 
         $objs = [];
 
-        /** @var RunAlerts&\Mockery\MockInterface $runAlerts */
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
         $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
         $runAlerts->shouldReceive('extTransports')->andReturnUsing(function ($obj) use (&$objs): void {
             $objs[] = $obj;
@@ -1079,6 +1229,154 @@ final class AlertOperationRunAlertsTest extends TestCase
         );
     }
 
+    public function testOneStepOperationFiresOnceAfterMuteWindowWhenNeverNotified(): void
+    {
+        $context = $this->makeActiveAlert([
+            ['type' => 'api', 'to' => 1, 'start' => 0, 'dur' => 3600],
+        ]);
+
+        $schedule = $this->startMaintenance($context['device'], MaintenanceBehavior::MuteAlerts);
+
+        $captured = $this->runAlertsCapturing(3);
+        $this->assertCount(0, $captured, 'No alert should fire while the device is in a mute alerts maintenance window');
+
+        $segmentId = $context['segments'][0]['segment']->id;
+        $details = $this->latestAlertLogDetails($context['rule']->id);
+        $this->assertSame(1, (int) ($details['op_seg'][(string) $segmentId]['fires'] ?? 0), 'The step timeline keeps running through the window');
+
+        $this->endMaintenance($schedule);
+
+        $captured = $this->runAlertsCapturing(1);
+        $this->assertCount(1, $captured, 'A step missed during the window must fire once when the window ends if nothing was ever sent');
+        $this->assertSame(['api'], array_map(static fn (array $t): mixed => $t['transport_type'], $captured[0]));
+
+        $captured = $this->runAlertsCapturing(2);
+        $this->assertCount(0, $captured, 'The catch-up must only fire once');
+    }
+
+    public function testOneStepOperationFiresOnceAfterSkipWindowWhenNeverNotified(): void
+    {
+        $context = $this->makeActiveAlert([
+            ['type' => 'api', 'to' => 1, 'start' => 0, 'dur' => 3600],
+        ]);
+
+        $schedule = $this->startMaintenance($context['device'], MaintenanceBehavior::SkipAlerts);
+
+        $captured = $this->runAlertsCapturing(3);
+        $this->assertCount(0, $captured, 'No alert should fire while the device is in a skip alerts maintenance window');
+
+        $this->endMaintenance($schedule);
+
+        $captured = $this->runAlertsCapturing(2);
+        $this->assertCount(1, $captured, 'A step missed during the window must fire once when the window ends if nothing was ever sent');
+    }
+
+    public function testNoCatchUpAfterWindowWhenAlreadyNotified(): void
+    {
+        $context = $this->makeActiveAlert([
+            ['type' => 'api', 'from' => 1, 'to' => 2, 'start' => 0, 'dur' => 300],
+        ]);
+
+        $captured = $this->runAlertsCapturing(1);
+        $this->assertCount(1, $captured, 'First step fires before the window');
+
+        $schedule = $this->startMaintenance($context['device'], MaintenanceBehavior::MuteAlerts);
+        $this->expireProblemSegmentTimers($context['rule']->id);
+
+        $captured = $this->runAlertsCapturing(2);
+        $this->assertCount(0, $captured, 'Second step lands in the window and is not sent');
+
+        $this->endMaintenance($schedule);
+
+        $captured = $this->runAlertsCapturing(2);
+        $this->assertCount(0, $captured, 'Nothing is caught up when the alert was already notified before the window');
+    }
+
+    public function testMissedStepIsSentWithStepDueRightAfterWindow(): void
+    {
+        $context = $this->makeActiveAlert([
+            ['type' => 'api', 'to' => 1, 'start' => 0, 'dur' => 3600],
+            ['type' => 'mail', 'to' => 1, 'start' => 600, 'dur' => 3600],
+        ]);
+
+        $schedule = $this->startMaintenance($context['device'], MaintenanceBehavior::MuteAlerts);
+
+        $captured = $this->runAlertsCapturing(2);
+        $this->assertCount(0, $captured);
+
+        $this->endMaintenance($schedule);
+
+        $log = AlertLog::query()->where('rule_id', $context['rule']->id)->orderByDesc('id')->first();
+        $details = $log->details;
+        $details['op_anchor'] = time() - 700;
+        $log->details = $details;
+        $log->save();
+
+        $captured = $this->runAlertsCapturing(1);
+        $this->assertCount(1, $captured);
+        $types = array_map(static fn (array $t): mixed => $t['transport_type'], $captured[0]);
+        sort($types);
+        $this->assertSame(['api', 'mail'], $types, 'The missed step goes out together with the step that is due after the window');
+    }
+
+    public function testCatchUpWaitsWhileRuleIsMuted(): void
+    {
+        $context = $this->makeActiveAlert([
+            ['type' => 'api', 'to' => 1, 'start' => 0, 'dur' => 3600],
+        ]);
+
+        $schedule = $this->startMaintenance($context['device'], MaintenanceBehavior::MuteAlerts);
+        $this->runAlertsCapturing(2);
+        $this->endMaintenance($schedule);
+
+        $context['rule']->update(['extra' => ['mute' => true]]);
+        $captured = $this->runAlertsCapturing(1);
+        $this->assertCount(0, $captured, 'Nothing is sent while the rule is muted');
+
+        $context['rule']->update(['extra' => ['mute' => false]]);
+        $captured = $this->runAlertsCapturing(1);
+        $this->assertCount(1, $captured, 'The catch-up is not used up by a muted rule');
+    }
+
+    public function testNoCatchUpFromPreviousOperationAfterRuleIsReassigned(): void
+    {
+        $context = $this->makeActiveAlert([
+            ['type' => 'api', 'to' => 1, 'start' => 0, 'dur' => 3600],
+        ]);
+
+        $schedule = $this->startMaintenance($context['device'], MaintenanceBehavior::MuteAlerts);
+
+        $captured = $this->runAlertsCapturing(2);
+        $this->assertCount(0, $captured);
+
+        $replacement = $this->makeActiveAlert([
+            ['type' => 'mail', 'to' => 1, 'start' => 3600, 'dur' => 3600],
+        ], seedAlert: false);
+        $context['rule']->update(['alert_operation_id' => $replacement['operation']->id]);
+
+        $this->endMaintenance($schedule);
+
+        $captured = $this->runAlertsCapturing(1);
+        $this->assertCount(0, $captured, 'Steps missed under the previous operation must not be caught up after the rule is reassigned');
+    }
+
+    public function testNoCatchUpWhenNoStepWasDueDuringWindow(): void
+    {
+        $context = $this->makeActiveAlert([
+            ['type' => 'api', 'to' => 1, 'start' => 300, 'dur' => 3600],
+        ]);
+
+        $schedule = $this->startMaintenance($context['device'], MaintenanceBehavior::MuteAlerts);
+
+        $captured = $this->runAlertsCapturing(2);
+        $this->assertCount(0, $captured);
+
+        $this->endMaintenance($schedule);
+
+        $captured = $this->runAlertsCapturing(1);
+        $this->assertCount(0, $captured, 'The start delay still applies when no step was missed during the window');
+    }
+
     public function testGroupedRuleSendsRecoveryWhenFaultRecoversBeforeDispatcherReachesAlert(): void
     {
         $context = $this->makeActiveAlert([
@@ -1089,7 +1387,7 @@ final class AlertOperationRunAlertsTest extends TestCase
 
         $this->assertCount(
             1,
-            array_filter($this->issuedStates($objs), fn ($state) => $state === AlertState::RECOVERED),
+            array_filter($this->issuedStates($objs), fn (int $state): bool => $state === AlertState::RECOVERED),
             'A grouped rule must send exactly one recovery when the fault recovers after the alerts snapshot was loaded'
         );
         $this->assertDatabaseHas('alerts', [
@@ -1114,7 +1412,7 @@ final class AlertOperationRunAlertsTest extends TestCase
 
         $this->assertCount(
             1,
-            array_filter($this->issuedStates($objs), fn ($state) => $state === AlertState::RECOVERED),
+            array_filter($this->issuedStates($objs), fn (int $state): bool => $state === AlertState::RECOVERED),
             'A per-entity rule must still send exactly one recovery'
         );
     }
@@ -1232,7 +1530,7 @@ final class AlertOperationRunAlertsTest extends TestCase
             ]);
         }
 
-        return compact('device', 'operation', 'rule', 'segments');
+        return ['device' => $device, 'operation' => $operation, 'rule' => $rule, 'segments' => $segments];
     }
 
     /**
@@ -1245,9 +1543,9 @@ final class AlertOperationRunAlertsTest extends TestCase
     {
         $captured = [];
 
-        /** @var RunAlerts&\Mockery\MockInterface $runAlerts */
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
         $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
-        $runAlerts->shouldReceive('issueAlert')->andReturnUsing(function ($alert, $transports = null) use (&$captured) {
+        $runAlerts->shouldReceive('issueAlert')->andReturnUsing(function ($alert, $transports = null) use (&$captured): bool {
             $captured[] = $transports ?? [];
 
             return true;
@@ -1260,8 +1558,28 @@ final class AlertOperationRunAlertsTest extends TestCase
         return $captured;
     }
 
+    private function startMaintenance(Device $device, MaintenanceBehavior $behavior): AlertSchedule
+    {
+        $schedule = AlertSchedule::factory()->create([
+            'start' => Carbon::now()->subHour(),
+            'end' => Carbon::now()->addHour(),
+            'behavior' => $behavior,
+        ]);
+        $schedule->devices()->attach($device);
+        $this->app->forgetScopedInstances();
+
+        return $schedule;
+    }
+
+    private function endMaintenance(AlertSchedule $schedule): void
+    {
+        $schedule->end = Carbon::now()->subMinute();
+        $schedule->save();
+        $this->app->forgetScopedInstances();
+    }
+
     /**
-     * @return array<int, array<string, mixed>>
+     * @return list<AlertData>
      */
     private function runRecoveryRace(AlertRule $rule, Device $device): array
     {
@@ -1292,7 +1610,7 @@ final class AlertOperationRunAlertsTest extends TestCase
 
         $objs = [];
 
-        /** @var RunAlerts&\Mockery\MockInterface $runAlerts */
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
         $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
         $runAlerts->shouldReceive('extTransports')->andReturnUsing(function ($obj) use (&$objs): void {
             $objs[] = $obj;
@@ -1310,23 +1628,23 @@ final class AlertOperationRunAlertsTest extends TestCase
     }
 
     /**
-     * @param  array<int, array<string, mixed>>  $objs
+     * @param  list<AlertData>  $objs
      * @return list<int>
      */
     private function issuedStates(array $objs): array
     {
-        return array_map(static fn ($state) => (int) $state, array_column($objs, 'state'));
+        return array_map(static fn ($state): int => (int) $state, array_column($objs, 'state'));
     }
 
     /**
-     * @param  array<int, array<string, mixed>>  $objs
+     * @param  list<AlertData>  $objs
      * @return list<int>
      */
     private function issuedPortIds(array $objs): array
     {
         $ids = [];
         foreach ($objs as $obj) {
-            foreach ($obj['faults'] ?? [] as $fault) {
+            foreach ($obj->faults as $fault) {
                 $ids[] = $fault['port_id'];
             }
         }

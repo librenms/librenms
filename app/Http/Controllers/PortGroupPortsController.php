@@ -80,7 +80,7 @@ class PortGroupPortsController extends Controller
         }
 
         return response()->json([
-            'data' => $paginator->getCollection()->map(fn (Port $port) => $this->formatPort($port, $membership)),
+            'data' => $paginator->getCollection()->map(fn (Port $port): array => $this->formatPort($port, $membership)),
             'current_page' => $paginator->currentPage(),
             'last_page' => $paginator->lastPage(),
             'total' => $paginator->total(),
