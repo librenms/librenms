@@ -31,6 +31,7 @@ use LibreNMS\OS;
 use LibreNMS\Polling\PerDeviceMethodResults;
 use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\RRD\RrdFileManager;
+use LibreNMS\RRD\RrdPath;
 use LibreNMS\Util\Module;
 use LibreNMS\Util\ModuleList;
 use Throwable;
@@ -101,7 +102,7 @@ class PollDevice implements ShouldQueue, ShouldBeUnique
         }
 
         $methodResults = new PerDeviceMethodResults($this->device);
-        RrdFileManager::initStorage($this->device);
+        RrdFileManager::checkDirExists(RrdPath::make($this->device->hostname));
         PollingDevice::dispatch($this->device);
         $this->os = OS::make($this->deviceArray);
         $this->os->setMethodResults($methodResults);

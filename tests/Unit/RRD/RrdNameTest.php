@@ -38,7 +38,7 @@ final class RrdNameTest extends TestCase
 
         try {
             $device = new Device(['hostname' => 'example']);
-            RrdFileManager::initStorage($device);
+            RrdFileManager::checkDirExists(RrdPath::make($device->hostname));
             $path = Rrd::name('example', ['port', 1]);
             $this->assertSame('example/port-1.rrd', $path->relativePath());
             touch($path->fullPath());

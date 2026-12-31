@@ -134,11 +134,6 @@ final readonly class RrdFileManager
         }
     }
 
-    public static function initStorage(Device $device): void
-    {
-        self::checkDirExists(RrdPath::make($device->hostname));
-    }
-
     public static function renameDevice(Device $device, string $oldName, string $newName): bool
     {
         $new_rrd_dir = RrdPath::make($newName)->fullPath();
