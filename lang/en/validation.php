@@ -134,11 +134,6 @@ return [
                 'list' => 'Entries',
                 'fix' => 'Replace :script with :command',
             ],
-            'CheckDeprecatedTransports' => [
-                'warn' => 'Alert transports for services that no longer exist are configured. Support for these transports will be removed in the next release.',
-                'list' => 'Transports',
-                'fix' => 'Replace these transports in Alerts > Alert Transports, then delete them:',
-            ],
             'CheckLegacyTransports' => [
                 'warn' => 'Local alert transports use the legacy deliverAlert() array interface. Support for it will be removed in a future release.',
                 'list' => 'Transports',
