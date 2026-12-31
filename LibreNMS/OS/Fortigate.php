@@ -29,6 +29,7 @@ namespace LibreNMS\OS;
 use App\Data\TimeSeries\MetricCollector;
 use App\Models\Device;
 use App\Models\Location;
+use App\Models\Sensor;
 use App\Models\VpnTunnel;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Arr;
@@ -36,6 +37,8 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use LibreNMS\Device\WirelessSensor;
+use LibreNMS\Discovery\DiscoversSensors;
+use LibreNMS\Enum\SensorType;
 use LibreNMS\Enum\VpnTunnelStatus;
 use LibreNMS\Enum\WirelessSensorType;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
@@ -259,18 +262,42 @@ class Fortigate extends OS implements
     }
 
     /**
-     * License expiration dates are converted to days left, the cluster state is the number of cluster members
+     * The number of members of an HA cluster
+     *
+     * @return Collection<int, Sensor>
+     */
+    #[DiscoversSensors('ha-cluster', SensorType::Count)]
+    protected function discoverClusterMembers(): Collection
+    {
+        if (! in_array(SnmpQuery::enumStrings()->get('FORTINET-FORTIGATE-MIB::fgHaSystemMode.0')->throwIfConnectionError()->value(), ['activeActive', 'activePassive'])) {
+            return new Collection;
+        }
+
+        return new Collection([
+            new Sensor([
+                'sensor_class' => 'count',
+                'sensor_oid' => '.1.3.6.1.4.1.12356.101.13.2.1.1.1',
+                'sensor_index' => 'fgHaStatsIndex',
+                'sensor_type' => 'clusterState',
+                'sensor_descr' => 'Cluster State',
+                'sensor_limit_low' => null,
+                'sensor_limit_low_warn' => null,
+                'sensor_limit_warn' => null,
+                'sensor_limit' => null,
+                'sensor_current' => $this->countClusterMembers(),
+            ]),
+        ]);
+    }
+
+    /**
+     * The cluster state is the number of cluster members
      */
     public function pollSensors(EloquentCollection $sensors): array
     {
         $values = parent::pollSensors($sensors);
 
-        foreach ($sensors->where('sensor_class', 'count') as $sensor) {
-            if (preg_match('/fgLicContractExpiry\.\d+/', (string) $sensor->sensor_index) && isset($values[$sensor->sensor_id])) {
-                $values[$sensor->sensor_id] = round((strtotime((string) $values[$sensor->sensor_id]) - time()) / 86400);
-            } elseif ($sensor->sensor_type === 'clusterState') {
-                $values[$sensor->sensor_id] = count(SnmpQuery::walk('FORTINET-FORTIGATE-MIB::fgHaStatsIndex')->table(1));
-            }
+        foreach ($sensors->where('sensor_type', 'clusterState') as $sensor) {
+            $values[$sensor->sensor_id] = $this->countClusterMembers();
         }
 
         return $values;
@@ -363,5 +390,20 @@ class Fortigate extends OS implements
         }
 
         return in_array('1', $states, true) ? VpnTunnelStatus::Down : VpnTunnelStatus::Unknown;
+    }
+
+    private function countClusterMembers(): int
+    {
+        return count(SnmpQuery::walk('FORTINET-FORTIGATE-MIB::fgHaStatsIndex')->table(1));
+    }
+
+    /**
+     * Days until a date like "Sat Jul 26 01:00:00 2025" (for yaml user_func)
+     */
+    public static function daysUntil(int|float $value, ?string $date): ?float
+    {
+        $timestamp = strtotime((string) $date);
+
+        return $timestamp === false ? null : round(($timestamp - time()) / 86400);
     }
 }
