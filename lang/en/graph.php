@@ -170,6 +170,37 @@ return [
             'latency' => 'Latency',
             'loss_axis' => 'Loss %',
         ],
+        'junos_dhcp' => [
+            'messages_per_minute' => 'Messages per minute',
+            'discover' => 'Discover',
+            'request' => 'Request',
+            'inform' => 'Inform',
+            'decline' => 'Decline',
+            'release' => 'Release',
+            'offer' => 'Offer',
+            'ack' => 'Ack',
+            'nak' => 'Nak',
+            'solicit' => 'Solicit',
+            'confirm' => 'Confirm',
+            'renew' => 'Renew',
+            'rebind' => 'Rebind',
+            'information_request' => 'Information Request',
+            'advertise' => 'Advertise',
+            'reply' => 'Reply',
+            'reconfigure' => 'Reconfigure',
+        ],
+        'junos_dhcpv4_relay' => [
+            'title' => ':device :: DHCPv4 Relay Messages',
+        ],
+        'junos_dhcpv4_server' => [
+            'title' => ':device :: DHCPv4 Server Messages',
+        ],
+        'junos_dhcpv6_relay' => [
+            'title' => ':device :: DHCPv6 Relay Messages',
+        ],
+        'junos_dhcpv6_server' => [
+            'title' => ':device :: DHCPv6 Server Messages',
+        ],
         'netstat_icmp' => [
             'title' => ':device :: ICMP NetStats',
             'in_msgs' => 'In Msgs',
