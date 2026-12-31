@@ -166,7 +166,15 @@ class Comware extends OS implements
 
         // serial
         $serial_nums = explode("\n", (string) snmp_walk($this->getDeviceArray(), 'hh3cEntityExtManuSerialNum', '-Osqv', 'HH3C-ENTITY-EXT-MIB'));
-        $this->getDevice()->serial = $serial_nums[0]; // use the first s/n
+        $serial = trim($serial_nums[0]); // use the first s/n
+
+        // some HPE models (ex. 1920) return the H3C board serial here, the HPE serial is only in ENTITY-MIB
+        if ($serial === '' || preg_match('/^21[0-9A-Z]{18}$/', $serial)) {
+            $entity_serials = array_filter(SnmpQuery::walk('ENTITY-MIB::entPhysicalSerialNum')->values());
+            $serial = reset($entity_serials) ?: $serial;
+        }
+
+        $this->getDevice()->serial = $serial;
     }
 
     public function discoverMempools(): Collection
