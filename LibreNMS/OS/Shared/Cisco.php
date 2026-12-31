@@ -1123,8 +1123,8 @@ class Cisco extends OS implements
 
         foreach (SnmpQuery::walk('CISCO-VTP-MIB::vtpVlanState')->table(2) as $vtpVlans) {
             foreach ($vtpVlans as $vlan => $data) {
-                // only operational VLANs, 1002-1005 are reserved for fddi and token ring
-                if (($data['CISCO-VTP-MIB::vtpVlanState'] ?? null) != 1 || ($vlan >= 1002 && $vlan <= 1005) || in_array($vlan, $ignore_vlans)) {
+                // only operational VLANs, reserved VLANs are set per OS in ignore_vlans
+                if (($data['CISCO-VTP-MIB::vtpVlanState'] ?? null) != 1 || in_array($vlan, $ignore_vlans)) {
                     continue;
                 }
 

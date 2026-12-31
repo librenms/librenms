@@ -1,0 +1,184 @@
+modules:
+    sensors:
+        current:
+            data:
+                -
+                    value: CCPOWER-MIB::batteryCurrent.0
+                    num_oid: '.1.3.6.1.4.1.18642.1.2.2.1.0'
+                    index: batteryCurrent
+                    descr: 'Battery current'
+                -
+                    value: CCPOWER-MIB::rectifierLoadCurrent.0
+                    num_oid: '.1.3.6.1.4.1.18642.1.2.1.2.0'
+                    index: rectifierLoadCurrent
+                    descr: 'Rectifier Current'
+                    low_limit: 0
+                    high_limit: 5000
+        state:
+            data:
+                -
+                    value: CCPOWER-MIB::highVoltageAlarmStatus.0
+                    num_oid: '.1.3.6.1.4.1.18642.1.2.4.1.0'
+                    index: highVoltageAlarmStatus
+                    descr: highVoltageAlarmStatus
+                    state_name: highVoltageAlarmStatus
+                    states: &alarm_states
+                        - { value: 1, descr: inactive, generic: 0 }
+                        - { value: 2, descr: active, generic: 2 }
+                -
+                    value: CCPOWER-MIB::lowVoltageAlarmStatus.0
+                    num_oid: '.1.3.6.1.4.1.18642.1.2.4.2.0'
+                    index: lowVoltageAlarmStatus
+                    descr: lowVoltageAlarmStatus
+                    state_name: lowVoltageAlarmStatus
+                    states: *alarm_states
+                -
+                    value: CCPOWER-MIB::overloadAlarmStatus.0
+                    num_oid: '.1.3.6.1.4.1.18642.1.2.4.3.0'
+                    index: overloadAlarmStatus
+                    descr: overloadAlarmStatus
+                    state_name: overloadAlarmStatus
+                    states: *alarm_states
+                -
+                    value: CCPOWER-MIB::breakerAlarmStatus.0
+                    num_oid: '.1.3.6.1.4.1.18642.1.2.4.4.0'
+                    index: breakerAlarmStatus
+                    descr: breakerAlarmStatus
+                    state_name: breakerAlarmStatus
+                    states: *alarm_states
+                -
+                    value: CCPOWER-MIB::acFailureAlarmStatus.0
+                    num_oid: '.1.3.6.1.4.1.18642.1.2.4.5.0'
+                    index: acFailureAlarmStatus
+                    descr: acFailureAlarmStatus
+                    state_name: acFailureAlarmStatus
+                    states: *alarm_states
+                -
+                    value: CCPOWER-MIB::fanFailureAlarmStatus.0
+                    num_oid: '.1.3.6.1.4.1.18642.1.2.4.6.0'
+                    index: fanFailureAlarmStatus
+                    descr: fanFailureAlarmStatus
+                    state_name: fanFailureAlarmStatus
+                    states: *alarm_states
+                -
+                    value: CCPOWER-MIB::rectifierFailureAlarmStatus.0
+                    num_oid: '.1.3.6.1.4.1.18642.1.2.4.7.0'
+                    index: rectifierFailureAlarmStatus
+                    descr: rectifierFailureAlarmStatus
+                    state_name: rectifierFailureAlarmStatus
+                    states: *alarm_states
+                -
+                    value: CCPOWER-MIB::majorAlarmStatus.0
+                    num_oid: '.1.3.6.1.4.1.18642.1.2.4.8.0'
+                    index: majorAlarmStatus
+                    descr: majorAlarmStatus
+                    state_name: majorAlarmStatus
+                    states: *alarm_states
+                -
+                    value: CCPOWER-MIB::lowVoltageDisconnect1TemperatureAlarmStatus.0
+                    num_oid: '.1.3.6.1.4.1.18642.1.2.4.9.0'
+                    index: lowVoltageDisconnect1TemperatureAlarmStatus
+                    descr: lowVoltageDisconnect1TemperatureAlarmStatus
+                    state_name: lowVoltageDisconnect1TemperatureAlarmStatus
+                    states: *alarm_states
+                -
+                    value: CCPOWER-MIB::lowVoltageDisconnect2TemperatureAlarmStatus.0
+                    num_oid: '.1.3.6.1.4.1.18642.1.2.4.10.0'
+                    index: lowVoltageDisconnect2TemperatureAlarmStatus
+                    descr: lowVoltageDisconnect2TemperatureAlarmStatus
+                    state_name: lowVoltageDisconnect2TemperatureAlarmStatus
+                    states: *alarm_states
+                -
+                    value: CCPOWER-MIB::lowVoltageDisconnect3TemperatureAlarmStatus.0
+                    num_oid: '.1.3.6.1.4.1.18642.1.2.4.11.0'
+                    index: lowVoltageDisconnect3TemperatureAlarmStatus
+                    descr: lowVoltageDisconnect3TemperatureAlarmStatus
+                    state_name: lowVoltageDisconnect3TemperatureAlarmStatus
+                    states: *alarm_states
+                -
+                    value: CCPOWER-MIB::lowVoltageDisconnect1VoltageAlarmStatus.0
+                    num_oid: '.1.3.6.1.4.1.18642.1.2.4.12.0'
+                    index: lowVoltageDisconnect1VoltageAlarmStatus
+                    descr: lowVoltageDisconnect1VoltageAlarmStatus
+                    state_name: lowVoltageDisconnect1VoltageAlarmStatus
+                    states: *alarm_states
+                -
+                    value: CCPOWER-MIB::lowVoltageDisconnect2VoltageAlarmStatus.0
+                    num_oid: '.1.3.6.1.4.1.18642.1.2.4.13.0'
+                    index: lowVoltageDisconnect2VoltageAlarmStatus
+                    descr: lowVoltageDisconnect2VoltageAlarmStatus
+                    state_name: lowVoltageDisconnect2VoltageAlarmStatus
+                    states: *alarm_states
+                -
+                    value: CCPOWER-MIB::lowVoltageDisconnect3VoltageAlarmStatus.0
+                    num_oid: '.1.3.6.1.4.1.18642.1.2.4.14.0'
+                    index: lowVoltageDisconnect3VoltageAlarmStatus
+                    descr: lowVoltageDisconnect3VoltageAlarmStatus
+                    state_name: lowVoltageDisconnect3VoltageAlarmStatus
+                    states: *alarm_states
+                -
+                    value: CCPOWER-MIB::batteryResistanceAlarmStatus.0
+                    num_oid: '.1.3.6.1.4.1.18642.1.2.4.15.0'
+                    index: batteryResistanceAlarmStatus
+                    descr: batteryResistanceAlarmStatus
+                    state_name: batteryResistanceAlarmStatus
+                    states: *alarm_states
+                -
+                    value: CCPOWER-MIB::batteryCurrentAlarmStatus.0
+                    num_oid: '.1.3.6.1.4.1.18642.1.2.4.16.0'
+                    index: batteryCurrentAlarmStatus
+                    descr: batteryCurrentAlarmStatus
+                    state_name: batteryCurrentAlarmStatus
+                    states: *alarm_states
+                -
+                    value: CCPOWER-MIB::batteryTestAbortCondition1AlarmStatus.0
+                    num_oid: '.1.3.6.1.4.1.18642.1.2.4.17.0'
+                    index: batteryTestAbortCondition1AlarmStatus
+                    descr: batteryTestAbortCondition1AlarmStatus
+                    state_name: batteryTestAbortCondition1AlarmStatus
+                    states: *alarm_states
+                -
+                    value: CCPOWER-MIB::batteryTestAbortCondition2AlarmStatus.0
+                    num_oid: '.1.3.6.1.4.1.18642.1.2.4.18.0'
+                    index: batteryTestAbortCondition2AlarmStatus
+                    descr: batteryTestAbortCondition2AlarmStatus
+                    state_name: batteryTestAbortCondition2AlarmStatus
+                    states: *alarm_states
+                -
+                    value: CCPOWER-MIB::batteryTestAbortCondition3AlarmStatus.0
+                    num_oid: '.1.3.6.1.4.1.18642.1.2.4.19.0'
+                    index: batteryTestAbortCondition3AlarmStatus
+                    descr: batteryTestAbortCondition3AlarmStatus
+                    state_name: batteryTestAbortCondition3AlarmStatus
+                    states: *alarm_states
+                -
+                    value: CCPOWER-MIB::batteryDisconnectAlarmStatus.0
+                    num_oid: '.1.3.6.1.4.1.18642.1.2.4.20.0'
+                    index: batteryDisconnectAlarmStatus
+                    descr: batteryDisconnectAlarmStatus
+                    state_name: batteryDisconnectAlarmStatus
+                    states: *alarm_states
+                -
+                    value: CCPOWER-MIB::fuseAlarmStatus.0
+                    num_oid: '.1.3.6.1.4.1.18642.1.2.4.21.0'
+                    index: fuseAlarmStatus
+                    descr: fuseAlarmStatus
+                    state_name: fuseAlarmStatus
+                    states: *alarm_states
+        temperature:
+            data:
+                -
+                    value: CCPOWER-MIB::batteryTemperature.0
+                    num_oid: '.1.3.6.1.4.1.18642.1.2.2.2.0'
+                    index: batteryTemperature
+                    descr: 'Battery temperature'
+        voltage:
+            data:
+                -
+                    value: CCPOWER-MIB::rectifierFloatVoltage.0
+                    num_oid: '.1.3.6.1.4.1.18642.1.2.1.1.0'
+                    index: rectifierFloatVoltage
+                    descr: 'Rectifier Voltage'
+                    divisor: 10
+                    low_limit: 24
+                    high_limit: 57

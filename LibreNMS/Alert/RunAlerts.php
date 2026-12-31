@@ -813,15 +813,6 @@ class RunAlerts
             return;
         }
 
-        // alerting for default contacts, etc
-        if (LibrenmsConfig::get('alert.transports.mail') === true && ! empty($alert->contacts)) {
-            $transport_maps[] = [
-                'transport_id' => null,
-                'transport_type' => 'mail',
-                'transport_name' => 'Default Mail',
-            ];
-        }
-
         $template = Template::forRule($alert->rule_id);
 
         foreach ($transport_maps as $item) {

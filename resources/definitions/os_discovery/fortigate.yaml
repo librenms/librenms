@@ -19,12 +19,12 @@ modules:
     processors:
         data:
             -
-                oid: FORTINET-FORTIGATE-MIB::fgSysCpuUsage
+                table: FORTINET-FORTIGATE-MIB::fgSysCpuUsage
                 num_oid: '.1.3.6.1.4.1.12356.101.4.1.3.{{ $index }}'
                 descr: System Cpu Usage
                 type: fortigate-fixed
             -
-                oid: FORTINET-FORTIGATE-MIB::fgProcessorUsage
+                table: FORTINET-FORTIGATE-MIB::fgProcessorUsage
                 num_oid: '.1.3.6.1.4.1.12356.101.4.4.2.1.2.{{ $index }}'
                 descr: 'CPU Core {{ $index }}'
                 type: fortigate-core
@@ -38,7 +38,7 @@ modules:
         state:
             data:
                 -
-                    oid: FORTINET-FORTIGATE-MIB::fgHwSensors
+                    table: FORTINET-FORTIGATE-MIB::fgHwSensors
                     num_oid: '.1.3.6.1.4.1.12356.101.4.3.2.1.4.{{ $index }}'
                     state_name: fgHwSensors
                     index: 'fgHwSensorEntIndex.{{ $index }}'
@@ -53,7 +53,7 @@ modules:
                         - { value: 0, descr: OK, generic: 0 }
                         - { value: 1, descr: ERROR, generic: 2 }
                 -
-                    oid: FORTINET-FORTIGATE-MIB::fgVpn2TunTable
+                    table: FORTINET-FORTIGATE-MIB::fgVpn2TunTable
                     num_oid: '.1.3.6.1.4.1.12356.101.12.4.2.1.26.{{ $index }}'
                     state_name: fgVpn2TunTable
                     index: 'Vdom_{{ FORTINET-FORTIGATE-MIB::fgVpn2TunVdom }}.Ph1_{{ FORTINET-FORTIGATE-MIB::fgVpn2TunPhase1Name }}.Ph2_{{ FORTINET-FORTIGATE-MIB::fgVpn2TunPhase2Name }}'
@@ -66,7 +66,7 @@ modules:
                         - { value: 1, descr: Down, generic: 2 }
                         - { value: 2, descr: Up, generic: 0 }
                 -
-                    oid: FORTINET-FORTIGATE-MIB::fgVpnSslState
+                    table: FORTINET-FORTIGATE-MIB::fgVpnSslState
                     num_oid: '.1.3.6.1.4.1.12356.101.12.2.3.1.1.{{ $index }}'
                     state_name: fgVpnSslState
                     index: 'fgVpnSslState.{{ $index }}'
@@ -77,7 +77,7 @@ modules:
                         - { value: 1, descr: Disabled, generic: 3 }
                         - { value: 2, descr: Enabled, generic: 0 }
                 -
-                    oid: FORTINET-FORTIGATE-MIB::fdLteSessConnStat
+                    table: FORTINET-FORTIGATE-MIB::fdLteSessConnStat
                     num_oid: '.1.3.6.1.4.1.12356.101.19.5.1.4.{{ $index }}'
                     state_name: fdLteSessConnStat
                     index: 'fdLteSessConnStat.{{ $index }}'
@@ -93,7 +93,7 @@ modules:
                 -
                     # Same extra level as fg5gSignalInfoTable. Walk only the status column:
                     # walking the whole fg5gSessInfoTable can stall snmpd for ~20 seconds.
-                    oid: FORTINET-FORTIGATE-MIB::fg5gSessMdmEntIndex.8
+                    table: FORTINET-FORTIGATE-MIB::fg5gSessMdmEntIndex.8
                     value: FORTINET-FORTIGATE-MIB::fg5gSessMdmEntIndex
                     num_oid: '.1.3.6.1.4.1.12356.101.28.6.1.1.{{ $index }}'
                     state_name: fg5gIpv4SessionStatus
@@ -107,7 +107,7 @@ modules:
                         - { value: 3, descr: Suspended, generic: 2 }
                         - { value: 4, descr: Authenticating, generic: 1 }
                 -
-                    oid: FORTINET-FORTIGATE-MIB::fgVWLHealthCheckLinkTable
+                    table: FORTINET-FORTIGATE-MIB::fgVWLHealthCheckLinkTable
                     value: FORTINET-FORTIGATE-MIB::fgVWLHealthCheckLinkState
                     num_oid: '.1.3.6.1.4.1.12356.101.4.9.2.1.4.{{ $index }}'
                     state_name: fgVWLHealthCheckLinkTable
@@ -118,7 +118,7 @@ modules:
                         - { descr: Alive, value: 0, generic: 0 }
                         - { descr: Dead, value: 1, generic: 2 }
                 -
-                    oid: FORTINET-FORTIGATE-MIB::fgLinkMonitorTable
+                    table: FORTINET-FORTIGATE-MIB::fgLinkMonitorTable
                     num_oid: '.1.3.6.1.4.1.12356.101.4.8.2.1.3.{{ $index }}'
                     state_name: fgLinkMonitorTable
                     index: 'fgLinkMonitorID.{{ $index }}'
@@ -129,7 +129,7 @@ modules:
                         - { value: 0, descr: Alive, generic: 0 }
                         - { value: 1, descr: Dead, generic: 2 }
                 -
-                    oid: FORTINET-FORTIGATE-MIB::fgVdTable
+                    table: FORTINET-FORTIGATE-MIB::fgVdTable
                     value: FORTINET-FORTIGATE-MIB::fgVdEntHaState
                     num_oid: '.1.3.6.1.4.1.12356.101.3.2.1.1.4.{{ $index }}'
                     state_name: fgVdTable
@@ -141,7 +141,7 @@ modules:
                         - { value: 2, descr: Secondary, generic: 0 }
                         - { value: 3, descr: Standalone, generic: 0 }
                 -
-                    oid: FORTINET-FORTIGATE-MIB::fgHaStatsTable
+                    table: FORTINET-FORTIGATE-MIB::fgHaStatsTable
                     value: FORTINET-FORTIGATE-MIB::fgHaStatsSyncStatus
                     num_oid: '.1.3.6.1.4.1.12356.101.13.2.1.1.12.{{ $index }}'
                     state_name: fgHaStatsSyncStatus
@@ -159,7 +159,7 @@ modules:
         count:
             data:
                 -
-                    oid: FORTINET-FORTIGATE-MIB::fgLicContractTable
+                    table: FORTINET-FORTIGATE-MIB::fgLicContractTable
                     value: FORTINET-FORTIGATE-MIB::fgLicContractExpiry
                     num_oid: '.1.3.6.1.4.1.12356.101.4.6.3.1.2.1.2.{{ $index }}'
                     descr: 'Days left for {{ FORTINET-FORTIGATE-MIB::fgLicContractDesc }}'
@@ -199,7 +199,7 @@ modules:
                     index: 'fgSysSesCount.0'
                     sensor_type: sessions
                 -
-                    oid: FORTINET-FORTIGATE-MIB::fgWebfilterStatsTable
+                    table: FORTINET-FORTIGATE-MIB::fgWebfilterStatsTable
                     value: FORTINET-FORTIGATE-MIB::fgWfHTTPBlocked
                     num_oid: '.1.3.6.1.4.1.12356.101.10.1.2.1.1.1.{{ $index }}'
                     descr: '{{ FORTINET-FORTIGATE-MIB::fgVdEntName }} HTTP Sessions Blocked'
@@ -207,7 +207,7 @@ modules:
                     index: 'fgWfHTTPBlocked.{{ $index }}'
                     rrd_type: COUNTER
                 -
-                    oid: FORTINET-FORTIGATE-MIB::fgWebfilterStatsTable
+                    table: FORTINET-FORTIGATE-MIB::fgWebfilterStatsTable
                     value: FORTINET-FORTIGATE-MIB::fgWfHTTPSBlocked
                     num_oid: '.1.3.6.1.4.1.12356.101.10.1.2.1.1.2.{{ $index }}'
                     descr: '{{ FORTINET-FORTIGATE-MIB::fgVdEntName }} HTTPS Sessions Blocked'
@@ -215,7 +215,7 @@ modules:
                     index: 'fgWfHTTPSBlocked.{{ $index }}'
                     rrd_type: COUNTER
                 -
-                    oid: FORTINET-FORTIGATE-MIB::fgWebfilterStatsTable
+                    table: FORTINET-FORTIGATE-MIB::fgWebfilterStatsTable
                     value: FORTINET-FORTIGATE-MIB::fgWfHTTPURLBlocked
                     num_oid: '.1.3.6.1.4.1.12356.101.10.1.2.1.1.3.{{ $index }}'
                     descr: '{{ FORTINET-FORTIGATE-MIB::fgVdEntName }} HTTP URLs Blocked'
@@ -223,7 +223,7 @@ modules:
                     index: 'fgWfHTTPURLBlocked.{{ $index }}'
                     rrd_type: COUNTER
                 -
-                    oid: FORTINET-FORTIGATE-MIB::fgWebfilterStatsTable
+                    table: FORTINET-FORTIGATE-MIB::fgWebfilterStatsTable
                     value: FORTINET-FORTIGATE-MIB::fgWfHTTPSURLBlocked
                     num_oid: '.1.3.6.1.4.1.12356.101.10.1.2.1.1.4.{{ $index }}'
                     descr: '{{ FORTINET-FORTIGATE-MIB::fgVdEntName }} HTTPS URLs Blocked'
@@ -231,7 +231,7 @@ modules:
                     index: 'fgWfHTTPSURLBlocked.{{ $index }}'
                     rrd_type: COUNTER
                 -
-                    oid: FORTINET-FORTIGATE-MIB::fgWebfilterStatsTable
+                    table: FORTINET-FORTIGATE-MIB::fgWebfilterStatsTable
                     value: FORTINET-FORTIGATE-MIB::fgWfActiveXBlocked
                     num_oid: '.1.3.6.1.4.1.12356.101.10.1.2.1.1.5.{{ $index }}'
                     descr: '{{ FORTINET-FORTIGATE-MIB::fgVdEntName }} ActiveX Blocked'
@@ -239,7 +239,7 @@ modules:
                     index: 'fgWfActiveXBlocked.{{ $index }}'
                     rrd_type: COUNTER
                 -
-                    oid: FORTINET-FORTIGATE-MIB::fgWebfilterStatsTable
+                    table: FORTINET-FORTIGATE-MIB::fgWebfilterStatsTable
                     value: FORTINET-FORTIGATE-MIB::fgWfCookieBlocked
                     num_oid: '.1.3.6.1.4.1.12356.101.10.1.2.1.1.6.{{ $index }}'
                     descr: '{{ FORTINET-FORTIGATE-MIB::fgVdEntName }} Cookies Blocked'
@@ -247,7 +247,7 @@ modules:
                     index: 'fgWfCookieBlocked.{{ $index }}'
                     rrd_type: COUNTER
                 -
-                    oid: FORTINET-FORTIGATE-MIB::fgWebfilterStatsTable
+                    table: FORTINET-FORTIGATE-MIB::fgWebfilterStatsTable
                     value: FORTINET-FORTIGATE-MIB::fgWfAppletBlocked
                     num_oid: '.1.3.6.1.4.1.12356.101.10.1.2.1.1.7.{{ $index }}'
                     descr: '{{ FORTINET-FORTIGATE-MIB::fgVdEntName }} Applets Blocked'
@@ -255,67 +255,67 @@ modules:
                     index: 'fgWfAppletBlocked.{{ $index }}'
                     rrd_type: COUNTER
                 -
-                    oid: FORTINET-FORTIGATE-MIB::fgVpnTunnelUpCount
+                    table: FORTINET-FORTIGATE-MIB::fgVpnTunnelUpCount
                     num_oid: '.1.3.6.1.4.1.12356.101.12.1.1.{{ $index }}'
                     index: 'fgVpnTunnelUpCount.{{ $index }}'
                     descr: IPSEC VPN tunnels
                     group: VPN
                 -
-                    oid: FORTINET-FORTIGATE-MIB::fgVpnSslStatsLoginUsers
+                    table: FORTINET-FORTIGATE-MIB::fgVpnSslStatsLoginUsers
                     num_oid: '.1.3.6.1.4.1.12356.101.12.2.3.1.2.{{ $index }}'
                     index: 'fgVpnSslStatsLoginUsers.{{ $index }}'
                     descr: '{{ FORTINET-FORTIGATE-MIB::fgVdEntName }} SSL VPN Logged users'
                     group: VPN
                 -
-                    oid: FORTINET-FORTIGATE-MIB::fgVpnSslStatsActiveTunnels
+                    table: FORTINET-FORTIGATE-MIB::fgVpnSslStatsActiveTunnels
                     num_oid: '.1.3.6.1.4.1.12356.101.12.2.3.1.6.{{ $index }}'
                     index: 'fgVpnSslStatsActiveTunnels.{{ $index }}'
                     descr: '{{ FORTINET-FORTIGATE-MIB::fgVdEntName }} SSL VPN Active tunnels'
                     group: VPN
                 -
-                    oid: FORTINET-FORTIGATE-MIB::fgVWLHealthCheckLinkTable
+                    table: FORTINET-FORTIGATE-MIB::fgVWLHealthCheckLinkTable
                     value: FORTINET-FORTIGATE-MIB::fgVWLHealthCheckLinkLatency
                     num_oid: '.1.3.6.1.4.1.12356.101.4.9.2.1.5.{{ $index }}'
                     descr: 'Link Latency {{ FORTINET-FORTIGATE-MIB::fgVWLHealthCheckLinkName }}\{{ FORTINET-FORTIGATE-MIB::fgVWLHealthCheckLinkIfName }}'
                     group: SD-WAN
                     index: 'fgVWLHealthCheckLinkLatency.{{ $index }}'
                 -
-                    oid: FORTINET-FORTIGATE-MIB::fgVWLHealthCheckLinkTable
+                    table: FORTINET-FORTIGATE-MIB::fgVWLHealthCheckLinkTable
                     value: FORTINET-FORTIGATE-MIB::fgVWLHealthCheckLinkJitter
                     num_oid: '.1.3.6.1.4.1.12356.101.4.9.2.1.6.{{ $index }}'
                     descr: 'Link Jitter {{ FORTINET-FORTIGATE-MIB::fgVWLHealthCheckLinkName }}\{{ FORTINET-FORTIGATE-MIB::fgVWLHealthCheckLinkIfName }}'
                     group: SD-WAN
                     index: 'fgVWLHealthCheckLinkJitter.{{ $index }}'
                 -
-                    oid: FORTINET-FORTIGATE-MIB::fgVWLHealthCheckLinkTable
+                    table: FORTINET-FORTIGATE-MIB::fgVWLHealthCheckLinkTable
                     value: FORTINET-FORTIGATE-MIB::fgVWLHealthCheckLinkPacketLoss
                     num_oid: '.1.3.6.1.4.1.12356.101.4.9.2.1.9.{{ $index }}'
                     descr: 'Link Packet Loss {{ FORTINET-FORTIGATE-MIB::fgVWLHealthCheckLinkName }}\{{ FORTINET-FORTIGATE-MIB::fgVWLHealthCheckLinkIfName }}'
                     group: SD-WAN
                     index: 'fgVWLHealthCheckLinkPacketLoss.{{ $index }}'
                 -
-                    oid: FORTINET-FORTIGATE-MIB::fgLinkMonitorTable
+                    table: FORTINET-FORTIGATE-MIB::fgLinkMonitorTable
                     value: FORTINET-FORTIGATE-MIB::fgLinkMonitorLatency
                     num_oid: '.1.3.6.1.4.1.12356.101.4.8.2.1.4.{{ $index }}'
                     descr: 'Monitor Latency {{ FORTINET-FORTIGATE-MIB::fgLinkMonitorName }}'
                     group: Link monitor
                     index: 'fgLinkMonitorLatency.{{ $index }}'
                 -
-                    oid: FORTINET-FORTIGATE-MIB::fgLinkMonitorTable
+                    table: FORTINET-FORTIGATE-MIB::fgLinkMonitorTable
                     value: FORTINET-FORTIGATE-MIB::fgLinkMonitorJitter
                     num_oid: '.1.3.6.1.4.1.12356.101.4.8.2.1.5.{{ $index }}'
                     descr: 'Monitor Jitter {{ FORTINET-FORTIGATE-MIB::fgLinkMonitorName }}'
                     group: Link monitor
                     index: 'fgLinkMonitorJitter.{{ $index }}'
                 -
-                    oid: FORTINET-FORTIGATE-MIB::fgLinkMonitorTable
+                    table: FORTINET-FORTIGATE-MIB::fgLinkMonitorTable
                     value: FORTINET-FORTIGATE-MIB::fgLinkMonitorPacketLoss
                     num_oid: '.1.3.6.1.4.1.12356.101.4.8.2.1.8.{{ $index }}'
                     descr: 'Monitor Packet Loss {{ FORTINET-FORTIGATE-MIB::fgLinkMonitorName }}'
                     group: Link monitor
                     index: 'fgLinkMonitorPacketLoss.{{ $index }}'
                 -
-                    oid: FORTINET-FORTIGATE-MIB::fgIpsStatsTable
+                    table: FORTINET-FORTIGATE-MIB::fgIpsStatsTable
                     value: FORTINET-FORTIGATE-MIB::fgIpsIntrusionsDetected
                     num_oid: '.1.3.6.1.4.1.12356.101.9.2.1.1.1.{{ $index }}'
                     descr: '{{ FORTINET-FORTIGATE-MIB::fgVdEntName }} IPS Intrusions Detected'
@@ -323,7 +323,7 @@ modules:
                     index: 'fgIpsIntrusionsDetected.{{ $index }}'
                     rrd_type: COUNTER
                 -
-                    oid: FORTINET-FORTIGATE-MIB::fgIpsStatsTable
+                    table: FORTINET-FORTIGATE-MIB::fgIpsStatsTable
                     value: FORTINET-FORTIGATE-MIB::fgIpsIntrusionsBlocked
                     num_oid: '.1.3.6.1.4.1.12356.101.9.2.1.1.2.{{ $index }}'
                     descr: '{{ FORTINET-FORTIGATE-MIB::fgVdEntName }} IPS Intrusions Blocked'
@@ -331,7 +331,7 @@ modules:
                     index: 'fgIpsIntrusionsBlocked.{{ $index }}'
                     rrd_type: COUNTER
                 -
-                    oid: FORTINET-FORTIGATE-MIB::fgIpsStatsTable
+                    table: FORTINET-FORTIGATE-MIB::fgIpsStatsTable
                     value: FORTINET-FORTIGATE-MIB::fgIpsCritSevDetections
                     num_oid: '.1.3.6.1.4.1.12356.101.9.2.1.1.3.{{ $index }}'
                     descr: '{{ FORTINET-FORTIGATE-MIB::fgVdEntName }} IPS Severity Critical Detected'
@@ -339,7 +339,7 @@ modules:
                     index: 'fgIpsCritSevDetections.{{ $index }}'
                     rrd_type: COUNTER
                 -
-                    oid: FORTINET-FORTIGATE-MIB::fgIpsStatsTable
+                    table: FORTINET-FORTIGATE-MIB::fgIpsStatsTable
                     value: FORTINET-FORTIGATE-MIB::fgIpsHighSevDetections
                     num_oid: '.1.3.6.1.4.1.12356.101.9.2.1.1.4.{{ $index }}'
                     descr: '{{ FORTINET-FORTIGATE-MIB::fgVdEntName }} IPS Severity High Detected'
@@ -347,7 +347,7 @@ modules:
                     index: 'fgIpsHighSevDetections.{{ $index }}'
                     rrd_type: COUNTER
                 -
-                    oid: FORTINET-FORTIGATE-MIB::fgIpsStatsTable
+                    table: FORTINET-FORTIGATE-MIB::fgIpsStatsTable
                     value: FORTINET-FORTIGATE-MIB::fgIpsMedSevDetections
                     num_oid: '.1.3.6.1.4.1.12356.101.9.2.1.1.5.{{ $index }}'
                     descr: '{{ FORTINET-FORTIGATE-MIB::fgVdEntName }} IPS Severity Medium Detected'
@@ -355,7 +355,7 @@ modules:
                     index: 'fgIpsMedSevDetections.{{ $index }}'
                     rrd_type: COUNTER
                 -
-                    oid: FORTINET-FORTIGATE-MIB::fgIpsStatsTable
+                    table: FORTINET-FORTIGATE-MIB::fgIpsStatsTable
                     value: FORTINET-FORTIGATE-MIB::fgIpsLowSevDetections
                     num_oid: '.1.3.6.1.4.1.12356.101.9.2.1.1.6.{{ $index }}'
                     descr: '{{ FORTINET-FORTIGATE-MIB::fgVdEntName }} IPS Severity Low Detected'
@@ -363,7 +363,7 @@ modules:
                     index: 'fgIpsLowSevDetections.{{ $index }}'
                     rrd_type: COUNTER
                 -
-                    oid: FORTINET-FORTIGATE-MIB::fgIpsStatsTable
+                    table: FORTINET-FORTIGATE-MIB::fgIpsStatsTable
                     value: FORTINET-FORTIGATE-MIB::fgIpsInfoSevDetections
                     num_oid: '.1.3.6.1.4.1.12356.101.9.2.1.1.7.{{ $index }}'
                     descr: '{{ FORTINET-FORTIGATE-MIB::fgVdEntName }} IPS Severity Informational Detected'
@@ -371,7 +371,7 @@ modules:
                     index: 'fgIpsInfoSevDetections.{{ $index }}'
                     rrd_type: COUNTER
                 -
-                    oid: FORTINET-FORTIGATE-MIB::fgIpsStatsTable
+                    table: FORTINET-FORTIGATE-MIB::fgIpsStatsTable
                     value: FORTINET-FORTIGATE-MIB::fgIpsSignatureDetections
                     num_oid: '.1.3.6.1.4.1.12356.101.9.2.1.1.8.{{ $index }}'
                     descr: '{{ FORTINET-FORTIGATE-MIB::fgVdEntName }} IPS Signature Detected'
@@ -379,7 +379,7 @@ modules:
                     index: 'fgIpsSignatureDetections.{{ $index }}'
                     rrd_type: COUNTER
                 -
-                    oid: FORTINET-FORTIGATE-MIB::fgIpsStatsTable
+                    table: FORTINET-FORTIGATE-MIB::fgIpsStatsTable
                     value: FORTINET-FORTIGATE-MIB::fgIpsAnomalyDetections
                     num_oid: '.1.3.6.1.4.1.12356.101.9.2.1.1.9.{{ $index }}'
                     descr: '{{ FORTINET-FORTIGATE-MIB::fgVdEntName }} IPS Anomaly Detected'
@@ -390,7 +390,7 @@ modules:
         percent:
             data:
                 -
-                    oid: FORTINET-FORTIGATE-MIB::fgDhcpTable
+                    table: FORTINET-FORTIGATE-MIB::fgDhcpTable
                     value: FORTINET-FORTIGATE-MIB::fgDhcpLeaseUsage
                     num_oid: '.1.3.6.1.4.1.12356.101.23.2.1.1.2.{{ $index }}'
                     descr: '{{ FORTINET-FORTIGATE-MIB::fgVdEntName:0 }} Server ID {{ $subindex1 }} Pool Usage'
@@ -401,7 +401,7 @@ modules:
         signal:
             data:
                 -
-                    oid: FORTINET-FORTIGATE-MIB::fgSignalInfoTable
+                    table: FORTINET-FORTIGATE-MIB::fgSignalInfoTable
                     value: FORTINET-FORTIGATE-MIB::fgWcdmaRssi
                     num_oid: '.1.3.6.1.4.1.12356.101.19.3.1.9.{{ $index }}'
                     descr: 'LTE Modem WCDMA RSSI'
@@ -411,7 +411,7 @@ modules:
                     warn_limit: -40
                     high_limit: -30
                 -
-                    oid: FORTINET-FORTIGATE-MIB::fgSignalInfoTable
+                    table: FORTINET-FORTIGATE-MIB::fgSignalInfoTable
                     value: FORTINET-FORTIGATE-MIB::fgLteRssi
                     num_oid: '.1.3.6.1.4.1.12356.101.19.3.1.11.{{ $index }}'
                     descr: 'LTE Modem LTE RSSI'
@@ -424,7 +424,7 @@ modules:
                     # FortiOS serves fg5gSignalInfoTable one level deeper than the MIB
                     # defines it (.28.4.1.1.<column>.<modem> instead of .28.4.1.<column>.<modem>),
                     # so every value is parsed as fg5gSigMdmEntIndex.<column>.<modem>.
-                    oid: FORTINET-FORTIGATE-MIB::fg5gSignalInfoEntry
+                    table: FORTINET-FORTIGATE-MIB::fg5gSignalInfoEntry
                     value: FORTINET-FORTIGATE-MIB::fg5gSigMdmEntIndex
                     num_oid: '.1.3.6.1.4.1.12356.101.28.4.1.1.{{ $index }}'
                     descr: 'LTE RSSI'
@@ -437,7 +437,7 @@ modules:
                     skip_values:
                         - { oid: index, op: not_starts, value: '4.' }
                 -
-                    oid: FORTINET-FORTIGATE-MIB::fg5gSignalInfoEntry
+                    table: FORTINET-FORTIGATE-MIB::fg5gSignalInfoEntry
                     value: FORTINET-FORTIGATE-MIB::fg5gSigMdmEntIndex
                     num_oid: '.1.3.6.1.4.1.12356.101.28.4.1.1.{{ $index }}'
                     descr: 'LTE RSRQ'
@@ -450,7 +450,7 @@ modules:
                     skip_values:
                         - { oid: index, op: not_starts, value: '5.' }
                 -
-                    oid: FORTINET-FORTIGATE-MIB::fg5gSignalInfoEntry
+                    table: FORTINET-FORTIGATE-MIB::fg5gSignalInfoEntry
                     value: FORTINET-FORTIGATE-MIB::fg5gSigMdmEntIndex
                     num_oid: '.1.3.6.1.4.1.12356.101.28.4.1.1.{{ $index }}'
                     descr: 'LTE RSRP'
@@ -463,7 +463,7 @@ modules:
                     skip_values:
                         - { oid: index, op: not_starts, value: '6.' }
                 -
-                    oid: FORTINET-FORTIGATE-MIB::fg5gSignalInfoEntry
+                    table: FORTINET-FORTIGATE-MIB::fg5gSignalInfoEntry
                     value: FORTINET-FORTIGATE-MIB::fg5gSigMdmEntIndex
                     num_oid: '.1.3.6.1.4.1.12356.101.28.4.1.1.{{ $index }}'
                     descr: '5G RSRP'
@@ -478,7 +478,7 @@ modules:
         snr:
             data:
                 -
-                    oid: FORTINET-FORTIGATE-MIB::fg5gSignalInfoEntry
+                    table: FORTINET-FORTIGATE-MIB::fg5gSignalInfoEntry
                     value: FORTINET-FORTIGATE-MIB::fg5gSigMdmEntIndex
                     num_oid: '.1.3.6.1.4.1.12356.101.28.4.1.1.{{ $index }}'
                     descr: 'LTE SNR'
@@ -493,7 +493,7 @@ modules:
                     skip_values:
                         - { oid: index, op: not_starts, value: '7.' }
                 -
-                    oid: FORTINET-FORTIGATE-MIB::fg5gSignalInfoEntry
+                    table: FORTINET-FORTIGATE-MIB::fg5gSignalInfoEntry
                     value: FORTINET-FORTIGATE-MIB::fg5gSigMdmEntIndex
                     num_oid: '.1.3.6.1.4.1.12356.101.28.4.1.1.{{ $index }}'
                     descr: '5G SNR'
@@ -510,7 +510,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: FORTINET-FORTIGATE-MIB::fgHwSensors
+                    table: FORTINET-FORTIGATE-MIB::fgHwSensors
                     num_oid: '.1.3.6.1.4.1.12356.101.4.3.2.1.3.{{ $index }}'
                     index: 'fgHwSensorEntIndex.{{ $index }}'
                     descr: FORTINET-FORTIGATE-MIB::fgHwSensorEntName
@@ -527,7 +527,7 @@ modules:
         fanspeed:
             data:
                 -
-                    oid: FORTINET-FORTIGATE-MIB::fgHwSensors
+                    table: FORTINET-FORTIGATE-MIB::fgHwSensors
                     num_oid: '.1.3.6.1.4.1.12356.101.4.3.2.1.3.{{ $index }}'
                     index: 'fgHwSensorEntIndex.{{ $index }}'
                     descr: FORTINET-FORTIGATE-MIB::fgHwSensorEntName
@@ -548,7 +548,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: FORTINET-FORTIGATE-MIB::fgHwSensors
+                    table: FORTINET-FORTIGATE-MIB::fgHwSensors
                     num_oid: '.1.3.6.1.4.1.12356.101.4.3.2.1.3.{{ $index }}'
                     index: 'fgHwSensorEntIndex.{{ $index }}'
                     descr: FORTINET-FORTIGATE-MIB::fgHwSensorEntName

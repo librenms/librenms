@@ -7,7 +7,7 @@ modules:
         state:
             data:
                 -
-                    oid: DRAGONWAVE-HORIZON-IDU-MIB::hzIduModemRxLossOfSignal
+                    table: DRAGONWAVE-HORIZON-IDU-MIB::hzIduModemRxLossOfSignal
                     index: 'hzIduModemRxLossOfSignal.{{ $index }}'
                     num_oid: '.1.3.6.1.4.1.7262.2.3.7.4.1.1.1.2.{{ $index }}'
                     state_name: hzIduModemRxLossOfSignal
@@ -16,7 +16,7 @@ modules:
                         - { value: 1, generic: 0, descr: 'No' }
                         - { value: 2, generic: 2, descr: 'Yes' }
                 -
-                    oid: DRAGONWAVE-HORIZON-IDU-MIB::hzIduEnetPort1EthernetLinkDown
+                    table: DRAGONWAVE-HORIZON-IDU-MIB::hzIduEnetPort1EthernetLinkDown
                     index: 'hzIduEnetPort1EthernetLinkDown.{{ $index }}'
                     num_oid: '.1.3.6.1.4.1.7262.2.3.7.3.1.9.{{ $index }}'
                     state_name: hzIduEnetPort1EthernetLinkDown
@@ -25,7 +25,7 @@ modules:
                         - { value: 1, generic: 0, descr: 'Up' }
                         - { value: 2, generic: 2, descr: 'Down' }
                 -
-                    oid: DRAGONWAVE-HORIZON-IDU-MIB::hzIduEnetPort2EthernetLinkDown
+                    table: DRAGONWAVE-HORIZON-IDU-MIB::hzIduEnetPort2EthernetLinkDown
                     index: 'hzIduEnetPort2EthernetLinkDown.{{ $index }}'
                     num_oid: '.1.3.6.1.4.1.7262.2.3.7.3.2.1.{{ $index }}'
                     state_name: hzIduEnetPort2EthernetLinkDown
@@ -34,7 +34,7 @@ modules:
                         - { value: 1, generic: 0, descr: 'Up' }
                         - { value: 2, generic: 2, descr: 'Down' }
                 -
-                    oid: DRAGONWAVE-HORIZON-IDU-MIB::hzIduModemModulationType
+                    table: DRAGONWAVE-HORIZON-IDU-MIB::hzIduModemModulationType
                     num_oid: '.1.3.6.1.4.1.7262.2.3.5.2.2.1.6.{{ $index }}'
                     state_name: hzIduModemModulationType
                     index: 'hzIduModemModulationType.{{ $index }}'
@@ -51,37 +51,37 @@ modules:
         count:
             data:
                 -
-                    oid: DRAGONWAVE-HORIZON-IDU-MIB::hzIduModemRxLossOfSignalCounts
+                    table: DRAGONWAVE-HORIZON-IDU-MIB::hzIduModemRxLossOfSignalCounts
                     index: 'hzIduModemRxLossOfSignalCounts.{{ $index }}'
                     num_oid: '.1.3.6.1.4.1.7262.2.3.7.4.1.1.1.3.{{ $index }}'
                     descr: 'Modem{{ $index }} Rx Loss of Signals'
                 -
-                    oid: DRAGONWAVE-HORIZON-IDU-MIB::hzIduEnetPort1EthernetLinkDownActivatedCounts
+                    table: DRAGONWAVE-HORIZON-IDU-MIB::hzIduEnetPort1EthernetLinkDownActivatedCounts
                     index: 'hzIduEnetPort1EthernetLinkDownActivatedCounts.{{ $index }}'
                     num_oid: '.1.3.6.1.4.1.7262.2.3.7.3.1.10.{{ $index }}'
                     descr: 'Enet Port1 Link Downs'
                 -
-                    oid: DRAGONWAVE-HORIZON-IDU-MIB::hzIduEnetPort2EthernetLinkDownActivatedCounts
+                    table: DRAGONWAVE-HORIZON-IDU-MIB::hzIduEnetPort2EthernetLinkDownActivatedCounts
                     index: 'hzIduEnetPort2EthernetLinkDownActivatedCounts.{{ $index }}'
                     num_oid: '.1.3.6.1.4.1.7262.2.3.7.3.2.2.{{ $index }}'
                     descr: 'Enet Port2 Link Downs'
                 -
-                    oid: DRAGONWAVE-HORIZON-IDU-MIB::hzIduEnetPort1RxFramesInErrors
+                    table: DRAGONWAVE-HORIZON-IDU-MIB::hzIduEnetPort1RxFramesInErrors
                     index: 'hzIduEnetPort1RxFramesInErrors.{{ $index }}'
                     num_oid: '.1.3.6.1.4.1.7262.2.3.4.1.4.5.{{ $index }}'
                     descr: 'Enet Port1 Input Error'
                 -
-                    oid: DRAGONWAVE-HORIZON-IDU-MIB::hzIduEnetPort1RxFramesCRCErrors
+                    table: DRAGONWAVE-HORIZON-IDU-MIB::hzIduEnetPort1RxFramesCRCErrors
                     index: 'hzIduEnetPort1RxFramesCRCErrors.{{ $index }}'
                     num_oid: '.1.3.6.1.4.1.7262.2.3.4.1.4.6.{{ $index }}'
                     descr: 'Enet Port1 CRC Error'
                 -
-                    oid: DRAGONWAVE-HORIZON-IDU-MIB::hzIduEnetPort2RxFramesInErrors
+                    table: DRAGONWAVE-HORIZON-IDU-MIB::hzIduEnetPort2RxFramesInErrors
                     index: 'hzIduEnetPort2RxFramesInErrors.{{ $index }}'
                     num_oid: '.1.3.6.1.4.1.7262.2.3.4.2.4.5.{{ $index }}'
                     descr: 'Enet Port2 Input Error'
                 -
-                    oid: DRAGONWAVE-HORIZON-IDU-MIB::hzIduEnetPort2RxFramesCrcErrors
+                    table: DRAGONWAVE-HORIZON-IDU-MIB::hzIduEnetPort2RxFramesCrcErrors
                     index: 'hzIduEnetPort2RxFramesCrcErrors.{{ $index }}'
                     num_oid: '.1.3.6.1.4.1.7262.2.3.4.2.4.6.{{ $index }}'
                     descr: 'Enet Port2 CRC Error'

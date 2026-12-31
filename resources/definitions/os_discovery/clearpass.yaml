@@ -6,7 +6,7 @@ modules:
   storage:
     data:
       -
-        oid: CPPM-MIB::cppmSystemTable
+        table: CPPM-MIB::cppmSystemTable
         descr: 'System Disk'
         size: CPPM-MIB::cppmSystemDiskSpaceTotal
         free: CPPM-MIB::cppmSystemDiskSpaceFree
@@ -16,7 +16,7 @@ modules:
   mempools:
     data:
       -
-        oid: CPPM-MIB::cppmSystemTable
+        table: CPPM-MIB::cppmSystemTable
         descr: 'System Memory'
         total: CPPM-MIB::cppmSystemMemoryTotal
         free: CPPM-MIB::cppmSystemMemoryFree

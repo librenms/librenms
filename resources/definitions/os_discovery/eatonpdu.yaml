@@ -36,7 +36,7 @@ modules:
         power:
             data:
                 -
-                    oid: EATON-EPDU-MIB::inputWatts
+                    table: EATON-EPDU-MIB::inputWatts
                     num_oid: '.1.3.6.1.4.1.534.6.6.7.3.4.1.4.{{ $index }}'
                     descr: 'Unit {{ $subindex0 }} Input Feed L1'
                     group: 'Unit {{ $subindex0 }}'
@@ -44,7 +44,7 @@ modules:
                     skip_values:
                         - { oid: EATON-EPDU-MIB::inputPowerMeasType, op: '!=', value: 1 }
                 -
-                    oid: EATON-EPDU-MIB::inputWatts
+                    table: EATON-EPDU-MIB::inputWatts
                     num_oid: '.1.3.6.1.4.1.534.6.6.7.3.4.1.4.{{ $index }}'
                     descr: 'Unit {{ $subindex0 }} Input Feed L2'
                     group: 'Unit {{ $subindex0 }}'
@@ -52,7 +52,7 @@ modules:
                     skip_values:
                         - { oid: EATON-EPDU-MIB::inputPowerMeasType, op: '!=', value: 2 }
                 -
-                    oid: EATON-EPDU-MIB::inputWatts
+                    table: EATON-EPDU-MIB::inputWatts
                     num_oid: '.1.3.6.1.4.1.534.6.6.7.3.4.1.4.{{ $index }}'
                     descr: 'Unit {{ $subindex0 }} Input Feed L3'
                     group: 'Unit {{ $subindex0 }}'
@@ -60,7 +60,7 @@ modules:
                     skip_values:
                         - { oid: EATON-EPDU-MIB::inputPowerMeasType, op: '!=', value: 3 }
                 -
-                    oid: EATON-EPDU-MIB::inputWatts
+                    table: EATON-EPDU-MIB::inputWatts
                     num_oid: '.1.3.6.1.4.1.534.6.6.7.3.4.1.4.{{ $index }}'
                     descr: 'Unit {{ $subindex0 }} Input Feed Total'
                     group: 'Unit {{ $subindex0 }}'
@@ -68,7 +68,7 @@ modules:
                     skip_values:
                         - { oid: EATON-EPDU-MIB::inputPowerMeasType, op: '!=', value: 4 }
                 -
-                    oid: EATON-EPDU-MIB::inputWatts
+                    table: EATON-EPDU-MIB::inputWatts
                     num_oid: '.1.3.6.1.4.1.534.6.6.7.3.4.1.4.{{ $index }}'
                     descr: 'Unit {{ $subindex0 }} Input {{ $subindex2 }}'
                     group: 'Unit {{ $subindex0 }}'
@@ -76,7 +76,7 @@ modules:
                     skip_values:
                         - { oid: EATON-EPDU-MIB::inputPowerMeasType, op: in_array, value: [1, 2, 3, 4] }
                 -
-                    oid: EATON-EPDU-MIB::outletWatts
+                    table: EATON-EPDU-MIB::outletWatts
                     num_oid: '.1.3.6.1.4.1.534.6.6.7.6.5.1.3.{{ $index }}'
                     descr: 'Unit {{ $subindex0 }} Outlet {{ EATON-EPDU-MIB::outletDesignator }}: {{ EATON-EPDU-MIB::outletName }}'
                     group: 'Unit {{ $subindex0 }}'
@@ -84,7 +84,7 @@ modules:
         current:
             data:
                 -
-                    oid: EATON-EPDU-MIB::inputCurrent
+                    table: EATON-EPDU-MIB::inputCurrent
                     num_oid: '.1.3.6.1.4.1.534.6.6.7.3.3.1.4.{{ $index }}'
                     divisor: 1000
                     descr: 'Unit {{ $subindex0 }} Input Feed {{ EATON-EPDU-MIB::inputPhaseDesignator }}'
@@ -93,7 +93,7 @@ modules:
                     high_limit: EATON-EPDU-MIB::inputCurrentThUpperCritical
                     warn_limit: EATON-EPDU-MIB::inputCurrentThUpperWarning
                 -
-                    oid: EATON-EPDU-MIB::groupCurrent
+                    table: EATON-EPDU-MIB::groupCurrent
                     num_oid: '.1.3.6.1.4.1.534.6.6.7.5.4.1.3.{{ $index }}'
                     divisor: 1000
                     descr: 'Unit {{ $subindex0 }} {{ EATON-EPDU-MIB::groupName }}'
@@ -102,7 +102,7 @@ modules:
                     high_limit: EATON-EPDU-MIB::groupCurrentThUpperCritical
                     warn_limit: EATON-EPDU-MIB::groupCurrentThUpperWarning
                 -
-                    oid: EATON-EPDU-MIB::outletCurrent
+                    table: EATON-EPDU-MIB::outletCurrent
                     num_oid: '.1.3.6.1.4.1.534.6.6.7.6.4.1.3.{{ $index }}'
                     divisor: 1000
                     descr: 'Unit {{ $subindex0 }} Outlet {{ EATON-EPDU-MIB::outletDesignator }}: {{ EATON-EPDU-MIB::outletName }}'
@@ -113,7 +113,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: EATON-EPDU-MIB::inputVoltage
+                    table: EATON-EPDU-MIB::inputVoltage
                     num_oid: '.1.3.6.1.4.1.534.6.6.7.3.2.1.3.{{ $index }}'
                     divisor: 1000
                     descr: 'Unit {{ $subindex0 }} Input Feed'
@@ -122,7 +122,7 @@ modules:
                     skip_values:
                         - { oid: EATON-EPDU-MIB::inputVoltageMeasType, op: '!=', value: 1 }
                 -
-                    oid: EATON-EPDU-MIB::inputVoltage
+                    table: EATON-EPDU-MIB::inputVoltage
                     num_oid: '.1.3.6.1.4.1.534.6.6.7.3.2.1.3.{{ $index }}'
                     divisor: 1000
                     descr: 'Unit {{ $subindex0 }} Input Feed L1-N'
@@ -131,7 +131,7 @@ modules:
                     skip_values:
                         - { oid: EATON-EPDU-MIB::inputVoltageMeasType, op: '!=', value: 2 }
                 -
-                    oid: EATON-EPDU-MIB::inputVoltage
+                    table: EATON-EPDU-MIB::inputVoltage
                     num_oid: '.1.3.6.1.4.1.534.6.6.7.3.2.1.3.{{ $index }}'
                     divisor: 1000
                     descr: 'Unit {{ $subindex0 }} Input Feed L2-N'
@@ -140,7 +140,7 @@ modules:
                     skip_values:
                         - { oid: EATON-EPDU-MIB::inputVoltageMeasType, op: '!=', value: 3 }
                 -
-                    oid: EATON-EPDU-MIB::inputVoltage
+                    table: EATON-EPDU-MIB::inputVoltage
                     num_oid: '.1.3.6.1.4.1.534.6.6.7.3.2.1.3.{{ $index }}'
                     divisor: 1000
                     descr: 'Unit {{ $subindex0 }} Input Feed L3-N'
@@ -149,7 +149,7 @@ modules:
                     skip_values:
                         - { oid: EATON-EPDU-MIB::inputVoltageMeasType, op: '!=', value: 4 }
                 -
-                    oid: EATON-EPDU-MIB::inputVoltage
+                    table: EATON-EPDU-MIB::inputVoltage
                     num_oid: '.1.3.6.1.4.1.534.6.6.7.3.2.1.3.{{ $index }}'
                     divisor: 1000
                     descr: 'Unit {{ $subindex0 }} Input Feed L1-L2'
@@ -158,7 +158,7 @@ modules:
                     skip_values:
                         - { oid: EATON-EPDU-MIB::inputVoltageMeasType, op: '!=', value: 5 }
                 -
-                    oid: EATON-EPDU-MIB::inputVoltage
+                    table: EATON-EPDU-MIB::inputVoltage
                     num_oid: '.1.3.6.1.4.1.534.6.6.7.3.2.1.3.{{ $index }}'
                     divisor: 1000
                     descr: 'Unit {{ $subindex0 }} Input Feed L2-L3'
@@ -167,7 +167,7 @@ modules:
                     skip_values:
                         - { oid: EATON-EPDU-MIB::inputVoltageMeasType, op: '!=', value: 6 }
                 -
-                    oid: EATON-EPDU-MIB::inputVoltage
+                    table: EATON-EPDU-MIB::inputVoltage
                     num_oid: '.1.3.6.1.4.1.534.6.6.7.3.2.1.3.{{ $index }}'
                     divisor: 1000
                     descr: 'Unit {{ $subindex0 }} Input Feed L3-L1'
@@ -176,7 +176,7 @@ modules:
                     skip_values:
                         - { oid: EATON-EPDU-MIB::inputVoltageMeasType, op: '!=', value: 7 }
                 -
-                    oid: EATON-EPDU-MIB::inputVoltage
+                    table: EATON-EPDU-MIB::inputVoltage
                     num_oid: '.1.3.6.1.4.1.534.6.6.7.3.2.1.3.{{ $index }}'
                     divisor: 1000
                     descr: 'Unit {{ $subindex0 }} Input {{ $subindex2 }}'
@@ -187,7 +187,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: EATON-EPDU-MIB::temperatureValue
+                    table: EATON-EPDU-MIB::temperatureValue
                     num_oid: '.1.3.6.1.4.1.534.6.6.7.7.1.1.4.{{ $index }}'
                     divisor: 10
                     descr: 'Unit {{ $subindex0 }} {{ EATON-EPDU-MIB::temperatureName }}'
@@ -197,7 +197,7 @@ modules:
                         - { oid: EATON-EPDU-MIB::temperatureProbeStatus, op: '!=', value: 1 }
                         - { oid: 'EATON-EPDU-MIB::temperatureScale:0', op: '!=', value: 0 }
                 -
-                    oid: EATON-EPDU-MIB::temperatureValue
+                    table: EATON-EPDU-MIB::temperatureValue
                     num_oid: '.1.3.6.1.4.1.534.6.6.7.7.1.1.4.{{ $index }}'
                     divisor: 10
                     user_func: fahrenheit_to_celsius
@@ -210,7 +210,7 @@ modules:
         humidity:
             data:
                 -
-                    oid: EATON-EPDU-MIB::humidityValue
+                    table: EATON-EPDU-MIB::humidityValue
                     num_oid: '.1.3.6.1.4.1.534.6.6.7.7.2.1.4.{{ $index }}'
                     divisor: 10
                     descr: 'Unit {{ $subindex0 }} {{ EATON-EPDU-MIB::humidityName }}'
@@ -221,7 +221,7 @@ modules:
         state:
             data:
                 -
-                    oid: EATON-EPDU-MIB::outletControlStatus
+                    table: EATON-EPDU-MIB::outletControlStatus
                     num_oid: '.1.3.6.1.4.1.534.6.6.7.6.6.1.2.{{ $index }}'
                     descr: 'Unit {{ $subindex0 }} Outlet {{ EATON-EPDU-MIB::outletDesignator }}: {{ EATON-EPDU-MIB::outletName }}'
                     group: 'Unit {{ $subindex0 }}'

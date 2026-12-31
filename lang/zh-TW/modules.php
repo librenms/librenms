@@ -36,6 +36,8 @@ return [
             'udpEcho' => 'UDP Ping',
             'UdpTimestamp' => 'UDP 時間戳記',
             'voip' => 'VoIP',
+            'TcpConnect' => 'TCP 連線',
+            'UdpEcho' => 'UDP Ping',
         ],
     ],
 ];

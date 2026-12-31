@@ -15,21 +15,21 @@ modules:
         count:
             data:
                 -
-                    oid: CM-FACILITY-MIB::f3GPSReceiverPortNumTrackingSatellites
+                    table: CM-FACILITY-MIB::f3GPSReceiverPortNumTrackingSatellites
                     value: CM-FACILITY-MIB::f3GPSReceiverPortNumTrackingSatellites
                     num_oid: '.1.3.6.1.4.1.2544.1.12.4.1.57.1.11.{{ $index }}'
                     descr: 'Current number of good/usable satellites'
                     group: GNSS
                     index: 'f3GPSReceiverPortNumTrackingSatellites.{{ $index }}'
                 -
-                    oid: F3-NTP-MIB::f3NtpClockStratumLevel
+                    table: F3-NTP-MIB::f3NtpClockStratumLevel
                     value: F3-NTP-MIB::f3NtpClockStratumLevel
                     num_oid: '.1.3.6.1.4.1.2544.1.12.47.1.1.1.6.{{ $index }}'
                     descr: 'Current stratum'
                     group: NTP
                     index: 'f3NtpClockStratumLevel.{{ $index }}'
                 -
-                    oid: F3-PTP-MIB::f3PtpSOOCEntry
+                    table: F3-PTP-MIB::f3PtpSOOCEntry
                     value: F3-PTP-MIB::f3PtpSOOCCurrentOffsetFromMaster
                     num_oid: '.1.3.6.1.4.1.2544.1.12.18.1.4.1.27.{{ $index }}'
                     group: PTP
@@ -41,7 +41,7 @@ modules:
                           op: '!='
                           value: 1
                 -
-                    oid: F3-PTP-MIB::f3PtpSOOCEntry
+                    table: F3-PTP-MIB::f3PtpSOOCEntry
                     value: F3-PTP-MIB::f3PtpSOOCRecentMeanPathDelay
                     num_oid: '.1.3.6.1.4.1.2544.1.12.18.1.4.1.32.{{ $index }}'
                     group: PTP
@@ -56,7 +56,7 @@ modules:
         state:
             data:
                 -
-                    oid: CM-ENTITY-MIB::psuOperationalState
+                    table: CM-ENTITY-MIB::psuOperationalState
                     value: CM-ENTITY-MIB::psuOperationalState
                     num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.4.1.4.{{ $index }}'
                     descr: 'PSU'
@@ -65,7 +65,7 @@ modules:
                         - { value: 1, descr: ok, generic: 0 }
                         - { value: 2, descr: nok, generic: 2 }
                 -
-                    oid: CM-SYSTEM-MIB::telnetEnabled
+                    table: CM-SYSTEM-MIB::telnetEnabled
                     value: CM-SYSTEM-MIB::telnetEnabled
                     num_oid: '.1.3.6.1.4.1.2544.1.12.2.1.3.1.{{ $index }}'
                     descr: 'Telnet'
@@ -75,7 +75,7 @@ modules:
                         - { value: 1, descr: enable, generic: 0 }
                         - { value: 2, descr: disable, generic: 3 }
                 -
-                    oid: CM-SYSTEM-MIB::sshEnabled
+                    table: CM-SYSTEM-MIB::sshEnabled
                     value: CM-SYSTEM-MIB::sshEnabled
                     num_oid: '.1.3.6.1.4.1.2544.1.12.2.1.3.2.{{ $index }}'
                     descr: 'SSH'
@@ -85,7 +85,7 @@ modules:
                         - { value: 1, descr: enable, generic: 0 }
                         - { value: 2, descr: disable, generic: 3 }
                 -
-                    oid: CM-SYSTEM-MIB::ftpEnabled
+                    table: CM-SYSTEM-MIB::ftpEnabled
                     value: CM-SYSTEM-MIB::ftpEnabled
                     num_oid: '.1.3.6.1.4.1.2544.1.12.2.1.3.3.{{ $index }}'
                     descr: 'FTP'
@@ -95,7 +95,7 @@ modules:
                         - { value: 1, descr: enable, generic: 0 }
                         - { value: 2, descr: disable, generic: 3 }
                 -
-                    oid: CM-SYSTEM-MIB::httpEnabled
+                    table: CM-SYSTEM-MIB::httpEnabled
                     value: CM-SYSTEM-MIB::httpEnabled
                     num_oid: '.1.3.6.1.4.1.2544.1.12.2.1.3.6.{{ $index }}'
                     descr: 'HTTP'
@@ -105,7 +105,7 @@ modules:
                         - { value: 1, descr: enable, generic: 0 }
                         - { value: 2, descr: disable, generic: 3 }
                 -
-                    oid: CM-SYSTEM-MIB::httpsEnabled
+                    table: CM-SYSTEM-MIB::httpsEnabled
                     value: CM-SYSTEM-MIB::httpsEnabled
                     num_oid: '.1.3.6.1.4.1.2544.1.12.2.1.3.7.{{ $index }}'
                     descr: 'HTTPS'
@@ -115,7 +115,7 @@ modules:
                         - { value: 1, descr: enable, generic: 0 }
                         - { value: 2, descr: disable, generic: 3 }
                 -
-                    oid: F3-SYNC-MIB::f3TimeClockOperationalState
+                    table: F3-SYNC-MIB::f3TimeClockOperationalState
                     value: F3-SYNC-MIB::f3TimeClockOperationalState
                     num_oid: '.1.3.6.1.4.1.2544.1.12.12.1.3.1.4.{{ $index }}'
                     descr: 'Clock Time state'
@@ -125,7 +125,7 @@ modules:
                         - { value: 1, descr: ok, generic: 0 }
                         - { value: 2, descr: nok, generic: 2 }
                 -
-                    oid: F3-SYNC-MIB::f3TimeClockClockMode
+                    table: F3-SYNC-MIB::f3TimeClockClockMode
                     value: F3-SYNC-MIB::f3TimeClockClockMode
                     num_oid: '.1.3.6.1.4.1.2544.1.12.12.1.3.1.7.{{ $index }}'
                     descr: 'Clock Time mode'
@@ -139,7 +139,7 @@ modules:
                         - { value: 5, descr: holdover, generic: 2 }
                         - { value: 6, descr: locked, generic: 0 }
                 -
-                    oid: CM-FACILITY-MIB::f3GPSReceiverPortOperationalState
+                    table: CM-FACILITY-MIB::f3GPSReceiverPortOperationalState
                     value: CM-FACILITY-MIB::f3GPSReceiverPortOperationalState
                     num_oid: '.1.3.6.1.4.1.2544.1.12.4.1.57.1.5.{{ $index }}'
                     group: GNSS
@@ -149,7 +149,7 @@ modules:
                         - { value: 1, descr: ok, generic: 0 }
                         - { value: 2, descr: nok, generic: 2 }
                 -
-                    oid: CM-FACILITY-MIB::f3GPSReceiverPortAntennaStatus
+                    table: CM-FACILITY-MIB::f3GPSReceiverPortAntennaStatus
                     value: CM-FACILITY-MIB::f3GPSReceiverPortAntennaStatus
                     num_oid: '.1.3.6.1.4.1.2544.1.12.4.1.57.1.9.{{ $index }}'
                     group: GNSS
@@ -161,7 +161,7 @@ modules:
                         - { value: 3, descr: normal, generic: 0 }
                         - { value: 4, descr: unavailable, generic: 3 }
                 -
-                    oid: F3-NTP-MIB::f3NtpClockOperationalState
+                    table: F3-NTP-MIB::f3NtpClockOperationalState
                     value: F3-NTP-MIB::f3NtpClockOperationalState
                     num_oid: '.1.3.6.1.4.1.2544.1.12.47.1.1.1.4.{{ $index }}'
                     group: TIME
@@ -171,7 +171,7 @@ modules:
                         - { value: 1, descr: ok, generic: 0 }
                         - { value: 2, descr: nok, generic: 2 }
                 -
-                    oid: F3-PTP-MIB::f3PtpMasterClockEntry
+                    table: F3-PTP-MIB::f3PtpMasterClockEntry
                     value: F3-PTP-MIB::f3PtpMasterClockOperationalState
                     num_oid: '.1.3.6.1.4.1.2544.1.12.18.1.12.1.4.{{ $index }}'
                     group: PTP
@@ -186,7 +186,7 @@ modules:
                         - { value: 1, descr: ok, generic: 0 }
                         - { value: 2, descr: nok, generic: 2 }
                 -
-                    oid: F3-PTP-MIB::f3PtpTSEntry
+                    table: F3-PTP-MIB::f3PtpTSEntry
                     value: F3-PTP-MIB::f3PtpTSOperationalState
                     num_oid: '.1.3.6.1.4.1.2544.1.12.18.1.3.1.4.{{ $index }}'
                     group: PTP
@@ -201,7 +201,7 @@ modules:
                         - { value: 1, descr: ok, generic: 0 }
                         - { value: 2, descr: nok, generic: 2 }
                 -
-                    oid: F3-PTP-MIB::f3PtpSOOCEntry
+                    table: F3-PTP-MIB::f3PtpSOOCEntry
                     value: F3-PTP-MIB::f3PtpSOOCOperationalState
                     num_oid: '.1.3.6.1.4.1.2544.1.12.18.1.4.1.5.{{ $index }}'
                     group: PTP
@@ -216,7 +216,7 @@ modules:
                         - { value: 1, descr: ok, generic: 0 }
                         - { value: 2, descr: nok, generic: 2 }
                 -
-                    oid: F3-PTP-MIB::f3PtpDynamicRemoteSlaveEntry
+                    table: F3-PTP-MIB::f3PtpDynamicRemoteSlaveEntry
                     value: F3-PTP-MIB::f3PtpDynamicRemoteSlaveOperationalState
                     num_oid: '.1.3.6.1.4.1.2544.1.12.18.1.16.1.4.{{ $index }}'
                     group: PTP

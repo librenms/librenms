@@ -3,7 +3,7 @@
 /**
  * LegacySensorDiscovery.php
  *
- * Run the per-OS sensor discovery includes that are not converted yet
+ * Run the per-OS sensor discovery includes that users may still have
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -29,6 +29,7 @@ namespace LibreNMS\OS\Traits;
 use App\Discovery\Sensor as SensorCollector;
 use App\Models\Sensor;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Log;
 use LibreNMS\Discovery\Yaml\YamlSnmpData;
 use LibreNMS\Discovery\Yaml\YamlSnmpFetcher;
 use LibreNMS\Enum\SensorType;
@@ -36,8 +37,8 @@ use LibreNMS\Exceptions\SnmpConnectionException;
 use LibreNMS\Util\Debug;
 
 /**
- * Temporary bridge while sensor discovery includes are converted to OS classes and yaml.
- * Remove it with includes/discovery/sensors and the legacy discover_sensor() function.
+ * Deprecated, support will be removed. LibreNMS no longer ships these includes,
+ * use YAML sensor discovery or #[DiscoversSensors] methods on the OS class instead.
  */
 trait LegacySensorDiscovery
 {
@@ -59,6 +60,10 @@ trait LegacySensorDiscovery
         $files = $this->legacySensorFiles($types);
         if (empty($files)) {
             return new Collection;
+        }
+
+        foreach ($files as $file) {
+            Log::warning("Legacy sensor include $file is deprecated and support will be removed, convert it to YAML or the PHP class of the OS: https://docs.librenms.org/Developing/os/Health-Information/");
         }
 
         include_once base_path('includes/functions.php');
@@ -103,6 +108,7 @@ trait LegacySensorDiscovery
         $file = base_path("includes/discovery/sensors/pre-cache/{$this->getName()}.inc.php");
 
         if ($this->legacyPreCacheData === null && is_file($file)) {
+            Log::warning("Legacy sensor include $file is deprecated and support will be removed, convert it to YAML or the PHP class of the OS: https://docs.librenms.org/Developing/os/Health-Information/");
             $os = $this;
             $device = $this->getDeviceArray();
             Debug::disableErrorReporting();

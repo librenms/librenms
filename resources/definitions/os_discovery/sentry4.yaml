@@ -21,13 +21,13 @@ modules:
         current:
             data:
                 -
-                    oid: Sentry4-MIB::st4LineCurrent
+                    table: Sentry4-MIB::st4LineCurrent
                     num_oid: '.1.3.6.1.4.1.1718.4.1.4.3.1.3.{{ $index }}'
                     index: 'st4LineCurrent.{{ $index }}'
                     descr: Line, {{ Sentry4-MIB::st4LineLabel }}, Current
                     divisor: 100
                 -
-                    oid: Sentry4-MIB::st4PhaseCurrent
+                    table: Sentry4-MIB::st4PhaseCurrent
                     num_oid: '.1.3.6.1.4.1.1718.4.1.5.3.1.6.{{ $index }}'
                     index: 'st4PhaseCurrent.{{ $index }}'
                     descr: Phase, {{ Sentry4-MIB::st4PhaseLabel }}, Current
@@ -35,7 +35,7 @@ modules:
         frequency:
             data:
                 -
-                    oid: Sentry4-MIB::st4InputCordFrequency
+                    table: Sentry4-MIB::st4InputCordFrequency
                     num_oid: '.1.3.6.1.4.1.1718.4.1.3.3.1.11.{{ $index }}'
                     index: 'st4InputCord.{{ $index }}'
                     descr: Line, {{ Sentry4-MIB::st4InputCordName }}, Frequency
@@ -43,19 +43,19 @@ modules:
         power:
             data:
                 -
-                    oid: Sentry4-MIB::st4InputCordActivePower
+                    table: Sentry4-MIB::st4InputCordActivePower
                     num_oid: '.1.3.6.1.4.1.1718.4.1.3.3.1.3.{{ $index }}'
                     index: 'st4InputCord.{{ $index }}'
                     descr: Cord, {{ Sentry4-MIB::st4InputCordName }}, Active Power
                 -
-                    oid: Sentry4-MIB::st4PhaseActivePower
+                    table: Sentry4-MIB::st4PhaseActivePower
                     num_oid: '.1.3.6.1.4.1.1718.4.1.5.3.1.8.{{ $index }}'
                     index: 'st4PhaseActivePower.{{ $index }}'
                     descr: Phase, {{ Sentry4-MIB::st4PhaseLabel }}, Active Power
         voltage:
             data:
                 -
-                    oid: Sentry4-MIB::st4PhaseVoltage
+                    table: Sentry4-MIB::st4PhaseVoltage
                     num_oid: '.1.3.6.1.4.1.1718.4.1.5.3.1.3.{{ $index }}'
                     index: 'st4PhaseVoltage.{{ $index }}'
                     descr: Phase, {{ Sentry4-MIB::st4PhaseLabel }}, Voltage
@@ -63,7 +63,7 @@ modules:
         percent:
             data:
                 -
-                    oid: Sentry4-MIB::st4InputCordOutOfBalance
+                    table: Sentry4-MIB::st4InputCordOutOfBalance
                     num_oid: '.1.3.6.1.4.1.1718.4.1.3.3.1.12.{{ $index }}'
                     index: 'st4InputCord.{{ $index }}'
                     descr: Cord, {{ Sentry4-MIB::st4InputCordName }}, Balance
@@ -71,7 +71,7 @@ modules:
         state:
             data:
                 -
-                    oid: Sentry4-MIB::st4UnitStatus
+                    table: Sentry4-MIB::st4UnitStatus
                     value: Sentry4-MIB::st4UnitStatus
                     num_oid: '.1.3.6.1.4.1.1718.4.1.2.3.1.1.{{ $index }}'
                     descr: Unit Status
@@ -101,7 +101,7 @@ modules:
                         - { descr: profileError, value: 22, generic: 2 }
                         - { descr: conflict, value: 23, generic: 2 }
                 -
-                    oid: Sentry4-MIB::st4InputCordState
+                    table: Sentry4-MIB::st4InputCordState
                     value: Sentry4-MIB::st4InputCordState
                     num_oid: '.1.3.6.1.4.1.1718.4.1.3.3.1.1.{{ $index }}'
                     descr: Input Cord State
@@ -112,7 +112,7 @@ modules:
                         - { descr: on, value: 1, generic: 0 }
                         - { descr: off, value: 2, generic: 3 }
                 -
-                    oid: Sentry4-MIB::st4InputCordStatus
+                    table: Sentry4-MIB::st4InputCordStatus
                     value: Sentry4-MIB::st4InputCordStatus
                     num_oid: '.1.3.6.1.4.1.1718.4.1.3.3.1.2.{{ $index }}'
                     descr: Input Cord Status
@@ -142,7 +142,7 @@ modules:
                         - { descr: profileError, value: 22, generic: 2 }
                         - { descr: conflict, value: 23, generic: 2 }
                 -
-                    oid: Sentry4-MIB::st4InputCordActivePowerStatus
+                    table: Sentry4-MIB::st4InputCordActivePowerStatus
                     value: Sentry4-MIB::st4InputCordActivePowerStatus
                     num_oid: '.1.3.6.1.4.1.1718.4.1.3.3.1.4.{{ $index }}'
                     descr: Input Cord Active Power Status
@@ -172,7 +172,7 @@ modules:
                         - { descr: profileError, value: 22, generic: 2 }
                         - { descr: conflict, value: 23, generic: 2 }
                 -
-                    oid: Sentry4-MIB::st4InputCordApparentPowerStatus
+                    table: Sentry4-MIB::st4InputCordApparentPowerStatus
                     value: Sentry4-MIB::st4InputCordApparentPowerStatus
                     num_oid: '.1.3.6.1.4.1.1718.4.1.3.3.1.6.{{ $index }}'
                     descr: Input Cord Apparent Power Status
@@ -202,7 +202,7 @@ modules:
                         - { descr: profileError, value: 22, generic: 2 }
                         - { descr: conflict, value: 23, generic: 2 }
                 -
-                    oid: Sentry4-MIB::st4InputCordPowerFactorStatus
+                    table: Sentry4-MIB::st4InputCordPowerFactorStatus
                     value: Sentry4-MIB::st4InputCordPowerFactorStatus
                     num_oid: '.1.3.6.1.4.1.1718.4.1.3.3.1.9.{{ $index }}'
                     descr: Input Cord Power Factor Status
@@ -232,7 +232,7 @@ modules:
                         - { descr: profileError, value: 22, generic: 2 }
                         - { descr: conflict, value: 23, generic: 2 }
                 -
-                    oid: Sentry4-MIB::st4InputCordOutOfBalanceStatus
+                    table: Sentry4-MIB::st4InputCordOutOfBalanceStatus
                     value: Sentry4-MIB::st4InputCordOutOfBalanceStatus
                     num_oid: '.1.3.6.1.4.1.1718.4.1.3.3.1.13.{{ $index }}'
                     descr: Input Out Of Balance Status
@@ -262,7 +262,7 @@ modules:
                         - { descr: profileError, value: 22, generic: 2 }
                         - { descr: conflict, value: 23, generic: 2 }
                 -
-                    oid: Sentry4-MIB::st4LineState
+                    table: Sentry4-MIB::st4LineState
                     value: Sentry4-MIB::st4LineState
                     num_oid: '.1.3.6.1.4.1.1718.4.1.4.3.1.1.{{ $index }}'
                     descr: Line {{ Sentry4-MIB::st4LineLabel }} State
@@ -273,7 +273,7 @@ modules:
                         - { descr: on, value: 1, generic: 0 }
                         - { descr: off, value: 2, generic: 3 }
                 -
-                    oid: Sentry4-MIB::st4LineStatus
+                    table: Sentry4-MIB::st4LineStatus
                     value: Sentry4-MIB::st4LineStatus
                     num_oid: '.1.3.6.1.4.1.1718.4.1.4.3.1.2.{{ $index }}'
                     descr: Line {{ Sentry4-MIB::st4LineLabel }} Status
@@ -303,7 +303,7 @@ modules:
                         - { descr: profileError, value: 22, generic: 2 }
                         - { descr: conflict, value: 23, generic: 2 }
                 -
-                    oid: Sentry4-MIB::st4PhaseState
+                    table: Sentry4-MIB::st4PhaseState
                     value: Sentry4-MIB::st4PhaseState
                     num_oid: '.1.3.6.1.4.1.1718.4.1.5.3.1.1.{{ $index }}'
                     descr: Phase {{ Sentry4-MIB::st4PhaseLabel }} State
@@ -314,7 +314,7 @@ modules:
                         - { descr: on, value: 1, generic: 0 }
                         - { descr: off, value: 2, generic: 3 }
                 -
-                    oid: Sentry4-MIB::st4PhaseStatus
+                    table: Sentry4-MIB::st4PhaseStatus
                     value: Sentry4-MIB::st4PhaseStatus
                     num_oid: '.1.3.6.1.4.1.1718.4.1.5.3.1.2.{{ $index }}'
                     descr: Phase {{ Sentry4-MIB::st4PhaseLabel }} Status
@@ -344,7 +344,7 @@ modules:
                         - { descr: profileError, value: 22, generic: 2 }
                         - { descr: conflict, value: 23, generic: 2 }
                 -
-                    oid: Sentry4-MIB::st4PhaseVoltageStatus
+                    table: Sentry4-MIB::st4PhaseVoltageStatus
                     value: Sentry4-MIB::st4PhaseVoltageStatus
                     num_oid: '.1.3.6.1.4.1.1718.4.1.5.3.1.4.{{ $index }}'
                     descr: Phase {{ Sentry4-MIB::st4PhaseLabel }} Voltage Status
@@ -374,7 +374,7 @@ modules:
                         - { descr: profileError, value: 22, generic: 2 }
                         - { descr: conflict, value: 23, generic: 2 }
                 -
-                    oid: Sentry4-MIB::st4PhasePowerFactorStatus
+                    table: Sentry4-MIB::st4PhasePowerFactorStatus
                     value: Sentry4-MIB::st4PhasePowerFactorStatus
                     num_oid: '.1.3.6.1.4.1.1718.4.1.5.3.1.11.{{ $index }}'
                     descr: Phase {{ Sentry4-MIB::st4PhaseLabel }} Power Factor Status
@@ -404,7 +404,7 @@ modules:
                         - { descr: profileError, value: 22, generic: 2 }
                         - { descr: conflict, value: 23, generic: 2 }
                 -
-                    oid: Sentry4-MIB::st4OcpStatus
+                    table: Sentry4-MIB::st4OcpStatus
                     value: Sentry4-MIB::st4OcpStatus
                     num_oid: '.1.3.6.1.4.1.1718.4.1.6.3.1.1.{{ $index }}'
                     descr: Over-current Protector {{ Sentry4-MIB::st4OcpLabel }} Status
@@ -434,7 +434,7 @@ modules:
                         - { descr: profileError, value: 22, generic: 2 }
                         - { descr: conflict, value: 23, generic: 2 }
                 -
-                    oid: Sentry4-MIB::st4BranchState
+                    table: Sentry4-MIB::st4BranchState
                     value: Sentry4-MIB::st4BranchState
                     num_oid: '.1.3.6.1.4.1.1718.4.1.7.3.1.1.{{ $index }}'
                     descr: Branch {{ Sentry4-MIB::st4OcpLabel }} State
@@ -445,7 +445,7 @@ modules:
                         - { descr: on, value: 1, generic: 0 }
                         - { descr: off, value: 2, generic: 3 }
                 -
-                    oid: Sentry4-MIB::st4BranchStatus
+                    table: Sentry4-MIB::st4BranchStatus
                     value: Sentry4-MIB::st4BranchStatus
                     num_oid: '.1.3.6.1.4.1.1718.4.1.7.3.1.2.{{ $index }}'
                     descr: Branch {{ Sentry4-MIB::st4OcpLabel }} Status
@@ -475,7 +475,7 @@ modules:
                         - { descr: profileError, value: 22, generic: 2 }
                         - { descr: conflict, value: 23, generic: 2 }
                 -
-                    oid: Sentry4-MIB::st4BranchCurrentStatus
+                    table: Sentry4-MIB::st4BranchCurrentStatus
                     value: Sentry4-MIB::st4BranchCurrentStatus
                     num_oid: '.1.3.6.1.4.1.1718.4.1.7.3.1.4.{{ $index }}'
                     descr: Branch Current {{ Sentry4-MIB::st4OcpLabel }} Status
@@ -509,7 +509,7 @@ modules:
                 skip_value_lt: 0
             data:
                 -
-                    oid: Sentry4-MIB::st4HumidSensorMonitorTable
+                    table: Sentry4-MIB::st4HumidSensorMonitorTable
                     value: Sentry4-MIB::st4HumidSensorValue
                     num_oid: '.1.3.6.1.4.1.1718.4.1.10.3.1.1.{{ $index }}'
                     index: 'st4HumidSensorValue.{{ $index }}'
@@ -523,7 +523,7 @@ modules:
                 skip_value_lt: -399
             data:
                 -
-                    oid: Sentry4-MIB::st4TempSensorMonitorTable
+                    table: Sentry4-MIB::st4TempSensorMonitorTable
                     value: Sentry4-MIB::st4TempSensorValue
                     num_oid: '.1.3.6.1.4.1.1718.4.1.9.3.1.1.{{ $index }}'
                     index: 'st4TempSensorValue{{ $index }}'
@@ -537,7 +537,7 @@ modules:
                     skip_values:
                         - { oid: Sentry4-MIB::st4TempSensorScale.0, op: '!=', value: 0 }
                 -
-                    oid: Sentry4-MIB::st4TempSensorMonitorTable
+                    table: Sentry4-MIB::st4TempSensorMonitorTable
                     value: Sentry4-MIB::st4TempSensorValue
                     num_oid: '.1.3.6.1.4.1.1718.4.1.9.3.1.1.{{ $index }}'
                     index: 'st4TempSensorValue{{ $index }}'

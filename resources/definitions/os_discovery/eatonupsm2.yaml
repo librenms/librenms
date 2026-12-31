@@ -11,7 +11,7 @@ modules:
         runtime:
             data:
                 -
-                    oid: XUPS-MIB::xupsBatteryLastReplacedDate
+                    table: XUPS-MIB::xupsBatteryLastReplacedDate
                     value: XUPS-MIB::xupsBatteryLastReplacedDate
                     num_oid: '.1.3.6.1.4.1.534.1.2.6.{{ $index }}'
                     descr: 'Last battery replacement'
@@ -20,13 +20,13 @@ modules:
         temperature:
             data:
                 -
-                    oid: XUPS-MIB::xupsEnvAmbientTemp
+                    table: XUPS-MIB::xupsEnvAmbientTemp
                     value: XUPS-MIB::xupsEnvAmbientTemp
                     num_oid: '.1.3.6.1.4.1.534.1.6.1.{{ $index }}'
                     descr: 'Ambient'
                     index: 'xupsEnvAmbientTemp.{{ $index }}'
                 -
-                    oid: EATON-EMP-MIB::xupsEnvRemoteTemp
+                    table: EATON-EMP-MIB::xupsEnvRemoteTemp
                     value: EATON-EMP-MIB::xupsEnvRemoteTemp
                     num_oid: '.1.3.6.1.4.1.534.1.6.5.{{ $index }}'
                     descr: 'Remote'
@@ -34,7 +34,7 @@ modules:
         humidity:
             data:
                 -
-                    oid: EATON-EMP-MIB::xupsEnvRemoteHumidity
+                    table: EATON-EMP-MIB::xupsEnvRemoteHumidity
                     value: EATON-EMP-MIB::xupsEnvRemoteHumidity
                     num_oid: '.1.3.6.1.4.1.534.1.6.6.{{ $index }}'
                     descr: 'Humidity'
@@ -42,7 +42,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: EATON-ATS2-MIB::ats2InputTable
+                    table: EATON-ATS2-MIB::ats2InputTable
                     value: EATON-ATS2-MIB::ats2InputVoltage
                     num_oid: '.1.3.6.1.4.1.534.10.2.2.2.1.2.{{ $index }}'
                     descr: 'ATS Source {{ $index }} Input'
@@ -56,7 +56,7 @@ modules:
         frequency:
             data:
                 -
-                    oid: EATON-ATS2-MIB::ats2InputTable
+                    table: EATON-ATS2-MIB::ats2InputTable
                     value: EATON-ATS2-MIB::ats2InputFrequency
                     num_oid: '.1.3.6.1.4.1.534.10.2.2.2.1.3.{{ $index }}'
                     descr: 'ATS Source {{ $index }} Input'
@@ -70,7 +70,7 @@ modules:
         state:
             data:
                 -
-                    oid: EATON-EMP-MIB::xupsContactState
+                    table: EATON-EMP-MIB::xupsContactState
                     value: EATON-EMP-MIB::xupsContactState
                     num_oid: '.1.3.6.1.4.1.534.1.6.8.1.3.{{ $index }}'
                     descr: 'Contact {{ $index }}'
@@ -80,7 +80,7 @@ modules:
                         - { value: 1, descr: open, generic: 2 }
                         - { value: 2, descr: closed, generic: 2 }
                 -
-                    oid: XUPS-MIB::xupsBatteryLowCapacity
+                    table: XUPS-MIB::xupsBatteryLowCapacity
                     value: XUPS-MIB::xupsBatteryLowCapacity
                     num_oid: '.1.3.6.1.4.1.534.1.2.10.{{ $index }}'
                     state_name: xupsBatteryLowCapacity
@@ -90,7 +90,7 @@ modules:
                         - { value: 1, descr: Yes, generic: 1 }
                         - { value: 2, descr: No, generic: 0 }
                 -
-                    oid: XUPS-MIB::xupsBatteryFailure
+                    table: XUPS-MIB::xupsBatteryFailure
                     value: XUPS-MIB::xupsBatteryFailure
                     num_oid: '.1.3.6.1.4.1.534.1.2.7.{{ $index }}'
                     descr: 'Battery Failure'
@@ -99,7 +99,7 @@ modules:
                         - { value: 1, descr: Yes, generic: 2 }
                         - { value: 2, descr: No, generic: 0 }
                 -
-                    oid: XUPS-MIB::xupsBatteryNotPresent
+                    table: XUPS-MIB::xupsBatteryNotPresent
                     value: XUPS-MIB::xupsBatteryNotPresent
                     num_oid: '.1.3.6.1.4.1.534.1.2.8.{{ $index }}'
                     descr: 'Battery Not Present'
@@ -108,7 +108,7 @@ modules:
                         - { value: 1, descr: Yes, generic: 2 }
                         - { value: 2, descr: No, generic: 0 }
                 -
-                    oid: XUPS-MIB::xupsBatteryAged
+                    table: XUPS-MIB::xupsBatteryAged
                     value: XUPS-MIB::xupsBatteryAged
                     num_oid: '.1.3.6.1.4.1.534.1.2.9.{{ $index }}'
                     descr: 'Battery Aged'
@@ -117,7 +117,7 @@ modules:
                         - { value: 1, descr: Yes, generic: 1 }
                         - { value: 2, descr: No, generic: 0 }
                 -
-                    oid: XUPS-MIB::xupsOutputStatus
+                    table: XUPS-MIB::xupsOutputStatus
                     value: XUPS-MIB::xupsOutputStatus
                     num_oid: '.1.3.6.1.4.1.534.1.4.10.{{ $index }}'
                     descr: 'Output Status'
@@ -127,7 +127,7 @@ modules:
                         - { value: 2, descr: notProtected, generic: 2 }
                         - { value: 3, descr: protected, generic: 0 }
                 -
-                    oid: XUPS-MIB::xupsRecepStatus
+                    table: XUPS-MIB::xupsRecepStatus
                     value: XUPS-MIB::xupsRecepStatus
                     num_oid: '.1.3.6.1.4.1.534.1.12.2.1.2.{{ $index }}'
                     descr: 'Outlet Group {{ $index }}'
@@ -142,7 +142,7 @@ modules:
                         - { value: 7, descr: failedClosed, generic: 2 }
                         - { value: 8, descr: failedOpen, generic: 2 }
                 -
-                    oid: EATON-ATS2-MIB::ats2OperationMode
+                    table: EATON-ATS2-MIB::ats2OperationMode
                     num_oid: '.1.3.6.1.4.1.534.10.2.2.4.{{ $index }}'
                     descr: 'ATS Operation Mode'
                     state_name: ats2OperationMode
@@ -161,7 +161,7 @@ modules:
                             op: not_starts
                             value: .1.3.6.1.4.1.534.10.2
                 -
-                    oid: EATON-ATS2-MIB::ats2InputStatusTable
+                    table: EATON-ATS2-MIB::ats2InputStatusTable
                     value: EATON-ATS2-MIB::ats2InputStatusGood
                     num_oid: '.1.3.6.1.4.1.534.10.2.3.2.1.3.{{ $index }}'
                     descr: 'ATS Source {{ $index }} Status'
@@ -178,7 +178,7 @@ modules:
                             op: not_starts
                             value: .1.3.6.1.4.1.534.10.2
                 -
-                    oid: EATON-ATS2-MIB::ats2StatusOutput
+                    table: EATON-ATS2-MIB::ats2StatusOutput
                     num_oid: '.1.3.6.1.4.1.534.10.2.3.3.2.{{ $index }}'
                     descr: 'ATS Output'
                     state_name: ats2StatusOutput
@@ -192,7 +192,7 @@ modules:
                             op: not_starts
                             value: .1.3.6.1.4.1.534.10.2
                 -
-                    oid: EATON-ATS2-MIB::ats2StatusOverload
+                    table: EATON-ATS2-MIB::ats2StatusOverload
                     num_oid: '.1.3.6.1.4.1.534.10.2.3.3.3.{{ $index }}'
                     descr: 'ATS Overload'
                     state_name: ats2StatusOverload
@@ -207,7 +207,7 @@ modules:
                             op: not_starts
                             value: .1.3.6.1.4.1.534.10.2
                 -
-                    oid: EATON-ATS2-MIB::ats2StatusOverTemperature
+                    table: EATON-ATS2-MIB::ats2StatusOverTemperature
                     num_oid: '.1.3.6.1.4.1.534.10.2.3.3.4.{{ $index }}'
                     descr: 'ATS Over Temperature'
                     state_name: ats2StatusOverTemperature
@@ -221,7 +221,7 @@ modules:
                             op: not_starts
                             value: .1.3.6.1.4.1.534.10.2
                 -
-                    oid: EATON-ATS2-MIB::ats2StatusInternalFailure
+                    table: EATON-ATS2-MIB::ats2StatusInternalFailure
                     num_oid: '.1.3.6.1.4.1.534.10.2.3.3.1.{{ $index }}'
                     descr: 'ATS Internal Failure'
                     state_name: ats2StatusInternalFailure

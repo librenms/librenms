@@ -5,7 +5,7 @@ modules:
         count:
             data:
                 -
-                    oid: WEBMON-EDGE-MATRIX-MIB::pSlot1Table
+                    table: WEBMON-EDGE-MATRIX-MIB::pSlot1Table
                     value: WEBMON-EDGE-MATRIX-MIB::pSlot1LiveRaw
                     num_oid: '.1.3.6.1.4.1.994.3.4.7.18.1.66.{{ $index }}'
                     descr: '{{ WEBMON-EDGE-MATRIX-MIB::pSlot1Description }}({{ WEBMON-EDGE-MATRIX-MIB::pSlot1Units }})'
@@ -21,7 +21,7 @@ modules:
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot1Units, op: '=', value: '' }
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot1LiveRaw, op: regex, value: '/^0$/' }
                 -
-                    oid: WEBMON-EDGE-MATRIX-MIB::pSlot1Table
+                    table: WEBMON-EDGE-MATRIX-MIB::pSlot1Table
                     value: WEBMON-EDGE-MATRIX-MIB::pSlot1LiveRaw
                     num_oid: '.1.3.6.1.4.1.994.3.4.7.18.1.66.{{ $index }}'
                     descr: '{{ WEBMON-EDGE-MATRIX-MIB::pSlot1Description }}'
@@ -37,7 +37,7 @@ modules:
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot1Units, op: '!=', value: '' }
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot1LiveRaw, op: regex, value: '/^0$/' }
                 -
-                    oid: WEBMON-EDGE-MATRIX-MIB::pSlot2Table
+                    table: WEBMON-EDGE-MATRIX-MIB::pSlot2Table
                     value: WEBMON-EDGE-MATRIX-MIB::pSlot2LiveRaw
                     num_oid: '.1.3.6.1.4.1.994.3.4.7.19.1.66.{{ $index }}'
                     descr: '{{ WEBMON-EDGE-MATRIX-MIB::pSlot2Description }}({{ WEBMON-EDGE-MATRIX-MIB::pSlot2Units }})'
@@ -53,7 +53,7 @@ modules:
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot2Units, op: '=', value: '' }
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot2LiveRaw, op: regex, value: '/^0$/' }
                 -
-                    oid: WEBMON-EDGE-MATRIX-MIB::pSlot2Table
+                    table: WEBMON-EDGE-MATRIX-MIB::pSlot2Table
                     value: WEBMON-EDGE-MATRIX-MIB::pSlot2LiveRaw
                     num_oid: '.1.3.6.1.4.1.994.3.4.7.19.1.66.{{ $index }}'
                     descr: '{{ WEBMON-EDGE-MATRIX-MIB::pSlot2Description }}'
@@ -69,7 +69,7 @@ modules:
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot2Units, op: '!=', value: '' }
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot2LiveRaw, op: regex, value: '/^0$/' }
                 -
-                    oid: WEBMON-EDGE-MATRIX-MIB::pSlot3Table
+                    table: WEBMON-EDGE-MATRIX-MIB::pSlot3Table
                     value: WEBMON-EDGE-MATRIX-MIB::pSlot3LiveRaw
                     num_oid: '.1.3.6.1.4.1.994.3.4.7.20.1.66.{{ $index }}'
                     descr: '{{ WEBMON-EDGE-MATRIX-MIB::pSlot3Description }}({{ WEBMON-EDGE-MATRIX-MIB::pSlot3Units }})'
@@ -85,7 +85,7 @@ modules:
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot3Units, op: '=', value: '' }
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot3LiveRaw, op: regex, value: '/^0$/' }
                 -
-                    oid: WEBMON-EDGE-MATRIX-MIB::pSlot3Table
+                    table: WEBMON-EDGE-MATRIX-MIB::pSlot3Table
                     value: WEBMON-EDGE-MATRIX-MIB::pSlot3LiveRaw
                     num_oid: '.1.3.6.1.4.1.994.3.4.7.20.1.66.{{ $index }}'
                     descr: '{{ WEBMON-EDGE-MATRIX-MIB::pSlot3Description }}'
@@ -101,7 +101,7 @@ modules:
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot3Units, op: '!=', value: '' }
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot3LiveRaw, op: regex, value: '/^0$/' }
                 -
-                    oid: WEBMON-EDGE-MATRIX-MIB::pSlot4Table
+                    table: WEBMON-EDGE-MATRIX-MIB::pSlot4Table
                     value: WEBMON-EDGE-MATRIX-MIB::pSlot4LiveRaw
                     num_oid: '.1.3.6.1.4.1.994.3.4.7.21.1.66.{{ $index }}'
                     descr: '{{ WEBMON-EDGE-MATRIX-MIB::pSlot4Description }}({{ WEBMON-EDGE-MATRIX-MIB::pSlot4Units }})'
@@ -117,7 +117,7 @@ modules:
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot4Units, op: '=', value: '' }
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot4LiveRaw, op: regex, value: '/^0$/' }
                 -
-                    oid: WEBMON-EDGE-MATRIX-MIB::pSlot4Table
+                    table: WEBMON-EDGE-MATRIX-MIB::pSlot4Table
                     value: WEBMON-EDGE-MATRIX-MIB::pSlot4LiveRaw
                     num_oid: '.1.3.6.1.4.1.994.3.4.7.21.1.66.{{ $index }}'
                     descr: '{{ WEBMON-EDGE-MATRIX-MIB::pSlot4Description }}'
@@ -133,7 +133,7 @@ modules:
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot4Units, op: '!=', value: '' }
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot4LiveRaw, op: regex, value: '/^0$/' }
                 -
-                    oid: WEBMON-EDGE-MATRIX-MIB::pSlot5Table
+                    table: WEBMON-EDGE-MATRIX-MIB::pSlot5Table
                     value: WEBMON-EDGE-MATRIX-MIB::pSlot5LiveRaw
                     num_oid: '.1.3.6.1.4.1.994.3.4.7.22.1.66.{{ $index }}'
                     descr: '{{ WEBMON-EDGE-MATRIX-MIB::pSlot5Description }}({{ WEBMON-EDGE-MATRIX-MIB::pSlot5Units }})'
@@ -149,7 +149,7 @@ modules:
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot5Units, op: '=', value: '' }
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot5LiveRaw, op: regex, value: '/^0$/' }
                 -
-                    oid: WEBMON-EDGE-MATRIX-MIB::pSlot5Table
+                    table: WEBMON-EDGE-MATRIX-MIB::pSlot5Table
                     value: WEBMON-EDGE-MATRIX-MIB::pSlot5LiveRaw
                     num_oid: '.1.3.6.1.4.1.994.3.4.7.22.1.66.{{ $index }}'
                     descr: '{{ WEBMON-EDGE-MATRIX-MIB::pSlot5Description }}'
@@ -165,7 +165,7 @@ modules:
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot5Units, op: '!=', value: '' }
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot5LiveRaw, op: regex, value: '/^0$/' }
                 -
-                    oid: WEBMON-EDGE-MATRIX-MIB::pSlot6Table
+                    table: WEBMON-EDGE-MATRIX-MIB::pSlot6Table
                     value: WEBMON-EDGE-MATRIX-MIB::pSlot6LiveRaw
                     num_oid: '.1.3.6.1.4.1.994.3.4.7.23.1.66.{{ $index }}'
                     descr: '{{ WEBMON-EDGE-MATRIX-MIB::pSlot6Description }}({{ WEBMON-EDGE-MATRIX-MIB::pSlot6Units }})'
@@ -181,7 +181,7 @@ modules:
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot6Units, op: '=', value: '' }
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot6LiveRaw, op: regex, value: '/^0$/' }
                 -
-                    oid: WEBMON-EDGE-MATRIX-MIB::pSlot6Table
+                    table: WEBMON-EDGE-MATRIX-MIB::pSlot6Table
                     value: WEBMON-EDGE-MATRIX-MIB::pSlot6LiveRaw
                     num_oid: '.1.3.6.1.4.1.994.3.4.7.23.1.66.{{ $index }}'
                     descr: '{{ WEBMON-EDGE-MATRIX-MIB::pSlot6Description }}'
@@ -197,7 +197,7 @@ modules:
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot6Units, op: '!=', value: '' }
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot6LiveRaw, op: regex, value: '/^0$/' }
                 -
-                    oid: WEBMON-EDGE-MATRIX-MIB::pOnboardSensorTable
+                    table: WEBMON-EDGE-MATRIX-MIB::pOnboardSensorTable
                     value: WEBMON-EDGE-MATRIX-MIB::pOnboardSensorLiveRaw
                     num_oid: '.1.3.6.1.4.1.994.3.4.7.6.1.66.{{ $index }}'
                     descr: '{{ WEBMON-EDGE-MATRIX-MIB::pOnboardSensorDescription }}({{ WEBMON-EDGE-MATRIX-MIB::pOnboardSensorUnits }})'
@@ -213,7 +213,7 @@ modules:
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pOnboardSensorUnits, op: '=', value: '' }
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pOnboardSensorLiveRaw, op: regex, value: '/^0$/' }
                 -
-                    oid: WEBMON-EDGE-MATRIX-MIB::pOnboardSensorTable
+                    table: WEBMON-EDGE-MATRIX-MIB::pOnboardSensorTable
                     value: WEBMON-EDGE-MATRIX-MIB::pOnboardSensorLiveRaw
                     num_oid: '.1.3.6.1.4.1.994.3.4.7.6.1.66.{{ $index }}'
                     descr: '{{ WEBMON-EDGE-MATRIX-MIB::pOnboardSensorDescription }}'
@@ -231,7 +231,7 @@ modules:
         humidity:
             data:
                 -
-                    oid: WEBMON-EDGE-MATRIX-MIB::pSlot1Table
+                    table: WEBMON-EDGE-MATRIX-MIB::pSlot1Table
                     value: WEBMON-EDGE-MATRIX-MIB::pSlot1LiveRaw
                     num_oid: '.1.3.6.1.4.1.994.3.4.7.18.1.66.{{ $index }}'
                     descr: WEBMON-EDGE-MATRIX-MIB::pSlot1Description
@@ -251,7 +251,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: WEBMON-EDGE-MATRIX-MIB::pSlot2Table
+                    table: WEBMON-EDGE-MATRIX-MIB::pSlot2Table
                     value: WEBMON-EDGE-MATRIX-MIB::pSlot2LiveRaw
                     num_oid: '.1.3.6.1.4.1.994.3.4.7.19.1.66.{{ $index }}'
                     descr: WEBMON-EDGE-MATRIX-MIB::pSlot2Description
@@ -271,7 +271,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: WEBMON-EDGE-MATRIX-MIB::pSlot3Table
+                    table: WEBMON-EDGE-MATRIX-MIB::pSlot3Table
                     value: WEBMON-EDGE-MATRIX-MIB::pSlot3LiveRaw
                     num_oid: '.1.3.6.1.4.1.994.3.4.7.20.1.66.{{ $index }}'
                     descr: WEBMON-EDGE-MATRIX-MIB::pSlot3Description
@@ -291,7 +291,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: WEBMON-EDGE-MATRIX-MIB::pSlot4Table
+                    table: WEBMON-EDGE-MATRIX-MIB::pSlot4Table
                     value: WEBMON-EDGE-MATRIX-MIB::pSlot4LiveRaw
                     num_oid: '.1.3.6.1.4.1.994.3.4.7.21.1.66.{{ $index }}'
                     descr: WEBMON-EDGE-MATRIX-MIB::pSlot4Description
@@ -311,7 +311,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: WEBMON-EDGE-MATRIX-MIB::pSlot5Table
+                    table: WEBMON-EDGE-MATRIX-MIB::pSlot5Table
                     value: WEBMON-EDGE-MATRIX-MIB::pSlot5LiveRaw
                     num_oid: '.1.3.6.1.4.1.994.3.4.7.22.1.66.{{ $index }}'
                     descr: WEBMON-EDGE-MATRIX-MIB::pSlot5Description
@@ -331,7 +331,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: WEBMON-EDGE-MATRIX-MIB::pSlot6Table
+                    table: WEBMON-EDGE-MATRIX-MIB::pSlot6Table
                     value: WEBMON-EDGE-MATRIX-MIB::pSlot6LiveRaw
                     num_oid: '.1.3.6.1.4.1.994.3.4.7.23.1.66.{{ $index }}'
                     descr: WEBMON-EDGE-MATRIX-MIB::pSlot6Description
@@ -351,7 +351,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: WEBMON-EDGE-MATRIX-MIB::pOnboardSensorTable
+                    table: WEBMON-EDGE-MATRIX-MIB::pOnboardSensorTable
                     value: WEBMON-EDGE-MATRIX-MIB::pOnboardSensorLiveRaw
                     num_oid: '.1.3.6.1.4.1.994.3.4.7.6.1.66.{{ $index }}'
                     descr: WEBMON-EDGE-MATRIX-MIB::pOnboardSensorDescription
@@ -373,7 +373,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: WEBMON-EDGE-MATRIX-MIB::pSlot1Table
+                    table: WEBMON-EDGE-MATRIX-MIB::pSlot1Table
                     value: WEBMON-EDGE-MATRIX-MIB::pSlot1LiveRaw
                     num_oid: '.1.3.6.1.4.1.994.3.4.7.18.1.66.{{ $index }}'
                     descr: '{{ WEBMON-EDGE-MATRIX-MIB::pSlot1Description }}'
@@ -388,7 +388,7 @@ modules:
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot1Units, op: '=', value: Fahrenheit }
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot1LiveRaw, op: regex, value: '/^0$/' }
                 -
-                    oid: WEBMON-EDGE-MATRIX-MIB::pSlot1Table
+                    table: WEBMON-EDGE-MATRIX-MIB::pSlot1Table
                     value: WEBMON-EDGE-MATRIX-MIB::pSlot1LiveRaw
                     num_oid: '.1.3.6.1.4.1.994.3.4.7.18.1.66.{{ $index }}'
                     descr: '{{ WEBMON-EDGE-MATRIX-MIB::pSlot1Description }}'
@@ -404,7 +404,7 @@ modules:
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot1Units, op: '!=', value: Fahrenheit }
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot1LiveRaw, op: regex, value: '/^0$/' }
                 -
-                    oid: WEBMON-EDGE-MATRIX-MIB::pSlot2Table
+                    table: WEBMON-EDGE-MATRIX-MIB::pSlot2Table
                     value: WEBMON-EDGE-MATRIX-MIB::pSlot2LiveRaw
                     num_oid: '.1.3.6.1.4.1.994.3.4.7.19.1.66.{{ $index }}'
                     descr: '{{ WEBMON-EDGE-MATRIX-MIB::pSlot2Description }}'
@@ -419,7 +419,7 @@ modules:
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot2Units, op: '=', value: Fahrenheit }
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot2LiveRaw, op: regex, value: '/^0$/' }
                 -
-                    oid: WEBMON-EDGE-MATRIX-MIB::pSlot2Table
+                    table: WEBMON-EDGE-MATRIX-MIB::pSlot2Table
                     value: WEBMON-EDGE-MATRIX-MIB::pSlot2LiveRaw
                     num_oid: '.1.3.6.1.4.1.994.3.4.7.19.1.66.{{ $index }}'
                     descr: '{{ WEBMON-EDGE-MATRIX-MIB::pSlot2Description }}'
@@ -435,7 +435,7 @@ modules:
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot2Units, op: '!=', value: Fahrenheit }
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot2LiveRaw, op: regex, value: '/^0$/' }
                 -
-                    oid: WEBMON-EDGE-MATRIX-MIB::pSlot3Table
+                    table: WEBMON-EDGE-MATRIX-MIB::pSlot3Table
                     value: WEBMON-EDGE-MATRIX-MIB::pSlot3LiveRaw
                     num_oid: '.1.3.6.1.4.1.994.3.4.7.20.1.66.{{ $index }}'
                     descr: '{{ WEBMON-EDGE-MATRIX-MIB::pSlot3Description }}'
@@ -450,7 +450,7 @@ modules:
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot3Units, op: '=', value: Fahrenheit }
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot3LiveRaw, op: regex, value: '/^0$/' }
                 -
-                    oid: WEBMON-EDGE-MATRIX-MIB::pSlot3Table
+                    table: WEBMON-EDGE-MATRIX-MIB::pSlot3Table
                     value: WEBMON-EDGE-MATRIX-MIB::pSlot3LiveRaw
                     num_oid: '.1.3.6.1.4.1.994.3.4.7.20.1.66.{{ $index }}'
                     descr: '{{ WEBMON-EDGE-MATRIX-MIB::pSlot3Description }}'
@@ -466,7 +466,7 @@ modules:
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot3Units, op: '!=', value: Fahrenheit }
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot3LiveRaw, op: regex, value: '/^0$/' }
                 -
-                    oid: WEBMON-EDGE-MATRIX-MIB::pSlot4Table
+                    table: WEBMON-EDGE-MATRIX-MIB::pSlot4Table
                     value: WEBMON-EDGE-MATRIX-MIB::pSlot4LiveRaw
                     num_oid: '.1.3.6.1.4.1.994.3.4.7.21.1.66.{{ $index }}'
                     descr: '{{ WEBMON-EDGE-MATRIX-MIB::pSlot4Description }}'
@@ -481,7 +481,7 @@ modules:
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot4Units, op: '=', value: Fahrenheit }
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot4LiveRaw, op: regex, value: '/^0$/' }
                 -
-                    oid: WEBMON-EDGE-MATRIX-MIB::pSlot4Table
+                    table: WEBMON-EDGE-MATRIX-MIB::pSlot4Table
                     value: WEBMON-EDGE-MATRIX-MIB::pSlot4LiveRaw
                     num_oid: '.1.3.6.1.4.1.994.3.4.7.21.1.66.{{ $index }}'
                     descr: '{{ WEBMON-EDGE-MATRIX-MIB::pSlot4Description }}'
@@ -497,7 +497,7 @@ modules:
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot4Units, op: '!=', value: Fahrenheit }
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot4LiveRaw, op: regex, value: '/^0$/' }
                 -
-                    oid: WEBMON-EDGE-MATRIX-MIB::pSlot5Table
+                    table: WEBMON-EDGE-MATRIX-MIB::pSlot5Table
                     value: WEBMON-EDGE-MATRIX-MIB::pSlot5LiveRaw
                     num_oid: '.1.3.6.1.4.1.994.3.4.7.22.1.66.{{ $index }}'
                     descr: '{{ WEBMON-EDGE-MATRIX-MIB::pSlot5Description }}'
@@ -512,7 +512,7 @@ modules:
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot5Units, op: '=', value: Fahrenheit }
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot5LiveRaw, op: regex, value: '/^0$/' }
                 -
-                    oid: WEBMON-EDGE-MATRIX-MIB::pSlot5Table
+                    table: WEBMON-EDGE-MATRIX-MIB::pSlot5Table
                     value: WEBMON-EDGE-MATRIX-MIB::pSlot5LiveRaw
                     num_oid: '.1.3.6.1.4.1.994.3.4.7.22.1.66.{{ $index }}'
                     descr: '{{ WEBMON-EDGE-MATRIX-MIB::pSlot5Description }}'
@@ -528,7 +528,7 @@ modules:
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot5Units, op: '!=', value: Fahrenheit }
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot5LiveRaw, op: regex, value: '/^0$/' }
                 -
-                    oid: WEBMON-EDGE-MATRIX-MIB::pSlot6Table
+                    table: WEBMON-EDGE-MATRIX-MIB::pSlot6Table
                     value: WEBMON-EDGE-MATRIX-MIB::pSlot6LiveRaw
                     num_oid: '.1.3.6.1.4.1.994.3.4.7.23.1.66.{{ $index }}'
                     descr: '{{ WEBMON-EDGE-MATRIX-MIB::pSlot6Description }}'
@@ -543,7 +543,7 @@ modules:
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot6Units, op: '=', value: Fahrenheit }
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot6LiveRaw, op: regex, value: '/^0$/' }
                 -
-                    oid: WEBMON-EDGE-MATRIX-MIB::pSlot6Table
+                    table: WEBMON-EDGE-MATRIX-MIB::pSlot6Table
                     value: WEBMON-EDGE-MATRIX-MIB::pSlot6LiveRaw
                     num_oid: '.1.3.6.1.4.1.994.3.4.7.23.1.66.{{ $index }}'
                     descr: '{{ WEBMON-EDGE-MATRIX-MIB::pSlot6Description }}'
@@ -559,7 +559,7 @@ modules:
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot6Units, op: '!=', value: Fahrenheit }
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pSlot6LiveRaw, op: regex, value: '/^0$/' }
                 -
-                    oid: WEBMON-EDGE-MATRIX-MIB::pOnboardSensorTable
+                    table: WEBMON-EDGE-MATRIX-MIB::pOnboardSensorTable
                     value: WEBMON-EDGE-MATRIX-MIB::pOnboardSensorLiveRaw
                     num_oid: '.1.3.6.1.4.1.994.3.4.7.6.1.66.{{ $index }}'
                     descr: '{{ WEBMON-EDGE-MATRIX-MIB::pOnboardSensorDescription }}'
@@ -574,7 +574,7 @@ modules:
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pOnboardSensorUnits, op: '=', value: Fahrenheit }
                         - { oid: WEBMON-EDGE-MATRIX-MIB::pOnboardSensorLiveRaw, op: regex, value: '/^0$/' }
                 -
-                    oid: WEBMON-EDGE-MATRIX-MIB::pOnboardSensorTable
+                    table: WEBMON-EDGE-MATRIX-MIB::pOnboardSensorTable
                     value: WEBMON-EDGE-MATRIX-MIB::pOnboardSensorLiveRaw
                     num_oid: '.1.3.6.1.4.1.994.3.4.7.6.1.66.{{ $index }}'
                     descr: '{{ WEBMON-EDGE-MATRIX-MIB::pOnboardSensorDescription }}'

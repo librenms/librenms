@@ -2,7 +2,7 @@ modules:
     mempools:
         data:
             -
-                oid: IES5206-MIB::memStatsTable
+                table: IES5206-MIB::memStatsTable
                 percent_used: IES5206-MIB::memStatsCurrent
                 descr: 'Memory {{ $index }}'
                 type: ies52xxM-mem
@@ -14,7 +14,7 @@ modules:
     processors:
         data:
             -
-                oid: IES5206-MIB::cpuStatsTable
+                table: IES5206-MIB::cpuStatsTable
                 value: IES5206-MIB::cpuStatsCurrent
                 num_oid: '.1.3.6.1.4.1.890.1.5.13.13.5.9.1.3.{{ $index }}'
                 descr: 'Processor {{ $index }}'
@@ -38,7 +38,7 @@ modules:
         state:
             data:
                 -
-                    oid: IES5206-MIB::slotModuleTable
+                    table: IES5206-MIB::slotModuleTable
                     value: IES5206-MIB::slotModuleStatus
                     num_oid: '.1.3.6.1.4.1.890.1.5.13.13.8.1.1.5.{{ $index }}'
                     descr: 'Slot {{ $index }} {{ IES5206-MIB::slotModuleDescr }}'
@@ -52,7 +52,7 @@ modules:
                         - { descr: standby, value: 4, generic: 3 }
                         - { descr: disable, value: 5, generic: 2 }
                 -
-                    oid: IES5206-MIB::slotModuleTable
+                    table: IES5206-MIB::slotModuleTable
                     value: IES5206-MIB::slotModuleAlarmStatus
                     num_oid: '.1.3.6.1.4.1.890.1.5.13.13.8.1.1.6.{{ $index }}'
                     descr: 'Slot {{ $index }} {{ IES5206-MIB::slotModuleDescr }}'
@@ -66,7 +66,7 @@ modules:
                 skip_values: 0
             data:
                 -
-                    oid: IES5206-MIB::geDdmiTable
+                    table: IES5206-MIB::geDdmiTable
                     value: IES5206-MIB::geDdmiTxPowerdBm
                     num_oid: '.1.3.6.1.4.1.890.1.5.13.13.4.4.1.128.{{ $index }}'
                     descr: '{{ IES5206-MIB::geDdmiVendorName }} {{ IES5206-MIB::geDdmiVendorPn }} Tx'
@@ -76,7 +76,7 @@ modules:
                     low_limit: IES5206-MIB::geDdmiTxPowerLowAlarmdBm
                     high_limit: IES5206-MIB::geDdmiTxPowerHighAlarmdBm
                 -
-                    oid: IES5206-MIB::geDdmiTable
+                    table: IES5206-MIB::geDdmiTable
                     value: IES5206-MIB::geDdmiRxPowerdBm
                     num_oid: '.1.3.6.1.4.1.890.1.5.13.13.4.4.1.21.{{ $index }}'
                     descr: '{{ IES5206-MIB::geDdmiVendorName }} {{ IES5206-MIB::geDdmiVendorPn }} Rx'
@@ -88,7 +88,7 @@ modules:
         fanspeed:
             data:
                 -
-                    oid: IES5206-MIB::fanStatsTable
+                    table: IES5206-MIB::fanStatsTable
                     value: IES5206-MIB::fanRpmCurValue
                     num_oid: '.1.3.6.1.4.1.890.1.5.13.13.5.4.1.1.{{ $index }}'
                     descr: IES5206-MIB::fanRpmDescr
@@ -97,7 +97,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: IES5206-MIB::temperatureStatsTable
+                    table: IES5206-MIB::temperatureStatsTable
                     value: IES5206-MIB::temperatureCurValue
                     num_oid: '.1.3.6.1.4.1.890.1.5.13.13.5.5.1.1.{{ $index }}'
                     descr: 'Slot {{ $index }} {{ IES5206-MIB::temperatureDescr }}'
@@ -106,7 +106,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: IES5206-MIB::voltageStatsTable
+                    table: IES5206-MIB::voltageStatsTable
                     value: IES5206-MIB::voltageCurValue
                     num_oid: '.1.3.6.1.4.1.890.1.5.13.13.5.6.1.1.{{ $index }}'
                     descr: 'Slot {{ $index }} {{ IES5206-MIB::voltageDescr }}'

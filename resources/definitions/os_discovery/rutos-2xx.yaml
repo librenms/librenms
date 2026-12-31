@@ -28,14 +28,14 @@ modules:
         temperature:
             data:
                 -
-                    oid: TELTONIKA-MIB::Temperature
+                    table: TELTONIKA-MIB::Temperature
                     num_oid: ".1.3.6.1.4.1.48690.2.9.{{ $index }}"
                     descr: Module Temp
                     group: Modem
                     index: "Temperature.{{ $index }}"
                     divisor: 10
                 -
-                    oid: TELTONIKA-RUT2-MIB::rut2MTemperature
+                    table: TELTONIKA-RUT2-MIB::rut2MTemperature
                     num_oid: ".1.3.6.1.4.1.48690.2.2.1.17.{{ $index }}"
                     descr: Modem Module Temp
                     group: Modem
@@ -44,7 +44,7 @@ modules:
         state:
             data:
                 -
-                    oid: TELTONIKA-MIB::SimState
+                    table: TELTONIKA-MIB::SimState
                     num_oid: ".1.3.6.1.4.1.48690.2.1.{{ $index }}"
                     descr: SIM State
                     group: Mobile
@@ -54,7 +54,7 @@ modules:
                         - { descr: not inserted, value: 1, generic: 2 }
                         - { descr: unknown, value: 2, generic: 3 }
                 -
-                    oid: TELTONIKA-MIB::PinState
+                    table: TELTONIKA-MIB::PinState
                     num_oid: ".1.3.6.1.4.1.48690.2.2.{{ $index }}"
                     descr: Pin State
                     group: Mobile
@@ -65,7 +65,7 @@ modules:
                         - { descr: READY, value: 2, generic: 0 }
                         - { descr: unknown, value: 3, generic: 3 }
                 -
-                    oid: TELTONIKA-MIB::NetState
+                    table: TELTONIKA-MIB::NetState
                     num_oid: ".1.3.6.1.4.1.48690.2.3.{{ $index }}"
                     descr: Mobile Net State
                     group: Mobile
@@ -77,7 +77,7 @@ modules:
                         - { descr: unknown, value: 3, generic: 3 }
                         - { descr: unregistered, value: 4, generic: 2 }
                 -
-                    oid: TELTONIKA-MIB::ConnectionState
+                    table: TELTONIKA-MIB::ConnectionState
                     num_oid: ".1.3.6.1.4.1.48690.2.7.{{ $index }}"
                     descr: "Connection State ({{ TELTONIKA-MIB::Operator }})"
                     group: Mobile
@@ -88,7 +88,7 @@ modules:
                         - { descr: not connected, value: 1, generic: 2 }
                         - { descr: disconnected, value: 2, generic: 2 }
                 -
-                    oid: TELTONIKA-MIB::ConnectionType
+                    table: TELTONIKA-MIB::ConnectionType
                     num_oid: ".1.3.6.1.4.1.48690.2.8.{{ $index }}"
                     descr: "Connection Type ({{ TELTONIKA-MIB::Operator }})"
                     group: Mobile
@@ -102,7 +102,7 @@ modules:
                         - { descr: WCDMA, value: 4, generic: 0 }
                         - { descr: unknown, value: 5, generic: 3 }
                 -
-                    oid: TELTONIKA-RUT2-MIB::rut2MSimState
+                    table: TELTONIKA-RUT2-MIB::rut2MSimState
                     num_oid: ".1.3.6.1.4.1.48690.2.2.1.9.{{ $index }}"
                     descr: SIM State
                     group: Mobile
@@ -113,7 +113,7 @@ modules:
                         - { descr: not inserted, value: 1, generic: 2 }
                         - { descr: unknown, value: 2, generic: 3 }
                 -
-                    oid: TELTONIKA-RUT2-MIB::rut2MPinState
+                    table: TELTONIKA-RUT2-MIB::rut2MPinState
                     num_oid: ".1.3.6.1.4.1.48690.2.2.1.10.{{ $index }}"
                     descr: SIM PIN State
                     group: Mobile
@@ -127,7 +127,7 @@ modules:
                         - { descr: SIM not inserted, value: 4, generic: 2 }
                         - { descr: OK, value: 5, generic: 0 }
                 -
-                    oid: TELTONIKA-RUT2-MIB::rut2MNetState
+                    table: TELTONIKA-RUT2-MIB::rut2MNetState
                     num_oid: ".1.3.6.1.4.1.48690.2.2.1.11.{{ $index }}"
                     descr: Mobile Net State
                     group: Mobile
@@ -143,7 +143,7 @@ modules:
                         - { descr: Denied, value: 6, generic: 2 }
                         - { descr: 'Registered, roaming', value: 7, generic: 2 }
                 -
-                    oid: TELTONIKA-RUT2-MIB::rut2MConnectionState
+                    table: TELTONIKA-RUT2-MIB::rut2MConnectionState
                     num_oid: ".1.3.6.1.4.1.48690.2.2.1.15.{{ $index }}"
                     descr: "Connection State ({{ TELTONIKA-RUT2-MIB::rut2MOperator }})"
                     group: Mobile
@@ -154,7 +154,7 @@ modules:
                         - { descr: Not connected, value: 1, generic: 2 }
                         - { descr: Disconnected, value: 2, generic: 2 }
                 -
-                    oid: TELTONIKA-RUT2-MIB::rut2MNetworkType
+                    table: TELTONIKA-RUT2-MIB::rut2MNetworkType
                     num_oid: ".1.3.6.1.4.1.48690.2.2.1.16.{{ $index }}"
                     descr: "Connection Type"
                     group: Mobile
@@ -200,7 +200,7 @@ modules:
                         - { descr: 4G_5G, value: 36, generic: 0 }
                         - { descr: LTE_NR5G, value: 37, generic: 0 }
                 -
-                    oid: TELTONIKA-RUT2-MIB::rut2IoInput
+                    table: TELTONIKA-RUT2-MIB::rut2IoInput
                     num_oid: ".1.3.6.1.4.1.48690.6.2.1.7.{{ $index }}"
                     descr: "I/O {{ $index }} Type"
                     group: Inputs/Outputs
@@ -210,7 +210,7 @@ modules:
                         - { descr: Digital Output, value: 0, generic: 0 }
                         - { descr: Digital Input, value: 1, generic: 0 }
                 -
-                    oid: TELTONIKA-RUT2-MIB::rut2IoStateNumeric
+                    table: TELTONIKA-RUT2-MIB::rut2IoStateNumeric
                     num_oid: ".1.3.6.1.4.1.48690.6.2.1.11.{{ $index }}"
                     descr: "I/O {{ $index }} State ({{ TELTONIKA-RUT2-MIB::rut2IoSystemName }})"
                     group: Inputs/Outputs
@@ -223,28 +223,28 @@ modules:
         signal:
             data:
                 -
-                    oid: TELTONIKA-MIB::Signal
+                    table: TELTONIKA-MIB::Signal
                     num_oid: ".1.3.6.1.4.1.48690.2.4.{{ $index }}"
                     entPhysicalIndex: "{{ $index }}"
                     descr: "Signal Level"
                     group: Mobile
                     index: "Signal.{{ $index }}"
                 -
-                    oid: TELTONIKA-RUT2-MIB::rut2MSignal
+                    table: TELTONIKA-RUT2-MIB::rut2MSignal
                     num_oid: ".1.3.6.1.4.1.48690.2.2.1.12.{{ $index }}"
                     entPhysicalIndex: "{{ $index }}"
                     descr: "Signal Level - RSSI"
                     group: Mobile
                     index: "rut2MSignal.{{ $index }}"
                 -
-                    oid: TELTONIKA-RUT2-MIB::rut2MRSRP
+                    table: TELTONIKA-RUT2-MIB::rut2MRSRP
                     num_oid: ".1.3.6.1.4.1.48690.2.2.1.20.{{ $index }}"
                     entPhysicalIndex: "{{ $index }}"
                     descr: "Signal Level - RSRP"
                     group: Mobile
                     index: "rut2MRSRP.{{ $index }}"
                 -
-                    oid: TELTONIKA-RUT2-MIB::rut2MRSRQ
+                    table: TELTONIKA-RUT2-MIB::rut2MRSRQ
                     num_oid: ".1.3.6.1.4.1.48690.2.2.1.21.{{ $index }}"
                     entPhysicalIndex: "{{ $index }}"
                     descr: "Signal Level - RSRQ"
@@ -253,7 +253,7 @@ modules:
         snr:
             data:
                 -
-                    oid: TELTONIKA-RUT2-MIB::rut2MSINR
+                    table: TELTONIKA-RUT2-MIB::rut2MSINR
                     num_oid: ".1.3.6.1.4.1.48690.2.2.1.19.{{ $index }}"
                     entPhysicalIndex: "{{ $index }}"
                     descr: "Signal Level - SINR"
@@ -262,7 +262,7 @@ modules:
         count:
             data:
                 -
-                    oid: TELTONIKA-MIB::SimSlot
+                    table: TELTONIKA-MIB::SimSlot
                     num_oid: ".1.3.6.1.4.1.48690.2.15.{{ $index }}"
                     descr: "Number of SIM Slots"
                     group: Mobile
@@ -270,7 +270,7 @@ modules:
         runtime:
             data:
                 -
-                    oid: TELTONIKA-MIB::ConnectionUptime
+                    table: TELTONIKA-MIB::ConnectionUptime
                     num_oid: ".1.3.6.1.4.1.48690.2.17.{{ $index }}"
                     descr: "Connection Uptime"
                     group: Mobile

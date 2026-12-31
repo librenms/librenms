@@ -6,19 +6,19 @@ modules:
         current:
             data:
                 -
-                    oid: ICT-PDU-MIB::outputTable
+                    table: ICT-PDU-MIB::outputTable
                     value: ICT-PDU-MIB::outputCurrent
                     num_oid: '.1.3.6.1.4.1.39145.10.8.1.3.{{ $index }}'
                     descr: "Output Current #{{ $count }} {{ ICT-PDU-MIB::outputName|trim('.') }}"
                 -
-                    oid: ICT-PDU-MIB::systemCurrent
+                    table: ICT-PDU-MIB::systemCurrent
                     num_oid: '.1.3.6.1.4.1.39145.10.7.{{ $index }}'
                     index: '7.{{ $index }}'
                     descr: 'System Current'
         state:
             data:
                 -
-                    oid: ICT-PDU-MIB::outputTable
+                    table: ICT-PDU-MIB::outputTable
                     value: ICT-PDU-MIB::outputFuseStatus
                     num_oid: '.1.3.6.1.4.1.39145.10.8.1.4.{{ $index }}'
                     descr: 'Fuse #{{ $count }}'
@@ -30,7 +30,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: ICT-PDU-MIB::systemVoltage
+                    table: ICT-PDU-MIB::systemVoltage
                     num_oid: '.1.3.6.1.4.1.39145.10.6.{{ $index }}'
                     descr: 'System Voltage'
                     skip_values: 0

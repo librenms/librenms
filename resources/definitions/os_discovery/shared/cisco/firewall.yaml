@@ -3,13 +3,13 @@ modules:
         count:
             data:
                 -
-                    oid: CISCO-FIREWALL-MIB::cfwConnectionStatValue.protoIp.currentInUse
+                    table: CISCO-FIREWALL-MIB::cfwConnectionStatValue.protoIp.currentInUse
                     value: CISCO-FIREWALL-MIB::cfwConnectionStatValue
                     num_oid: '.1.3.6.1.4.1.9.9.147.1.2.2.2.1.5.{{ $index }}'
                     descr: 'Current In Use Connections'
                     index: currentInUse
                 -
-                    oid: CISCO-FIREWALL-MIB::cfwConnectionStatValue.protoIp.high
+                    table: CISCO-FIREWALL-MIB::cfwConnectionStatValue.protoIp.high
                     value: CISCO-FIREWALL-MIB::cfwConnectionStatValue
                     num_oid: '.1.3.6.1.4.1.9.9.147.1.2.2.2.1.5.{{ $index }}'
                     descr: 'Highest Connections'
@@ -17,7 +17,7 @@ modules:
         state:
             data:
                 -
-                    oid: CISCO-FIREWALL-MIB::cfwHardwareStatusTable
+                    table: CISCO-FIREWALL-MIB::cfwHardwareStatusTable
                     value: CISCO-FIREWALL-MIB::cfwHardwareStatusValue
                     num_oid: '.1.3.6.1.4.1.9.9.147.1.2.1.1.1.3.{{ $index }}'
                     descr: '{{ CISCO-FIREWALL-MIB::cfwHardwareInformation }}'

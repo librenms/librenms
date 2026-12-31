@@ -7,7 +7,7 @@ modules:
         state:
             data:
                 -
-                    oid: DELL-MM-MIB-SMIv2::dmmGlobalSystemStatus
+                    table: DELL-MM-MIB-SMIv2::dmmGlobalSystemStatus
                     value: DELL-MM-MIB-SMIv2::dmmGlobalSystemStatus
                     num_oid: '.1.3.6.1.4.1.674.10892.6.2.1.{{ $index }}'
                     state_name: dmmGlobalSystemStatus
@@ -21,7 +21,7 @@ modules:
                         - { value: 5, descr: critical, generic: 2 }
                         - { value: 6, descr: nonRecoverable, generic: 2 }
                 -
-                    oid: DELL-MM-MIB-SMIv2::dmmIOMCurrStatus
+                    table: DELL-MM-MIB-SMIv2::dmmIOMCurrStatus
                     value: DELL-MM-MIB-SMIv2::dmmIOMCurrStatus
                     num_oid: '.1.3.6.1.4.1.674.10892.6.3.1.1.{{ $index }}'
                     descr: 'IOM Status'
@@ -35,7 +35,7 @@ modules:
                         - { value: 5, descr: critical, generic: 2 }
                         - { value: 6, descr: nonRecoverable, generic: 2 }
                 -
-                    oid: DELL-MM-MIB-SMIv2::dmmRedCurrStatus
+                    table: DELL-MM-MIB-SMIv2::dmmRedCurrStatus
                     value: DELL-MM-MIB-SMIv2::dmmRedCurrStatus
                     num_oid: '.1.3.6.1.4.1.674.10892.6.3.1.2.{{ $index }}'
                     descr: 'Redundancy Status'
@@ -49,7 +49,7 @@ modules:
                         - { value: 5, descr: critical, generic: 2 }
                         - { value: 6, descr: nonRecoverable, generic: 2 }
                 -
-                    oid: DELL-MM-MIB-SMIv2::dmmPowerCurrStatus
+                    table: DELL-MM-MIB-SMIv2::dmmPowerCurrStatus
                     value: DELL-MM-MIB-SMIv2::dmmPowerCurrStatus
                     num_oid: '.1.3.6.1.4.1.674.10892.6.3.1.3.{{ $index }}'
                     descr: 'Power Status'
@@ -63,7 +63,7 @@ modules:
                         - { value: 5, descr: critical, generic: 2 }
                         - { value: 6, descr: nonRecoverable, generic: 2 }
                 -
-                    oid: DELL-MM-MIB-SMIv2::dmmPSUTable
+                    table: DELL-MM-MIB-SMIv2::dmmPSUTable
                     value: DELL-MM-MIB-SMIv2::dmmPSUCurrStatus
                     num_oid: '.1.3.6.1.4.1.674.10892.6.4.2.1.8.{{ $index }}'
                     descr: 'Chassis {{ DELL-MM-MIB-SMIv2::dmmPSUChassisIndex }} PS-{{ DELL-MM-MIB-SMIv2::dmmPSUIndex }} Status'
@@ -76,7 +76,7 @@ modules:
                         - { value: 5, descr: critical, generic: 2 }
                         - { value: 6, descr: nonRecoverable, generic: 2 }
                 -
-                    oid: DELL-MM-MIB-SMIv2::dmmFanCurrStatus
+                    table: DELL-MM-MIB-SMIv2::dmmFanCurrStatus
                     value: DELL-MM-MIB-SMIv2::dmmFanCurrStatus
                     num_oid: '.1.3.6.1.4.1.674.10892.6.3.1.4.{{ $index }}'
                     descr: 'FAN Status'
@@ -90,7 +90,7 @@ modules:
                         - { value: 5, descr: critical, generic: 2 }
                         - { value: 6, descr: nonRecoverable, generic: 2 }
                 -
-                    oid: DELL-MM-MIB-SMIv2::dmmBladeCurrStatus
+                    table: DELL-MM-MIB-SMIv2::dmmBladeCurrStatus
                     value: DELL-MM-MIB-SMIv2::dmmBladeCurrStatus
                     num_oid: '.1.3.6.1.4.1.674.10892.6.3.1.5.{{ $index }}'
                     descr: 'Blade Status'
@@ -104,7 +104,7 @@ modules:
                         - { value: 5, descr: critical, generic: 2 }
                         - { value: 6, descr: nonRecoverable, generic: 2 }
                 -
-                    oid: DELL-MM-MIB-SMIv2::dmmTempCurrStatus
+                    table: DELL-MM-MIB-SMIv2::dmmTempCurrStatus
                     value: DELL-MM-MIB-SMIv2::dmmTempCurrStatus
                     num_oid: '.1.3.6.1.4.1.674.10892.6.3.1.6.{{ $index }}'
                     descr: 'Temperature Status'
@@ -118,7 +118,7 @@ modules:
                         - { value: 5, descr: critical, generic: 2 }
                         - { value: 6, descr: nonRecoverable, generic: 2 }
                 -
-                    oid: DELL-MM-MIB-SMIv2::dmmMMCurrStatus
+                    table: DELL-MM-MIB-SMIv2::dmmMMCurrStatus
                     value: DELL-MM-MIB-SMIv2::dmmMMCurrStatus
                     num_oid: '.1.3.6.1.4.1.674.10892.6.3.1.7.{{ $index }}'
                     descr: 'MM Status'
@@ -134,7 +134,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: DELL-MM-MIB-SMIv2::dmmChassisFrontPanelAmbientTemperature
+                    table: DELL-MM-MIB-SMIv2::dmmChassisFrontPanelAmbientTemperature
                     value: DELL-MM-MIB-SMIv2::dmmChassisFrontPanelAmbientTemperature
                     num_oid: '.1.3.6.1.4.1.674.10892.6.3.1.8.{{ $index }}'
                     index: 'dmmChassisFrontPanelAmbientTemperature.{{ $index }}'
@@ -142,25 +142,25 @@ modules:
         power:
             data:
                 -
-                    oid: DELL-MM-MIB-SMIv2::dmmPowerTable
+                    table: DELL-MM-MIB-SMIv2::dmmPowerTable
                     value: DELL-MM-MIB-SMIv2::dmmPowerIdlePower
                     num_oid: '.1.3.6.1.4.1.674.10892.6.4.1.1.2.{{ $index }}'
                     index: 'dmmPowerIdlePower.{{ $index }}'
                     descr: 'Chassis {{ DELL-MM-MIB-SMIv2::dmmPowerChassisIndex }} Idle Power'
                 -
-                    oid: DELL-MM-MIB-SMIv2::dmmPowerTable
+                    table: DELL-MM-MIB-SMIv2::dmmPowerTable
                     value: DELL-MM-MIB-SMIv2::dmmPowerWattsPeakUsage
                     num_oid: '.1.3.6.1.4.1.674.10892.6.4.1.1.5.{{ $index }}'
                     index: 'dmmPowerWattsPeakUsage.{{ $index }}'
                     descr: 'Chassis {{ DELL-MM-MIB-SMIv2::dmmPowerChassisIndex }} Peak Usage'
                 -
-                    oid: DELL-MM-MIB-SMIv2::dmmPowerTable
+                    table: DELL-MM-MIB-SMIv2::dmmPowerTable
                     value: DELL-MM-MIB-SMIv2::dmmPowerWattsMinUsage
                     num_oid: '.1.3.6.1.4.1.674.10892.6.4.1.1.7.{{ $index }}'
                     index: 'dmmPowerWattsMinUsage.{{ $index }}'
                     descr: 'Chassis {{ DELL-MM-MIB-SMIv2::dmmPowerChassisIndex }} Min Usage'
                 -
-                    oid: DELL-MM-MIB-SMIv2::dmmPowerTable
+                    table: DELL-MM-MIB-SMIv2::dmmPowerTable
                     value: DELL-MM-MIB-SMIv2::dmmPowerWattsReading
                     num_oid: '.1.3.6.1.4.1.674.10892.6.4.1.1.9.{{ $index }}'
                     index: 'dmmPowerWattsReading.{{ $index }}'
@@ -168,7 +168,7 @@ modules:
         power_consumed:
             data:
                 -
-                    oid: DELL-MM-MIB-SMIv2::dmmPowerTable
+                    table: DELL-MM-MIB-SMIv2::dmmPowerTable
                     value: DELL-MM-MIB-SMIv2::dmmPowerKWhCumulative
                     num_oid: '.1.3.6.1.4.1.674.10892.6.4.1.1.3.{{ $index }}'
                     index: 'dmmPowerKWhCumulative.{{ $index }}'
@@ -176,7 +176,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: DELL-MM-MIB-SMIv2::dmmPSUTable
+                    table: DELL-MM-MIB-SMIv2::dmmPSUTable
                     value: DELL-MM-MIB-SMIv2::dmmPSUVoltage
                     num_oid: '.1.3.6.1.4.1.674.10892.6.4.2.1.7.{{ $index }}'
                     descr: 'Chassis {{ DELL-MM-MIB-SMIv2::dmmPSUChassisIndex }} PS-{{ DELL-MM-MIB-SMIv2::dmmPSUIndex }}'

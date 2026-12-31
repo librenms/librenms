@@ -167,7 +167,7 @@ class YamlDiscoveryDefinition
      */
     protected function canSkipItem(array $row, int|string $index, array $yamlItem, array $yaml, YamlSnmpData $fetchedData): bool
     {
-        $value = $row[$yamlItem['value'] ?? $yamlItem['oid'] ?? ''] ?? null;
+        $value = $row[$yamlItem['value'] ?? $yamlItem['table'] ?? $yamlItem['oid'] ?? ''] ?? null;
 
         return YamlDiscovery::canSkipItem($value, $index, $yamlItem, $yaml, $fetchedData);
     }
@@ -186,7 +186,7 @@ class YamlDiscoveryDefinition
                 [$field_name, $column_name] = $field->getNumericNames();
 
                 if (call_user_func($field->should_poll, $this)) {
-                    $oidValue = $yaml[$field->key] ?? ($field->key === 'value' ? ($yaml['oid'] ?? null) : null);
+                    $oidValue = $yaml[$field->key] ?? ($field->key === 'value' ? ($yaml['table'] ?? $yaml['oid'] ?? null) : null);
 
                     if (isset($yaml[$field_name])) {
                         $num_oid = SimpleTemplate::parse($yaml[$field_name], ['index' => $index]);
@@ -200,7 +200,7 @@ class YamlDiscoveryDefinition
                             Log::debug("$field_name should be added to the discovery yaml to increase discovery performance");
                             try {
                                 // scalar textual oid already includes its instance suffix
-                                if (! isset($yaml['oid']) && YamlSnmpFetcher::isScalarOid($oidValue)) {
+                                if (! isset($yaml['table']) && ! isset($yaml['oid']) && YamlSnmpFetcher::isScalarOid($oidValue)) {
                                     $num_oid = Oid::of($oidValue)->toNumeric();
                                 } elseif (Oid::of((string) $index)->isNumeric()) {
                                     // if index is numeric, exclude it so we can cache the translation

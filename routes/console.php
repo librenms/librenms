@@ -40,7 +40,18 @@ Artisan::command('update', function (): void {
 // mark schedule working
 Schedule::call(function (): void {
     Cache::put('scheduler_working', now()->timestamp, now()->addMinutes(6));
-})->name('schedule operational check')->everyFiveMinutes();
+
+    // old oneshot unit ran under systemd with output to null; systemd-cron sets JOURNAL_STREAM and the new unit sets LIBRENMS_SCHEDULER
+    $legacy_timer = getenv('INVOCATION_ID') !== false
+        && getenv('JOURNAL_STREAM') === false
+        && getenv('LIBRENMS_SCHEDULER') === false;
+
+    if ($legacy_timer) {
+        Cache::put('scheduler_legacy_timer', true, now()->addMinutes(6));
+    } else {
+        Cache::forget('scheduler_legacy_timer');
+    }
+})->name('schedule operational check')->everyMinute();
 
 // only register when in use: any sub-minute event keeps schedule:run looping for the whole minute
 if (WorkerNode::inUse()) {

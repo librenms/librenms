@@ -6,7 +6,7 @@ modules:
         airflow:
             data:
                 -
-                    oid: NETBOTZV2-MIB::airFlowSensorTable
+                    table: NETBOTZV2-MIB::airFlowSensorTable
                     value: NETBOTZV2-MIB::airFlowSensorValue
                     divisor: 10
                     num_oid: '.1.3.6.1.4.1.5528.100.4.1.5.1.2.{{ $index }}'
@@ -16,7 +16,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: NETBOTZV2-MIB::dewPointSensorTable
+                    table: NETBOTZV2-MIB::dewPointSensorTable
                     value: NETBOTZV2-MIB::dewPointSensorValue
                     divisor: 10
                     num_oid: '.1.3.6.1.4.1.5528.100.4.1.3.1.2.{{ $index }}'
@@ -24,7 +24,7 @@ modules:
                     group: Dew Point
                     index: 'dewPointSensorValue.{{ $index }}'
                 -
-                    oid: NETBOTZV2-MIB::tempSensorTable
+                    table: NETBOTZV2-MIB::tempSensorTable
                     value: NETBOTZV2-MIB::tempSensorValueInt
                     num_oid: '.1.3.6.1.4.1.5528.100.4.1.1.1.8.{{ $index }}'
                     descr: NETBOTZV2-MIB::tempSensorLabel
@@ -32,7 +32,7 @@ modules:
         humidity:
             data:
                 -
-                    oid: NETBOTZV2-MIB::humiSensorTable
+                    table: NETBOTZV2-MIB::humiSensorTable
                     value: NETBOTZV2-MIB::humiSensorValue
                     num_oid: '.1.3.6.1.4.1.5528.100.4.1.2.1.8.{{ $index }}'
                     descr: NETBOTZV2-MIB::humiSensorLabel
@@ -40,7 +40,7 @@ modules:
         state:
             data:
                 -
-                    oid: NETBOTZV2-MIB::dryContactSensorTable
+                    table: NETBOTZV2-MIB::dryContactSensorTable
                     value: NETBOTZV2-MIB::dryContactSensorValue
                     num_oid: '.1.3.6.1.4.1.5528.100.4.2.1.1.2.{{ $index }}'
                     descr: NETBOTZV2-MIB::dryContactSensorLabel
@@ -52,7 +52,7 @@ modules:
                         - { descr: open, value: 0, generic: 0 }
                         - { descr: closed, value: 1, generic: 2 }
                 -
-                    oid: NETBOTZV2-MIB::doorSwitchSensorTable
+                    table: NETBOTZV2-MIB::doorSwitchSensorTable
                     value: NETBOTZV2-MIB::doorSwitchSensorValue
                     num_oid: '.1.3.6.1.4.1.5528.100.4.2.2.1.2.{{ $index }}'
                     descr: NETBOTZV2-MIB::doorSwitchSensorLabel
@@ -64,7 +64,7 @@ modules:
                         - { descr: open, value: 0, generic: 0 }
                         - { descr: closed, value: 1, generic: 2 }
                 -
-                    oid: NETBOTZV2-MIB::cameraMotionSensorTable
+                    table: NETBOTZV2-MIB::cameraMotionSensorTable
                     value: NETBOTZV2-MIB::cameraMotionSensorValue
                     num_oid: '.1.3.6.1.4.1.5528.100.4.2.3.1.2.{{ $index }}'
                     descr: NETBOTZV2-MIB::cameraMotionSensorLabel
@@ -76,7 +76,7 @@ modules:
                         - { descr: noMotion, value: 0, generic: 0 }
                         - { descr: motionDetected, value: 1, generic: 2 }
                 -
-                    oid: NETBOTZV2-MIB::otherStateSensorTable
+                    table: NETBOTZV2-MIB::otherStateSensorTable
                     value: NETBOTZV2-MIB::otherStateSensorErrorStatus
                     num_oid: '.1.3.6.1.4.1.5528.100.4.2.10.1.3.{{ $index }}'
                     descr: NETBOTZV2-MIB::otherStateSensorLabel

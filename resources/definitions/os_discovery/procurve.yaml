@@ -31,7 +31,7 @@ modules:
     processors:
         data:
             -
-                oid: STATISTICS-MIB::hpSwitchCpuStat
+                table: STATISTICS-MIB::hpSwitchCpuStat
                 num_oid: '.1.3.6.1.4.1.11.2.14.11.5.1.9.6.1.{{ $index }}'
                 type: procurve-fixed
     sensors:
@@ -45,13 +45,13 @@ modules:
         temperature:
             data:
                 -
-                    oid: POWERSUPPLY-MIB::hpicfPsTable
+                    table: POWERSUPPLY-MIB::hpicfPsTable
                     value: POWERSUPPLY-MIB::hpicfPsTemp
                     num_oid: '.1.3.6.1.4.1.11.2.14.11.5.1.55.1.1.1.4.{{ $index }}'
                     index: 'hpicfPsTemp.{{ $index }}'
                     descr: 'Power Supply #{{ $index }}'
                 -
-                    oid: HP-ICF-TRANSCEIVER-MIB::hpicfXcvrInfoTable
+                    table: HP-ICF-TRANSCEIVER-MIB::hpicfXcvrInfoTable
                     value: HP-ICF-TRANSCEIVER-MIB::hpicfXcvrTemp
                     num_oid: '.1.3.6.1.4.1.11.2.14.11.5.1.82.1.1.1.1.11.{{ $index }}'
                     index: 'temp-trans-{{ $index }}'
@@ -68,20 +68,20 @@ modules:
         power:
             data:
                 -
-                    oid: POWERSUPPLY-MIB::hpicfPsTable
+                    table: POWERSUPPLY-MIB::hpicfPsTable
                     value: POWERSUPPLY-MIB::hpicfPsWattageCur
                     num_oid: '.1.3.6.1.4.1.11.2.14.11.5.1.55.1.1.1.6.{{ $index }}'
                     index: 'hpicfPsWattageCur.{{ $index }}'
                     high_limit: POWERSUPPLY-MIB::hpicfPsWattageMax
                     descr: 'Power Supply #{{ $index }}'
                 -
-                    oid: HP-ICF-POE-MIB::hpicfPseFeaturesTable
+                    table: HP-ICF-POE-MIB::hpicfPseFeaturesTable
                     value: HP-ICF-POE-MIB::hpicfPseAvailablePower
                     num_oid: '.1.3.6.1.4.1.11.2.14.11.1.9.1.6.1.4.{{ $index }}'
                     index: 'hpicfPseAvailablePower.{{ $index }}'
                     descr: 'PoE Power Total'
                 -
-                    oid: HP-ICF-POE-MIB::hpicfPseFeaturesTable
+                    table: HP-ICF-POE-MIB::hpicfPseFeaturesTable
                     value: HP-ICF-POE-MIB::hpicfPseUsedPower
                     num_oid: '.1.3.6.1.4.1.11.2.14.11.1.9.1.6.1.5.{{ $index }}'
                     index: 'hpicfPseUsedPower.{{ $index }}'
@@ -95,7 +95,7 @@ modules:
         current:
             data:
                 -
-                    oid: HP-ICF-TRANSCEIVER-MIB::hpicfXcvrInfoTable
+                    table: HP-ICF-TRANSCEIVER-MIB::hpicfXcvrInfoTable
                     value: HP-ICF-TRANSCEIVER-MIB::hpicfXcvrBias
                     num_oid: '.1.3.6.1.4.1.11.2.14.11.5.1.82.1.1.1.1.13.{{ $index }}'
                     index: 'hpicfXcvrBias.{{ $index }}'
@@ -112,7 +112,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: HP-ICF-TRANSCEIVER-MIB::hpicfXcvrInfoTable
+                    table: HP-ICF-TRANSCEIVER-MIB::hpicfXcvrInfoTable
                     value: HP-ICF-TRANSCEIVER-MIB::hpicfXcvrVoltage
                     num_oid: '.1.3.6.1.4.1.11.2.14.11.5.1.82.1.1.1.1.12.{{ $index }}'
                     index: 'hpicfXcvrVoltage.{{ $index }}'
@@ -129,7 +129,7 @@ modules:
         state:
             data:
                 -
-                    oid: FAN-MIB::hpicfFanTable
+                    table: FAN-MIB::hpicfFanTable
                     value: FAN-MIB::hpicfFanState
                     num_oid: '.1.3.6.1.4.1.11.2.14.11.5.1.54.2.1.1.4.{{ $index }}'
                     descr: 'Fan #{{ $index }}'
@@ -143,7 +143,7 @@ modules:
                         - { descr: ok, value: 5, generic: 0 }
                         - { descr: maxstate, value: 6, generic: 3 }
                 -
-                    oid: POWERSUPPLY-MIB::hpicfPsTable
+                    table: POWERSUPPLY-MIB::hpicfPsTable
                     value: POWERSUPPLY-MIB::hpicfPsState
                     num_oid: '.1.3.6.1.4.1.11.2.14.11.5.1.55.1.1.1.2.{{ $index }}'
                     descr: 'Power Supply #{{ $index }}'
@@ -157,7 +157,7 @@ modules:
                         - { descr: psPermFailure, value: 5, generic: 2 }
                         - { descr: psMax, value: 6, generic: 3 }
                 -
-                    oid:  HP-STACK-MIB::hpStackConfig
+                    table:  HP-STACK-MIB::hpStackConfig
                     value: HP-STACK-MIB::hpStackOperStatus
                     num_oid: '.1.3.6.1.4.1.11.2.14.11.5.1.69.1.1.2.{{ $index }}'
                     descr: 'Stack State'
@@ -169,7 +169,7 @@ modules:
                         - { descr: unAvailable, value: 0, generic: 0 }
                         - { descr: fragmentActive, value: 4, generic: 2 }
                 -
-                    oid:  HP-STACK-MIB::hpStackConfig
+                    table:  HP-STACK-MIB::hpStackConfig
                     value: HP-STACK-MIB::hpStackTopology
                     num_oid: '.1.3.6.1.4.1.11.2.14.11.5.1.69.1.1.4.{{ $index }}'
                     descr: 'Stack Topology'
@@ -186,7 +186,7 @@ modules:
                         - { descr: mesh, value: 3, generic: 0 }
                         - { descr: partialMesh, value: 4, generic: 1 }
                 -
-                    oid: HP-STACK-MIB::hpStackMemberTable
+                    table: HP-STACK-MIB::hpStackMemberTable
                     value: HP-STACK-MIB::hpStackMemberState
                     num_oid: '.1.3.6.1.4.1.11.2.14.11.5.1.69.1.3.1.9.{{ $index }}'
                     descr: 'Stack Member State {{ $index }}'
@@ -206,7 +206,7 @@ modules:
                         - { descr: unknownState , value: 10, generic: 3 }
                         - { descr: standbyBooting , value: 11, generic: 3 }
                 -
-                    oid: ENTITY-STATE-MIB::entStateOper
+                    table: ENTITY-STATE-MIB::entStateOper
                     value: ENTITY-STATE-MIB::entStateOper
                     num_oid: '.1.3.6.1.2.1.131.1.1.1.3.{{ $index }}'
                     descr: '{{ ENTITY-MIB::entPhysicalName }} [{{ ENTITY-MIB::entPhysicalDescr }}]'
@@ -223,7 +223,7 @@ modules:
                             op: 'in_array'
                             value: ['', 5, 6, 7, 8, 10]
                 -
-                    oid: HP-ICF-CHASSIS::hpicfSensorTable
+                    table: HP-ICF-CHASSIS::hpicfSensorTable
                     value: HP-ICF-CHASSIS::hpicfSensorStatus
                     num_oid: '.1.3.6.1.4.1.11.2.14.11.1.2.6.1.4.{{ $index }}'
                     descr: '{{ HP-ICF-CHASSIS::hpicfSensorDescr }}'
@@ -241,7 +241,7 @@ modules:
                             op: '!='
                             value: HP-ICF-OID::icfPowerSupplySensor
                 -
-                    oid: HP-ICF-CHASSIS::hpicfSensorTable
+                    table: HP-ICF-CHASSIS::hpicfSensorTable
                     value: HP-ICF-CHASSIS::hpicfSensorStatus
                     num_oid: '.1.3.6.1.4.1.11.2.14.11.1.2.6.1.4.{{ $index }}'
                     descr: '{{ HP-ICF-CHASSIS::hpicfSensorDescr }}'
@@ -254,7 +254,7 @@ modules:
                             op: '!='
                             value: HP-ICF-OID::icfFanSensor
                 -
-                    oid: HP-ICF-CHASSIS::hpicfSensorTable
+                    table: HP-ICF-CHASSIS::hpicfSensorTable
                     value: HP-ICF-CHASSIS::hpicfSensorStatus
                     num_oid: '.1.3.6.1.4.1.11.2.14.11.1.2.6.1.4.{{ $index }}'
                     descr: '{{ HP-ICF-CHASSIS::hpicfSensorDescr }}'
@@ -267,7 +267,7 @@ modules:
                             op: '!='
                             value: HP-ICF-OID::icfTemperatureSensor
                 -
-                    oid: HP-ICF-CHASSIS::hpicfSensorTable
+                    table: HP-ICF-CHASSIS::hpicfSensorTable
                     value: HP-ICF-CHASSIS::hpicfSensorStatus
                     num_oid: '.1.3.6.1.4.1.11.2.14.11.1.2.6.1.4.{{ $index }}'
                     descr: '{{ HP-ICF-CHASSIS::hpicfSensorDescr }}'

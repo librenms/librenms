@@ -151,19 +151,80 @@ final class YamlSchemaTest extends TestCase
                 'value' => 'ACME-MIB::chassisTemp.0',
                 'descr' => 'Chassis Temperature',
             ],
-            'missing both oid and value' => [
+            'missing both table and value' => [
                 'num_oid' => '.1.3.6.1.4.1.99999.3.2.0',
-                'descr' => 'Missing Oid',
+                'descr' => 'Missing Table',
             ],
             'table sensor with fixed num_oid instead of index template' => [
-                'oid' => 'ACME-MIB::tempTable',
+                'table' => 'ACME-MIB::tempTable',
                 'num_oid' => '.1.3.6.1.4.1.99999.3.2.0',
                 'descr' => 'Table Temp',
+            ],
+            'legacy oid key rejected on sensor' => [
+                'oid' => 'ACME-MIB::tempTable',
+                'num_oid' => '.1.3.6.1.4.1.99999.3.2.{{ $index }}',
+                'descr' => 'Legacy Oid Temp',
             ],
         ];
 
         foreach ($invalidCases as $label => $item) {
             $data = ['modules' => ['sensors' => ['temperature' => ['data' => [$item]]]]];
+            $this->assertNotNull(
+                $this->validateDataAgainstSchema($data, $label, $schemaFile, $validator),
+                "Expected schema validation to reject: $label"
+            );
+        }
+
+        $legacyModuleCases = [
+            'legacy oid key rejected on state sensor' => [
+                'modules' => [
+                    'sensors' => [
+                        'state' => [
+                            'data' => [[
+                                'oid' => 'ACME-MIB::psuTable',
+                                'num_oid' => '.1.3.6.1.4.1.99999.4.1.{{ $index }}',
+                                'descr' => 'PSU Status',
+                                'states' => [['value' => 1, 'descr' => 'ok', 'generic' => 0]],
+                            ]],
+                        ],
+                    ],
+                ],
+            ],
+            'legacy oid key rejected on processors' => [
+                'modules' => [
+                    'processors' => [
+                        'data' => [[
+                            'oid' => 'ACME-MIB::cpuTable',
+                            'num_oid' => '.1.3.6.1.4.1.99999.1.1.{{ $index }}',
+                        ]],
+                    ],
+                ],
+            ],
+            'legacy oid key rejected on mempools' => [
+                'modules' => [
+                    'mempools' => [
+                        'data' => [[
+                            'oid' => 'ACME-MIB::memTable',
+                            'used' => 'ACME-MIB::memUsed',
+                            'total' => 'ACME-MIB::memTotal',
+                        ]],
+                    ],
+                ],
+            ],
+            'legacy oid key rejected on storage' => [
+                'modules' => [
+                    'storage' => [
+                        'data' => [[
+                            'oid' => 'ACME-MIB::fsTable',
+                            'used' => 'ACME-MIB::fsUsed',
+                            'size' => 'ACME-MIB::fsSize',
+                        ]],
+                    ],
+                ],
+            ],
+        ];
+
+        foreach ($legacyModuleCases as $label => $data) {
             $this->assertNotNull(
                 $this->validateDataAgainstSchema($data, $label, $schemaFile, $validator),
                 "Expected schema validation to reject: $label"

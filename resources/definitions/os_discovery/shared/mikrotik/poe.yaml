@@ -3,7 +3,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: MIKROTIK-MIB::mtxrPOETable
+                    table: MIKROTIK-MIB::mtxrPOETable
                     value: MIKROTIK-MIB::mtxrPOEVoltage
                     num_oid: '.1.3.6.1.4.1.14988.1.1.15.1.1.4.{{ $index }}'
                     divisor: 10
@@ -15,7 +15,7 @@ modules:
         current:
             data:
                 -
-                    oid: MIKROTIK-MIB::mtxrPOETable
+                    table: MIKROTIK-MIB::mtxrPOETable
                     value: MIKROTIK-MIB::mtxrPOECurrent
                     num_oid: '.1.3.6.1.4.1.14988.1.1.15.1.1.5.{{ $index }}'
                     descr: '{{ MIKROTIK-MIB::mtxrPOEName }} POE'

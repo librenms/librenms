@@ -10,10 +10,10 @@ modules:
     processors:
         data:
             -
-                oid: PRVT-INTERWORKING-OS-MIB::cpuMonitoringUtilization
+                table: PRVT-INTERWORKING-OS-MIB::cpuMonitoringUtilization
                 num_oid: '.1.3.6.1.4.1.738.10.111.1.1.3.1.1.{{ $index }}'
             -
-                oid: PRVT-SYS-MON-MIB::prvtSysMonCurrentCpuUsage
+                table: PRVT-SYS-MON-MIB::prvtSysMonCurrentCpuUsage
                 num_oid: '.1.3.6.1.4.1.738.10.111.3.1.1.{{ $index }}'
     sensors:
         temperature:

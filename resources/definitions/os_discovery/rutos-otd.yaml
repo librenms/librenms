@@ -12,7 +12,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: TELTONIKA-OTD-MIB::mTemperature
+                    table: TELTONIKA-OTD-MIB::mTemperature
                     num_oid: ".1.3.6.1.4.1.48690.2.2.1.17.{{ $index }}"
                     descr: Modem Module Temp
                     group: Modem
@@ -23,7 +23,7 @@ modules:
         state:
             data:
                 -
-                    oid: TELTONIKA-OTD-MIB::mSimState
+                    table: TELTONIKA-OTD-MIB::mSimState
                     num_oid: ".1.3.6.1.4.1.48690.2.2.1.9.{{ $index }}"
                     descr: SIM State
                     group: Mobile
@@ -33,7 +33,7 @@ modules:
                         - { descr: not inserted, value: 1, generic: 2 }
                         - { descr: unknown, value: 2, generic: 3 }
                 -
-                    oid: TELTONIKA-OTD-MIB::mPinState
+                    table: TELTONIKA-OTD-MIB::mPinState
                     num_oid: ".1.3.6.1.4.1.48690.2.2.1.10.{{ $index }}"
                     descr: SIM PIN State
                     group: Mobile
@@ -55,7 +55,7 @@ modules:
                         - { descr: SIM busy, value: 13, generic: 1 }
                         - { descr: PUK, value: 14, generic: 1 }
                 -
-                    oid: TELTONIKA-OTD-MIB::mNetState
+                    table: TELTONIKA-OTD-MIB::mNetState
                     num_oid: ".1.3.6.1.4.1.48690.2.2.1.11.{{ $index }}"
                     descr: Mobile Net State
                     group: Mobile
@@ -72,7 +72,7 @@ modules:
                         - { descr: Not supported, value: 8, generic: 2 }
                         - { descr: 'Registered, emergency services only', value: 9, generic: 2 }
                 -
-                    oid: TELTONIKA-OTD-MIB::mConnectionState
+                    table: TELTONIKA-OTD-MIB::mConnectionState
                     num_oid: ".1.3.6.1.4.1.48690.2.2.1.15.{{ $index }}"
                     descr: "Connection State ({{ TELTONIKA-OTD-MIB::mOperator }})"
                     group: Mobile
@@ -83,7 +83,7 @@ modules:
                         - { descr: Not connected, value: 1, generic: 2 }
                         - { descr: Disconnected, value: 2, generic: 2 }
                 -
-                    oid: TELTONIKA-OTD-MIB::mNetworkType
+                    table: TELTONIKA-OTD-MIB::mNetworkType
                     num_oid: ".1.3.6.1.4.1.48690.2.2.1.16.{{ $index }}"
                     descr: "Connection Type"
                     group: Mobile
@@ -131,31 +131,31 @@ modules:
         count:
             data:
                 -
-                    oid: TELTONIKA-OTD-MIB::mReceived
+                    table: TELTONIKA-OTD-MIB::mReceived
                     num_oid: ".1.3.6.1.4.1.48690.2.2.1.23.{{ $index }}"
                     descr: "Mobile total bytes received"
                     group: Mobile
                     index: "mReceived.{{ $index }}"
                 -
-                    oid: TELTONIKA-OTD-MIB::mSent
+                    table: TELTONIKA-OTD-MIB::mSent
                     num_oid: ".1.3.6.1.4.1.48690.2.2.1.22.{{ $index }}"
                     descr: "Mobile total bytes sent"
                     group: Mobile
                     index: "mSent.{{ $index }}"
                 -
-                    oid: TELTONIKA-OTD-MIB::mCellID
+                    table: TELTONIKA-OTD-MIB::mCellID
                     num_oid: ".1.3.6.1.4.1.48690.2.2.1.18.{{ $index }}"
                     descr: "Cell ID"
                     group: Mobile
                     index: "mCellID.{{ $index }}"
                 -
-                    oid: TELTONIKA-OTD-MIB::mImei
+                    table: TELTONIKA-OTD-MIB::mImei
                     num_oid: ".1.3.6.1.4.1.48690.2.2.1.3.{{ $index }}"
                     descr: "IMEI"
                     group: Mobile
                     index: "mImei.{{ $index }}"
                 -
-                    oid: TELTONIKA-OTD-MIB::mIMSI
+                    table: TELTONIKA-OTD-MIB::mIMSI
                     num_oid: ".1.3.6.1.4.1.48690.2.2.1.8.{{ $index }}"
                     descr: "IMSI"
                     group: Mobile
@@ -163,7 +163,7 @@ modules:
         signal:
             data:
                 -
-                    oid: TELTONIKA-OTD-MIB::mSignal
+                    table: TELTONIKA-OTD-MIB::mSignal
                     num_oid: ".1.3.6.1.4.1.48690.2.2.1.12.{{ $index }}"
                     entPhysicalIndex: "{{ $index }}"
                     descr: "Signal Level - RSSI"
@@ -173,7 +173,7 @@ modules:
                     low_limit: -85
                     high_limit: 0
                 -
-                    oid: TELTONIKA-OTD-MIB::mRSRP
+                    table: TELTONIKA-OTD-MIB::mRSRP
                     num_oid: ".1.3.6.1.4.1.48690.2.2.1.20.{{ $index }}"
                     entPhysicalIndex: "{{ $index }}"
                     descr: "Signal Level - RSRP"
@@ -183,7 +183,7 @@ modules:
                     low_limit: -100
                     high_limit: 0
                 -
-                    oid: TELTONIKA-OTD-MIB::mRSRQ
+                    table: TELTONIKA-OTD-MIB::mRSRQ
                     num_oid: ".1.3.6.1.4.1.48690.2.2.1.21.{{ $index }}"
                     entPhysicalIndex: "{{ $index }}"
                     descr: "Signal Level - RSRQ"
@@ -195,7 +195,7 @@ modules:
         snr:
             data:
                 -
-                    oid: TELTONIKA-OTD-MIB::mSINR
+                    table: TELTONIKA-OTD-MIB::mSINR
                     num_oid: ".1.3.6.1.4.1.48690.2.2.1.19.{{ $index }}"
                     entPhysicalIndex: "{{ $index }}"
                     descr: "Signal Level - SINR"
@@ -207,7 +207,7 @@ modules:
         runtime:
             data:
                 -
-                    oid: TELTONIKA-OTD-MIB::connectionUptime
+                    table: TELTONIKA-OTD-MIB::connectionUptime
                     num_oid: ".1.3.6.1.4.1.48690.2.3.{{ $index }}"
                     descr: "Connection Uptime"
                     group: Mobile
