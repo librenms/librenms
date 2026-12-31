@@ -63,7 +63,6 @@ class SensorYamlDiscoveryDefinition extends YamlDiscoveryDefinition
         $this->valueField = new SensorValueField($type);
 
         $this->addField(new TemplateField('index', 'sensor_index'))
-            ->addField(new TemplateField('sensor_type', 'sensor_type'))
             ->addField(new YamlDiscoveryField('descr', 'sensor_descr', '', fn ($value): string => trim((string) $value)))
             ->addField(new YamlDiscoveryField('group', 'group', callback: fn ($value): ?string => trim((string) $value) ?: null))
             ->addField(new YamlDiscoveryField('category', 'category', callback: fn ($value) => SensorCategory::tryFrom(trim((string) $value))))
@@ -113,6 +112,7 @@ class SensorYamlDiscoveryDefinition extends YamlDiscoveryDefinition
             $sensor->sensor_type = $yaml['state_name'] ?? $yaml['oid'] ?? $yaml['value'];
             $sensor->withStates($yaml['states'] ?? []);
         } else {
+            $sensor->sensor_type = $yaml['sensor_type'] ?? $sensor->sensor_type;
             $value = $value / $sensor->sensor_divisor * $sensor->sensor_multiplier;
         }
 

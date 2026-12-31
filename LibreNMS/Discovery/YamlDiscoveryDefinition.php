@@ -135,7 +135,7 @@ class YamlDiscoveryDefinition
                     // fill attributes
                     if ($field->model_column !== null) {
                         $field->calculateValue($yamlItem, $data, (string) $index, $count);
-                        $modelAttributes[$field->model_column] = $field->value ?? $attributes[$field->model_column] ?? null;
+                        $modelAttributes[$field->model_column] = $field->value;
                     }
                 }
 

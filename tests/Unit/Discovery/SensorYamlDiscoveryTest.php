@@ -29,10 +29,9 @@ final class SensorYamlDiscoveryTest extends TestCase
         $sensors = $this->discover(SensorType::Current, [
             ['oid' => 'TEST-MIB::current', 'value' => 'TEST-MIB::current', 'num_oid' => '.1.2.{{ $index }}', 'descr' => 'Legacy', 'sensor_type' => 'legacy'],
             ['oid' => 'TEST-MIB::current', 'value' => 'TEST-MIB::current', 'num_oid' => '.1.3.{{ $index }}', 'index' => 'b{{ $index }}', 'descr' => 'Yaml'],
-            ['oid' => 'TEST-MIB::current', 'value' => 'TEST-MIB::current', 'num_oid' => '.1.4.{{ $index }}', 'index' => 'c{{ $index }}', 'descr' => 'Template', 'sensor_type' => 'Acme {{ TEST-MIB::model }}'],
-        ], new YamlSnmpData(['TEST-MIB::current' => [1 => ['TEST-MIB::current' => 5, 'TEST-MIB::model' => 'UPS 700']]]));
+        ], new YamlSnmpData(['TEST-MIB::current' => [1 => ['TEST-MIB::current' => 5]]]));
 
-        $this->assertSame(['Legacy' => 'legacy', 'Yaml' => 'test-os', 'Template' => 'Acme UPS 700'], $sensors->pluck('sensor_type', 'sensor_descr')->all());
+        $this->assertSame(['Legacy' => 'legacy', 'Yaml' => 'test-os'], $sensors->pluck('sensor_type', 'sensor_descr')->all());
     }
 
     public function testApcUpsPhaseSensorsOfAThreePhaseUps(): void
