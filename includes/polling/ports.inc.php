@@ -296,6 +296,12 @@ if ($device['os'] === 'f5' && (version_compare($device['version'], '11.2.0', '>=
                 return;
             }
             $port_stats = IfMibParser::fromResponse($ifXEntry->valuesByIndex());
+            // SnmpQuery keeps quotes and backslashes that snmpwalk_cache_oid removed
+            foreach ($port_stats as $ifIndex => $row) {
+                foreach ($row as $oid => $value) {
+                    $port_stats[$ifIndex][$oid] = trim(str_replace('"', '', (string) $value), " \\\n\r");
+                }
+            }
         } else {
             $port_stats = snmpwalk_cache_oid($device, 'ifAlias', $port_stats, 'IF-MIB', null, '-OQUst');
             $port_stats = snmpwalk_cache_oid($device, 'ifName', $port_stats, 'IF-MIB', null, '-OQUst');
