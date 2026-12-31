@@ -1,8 +1,10 @@
 os: acs
 group: cisco
 text: 'Cisco ACS'
-ifname: true
-type: server
+ports:
+    label:
+        source: ifName
+type: security
 icon: cisco
 over:
     - { graph: device_bits, text: 'Device Traffic' }
@@ -15,15 +17,12 @@ poller_modules:
     cisco-remote-access-monitor: true
     slas: true
     cisco-ipsec-flow-monitor: true
-    cipsec-tunnels: true
     cisco-otv: true
 discovery_modules:
     cisco-cef: true
     slas: true
     cisco-otv: true
     cisco-pw: true
-    vrf: true
-    cisco-vrf-lite: true
 discovery:
     -
         sysObjectID:

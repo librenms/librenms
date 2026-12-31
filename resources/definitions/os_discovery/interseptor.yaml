@@ -3,7 +3,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: InterSeptor-MIB::inSeptsensorMonitorDeviceTemperature
+                    table: InterSeptor-MIB::inSeptsensorMonitorDeviceTemperature
                     num_oid: '.1.3.6.1.4.1.19011.1.3.1.1.3.2.1.3.{{ $index }}'
                     index: '{{ $index }}'
                     descr: Temperature {{ $index }}
@@ -13,7 +13,7 @@ modules:
         humidity:
             data:
                 -
-                    oid: InterSeptor-MIB::inSeptsensorMonitorDeviceHumidity
+                    table: InterSeptor-MIB::inSeptsensorMonitorDeviceHumidity
                     num_oid: '.1.3.6.1.4.1.19011.1.3.1.1.3.2.1.5.{{ $index }}'
                     index: '{{ $index }}'
                     descr: Humidity {{ $index }}

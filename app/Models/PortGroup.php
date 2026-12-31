@@ -26,26 +26,32 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Support\Facades\Gate;
 
 class PortGroup extends BaseModel
 {
+    use HasFactory;
     public $timestamps = false;
     protected $fillable = ['name', 'desc'];
 
-    public function scopeHasAccess($query, User $user)
+    /**
+     * Port groups with a port the user can reach, or without ports, see applyAccessRule().
+     *
+     * @param  Builder<PortGroup>  $query
+     * @return Builder<PortGroup>
+     */
+    protected function scopeHasAccess(Builder $query, User $user): Builder
     {
-        if (Gate::allows('viewAll', PortGroup::class)) {
-            return $query;
-        }
-
-        // maybe filtered in future
-        return $query->limit(0);
+        return $this->applyAccessRule($query, $user, fn (Builder $query): Builder => $query
+            ->where(fn (Builder $query): Builder => $query
+                ->whereHas('ports', fn (Builder $ports): Builder => static::wherePortReachable($ports, $user, 'ports.port_id', 'ports.device_id'))
+                ->orWhereDoesntHave('ports')));
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsToMany<\App\Models\Port, $this>
+     * @return BelongsToMany<Port, $this>
      */
     public function ports(): BelongsToMany
     {

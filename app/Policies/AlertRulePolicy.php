@@ -14,7 +14,7 @@ class AlertRulePolicy
      */
     public function viewAny(User $user): bool
     {
-        return $this->hasGlobalPermission($user, 'view')
+        return $this->hasGlobalPermission($user, 'view', true)
             || $this->hasGlobalPermission($user, 'viewAll')
             || $this->hasGlobalPermission($user, 'create')
             || $this->hasGlobalPermission($user, 'update')
@@ -30,15 +30,17 @@ class AlertRulePolicy
     }
 
     /**
-     * Determine whether the user can view the model.
+     * Determine whether the user can view the model: the same rule as the list, AlertRule::scopeHasAccess().
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
      */
-    public function view(User $user, AlertRule $alertRule): bool
+    public function view(User $user, ?AlertRule $alertRule = null): bool
     {
-        if ($this->hasGlobalPermission($user, 'viewAll')) {
-            return true;
+        if (! $alertRule instanceof AlertRule) {
+            return $this->viewAll($user) || $this->hasGlobalPermission($user, 'view', true);
         }
 
-        return $this->hasGlobalPermission($user, 'view'); // TODO check if user has access to any device covered by the alert rule
+        return AlertRule::query()->hasAccess($user)->whereKey($alertRule->id)->exists();
     }
 
     /**
@@ -52,16 +54,18 @@ class AlertRulePolicy
     /**
      * Determine whether the user can update the model.
      */
-    public function update(User $user): bool
+    public function update(User $user, ?AlertRule $alertRule = null): bool
     {
-        return $this->hasGlobalPermission($user, 'update');
+        return $this->hasGlobalPermission($user, 'update')
+            && $this->view($user, $alertRule);
     }
 
     /**
      * Determine whether the user can delete the model.
      */
-    public function delete(User $user): bool
+    public function delete(User $user, ?AlertRule $alertRule = null): bool
     {
-        return $this->hasGlobalPermission($user, 'delete');
+        return $this->hasGlobalPermission($user, 'delete')
+            && $this->view($user, $alertRule);
     }
 }

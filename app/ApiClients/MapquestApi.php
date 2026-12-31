@@ -35,7 +35,7 @@ class MapquestApi extends BaseApi implements Geocoder
 {
     use GeocodingHelper;
 
-    protected string $base_uri = 'https://open.mapquestapi.com';
+    protected string $base_uri = 'https://mapquestapi.com';
     protected string $geocoding_uri = '/geocoding/v1/address';
 
     /**
@@ -72,6 +72,8 @@ class MapquestApi extends BaseApi implements Geocoder
 
     /**
      * Checks if the request was a success
+     *
+     * @param  array<string, mixed>  $data
      */
     protected function checkResponse(Response $response, array $data): bool
     {

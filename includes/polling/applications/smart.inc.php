@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Eventlog;
+use Illuminate\Support\Facades\Log;
 use LibreNMS\Enum\Severity;
 use LibreNMS\Exceptions\JsonAppException;
 use LibreNMS\Exceptions\JsonAppParsingFailedException;
@@ -57,25 +58,17 @@ try {
         }
     }
 } catch (JsonAppException $e) {
-    echo PHP_EOL . $name . ':' . $e->getCode() . ':' . $e->getMessage() . PHP_EOL;
+    Log::info($name . ':' . $e->getCode() . ':' . $e->getMessage());
     update_application($app, $e->getCode() . ':' . $e->getMessage(), []); // Set empty metrics and error message
 
     return;
 }
 
 $old_data = $app->data;
-if (! isset($old_data['disks_with_failed_tests'])) {
-    $old_data['disks_with_failed_tests'] = [];
-}
-if (! isset($old_data['disks_with_failed_health'])) {
-    $old_data['disks_with_failed_health'] = [];
-}
-if (! isset($old_data['disks_with_over_temp'])) {
-    $old_data['disks_with_over_temp'] = [];
-}
-if (! isset($old_data['disks_with_dev_error'])) {
-    $old_data['disks_with_dev_error'] = [];
-}
+$old_data['disks_with_failed_tests'] ??= [];
+$old_data['disks_with_failed_health'] ??= [];
+$old_data['disks_with_over_temp'] ??= [];
+$old_data['disks_with_dev_error'] ??= [];
 
 $rrd_name = ['app', $name, $app->app_id];
 $rrd_def = RrdDefinition::make()
@@ -319,7 +312,7 @@ if (count($new_disks_with_failed_tests) > 0) {
 }
 
 // log when there when we go to having no failed disks from having them previously
-if (count($data['disks_with_failed_tests']) == 0 && count($old_data['disks_with_failed_tests']) > 0) {
+if (count($data['disks_with_failed_tests']) === 0 && count($old_data['disks_with_failed_tests']) > 0) {
     $log_message = 'SMART is no longer finding any disks with failed tests';
     Eventlog::log($log_message, $device['device_id'], 'application', Severity::Ok);
 }
@@ -331,7 +324,7 @@ if (count($new_disks_with_failed_health) > 0) {
 }
 
 // log when there when we go to having no failed disks from having them previously
-if (count($data['disks_with_failed_health']) == 0 && count($old_data['disks_with_failed_health']) > 0) {
+if (count($data['disks_with_failed_health']) === 0 && count($old_data['disks_with_failed_health']) > 0) {
     $log_message = 'SMART is no longer finding any disks with failed health checks';
     Eventlog::log($log_message, $device['device_id'], 'application', Severity::Ok);
 }
@@ -343,7 +336,7 @@ if (count($new_disks_with_over_temp) > 0) {
 }
 
 // log when all over temp disks return to normal
-if (count($data['disks_with_over_temp']) == 0 && count($old_data['disks_with_over_temp']) > 0) {
+if (count($data['disks_with_over_temp']) === 0 && count($old_data['disks_with_over_temp']) > 0) {
     $log_message = 'SMART is no longer finding any disks over heating';
     Eventlog::log($log_message, $device['device_id'], 'application', Severity::Ok);
 }
@@ -355,7 +348,7 @@ if (count($new_disks_with_dev_error) > 0) {
 }
 
 // log when all dev_errors clear
-if (count($data['disks_with_over_temp']) == 0 && count($old_data['disks_with_over_temp']) > 0) {
+if (count($data['disks_with_over_temp']) === 0 && count($old_data['disks_with_over_temp']) > 0) {
     $log_message = 'SMART is no longer finding any disks over heating';
     Eventlog::log($log_message, $device['device_id'], 'application', Severity::Ok);
 }

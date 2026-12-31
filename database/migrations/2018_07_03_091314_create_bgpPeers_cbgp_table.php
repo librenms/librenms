@@ -7,12 +7,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::create('bgpPeers_cbgp', function (Blueprint $table) {
+        Schema::create('bgpPeers_cbgp', function (Blueprint $table): void {
             $table->unsignedInteger('device_id');
             $table->string('bgpPeerIdentifier', 64);
             $table->string('afi', 16);
@@ -43,8 +41,6 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

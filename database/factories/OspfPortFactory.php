@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -13,7 +15,6 @@ class OspfPortFactory extends Factory
     public function definition(): array
     {
         return [
-            'id' => $this->faker->randomDigit(),
             'ospf_port_id' => $this->faker->randomDigit(),
             'ospfIfIpAddress' => $this->faker->ipv4(),
             'ospfAddressLessIf' => $this->faker->randomDigit(),

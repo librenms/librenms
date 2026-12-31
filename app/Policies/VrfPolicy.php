@@ -20,7 +20,7 @@ class VrfPolicy
      */
     public function viewAny(User $user): bool
     {
-        return $this->hasGlobalPermission($user, 'view')
+        return $this->hasGlobalPermission($user, 'view', true)
             || $this->hasGlobalPermission($user, 'viewAll')
             || $this->hasGlobalPermission($user, 'update');
     }
@@ -35,22 +35,25 @@ class VrfPolicy
 
     /**
      * Determine whether the user can view the model.
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
      */
-    public function view(User $user, Vrf $vrf): bool
+    public function view(User $user, ?Vrf $vrf = null): bool
     {
         if ($this->hasGlobalPermission($user, 'viewAll')) {
             return true;
         }
 
-        return $this->hasGlobalPermission($user, 'view')
-            && Permissions::canAccessDevice($vrf->device_id, $user);
+        return $this->hasGlobalPermission($user, 'view', true)
+            && (! $vrf instanceof Vrf || Permissions::canAccessDevice($vrf->device_id, $user));
     }
 
     /**
      * Determine whether the user can update the model.
      */
-    public function update(User $user): bool
+    public function update(User $user, Vrf $vrf): bool
     {
-        return $this->hasGlobalPermission($user, 'update');
+        return $this->hasGlobalPermission($user, 'update')
+            && $this->view($user, $vrf);
     }
 }

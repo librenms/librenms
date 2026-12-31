@@ -11,8 +11,6 @@ class UpdateDeviceGroups
 {
     /**
      * Create the event listener.
-     *
-     * @return void
      */
     public function __construct()
     {
@@ -21,9 +19,6 @@ class UpdateDeviceGroups
 
     /**
      * Handle the event.
-     *
-     * @param  DevicePolled  $event
-     * @return void
      */
     public function handle(DevicePolled $event): void
     {
@@ -31,7 +26,7 @@ class UpdateDeviceGroups
         $dg_start = microtime(true);
 
         // update device groups
-        $group_changes = Action::execute(UpdateDeviceGroupsAction::class, $event->device);
+        $group_changes = Action::execute(UpdateDeviceGroupsAction::class, device: $event->device);
 
         $added = implode(',', $group_changes['attached']);
         $removed = implode(',', $group_changes['detached']);

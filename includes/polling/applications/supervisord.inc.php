@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Log;
 use LibreNMS\Exceptions\JsonAppException;
 use LibreNMS\RRD\RrdDefinition;
 
@@ -8,8 +9,8 @@ $output = 'OK';
 
 try {
     $supervisord_data = json_app_get($device, $name, 1)['data'];
-} catch (JsonAppException $e) {
-    echo PHP_EOL . $name . ':' . $e->getCode() . ':' . $e->getMessage() . PHP_EOL;
+} catch (JsonAppException $jsonAppException) {
+    Log::info($name . ':' . $jsonAppException->getCode() . ':' . $jsonAppException->getMessage());
     update_application($app, 'ERROR', []); // Set empty metrics and error message
 
     return;

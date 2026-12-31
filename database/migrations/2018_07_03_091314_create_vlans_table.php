@@ -7,12 +7,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::create('vlans', function (Blueprint $table) {
+        Schema::create('vlans', function (Blueprint $table): void {
             $table->increments('vlan_id');
             $table->unsignedInteger('device_id')->nullable();
             $table->integer('vlan_vlan')->nullable();
@@ -26,8 +24,6 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

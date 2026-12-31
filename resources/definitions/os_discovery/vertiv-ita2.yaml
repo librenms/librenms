@@ -6,7 +6,7 @@ modules:
         state:
             data:
                 -
-                    oid: VERTIV-ITA2-MIB::upsOutputSource
+                    table: VERTIV-ITA2-MIB::upsOutputSource
                     value: VERTIV-ITA2-MIB::upsOutputSource
                     num_oid: '.1.3.6.1.4.1.13400.2.54.2.1.2.{{ $index }}'
                     descr: 'Output PWR Source {{ $index }}'
@@ -19,7 +19,7 @@ modules:
                         - { descr: 'On Bypass'             , value: 3, generic: 1 }
                         - { descr: 'on Utility and Battery', value: 4, generic: 0 }
                 -
-                    oid: VERTIV-ITA2-MIB::systemStatus
+                    table: VERTIV-ITA2-MIB::systemStatus
                     value: VERTIV-ITA2-MIB::systemStatus
                     num_oid: '.1.3.6.1.4.1.13400.2.54.2.1.1.{{ $index }}'
                     descr: 'System Status'
@@ -32,7 +32,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: VERTIV-ITA2-MIB::inputPhaseVoltageA
+                    table: VERTIV-ITA2-MIB::inputPhaseVoltageA
                     value: VERTIV-ITA2-MIB::inputPhaseVoltageA
                     num_oid: '.1.3.6.1.4.1.13400.2.54.2.2.1.{{ $index }}'
                     descr: 'Input Phase A Voltage'
@@ -44,7 +44,7 @@ modules:
                             op: '=='
                             value: 0
                 -
-                    oid: VERTIV-ITA2-MIB::inputPhaseVoltageB
+                    table: VERTIV-ITA2-MIB::inputPhaseVoltageB
                     value: VERTIV-ITA2-MIB::inputPhaseVoltageB
                     num_oid: '.1.3.6.1.4.1.13400.2.54.2.2.2.{{ $index }}'
                     descr: 'Input Phase B Voltage'
@@ -56,7 +56,7 @@ modules:
                             op: '=='
                             value: 0
                 -
-                    oid: VERTIV-ITA2-MIB::inputPhaseVoltageC
+                    table: VERTIV-ITA2-MIB::inputPhaseVoltageC
                     value: VERTIV-ITA2-MIB::inputPhaseVoltageC
                     num_oid: '.1.3.6.1.4.1.13400.2.54.2.2.3.{{ $index }}'
                     descr: 'Input Phase C Voltage'
@@ -68,7 +68,7 @@ modules:
                             op: '=='
                             value: 0
                 -
-                    oid: VERTIV-ITA2-MIB::outputPhaseVoltageA
+                    table: VERTIV-ITA2-MIB::outputPhaseVoltageA
                     value: VERTIV-ITA2-MIB::outputPhaseVoltageA
                     num_oid: '.1.3.6.1.4.1.13400.2.54.2.3.1.{{ $index }}'
                     descr: 'Output Phase A Voltage'
@@ -80,7 +80,7 @@ modules:
                             op: '=='
                             value: 0
                 -
-                    oid: VERTIV-ITA2-MIB::outputPhaseVoltageB
+                    table: VERTIV-ITA2-MIB::outputPhaseVoltageB
                     value: VERTIV-ITA2-MIB::outputPhaseVoltageB
                     num_oid: '.1.3.6.1.4.1.13400.2.54.2.3.2.{{ $index }}'
                     descr: 'Output Phase B Voltage'
@@ -92,7 +92,7 @@ modules:
                             op: '=='
                             value: 0
                 -
-                    oid: VERTIV-ITA2-MIB::outputPhaseVoltageC
+                    table: VERTIV-ITA2-MIB::outputPhaseVoltageC
                     value: VERTIV-ITA2-MIB::outputPhaseVoltageC
                     num_oid: '.1.3.6.1.4.1.13400.2.54.2.3.3.{{ $index }}'
                     descr: 'Output Phase C Voltage'
@@ -104,7 +104,7 @@ modules:
                             op: '=='
                             value: 0
                 -
-                    oid: VERTIV-ITA2-MIB::bypassPhaseVoltageA
+                    table: VERTIV-ITA2-MIB::bypassPhaseVoltageA
                     value: VERTIV-ITA2-MIB::bypassPhaseVoltageA
                     num_oid: '.1.3.6.1.4.1.13400.2.54.2.4.1.{{ $index }}'
                     descr: 'Bypass Phase A Voltage'
@@ -116,7 +116,7 @@ modules:
                             op: '=='
                             value: 0
                 -
-                    oid: VERTIV-ITA2-MIB::bypassPhaseVoltageB
+                    table: VERTIV-ITA2-MIB::bypassPhaseVoltageB
                     value: VERTIV-ITA2-MIB::bypassPhaseVoltageB
                     num_oid: '.1.3.6.1.4.1.13400.2.54.2.4.2.{{ $index }}'
                     descr: 'Bypass Phase B Voltage'
@@ -128,7 +128,7 @@ modules:
                             op: '=='
                             value: 0
                 -
-                    oid: VERTIV-ITA2-MIB::bypassPhaseVoltageC
+                    table: VERTIV-ITA2-MIB::bypassPhaseVoltageC
                     value: VERTIV-ITA2-MIB::bypassPhaseVoltageC
                     num_oid: '.1.3.6.1.4.1.13400.2.54.2.4.3.{{ $index }}'
                     descr: 'Bypass Phase C Voltage'
@@ -140,14 +140,14 @@ modules:
                             op: '=='
                             value: 0
                 -
-                    oid: VERTIV-ITA2-MIB::positiveBatteryVoltage
+                    table: VERTIV-ITA2-MIB::positiveBatteryVoltage
                     value: VERTIV-ITA2-MIB::positiveBatteryVoltage
                     num_oid: '.1.3.6.1.4.1.13400.2.54.2.5.1.{{ $index }}'
                     descr: 'Positive Battery Voltage'
                     index: 'positiveBatteryVoltage.{{ $index }}'
                     divisor: 10
                 -
-                    oid: VERTIV-ITA2-MIB::negativeBatteryVoltage
+                    table: VERTIV-ITA2-MIB::negativeBatteryVoltage
                     value: VERTIV-ITA2-MIB::negativeBatteryVoltage
                     num_oid: '.1.3.6.1.4.1.13400.2.54.2.5.2.{{ $index }}'
                     descr: 'Negative Battery Voltage '
@@ -161,21 +161,21 @@ modules:
         frequency:
             data:
                 -
-                    oid: VERTIV-ITA2-MIB::inputFrequency
+                    table: VERTIV-ITA2-MIB::inputFrequency
                     value: VERTIV-ITA2-MIB::inputFrequency
                     num_oid: '.1.3.6.1.4.1.13400.2.54.2.2.4.{{ $index }}'
                     descr: 'Input Frequency'
                     index: 'inputFrequency.{{ $index }}'
                     divisor: 100
                 -
-                    oid: VERTIV-ITA2-MIB::outputFrequency
+                    table: VERTIV-ITA2-MIB::outputFrequency
                     value: VERTIV-ITA2-MIB::outputFrequency
                     num_oid: '.1.3.6.1.4.1.13400.2.54.2.3.7.{{ $index }}'
                     descr: 'Output Frequency'
                     index: 'outputFrequency.{{ $index }}'
                     divisor: 100
                 -
-                    oid: VERTIV-ITA2-MIB::bypassFrequency
+                    table: VERTIV-ITA2-MIB::bypassFrequency
                     value: VERTIV-ITA2-MIB::bypassFrequency
                     num_oid: '.1.3.6.1.4.1.13400.2.54.2.4.4.{{ $index }}'
                     descr: 'Bypass Frequency'
@@ -184,7 +184,7 @@ modules:
         current:
             data:
                 -
-                    oid: VERTIV-ITA2-MIB::inputPhaseCurrentA
+                    table: VERTIV-ITA2-MIB::inputPhaseCurrentA
                     value: VERTIV-ITA2-MIB::inputPhaseCurrentA
                     num_oid: '.1.3.6.1.4.1.13400.2.54.2.2.5.{{ $index }}'
                     descr: 'Input Phase A Current'
@@ -196,7 +196,7 @@ modules:
                             op: '=='
                             value: 0
                 -
-                    oid: VERTIV-ITA2-MIB::inputPhaseCurrentB
+                    table: VERTIV-ITA2-MIB::inputPhaseCurrentB
                     value: VERTIV-ITA2-MIB::inputPhaseCurrentB
                     num_oid: '.1.3.6.1.4.1.13400.2.54.2.2.6.{{ $index }}'
                     descr: 'Input Phase B Current'
@@ -208,7 +208,7 @@ modules:
                             op: '=='
                             value: 0
                 -
-                    oid: VERTIV-ITA2-MIB::inputPhaseCurrentC
+                    table: VERTIV-ITA2-MIB::inputPhaseCurrentC
                     value: VERTIV-ITA2-MIB::inputPhaseCurrentC
                     num_oid: '.1.3.6.1.4.1.13400.2.54.2.2.7.{{ $index }}'
                     descr: 'Input Phase C Current'
@@ -220,7 +220,7 @@ modules:
                             op: '=='
                             value: 0
                 -
-                    oid: VERTIV-ITA2-MIB::outputCurrentA
+                    table: VERTIV-ITA2-MIB::outputCurrentA
                     value: VERTIV-ITA2-MIB::outputCurrentA
                     num_oid: '.1.3.6.1.4.1.13400.2.54.2.3.4.{{ $index }}'
                     descr: 'Output Phase A Current'
@@ -232,7 +232,7 @@ modules:
                             op: '=='
                             value: 0
                 -
-                    oid: VERTIV-ITA2-MIB::outputCurrentB
+                    table: VERTIV-ITA2-MIB::outputCurrentB
                     value: VERTIV-ITA2-MIB::outputCurrentB
                     num_oid: '.1.3.6.1.4.1.13400.2.54.2.3.5.{{ $index }}'
                     descr: 'Output Phase B Current'
@@ -244,7 +244,7 @@ modules:
                             op: '=='
                             value: 0
                 -
-                    oid: VERTIV-ITA2-MIB::outputCurrentC
+                    table: VERTIV-ITA2-MIB::outputCurrentC
                     value: VERTIV-ITA2-MIB::outputCurrentC
                     num_oid: '.1.3.6.1.4.1.13400.2.54.2.3.6.{{ $index }}'
                     descr: 'Output Phase C Current'
@@ -256,28 +256,28 @@ modules:
                             op: '=='
                             value: 0
                 -
-                    oid: VERTIV-ITA2-MIB::positiveBatteryChargingCurrent
+                    table: VERTIV-ITA2-MIB::positiveBatteryChargingCurrent
                     value: VERTIV-ITA2-MIB::positiveBatteryChargingCurrent
                     num_oid: '.1.3.6.1.4.1.13400.2.54.2.5.3.{{ $index }}'
                     descr: 'Positive Battery Charging Current'
                     index: 'positiveBatteryChargingCurrent.{{ $index }}'
                     divisor: 100
                 -
-                    oid: VERTIV-ITA2-MIB::positiveBatteryDischargingCurrent
+                    table: VERTIV-ITA2-MIB::positiveBatteryDischargingCurrent
                     value: VERTIV-ITA2-MIB::positiveBatteryDischargingCurrent
                     num_oid: '.1.3.6.1.4.1.13400.2.54.2.5.4.{{ $index }}'
                     descr: 'Positive Battery Discharging Current'
                     index: 'positiveBatteryDischargingCurrent.{{ $index }}'
                     divisor: 100
                 -
-                    oid: VERTIV-ITA2-MIB::negativeBatteryChargingCurrent
+                    table: VERTIV-ITA2-MIB::negativeBatteryChargingCurrent
                     value: VERTIV-ITA2-MIB::negativeBatteryChargingCurrent
                     num_oid: '.1.3.6.1.4.1.13400.2.54.2.5.5.{{ $index }}'
                     descr: 'Negative Battery Charging Current'
                     index: 'negativeBatteryChargingCurrent.{{ $index }}'
                     divisor: 100
                 -
-                    oid: VERTIV-ITA2-MIB::negativeBatteryDischargingCurrent
+                    table: VERTIV-ITA2-MIB::negativeBatteryDischargingCurrent
                     value: VERTIV-ITA2-MIB::negativeBatteryDischargingCurrent
                     num_oid: '.1.3.6.1.4.1.13400.2.54.2.5.6.{{ $index }}'
                     descr: 'Negative Battery Discharging Current'
@@ -286,7 +286,7 @@ modules:
         power_consumed:
             data:
                 -
-                    oid: VERTIV-ITA2-MIB::outputActivePowerA
+                    table: VERTIV-ITA2-MIB::outputActivePowerA
                     value: VERTIV-ITA2-MIB::outputActivePowerA
                     num_oid: '.1.3.6.1.4.1.13400.2.54.2.3.8.{{ $index }}'
                     descr: 'Output Active Power Phase A'
@@ -298,7 +298,7 @@ modules:
                             op: '=='
                             value: 0
                 -
-                    oid: VERTIV-ITA2-MIB::outputActivePowerB
+                    table: VERTIV-ITA2-MIB::outputActivePowerB
                     value: VERTIV-ITA2-MIB::outputActivePowerB
                     num_oid: '.1.3.6.1.4.1.13400.2.54.2.3.9.{{ $index }}'
                     descr: 'Output Active Power Phase B'
@@ -310,7 +310,7 @@ modules:
                             op: '=='
                             value: 0
                 -
-                    oid: VERTIV-ITA2-MIB::outputActivePowerC
+                    table: VERTIV-ITA2-MIB::outputActivePowerC
                     value: VERTIV-ITA2-MIB::outputActivePowerC
                     num_oid: '.1.3.6.1.4.1.13400.2.54.2.3.10.{{ $index }}'
                     descr: 'Output Active Power Phase C'
@@ -324,7 +324,7 @@ modules:
         load:
             data:
                 -
-                    oid: VERTIV-ITA2-MIB::outputLoadA
+                    table: VERTIV-ITA2-MIB::outputLoadA
                     value: VERTIV-ITA2-MIB::outputLoadA
                     num_oid: '.1.3.6.1.4.1.13400.2.54.2.3.14.{{ $index }}'
                     descr: 'Output Load Phase A'
@@ -336,7 +336,7 @@ modules:
                             op: '=='
                             value: 0
                 -
-                    oid: VERTIV-ITA2-MIB::outputLoadB
+                    table: VERTIV-ITA2-MIB::outputLoadB
                     value: VERTIV-ITA2-MIB::outputLoadB
                     num_oid: '.1.3.6.1.4.1.13400.2.54.2.3.15.{{ $index }}'
                     descr: 'Output Load Phase B'
@@ -348,7 +348,7 @@ modules:
                             op: '=='
                             value: 0
                 -
-                    oid: VERTIV-ITA2-MIB::outputLoadC
+                    table: VERTIV-ITA2-MIB::outputLoadC
                     value: VERTIV-ITA2-MIB::outputLoadC
                     num_oid: '.1.3.6.1.4.1.13400.2.54.2.3.16.{{ $index }}'
                     descr: 'Output Load Phase C'
@@ -362,7 +362,7 @@ modules:
         runtime:
             data:
                 -
-                    oid: VERTIV-ITA2-MIB::batteryRemainsTime
+                    table: VERTIV-ITA2-MIB::batteryRemainsTime
                     value: VERTIV-ITA2-MIB::batteryRemainsTime
                     num_oid: '.1.3.6.1.4.1.13400.2.54.2.5.7.{{ $index }}'
                     descr: 'Estimated Battery Runtime'
@@ -370,7 +370,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: VERTIV-ITA2-MIB::batteryTemperature
+                    table: VERTIV-ITA2-MIB::batteryTemperature
                     value: VERTIV-ITA2-MIB::batteryTemperature
                     num_oid: '.1.3.6.1.4.1.13400.2.54.2.5.8.{{ $index }}'
                     descr: 'Battery Temperature'
@@ -382,7 +382,7 @@ modules:
                             op: '=='
                             value: 65535
                 -
-                    oid: VERTIV-ITA2-MIB::batteryEnvironmentTemperature
+                    table: VERTIV-ITA2-MIB::batteryEnvironmentTemperature
                     value: VERTIV-ITA2-MIB::batteryEnvironmentTemperature
                     num_oid: '.1.3.6.1.4.1.13400.2.54.2.5.9.{{ $index }}'
                     descr: 'Battery Environment Temperature'
@@ -396,7 +396,7 @@ modules:
         charge:
             data:
                 -
-                    oid: VERTIV-ITA2-MIB::batteryCapacity
+                    table: VERTIV-ITA2-MIB::batteryCapacity
                     value: VERTIV-ITA2-MIB::batteryCapacity
                     num_oid: '.1.3.6.1.4.1.13400.2.54.2.5.10.{{ $index }}'
                     descr: 'Battery Charge'
@@ -407,7 +407,7 @@ modules:
         count:
             data:
                 -
-                    oid: VERTIV-ITA2-MIB::batteryDischargeTimes
+                    table: VERTIV-ITA2-MIB::batteryDischargeTimes
                     value: VERTIV-ITA2-MIB::batteryDischargeTimes
                     num_oid: '.1.3.6.1.4.1.13400.2.54.2.5.11.{{ $index }}'
                     descr: 'Battery Discharge Times'

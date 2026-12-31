@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * PortSecurityPolling.php
  *
@@ -28,15 +30,14 @@ namespace LibreNMS\Interfaces\Polling;
 
 use App\Models\PortSecurity;
 use Illuminate\Support\Collection;
+use LibreNMS\OS;
 
 interface PortSecurityPolling
 {
     /**
      * Poll the ports for port-security data
      *
-     * @param  mixed  $os
-     * @param  mixed  $device
      * @return Collection<PortSecurity>
      */
-    public function pollPortSecurity($os, $device): Collection;
+    public function pollPortSecurity(OS $os): Collection;
 }

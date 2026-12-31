@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Eventlog;
+use Illuminate\Support\Facades\Log;
 use LibreNMS\Enum\Severity;
 use LibreNMS\Exceptions\JsonAppException;
 use LibreNMS\RRD\RrdDefinition;
@@ -8,9 +9,9 @@ use LibreNMS\RRD\RrdDefinition;
 $name = 'cape';
 try {
     $returned = json_app_get($device, $name, 1)['data'];
-} catch (JsonAppException $e) {
-    echo PHP_EOL . $name . ':' . $e->getCode() . ':' . $e->getMessage() . PHP_EOL;
-    update_application($app, $e->getCode() . ':' . $e->getMessage(), []); // Set empty metrics and error message
+} catch (JsonAppException $jsonAppException) {
+    Log::info($name . ':' . $jsonAppException->getCode() . ':' . $jsonAppException->getMessage());
+    update_application($app, $jsonAppException->getCode() . ':' . $jsonAppException->getMessage(), []); // Set empty metrics and error message
 
     return;
 }

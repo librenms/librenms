@@ -1,3 +1,5 @@
+include:
+    - ciena/ces-module
 modules:
     os:
         features: CIENA-CES-MODULE-MIB::cienaCesModuleDescription.1.1
@@ -7,34 +9,29 @@ modules:
     processors:
         data:
             -
-                oid: CIENA-CES-CHASSIS-MIB::cienaCesChassisCPUHealthCurrMeasurement.1
+                table: CIENA-CES-CHASSIS-MIB::cienaCesChassisCPUHealthCurrMeasurement.1
                 value: CIENA-CES-CHASSIS-MIB::cienaCesChassisCPUHealthCurrMeasurement
                 num_oid: '.1.3.6.1.4.1.1271.2.1.5.1.2.1.4.5.1.4.{{ $index }}'
                 descr: 'Slot {{ $subindex1 }} CPU'
             -
-                oid: WWP-LEOS-SYSTEM-CONFIG-MIB::wwpLeosSystemCpuUtilization
+                table: WWP-LEOS-SYSTEM-CONFIG-MIB::wwpLeosSystemCpuUtilization
                 value: WWP-LEOS-SYSTEM-CONFIG-MIB::wwpLeosSystemCpuUtilizationLast5Seconds
                 num_oid: '.1.3.6.1.4.1.6141.2.60.12.1.11.1.{{ $index }}'
                 descr: 'CPU Utilization 5'
                 index: cpu5.{{ $index }}
-                #low_limit: wwpLeosSystemCpuUtilizationLast5SecondsMinimum
-                #high_limit: wwpLeosSystemCpuUtilizationLast5SecondsMaximum
+
             -
-                oid: WWP-LEOS-SYSTEM-CONFIG-MIB::wwpLeosSystemCpuUtilization
+                table: WWP-LEOS-SYSTEM-CONFIG-MIB::wwpLeosSystemCpuUtilization
                 value: WWP-LEOS-SYSTEM-CONFIG-MIB::wwpLeosSystemCpuUtilizationLast10Seconds
                 num_oid: '.1.3.6.1.4.1.6141.2.60.12.1.11.5.{{ $index }}'
                 descr: 'CPU Utilization 10'
                 index: cpu10.{{ $index }}
-                #low_limit: wwpLeosSystemCpuUtilizationLast10SecondsMinimum
-                #high_limit: wwpLeosSystemCpuUtilizationLast10SecondsMaximum
             -
-                oid: WWP-LEOS-SYSTEM-CONFIG-MIB::wwpLeosSystemCpuUtilization
+                table: WWP-LEOS-SYSTEM-CONFIG-MIB::wwpLeosSystemCpuUtilization
                 value: WWP-LEOS-SYSTEM-CONFIG-MIB::wwpLeosSystemCpuUtilizationLast60Seconds
                 num_oid: '.1.3.6.1.4.1.6141.2.60.12.1.11.9.{{ $index }}'
                 descr: 'CPU Utilization 60'
                 index: cpu60.{{ $index }}
-                #low_limit: wwpLeosSystemCpuUtilizationLast60SecondsMinimum
-                #high_limit: wwpLeosSystemCpuUtilizationLast60SecondsMaximum
     sensors:
         additional_oids:
             data:
@@ -45,7 +42,7 @@ modules:
         dbm:
             data:
                 -
-                    oid: WWP-LEOS-PORT-XCVR-MIB::wwpLeosPortXcvrTable
+                    table: WWP-LEOS-PORT-XCVR-MIB::wwpLeosPortXcvrTable
                     value: WWP-LEOS-PORT-XCVR-MIB::wwpLeosPortXcvrRxDbmPower
                     num_oid: '.1.3.6.1.4.1.6141.2.60.4.1.1.1.1.105.{{ $index }}'
                     descr: 'Rx Port {{ $index }} - Optic SN: {{ WWP-LEOS-PORT-XCVR-MIB::wwpLeosPortXcvrSerialNum }}'
@@ -62,7 +59,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: WWP-LEOS-PORT-XCVR-MIB::wwpLeosPortXcvrTable
+                    table: WWP-LEOS-PORT-XCVR-MIB::wwpLeosPortXcvrTable
                     value: WWP-LEOS-PORT-XCVR-MIB::wwpLeosPortXcvrTxDbmPower
                     num_oid: '.1.3.6.1.4.1.6141.2.60.4.1.1.1.1.106.{{ $index }}'
                     descr: 'Tx Port {{ $index }} - Optic SN: {{ WWP-LEOS-PORT-XCVR-MIB::wwpLeosPortXcvrSerialNum }}'
@@ -81,7 +78,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: CIENA-CES-CHASSIS-MIB::cienaCesChassisFanTempTable
+                    table: CIENA-CES-CHASSIS-MIB::cienaCesChassisFanTempTable
                     value: CIENA-CES-CHASSIS-MIB::cienaCesChassisFanTemp
                     num_oid: '.1.3.6.1.4.1.1271.2.1.5.1.2.1.3.2.1.4.{{ $index }}'
                     entPhysicalIndex: '52{{ $subindex1 }}'
@@ -90,7 +87,7 @@ modules:
                     high_limit: CIENA-CES-CHASSIS-MIB::cienaCesChassisFanTempHiThreshold
                     group: 'Fans'
                 -
-                    oid: CIENA-CES-CHASSIS-MIB::cienaCesChassisIomTempHealthTable
+                    table: CIENA-CES-CHASSIS-MIB::cienaCesChassisIomTempHealthTable
                     value: CIENA-CES-CHASSIS-MIB::cienaCesChassisIomTempHealthCurrMeasurement
                     num_oid: '.1.3.6.1.4.1.1271.2.1.5.1.2.1.4.35.1.4.{{ $index }}'
                     descr: 'Slot {{ $subindex1 }} I/O Module'
@@ -98,7 +95,7 @@ modules:
                     high_limit: CIENA-CES-CHASSIS-MIB::cienaCesChassisIomTempHealthMaxThreshold
                     group: 'I/O Modules'
                 -
-                    oid: CIENA-CES-MODULE-MIB::cienaCesModuleTempSensorTable
+                    table: CIENA-CES-MODULE-MIB::cienaCesModuleTempSensorTable
                     value: CIENA-CES-MODULE-MIB::cienaCesModuleSensorCurrentTemp
                     num_oid: '.1.3.6.1.4.1.1271.2.1.2.1.2.3.1.3.{{ $index }}'
                     descr: CIENA-CES-MODULE-MIB::cienaCesModuleSensorDescription
@@ -107,7 +104,7 @@ modules:
                     index: 'module-temp-{{ $index }}'
                     group: 'Modules'
                 -
-                    oid: CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrTable
+                    table: CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrTable
                     value: CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrTemperature
                     num_oid: '.1.3.6.1.4.1.1271.2.1.9.1.1.1.1.3.{{ $index }}'
                     descr: 'Port {{ CIENA-CES-PORT-MIB::cienaCesLogicalPortConfigPortName }} Transceiver'
@@ -122,7 +119,7 @@ modules:
                             op: 'in_array'
                             value: [4]
                 -
-                    oid: WWP-LEOS-PORT-XCVR-MIB::wwpLeosPortXcvrTable
+                    table: WWP-LEOS-PORT-XCVR-MIB::wwpLeosPortXcvrTable
                     value: WWP-LEOS-PORT-XCVR-MIB::wwpLeosPortXcvrTemperature
                     num_oid: '.1.3.6.1.4.1.6141.2.60.4.1.1.1.1.16.{{ $index }}'
                     descr: 'Port {{ $subindex0 }} - Optic SN: {{ WWP-LEOS-PORT-XCVR-MIB::wwpLeosPortXcvrSerialNum }}'
@@ -140,7 +137,7 @@ modules:
         fanspeed:
             data:
                 -
-                    oid: CIENA-CES-CHASSIS-MIB::cienaCesChassisFanTable
+                    table: CIENA-CES-CHASSIS-MIB::cienaCesChassisFanTable
                     value: CIENA-CES-CHASSIS-MIB::cienaCesChassisFanCurrentSpeed
                     num_oid: '.1.3.6.1.4.1.1271.2.1.5.1.2.1.2.1.1.5.{{ $index }}'
                     entPhysicalIndex: '51{{ $subindex1 }}'
@@ -149,7 +146,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: CIENA-CES-CHASSIS-MIB::cienaCesChassisPowerOutputVoltageHealthTable
+                    table: CIENA-CES-CHASSIS-MIB::cienaCesChassisPowerOutputVoltageHealthTable
                     value: CIENA-CES-CHASSIS-MIB::cienaCesChassisPowerOutputVoltageHealthCurrMeasurement
                     num_oid: '.1.3.6.1.4.1.1271.2.1.5.1.2.1.4.37.1.4.{{ $index }}'
                     entPhysicalIndex: '50{{ $subindex1 }}'
@@ -160,7 +157,7 @@ modules:
                     group: 'Power Supplies'
                     index: 'psu-v-{{ $index }}'
                 -
-                    oid: CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrTable
+                    table: CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrTable
                     value: CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrVcc
                     num_oid: '.1.3.6.1.4.1.1271.2.1.9.1.1.1.1.4.{{ $index }}'
                     descr: 'Port {{ CIENA-CES-PORT-MIB::cienaCesLogicalPortConfigPortName }} Transceiver Vcc'
@@ -179,7 +176,7 @@ modules:
         current:
             data:
                 -
-                    oid: CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrTable
+                    table: CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrTable
                     value: CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrBias
                     num_oid: '.1.3.6.1.4.1.1271.2.1.9.1.1.1.1.5.{{ $index }}'
                     descr: 'Port {{ CIENA-CES-PORT-MIB::cienaCesLogicalPortConfigPortName }} Transceiver Bias Current'
@@ -198,7 +195,7 @@ modules:
         power:
             data:
                 -
-                    oid: CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrTable
+                    table: CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrTable
                     value: CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrRxPower
                     num_oid: '.1.3.6.1.4.1.1271.2.1.9.1.1.1.1.6.{{ $index }}'
                     descr: 'Port {{ CIENA-CES-PORT-MIB::cienaCesLogicalPortConfigPortName }} Transceiver Rx Power'
@@ -215,7 +212,7 @@ modules:
                             op: 'in_array'
                             value: [1,4]
                 -
-                    oid: CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrTable
+                    table: CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrTable
                     value: CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrRxPower
                     num_oid: '.1.3.6.1.4.1.1271.2.1.9.1.1.1.1.6.{{ $index }}'
                     descr: 'Port {{ CIENA-CES-PORT-MIB::cienaCesLogicalPortConfigPortName }} Transceiver Rx Power'
@@ -232,7 +229,7 @@ modules:
                             op: 'not_in_array'
                             value: [1]
                 -
-                    oid: CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrTable
+                    table: CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrTable
                     value: CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrTxOutputPower
                     num_oid: '.1.3.6.1.4.1.1271.2.1.9.1.1.1.1.35.{{ $index }}'
                     descr: 'Port {{ CIENA-CES-PORT-MIB::cienaCesLogicalPortConfigPortName }} Transceiver Tx Power'
@@ -255,7 +252,7 @@ modules:
         count:
             data:
                 -
-                    oid: CIENA-CES-CHASSIS-MIB::cienaCesChassisMACHealthTable
+                    table: CIENA-CES-CHASSIS-MIB::cienaCesChassisMACHealthTable
                     value: CIENA-CES-CHASSIS-MIB::cienaCesChassisMACHealthCurrMeasurement
                     num_oid: '.1.3.6.1.4.1.1271.2.1.5.1.2.1.4.25.1.4.{{ $index }}'
                     descr: 'Slot {{ $subindex1 }} MAC Table Entries'
@@ -265,7 +262,7 @@ modules:
         state:
             data:
                 -
-                    oid: WWP-LEOS-SYSTEM-CONFIG-MIB::wwpLeosSystemCpuUtilization
+                    table: WWP-LEOS-SYSTEM-CONFIG-MIB::wwpLeosSystemCpuUtilization
                     value: WWP-LEOS-SYSTEM-CONFIG-MIB::wwpLeosSystemCpuUtilizationLast5SecondsState
                     num_oid: '.1.3.6.1.4.1.6141.2.60.12.1.11.4.{{ $index }}'
                     descr: '5 Second CPU State'
@@ -277,7 +274,7 @@ modules:
                         - { value: 4, generic: 1, descr: faulted }
                     group: 'CPU'
                 -
-                    oid: WWP-LEOS-SYSTEM-CONFIG-MIB::wwpLeosSystemCpuUtilization
+                    table: WWP-LEOS-SYSTEM-CONFIG-MIB::wwpLeosSystemCpuUtilization
                     value: WWP-LEOS-SYSTEM-CONFIG-MIB::wwpLeosSystemCpuUtilizationLast10SecondsState
                     num_oid: '.1.3.6.1.4.1.6141.2.60.12.1.11.8.{{ $index }}'
                     descr: '10 Second CPU State'
@@ -289,7 +286,7 @@ modules:
                         - { value: 4, generic: 1, descr: faulted }
                     group: 'CPU'
                 -
-                    oid: WWP-LEOS-SYSTEM-CONFIG-MIB::wwpLeosSystemCpuUtilization
+                    table: WWP-LEOS-SYSTEM-CONFIG-MIB::wwpLeosSystemCpuUtilization
                     value: WWP-LEOS-SYSTEM-CONFIG-MIB::wwpLeosSystemCpuUtilizationLast60SecondsState
                     num_oid: '.1.3.6.1.4.1.6141.2.60.12.1.11.12.{{ $index }}'
                     descr: '60 Second CPU State'
@@ -301,7 +298,7 @@ modules:
                         - { value: 4, generic: 1, descr: faulted }
                     group: 'CPU'
                 -
-                    oid: CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrTable
+                    table: CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrTable
                     value: CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrFecMode
                     num_oid: '.1.3.6.1.4.1.1271.2.1.9.1.1.1.1.36.{{ $index }}'
                     descr: 'Port {{ CIENA-CES-PORT-MIB::cienaCesLogicalPortConfigPortName }} Transceiver FEC Mode'
@@ -323,7 +320,7 @@ modules:
                         - { value: 3, generic: 0, descr: enhanced }
                     group: 'Transceiver FEC Mode'
                 -
-                    oid: CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrTable
+                    table: CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrTable
                     value: CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrTxState
                     num_oid: '.1.3.6.1.4.1.1271.2.1.9.1.1.1.1.32.{{ $index }}'
                     descr: 'Port {{ CIENA-CES-PORT-MIB::cienaCesLogicalPortConfigPortName }} Transceiver Tx State'
@@ -344,7 +341,7 @@ modules:
                         - { value: 2, generic: 0, descr: disabled }
                     group: 'Transceiver Tx State'
                 -
-                    oid: CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrTable
+                    table: CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrTable
                     value: CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrTxFaultStatus
                     num_oid: '.1.3.6.1.4.1.1271.2.1.9.1.1.1.1.33.{{ $index }}'
                     descr: 'Port {{ CIENA-CES-PORT-MIB::cienaCesLogicalPortConfigPortName }} Transceiver Tx Fault'
@@ -365,7 +362,7 @@ modules:
                         - { value: 2, generic: 0, descr: noFault }
                     group: 'Transceiver Tx Fault'
                 -
-                    oid: CIENA-CES-FEATURE-LICENSE-MIB::cienaCesPremiumFeatureStatusTable
+                    table: CIENA-CES-FEATURE-LICENSE-MIB::cienaCesPremiumFeatureStatusTable
                     value: CIENA-CES-FEATURE-LICENSE-MIB::cienaCesPremiumFeatureOperStatus
                     num_oid: '.1.3.6.1.4.1.1271.2.1.11.1.1.1.1.3.{{ $index }}'
                     descr: 'License {{ CIENA-CES-FEATURE-LICENSE-MIB::cienaCesPremiumFeatureName }}'
@@ -380,7 +377,7 @@ modules:
                         - { value: 5, generic: 1, descr: licenseViolation }
                     group: 'License Status'
                 -
-                    oid: CIENA-CES-CHASSIS-MIB::cienaCesChassisProcessHealthTable
+                    table: CIENA-CES-CHASSIS-MIB::cienaCesChassisProcessHealthTable
                     value: CIENA-CES-CHASSIS-MIB::cienaCesChassisProcessHealthState
                     num_oid: '.1.3.6.1.4.1.1271.2.1.5.1.2.1.4.41.1.3.{{ $index }}'
                     descr: 'Slot {{ $subindex1 }} Process Health'
@@ -393,7 +390,7 @@ modules:
                         - { value: 5, generic: 2, descr: faulted }
                     group: 'Process Health'
                 -
-                    oid: CIENA-CES-CHASSIS-MIB::cienaCesChassisThreadHealthTable
+                    table: CIENA-CES-CHASSIS-MIB::cienaCesChassisThreadHealthTable
                     value: CIENA-CES-CHASSIS-MIB::cienaCesChassisThreadHealthState
                     num_oid: '.1.3.6.1.4.1.1271.2.1.5.1.2.1.4.42.1.3.{{ $index }}'
                     descr: 'Slot {{ $subindex1 }} Thread Health'
@@ -406,7 +403,7 @@ modules:
                         - { value: 5, generic: 2, descr: faulted }
                     group: 'Thread Health'
                 -
-                    oid: CIENA-CES-CHASSIS-MIB::cienaCesChassisFanTrayTable
+                    table: CIENA-CES-CHASSIS-MIB::cienaCesChassisFanTrayTable
                     value: CIENA-CES-CHASSIS-MIB::cienaCesChassisFanTrayStatus
                     num_oid: '.1.3.6.1.4.1.1271.2.1.5.1.2.1.2.2.1.1.{{ $index }}'
                     descr: CIENA-CES-CHASSIS-MIB::cienaCesChassisFanTrayName
@@ -420,7 +417,7 @@ modules:
                         - { value: 5, generic: 3, descr: unknown }
                     group: 'Fan Trays'
                 -
-                    oid: CIENA-CES-CHASSIS-MIB::cienaCesChassisFanTable
+                    table: CIENA-CES-CHASSIS-MIB::cienaCesChassisFanTable
                     value: CIENA-CES-CHASSIS-MIB::cienaCesChassisFanStatus
                     num_oid: '.1.3.6.1.4.1.1271.2.1.5.1.2.1.2.1.1.3.{{ $index }}'
                     descr: CIENA-CES-CHASSIS-MIB::cienaCesChassisFanName
@@ -433,7 +430,7 @@ modules:
                         - { value: 5, generic: 3, descr: unknown }
                     group: 'Fans'
                 -
-                    oid: CIENA-CES-CHASSIS-MIB::cienaCesChassisPowerOutputVoltageHealthTable
+                    table: CIENA-CES-CHASSIS-MIB::cienaCesChassisPowerOutputVoltageHealthTable
                     value: CIENA-CES-CHASSIS-MIB::cienaCesChassisPowerOutputVoltageHealthState
                     num_oid: '.1.3.6.1.4.1.1271.2.1.5.1.2.1.4.37.1.3.{{ $index }}'
                     descr: 'PS {{ $subindex1 }} Output Voltage'
@@ -446,7 +443,7 @@ modules:
                         - { value: 5, generic: 2, descr: faulted }
                     group: 'Power Supplies'
                 -
-                    oid: CIENA-CES-CHASSIS-MIB::cienaCesChassisPowerTable
+                    table: CIENA-CES-CHASSIS-MIB::cienaCesChassisPowerTable
                     value: CIENA-CES-CHASSIS-MIB::cienaCesChassisPowerSupplyType
                     num_oid: '.1.3.6.1.4.1.1271.2.1.5.1.2.1.1.1.1.3.{{ $index }}'
                     descr: 'PS {{ $index }} Type'
@@ -459,7 +456,7 @@ modules:
                     skip_values: 99
                     group: 'Power Supplies'
                 -
-                    oid: CIENA-CES-CHASSIS-MIB::cienaCesChassisPowerTable
+                    table: CIENA-CES-CHASSIS-MIB::cienaCesChassisPowerTable
                     value: CIENA-CES-CHASSIS-MIB::cienaCesChassisPowerSupplyState
                     num_oid: '.1.3.6.1.4.1.1271.2.1.5.1.2.1.1.1.1.2.{{ $index }}'
                     descr: 'PS {{ $index }} State'
@@ -471,72 +468,7 @@ modules:
                         - { value: 4, generic: 2, descr: uninstalled }
                     group: 'Power Supplies'
                 -
-                    oid: CIENA-CES-MODULE-MIB::cienaCesModuleTable
-                    value: CIENA-CES-MODULE-MIB::cienaCesModuleAdminState
-                    num_oid: '.1.3.6.1.4.1.1271.2.1.2.1.2.1.1.7.{{ $index }}'
-                    descr: 'Slot {{ $subindex2 }} Admin State - {{ CIENA-CES-MODULE-MIB::cienaCesModuleModel }}'
-                    state_name: cienaCesModuleAdminState
-                    states:
-                        - { value: 1, generic: 0, descr: enabled }
-                        - { value: 2, generic: 0, descr: disabled }
-                        - { value: 3, generic: 0, descr: shutdown }
-                    group: 'Module Admin State'
-                -
-                    oid: CIENA-CES-MODULE-MIB::cienaCesModuleTable
-                    value: CIENA-CES-MODULE-MIB::cienaCesModuleOperState
-                    num_oid: '.1.3.6.1.4.1.1271.2.1.2.1.2.1.1.8.{{ $index }}'
-                    descr: 'Slot {{ $subindex2 }} Oper State - {{ CIENA-CES-MODULE-MIB::cienaCesModuleModel }}'
-                    entPhysicalIndex: '55{{ $subindex2 }}'
-                    state_name: cienaCesModuleOperState
-                    states:
-                        - { value:  1, generic: 0, descr: uninstalled }
-                        - { value:  2, generic: 0, descr: unequipped }
-                        - { value:  3, generic: 1, descr: init }
-                        - { value:  4, generic: 0, descr: disabled }
-                        - { value:  5, generic: 0, descr: enabled }
-                        - { value:  6, generic: 2, descr: faulted }
-                        - { value:  7, generic: 0, descr: hotswap }
-                        - { value:  8, generic: 1, descr: poweroff }
-                        - { value:  9, generic: 1, descr: hitlessInit }
-                        - { value: 10, generic: 1, descr: fastReload }
-                        - { value: 11, generic: 1, descr: krnInit }
-                        - { value: 12, generic: 2, descr: unsupported }
-                        - { value: 13, generic: 1, descr: installing }
-                        - { value: 14, generic: 2, descr: failed }
-                        - { value: 15, generic: 1, descr: krnDisable }
-                        - { value: 16, generic: 2, descr: appFault }
-                        - { value: 17, generic: 1, descr: booting }
-                        - { value: 18, generic: 1, descr: powerdown }
-                    group: 'Module Operational State'
-                -
-                    oid: CIENA-CES-MODULE-MIB::cienaCesModuleTable
-                    value: CIENA-CES-MODULE-MIB::cienaCesModuleLastRebootReason
-                    num_oid: '.1.3.6.1.4.1.1271.2.1.2.1.2.1.1.11.{{ $index }}'
-                    descr: 'Slot {{ $subindex2 }} Reboot Reason'
-                    state_name: cienaCesModuleLastRebootReason
-                    states:
-                        - { value:  1, generic: 3, descr: unknown }
-                        - { value:  2, generic: 0, descr: snmp }
-                        - { value:  3, generic: 0, descr: pwrFail }
-                        - { value:  4, generic: 0, descr: appLoad }
-                        - { value:  5, generic: 0, descr: errorHandler }
-                        - { value:  6, generic: 0, descr: watchdog }
-                        - { value:  7, generic: 0, descr: upgrade }
-                        - { value:  8, generic: 0, descr: cli }
-                        - { value:  9, generic: 0, descr: resetButton }
-                        - { value: 10, generic: 0, descr: failOver }
-                        - { value: 11, generic: 0, descr: faultManager }
-                        - { value: 12, generic: 0, descr: communicationFailure }
-                        - { value: 13, generic: 0, descr: configurationRevert }
-                        - { value: 14, generic: 0, descr: unprotectedFailure }
-                        - { value: 15, generic: 0, descr: bootFailure }
-                        - { value: 16, generic: 0, descr: softwareRevert }
-                        - { value: 17, generic: 0, descr: processorWarmRestart }
-                        - { value: 18, generic: 0, descr: coldRestart }
-                        - { value: 19, generic: 0, descr: primaryRestart }
-                    group: 'Module Last Reboot Reason'
-                -
-                    oid: CIENA-CES-MODULE-MIB::cienaCesModuleTable
+                    table: CIENA-CES-MODULE-MIB::cienaCesModuleTable
                     value: CIENA-CES-MODULE-MIB::cienaCesModuleProtectionRole
                     num_oid: '.1.3.6.1.4.1.1271.2.1.2.1.2.1.1.9.{{ $index }}'
                     descr: 'Slot {{ $subindex2 }} Protection Role - {{ CIENA-CES-MODULE-MIB::cienaCesModuleModel }}'
@@ -548,7 +480,7 @@ modules:
                         - { value:  3, generic: 0, descr: secondary }
                     group: 'Module Protection Role'
                 -
-                    oid: CIENA-CES-MODULE-MIB::cienaCesModuleTable
+                    table: CIENA-CES-MODULE-MIB::cienaCesModuleTable
                     value: CIENA-CES-MODULE-MIB::cienaCesModuleStandbyStatus
                     num_oid: '.1.3.6.1.4.1.1271.2.1.2.1.2.1.1.10.{{ $index }}'
                     descr: 'Slot {{ $subindex2 }} Standby Status - {{ CIENA-CES-MODULE-MIB::cienaCesModuleModel }}'
@@ -562,7 +494,7 @@ modules:
                         - { value:  4, generic: 0, descr: protected }
                     group: 'Module Standby Status'
                 -
-                    oid: CIENA-CES-CHASSIS-MIB::cienaCesChassisDiskHealthTable
+                    table: CIENA-CES-CHASSIS-MIB::cienaCesChassisDiskHealthTable
                     value: CIENA-CES-CHASSIS-MIB::cienaCesChassisDiskHealthState
                     num_oid: '.1.3.6.1.4.1.1271.2.1.5.1.2.1.4.12.1.3.{{ $index }}'
                     descr: 'Slot {{ $subindex1 }} Disk Health - Flash0'
@@ -580,7 +512,7 @@ modules:
                             op: '!='
                             value: 1
                 -
-                    oid: CIENA-CES-CHASSIS-MIB::cienaCesChassisDiskHealthTable
+                    table: CIENA-CES-CHASSIS-MIB::cienaCesChassisDiskHealthTable
                     value: CIENA-CES-CHASSIS-MIB::cienaCesChassisDiskHealthState
                     num_oid: '.1.3.6.1.4.1.1271.2.1.5.1.2.1.4.12.1.3.{{ $index }}'
                     descr: 'Slot {{ $subindex1 }} Disk Health - RAM'
@@ -598,7 +530,7 @@ modules:
                             op: '!='
                             value: 2
                 -
-                    oid: CIENA-CES-CHASSIS-MIB::cienaCesChassisDiskHealthTable
+                    table: CIENA-CES-CHASSIS-MIB::cienaCesChassisDiskHealthTable
                     value: CIENA-CES-CHASSIS-MIB::cienaCesChassisDiskHealthState
                     num_oid: '.1.3.6.1.4.1.1271.2.1.5.1.2.1.4.12.1.3.{{ $index }}'
                     descr: 'Slot {{ $subindex1 }} Disk Health - USB'
@@ -616,7 +548,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: CIENA-CES-CHASSIS-MIB::cienaCesChassisPowerParamsHealthTable
+                    table: CIENA-CES-CHASSIS-MIB::cienaCesChassisPowerParamsHealthTable
                     value: CIENA-CES-CHASSIS-MIB::cienaCesChassisPowerParamsHealthState
                     num_oid: '.1.3.6.1.4.1.1271.2.1.5.1.2.1.4.36.1.3.{{ $index }}'
                     descr: 'PS {{ $subindex1 }} Load Fuse'
@@ -634,7 +566,7 @@ modules:
                             op: '!='
                             value: 1
                 -
-                    oid: CIENA-CES-CHASSIS-MIB::cienaCesChassisPowerParamsHealthTable
+                    table: CIENA-CES-CHASSIS-MIB::cienaCesChassisPowerParamsHealthTable
                     value: CIENA-CES-CHASSIS-MIB::cienaCesChassisPowerParamsHealthState
                     num_oid: '.1.3.6.1.4.1.1271.2.1.5.1.2.1.4.36.1.3.{{ $index }}'
                     descr: 'PS {{ $subindex1 }} Internal Fuse'
@@ -652,7 +584,7 @@ modules:
                             op: '!='
                             value: 2
                 -
-                    oid: CIENA-CES-CHASSIS-MIB::cienaCesChassisPowerParamsHealthTable
+                    table: CIENA-CES-CHASSIS-MIB::cienaCesChassisPowerParamsHealthTable
                     value: CIENA-CES-CHASSIS-MIB::cienaCesChassisPowerParamsHealthState
                     num_oid: '.1.3.6.1.4.1.1271.2.1.5.1.2.1.4.36.1.3.{{ $index }}'
                     descr: 'PS {{ $subindex1 }} Voltage Regulator'
@@ -670,7 +602,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: CIENA-CES-CHASSIS-MIB::cienaCesChassisPowerParamsHealthTable
+                    table: CIENA-CES-CHASSIS-MIB::cienaCesChassisPowerParamsHealthTable
                     value: CIENA-CES-CHASSIS-MIB::cienaCesChassisPowerParamsHealthState
                     num_oid: '.1.3.6.1.4.1.1271.2.1.5.1.2.1.4.36.1.3.{{ $index }}'
                     descr: 'PS {{ $subindex1 }} Temperature'
@@ -688,7 +620,7 @@ modules:
                             op: '!='
                             value: 4
                 -
-                    oid: CIENA-CES-CHASSIS-MIB::cienaCesChassisPowerParamsHealthTable
+                    table: CIENA-CES-CHASSIS-MIB::cienaCesChassisPowerParamsHealthTable
                     value: CIENA-CES-CHASSIS-MIB::cienaCesChassisPowerParamsHealthState
                     num_oid: '.1.3.6.1.4.1.1271.2.1.5.1.2.1.4.36.1.3.{{ $index }}'
                     descr: 'PS {{ $subindex1 }} AC Input'
@@ -706,7 +638,7 @@ modules:
                             op: '!='
                             value: 5
                 -
-                    oid: CIENA-CES-CHASSIS-MIB::cienaCesChassisPowerParamsHealthTable
+                    table: CIENA-CES-CHASSIS-MIB::cienaCesChassisPowerParamsHealthTable
                     value: CIENA-CES-CHASSIS-MIB::cienaCesChassisPowerParamsHealthState
                     num_oid: '.1.3.6.1.4.1.1271.2.1.5.1.2.1.4.36.1.3.{{ $index }}'
                     descr: 'PS {{ $subindex1 }} Overload Protection'
@@ -724,7 +656,7 @@ modules:
                             op: '!='
                             value: 6
                 -
-                    oid: CIENA-CES-CHASSIS-MIB::cienaCesChassisPowerParamsHealthTable
+                    table: CIENA-CES-CHASSIS-MIB::cienaCesChassisPowerParamsHealthTable
                     value: CIENA-CES-CHASSIS-MIB::cienaCesChassisPowerParamsHealthState
                     num_oid: '.1.3.6.1.4.1.1271.2.1.5.1.2.1.4.36.1.3.{{ $index }}'
                     descr: 'PS {{ $subindex1 }} Fan'
@@ -742,7 +674,7 @@ modules:
                             op: '!='
                             value: 7
                 -
-                    oid: CIENA-CES-CHASSIS-MIB::cienaCesChassisSMFabricHealthTable
+                    table: CIENA-CES-CHASSIS-MIB::cienaCesChassisSMFabricHealthTable
                     value: CIENA-CES-CHASSIS-MIB::cienaCesChassisSMFabricHealthState
                     num_oid: '.1.3.6.1.4.1.1271.2.1.5.1.2.1.4.32.1.3.{{ $index }}'
                     descr: 'SM {{ $subindex1 }} Fabric Status'
@@ -755,7 +687,7 @@ modules:
                         - { value: 5, generic: 2, descr: faulted }
                     group: 'Switch Modules'
                 -
-                    oid: CIENA-CES-CHASSIS-MIB::cienaCesChassisSMHealthTable
+                    table: CIENA-CES-CHASSIS-MIB::cienaCesChassisSMHealthTable
                     value: CIENA-CES-CHASSIS-MIB::cienaCesChassisSMHealthState
                     num_oid: '.1.3.6.1.4.1.1271.2.1.5.1.2.1.4.9.1.4.{{ $index }}'
                     descr: 'SM {{ $subindex1 }} Status'
@@ -768,7 +700,7 @@ modules:
                         - { value: 5, generic: 2, descr: faulted }
                     group: 'Switch Modules'
                 -
-                    oid: CIENA-CES-CHASSIS-MIB::cienaCesChassisMemoryHealthTable
+                    table: CIENA-CES-CHASSIS-MIB::cienaCesChassisMemoryHealthTable
                     value: CIENA-CES-CHASSIS-MIB::cienaCesChassisMemoryHealthState
                     num_oid: '.1.3.6.1.4.1.1271.2.1.5.1.2.1.4.24.1.3.{{ $index }}'
                     descr: 'Slot {{ $subindex1 }} Global Heap'
@@ -786,7 +718,7 @@ modules:
                             op: '!='
                             value: 1
                 -
-                    oid: CIENA-CES-CHASSIS-MIB::cienaCesChassisMemoryHealthTable
+                    table: CIENA-CES-CHASSIS-MIB::cienaCesChassisMemoryHealthTable
                     value: CIENA-CES-CHASSIS-MIB::cienaCesChassisMemoryHealthState
                     num_oid: '.1.3.6.1.4.1.1271.2.1.5.1.2.1.4.24.1.3.{{ $index }}'
                     descr: 'Slot {{ $subindex1 }} Heap1'
@@ -804,7 +736,7 @@ modules:
                             op: '=='
                             value: 1
                 -
-                    oid: CIENA-CES-CHASSIS-MIB::cienaCesChassisMemoryHealthTable
+                    table: CIENA-CES-CHASSIS-MIB::cienaCesChassisMemoryHealthTable
                     value: CIENA-CES-CHASSIS-MIB::cienaCesChassisMemoryHealthState
                     num_oid: '.1.3.6.1.4.1.1271.2.1.5.1.2.1.4.24.1.3.{{ $index }}'
                     descr: 'Slot {{ $subindex1 }} Heap2'
@@ -822,7 +754,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: CIENA-CES-CHASSIS-MIB::cienaCesChassisMemoryHealthTable
+                    table: CIENA-CES-CHASSIS-MIB::cienaCesChassisMemoryHealthTable
                     value: CIENA-CES-CHASSIS-MIB::cienaCesChassisMemoryHealthState
                     num_oid: '.1.3.6.1.4.1.1271.2.1.5.1.2.1.4.24.1.3.{{ $index }}'
                     descr: 'Slot {{ $subindex1 }} Pool1'
@@ -840,7 +772,7 @@ modules:
                             op: '!='
                             value: 4
                 -
-                    oid: CIENA-CES-CHASSIS-MIB::cienaCesChassisMemoryHealthTable
+                    table: CIENA-CES-CHASSIS-MIB::cienaCesChassisMemoryHealthTable
                     value: CIENA-CES-CHASSIS-MIB::cienaCesChassisMemoryHealthState
                     num_oid: '.1.3.6.1.4.1.1271.2.1.5.1.2.1.4.24.1.3.{{ $index }}'
                     descr: 'Slot {{ $subindex1 }} Pool2'
@@ -858,7 +790,7 @@ modules:
                             op: '!='
                             value: 5
                 -
-                    oid: CIENA-CES-CHASSIS-MIB::cienaCesChassisMemoryHealthTable
+                    table: CIENA-CES-CHASSIS-MIB::cienaCesChassisMemoryHealthTable
                     value: CIENA-CES-CHASSIS-MIB::cienaCesChassisMemoryHealthState
                     num_oid: '.1.3.6.1.4.1.1271.2.1.5.1.2.1.4.24.1.3.{{ $index }}'
                     descr: 'Slot {{ $subindex1 }} Heap'
@@ -876,7 +808,7 @@ modules:
                             op: '!='
                             value: 6
                 -
-                    oid: CIENA-CES-CHASSIS-MIB::cienaCesChassisCPUHealthTable
+                    table: CIENA-CES-CHASSIS-MIB::cienaCesChassisCPUHealthTable
                     value: CIENA-CES-CHASSIS-MIB::cienaCesChassisCPUHealthState
                     num_oid: '.1.3.6.1.4.1.1271.2.1.5.1.2.1.4.5.1.3.{{ $index }}'
                     descr: 'Slot {{ $subindex1 }} CPU Status'
@@ -889,7 +821,7 @@ modules:
                         - { value: 5, generic: 2, descr: faulted }
                     group: 'CPU'
                 -
-                    oid: CIENA-CES-RAPS-MIB::cienaCesRapsVirtualRingTable
+                    table: CIENA-CES-RAPS-MIB::cienaCesRapsVirtualRingTable
                     value: CIENA-CES-RAPS-MIB::cienaCesRapsVirtualRingState
                     num_oid: '.1.3.6.1.4.1.1271.2.1.20.1.3.1.1.7.{{ $index }}'
                     descr: 'Virtual Ring {{ CIENA-CES-RAPS-MIB::cienaCesRapsVirtualRingName }} State'
@@ -903,7 +835,7 @@ modules:
                         - { value: 6, generic: 3, descr: none }
                     group: 'G.8032'
                 -
-                    oid: CIENA-CES-RAPS-MIB::cienaCesRapsVirtualRingTable
+                    table: CIENA-CES-RAPS-MIB::cienaCesRapsVirtualRingTable
                     value: CIENA-CES-RAPS-MIB::cienaCesRapsVirtualRingStatus
                     num_oid: '.1.3.6.1.4.1.1271.2.1.20.1.3.1.1.8.{{ $index }}'
                     descr: 'Virtual Ring {{ CIENA-CES-RAPS-MIB::cienaCesRapsVirtualRingName }} Status'
@@ -919,7 +851,7 @@ modules:
                         - { value: 8, generic: 1, descr: noRplOwnerDetected }
                     group: 'G.8032'
                 -
-                    oid: CIENA-CES-RAPS-MIB::cienaCesRapsVirtualRingTable
+                    table: CIENA-CES-RAPS-MIB::cienaCesRapsVirtualRingTable
                     value: CIENA-CES-RAPS-MIB::cienaCesRapsVirtualRingWestPortState
                     num_oid: '.1.3.6.1.4.1.1271.2.1.20.1.3.1.1.14.{{ $index }}'
                     descr: 'Virtual Ring {{ CIENA-CES-RAPS-MIB::cienaCesRapsVirtualRingName }} Port State - West'
@@ -930,7 +862,7 @@ modules:
                         - { value: 3, generic: 0, descr: blocked }
                     group: 'G.8032'
                 -
-                    oid: CIENA-CES-RAPS-MIB::cienaCesRapsVirtualRingTable
+                    table: CIENA-CES-RAPS-MIB::cienaCesRapsVirtualRingTable
                     value: CIENA-CES-RAPS-MIB::cienaCesRapsVirtualRingEastPortState
                     num_oid: '.1.3.6.1.4.1.1271.2.1.20.1.3.1.1.25.{{ $index }}'
                     descr: 'Virtual Ring {{ CIENA-CES-RAPS-MIB::cienaCesRapsVirtualRingName }} Port State - East'
@@ -941,7 +873,7 @@ modules:
                         - { value: 3, generic: 0, descr: blocked }
                     group: 'G.8032'
                 -
-                    oid: CIENA-CES-RAPS-MIB::cienaCesRapsVirtualRingTable
+                    table: CIENA-CES-RAPS-MIB::cienaCesRapsVirtualRingTable
                     value: CIENA-CES-RAPS-MIB::cienaCesRapsVirtualRingWestPortStatus
                     num_oid: '.1.3.6.1.4.1.1271.2.1.20.1.3.1.1.15.{{ $index }}'
                     descr: 'Virtual Ring {{ CIENA-CES-RAPS-MIB::cienaCesRapsVirtualRingName }} Port Status - West'
@@ -955,7 +887,7 @@ modules:
                         - { value: 6, generic: 1, descr: remoteSignalFailure }
                     group: 'G.8032'
                 -
-                    oid: CIENA-CES-RAPS-MIB::cienaCesRapsVirtualRingTable
+                    table: CIENA-CES-RAPS-MIB::cienaCesRapsVirtualRingTable
                     value: CIENA-CES-RAPS-MIB::cienaCesRapsVirtualRingEastPortStatus
                     num_oid: '.1.3.6.1.4.1.1271.2.1.20.1.3.1.1.26.{{ $index }}'
                     descr: 'Virtual Ring {{ CIENA-CES-RAPS-MIB::cienaCesRapsVirtualRingName }} Port Status - East'

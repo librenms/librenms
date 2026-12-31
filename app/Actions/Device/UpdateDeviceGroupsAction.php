@@ -30,9 +30,9 @@ use App\Models\Device;
 use App\Models\DeviceGroup;
 use Log;
 
-class UpdateDeviceGroupsAction
+readonly class UpdateDeviceGroupsAction
 {
-    public function __construct(private readonly Device $device)
+    public function __construct(private Device $device)
     {
     }
 
@@ -52,7 +52,7 @@ class UpdateDeviceGroupsAction
 
         $device_group_ids = DeviceGroup::query()
             ->with(['devices' => function ($query): void {
-                $query->select('devices.device_id');
+                $query->where('devices.device_id', $this->device->device_id)->select('devices.device_id');
             }])
             ->get()
             ->filter(function (DeviceGroup $device_group) {

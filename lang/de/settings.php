@@ -1,6 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
 return [
+    'title' => 'Einstellungen',
     'readonly' => 'Ist in config.php konfiguriert. Zur Aktivierung entfernen Sie den Eintrag aus der config.php.',
     'groups' => [
         'alerting' => 'Alarmierung',
@@ -17,6 +20,8 @@ return [
         'alerting' => [
             'general' => ['name' => 'Generelle Alarmeinstellungen'],
             'email' => ['name' => 'E-Mail Optionen'],
+            'rules' => ['name' => 'Standard-Einstellungen für Alarmregeln'],
+            'scheduled-maintenance' => ['name' => 'Geplante Wartungsarbeiten'],
         ],
         'auth' => [
             'general' => ['name' => 'Generelle Authentifizierungseinstellungen'],
@@ -575,6 +580,12 @@ return [
             'enabled' => [
                 'description' => 'Aktiviere PeeringDB lookup',
                 'help' => 'Aktiviere PeeringDB lookup (Daten werden mit daily.sh heruntergeladen)',
+            ],
+        ],
+        'poller_modules' => [
+            'packages' => [
+                'description' => 'Pakete',
+                'help' => 'Sammelt installierte Software-Pakete per SNMP aus der HOST-RESOURCES-MIB (hrSWInstalledTable). Bei aktivem Unix-Agent hat dieser Vorrang.',
             ],
         ],
         'ports_fdb_purge' => [

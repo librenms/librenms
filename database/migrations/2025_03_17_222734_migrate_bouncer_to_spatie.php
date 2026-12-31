@@ -7,8 +7,6 @@ return new class extends Migration
 {
     /**
      * Run the migration.
-     *
-     * @return void
      */
     public function up(): void
     {
@@ -35,9 +33,7 @@ return new class extends Migration
             ->orderBy('roles.name')
             ->get()
             ->groupBy('user_id')
-            ->map(function ($userRoles) {
-                return $userRoles->pluck('role_name')->toArray();
-            });
+            ->map(fn ($userRoles) => $userRoles->pluck('role_name')->toArray());
 
         $newRoleIds = DB::table('roles')->pluck('id', 'name');
 
@@ -54,8 +50,6 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

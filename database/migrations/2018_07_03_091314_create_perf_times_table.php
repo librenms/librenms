@@ -7,12 +7,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::create('perf_times', function (Blueprint $table) {
+        Schema::create('perf_times', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('type', 8)->index();
             $table->string('doing', 64);
@@ -25,8 +23,6 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

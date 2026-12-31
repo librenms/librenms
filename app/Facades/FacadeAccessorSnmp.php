@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * SNMP.php
  *
@@ -27,15 +29,15 @@
 namespace App\Facades;
 
 use Illuminate\Support\Facades\Facade;
-use LibreNMS\Data\Source\NetSnmpQuery;
+use LibreNMS\Data\Source\Snmp\SnmpQueryBuilder;
 
 class FacadeAccessorSnmp extends Facade
 {
-    protected static function getFacadeAccessor()
+    protected static function getFacadeAccessor(): string
     {
         // always resolve a new instance
-        self::clearResolvedInstance(NetSnmpQuery::class);
+        self::clearResolvedInstance(SnmpQueryBuilder::class);
 
-        return NetSnmpQuery::class;
+        return SnmpQueryBuilder::class;
     }
 }

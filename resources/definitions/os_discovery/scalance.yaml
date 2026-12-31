@@ -3,34 +3,34 @@ modules:
         sysDescr_regex: '/SCALANCE (?<hardware>[^,]+), (?<features>[^,]+)/'
         serial: '.1.3.6.1.4.1.4329.6.3.2.1.1.3.0'
         version: '.1.3.6.1.4.1.4329.6.3.2.1.1.5.0'
-#    processors:
-#        data:
-#            -
-#                # snMspsDiagnosticsUsageTable contains multiple disaparate items with no formal type identifiers, specific OIDs used
-#                oid: SN-MSPS-SCX200-MIB::snMspsDiagnosticsUsageValue.0
-#                num_oid: '.1.3.6.1.4.1.4329.20.1.1.1.1.79.3.1.13.{{ $index }}'
-#    mempools:
-#        additional_oids:
-#            data:
-#                -
-#                    oid:
-#                        - SN-MSPS-SCX200-MIB::snMspsDiagnosticsUsageName
-#        data:
-#            -
-#
-#            #oid: '.1.3.6.1.4.1.4329.20.1.1.1.1.79.3.1.13.1'
-#                percent_used: SN-MSPS-SCX200-MIB::snMspsDiagnosticsUsageValue
-#                warn_percent: SN-MSPS-SCX200-MIB::snMspsDiagnosticsUsageHighWarning
-#                #index: 1
-#                skip_values:
-#                    -
-#                        oid: SN-MSPS-SCX200-MIB::snMspsDiagnosticsUsageName
-#                        op: 'regex'
-#                        value: '/CPU/'
-#                        #-
-#                        #oid: SN-MSPS-SCX200-MIB::snMspsDiagnosticsUsageValue.0
-#                        #op: 'exists'
-#                        #value: true
+    # snMspsDiagnosticsUsageTable contains multiple disparate items with no formal type identifiers, specific OIDs used
+    processors:
+        data:
+            -
+                table: SN-MSPS-SCX200-MIB::snMspsDiagnosticsUsageTable
+                value: SN-MSPS-SCX200-MIB::snMspsDiagnosticsUsageValue
+                warn_percent: SN-MSPS-SCX200-MIB::snMspsDiagnosticsUsageHighCritical
+                descr: '{{ SN-MSPS-SCX200-MIB::snMspsDiagnosticsUsageName }}'
+                num_oid: '.1.3.6.1.4.1.4329.20.1.1.1.1.79.3.1.13.{{ $index }}'
+                type: 'scalance-cpu'
+                index: 0
+                skip_values:
+                    -
+                        oid: index
+                        op: '!='
+                        value: 0
+    mempools:
+        data:
+            -
+                table: SN-MSPS-SCX200-MIB::snMspsDiagnosticsUsageTable
+                percent_used: SN-MSPS-SCX200-MIB::snMspsDiagnosticsUsageValue
+                warn_percent: SN-MSPS-SCX200-MIB::snMspsDiagnosticsUsageHighWarning
+                index: 0
+                skip_values:
+                    -
+                        oid: index
+                        op: '!='
+                        value: 1
     sensors:
         additional_oids:
             data:
@@ -41,7 +41,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: SN-MSPS-SCX200-MIB::snMspsDiagnosticsTemperatureTable
+                    table: SN-MSPS-SCX200-MIB::snMspsDiagnosticsTemperatureTable
                     value: SN-MSPS-SCX200-MIB::snMspsDiagnosticsTemperatureValue
                     num_oid: '.1.3.6.1.4.1.4329.20.1.1.1.1.79.7.1.16.{{ $index }}'
                     descr: SN-MSPS-SCX200-MIB::snMspsDiagnosticsTemperatureName
@@ -49,7 +49,7 @@ modules:
         dbm:
             data:
                 -
-                    oid: SN-MSPS-SCX200-MIB::snMspsSfpTable
+                    table: SN-MSPS-SCX200-MIB::snMspsSfpTable
                     value: SN-MSPS-SCX200-MIB::snMspsSfpTxPowerdBm
                     num_oid: '.1.3.6.1.4.1.4329.20.1.1.1.1.46.10.1.35.{{ $index }}'
                     divisor: 10
@@ -64,7 +64,7 @@ modules:
                             value: 2 # false
 
                 -
-                    oid: SN-MSPS-SCX200-MIB::snMspsSfpTable
+                    table: SN-MSPS-SCX200-MIB::snMspsSfpTable
                     value: SN-MSPS-SCX200-MIB::snMspsSfpRxPowerdBm
                     num_oid: '.1.3.6.1.4.1.4329.20.1.1.1.1.46.10.1.32.{{ $index }}'
                     divisor: 10
@@ -80,7 +80,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: SN-MSPS-SCX200-MIB::snMspsSfpTable
+                    table: SN-MSPS-SCX200-MIB::snMspsSfpTable
                     value: SN-MSPS-SCX200-MIB::snMspsSfpVoltage
                     num_oid: '.1.3.6.1.4.1.4329.20.1.1.1.1.46.10.1.13.{{ $index }}'
                     divisor: 100
@@ -96,7 +96,7 @@ modules:
         current:
             data:
                 -
-                    oid: SN-MSPS-SCX200-MIB::snMspsSfpTable
+                    table: SN-MSPS-SCX200-MIB::snMspsSfpTable
                     value: SN-MSPS-SCX200-MIB::snMspsSfpCurrent
                     num_oid: '.1.3.6.1.4.1.4329.20.1.1.1.1.46.10.1.16.{{ $index }}'
                     divisor: 100000
@@ -112,7 +112,7 @@ modules:
         state:
             data:
                 -
-                    oid: SN-MSPS-SCX200-MIB::snMspsFaultState
+                    table: SN-MSPS-SCX200-MIB::snMspsFaultState
                     num_oid: '.1.3.6.1.4.1.4329.20.1.1.1.1.28.1.{{ $index }}'
                     descr: "Faults"
                     group: System
@@ -121,7 +121,7 @@ modules:
                         - { value: 1, generic: 0, descr: 'noFault' }
                         - { value: 2, generic: 2, descr: 'fault' }
                 -
-                    oid: SN-MSPS-SCX200-MIB::snMspsPowerSupply1State
+                    table: SN-MSPS-SCX200-MIB::snMspsPowerSupply1State
                     num_oid: '.1.3.6.1.4.1.4329.20.1.1.1.1.28.4.{{ $index }}'
                     descr: "Power Supply 1"
                     group: Power
@@ -130,7 +130,7 @@ modules:
                         - { value: 0, generic: 0, descr: 'active' }
                         - { value: 1, generic: 2, descr: 'inactive' }
                 -
-                    oid: SN-MSPS-SCX200-MIB::snMspsPowerSupply2State
+                    table: SN-MSPS-SCX200-MIB::snMspsPowerSupply2State
                     num_oid: '.1.3.6.1.4.1.4329.20.1.1.1.1.28.5.{{ $index }}'
                     descr: "Power Supply 2"
                     group: Power
@@ -139,13 +139,13 @@ modules:
                         - { value: 0, generic: 0, descr: 'active' }
                         - { value: 1, generic: 2, descr: 'inactive' }
                 -
-                    oid: SN-MSPS-SCX200-MIB::snMspsCplugState
+                    table: SN-MSPS-SCX200-MIB::snMspsCplugState
                     num_oid: '.1.3.6.1.4.1.4329.20.1.1.1.1.35.1.{{ $index }}'
                     descr: 'C-Plug'
                     group: Plugs
                     state_name: "C-Plug"
                     states:
-                        - { value: 1, generic: 2,  , descr: 'notPresent' }
+                        - { value: 1, generic: 2, descr: 'notPresent' }
                         - { value: 4, generic: 2, descr: 'notAccepted' }
                         - { value: 5, generic: 0, descr: 'accepted' }
                         - { value: 6, generic: 2, descr: 'factory' }
@@ -158,7 +158,7 @@ modules:
 #                    group: Plugs
 #                    state_name: "KEY-Plug"
 #                    states:
-#                        - { value: 1, generic: 2,  , descr: 'notPresent' }
+#                        - { value: 1, generic: 2, descr: 'notPresent' }
 #                        - { value: 4, generic: 2, descr: 'notAccepted' }
 #                        - { value: 5, generic: 0, descr: 'accepted' }
 #                        - { value: 7, generic: 2, descr: 'missing' }

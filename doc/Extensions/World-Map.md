@@ -7,7 +7,8 @@ to visualize where your equipment is located geographically.
 
 World Map Widget, requires you to have properly formatted addresses in
 sysLocation or sysLocation override. As part of the standard poller
-these addresses will be Geocoded by Google and stored in the database.
+Google geocodes these addresses, and LibreNMS stores them in the
+database.
 
 Location resolution happens as follows
 
@@ -32,14 +33,9 @@ or
 ```
 *Information inside parentheses is ignored during GEO lookup*
 
-We have two current mapping engines available:
-
-- Leaflet (default)
-- Jquery-Mapael
-
 ### World Map Widget Settings
 
-- *Initial Latitude / Longitude*: The map will be centered on those
+- *Initial Latitude / Longitude*: the map centre is at these
   coordinates.
 - *Initial Zoom*: Initial zoom of the map. [More information about
   zoom levels](https://wiki.openstreetmap.org/wiki/Zoom_levels).
@@ -54,7 +50,7 @@ Example Settings:
 ### Device Overview World Map Settings
 
 If a device has a location with a valid latitude and longitude, the
-device overview page will have a panel showing the device on a world
+device overview page holds a panel with the device on a world
 map.  The following settings affect this map:
 
 ```bash
@@ -68,7 +64,7 @@ lnms config:set device_location_map_show_device_dependencies false
 
 ## Offline OpenStreet Map
 
-If you can't access OpenStreet map directly you can run a local [tile
+Without direct access to OpenStreetMap, run a local [tile
 server](http://wiki.openstreetmap.org/wiki/Tile_servers). To specify a
 different url you can set:
 
@@ -76,10 +72,21 @@ different url you can set:
 lnms config:set leaflet.tile_url 'localhost.com'
 ```
 
+The tile path `/{z}/{x}/{y}.png` is appended to the url. A query string stays at the end of the url, so you can add an API key or other parameters:
+
+```bash
+lnms config:set leaflet.tile_url '{s}.tiles.example.com/osm?key=YOUR_KEY'
+```
+
+To control the full url, add the `{z}`, `{x}` and `{y}` placeholders yourself. The url is then used as it is:
+
+```bash
+lnms config:set leaflet.tile_url 'https://tiles.example.com/{z}/{x}/{y}@2x.png?key=YOUR_KEY'
+```
+
 ## Additional Leaflet config
 
 ```bash
-lnms config:set map.engine leaflet
 lnms config:set leaflet.default_lat "51.981074"
 lnms config:set leaflet.default_lng "5.350342"
 lnms config:set leaflet.default_zoom 8
@@ -118,20 +125,3 @@ Cons: inaccurate: most addresses are returned as locations at the center of the 
 Bing:  
 Pros: free, no credit card required, accurate  
 Cons: Microsoft (debatable)
-
-## Jquery-Mapael config
-
-Further custom options are available to load different maps of the
-world, set default coordinates of where the map will zoom and the zoom
-level by default. An example of this is:
-
-```bash
-lnms config:set map.engine jquery-mapael
-lnms config:set mapael.default_map 'mapael-maps/united_kingdom/united_kingdom.js'
-lnms config:set mapael.map_width 400
-lnms config:set mapael.default_lat '50.898482'
-lnms config:set mapael.default_lng '-3.401402'
-lnms config:set mapael.default_zoom 20
-```
-
-A list of maps can be found in ```html/js/maps/``` or ```html/js/mapael-maps/```.

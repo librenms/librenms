@@ -1,23 +1,26 @@
 os: ciscosb
 text: 'Cisco Small Business'
-ifname: true
 type: network
 icon: cisco
 mib_dir: cisco
 over:
     - { graph: device_bits, text: 'Device Traffic' }
     - { graph: device_processor, text: 'CPU Usage' }
-bad_ifXEntry:
-    - SF300-24
-    - SF300-24P
-    - SF300-48
-    - SF302-08
-    - SG300-10
-    - SG300-10SFP
-    - SG300-20
-    - SG300-28
-    - SG300-28MP
-    - SG350-10
+ports:
+    label:
+        source: ifName
+    ifXTable:
+        broken_hardware:
+            - SF300-24
+            - SF300-24P
+            - SF300-48
+            - SF302-08
+            - SG300-10
+            - SG300-10SFP
+            - SG300-20
+            - SG300-28
+            - SG300-28MP
+            - SG350-10
 poller_modules:
     bgp-peers: false
     hr-mib: false
@@ -27,7 +30,6 @@ poller_modules:
     ucd-mib: false
 discovery_modules:
     bgp-peers: false
-    cisco-vrf-lite: false
     ntp: false
     ucd-diskio: false
 discovery:
@@ -45,6 +47,7 @@ discovery:
         sysDescr:
             - 'Catalyst 1200 Series'
             - 'Catalyst 1300 Series'
+            - 'Catalyst 1300X Series'
     -
         sysDescr_regex:
             - '/^Linksys SLM/'

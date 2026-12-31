@@ -28,47 +28,81 @@ namespace LibreNMS\Validations;
 
 use App\Facades\LibrenmsConfig;
 use Illuminate\Support\Str;
+use LibreNMS\Util\Binaries;
+use LibreNMS\Util\Version;
 use LibreNMS\Validator;
 
 class Programs extends BaseValidation
 {
+    /** older versions have no -4/-6 options, IPv6 needs the separate fping6 binary */
+    public const FPING_MIN_VERSION = '4.0';
+    /** binaries needed to poll devices */
+    private const array REQUIRED_BINARIES = ['fping', 'rrdtool', 'snmpwalk', 'snmpget', 'snmpgetnext', 'snmpbulkwalk'];
+
     /**
      * Validate this module.
      * To return ValidationResults, call ok, warn, fail, or result methods on the $validator
-     *
-     * @param  Validator  $validator
      */
     public function validate(Validator $validator): void
     {
-        // Check programs
-        $bins = ['fping', 'rrdtool', 'snmpwalk', 'snmpget', 'snmpgetnext', 'snmpbulkwalk'];
-        foreach ($bins as $bin) {
-            if (! ($cmd = $this->findExecutable($bin))) {
+        $binaries = resolve(Binaries::class);
+
+        foreach (self::REQUIRED_BINARIES as $bin) {
+            $cmd = $binaries->find($bin);
+            if ($cmd === null) {
                 $validator->fail(
                     "$bin location is incorrect or bin not installed.",
-                    "Install $bin or manually set the path to $bin by placing the following in config.php: " .
-                    "\$config['$bin'] = '/path/to/$bin';"
+                    "Install $bin or, if it is installed somewhere else or under another name, add " . self::envVariable($bin) . "=/path/to/$bin to .env."
                 );
-            } elseif ($bin == 'fping') {
+            } elseif ($bin === 'fping') {
+                $this->checkFpingVersion($validator, Version::get()->fping());
                 $this->extraFpingChecks($validator, $cmd);
                 $this->checkFping6($validator, $cmd);
             }
         }
+
+        $this->checkMtuPing($validator);
     }
 
-    public function checkFping6(Validator $validator, $fping)
+    /**
+     * The MTU test uses ping
+     */
+    public function checkMtuPing(Validator $validator): void
     {
-        $fping6 = $this->findExecutable('fping6');
-        $fping6 = (! is_executable($fping6) && is_executable($fping)) ? "$fping -6" : $fping6;
+        if (LibrenmsConfig::get('mtu_options.bytes') !== null && resolve(Binaries::class)->find('ping') === null) {
+            $validator->fail(
+                'ping location is incorrect or bin not installed, the MTU test needs it.',
+                'Install ping or, if it is installed somewhere else or under another name, add ' . self::envVariable('ping') . '=/path/to/ping to .env.'
+            );
+        }
+    }
+
+    public function checkFpingVersion(Validator $validator, string $version): void
+    {
+        if ($version === '') {
+            return; // version unknown, the other fping checks will report real problems
+        }
+
+        if (version_compare($version, self::FPING_MIN_VERSION, '<')) {
+            $validator->warn(
+                "fping $version is older than " . self::FPING_MIN_VERSION . ' and does not support -4/-6. A future version of LibreNMS will require fping ' . self::FPING_MIN_VERSION . ' or newer.',
+                'Update fping to version ' . self::FPING_MIN_VERSION . ' or newer.'
+            );
+        }
+    }
+
+    public function checkFping6(Validator $validator, $fping): void
+    {
+        $fping6 = resolve(Binaries::class)->find('fping6') ?? "$fping -6";
 
         $validator->execAsUser("$fping6 ::1 2>&1", $output, $return);
         $output = implode(' ', $output);
 
-        if ($return === 0 && $output == '::1 is alive') {
+        if ($return === 0 && $output === '::1 is alive') {
             return; // fping is working
         }
 
-        if ($output == '::1 address not found') {
+        if ($output === '::1 address not found') {
             $validator->warn('fping does not have IPv6 support?!?!');
 
             return;
@@ -85,26 +119,26 @@ class Programs extends BaseValidation
         }
     }
 
-    public function extraFpingChecks(Validator $validator, $cmd)
+    public function extraFpingChecks(Validator $validator, $cmd): void
     {
         $validator->execAsUser("$cmd 127.0.0.1 2>&1", $output, $return);
         $output = implode(' ', $output);
 
-        if ($return === 0 && $output == '127.0.0.1 is alive') {
+        if ($return === 0 && $output === '127.0.0.1 is alive') {
             return; // fping is working
         }
 
         $this->failFping($validator, $cmd, $output);
     }
 
-    private function failFping($validator, $cmd, $output)
+    private function failFping(Validator $validator, $cmd, string $output): void
     {
         $validator->info('fping FAILURES can be ignored if running LibreNMS in a jail without ::1. You may want to test it manually: fping ::1');
         $validator->fail(
             "$cmd could not be executed. $cmd must have CAP_NET_RAW capability (getcap) or suid. Selinux exclusions may be required.\n ($output)"
         );
 
-        if ($getcap = $this->findExecutable('getcap')) {
+        if ($getcap = resolve(Binaries::class)->find('getcap')) {
             $getcap_out = shell_exec("$getcap $cmd");
             preg_match("#^$cmd (.*)$#", $getcap_out, $matches);
 
@@ -119,17 +153,8 @@ class Programs extends BaseValidation
         }
     }
 
-    public function findExecutable($bin)
+    private static function envVariable(string $bin): string
     {
-        if (is_executable(LibrenmsConfig::get($bin))) {
-            return LibrenmsConfig::get($bin);
-        }
-
-        $located = LibrenmsConfig::locateBinary($bin);
-        if (is_executable($located)) {
-            return $located;
-        }
-
-        return false;
+        return strtoupper($bin) . '_PATH';
     }
 }

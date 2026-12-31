@@ -38,12 +38,8 @@ class LinkDown implements SnmptrapHandler
     /**
      * Handle snmptrap.
      * Data is pre-parsed and delivered as a Trap.
-     *
-     * @param  Device  $device
-     * @param  Trap  $trap
-     * @return void
      */
-    public function handle(Device $device, Trap $trap)
+    public function handle(Device $device, Trap $trap): void
     {
         $ifIndex = $trap->getOidData($trap->findOid('IF-MIB::ifIndex'));
 
@@ -61,7 +57,7 @@ class LinkDown implements SnmptrapHandler
         if ($trapAdminStatus) {
             $port->ifAdminStatus = $trapAdminStatus;
         }
-        $trap->log("SNMP Trap: linkDown {$port->ifAdminStatus?->value}/{$port->ifOperStatus?->value} " . $port->ifDescr, Severity::Error, 'interface', $port->port_id);
+        $trap->log("SNMP Trap: linkDown {$port->ifAdminStatus->value}/{$port->ifOperStatus->value} " . $port->ifDescr, Severity::Error, 'interface', $port->port_id);
 
         if ($port->isDirty('ifAdminStatus')) {
             $trap->log("Interface Disabled : $port->ifDescr (TRAP)", Severity::Notice, 'interface', $port->port_id);

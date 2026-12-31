@@ -1,6 +1,6 @@
 os: trippliteconsole
 text: 'TrippLite console server'
-type: appliance
+type: management
 icon: tripplite
 group: tripplite
 over:
@@ -13,5 +13,7 @@ discovery:
         - .1.3.6.1.4.1.850.1.5
         - .1.3.6.1.4.1.850.1.7
 
-bad_if:
-    - lo
+ports:
+    exclude:
+        ifDescr:
+            - lo

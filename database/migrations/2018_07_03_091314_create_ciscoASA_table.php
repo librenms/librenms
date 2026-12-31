@@ -7,12 +7,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::create('ciscoASA', function (Blueprint $table) {
+        Schema::create('ciscoASA', function (Blueprint $table): void {
             $table->increments('ciscoASA_id');
             $table->unsignedInteger('device_id')->index();
             $table->string('oid');
@@ -25,8 +23,6 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

@@ -3,3 +3,21 @@ modules:
         hardware: ACD-DESC-MIB::acdDescCommercialName.0
         serial: ACD-DESC-MIB::acdDescSerialNumber.0
         version: ACD-DESC-MIB::acdDescFirmwareVersion.0
+    processors:
+        data:
+            -
+                table: ACD-DESC-MIB::acdDescCpuUsageCurrent
+                num_oid: '.1.3.6.1.4.1.22420.1.1.20.{{ $index }}'
+    sensors:
+        temperature:
+            data:
+                # do not walk this table, that also reads the cpu usage after it, which crashes snmpd of v5.3.1_22558
+                -
+                    value: ACD-DESC-MIB::acdDescTsCurrentTemp.1
+                    num_oid: '.1.3.6.1.4.1.22420.1.1.12.1.2.1'
+                    descr: '{{ ACD-DESC-MIB::acdDescTsLabel.1 }}'
+                    sensor_type: metronid
+                    low_limit: 1
+                    low_warn_limit: 5
+                    warn_limit: 85
+                    high_limit: 90

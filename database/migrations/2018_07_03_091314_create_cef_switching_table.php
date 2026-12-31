@@ -7,12 +7,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::create('cef_switching', function (Blueprint $table) {
+        Schema::create('cef_switching', function (Blueprint $table): void {
             $table->increments('cef_switching_id');
             $table->unsignedInteger('device_id');
             $table->integer('entPhysicalIndex');
@@ -33,8 +31,6 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

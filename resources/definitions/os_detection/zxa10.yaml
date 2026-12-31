@@ -4,7 +4,11 @@ type: network
 icon: zte
 mib_dir: zte
 bad_snmpEngineTime: true
-empty_ifdescr: true
+ports:
+    label:
+        source: ifName
+    exclude:
+        empty_ifDescr: false
 over:
     - { graph: device_bits, text: 'Device Traffic' }
     - { graph: device_processor, text: 'CPU Usage' }

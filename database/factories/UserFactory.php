@@ -21,16 +21,16 @@ class UserFactory extends Factory
         ];
     }
 
-    public function admin(): UserFactory
+    public function admin(): self
     {
-        return $this->afterCreating(function ($user) {
+        return $this->afterCreating(function ($user): void {
             $user->assignRole('admin');
         });
     }
 
-    public function read(): UserFactory
+    public function read(): self
     {
-        return $this->afterCreating(function ($user) {
+        return $this->afterCreating(function ($user): void {
             $user->assignRole('global-read');
         });
     }

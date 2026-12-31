@@ -28,9 +28,15 @@
 
 namespace LibreNMS\OS;
 
+use App\Facades\PortCache;
 use App\Models\Device;
+use App\Models\Sensor;
+use Illuminate\Support\Collection;
+use LibreNMS\Discovery\DiscoversSensors;
+use LibreNMS\Enum\SensorType;
 use LibreNMS\Interfaces\Discovery\OSDiscovery;
 use LibreNMS\OS;
+use SnmpQuery;
 
 class ArrisC4 extends OS implements OSDiscovery
 {
@@ -52,5 +58,41 @@ class ArrisC4 extends OS implements OSDiscovery
                 $device->hardware = 'E6000';
                 break;
         }
+    }
+
+    /**
+     * Named after the port in the database, its alias may be set by the user
+     *
+     * @return Collection<int, Sensor>
+     */
+    #[DiscoversSensors('upstream-snr', SensorType::Snr)]
+    protected function discoverUpstreamSnr(): Collection
+    {
+        $sensors = new Collection;
+
+        foreach (SnmpQuery::displayHints(false)->walk('DOCS-IF-MIB::docsIfSigQSignalNoise')->throwIfConnectionError()->pluck() as $ifIndex => $value) {
+            $port = PortCache::getByIfIndex($ifIndex, $this->getDevice());
+
+            if (! is_numeric($value) || ! preg_match('/.0$/', (string) $port?->ifName)) {
+                continue;
+            }
+
+            $sensors->push(new Sensor([
+                'sensor_class' => SensorType::Snr->value,
+                'sensor_oid' => ".1.3.6.1.2.1.10.127.1.1.4.1.5.$ifIndex",
+                'sensor_index' => "docsIfSigQSignalNoise.$ifIndex",
+                'sensor_type' => 'cmts',
+                'sensor_descr' => "Channel $port->ifAlias - $port->ifName",
+                'sensor_divisor' => 10,
+                // null limits are guessed again when the user resets custom limits
+                'sensor_limit_low' => null,
+                'sensor_limit_low_warn' => null,
+                'sensor_limit_warn' => null,
+                'sensor_limit' => null,
+                'sensor_current' => $value / 10,
+            ]));
+        }
+
+        return $sensors;
     }
 }

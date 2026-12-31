@@ -1,8 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Policies;
 
-use App\Models\Poller;
 use App\Models\User;
 
 class PollerPolicy
@@ -22,7 +23,7 @@ class PollerPolicy
     /**
      * Determine whether the user can view the poller.
      */
-    public function view(User $user, Poller $poller): bool
+    public function view(User $user): bool
     {
         return $this->hasGlobalPermission($user, 'view');
     }

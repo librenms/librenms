@@ -3,20 +3,25 @@ modules:
         hardware:
             - SYMM-SMI::ntpSysSystem.0
             - SYMM-SMI::etcModel.0
-        hardware_template: '{{ SYMM-SMI::ntpSysSystem.0 }} {{ SYMM-SMI::etcModel.0 }}'
-        serial: SYMM-SMI::etcSerialNbr.0
-        version: SYMM-SMI::etcVersion.0
+            - S650::systemModel.0
+        hardware_template: '{{ SYMM-SMI::ntpSysSystem.0 }} {{ SYMM-SMI::etcModel.0 }}{{ S650::systemModel.0 }}'
+        serial:
+            - SYMM-SMI::etcSerialNbr.0
+            - S650::systemSerialNumber.0
+        version:
+            - SYMM-SMI::etcVersion.0
+            - S650::systemVersion.0
     sensors:
         count:
             data:
                 -
-                    oid: SYMM-SMI::gpsUTCOffset
+                    table: SYMM-SMI::gpsUTCOffset
                     num_oid: '.1.3.6.1.4.1.9070.1.2.3.1.5.1.3.2.{{ $index }}'
                     descr: 'GPS UTC Offset'
         state:
             data:
                 -
-                    oid: SYMM-SMI::ntpSysMode
+                    table: SYMM-SMI::ntpSysMode
                     num_oid: '.1.3.6.1.4.1.9070.1.2.3.1.5.1.1.18.{{ $index }}'
                     descr: 'NTP Mode'
                     state_name: ntpSysMode
@@ -30,7 +35,7 @@ modules:
                         - { value:  6, generic: 3, descr: 'reserved for NTP control messages' }
                         - { value:  7, generic: 3, descr: 'reserved for private use' }
                 -
-                    oid: SYMM-SMI::tymingStatus
+                    table: SYMM-SMI::tymingStatus
                     num_oid: '.1.3.6.1.4.1.9070.1.2.3.1.5.1.2.1.{{ $index }}'
                     descr: 'Hardware Clock State'
                     state_name: tymingStatus
@@ -38,7 +43,7 @@ modules:
                         - { value: 0, generic: 0, descr: 'Good' }
                         - { value: 1, generic: 2, descr: 'Bad' }
                 -
-                    oid: SYMM-SMI::gpsHealth
+                    table: SYMM-SMI::gpsHealth
                     num_oid: '.1.3.6.1.4.1.9070.1.2.3.1.5.1.3.3.{{ $index }}'
                     descr: 'GPS Receiver Health'
                     state_name: gpsHealth
@@ -53,7 +58,7 @@ modules:
                         - { value: 7, generic: 0, descr: 'Position Hold' }
                         - { value: 8, generic: 0, descr: 'Time Valid' }
                 -
-                    oid: SYMM-SMI::tymingSource
+                    table: SYMM-SMI::tymingSource
                     num_oid: '.1.3.6.1.4.1.9070.1.2.3.1.5.1.2.2.{{ $index }}'
                     descr: 'Hardware Clock Source'
                     state_name: tymingSource
@@ -66,7 +71,7 @@ modules:
                         - { value: 24, generic: 0, descr: 'External 10MHz' }
                         - { value: 31, generic: 1, descr: 'Free-run' }
                 -
-                    oid: SYMM-SMI::gpsMode
+                    table: SYMM-SMI::gpsMode
                     num_oid: '.1.3.6.1.4.1.9070.1.2.3.1.5.1.3.5.{{ $index }}'
                     descr: 'GPS Receiver Mode'
                     state_name: gpsMode

@@ -7,7 +7,7 @@ Route: `/api/v0/bgp`
 Input:
 
 - hostname = Either the devices hostname or id.
-- asn = The local ASN you would like to filter by
+- asn = the local ASN of the filter
 - remote_asn = Filter by remote peer ASN
 - remote_address = Filter by remote peer address
 - local_address = Filter by local address
@@ -21,16 +21,16 @@ Input:
 Example:
 
 ```curl
-curl -H 'X-Auth-Token: YOURAPITOKENHERE' https://foo.example/api/v0/bgp
-curl -H 'X-Auth-Token: YOURAPITOKENHERE' https://foo.example/api/v0/bgp?hostname=host.example.com
-curl -H 'X-Auth-Token: YOURAPITOKENHERE' https://foo.example/api/v0/bgp?asn=1234
-curl -H 'X-Auth-Token: YOURAPITOKENHERE' https://foo.example/api/v0/bgp?remote_asn=1234
-curl -H 'X-Auth-Token: YOURAPITOKENHERE' https://foo.example/api/v0/bgp?local_address=1.1.1.1&remote_address=2.2.2.2
-curl -H 'X-Auth-Token: YOURAPITOKENHERE' https://foo.example/api/v0/bgp?bgp_descr=UPSTREAM
-curl -H 'X-Auth-Token: YOURAPITOKENHERE' https://foo.example/api/v0/bgp?bgp_state=established
-curl -H 'X-Auth-Token: YOURAPITOKENHERE' https://foo.example/api/v0/bgp?bgp_adminstate=start
-curl -H 'X-Auth-Token: YOURAPITOKENHERE' https://foo.example/api/v0/bgp?bgp_family=6
-curl -H 'X-Auth-Token: YOURAPITOKENHERE' https://foo.example/api/v0/bgp?bgp_state=idle&bgp_descr=CORE&bgp_family=4
+curl -H 'Authorization: Bearer YOURAPITOKENHERE' https://foo.example/api/v0/bgp
+curl -H 'Authorization: Bearer YOURAPITOKENHERE' https://foo.example/api/v0/bgp?hostname=host.example.com
+curl -H 'Authorization: Bearer YOURAPITOKENHERE' https://foo.example/api/v0/bgp?asn=1234
+curl -H 'Authorization: Bearer YOURAPITOKENHERE' https://foo.example/api/v0/bgp?remote_asn=1234
+curl -H 'Authorization: Bearer YOURAPITOKENHERE' https://foo.example/api/v0/bgp?local_address=1.1.1.1&remote_address=2.2.2.2
+curl -H 'Authorization: Bearer YOURAPITOKENHERE' https://foo.example/api/v0/bgp?bgp_descr=UPSTREAM
+curl -H 'Authorization: Bearer YOURAPITOKENHERE' https://foo.example/api/v0/bgp?bgp_state=established
+curl -H 'Authorization: Bearer YOURAPITOKENHERE' https://foo.example/api/v0/bgp?bgp_adminstate=start
+curl -H 'Authorization: Bearer YOURAPITOKENHERE' https://foo.example/api/v0/bgp?bgp_family=6
+curl -H 'Authorization: Bearer YOURAPITOKENHERE' https://foo.example/api/v0/bgp?bgp_state=idle&bgp_descr=CORE&bgp_family=4
 ```
 
 Output:
@@ -83,7 +83,7 @@ Input:
 Example:
 
 ```curl
-curl -H 'X-Auth-Token: YOURAPITOKENHERE' https://foo.example/api/v0/bgp/4
+curl -H 'Authorization: Bearer YOURAPITOKENHERE' https://foo.example/api/v0/bgp/4
 ```
 
 Output:
@@ -130,7 +130,7 @@ Input:
 Example:
 
 ```curl
-curl -v -H 'X-Auth-Token: YOURAPITOKENHERE' --data '{"bgp_descr": "Your description here"}' https://foo.example/api/v0/bgp/4
+curl -v -H 'Authorization: Bearer YOURAPITOKENHERE' --data '{"bgp_descr": "Your description here"}' https://foo.example/api/v0/bgp/4
 ```
 
 Output:
@@ -155,8 +155,8 @@ Input:
 Example:
 
 ```curl
-curl -H 'X-Auth-Token: YOURAPITOKENHERE' https://foo.example/api/v0/routing/bgp/cbgp
-curl -H 'X-Auth-Token: YOURAPITOKENHERE' https://foo.example/api/v0/routing/bgp/cbgp?hostname=host.example.com
+curl -H 'Authorization: Bearer YOURAPITOKENHERE' https://foo.example/api/v0/routing/bgp/cbgp
+curl -H 'Authorization: Bearer YOURAPITOKENHERE' https://foo.example/api/v0/routing/bgp/cbgp?hostname=host.example.com
 ```
 
 Output:
@@ -209,9 +209,9 @@ Input:
 Example:
 
 ```curl
-curl -H 'X-Auth-Token: YOURAPITOKENHERE' https://foo.example/api/v0/resources/ip/addresses
-curl -H 'X-Auth-Token: YOURAPITOKENHERE' https://foo.example/api/v0/resources/ip/addresses/ipv4
-curl -H 'X-Auth-Token: YOURAPITOKENHERE' https://foo.example/api/v0/resources/ip/addresses/ipv6
+curl -H 'Authorization: Bearer YOURAPITOKENHERE' https://foo.example/api/v0/resources/ip/addresses
+curl -H 'Authorization: Bearer YOURAPITOKENHERE' https://foo.example/api/v0/resources/ip/addresses/ipv4
+curl -H 'Authorization: Bearer YOURAPITOKENHERE' https://foo.example/api/v0/resources/ip/addresses/ipv6
 ```
 
 Output:
@@ -250,7 +250,7 @@ Input:
 Example:
 
 ```curl
-curl -H 'X-Auth-Token: YOURAPITOKENHERE' https://foo.example/api/v0/resources/ip/networks/55/ip
+curl -H 'Authorization: Bearer YOURAPITOKENHERE' https://foo.example/api/v0/resources/ip/networks/55/ip
 ```
 
 Output:
@@ -285,9 +285,9 @@ Input:
 Example:
 
 ```curl
-curl -H 'X-Auth-Token: YOURAPITOKENHERE' https://foo.example/api/v0/resources/ip/networks
-curl -H 'X-Auth-Token: YOURAPITOKENHERE' https://foo.example/api/v0/resources/ip/networks/ipv4
-curl -H 'X-Auth-Token: YOURAPITOKENHERE' https://foo.example/api/v0/resources/ip/networks/ipv6
+curl -H 'Authorization: Bearer YOURAPITOKENHERE' https://foo.example/api/v0/resources/ip/networks
+curl -H 'Authorization: Bearer YOURAPITOKENHERE' https://foo.example/api/v0/resources/ip/networks/ipv4
+curl -H 'Authorization: Bearer YOURAPITOKENHERE' https://foo.example/api/v0/resources/ip/networks/ipv6
 ```
 
 Output:
@@ -309,7 +309,7 @@ Output:
 
 ### `list_ipsec`
 
-List the current IPSec tunnels which are active.
+List the VPN tunnels of a device.
 
 Route: `/api/v0/routing/ipsec/data/:hostname`
 
@@ -322,7 +322,7 @@ Input:
 Example:
 
 ```curl
-curl -H 'X-Auth-Token: YOURAPITOKENHERE' https://foo.example/api/v0/routing/ipsec/data/localhost
+curl -H 'Authorization: Bearer YOURAPITOKENHERE' https://foo.example/api/v0/routing/ipsec/data/localhost
 ```
 
 Output:
@@ -331,21 +331,25 @@ Output:
 {
     "status": "ok",
     "message": "",
-    "count": 0,
+    "count": 1,
     "ipsec": [
-        "tunnel_id": "1",
-        "device_id": "1",
-        "peer_port": "0",
-        "peer_addr": "127.0.0.1",
-        "local_addr": "127.0.0.2",
-        "local_port": "0",
-        "tunnel_name": "",
-        "tunnel_status": "active"
+        {
+            "hostname": "localhost",
+            "tunnel_id": 1,
+            "device_id": 1,
+            "tunnel_index": "127.0.0.1",
+            "peer_port": 0,
+            "peer_addr": "127.0.0.1",
+            "local_addr": "127.0.0.2",
+            "local_port": 0,
+            "tunnel_name": "site-to-site",
+            "tunnel_status": "active"
+        }
     ]
 }
 ```
 
-> Please note, this will only show active VPN sessions not all configured.
+`tunnel_status` is one of active, idle, negotiating, down, disabled or unknown.
 
 ### `list_ospf`
 
@@ -360,8 +364,8 @@ Input:
 Example:
 
 ```curl
-curl -H 'X-Auth-Token: YOURAPITOKENHERE' https://foo.example/api/v0/ospf
-curl -H 'X-Auth-Token: YOURAPITOKENHERE' https://foo.example/api/v0/ospf?hostname=host.example.com
+curl -H 'Authorization: Bearer YOURAPITOKENHERE' https://foo.example/api/v0/ospf
+curl -H 'Authorization: Bearer YOURAPITOKENHERE' https://foo.example/api/v0/ospf?hostname=host.example.com
 ```
 
 Output:
@@ -401,7 +405,7 @@ Route: `/api/v0/ospf_ports`
 Example:
 
 ```curl
-curl -H 'X-Auth-Token: YOURAPITOKENHERE' https://foo.example/api/v0/ospf_ports
+curl -H 'Authorization: Bearer YOURAPITOKENHERE' https://foo.example/api/v0/ospf_ports
 ```
 
 Output:
@@ -459,8 +463,8 @@ Input:
 Example:
 
 ```curl
-curl -H 'X-Auth-Token: YOURAPITOKENHERE' https://foo.example/api/v0/ospfv3
-curl -H 'X-Auth-Token: YOURAPITOKENHERE' https://foo.example/api/v0/ospfv3?hostname=host.example.com
+curl -H 'Authorization: Bearer YOURAPITOKENHERE' https://foo.example/api/v0/ospfv3
+curl -H 'Authorization: Bearer YOURAPITOKENHERE' https://foo.example/api/v0/ospfv3?hostname=host.example.com
 ```
 
 Output:
@@ -506,8 +510,8 @@ Route: `/api/v0/ospfv3_ports`
 Example:
 
 ```curl
-curl -H 'X-Auth-Token: YOURAPITOKENHERE' https://foo.example/api/v0/ospfv3_ports
-curl -H 'X-Auth-Token: YOURAPITOKENHERE' https://foo.example/api/v0/ospfv3_ports?hostname=host.example.com
+curl -H 'Authorization: Bearer YOURAPITOKENHERE' https://foo.example/api/v0/ospfv3_ports
+curl -H 'Authorization: Bearer YOURAPITOKENHERE' https://foo.example/api/v0/ospfv3_ports?hostname=host.example.com
 ```
 
 Output:
@@ -565,14 +569,14 @@ Input:
 
 **OR**
 
-- vrfname = The VRF name you would like to filter by
+- vrfname = the VRF name of the filter
 
 Example:
 
 ```curl
-curl -H 'X-Auth-Token: YOURAPITOKENHERE' https://foo.example/api/v0/routing/vrf
-curl -H 'X-Auth-Token: YOURAPITOKENHERE' https://foo.example/api/v0/routing/vrf?hostname=host.example.com
-curl -H 'X-Auth-Token: YOURAPITOKENHERE' https://foo.example/api/v0/routing/vrf?vrfname=Mgmt-vrf
+curl -H 'Authorization: Bearer YOURAPITOKENHERE' https://foo.example/api/v0/routing/vrf
+curl -H 'Authorization: Bearer YOURAPITOKENHERE' https://foo.example/api/v0/routing/vrf?hostname=host.example.com
+curl -H 'Authorization: Bearer YOURAPITOKENHERE' https://foo.example/api/v0/routing/vrf?vrfname=Mgmt-vrf
 ```
 
 Output:
@@ -608,7 +612,7 @@ Input:
 Example:
 
 ```curl
-curl -H 'X-Auth-Token: YOURAPITOKENHERE' https://foo.example/api/v0/routing/vrf/2
+curl -H 'Authorization: Bearer YOURAPITOKENHERE' https://foo.example/api/v0/routing/vrf/2
 ```
 
 Output:
@@ -643,8 +647,8 @@ Input:
 Example:
 
 ```curl
-curl -H 'X-Auth-Token: YOURAPITOKENHERE' https://foo.example/api/v0/routing/mpls/services
-curl -H 'X-Auth-Token: YOURAPITOKENHERE' https://foo.example/api/v0/routing/mpls/services?hostname=host.example.com
+curl -H 'Authorization: Bearer YOURAPITOKENHERE' https://foo.example/api/v0/routing/mpls/services
+curl -H 'Authorization: Bearer YOURAPITOKENHERE' https://foo.example/api/v0/routing/mpls/services?hostname=host.example.com
 
 ```
 
@@ -695,8 +699,8 @@ Input:
 Example:
 
 ```curl
-curl -H 'X-Auth-Token: YOURAPITOKENHERE' https://foo.example/api/v0/routing/mpls/saps
-curl -H 'X-Auth-Token: YOURAPITOKENHERE' https://foo.example/api/v0/routing/mpls/saps?hostname=host.example.com
+curl -H 'Authorization: Bearer YOURAPITOKENHERE' https://foo.example/api/v0/routing/mpls/saps
+curl -H 'Authorization: Bearer YOURAPITOKENHERE' https://foo.example/api/v0/routing/mpls/saps?hostname=host.example.com
 ```
 
 Output:

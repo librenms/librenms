@@ -7,12 +7,17 @@ use App\Models\Device;
 use App\Models\Poller;
 use App\Models\PollerCluster;
 use App\Models\PollerGroup;
+use App\View\SettingPresenter;
 use Carbon\Carbon;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Validation\Rule;
 
 class PollerController extends Controller
 {
+    private const array PERFORMANCE_PERIODS = ['day' => '-1d', 'week' => '-7d', 'month' => '-30d', 'year' => '-1y'];
+
     public $rrdstep;
 
     public function __construct()
@@ -20,7 +25,7 @@ class PollerController extends Controller
         $this->rrdstep = LibrenmsConfig::get('rrd.step');
     }
 
-    public function logTab(Request $request)
+    public function logTab(Request $request): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
     {
         $this->authorize('viewAny', PollerCluster::class);
 
@@ -30,7 +35,7 @@ class PollerController extends Controller
         ]);
     }
 
-    public function groupsTab()
+    public function groupsTab(): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
     {
         $this->authorize('viewAny', PollerGroup::class);
 
@@ -42,7 +47,7 @@ class PollerController extends Controller
         ]);
     }
 
-    public function pollerTab()
+    public function pollerTab(): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
     {
         $this->authorize('viewAny', PollerCluster::class);
 
@@ -53,9 +58,9 @@ class PollerController extends Controller
         ]);
     }
 
-    public function settingsTab()
+    public function settingsTab(): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
     {
-        $this->authorize('update', PollerCluster::class);
+        $this->authorize('poller.update');
         $pollerClusters = PollerCluster::all()->keyBy('id');
 
         return view('poller.settings', [
@@ -65,11 +70,31 @@ class PollerController extends Controller
         ]);
     }
 
-    public function performanceTab()
+    public function performanceTab(Request $request): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
     {
         $this->authorize('viewAny', PollerCluster::class);
 
-        return view('poller.performance', ['current_tab' => 'performance']);
+        $modules = array_keys(LibrenmsConfig::get('poller_modules', []));
+        sort($modules);
+
+        $request->validate([
+            'module' => ['nullable', Rule::in(['all', ...$modules])],
+            'period' => ['nullable', Rule::in(array_keys(self::PERFORMANCE_PERIODS))],
+        ]);
+
+        // all modules reads a file per module of every device, so it is only drawn on request
+        $module = $request->query('module') ?? (in_array('ports', $modules, true) ? 'ports' : $modules[0] ?? 'all');
+        $period = $request->query('period') ?? 'day';
+
+        return view('poller.performance', [
+            'current_tab' => 'performance',
+            'modules' => $modules,
+            'module' => $module,
+            'periods' => array_keys(self::PERFORMANCE_PERIODS),
+            'period' => $period,
+            'graph_type' => $module === 'all' ? 'global_poller_modules_perf' : 'global_poller_perf',
+            'graph_vars' => ['from' => self::PERFORMANCE_PERIODS[$period], ...($module === 'all' ? [] : ['module' => $module])],
+        ]);
     }
 
     protected function pollerStatus($poller, $last)
@@ -92,11 +117,12 @@ class PollerController extends Controller
         return PollerCluster::with('stats')->orderBy('poller_name')->get()->map(fn ($poller) => $this->pollerStatus($poller, $poller->last_report));
     }
 
-    private function checkTimeSinceLastPoll($seconds)
+    private function checkTimeSinceLastPoll(int $seconds): string
     {
         if ($seconds >= $this->rrdstep) {
             return 'danger';
-        } elseif ($seconds >= ($this->rrdstep * 0.95)) {
+        }
+        if ($seconds >= ($this->rrdstep * 0.95)) {
             return 'warning';
         }
 
@@ -110,6 +136,55 @@ class PollerController extends Controller
     {
         $groups = PollerGroup::list();
 
-        return $pollers->map->configDefinition($groups);
+        return $pollers->map(fn (PollerCluster $poller): array => array_map(
+            fn (array $setting): array => SettingPresenter::present($setting, 'poller.settings'),
+            $poller->configDefinition($groups)
+        ));
+    }
+
+    /**
+     * Remove the specified poller from storage.
+     */
+    public function destroy(Poller $poller): JsonResponse
+    {
+        $this->authorize('delete', $poller);
+
+        $id = $poller->id;
+        $poller_name = e($poller->poller_name);
+
+        if ($poller->delete()) {
+            return response()->json([
+                'status' => 0,
+                'message' => "Poller: <i>$poller_name ($id), has been deleted.</i>",
+            ]);
+        }
+
+        return response()->json([
+            'status' => 1,
+            'message' => "Poller: <i>$poller_name ($id), has NOT been deleted.</i>",
+        ]);
+    }
+
+    /**
+     * Remove the specified poller cluster node from storage.
+     */
+    public function destroyCluster(PollerCluster $pollerCluster): JsonResponse
+    {
+        $this->authorize('delete', $pollerCluster);
+
+        $id = $pollerCluster->id;
+        $poller_name = e($pollerCluster->poller_name);
+
+        if ($pollerCluster->stats()->delete() !== false && $pollerCluster->delete()) {
+            return response()->json([
+                'status' => 0,
+                'message' => "Poller: <i>$poller_name ($id), has been deleted.</i>",
+            ]);
+        }
+
+        return response()->json([
+            'status' => 1,
+            'message' => "Poller: <i>$poller_name ($id), has NOT been deleted.</i>",
+        ]);
     }
 }

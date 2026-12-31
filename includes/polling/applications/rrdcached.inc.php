@@ -42,12 +42,12 @@ if (! empty($agent_data['app'][$name])) {
     if (! $sock) {
         d_echo("\nNo Socket to rrdcached server " . $device['hostname'] . ":42217 try to get rrdcached from SNMP\n");
         $oid = '.1.3.6.1.4.1.8072.1.3.2.3.1.2.9.114.114.100.99.97.99.104.101.100';
-        $result = snmp_get($device, $oid, '-Oqv');
-        $data = trim($result, '"');
+        $result = SnmpQuery::get($oid)->value();
+        $data = trim((string) $result, '"');
         $data = str_replace("<<<rrdcached>>>\n", '', $data);
     }
     if (strlen($data) < 100) {
-        $socket = (string) \App\Facades\LibrenmsConfig::get('rrdcached');
+        $socket = (string) App\Facades\LibrenmsConfig::get('rrdcached');
         if (str_starts_with($socket, 'unix:/')) {
             $socket_file = substr($socket, 5);
             if (file_exists($socket_file)) {
@@ -88,7 +88,7 @@ $rrd_def = RrdDefinition::make()
 $fields = [];
 foreach (explode("\n", (string) $data) as $line) {
     $split = explode(': ', $line);
-    if (count($split) == 2) {
+    if (count($split) === 2) {
         $ds = strtolower((string) preg_replace('/[A-Z]/', '_$0', lcfirst($split[0])));
         $fields[$ds] = $split[1];
     }

@@ -3,7 +3,9 @@ group: printer
 text: 'Kyocera Mita Printer'
 over:
     - { graph: device_toner, text: Toner }
-ifname: true
+ports:
+    label:
+        source: ifName
 type: printer
 discovery:
     -

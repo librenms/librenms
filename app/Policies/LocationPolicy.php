@@ -14,7 +14,7 @@ class LocationPolicy
      */
     public function viewAny(User $user): bool
     {
-        return $this->hasGlobalPermission($user, 'view')
+        return $this->hasGlobalPermission($user, 'view', true)
             || $this->hasGlobalPermission($user, 'viewAll')
             || $this->hasGlobalPermission($user, 'create')
             || $this->hasGlobalPermission($user, 'update')
@@ -30,16 +30,17 @@ class LocationPolicy
     }
 
     /**
-     * Determine whether the user can view the location.
+     * Determine whether the user can view the model: the same rule as the list, Location::scopeHasAccess().
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
      */
-    public function view(User $user, Location $location): bool
+    public function view(User $user, ?Location $location = null): bool
     {
-        if ($this->hasGlobalPermission($user, 'viewAll')) {
-            return true;
+        if (! $location instanceof Location) {
+            return $this->viewAll($user) || $this->hasGlobalPermission($user, 'view', true);
         }
 
-        return $this->hasGlobalPermission($user, 'view')
-            || Location::hasAccess($user)->where('id', $location->id)->exists(); // FIXME not a db query
+        return Location::query()->hasAccess($user)->whereKey($location->getKey())->exists();
     }
 
     /**
@@ -51,18 +52,20 @@ class LocationPolicy
     }
 
     /**
-     * Determine whether the user can update the location.
+     * Determine whether the user can update the model: the update permission and view of the model.
      */
-    public function update(User $user): bool
+    public function update(User $user, ?Location $location = null): bool
     {
-        return $this->hasGlobalPermission($user, 'update');
+        return $this->hasGlobalPermission($user, 'update')
+            && $this->view($user, $location);
     }
 
     /**
-     * Determine whether the user can delete the location.
+     * Determine whether the user can delete the model: the delete permission and view of the model.
      */
-    public function delete(User $user): bool
+    public function delete(User $user, ?Location $location = null): bool
     {
-        return $this->hasGlobalPermission($user, 'delete');
+        return $this->hasGlobalPermission($user, 'delete')
+            && $this->view($user, $location);
     }
 }

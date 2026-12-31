@@ -26,11 +26,14 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use LibreNMS\Interfaces\Models\Keyable;
 
 class Ospfv3Instance extends DeviceRelatedModel implements Keyable
 {
+    use HasFactory;
+
     public $timestamps = false;
     protected $fillable = [
         'device_id',
@@ -63,7 +66,7 @@ class Ospfv3Instance extends DeviceRelatedModel implements Keyable
 
     // ---- Define Relationships ----
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Ospfv3Area, $this>
+     * @return HasMany<Ospfv3Area, $this>
      */
     public function areas(): HasMany
     {
@@ -71,7 +74,7 @@ class Ospfv3Instance extends DeviceRelatedModel implements Keyable
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Ospfv3Nbr, $this>
+     * @return HasMany<Ospfv3Nbr, $this>
      */
     public function nbrs(): HasMany
     {
@@ -79,7 +82,7 @@ class Ospfv3Instance extends DeviceRelatedModel implements Keyable
     }
 
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\Ospfv3Port, $this>
+     * @return HasMany<Ospfv3Port, $this>
      */
     public function ospfv3Ports(): HasMany
     {

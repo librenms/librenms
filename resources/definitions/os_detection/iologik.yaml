@@ -1,0 +1,11 @@
+os: iologik
+text: 'Moxa ioLogik'
+type: iot
+icon: moxa
+mib_dir: moxa
+over:
+    - { graph: device_bits, text: 'Device Traffic' }
+discovery:
+    -
+        sysObjectID:
+            - .1.3.6.1.4.1.8691.10.

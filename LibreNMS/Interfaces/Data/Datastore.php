@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Datastore.php
  *
@@ -32,15 +34,11 @@ interface Datastore extends WriteInterface
 {
     /**
      * Check if this is enabled by the configuration
-     *
-     * @return bool
      */
     public static function isEnabled(): bool;
 
     /**
      * The name of this datastore
-     *
-     * @return string
      */
     public function getName(): string;
 

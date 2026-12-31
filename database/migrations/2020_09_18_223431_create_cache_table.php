@@ -7,12 +7,10 @@ return new class extends Migration
 {
     /**
      * Run the migrations.
-     *
-     * @return void
      */
     public function up(): void
     {
-        Schema::create('cache', function ($table) {
+        Schema::create('cache', function ($table): void {
             $table->string('key')->unique();
             $table->text('value');
             $table->integer('expiration');
@@ -21,8 +19,6 @@ return new class extends Migration
 
     /**
      * Reverse the migrations.
-     *
-     * @return void
      */
     public function down(): void
     {

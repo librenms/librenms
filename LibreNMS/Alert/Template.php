@@ -32,75 +32,75 @@ use LibreNMS\Enum\AlertState;
 
 class Template
 {
-    public $template;
+    public function __construct(public readonly ?AlertTemplate $template = null)
+    {
+    }
 
     /**
-     * Get the template details
-     *
-     * @param  array|null  $obj
-     * @return mixed
+     * The template mapped to the rule, or the default template if the rule has none.
      */
-    public function getTemplate($obj = null)
+    public static function forRule(?int $ruleId): self
     {
-        if ($this->template) {
-            // Return the cached template information.
-            return $this->template;
-        }
-        $this->template = AlertTemplate::whereHas('map', function ($query) use ($obj): void {
-            $query->where('alert_rule_id', '=', $obj['rule_id']);
+        $template = AlertTemplate::whereHas('map', function ($query) use ($ruleId): void {
+            $query->where('alert_rule_id', '=', $ruleId);
         })->first();
-        if (! $this->template) {
-            $this->template = AlertTemplate::where('name', '=', 'Default Alert Template')->first();
+
+        return new self($template ?? AlertTemplate::where('name', '=', 'Default Alert Template')->first());
+    }
+
+    public function getTitle(AlertData $alert): string
+    {
+        $isRecovered = $alert->state == AlertState::RECOVERED;
+
+        $title = $isRecovered
+            ? 'Device ' . $alert->display . ' recovered from ' . ($alert->name ?: $alert->rule)
+            : 'Alert for device ' . $alert->display . ' - ' . $alert->name;
+
+        $templateTitle = $isRecovered ? $this->template?->title_rec : $this->template?->title;
+        if (! empty($templateTitle)) {
+            try {
+                $title = Blade::render($templateTitle, ['alert' => $alert]);
+            } catch (\Throwable) {
+                // keep the default title
+            }
         }
 
-        return $this->template;
+        if ($alert->state == AlertState::ACKNOWLEDGED) {
+            $title .= ' Has been acknowledged';
+        } elseif ($alert->state == AlertState::WORSE) {
+            $title .= ' Has worsened';
+        } elseif ($alert->state == AlertState::BETTER) {
+            $title .= ' Has improved';
+        } elseif ($alert->state == AlertState::CHANGED) {
+            $title .= ' changed';
+        }
+
+        return $title;
     }
 
-    public function getTitle($data)
+    public function getBody(AlertData $alert): string
     {
-        return $this->bladeTitle($data);
-    }
+        $data = ['alert' => $alert];
+        $templateBody = $this->template?->template;
 
-    public function getBody($data)
-    {
-        return $this->bladeBody($data);
+        // No template (or an empty one) is not an error: use the built-in template without a warning.
+        if (empty($templateBody)) {
+            return Blade::render($this->defaultTemplate(), $data);
+        }
+
+        try {
+            return Blade::render($templateBody, $data);
+        } catch (\Exception $exception) {
+            return Blade::render($this->defaultTemplate($this->template->name ?? '', $exception->getMessage()), $data);
+        }
     }
 
     /**
-     * Parse Blade body
-     *
-     * @param  array  $data
-     * @return string
+     * The built-in body template. A warning line is added when it replaces a template that failed.
      */
-    public function bladeBody($data)
+    private function defaultTemplate(string $templateName = '', ?string $error = null): string
     {
-        $alert['alert'] = new AlertData($data['alert']);
-        try {
-            return Blade::render($data['template']->template, $alert);
-        } catch (\Exception $e) {
-            return Blade::render($this->getDefaultTemplate($data['template']->name ?? '', $e->getMessage()), $alert);
-        }
-    }
-
-    /**
-     * Parse Blade title
-     *
-     * @param  array  $data
-     * @return string
-     */
-    public function bladeTitle($data)
-    {
-        $alert['alert'] = new AlertData($data['alert']);
-        try {
-            return Blade::render($data['title'], $alert);
-        } catch (\Exception) {
-            return $data['title'] ?: Blade::render('Template ' . $data['name'], $alert);
-        }
-    }
-
-    public function getDefaultTemplate(string $template_name, string $error): string
-    {
-        return '{{ $alert->title }}' . PHP_EOL .
+        $template = '{{ $alert->title }}' . PHP_EOL .
             'Severity: {{ $alert->severity }}' . PHP_EOL .
             '@if ($alert->state == ' . AlertState::RECOVERED . ')Time elapsed: {{ $alert->elapsed }} @endif ' . PHP_EOL .
             'Timestamp: {{ $alert->timestamp }}' . PHP_EOL .
@@ -110,7 +110,12 @@ class Template
             '@foreach ($alert->faults as $key => $value)' . PHP_EOL .
             '  #{{ $key }}: {{ $value[\'string\'] }} @endforeach' . PHP_EOL .
             '@endif' . PHP_EOL .
-            'Alert sent to: @foreach ($alert->contacts as $key => $value) {{ $value }} <{{ $key }}> @endforeach' . PHP_EOL .
-            'Warning! Fallback template used due to error in template ' . htmlspecialchars($template_name) . ': ' . htmlspecialchars($error) . PHP_EOL;
+            'Alert sent to: @foreach ($alert->contacts ?? [] as $key => $value) {{ $value }} <{{ $key }}> @endforeach' . PHP_EOL;
+
+        if ($error !== null) {
+            $template .= 'Warning! Fallback template used due to error in template ' . htmlspecialchars($templateName) . ': ' . htmlspecialchars($error) . PHP_EOL;
+        }
+
+        return $template;
     }
 }

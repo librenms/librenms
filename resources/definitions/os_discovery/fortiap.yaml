@@ -14,14 +14,14 @@ modules:
     processors:
         data:
             -
-                oid: FORTINET-FORTIAP-MIB::fapCpuUsage
+                table: FORTINET-FORTIAP-MIB::fapCpuUsage
                 num_oid: '.1.3.6.1.4.1.12356.120.3.41.{{ $index }}'
                 type: fortiap
     sensors:
         temperature:
             data:
                 -
-                    oid: FORTINET-FORTIAP-MIB::fapTemperature
+                    table: FORTINET-FORTIAP-MIB::fapTemperature
                     num_oid: '.1.3.6.1.4.1.12356.120.3.44.{{ $index }}'
                     index: fapTemperature
                     descr: Temperature
@@ -29,7 +29,7 @@ modules:
         count:
             data:
                 -
-                    oid: FORTINET-FORTIAP-MIB::fapStationCount
+                    table: FORTINET-FORTIAP-MIB::fapStationCount
                     num_oid: '.1.3.6.1.4.1.12356.120.3.43.{{ $index }}'
                     index: fapStationCount
                     descr: 'Station Count'
@@ -37,7 +37,7 @@ modules:
         state:
             data:
                 -
-                    oid: FORTINET-FORTIAP-MIB::fapPoeModeOper
+                    table: FORTINET-FORTIAP-MIB::fapPoeModeOper
                     num_oid: '.1.3.6.1.4.1.12356.120.3.4.{{ $index }}'
                     state_name: fapPoeModeOper
                     index: fapPoeModeOper

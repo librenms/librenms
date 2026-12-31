@@ -26,7 +26,7 @@ try {
 
 $version = intval($version);
 
-if ($version == 1) {
+if ($version === 1) {
     $output = 'LEGACY';
 } elseif ($version >= 2) {
     $output = 'OK';
@@ -36,8 +36,16 @@ if ($version == 1) {
 
 $metrics = [];
 $category = 'stats';
-if (intval($version) == 1) {
-    [$dhcp_total, $dhcp_active, $dhcp_expired, $dhcp_released, $dhcp_abandoned, $dhcp_reset, $dhcp_bootp, $dhcp_backup, $dhcp_free] = explode("\n", (string) $dhcpstats);
+if (intval($version) === 1) {
+    $legacy_stats = is_string($dhcpstats) ? explode("\n", $dhcpstats) : [];
+    if (count($legacy_stats) < 9) {
+        echo PHP_EOL . $name . ': invalid legacy output' . PHP_EOL;
+        update_application($app, 'ERROR', []);
+
+        return;
+    }
+
+    [$dhcp_total, $dhcp_active, $dhcp_expired, $dhcp_released, $dhcp_abandoned, $dhcp_reset, $dhcp_bootp, $dhcp_backup, $dhcp_free] = $legacy_stats;
 } elseif ($version >= 2) {
     $lease_data = $dhcpstats['leases'];
 
@@ -136,7 +144,7 @@ if ($version >= 2) {
     }
 }
 
-if ($version == 1) {
+if ($version === 1) {
     $app_state = $dhcp_active . '/' . $dhcp_total;
 } else {
     $app_state = $dhcpstats['all_networks']['cur'] . '/' . $dhcpstats['all_networks']['max'];

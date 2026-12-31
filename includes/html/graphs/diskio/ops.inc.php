@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 $ds_in = 'reads';
 $ds_out = 'writes';
 

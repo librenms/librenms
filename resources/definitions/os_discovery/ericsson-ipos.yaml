@@ -7,19 +7,19 @@ modules:
     processors:
         data:
             -
-                oid: ERICSSON-ROUTER-CPU-METER-MIB::eriRouterCpuMeterMIBObjects
+                table: ERICSSON-ROUTER-CPU-METER-MIB::eriRouterCpuMeterMIBObjects
                 value: ERICSSON-ROUTER-CPU-METER-MIB::eriRouterCpuMeterFiveMinuteAvg
                 num_oid: '.1.3.6.1.4.1.193.218.2.6.1.3.{{ $index }}'
                 descr: '5 minute average'
             -
-                oid: ERICSSON-ROUTER-CPU-METER-MIB::eriRouterCpuMeterMIBObjects
+                table: ERICSSON-ROUTER-CPU-METER-MIB::eriRouterCpuMeterMIBObjects
                 value: ERICSSON-ROUTER-CPU-METER-MIB::eriRouterCpuMeterFiveMinutePeak
                 num_oid: '.1.3.6.1.4.1.193.218.2.6.1.6.{{ $index }}'
                 descr: '5 minute peak'
     storage:
         data:
             -
-                oid: ERICSSON-ROUTER-SYS-RESOURCES-MIB::eriRouterSRStorageTable
+                table: ERICSSON-ROUTER-SYS-RESOURCES-MIB::eriRouterSRStorageTable
                 descr: ERICSSON-ROUTER-SYS-RESOURCES-MIB::eriRouterSRStorageDescr
                 type: ERICSSON-ROUTER-SYS-RESOURCES-MIB::eriRouterSRStorageMedia
                 size: ERICSSON-ROUTER-SYS-RESOURCES-MIB::eriRouterSRStorageSize
@@ -36,7 +36,7 @@ modules:
         state:
             data:
                 -
-                    oid: ERICSSON-ROUTER-ENVMON-MIB::eriRouterFanStatusTable
+                    table: ERICSSON-ROUTER-ENVMON-MIB::eriRouterFanStatusTable
                     num_oid: '.1.3.6.1.4.1.193.218.2.4.1.1.1.4.{{ $index }}'
                     state_name: eriRouterFanStatusTable
                     descr: ERICSSON-ROUTER-ENVMON-MIB::eriRouterFanDescr
@@ -47,7 +47,7 @@ modules:
                         - { value: 3, descr: Absent, generic: 0 }
                         - { value: 4, descr: Unknown, generic: 3 }
                 -
-                    oid: ERICSSON-ROUTER-ENVMON-MIB::eriRouterPowerStatusTable
+                    table: ERICSSON-ROUTER-ENVMON-MIB::eriRouterPowerStatusTable
                     num_oid: '.1.3.6.1.4.1.193.218.2.4.1.2.1.4.{{ $index }}'
                     state_name: eriRouterPowerStatusTable
                     descr: ERICSSON-ROUTER-ENVMON-MIB::eriRouterPowerDescr
@@ -60,19 +60,19 @@ modules:
         fanspeed:
             data:
                 -
-                    oid: ERICSSON-ROUTER-ENVMON-MIB::eriRouterFanSpeedTable
+                    table: ERICSSON-ROUTER-ENVMON-MIB::eriRouterFanSpeedTable
                     value: ERICSSON-ROUTER-ENVMON-MIB::eriRouterFanSpeedCurrent
                     num_oid: '.1.3.6.1.4.1.193.218.2.4.1.5.1.3.{{ $index }}'
                     descr: ERICSSON-ROUTER-ENVMON-MIB::eriRouterFanUnitDescr
         temperature:
             data:
                 -
-                    oid: ERICSSON-ROUTER-ENVMON-MIB::eriRouterEntityTempSensorTable
+                    table: ERICSSON-ROUTER-ENVMON-MIB::eriRouterEntityTempSensorTable
                     value: ERICSSON-ROUTER-ENVMON-MIB::eriRouterEntityTempCurrent
                     num_oid: '.1.3.6.1.4.1.193.218.2.4.1.6.1.3.{{ $index }}'
                     descr: ERICSSON-ROUTER-ENVMON-MIB::eriRouterEntityTempDescr
                 -
-                    oid: ERICSSON-ROUTER-OPTICAL-TRANSCEIVER-MIB::eriRouterOpticalTransceiverParamTable
+                    table: ERICSSON-ROUTER-OPTICAL-TRANSCEIVER-MIB::eriRouterOpticalTransceiverParamTable
                     value: ERICSSON-ROUTER-OPTICAL-TRANSCEIVER-MIB::eriRouterOpticalTransceiverCurrentValue
                     high_limit: ERICSSON-ROUTER-OPTICAL-TRANSCEIVER-MIB::eriRouterOpticalTransceiverMaxAlarmValue
                     warn_limit: ERICSSON-ROUTER-OPTICAL-TRANSCEIVER-MIB::eriRouterOpticalTransceiverMaxWarningValue
@@ -91,7 +91,7 @@ modules:
         current:
             data:
                 -
-                    oid: ERICSSON-ROUTER-OPTICAL-TRANSCEIVER-MIB::eriRouterOpticalTransceiverParamTable
+                    table: ERICSSON-ROUTER-OPTICAL-TRANSCEIVER-MIB::eriRouterOpticalTransceiverParamTable
                     value: ERICSSON-ROUTER-OPTICAL-TRANSCEIVER-MIB::eriRouterOpticalTransceiverCurrentValue
                     high_limit: ERICSSON-ROUTER-OPTICAL-TRANSCEIVER-MIB::eriRouterOpticalTransceiverMaxAlarmValue
                     warn_limit: ERICSSON-ROUTER-OPTICAL-TRANSCEIVER-MIB::eriRouterOpticalTransceiverMaxWarningValue
@@ -110,7 +110,7 @@ modules:
         dbm:
             data:
                 -
-                    oid: ERICSSON-ROUTER-OPTICAL-TRANSCEIVER-MIB::eriRouterOpticalTransceiverParamTable
+                    table: ERICSSON-ROUTER-OPTICAL-TRANSCEIVER-MIB::eriRouterOpticalTransceiverParamTable
                     value: ERICSSON-ROUTER-OPTICAL-TRANSCEIVER-MIB::eriRouterOpticalTransceiverCurrentValue
                     high_limit: ERICSSON-ROUTER-OPTICAL-TRANSCEIVER-MIB::eriRouterOpticalTransceiverMaxAlarmValue
                     warn_limit: ERICSSON-ROUTER-OPTICAL-TRANSCEIVER-MIB::eriRouterOpticalTransceiverMaxWarningValue
@@ -129,7 +129,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: ERICSSON-ROUTER-OPTICAL-TRANSCEIVER-MIB::eriRouterOpticalTransceiverParamTable
+                    table: ERICSSON-ROUTER-OPTICAL-TRANSCEIVER-MIB::eriRouterOpticalTransceiverParamTable
                     value: ERICSSON-ROUTER-OPTICAL-TRANSCEIVER-MIB::eriRouterOpticalTransceiverCurrentValue
                     high_limit: ERICSSON-ROUTER-OPTICAL-TRANSCEIVER-MIB::eriRouterOpticalTransceiverMaxAlarmValue
                     warn_limit: ERICSSON-ROUTER-OPTICAL-TRANSCEIVER-MIB::eriRouterOpticalTransceiverMaxWarningValue

@@ -8,7 +8,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: SITEBOSS-571-STD-MIB::esPointTable
+                    table: SITEBOSS-571-STD-MIB::esPointTable
                     value: SITEBOSS-571-STD-MIB::esPointValueStr
                     num_oid: '.1.3.6.1.4.1.3052.14.1.1.1.1.7.{{ $index }}'
                     descr: 'Sensor: {{ $index }} | {{ SITEBOSS-571-STD-MIB::esPointName }}'
@@ -20,7 +20,7 @@ modules:
         state:
             data:
                 -
-                    oid: SITEBOSS-571-STD-MIB::esPointTable
+                    table: SITEBOSS-571-STD-MIB::esPointTable
                     value: SITEBOSS-571-STD-MIB::esPointInEventState
                     num_oid: '.1.3.6.1.4.1.3052.14.1.1.1.1.5.{{ $index }}'
                     descr: 'Contact: {{ $index }} | {{ SITEBOSS-571-STD-MIB::esPointName }}'
@@ -39,7 +39,7 @@ modules:
                             op: '='
                             value: ''
                 -
-                    oid: SITEBOSS-571-STD-MIB::esPointTable
+                    table: SITEBOSS-571-STD-MIB::esPointTable
                     value: SITEBOSS-571-STD-MIB::esPointValueInt
                     num_oid: '.1.3.6.1.4.1.3052.14.1.1.1.1.6.{{ $index }}'
                     descr: 'Relay: {{ $index }} | {{ SITEBOSS-571-STD-MIB::esPointName }}'
@@ -62,7 +62,7 @@ modules:
                             op: '='
                             value: unnamed
                 -
-                    oid: SITEBOSS-571-STD-MIB::esPointTable
+                    table: SITEBOSS-571-STD-MIB::esPointTable
                     value: SITEBOSS-571-STD-MIB::esPointValueInt
                     num_oid: '.1.3.6.1.4.1.3052.14.1.1.1.1.6.{{ $index }}'
                     descr: 'Port: {{ $index }} | {{ SITEBOSS-571-STD-MIB::esPointName }}'
@@ -90,7 +90,7 @@ modules:
                 divisor: 1000
             data:
                 -
-                    oid: SITEBOSS-571-STD-MIB::pdnTable
+                    table: SITEBOSS-571-STD-MIB::pdnTable
                     value: SITEBOSS-571-STD-MIB::pdnOutputCurrentValue
                     num_oid: '.1.3.6.1.4.1.3052.14.1.5.4.1.1.23.{{ $index }}'
                     entPhysicalIndex: '{{ $subindex0 }}'
@@ -102,7 +102,7 @@ modules:
                     warn_limit: SITEBOSS-571-STD-MIB::pdnOutputCurrentHighCurrent
                     high_limit: SITEBOSS-571-STD-MIB::pdnOutputCurrentVHighCurrent
                 -
-                    oid: SITEBOSS-571-STD-MIB::pdnTable
+                    table: SITEBOSS-571-STD-MIB::pdnTable
                     value: SITEBOSS-571-STD-MIB::pdnMainCurrentValue
                     num_oid: '.1.3.6.1.4.1.3052.14.1.5.4.1.1.5.{{ $index }}'
                     entPhysicalIndex: '{{ $subindex0 }}'
@@ -119,7 +119,7 @@ modules:
                 divisor: 1000
             data:
                 -
-                    oid: SITEBOSS-571-STD-MIB::pdnTable
+                    table: SITEBOSS-571-STD-MIB::pdnTable
                     value: SITEBOSS-571-STD-MIB::pdnMainVoltageValue
                     num_oid: '.1.3.6.1.4.1.3052.14.1.5.4.1.1.13.{{ $index }}'
                     descr: 'Module: {{ $index }}'
@@ -134,7 +134,7 @@ modules:
                 divisor: 1
             data:
                 -
-                    oid: SITEBOSS-571-STD-MIB::pdnTable
+                    table: SITEBOSS-571-STD-MIB::pdnTable
                     value: SITEBOSS-571-STD-MIB::pdnMainPowerValue
                     num_oid: '.1.3.6.1.4.1.3052.14.1.5.4.1.1.20.{{ $index }}'
                     descr: 'Module: {{ $index }}'
@@ -143,7 +143,7 @@ modules:
         humidity:
             data:
                 -
-                    oid: SITEBOSS-571-STD-MIB::esPointTable
+                    table: SITEBOSS-571-STD-MIB::esPointTable
                     value: SITEBOSS-571-STD-MIB::esPointValueInt
                     num_oid: '.1.3.6.1.4.1.3052.14.1.1.1.1.6.{{ $index }}'
                     descr: 'Sensor: {{ $index }} | {{ SITEBOSS-571-STD-MIB::esPointName }}'
@@ -155,7 +155,7 @@ modules:
         count:
             data:
                 -
-                    oid: SITEBOSS-571-STD-MIB::esPointTable
+                    table: SITEBOSS-571-STD-MIB::esPointTable
                     value: SITEBOSS-571-STD-MIB::esPointValueStr
                     num_oid: '.1.3.6.1.4.1.3052.14.1.1.1.1.7.{{ $index }}'
                     descr: 'Analog: {{ $index }} | {{ SITEBOSS-571-STD-MIB::esPointName }}'

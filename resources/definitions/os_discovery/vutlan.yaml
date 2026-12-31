@@ -5,7 +5,7 @@ modules:
             temperature:
               data:
                 -
-                    oid: VUTLAN-SYSTEM-MIB::ctlUnitElementsTable
+                    table: VUTLAN-SYSTEM-MIB::ctlUnitElementsTable
                     value: VUTLAN-SYSTEM-MIB::ctlUnitElementValue
                     descr: '{{ VUTLAN-SYSTEM-MIB::ctlUnitElementName }}'
                     num_oid: '.1.3.6.1.4.1.39052.1.3.1.9.{{ $index }}'
@@ -17,7 +17,7 @@ modules:
             humidity:
               data:
                 -
-                    oid: VUTLAN-SYSTEM-MIB::ctlUnitElementsTable
+                    table: VUTLAN-SYSTEM-MIB::ctlUnitElementsTable
                     value: VUTLAN-SYSTEM-MIB::ctlUnitElementValue
                     descr: '{{ VUTLAN-SYSTEM-MIB::ctlUnitElementName }}'
                     num_oid: '.1.3.6.1.4.1.39052.1.3.1.9.{{ $index }}'
@@ -30,7 +30,7 @@ modules:
             state:
               data:
                 -
-                    oid: VUTLAN-SYSTEM-MIB::ctlUnitElementsTable
+                    table: VUTLAN-SYSTEM-MIB::ctlUnitElementsTable
                     value: VUTLAN-SYSTEM-MIB::ctlUnitElementValue
                     descr: 'Door state'
                     num_oid: '.1.3.6.1.4.1.39052.1.3.1.9.{{ $index }}'

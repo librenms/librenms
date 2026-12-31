@@ -43,7 +43,6 @@ class PageTabs extends Component
         'health' => \App\Http\Controllers\Device\Tabs\HealthController::class,
         'apps' => \App\Http\Controllers\Device\Tabs\AppsController::class,
         'processes' => \App\Http\Controllers\Device\Tabs\ProcessesController::class,
-        'collectd' => \App\Http\Controllers\Device\Tabs\CollectdController::class,
         'munin' => \App\Http\Controllers\Device\Tabs\MuninController::class,
         'ports' => \App\Http\Controllers\Device\Tabs\PortsController::class,
         'port' => \App\Http\Controllers\Device\Tabs\PortController::class,
@@ -56,6 +55,7 @@ class PageTabs extends Component
         'tnmsne' => \App\Http\Controllers\Device\Tabs\TnmsneController::class,
         'loadbalancer' => \App\Http\Controllers\Device\Tabs\LoadBalancerController::class,
         'routing' => \App\Http\Controllers\Device\Tabs\RoutingController::class,
+        'vpn' => \App\Http\Controllers\Device\Tabs\VpnController::class,
         'pseudowires' => \App\Http\Controllers\Device\Tabs\PseudowiresController::class,
         'neighbours' => \App\Http\Controllers\Device\Tabs\NeighboursController::class,
         'stp' => \App\Http\Controllers\Device\Tabs\StpController::class,
@@ -64,24 +64,22 @@ class PageTabs extends Component
         'services' => \App\Http\Controllers\Device\Tabs\ServicesController::class,
         'printer' => \App\Http\Controllers\Device\Tabs\PrinterController::class,
         'logs' => \App\Http\Controllers\Device\Tabs\LogsController::class,
-        'alerts' => \App\Http\Controllers\Device\Tabs\AlertsController::class,
-        'alert-stats' => \App\Http\Controllers\Device\Tabs\AlertStatsController::class,
-        'showconfig' => \App\Http\Controllers\Device\Tabs\ShowConfigController::class,
+        'faults' => \App\Http\Controllers\Device\Tabs\FaultsController::class,
+        'config' => \App\Http\Controllers\Device\Tabs\ConfigController::class,
         'netflow' => \App\Http\Controllers\Device\Tabs\NetflowController::class,
         'qos' => \App\Http\Controllers\Device\Tabs\QosController::class,
         'latency' => \App\Http\Controllers\Device\Tabs\LatencyController::class,
         'nac' => \App\Http\Controllers\Device\Tabs\NacController::class,
         'notes' => \App\Http\Controllers\Device\Tabs\NotesController::class,
-        'edit' => \App\Http\Controllers\Device\Tabs\EditController::class,
         'capture' => \App\Http\Controllers\Device\Tabs\CaptureController::class,
+        'vulnerabilities' => \App\Http\Controllers\Device\Tabs\VulnerabilitiesController::class,
     ];
 
     public function __construct(
         public readonly Device $device,
         public readonly array $dropdownLinks = [],
     ) {
-        // remove tab= for legacy urls
-        $this->currentTab = str_replace('tab=', '', Request::segment(3, 'overview'));
+        $this->currentTab = Request::segment(3, 'overview');
 
         foreach (self::$tabsClasses as $tab => $class) {
             $this->tabs[$tab] = app()->make($class);

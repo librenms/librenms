@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -13,9 +15,10 @@ class OspfNbrFactory extends Factory
     public function definition(): array
     {
         return [
-            'id' => $this->faker->randomDigit(),
+            'ospf_nbr_id' => $this->faker->unique()->ipv4(),
             'ospfNbrIpAddr' => $this->faker->ipv4(),
             'ospfNbrAddressLessIndex' => $this->faker->randomDigit(),
+            'ospfNbrState' => $this->faker->randomElement(['full', 'init', 'twoWay']),
             'ospfNbrRtrId' => $this->faker->ipv4(),
             'ospfNbrOptions' => 0,
             'ospfNbrPriority' => 1,

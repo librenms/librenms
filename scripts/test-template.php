@@ -1,10 +1,8 @@
 #!/usr/bin/env php
 <?php
 
-$init_modules = ['alerts', 'laravel'];
 require __DIR__ . '/../includes/init.php';
 
-use LibreNMS\Alert\AlertData;
 use LibreNMS\Alert\RunAlerts;
 use LibreNMS\Alert\Template;
 use LibreNMS\Util\Debug;
@@ -16,31 +14,31 @@ if (isset($options['t']) && isset($options['h']) && isset($options['r'])) {
     $runAlerts = new RunAlerts();
 
     $template_id = $options['t'];
-    $device_id = ctype_digit($options['h']) ? $options['h'] : getidbyname($options['h']);
+    $device = DeviceCache::get($options['h']);
+    if (! $device->exists) {
+        echo "Device {$options['h']} not found\n";
+        exit(1);
+    }
     $rule_id = (int) $options['r'];
 
-    $where = 'alerts.device_id=' . $device_id . ' && alerts.rule_id=' . $rule_id;
+    $where = 'alerts.device_id=' . $device->device_id . ' && alerts.rule_id=' . $rule_id;
     if (isset($options['s'])) {
         $where .= ' && alerts.state=' . (int) $options['s'];
     }
 
     $alerts = $runAlerts->loadAlerts($where);
-    if (empty($alerts)) {
+    if ($alerts === []) {
         echo "No alert found, make sure to select an active alert.\n";
         exit(2);
     }
 
-    $obj = $runAlerts->describeAlert($alerts[0]);
-    if (isset($options['p'])) {
-        $obj['transport'] = $options['p'];
+    $alert = $runAlerts->describeAlert($alerts[0]);
+    if (! $alert instanceof LibreNMS\Alert\AlertData) {
+        echo "Failed to describe alert.\n";
+        exit(2);
     }
-    $type = new Template;
-    $obj['alert'] = new AlertData($obj);
-    $obj['title'] = $type->getTitle($obj);
-    $obj['msg'] = $type->getBody($obj);
-    unset($obj['template']);
-    unset($obj['alert']);
-    print_r($obj);
+    $alert = $alert->forTransport($options['p'] ?? null, null, Template::forRule($alert->rule_id));
+    echo json_encode($alert, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . PHP_EOL;
 } else {
     c_echo('
 Usage:

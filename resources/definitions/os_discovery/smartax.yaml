@@ -12,6 +12,19 @@ modules:
                         oid: HWMUSA-DEV-MIB::hwMusaBoardRamUseRate
                         op: '='
                         value: -1
+    processors:
+        data:
+            -
+                table: HWMUSA-DEV-MIB::hwMusaSlotConfExtTable
+                value: HWMUSA-DEV-MIB::hwMusaBoardCpuRate
+                num_oid: '.1.3.6.1.4.1.2011.2.6.7.1.1.2.1.5.{{ $index }}'
+                index: '{{ $subindex1 }}'
+                descr: '{{ HWMUSA-DEV-MIB::hwMusaBoardSlotDesc }} processor'
+                skip_values:
+                    -
+                        oid: HWMUSA-DEV-MIB::hwMusaBoardCpuRate
+                        op: '='
+                        value: -1
     os:
         hardware:
             - ENTITY-MIB::entPhysicalDescr.36
@@ -35,28 +48,64 @@ modules:
         temperature:
             data:
                 -
-                    oid: HUAWEI-XPON-MIB::hwGponOltOpticsDdmInfoEntry
+                    table: HUAWEI-XPON-MIB::hwGponOltOpticsDdmInfoEntry
                     value: HUAWEI-XPON-MIB::hwGponOltOpticsDdmInfoTemperature
                     num_oid: '.1.3.6.1.4.1.2011.6.128.1.1.2.23.1.1.{{ $index }}'
                     descr: "SFP {{ IF-MIB::ifName }}"
                     group: SFPs
                     skip_value_gt: 999999
+                -
+                    table: HWMUSA-DEV-MIB::hwMusaSlotConfExtTable
+                    value: HWMUSA-DEV-MIB::hwMusaBoardTemperature
+                    num_oid: '.1.3.6.1.4.1.2011.2.6.7.1.1.2.1.10.{{ $index }}'
+                    index: '{{ $subindex1 }}'
+                    descr: '{{ HWMUSA-DEV-MIB::hwMusaBoardSlotDesc }}'
+                    skip_value_gt: 998
+                    skip_values:
+                        -
+                            oid: index
+                            op: not_starts
+                            value: '0.'
+        power:
+            data:
+                -
+                    table: HWMUSA-DEV-MIB::hwMusaFrameExtTable
+                    value: HWMUSA-DEV-MIB::hwMusaFramePower
+                    num_oid: '.1.3.6.1.4.1.2011.2.6.7.1.1.1.1.11.{{ $index }}'
+                    sensor_type: smartax-total
+                    descr: Chassis Total
+                    skip_values:
+                        -
+                            oid: index
+                            op: '!='
+                            value: 0
+                -
+                    table: HWMUSA-DEV-MIB::hwMusaSlotConfExtTable
+                    value: HWMUSA-DEV-MIB::hwMusaBoardPower
+                    num_oid: '.1.3.6.1.4.1.2011.2.6.7.1.1.2.1.11.{{ $index }}'
+                    index: '{{ $subindex1 }}'
+                    descr: '{{ HWMUSA-DEV-MIB::hwMusaBoardSlotDesc }}'
+                    skip_values:
+                        -
+                            oid: index
+                            op: not_starts
+                            value: '0.'
         voltage:
             data:
                 -
-                    oid: HUAWEI-POWER-MIB::hwACVoltA
+                    table: HUAWEI-POWER-MIB::hwACVoltA
                     num_oid: '.1.3.6.1.4.1.2011.6.2.1.2.1.3.{{ $index }}'
                     divisor: 1000
                     descr: AC Input A
                     group: Power
                 -
-                    oid: HUAWEI-POWER-MIB::hwDCVoltageOut
+                    table: HUAWEI-POWER-MIB::hwDCVoltageOut
                     num_oid: '.1.3.6.1.4.1.2011.6.2.1.3.1.1.{{ $index }}'
                     divisor: 1000
                     descr: DC Output
                     group: Power
                 -
-                    oid: HUAWEI-XPON-MIB::hwGponOltOpticsDdmInfoSupplyVoltage
+                    table: HUAWEI-XPON-MIB::hwGponOltOpticsDdmInfoSupplyVoltage
                     num_oid: '.1.3.6.1.4.1.2011.6.128.1.1.2.23.1.2.{{ $index }}'
                     descr: "SFP {{ IF-MIB::ifName }}"
                     group: SFPs
@@ -66,7 +115,7 @@ modules:
         dbm:
             data:
                 -
-                    oid: HUAWEI-XPON-MIB::hwGponOltOpticsDdmInfoTxPower
+                    table: HUAWEI-XPON-MIB::hwGponOltOpticsDdmInfoTxPower
                     num_oid: '.1.3.6.1.4.1.2011.6.128.1.1.2.23.1.4.{{ $index }}'
                     descr: "SFP {{ IF-MIB::ifName }} TX"
                     group: SFPs TX
@@ -77,19 +126,19 @@ modules:
         current:
             data:
                 -
-                    oid: HUAWEI-POWER-MIB::hwDCOutLoadCurrent
+                    table: HUAWEI-POWER-MIB::hwDCOutLoadCurrent
                     num_oid: '.1.3.6.1.4.1.2011.6.2.1.3.1.10.{{ $index }}'
                     divisor: 1000
                     descr: DC Total Output Load
                     group: Power
                 -
-                    oid: HUAWEI-POWER-MIB::hwBatteryCurrent
+                    table: HUAWEI-POWER-MIB::hwBatteryCurrent
                     num_oid: '.1.3.6.1.4.1.2011.6.2.1.6.3.1.6.{{ $index }}'
                     divisor: 1000
                     descr: Battery
                     group: Power
                 -
-                    oid: HUAWEI-XPON-MIB::hwGponOltOpticsDdmInfoTxBiasCurrent
+                    table: HUAWEI-XPON-MIB::hwGponOltOpticsDdmInfoTxBiasCurrent
                     num_oid: '.1.3.6.1.4.1.2011.6.128.1.1.2.23.1.3.{{ $index }}'
                     descr: "SFP {{ IF-MIB::ifName }}"
                     group: SFPs
@@ -99,14 +148,14 @@ modules:
         count:
             data:
                 -
-                    oid: HUAWEI-XPON-MIB::hwGponDeviceOltControlOntNum
+                    table: HUAWEI-XPON-MIB::hwGponDeviceOltControlOntNum
                     num_oid: '.1.3.6.1.4.1.2011.6.128.1.1.2.21.1.16.{{ $index }}'
                     descr: "{{ IF-MIB::ifName }} Added ONTs"
                     group: ONTs Count
                     index: 'count-{{ $index }}'
                     skip_value_lt: 1
                 -
-                    oid: HUAWEI-XPON-MIB::hwGponDeviceOltControlTcontNumInCard
+                    table: HUAWEI-XPON-MIB::hwGponDeviceOltControlTcontNumInCard
                     num_oid: '.1.3.6.1.4.1.2011.6.128.1.1.2.21.1.21.{{ $index }}'
                     descr: "{{ IF-MIB::ifName }} T-CONT's"
                     group: T-CONTs Count
@@ -116,7 +165,7 @@ modules:
         state:
             data:
                 -
-                    oid: HUAWEI-DEVICE-MIB::hwFrameOperStatus
+                    table: HUAWEI-DEVICE-MIB::hwFrameOperStatus
                     num_oid: '.1.3.6.1.4.1.2011.6.3.3.1.1.5.{{ $index }}'
                     index: hwFrameIndex
                     group: Frames
@@ -130,7 +179,7 @@ modules:
                         - { value: 5, generic: 1, descr: 'mismatch' }
                         - { value: 6, generic: 3, descr: 'offline' }
                 -
-                    oid: HUAWEI-POWER-MIB::hwPowerState
+                    table: HUAWEI-POWER-MIB::hwPowerState
                     num_oid: '.1.3.6.1.4.1.2011.6.2.1.1.1.4.{{ $index }}'
                     descr: "Emu {{ HUAWEI-POWER-MIB::hwPowerIndex }} ({{ HUAWEI-POWER-MIB::hwPowerName }}) Status"
                     group: Power
@@ -141,7 +190,7 @@ modules:
                         - { value: 3, generic: 1, descr: 'protecting' }
                         - { value: 4, generic: 1, descr: 'switched' }
                 -
-                    oid: HUAWEI-POWER-MIB::hwACPowerState
+                    table: HUAWEI-POWER-MIB::hwACPowerState
                     num_oid: '.1.3.6.1.4.1.2011.6.2.1.2.1.2.{{ $index }}'
                     descr: "AC Power State"
                     group: Power
@@ -153,7 +202,7 @@ modules:
                         - { value: 4, generic: 1, descr: 'belowVoltage' }
                         - { value: 5, generic: 1, descr: 'backup' }
                 -
-                    oid: HUAWEI-POWER-MIB::hwDCVoltageOutState
+                    table: HUAWEI-POWER-MIB::hwDCVoltageOutState
                     num_oid: '.1.3.6.1.4.1.2011.6.2.1.3.1.5.{{ $index }}'
                     descr: "DC Voltage Out State"
                     group: Power
@@ -163,7 +212,7 @@ modules:
                         - { value: 2, generic: 1, descr: 'exceedVoltage' }
                         - { value: 3, generic: 1, descr: 'belowVoltage' }
                 -
-                    oid: HUAWEI-DEVICE-MIB::hwSlotOperStatus
+                    table: HUAWEI-DEVICE-MIB::hwSlotOperStatus
                     num_oid: '.1.3.6.1.4.1.2011.6.3.3.2.1.8.{{ $index }}'
                     descr: "Slot {{ HUAWEI-DEVICE-MIB::hwSlotIndex }} ({{ HUAWEI-DEVICE-MIB::hwSlotTypeName }}) Status"
                     group: Boards

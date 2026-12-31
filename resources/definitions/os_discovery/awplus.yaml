@@ -2,7 +2,7 @@ modules:
     processors:
         data:
             -
-                oid: AT-SYSINFO-MIB::cpuUtilisationStackEntry
+                table: AT-SYSINFO-MIB::cpuUtilisationStackTable
                 value: AT-SYSINFO-MIB::cpuUtilisationStackAvgLastMinute
                 num_oid: '.1.3.6.1.4.1.207.8.4.4.3.3.8.1.4.{{ $index }}'
                 descr: 'Processor {{ $index }}'
@@ -17,7 +17,7 @@ modules:
                 skip_values: 0
             data:
                 -
-                    oid: AT-ENVMONv2-MIB::atEnvMonv2FanTable
+                    table: AT-ENVMONv2-MIB::atEnvMonv2FanTable
                     value: AT-ENVMONv2-MIB::atEnvMonv2FanCurrentSpeed
                     num_oid: '.1.3.6.1.4.1.207.8.4.4.3.12.1.1.5.{{ $index }}'
                     descr: '{{ AT-ENVMONv2-MIB::atEnvMonv2FanDescription }}'
@@ -26,7 +26,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: AT-ENVMONv2-MIB::atEnvMonv2VoltageTable
+                    table: AT-ENVMONv2-MIB::atEnvMonv2VoltageTable
                     value: AT-ENVMONv2-MIB::atEnvMonv2VoltageCurrent
                     num_oid: '.1.3.6.1.4.1.207.8.4.4.3.12.2.1.5.{{ $index }}'
                     descr: AT-ENVMONv2-MIB::atEnvMonv2VoltageDescription
@@ -35,7 +35,7 @@ modules:
                     low_limit: AT-ENVMONv2-MIB::atEnvMonv2VoltageLowerThreshold
                     high_limit: AT-ENVMONv2-MIB::atEnvMonv2VoltageUpperThreshold
                 -
-                    oid: AT-PLUGGABLE-DIAGNOSTICS-MIB::atPluggableDiagVccTable
+                    table: AT-PLUGGABLE-DIAGNOSTICS-MIB::atPluggableDiagVccTable
                     value: AT-PLUGGABLE-DIAGNOSTICS-MIB::atPluggableDiagVccStatusReading
                     num_oid: '.1.3.6.1.4.1.207.8.4.4.3.28.1.2.1.3.{{ $index }}'
                     descr: 'Voltage {{ IF-MIB::ifName:0 }} CH: {{ $subindex1 }}'
@@ -53,14 +53,14 @@ modules:
                 skip_values: [128, -128]
             data:
                 -
-                    oid: AT-ENVMONv2-MIB::atEnvMonv2TemperatureTable
+                    table: AT-ENVMONv2-MIB::atEnvMonv2TemperatureTable
                     value: AT-ENVMONv2-MIB::atEnvMonv2TemperatureCurrent
                     num_oid: '.1.3.6.1.4.1.207.8.4.4.3.12.3.1.5.{{ $index }}'
                     descr: AT-ENVMONv2-MIB::atEnvMonv2TemperatureDescription
                     index: 'atEnvMonv2TemperatureIndex.{{ $index }}'
                     high_limit: AT-ENVMONv2-MIB::atEnvMonv2TemperatureUpperThreshold
                 -
-                    oid: AT-PLUGGABLE-DIAGNOSTICS-MIB::atPluggableDiagTempTable
+                    table: AT-PLUGGABLE-DIAGNOSTICS-MIB::atPluggableDiagTempTable
                     value: AT-PLUGGABLE-DIAGNOSTICS-MIB::atPluggableDiagTempStatusReading
                     num_oid: '.1.3.6.1.4.1.207.8.4.4.3.28.1.1.1.3.{{ $index }}'
                     descr: 'Temp {{ IF-MIB::ifName:0 }} CH: {{ $subindex1 }}'
@@ -76,7 +76,7 @@ modules:
         current:
             data:
                 -
-                    oid: AT-PLUGGABLE-DIAGNOSTICS-MIB::atPluggableDiagTxBiasTable
+                    table: AT-PLUGGABLE-DIAGNOSTICS-MIB::atPluggableDiagTxBiasTable
                     value: AT-PLUGGABLE-DIAGNOSTICS-MIB::atPluggableDiagTxBiasStatusReading
                     num_oid: '.1.3.6.1.4.1.207.8.4.4.3.28.1.3.1.3.{{ $index }}'
                     descr: 'TX Bias {{ IF-MIB::ifName:0 }} CH: {{ $subindex1 }}'
@@ -92,7 +92,7 @@ modules:
         dbm:
             data:
                 -
-                    oid: AT-PLUGGABLE-DIAGNOSTICS-MIB::atPluggableDiagTxPowerTable
+                    table: AT-PLUGGABLE-DIAGNOSTICS-MIB::atPluggableDiagTxPowerTable
                     value: AT-PLUGGABLE-DIAGNOSTICS-MIB::atPluggableDiagTxPowerStatusReading
                     num_oid: '.1.3.6.1.4.1.207.8.4.4.3.28.1.4.1.3.{{ $index }}'
                     descr: 'TX Power {{ IF-MIB::ifName:0 }} CH: {{ $subindex1 }}'
@@ -107,7 +107,7 @@ modules:
                     entPhysicalIndex: '{{ $subindex0 }}'
                     entPhysicalIndex_measured: ports
                 -
-                    oid: AT-PLUGGABLE-DIAGNOSTICS-MIB::atPluggableDiagRxPowerTable
+                    table: AT-PLUGGABLE-DIAGNOSTICS-MIB::atPluggableDiagRxPowerTable
                     value: AT-PLUGGABLE-DIAGNOSTICS-MIB::atPluggableDiagRxPowerStatusReading
                     num_oid: '.1.3.6.1.4.1.207.8.4.4.3.28.1.5.1.3.{{ $index }}'
                     descr: 'RX Power {{ IF-MIB::ifName:0 }} CH: {{ $subindex1 }}'
@@ -124,7 +124,7 @@ modules:
         state:
             data:
                 -
-                    oid: AT-ENVMONv2-MIB::atEnvMonv2FanTable
+                    table: AT-ENVMONv2-MIB::atEnvMonv2FanTable
                     value: AT-ENVMONv2-MIB::atEnvMonv2FanStatus
                     num_oid: '.1.3.6.1.4.1.207.8.4.4.3.12.1.1.7.{{ $index }}'
                     descr: '{{ AT-ENVMONv2-MIB::atEnvMonv2FanDescription }}'
@@ -135,7 +135,7 @@ modules:
                         - { descr: failed, value: 1, generic: 2 }
                         - { descr: good, value: 2, generic: 0 }
                 -
-                    oid: AT-ENVMONv2-MIB::atEnvMonv2VoltageTable
+                    table: AT-ENVMONv2-MIB::atEnvMonv2VoltageTable
                     value: AT-ENVMONv2-MIB::atEnvMonv2VoltageStatus
                     num_oid: '.1.3.6.1.4.1.207.8.4.4.3.12.2.1.8.{{ $index }}'
                     descr: AT-ENVMONv2-MIB::atEnvMonv2VoltageDescription
@@ -146,7 +146,7 @@ modules:
                         - { descr: outOfRange, value: 1, generic: 2 }
                         - { descr: inRange, value: 2, generic: 0 }
                 -
-                    oid: AT-ENVMONv2-MIB::atEnvMonv2TemperatureTable
+                    table: AT-ENVMONv2-MIB::atEnvMonv2TemperatureTable
                     value: AT-ENVMONv2-MIB::atEnvMonv2TemperatureStatus
                     num_oid: '.1.3.6.1.4.1.207.8.4.4.3.12.3.1.7.{{ $index }}'
                     descr: AT-ENVMONv2-MIB::atEnvMonv2TemperatureDescription
@@ -157,7 +157,7 @@ modules:
                         - { descr: outOfRange, value: 1, generic: 2 }
                         - { descr: inRange, value: 2, generic: 0 }
                 -
-                    oid: AT-ENVMONv2-MIB::atEnvMonv2PsbSensorTable
+                    table: AT-ENVMONv2-MIB::atEnvMonv2PsbSensorTable
                     value: AT-ENVMONv2-MIB::atEnvMonv2PsbSensorStatus
                     num_oid: '.1.3.6.1.4.1.207.8.4.4.3.12.4.2.1.6.{{ $index }}'
                     descr: AT-ENVMONv2-MIB::atEnvMonv2PsbSensorDescription

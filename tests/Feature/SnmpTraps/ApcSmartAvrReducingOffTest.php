@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * ApcSmartAvrReducingOffTest.php
  *
@@ -31,8 +33,6 @@ final class ApcSmartAvrReducingOffTest extends SnmpTrapTestCase
 {
     /**
      * Test ApcSmartAvrReducingOff handle
-     *
-     * @return void
      */
     public function testApcSmartAvrReducingOff(): void
     {

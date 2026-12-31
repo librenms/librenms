@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
 
     /*
@@ -12,6 +14,12 @@ return [
     */
 
     'title' => 'Sensors',
+    'category' => [
+        'access-point' => 'Access Point|Access Points',
+        'cluster' => 'Cluster|Clusters',
+        'license' => 'License|Licenses',
+        'stack' => 'Stack|Stacks',
+    ],
     'airflow' => [
         'short' => 'Airflow',
         'long' => 'Airflow',
@@ -100,7 +108,7 @@ return [
         'short' => 'Percent',
         'long' => 'Loss Percentage',
         'unit' => '%',
-        'unit_long' => 'percentage',
+        'unit_long' => 'Percent',
     ],
     'power' => [
         'short' => 'Power',
@@ -142,7 +150,7 @@ return [
         'short' => 'Signal',
         'long' => 'Signal',
         'unit' => 'dBm',
-        'unit_long' => 'Decibal-Milliwatts',
+        'unit_long' => 'Decibel-Milliwatts',
     ],
     'tv_signal' => [
         'short' => 'Signal',
@@ -172,6 +180,7 @@ return [
         'short' => 'State',
         'long' => 'State',
         'unit' => '',
+        'unit_long' => '',
     ],
     'temperature' => [
         'short' => 'Temperature',

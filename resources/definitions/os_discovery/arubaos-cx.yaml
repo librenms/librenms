@@ -1,3 +1,5 @@
+include:
+    - power-ethernet-mib
 modules:
     os:
         sysDescr_regex:
@@ -27,7 +29,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: ARUBAWIRED-TEMPSENSOR-MIB::arubaWiredTempSensorTable
+                    table: ARUBAWIRED-TEMPSENSOR-MIB::arubaWiredTempSensorTable
                     num_oid: '.1.3.6.1.4.1.47196.4.1.1.3.11.3.1.1.7.{{ $index }}'
                     descr: ARUBAWIRED-TEMPSENSOR-MIB::arubaWiredTempSensorName
                     divisor: 1000
@@ -36,7 +38,7 @@ modules:
                     low_limit: ARUBAWIRED-TEMPSENSOR-MIB::arubaWiredTempSensorMinTemp
 
                 -
-                    oid: ARUBAWIRED-PM-MIB::arubaWiredPmXcvrDomTable
+                    table: ARUBAWIRED-PM-MIB::arubaWiredPmXcvrDomTable
                     num_oid: '.1.3.6.1.4.1.47196.4.1.1.3.27.1.2.1.1.2.{{ $index }}'
                     descr: '{{ ARUBAWIRED-PM-MIB::arubaWiredPmXcvrDomPortDesc }} Temperature'
                     value: ARUBAWIRED-PM-MIB::arubaWiredPmXcvrDomTemp
@@ -51,30 +53,15 @@ modules:
         power:
             data:
                 -
-                    oid: ARUBAWIRED-POWERSUPPLY-MIB::arubaWiredPowerSupplyTable
+                    table: ARUBAWIRED-POWERSUPPLY-MIB::arubaWiredPowerSupplyTable
                     num_oid: '.1.3.6.1.4.1.47196.4.1.1.3.11.2.1.1.7.{{ $index }}'
                     descr: 'Power Supply {{ ARUBAWIRED-POWERSUPPLY-MIB::arubaWiredPSUName }}'
                     value: ARUBAWIRED-POWERSUPPLY-MIB::arubaWiredPSUInstantaneousPower
                     high_limit: ARUBAWIRED-POWERSUPPLY-MIB::arubaWiredPSUMaximumPower
-                -
-                    oid: POWER-ETHERNET-MIB::pethMainPseTable
-                    value: POWER-ETHERNET-MIB::pethMainPsePower
-                    num_oid: '.1.3.6.1.2.1.105.1.3.1.1.2.{{ $index }}'
-                    index: 'pethMainPsePower.{{ $index }}'
-                    group: "PoE"
-                    descr: "PoE Budget Total - ID {{ $index }}"
-                -
-                    oid: POWER-ETHERNET-MIB::pethMainPseTable
-                    value: POWER-ETHERNET-MIB::pethMainPseConsumptionPower
-                    num_oid: '.1.3.6.1.2.1.105.1.3.1.1.4.{{ $index }}'
-                    index: 'pethMainPseConsumptionPower.{{ $index }}'
-                    high_limit: POWER-ETHERNET-MIB::pethMainPsePower
-                    group: "PoE"
-                    descr: "PoE Budget Consumed - ID {{ $index }}"
         voltage:
             data:
                 -
-                    oid: ARUBAWIRED-PM-MIB::arubaWiredPmXcvrDomTable
+                    table: ARUBAWIRED-PM-MIB::arubaWiredPmXcvrDomTable
                     num_oid: '.1.3.6.1.4.1.47196.4.1.1.3.27.1.2.1.1.11.{{ $index }}'
                     value: ARUBAWIRED-PM-MIB::arubaWiredPmXcvrDomVoltage
                     descr: '{{ ARUBAWIRED-PM-MIB::arubaWiredPmXcvrDomPortDesc }} Voltage'
@@ -85,7 +72,7 @@ modules:
         current:
             data:
                 -
-                    oid: ARUBAWIRED-PM-MIB::arubaWiredPmXcvrLaneDomTable
+                    table: ARUBAWIRED-PM-MIB::arubaWiredPmXcvrLaneDomTable
                     num_oid: '.1.3.6.1.4.1.47196.4.1.1.3.27.1.2.2.1.2.{{ $index }}'
                     value: ARUBAWIRED-PM-MIB::arubaWiredPmXcvrLaneDomTxBias
                     descr: '{{ IF-MIB::ifName:0 }} TX Bias'
@@ -94,10 +81,14 @@ modules:
                     index: 'arubaWiredPmXcvrLaneDomTxBias.{{ $subindex0 }}'
                     entPhysicalIndex: '{{ $subindex0 }}'
                     entPhysicalIndex_measured: ports
+                    high_limit: "{{ ARUBAWIRED-PM-MIB::arubaWiredPmXcvrDomTxBiasHiAlarmThreshold:0 }}"
+                    warn_limit: "{{ ARUBAWIRED-PM-MIB::arubaWiredPmXcvrDomTxBiasHiWarnThreshold:0 }}"
+                    low_warn_limit: "{{ ARUBAWIRED-PM-MIB::arubaWiredPmXcvrDomTxBiasLoWarnThreshold:0 }}"
+                    low_limit: "{{ ARUBAWIRED-PM-MIB::arubaWiredPmXcvrDomTxBiasLoAlarmThreshold:0 }}"
         dbm:
             data:
                 -
-                    oid: ARUBAWIRED-PM-MIB::arubaWiredPmXcvrLaneDomTable
+                    table: ARUBAWIRED-PM-MIB::arubaWiredPmXcvrLaneDomTable
                     num_oid: '.1.3.6.1.4.1.47196.4.1.1.3.27.1.2.2.1.12.{{ $index }}'
                     value: ARUBAWIRED-PM-MIB::arubaWiredPmXcvrLaneDomRxPower
                     descr: "{{ IF-MIB::ifName:0 }} Lane {{ $subindex1 }} RX Power"
@@ -112,7 +103,7 @@ modules:
                     low_limit: "{{ ARUBAWIRED-PM-MIB::arubaWiredPmXcvrDomRxPwrLoAlarmThreshold:0 }}"
 
                 -
-                    oid: ARUBAWIRED-PM-MIB::arubaWiredPmXcvrLaneDomTable
+                    table: ARUBAWIRED-PM-MIB::arubaWiredPmXcvrLaneDomTable
                     num_oid: '.1.3.6.1.4.1.47196.4.1.1.3.27.1.2.2.1.7.{{ $index }}'
                     value: ARUBAWIRED-PM-MIB::arubaWiredPmXcvrLaneDomTxPower
                     descr: "{{ IF-MIB::ifName:0 }} Lane {{ $subindex1 }} TX Power"
@@ -128,7 +119,44 @@ modules:
         state:
             data:
                 -
-                    oid: ENTITY-SENSOR-MIB::entPhySensorTable
+                    table: ARUBAWIRED-MODULE-MIB::arubaWiredModuleTable
+                    num_oid: '.1.3.6.1.4.1.47196.4.1.1.3.11.6.1.1.6.{{ $index }}'
+                    descr: 'Module {{ ARUBAWIRED-MODULE-MIB::arubaWiredModuleName }}'
+                    value: ARUBAWIRED-MODULE-MIB::arubaWiredModuleState
+                    group: Line Cards
+                    index: 'arubaWiredModuleState.{{ $index }}'
+                    state_name: arubaWiredModuleState
+                    skip_values:
+                        -
+                            oid: ARUBAWIRED-MODULE-MIB::arubaWiredModuleType
+                            op: '!='
+                            value: line_card
+                    states:
+                        - { value: 1, descr: ready,          generic: 0 }
+                        - { value: 2, descr: empty,          generic: 3 }
+                        - { value: 3, descr: down,           generic: 2 }
+                        - { value: 4, descr: failed,         generic: 2 }
+                        - { value: 5, descr: diagnostic,     generic: 1 }
+                        - { value: 6, descr: initializing,   generic: 1 }
+                        - { value: 7, descr: deinitializing, generic: 1 }
+                        - { value: 8, descr: updating,       generic: 1 }
+                        - { value: 9, descr: present,        generic: 1 }
+                        - { value: 10, descr: failover,      generic: 1 }
+                -
+                    table: ARUBAWIRED-FAN-MIB::arubaWiredFanTable
+                    num_oid: '.1.3.6.1.4.1.47196.4.1.1.3.11.5.1.1.10.{{ $index }}'
+                    descr: 'Fan {{ ARUBAWIRED-FAN-MIB::arubaWiredFanName }}'
+                    value: ARUBAWIRED-FAN-MIB::arubaWiredFanStateEnum
+                    index: 'arubaWiredFanStateEnum.{{ $index }}'
+                    state_name: arubaWiredFanStateEnum
+                    states:
+                        - { value: 1, descr: Unknown,       generic: 3 }
+                        - { value: 2, descr: Empty,         generic: 1 }
+                        - { value: 3, descr: Uninitialized, generic: 3 }
+                        - { value: 4, descr: OK,            generic: 0 }
+                        - { value: 5, descr: Fault,         generic: 2 }
+                -
+                    table: ENTITY-SENSOR-MIB::entPhySensorTable
                     num_oid: '.1.3.6.1.2.1.99.1.1.1.5.{{ $index }}'
                     descr: '{{ ENTITY-MIB::entPhysicalName }}'
                     value: ENTITY-SENSOR-MIB::entPhySensorOperStatus
@@ -142,7 +170,7 @@ modules:
                         - { value: 1, descr: OK, generic: 0 }
                         - { value: 3, descr: Not OK, generic: 2 }
                 -
-                    oid: ARUBAWIRED-POWERSUPPLY-MIB::arubaWiredPowerSupplyTable
+                    table: ARUBAWIRED-POWERSUPPLY-MIB::arubaWiredPowerSupplyTable
                     num_oid: '.1.3.6.1.4.1.47196.4.1.1.3.11.2.1.1.11.{{ $index }}'
                     descr: 'Power Supply {{ ARUBAWIRED-POWERSUPPLY-MIB::arubaWiredPSUName }}'
                     value: ARUBAWIRED-POWERSUPPLY-MIB::arubaWiredPSUStateEnum
@@ -166,7 +194,7 @@ modules:
                         - { value: 16, descr: Over Voltage, generic: 2 }
                         - { value: 17, descr: Under Voltage, generic: 2 }
                 -
-                    oid: ARUBAWIRED-VSX-MIB::arubaWiredVsxIslOperState
+                    table: ARUBAWIRED-VSX-MIB::arubaWiredVsxIslOperState
                     num_oid: '.1.3.6.1.4.1.47196.4.1.1.3.7.2.1.1.{{ $index }}'
                     descr: ISL
                     value: ARUBAWIRED-VSX-MIB::arubaWiredVsxIslOperState
@@ -176,7 +204,21 @@ modules:
                         - { value: 2, descr: out Sync, generic: 2 }
                         - { value: 3, descr: in Sync, generic: 0 }
                 -
-                    oid: ARUBAWIRED-VSFv2-MIB::arubaWiredVsfv2Topology
+                    table: ARUBAWIRED-VSX-MIB::arubaWiredVsxKeepAliveOperState
+                    num_oid: '.1.3.6.1.4.1.47196.4.1.1.3.7.2.2.1.{{ $index }}'
+                    descr: KeepAlive
+                    index: 'arubaWiredVsxKeepAliveOperState.{{ $index }}'
+                    state_name: arubaWiredVsxKeepAliveOperState
+                    states:
+                        - { value: 1, descr: init, generic: 3 }
+                        - { value: 2, descr: configured, generic: 3 }
+                        - { value: 3, descr: inSyncEstablished, generic: 0 }
+                        - { value: 4, descr: outofSyncEstablished, generic: 1 }
+                        - { value: 5, descr: initEstablished, generic: 1 }
+                        - { value: 6, descr: failed, generic: 2 }
+                        - { value: 7, descr: stopped, generic: 2 }
+                -
+                    table: ARUBAWIRED-VSFv2-MIB::arubaWiredVsfv2Topology
                     num_oid: '.1.3.6.1.4.1.47196.4.1.1.3.15.1.1.2.{{ $index }}'
                     descr: 'VSF Topology'
                     value: ARUBAWIRED-VSFv2-MIB::arubaWiredVsfv2Topology
@@ -187,7 +229,7 @@ modules:
                         - { value: 1, descr: ring, generic: 0 }
                         - { value: 2, descr: chain, generic: 2 }
                 -
-                    oid: ARUBAWIRED-VSFv2-MIB::arubaWiredVsfv2OperStatus
+                    table: ARUBAWIRED-VSFv2-MIB::arubaWiredVsfv2OperStatus
                     num_oid: '.1.3.6.1.4.1.47196.4.1.1.3.15.1.1.1.{{ $index }}'
                     descr: 'VSF Status'
                     value: ARUBAWIRED-VSFv2-MIB::arubaWiredVsfv2OperStatus
@@ -198,7 +240,7 @@ modules:
                         - { value: 1, descr: fragment_active, generic: 1 }
                         - { value: 2, descr: fragment_inactive, generic: 2 }
                 -
-                    oid: ARUBAWIRED-VSFv2-MIB::arubaWiredVsfv2MemberTable
+                    table: ARUBAWIRED-VSFv2-MIB::arubaWiredVsfv2MemberTable
                     num_oid: '.1.3.6.1.4.1.47196.4.1.1.3.15.1.2.1.3.{{ $index }}'
                     descr: 'Member {{ ARUBAWIRED-VSFv2-MIB::arubaWiredVsfv2MemberSerialNum }} Status'
                     value: ARUBAWIRED-VSFv2-MIB::arubaWiredVsfv2MemberStatus

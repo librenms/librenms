@@ -35,15 +35,19 @@ use App\Models\OspfPort;
 use App\Observers\ModuleModelObserver;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
+use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Module;
+use LibreNMS\Interfaces\OspfContext;
 use LibreNMS\OS;
-use LibreNMS\Polling\ModuleStatus;
 use LibreNMS\RRD\RrdDefinition;
+use LibreNMS\Traits\RequiresPollingMethod;
 use SnmpQuery;
 
 class Ospf implements Module
 {
+    use RequiresPollingMethod;
+
     /**
      * @inheritDoc
      */
@@ -52,7 +56,15 @@ class Ospf implements Module
         return ['ports'];
     }
 
-    public function shouldDiscover(OS $os, ModuleStatus $status): bool
+    /**
+     * @return PollingMethodType[]
+     */
+    public function pollingMethods(Device $device): array
+    {
+        return [PollingMethodType::Snmp];
+    }
+
+    public function shouldDiscover(OS $os): bool
     {
         return false;
     }
@@ -65,30 +77,37 @@ class Ospf implements Module
         // no discovery
     }
 
-    public function shouldPoll(OS $os, ModuleStatus $status): bool
-    {
-        return $status->isEnabledAndDeviceUp($os->getDevice());
-    }
-
     /**
      * @inheritDoc
      */
     public function poll(OS $os, DataStorageInterface $datastore): void
     {
         foreach ($os->getDevice()->getVrfContexts() as $context_name) {
-            ModuleModelObserver::observe(OspfInstance::class, 'Processes');
+            $snmp_contexts = $context_name === '' && $os instanceof OspfContext ? $os->getOspfContexts() : [$context_name];
 
             // Pull data from device
-            $ospf_instances_poll = SnmpQuery::context($context_name)
-                ->hideMib()->enumStrings()
-                ->walk('OSPF-MIB::ospfGeneralGroup')->valuesByIndex();
+            foreach ($snmp_contexts as $snmp_context) {
+                $response = SnmpQuery::context($snmp_context)
+                    ->enumStrings()
+                    ->walk('OSPF-MIB::ospfGeneralGroup');
+                if (! $response->isEmpty()) {
+                    break;
+                }
+                if (count($snmp_contexts) > 1 && $response->exitCode !== 0) {
+                    continue 2; // unknown which context has the data, keep what is saved
+                }
+            }
+
+            ModuleModelObserver::observe(OspfInstance::class, 'Processes');
+
+            $ospf_instances_poll = $response->valuesByIndex();
 
             $ospf_instances = new Collection();
             foreach ($ospf_instances_poll as $ospf_instance_id => $ospf_entry) {
-                if (empty($ospf_entry['ospfRouterId'])) {
+                if (empty($ospf_entry['OSPF-MIB::ospfRouterId'])) {
                     continue; // skip invalid data
                 }
-                foreach (['ospfRxNewLsas', 'ospfOriginateNewLsas', 'ospfAreaBdrRtrStatus', 'ospfTOSSupport', 'ospfExternLsaCksumSum', 'ospfExternLsaCount', 'ospfASBdrRtrStatus', 'ospfVersionNumber', 'ospfAdminStat'] as $column) {
+                foreach (['OSPF-MIB::ospfRxNewLsas', 'OSPF-MIB::ospfOriginateNewLsas', 'OSPF-MIB::ospfAreaBdrRtrStatus', 'OSPF-MIB::ospfTOSSupport', 'OSPF-MIB::ospfExternLsaCksumSum', 'OSPF-MIB::ospfExternLsaCount', 'OSPF-MIB::ospfASBdrRtrStatus', 'OSPF-MIB::ospfVersionNumber', 'OSPF-MIB::ospfAdminStat'] as $column) {
                     if (! array_key_exists($column, $ospf_entry) || is_null($ospf_entry[$column])) {
                         continue 2; // This column must exist and not be null
                     }
@@ -98,7 +117,22 @@ class Ospf implements Module
                     'device_id' => $os->getDeviceId(),
                     'ospf_instance_id' => $ospf_instance_id,
                     'context_name' => $context_name,
-                ], $ospf_entry);
+                ], [
+                    'ospfRouterId' => $ospf_entry['OSPF-MIB::ospfRouterId'],
+                    'ospfAdminStat' => $ospf_entry['OSPF-MIB::ospfAdminStat'],
+                    'ospfVersionNumber' => $ospf_entry['OSPF-MIB::ospfVersionNumber'],
+                    'ospfAreaBdrRtrStatus' => $ospf_entry['OSPF-MIB::ospfAreaBdrRtrStatus'],
+                    'ospfASBdrRtrStatus' => $ospf_entry['OSPF-MIB::ospfASBdrRtrStatus'],
+                    'ospfExternLsaCount' => $ospf_entry['OSPF-MIB::ospfExternLsaCount'],
+                    'ospfExternLsaCksumSum' => $ospf_entry['OSPF-MIB::ospfExternLsaCksumSum'],
+                    'ospfTOSSupport' => $ospf_entry['OSPF-MIB::ospfTOSSupport'],
+                    'ospfOriginateNewLsas' => $ospf_entry['OSPF-MIB::ospfOriginateNewLsas'],
+                    'ospfRxNewLsas' => $ospf_entry['OSPF-MIB::ospfRxNewLsas'],
+                    'ospfExtLsdbLimit' => $ospf_entry['OSPF-MIB::ospfExtLsdbLimit'] ?? null,
+                    'ospfMulticastExtensions' => $ospf_entry['OSPF-MIB::ospfMulticastExtensions'] ?? null,
+                    'ospfExitOverflowInterval' => $ospf_entry['OSPF-MIB::ospfExitOverflowInterval'] ?? null,
+                    'ospfDemandExtensions' => $ospf_entry['OSPF-MIB::ospfDemandExtensions'] ?? null,
+                ]);
 
                 $ospf_instances->push($instance);
             }
@@ -111,15 +145,15 @@ class Ospf implements Module
             ModuleModelObserver::done();
             $instance_count = $ospf_instances->count();
             Log::info("Total processes: $instance_count");
-            if ($instance_count == 0) {
+            if ($instance_count === 0) {
                 // if there are no instances, don't check for areas, neighbors, and ports
-                return;
+                continue;
             }
 
             ModuleModelObserver::observe(OspfArea::class, 'Areas');
 
             // Pull data from device
-            $ospf_areas = SnmpQuery::context($context_name)
+            $ospf_areas = SnmpQuery::context($snmp_context)
                 ->hideMib()->enumStrings()
                 ->walk('OSPF-MIB::ospfAreaTable')
                 ->mapTable(fn ($ospf_area, $ospf_area_id) => OspfArea::updateOrCreate([
@@ -139,7 +173,7 @@ class Ospf implements Module
             ModuleModelObserver::observe(OspfPort::class, 'Ports');
 
             // Pull data from device
-            $ospf_ports = SnmpQuery::context($context_name)
+            $ospf_ports = SnmpQuery::context($snmp_context)
                 ->hideMib()->enumStrings()
                 ->walk('OSPF-MIB::ospfIfTable')
                 ->mapTable(function ($ospf_port, $ip, $ifIndex) use ($context_name, $os) {
@@ -167,7 +201,7 @@ class Ospf implements Module
             ModuleModelObserver::observe(OspfNbr::class, 'Neighbours');
 
             // Pull data from device
-            $ospf_neighbours = SnmpQuery::context($context_name)
+            $ospf_neighbours = SnmpQuery::context($snmp_context)
                 ->hideMib()->enumStrings()
                 ->walk('OSPF-MIB::ospfNbrTable')
                 ->mapTable(function ($ospf_nbr, $ip, $ifIndex) use ($context_name, $os) {
@@ -193,7 +227,7 @@ class Ospf implements Module
 
             // Pull data from device
             $ospf_ports_by_ip = $ospf_ports->keyBy('ospfIfIpAddress');
-            $ospf_tos_metrics = SnmpQuery::context($context_name)
+            $ospf_tos_metrics = SnmpQuery::context($snmp_context)
                 ->hideMib()->enumStrings()
                 ->walk('OSPF-MIB::ospfIfMetricTable')
                 ->mapTable(function ($ospf_tos, $ip) use ($ospf_ports_by_ip) {
@@ -201,7 +235,7 @@ class Ospf implements Module
 
                     if (! $port) {
                         // didn't find port by IP, try harder
-                        $port = $ospf_ports_by_ip->where(fn ($p) => str_starts_with((string) $p->ospf_port_id, $ip))->first();
+                        $port = $ospf_ports_by_ip->where(fn ($p): bool => str_starts_with((string) $p->ospf_port_id, $ip))->first();
                     }
 
                     if ($port) {
@@ -232,6 +266,13 @@ class Ospf implements Module
             $tags = ['rrd_def' => $rrd_def];
             $datastore->put($os->getDeviceArray(), 'ospf-statistics', $tags, $fields);
         }
+
+        // contexts that are not walked keep their data until their VRF is gone
+        $device = $os->getDevice();
+        $contexts = [...$device->getVrfContexts(), ...$device->getSkippedVrfContexts()];
+        foreach (['ospfInstances', 'ospfAreas', 'ospfPorts', 'ospfNbrs'] as $relationship) {
+            $device->{$relationship}()->whereNotIn('context_name', $contexts)->delete();
+        }
     }
 
     public function dataExists(Device $device): bool
@@ -260,7 +301,7 @@ class Ospf implements Module
      */
     public function dump(Device $device, string $type): ?array
     {
-        if ($type == 'discovery') {
+        if ($type === 'discovery') {
             return null;
         }
 

@@ -3,7 +3,9 @@ text: 'Moxa AWK'
 type: wireless
 icon: moxa
 group: moxa
-ifname: true
+ports:
+    label:
+        source: ifName
 over:
     - { graph: device_bits, text: 'Device Traffic' }
     - { graph: device_processor, text: 'CPU Usage' }

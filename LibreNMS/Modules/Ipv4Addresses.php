@@ -26,26 +26,25 @@
 
 namespace LibreNMS\Modules;
 
-use App\Facades\PortCache;
 use App\Models\Device;
 use App\Models\Ipv4Address;
 use App\Models\Ipv4Network;
 use App\Observers\ModuleModelObserver;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\DB\SyncsModels;
+use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Exceptions\InvalidIpException;
+use LibreNMS\Exceptions\SnmpConnectionException;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
-use LibreNMS\Interfaces\Discovery\Ipv4AddressDiscovery;
 use LibreNMS\Interfaces\Module;
 use LibreNMS\OS;
-use LibreNMS\Polling\ModuleStatus;
+use LibreNMS\Traits\RequiresPollingMethod;
 use LibreNMS\Util\IPv4;
-use SnmpQuery;
 
 class Ipv4Addresses implements Module
 {
     use SyncsModels;
+    use RequiresPollingMethod;
 
     /**
      * @inheritDoc
@@ -56,17 +55,17 @@ class Ipv4Addresses implements Module
     }
 
     /**
-     * @inheritDoc
+     * @return PollingMethodType[]
      */
-    public function shouldDiscover(OS $os, ModuleStatus $status): bool
+    public function pollingMethods(Device $device): array
     {
-        return $status->isEnabledAndDeviceUp($os->getDevice());
+        return [PollingMethodType::Snmp];
     }
 
     /**
      * @inheritDoc
      */
-    public function shouldPoll(OS $os, ModuleStatus $status): bool
+    public function shouldPoll(OS $os): bool
     {
         return false;
     }
@@ -76,12 +75,12 @@ class Ipv4Addresses implements Module
      */
     public function discover(OS $os): void
     {
-        $ips = new Collection;
-        if ($os instanceof Ipv4AddressDiscovery) {
+        try {
             $ips = $os->discoverIpv4Addresses();
-        }
-        if ($ips->isEmpty()) {
-            $ips = $this->discoverIpMib($os->getDevice());
+        } catch (SnmpConnectionException $snmpConnectionException) {
+            Log::warning('Device did not answer, keeping the discovered IPv4 addresses: ' . $snmpConnectionException->getMessage());
+
+            return;
         }
 
         // Fetch all networks with blank contexts
@@ -93,24 +92,24 @@ class Ipv4Addresses implements Module
             $context = trim(str_replace('"', '', $data->context_name ?? ''));
             $prefix = trim($data->ipv4_prefixlen ?? '');
 
-            if ($prefix == 0 || $prefix == '0.0.0.0' || $prefix == '') {
+            if ($prefix == 0 || $prefix === '0.0.0.0' || $prefix === '') {
                 $prefix = IPv4::classfullNetmaskFromRfc($addr);
                 Log::info('Classfull netmask from RFC: ' . $addr . ' - ' . $prefix);
             }
 
-            if (empty($addr) || $addr == '0.0.0.0' || $prefix == '') { // invalid address or prefix
+            if (empty($addr) || $addr === '0.0.0.0' || $prefix === '') { // invalid address or prefix
                 Log::info('Invalid data: ' . $addr . ' / ' . $prefix);
 
                 return null;
             }
 
             try {
-                preg_match('/(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/', (string) $prefix, $tmp); // is it netmask or cidr?
+                preg_match('/(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/', $prefix, $tmp); // is it netmask or cidr?
                 $pfxLen = (empty($tmp[1])) ? intval($prefix) : IPv4::netmask2cidr($tmp[1]);
                 Log::debug($addr . ' - ' . $pfxLen);
                 $tst = new IPv4($addr . '/' . $pfxLen);
-            } catch (InvalidIpException $e) {
-                Log::error('Failed to parse IP: ' . $e->getMessage());
+            } catch (InvalidIpException $invalidIpException) {
+                Log::error('Failed to parse IP: ' . $invalidIpException->getMessage());
 
                 return null;
             }
@@ -143,7 +142,7 @@ class Ipv4Addresses implements Module
         });
 
         ModuleModelObserver::observe(Ipv4Address::class);
-        $this->syncModels($os->getDevice(), 'ipv4', $ips);
+        $this->syncVrfContextModels($os->getDevice(), 'ipv4', $ips);
     }
 
     /**
@@ -175,7 +174,7 @@ class Ipv4Addresses implements Module
      */
     public function dump(Device $device, string $type): ?array
     {
-        if ($type == 'polling') {
+        if ($type === 'polling') {
             return null;
         }
 
@@ -186,32 +185,5 @@ class Ipv4Addresses implements Module
                 ->orderBy('ipv4_address')->orderBy('ipv4_prefixlen')->orderBy('ifIndex')->orderBy('ipv4_addresses.context_name')
                 ->get()->map->makeHidden(['ipv4_address_id', 'ipv4_network_id', 'port_id', 'laravel_through_key']),
         ];
-    }
-
-    private function discoverIpMib(Device $device): Collection
-    {
-        $ips = new Collection;
-        foreach ($device->getVrfContexts() as $context_name) {
-            $ips = $ips->merge(SnmpQuery::context($context_name)->allowUnordered()->hideMib()->enumStrings()->walk(
-                ['IP-MIB::ipAdEntAddr', 'IP-MIB::ipAdEntIfIndex', 'IP-MIB::ipAdEntNetMask'])
-            ->mapTable(function ($data, $ipAddr = '') use ($context_name, $device) {
-                //on some devices, ipAddr is broken, so use ipAdEntAddr as primary
-                $entAddr = $data['ipAdEntAddr'] ?? '';
-                $addr = (preg_match('/(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})$/', (string) $entAddr, $tmp)) ? $entAddr : $ipAddr;
-
-                if (! IPv4::isValid($addr)) {
-                    return null;
-                }
-
-                return new Ipv4Address([
-                    'port_id' => PortCache::getIdFromIfIndex($data['ipAdEntIfIndex'] ?? 0, $device),
-                    'ipv4_address' => $addr,
-                    'ipv4_prefixlen' => $data['ipAdEntNetMask'] ?? '',
-                    'context_name' => $context_name,
-                ]);
-            }));
-        }
-
-        return $ips->filter();
     }
 }

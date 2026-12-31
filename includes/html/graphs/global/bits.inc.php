@@ -5,16 +5,16 @@ $i = 0;
 
 foreach (dbFetchRows('SELECT * FROM `ports` AS P, `devices` AS D WHERE D.device_id = P.device_id ORDER BY P.ifInOctets_rate DESC') as $port) {
     $ignore = 0;
-    if (is_array(\App\Facades\LibrenmsConfig::get('device_traffic_iftype'))) {
-        foreach (\App\Facades\LibrenmsConfig::get('device_traffic_iftype') as $iftype) {
+    if (is_array(App\Facades\LibrenmsConfig::get('device_traffic_iftype'))) {
+        foreach (App\Facades\LibrenmsConfig::get('device_traffic_iftype') as $iftype) {
             if (preg_match($iftype . 'i', (string) $port['ifType'])) {
                 $ignore = 1;
             }
         }
     }
 
-    if (is_array(\App\Facades\LibrenmsConfig::get('device_traffic_descr'))) {
-        foreach (\App\Facades\LibrenmsConfig::get('device_traffic_descr') as $ifdescr) {
+    if (is_array(App\Facades\LibrenmsConfig::get('device_traffic_descr'))) {
+        foreach (App\Facades\LibrenmsConfig::get('device_traffic_descr') as $ifdescr) {
             if (preg_match($ifdescr . 'i', (string) $port['ifDescr']) || preg_match($ifdescr . 'i', (string) $port['ifName'])) {
                 $ignore = 1;
             }

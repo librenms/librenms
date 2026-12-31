@@ -38,16 +38,18 @@
 
 namespace LibreNMS\Alert\Transport;
 
+use LibreNMS\Alert\AlertData;
 use LibreNMS\Alert\Transport;
 use LibreNMS\Enum\AlertState;
 use LibreNMS\Exceptions\AlertTransportDeliveryException;
+use LibreNMS\Interfaces\Alert\AlertTransport;
 use LibreNMS\Util\Http;
 
-class Pushover extends Transport
+class Pushover extends Transport implements AlertTransport
 {
-    public function deliverAlert(array $alert_data): bool
+    public function deliver(AlertData $alert_data): bool
     {
-        $options = $this->parseUserOptions($this->config['options']);
+        $options = $this->parseUserOptions($this->config['options'] ?? '');
 
         $url = 'https://api.pushover.net/1/messages.json';
         $data = [];
@@ -55,30 +57,28 @@ class Pushover extends Transport
         $data['user'] = $this->config['userkey'];
         // Entities are html encoded so this will cause them to be displayed correctly in pushover alerts
         $data['html'] = '1';
-        switch ($alert_data['severity']) {
-            case 'critical':
-                $data['priority'] = 1;
-                if (! empty($options['sound_critical'])) {
-                    $data['sound'] = $options['sound_critical'];
-                }
-                break;
-            case 'warning':
-                $data['priority'] = 1;
-                if (! empty($options['sound_warning'])) {
-                    $data['sound'] = $options['sound_warning'];
-                }
-                break;
+
+        if ($alert_data->severity == 'critical') {
+            $data['priority'] = 1;
+            if (! empty($options['sound_critical'])) {
+                $data['sound'] = $options['sound_critical'];
+            }
+        } elseif ($alert_data->severity == 'warning') {
+            $data['priority'] = 0;
+            if (! empty($options['sound_warning'])) {
+                $data['sound'] = $options['sound_warning'];
+            }
         }
-        switch ($alert_data['state']) {
-            case AlertState::RECOVERED:
-                $data['priority'] = 0;
-                if (! empty($options['sound_ok'])) {
-                    $data['sound'] = $options['sound_ok'];
-                }
-                break;
+
+        if ($alert_data->state == AlertState::RECOVERED) {
+            $data['priority'] = 0;
+            if (! empty($options['sound_ok'])) {
+                $data['sound'] = $options['sound_ok'];
+            }
         }
-        $data['title'] = $alert_data['title'];
-        $data['message'] = $alert_data['msg'];
+
+        $data['title'] = $alert_data->title;
+        $data['message'] = $alert_data->msg;
         if ($options) {
             $data = array_merge($data, $options);
         }
@@ -103,9 +103,9 @@ class Pushover extends Transport
                     'type' => 'password',
                 ],
                 [
-                    'title' => 'User Key',
+                    'title' => 'User/Group Key',
                     'name' => 'userkey',
-                    'descr' => 'User Key',
+                    'descr' => 'User/Group Key',
                     'type' => 'password',
                 ],
                 [

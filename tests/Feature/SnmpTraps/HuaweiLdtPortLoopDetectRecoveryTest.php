@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * HuaweiLdtPortLoopDetectRecoveryTest.php
  *
@@ -29,8 +31,6 @@ final class HuaweiLdtPortLoopDetectRecoveryTest extends SnmpTrapTestCase
 {
     /**
      * Test HuaweiLdtPortLoopRecoveryDetect.php handler
-     *
-     * @return void
      */
     public function testHuaweiLdtPortLoopRecoveryDetect(): void
     {

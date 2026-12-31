@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * SqliteTest.php
  *
@@ -32,7 +34,7 @@ use LibreNMS\Tests\TestCase;
 
 final class SqliteTest extends TestCase
 {
-    private $connection = 'testing_persistent';
+    private string $connection = 'testing_persistent';
 
     public function testMigrationsRunWithoutError(): void
     {

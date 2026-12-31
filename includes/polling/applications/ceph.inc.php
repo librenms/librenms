@@ -6,7 +6,13 @@ $name = 'ceph';
 
 if (! empty($agent_data['app'][$name])) {
     $ceph_data = $agent_data['app'][$name];
+} else {
+    $ceph_data = SnmpQuery::get('NET-SNMP-EXTEND-MIB::nsExtendOutputFull."' . $name . '"')->value();
+    $ceph_data = preg_replace('/^.+\n/', '', (string) $ceph_data);
+    $ceph_data = str_replace("<<<app-ceph>>>\n", '', $ceph_data);
+}
 
+if (isset($ceph_data)) {
     $metrics = [];
     foreach (explode('<', (string) $ceph_data) as $section) {
         if (empty($section)) {
@@ -14,7 +20,7 @@ if (! empty($agent_data['app'][$name])) {
         }
         [$section, $data] = explode('>', $section);
 
-        if ($section == 'poolstats') {
+        if ($section === 'poolstats') {
             $rrd_def = RrdDefinition::make()
                 ->addDataset('ops', 'GAUGE', 0)
                 ->addDataset('wrbytes', 'GAUGE', 0)
@@ -41,7 +47,7 @@ if (! empty($agent_data['app'][$name])) {
                 ];
                 app('Datastore')->put($device, 'app', $tags, $fields);
             }
-        } elseif ($section == 'osdperformance') {
+        } elseif ($section === 'osdperformance') {
             $rrd_def = RrdDefinition::make()
                 ->addDataset('apply_ms', 'GAUGE', 0)
                 ->addDataset('commit_ms', 'GAUGE', 0);
@@ -66,7 +72,7 @@ if (! empty($agent_data['app'][$name])) {
                 ];
                 app('Datastore')->put($device, 'app', $tags, $fields);
             }
-        } elseif ($section == 'df') {
+        } elseif ($section === 'df') {
             $rrd_def = RrdDefinition::make()
                 ->addDataset('avail', 'GAUGE', 0)
                 ->addDataset('used', 'GAUGE', 0)

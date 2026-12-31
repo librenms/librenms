@@ -15,23 +15,34 @@ class ComponentPolicy
      */
     public function viewAny(User $user): bool
     {
-        return $this->hasGlobalPermission($user, 'view')
+        return $this->hasGlobalPermission($user, 'view', true)
+            || $this->hasGlobalPermission($user, 'viewAll')
             || $this->hasGlobalPermission($user, 'create')
             || $this->hasGlobalPermission($user, 'update')
             || $this->hasGlobalPermission($user, 'delete');
     }
 
     /**
-     * Determine whether the user can view the model.
+     * Determine whether the user can view all models.
      */
-    public function view(User $user, Component $component): bool
+    public function viewAll(User $user): bool
+    {
+        return $this->hasGlobalPermission($user, 'viewAll');
+    }
+
+    /**
+     * Determine whether the user can view the model.
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
+     */
+    public function view(User $user, ?Component $component = null): bool
     {
         if ($this->hasGlobalPermission($user, 'viewAll')) {
             return true;
         }
 
-        return $this->hasGlobalPermission($user, 'view')
-            && Permissions::canAccessDevice($component->device_id, $user);
+        return $this->hasGlobalPermission($user, 'view', true)
+            && (! $component instanceof Component || Permissions::canAccessDevice($component->device_id, $user));
     }
 
     /**
@@ -44,17 +55,21 @@ class ComponentPolicy
 
     /**
      * Determine whether the user can update the model.
+     * Without a component, whether the user can update the ones they can view.
      */
-    public function update(User $user): bool
+    public function update(User $user, ?Component $component = null): bool
     {
-        return $this->hasGlobalPermission($user, 'update');
+        return $this->hasGlobalPermission($user, 'update')
+            && $this->view($user, $component);
     }
 
     /**
      * Determine whether the user can delete the model.
+     * Without a component, whether the user can delete the ones they can view.
      */
-    public function delete(User $user): bool
+    public function delete(User $user, ?Component $component = null): bool
     {
-        return $this->hasGlobalPermission($user, 'delete');
+        return $this->hasGlobalPermission($user, 'delete')
+            && $this->view($user, $component);
     }
 }

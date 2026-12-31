@@ -5,7 +5,7 @@ namespace App\Console\Commands;
 use App\Facades\LibrenmsConfig;
 use App\Models\Device;
 use Illuminate\Support\Collection;
-use LibreNMS\Data\Source\SnmpResponse;
+use LibreNMS\Data\Source\Snmp\SnmpResponse;
 use SnmpQuery;
 
 class SnmpTranslate extends SnmpFetch
@@ -24,11 +24,11 @@ class SnmpTranslate extends SnmpFetch
     }
 
     /**
-     * @return Collection<int, \App\Models\Device>
+     * @return Collection<int, Device>
      */
     protected function getDevices(): Collection
     {
-        if (empty($this->oids)) {
+        if ($this->oids === []) {
             $this->oids = [$this->deviceSpec];
 
             return new Collection([new Device]); // no device needed, supply dummy
@@ -52,13 +52,13 @@ class SnmpTranslate extends SnmpFetch
 
     protected function fetchData($device): SnmpResponse
     {
-        $res = new SnmpResponse('');
+        $res = new SnmpResponse([]);
         // translate does not support multiple oids (should it?)
         foreach ($this->oids as $oid) {
             $textual = SnmpQuery::numeric(false)->device($device)->mibs(['ALL'])->translate($oid);
             $numeric = SnmpQuery::numeric(true)->device($device)->mibs(['ALL'])->translate($oid);
 
-            $response = new SnmpResponse("$textual = $numeric\n");
+            $response = new SnmpResponse([$textual => $numeric]);
             $res = $res->append($response);
         }
 

@@ -6,17 +6,20 @@ use App\Http\Interfaces\ToastInterface;
 use App\Http\Requests\StoreRoleRequest;
 use App\Http\Requests\UpdateRoleRequest;
 use Illuminate\Contracts\View\View;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Arr;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Symfony\Component\Yaml\Yaml;
 
 class RoleController
 {
+    use AuthorizesRequests;
+
     public function index(): View
     {
-        Gate::authorize('viewAny', Role::class);
+        $this->authorize('viewAny', Role::class);
 
         return view('roles.index', [
             'roles' => Role::with('permissions')->orderBy('name')->get(),
@@ -26,20 +29,22 @@ class RoleController
 
     public function create(): View
     {
-        Gate::authorize('create', Role::class);
+        $this->authorize('create', Role::class);
 
         return view('roles.create', $this->getPermissionData());
     }
 
     public function store(StoreRoleRequest $request, ToastInterface $toast): RedirectResponse
     {
-        Gate::authorize('create', Role::class);
+        $this->authorize('create', Role::class);
 
         $validated = $request->validated();
 
+        $permissions = $this->withRequiredPermissions($validated['permissions'] ?? []);
+
         $role = Role::create(['name' => $validated['name']]);
-        $this->ensurePermissionsExist($validated['permissions'] ?? []);
-        $role->syncPermissions($validated['permissions'] ?? []);
+        $this->ensurePermissionsExist($permissions);
+        $role->syncPermissions($permissions);
 
         $toast->success(__('permissions.rbac.created', ['name' => $role->name]));
 
@@ -48,7 +53,7 @@ class RoleController
 
     public function edit(Role $role): View
     {
-        Gate::authorize('update', $role);
+        $this->authorize('update', $role);
 
         return view('roles.edit', array_merge(
             ['role' => $role],
@@ -58,10 +63,10 @@ class RoleController
 
     public function update(UpdateRoleRequest $request, Role $role, ToastInterface $toast): RedirectResponse
     {
-        Gate::authorize('update', Role::class);
+        $this->authorize('update', $role);
 
         $validated = $request->validated();
-        $permissions = $validated['permissions'] ?? [];
+        $permissions = $this->withRequiredPermissions($validated['permissions'] ?? []);
 
         $role->update(['name' => $validated['name']]);
         $this->ensurePermissionsExist($permissions);
@@ -74,7 +79,7 @@ class RoleController
 
     public function destroy(Role $role, ToastInterface $toast): RedirectResponse
     {
-        Gate::authorize('delete', $role);
+        $this->authorize('delete', $role);
 
         $role->delete();
 
@@ -83,6 +88,9 @@ class RoleController
         return redirect()->route('roles.index');
     }
 
+    /**
+     * @param  string[]  $permissions
+     */
     private function ensurePermissionsExist(array $permissions): void
     {
         foreach ($permissions as $permission) {
@@ -90,14 +98,44 @@ class RoleController
         }
     }
 
+    /**
+     * Update and delete require the group's view permission, so add it.
+     *
+     * @param  array<array-key, string>  $permissions
+     * @return list<string>
+     */
+    private function withRequiredPermissions(array $permissions): array
+    {
+        $defined = Arr::flatten($this->getDefinitions()['groups'] ?? []);
+
+        foreach ($permissions as $permission) {
+            $view = preg_replace('/\.(update|delete)$/', '.view', $permission);
+            if ($view !== $permission && in_array($view, $defined)) {
+                $permissions[] = $view;
+            }
+        }
+
+        return array_values(array_unique($permissions));
+    }
+
+    /**
+     * @return array{groups?: array<string, list<string>>, risky?: list<string>}
+     */
+    private function getDefinitions(): array
+    {
+        return Yaml::parseFile(resource_path('definitions/permissions.yaml'));
+    }
+
+    /**
+     * @return array<string, mixed[]|string>
+     */
     private function getPermissionData(): array
     {
-        $permissionsFile = resource_path('definitions/permissions.yaml');
-        $definitions = Yaml::parseFile($permissionsFile);
-        $groups = $definitions['groups'] ?? [];
+        $definitions = $this->getDefinitions();
 
         return [
-            'groups' => $groups,
+            'groups' => $definitions['groups'] ?? [],
+            'risky' => $definitions['risky'] ?? [],
             'labels' => __('permissions'),
         ];
     }

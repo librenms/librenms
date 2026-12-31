@@ -7,13 +7,13 @@ modules:
     processors:
         data:
             -
-                oid: UBNT-AFLTU-MIB::afLTUCpuUsage
+                table: UBNT-AFLTU-MIB::afLTUCpuUsage
                 num_oid: '.1.3.6.1.4.1.41112.1.10.1.3.6.{{ $index }}'
     sensors:
         state:
             data:
                 -
-                    oid: UBNT-AFLTU-MIB::afLTURole
+                    table: UBNT-AFLTU-MIB::afLTURole
                     num_oid: '.1.3.6.1.4.1.41112.1.10.1.2.1.{{ $index }}'
                     index: afLTURole
                     descr: Radio Role
@@ -22,7 +22,7 @@ modules:
                         - { value: 0, generic: 0, descr: AP }
                         - { value: 1, generic: 0, descr: CPE }
                 -
-                    oid: UBNT-AFLTU-MIB::afLTUgpsStatus
+                    table: UBNT-AFLTU-MIB::afLTUgpsStatus
                     value: UBNT-AFLTU-MIB::afLTUgpsStatus
                     num_oid: '.1.3.6.1.4.1.41112.1.10.1.7.1.{{ $index }}'
                     state_name: afLTUgpsStatus
@@ -32,7 +32,7 @@ modules:
                         - { value: 1, generic: 1, descr: Off }
                         - { value: 2, generic: 0, descr: On }
                 -
-                    oid: UBNT-AFLTU-MIB::afLTUgpsDimensions
+                    table: UBNT-AFLTU-MIB::afLTUgpsDimensions
                     value: UBNT-AFLTU-MIB::afLTUgpsDimensions
                     num_oid: '.1.3.6.1.4.1.41112.1.10.1.7.2.{{ $index }}'
                     state_name: afLTUgpsDimensions
@@ -42,15 +42,38 @@ modules:
                         - { value: 1, generic: 1, descr: Nofix }
                         - { value: 2, generic: 0, descr: Fix2d }
                         - { value: 3, generic: 0, descr: Fix3d }
+                -
+                    table: UBNT-AFLTU-MIB::afLTUStationTable
+                    value: UBNT-AFLTU-MIB::afLTUStaTxRate
+                    num_oid: '.1.3.6.1.4.1.41112.1.10.1.4.1.1.{{ $index }}'
+                    index: 1
+                    descr: 'TX Modulation Rate'
+                    state_name: afLTUStaTxRate
+                    states: &modulation_rates
+                        - { value: 1, descr: '1X (QPSK+SFBC)', generic: 2 }
+                        - { value: 2, descr: '2X (QPSK)', generic: 2 }
+                        - { value: 4, descr: '4X (16QAM)', generic: 1 }
+                        - { value: 6, descr: '6X (64QAM)', generic: 1 }
+                        - { value: 8, descr: '8X (256QAM)', generic: 0 }
+                        - { value: 10, descr: '10X (1024QAM)', generic: 0 }
+                        - { value: 12, descr: '12X (4096QAM)', generic: 0 }
+                -
+                    table: UBNT-AFLTU-MIB::afLTUStationTable
+                    value: UBNT-AFLTU-MIB::afLTUStaRxRate
+                    num_oid: '.1.3.6.1.4.1.41112.1.10.1.4.1.2.{{ $index }}'
+                    index: 2
+                    descr: 'RX Modulation Rate'
+                    state_name: afLTUStaRxRate
+                    states: *modulation_rates
         count:
             data:
                 -
-                    oid: UBNT-AFLTU-MIB::afLTUgpsSatsVisible
+                    table: UBNT-AFLTU-MIB::afLTUgpsSatsVisible
                     num_oid: '.1.3.6.1.4.1.41112.1.10.1.7.7.{{ $index }}'
                     index: afLTUgpsSatsVisible
                     descr: Sat visible
                 -
-                    oid: UBNT-AFLTU-MIB::afLTUgpsSatsTracked
+                    table: UBNT-AFLTU-MIB::afLTUgpsSatsTracked
                     num_oid: '.1.3.6.1.4.1.41112.1.10.1.7.8.{{ $index }}'
                     index: afLTUgpsSatsTracked
                     descr: Sat tracked

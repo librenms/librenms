@@ -2,6 +2,7 @@
 
 namespace App\Policies;
 
+use App\Facades\Permissions;
 use App\Models\Link;
 use App\Models\User;
 
@@ -14,7 +15,8 @@ class LinkPolicy
      */
     public function viewAny(User $user): bool
     {
-        return $this->hasGlobalPermission($user, 'viewAll');
+        return $this->hasGlobalPermission($user, 'view', true)
+            || $this->hasGlobalPermission($user, 'viewAll');
     }
 
     /**
@@ -26,10 +28,20 @@ class LinkPolicy
     }
 
     /**
-     * Determine whether the user can view the model.
+     * Determine whether the user can view the link: both ends on ports or devices they can reach.
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
      */
-    public function view(User $user, Link $link): bool
+    public function view(User $user, ?Link $link = null): bool
     {
-        return $this->hasGlobalPermission($user, 'viewAll');
+        if ($this->hasGlobalPermission($user, 'viewAll')) {
+            return true;
+        }
+
+        return $this->hasGlobalPermission($user, 'view', true)
+            && (! $link instanceof Link || (
+                (Permissions::canAccessDevice($link->local_device_id, $user) || Permissions::canAccessPort($link->local_port_id, $user))
+                && ($link->remote_device_id == 0 || Permissions::canAccessDevice($link->remote_device_id, $user) || Permissions::canAccessPort($link->remote_port_id, $user))
+            ));
     }
 }

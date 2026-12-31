@@ -18,3 +18,47 @@ modules:
                 percent_used: F10-Z-SERIES-CHASSIS-MIB::chSysCpuUtilMemUsage
     os:
         sysDescr_regex: '/Application Software Version: (?<version>[\d.]+\d)/'
+    processors:
+        data:
+            -
+                table: F10-S-SERIES-CHASSIS-MIB::chStackUnitCpuUtil5Sec
+                num_oid: '.1.3.6.1.4.1.6027.3.10.1.2.9.1.2.{{ $index }}'
+                descr: 'Stack Unit {{ $index }} CPU'
+            -
+                table: F10-C-SERIES-CHASSIS-MIB::chRpmCpuUtil5Sec
+                num_oid: '.1.3.6.1.4.1.6027.3.8.1.3.7.1.3.{{ $index }}'
+                descr: 'Route Process Module {{ $index }} CPU'
+                type: ftos-rpm
+            -
+                table: F10-C-SERIES-CHASSIS-MIB::chLineCardCpuUtil5Sec
+                num_oid: '.1.3.6.1.4.1.6027.3.8.1.5.1.1.1.{{ $index }}'
+                descr: 'Line Card {{ $index }} CPU'
+            -
+                table: F10-M-SERIES-CHASSIS-MIB::chStackUnitCpuUtil5Sec
+                num_oid: '.1.3.6.1.4.1.6027.3.19.1.2.8.1.2.{{ $index }}'
+                descr: 'Stack Unit {{ $index }} CPU'
+            -
+                table: F10-Z-SERIES-CHASSIS-MIB::chSysCpuUtil5Sec
+                num_oid: '.1.3.6.1.4.1.6027.3.25.1.2.3.1.1.{{ $index }}'
+                descr: 'Chassis {{ $index }} CPU'
+    sensors:
+        temperature:
+            data:
+                -
+                    table: F10-S-SERIES-CHASSIS-MIB::chStackUnitTable
+                    value: F10-S-SERIES-CHASSIS-MIB::chStackUnitTemp
+                    num_oid: '.1.3.6.1.4.1.6027.3.10.1.2.2.1.14.{{ $index }}'
+                    descr: 'Unit {{ $index }} {{ F10-S-SERIES-CHASSIS-MIB::chStackUnitModelID }}'
+                    sensor_type: ftos-sseries
+                -
+                    table: F10-C-SERIES-CHASSIS-MIB::chSysCardTable
+                    value: F10-C-SERIES-CHASSIS-MIB::chSysCardTemp
+                    num_oid: '.1.3.6.1.4.1.6027.3.8.1.2.1.1.5.{{ $index }}'
+                    descr: 'Slot {{ $index }}'
+                    sensor_type: ftos-cseries
+                -
+                    table: F10-CHASSIS-MIB::chSysCardTable
+                    value: F10-CHASSIS-MIB::chSysCardUpperTemp
+                    num_oid: '.1.3.6.1.4.1.6027.3.1.1.2.3.1.8.{{ $index }}'
+                    descr: 'Slot {{ $index }}'
+                    sensor_type: ftos-eseries
