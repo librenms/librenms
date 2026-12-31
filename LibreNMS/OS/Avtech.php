@@ -65,18 +65,17 @@ class Avtech extends OS
         }
 
         // some agents (RoomAlert 32S) return nothing when a walk starts at a scalar, so walk all products at once
-        $rows = SnmpQuery::cache()
-            ->options(new SnmpQueryOptions(
-                mibs: array_values(array_unique($mibs)),
-                numericIndexes: true,
-                numericEnums: true,
-                numericTimeticks: true,
-                printUnits: false,
-                applyDisplayHints: false,
-                stringFormat: SnmpStringOutput::Ascii,
-                quickPrint: SnmpQuickPrint::Equals,
-                allowUnderscores: true,
-            ))
+        $rows = SnmpQuery::options(new SnmpQueryOptions(
+            mibs: array_values(array_unique($mibs)),
+            numericIndexes: true,
+            numericEnums: true,
+            numericTimeticks: true,
+            printUnits: false,
+            applyDisplayHints: false,
+            stringFormat: SnmpStringOutput::Ascii,
+            quickPrint: SnmpQuickPrint::Equals,
+            allowUnderscores: true,
+        ))
             ->walk('.1.3.6.1.4.1.20916.1')
             ->throwIfConnectionError()
             ->valuesByIndex();

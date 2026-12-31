@@ -56,11 +56,58 @@ class Trap
         $this->ip = $matches[1] ?? '';
 
         // parse the oid data
-        $this->oid_data = new Collection($lines)->mapWithKeys(function ($line): array {
-            [$oid, $data] = explode(' ', $line, 2);
+        // A quoted value can span lines: FastIron ends snAgGblTrapMessage with a
+        // newline, so its closing quote arrives on a line of its own. A value
+        // still open when the next varbind starts is closed there, so one
+        // malformed value cannot swallow the rest of the trap. The quotes are
+        // removed where each line is read, as only there is it known which
+        // quote closes the value.
+        $oid_data = [];
+        $quoted = [];
+        $open = null;
+        foreach ($lines as $line) {
+            if ($open !== null && ! self::startsVarbind($line)) {
+                $closing = rtrim($line);
+                if (self::endsQuote($closing)) {
+                    $content = substr($closing, 0, -1);
+                    $oid_data[$open] .= $content === '' ? '' : PHP_EOL . $content;
+                    $open = null;
+                } else {
+                    $oid_data[$open] .= PHP_EOL . $line;
+                }
+                continue;
+            }
 
-            return [$oid => trim($data, '"')];
-        });
+            [$oid, $data] = array_pad(explode(' ', $line, 2), 2, '');
+            $quoted[$oid] = str_starts_with($data, '"');
+            $open = null;
+            if ($quoted[$oid]) {
+                $data = substr($data, 1);
+                if (self::endsQuote(rtrim($data))) {
+                    $data = substr(rtrim($data), 0, -1);
+                } else {
+                    $open = $oid;
+                }
+            }
+            $oid_data[$oid] = $data;
+        }
+        $this->oid_data = new Collection($oid_data)->map(fn (string $data, int|string $oid): string => $quoted[$oid] ? $data : trim($data, '"'));
+    }
+
+    /**
+     * Whether a line begins a new varbind: a MIB-qualified or numeric OID, then its value.
+     */
+    private static function startsVarbind(string $line): bool
+    {
+        return (bool) preg_match('/^(?:[A-Za-z][\w-]*::\S+|\.\d+(?:\.\d+)*|iso(?:\.\d+)+)(?:\s|$)/', $line);
+    }
+
+    /**
+     * Whether text ends in a closing quote, not an escaped one (\").
+     */
+    private static function endsQuote(string $text): bool
+    {
+        return (bool) preg_match('/(?<!\\\\)(?:\\\\\\\\)*"$/', $text);
     }
 
     /**
