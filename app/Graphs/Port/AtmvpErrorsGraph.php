@@ -10,6 +10,9 @@ use App\Data\Graphing\SeriesRole;
  */
 class AtmvpErrorsGraph extends AtmvpGraph
 {
+    /**
+     * @return array<string, \App\Data\Graphing\DataSeries>
+     */
     public function getSeries(): array
     {
         return $this->duplex('inpacketerrors', 'outpacketerrors', 'pps', SeriesRole::Error, SeriesRole::Error);

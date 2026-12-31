@@ -13,8 +13,6 @@ class SchemaDumpCommand extends DumpCommand
 {
     /**
      * Create a new command instance.
-     *
-     * @return void
      */
     public function __construct()
     {
@@ -24,8 +22,6 @@ class SchemaDumpCommand extends DumpCommand
 
     /**
      * Execute the console command.
-     *
-     * @return int
      */
     public function handle(ConnectionResolverInterface $connections, Dispatcher $dispatcher): int
     {

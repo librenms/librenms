@@ -241,7 +241,7 @@ class ScanNetwork extends LnmsCommand
 
     private function printLegend(): void
     {
-        $rows = array_map(fn (DeviceAddOutcome $outcome) => [$this->symbol($outcome), $outcome->description()], DeviceAddOutcome::cases());
+        $rows = array_map(fn (DeviceAddOutcome $outcome): array => [$this->symbol($outcome), $outcome->description()], DeviceAddOutcome::cases());
 
         $this->printTable([__('commands.scan:network.symbol'), __('commands.scan:network.legend')], $rows);
     }

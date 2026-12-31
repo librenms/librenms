@@ -3,9 +3,11 @@
 use App\Console\Commands\MaintenanceCachePeeringdb;
 use App\Console\Commands\MaintenanceCleanupNetworks;
 use App\Console\Commands\MaintenanceCleanupSyslog;
+use App\Console\Commands\MaintenanceCleanupVpnTunnels;
 use App\Console\Commands\MaintenanceDiscoverSslCertificates;
 use App\Console\Commands\MaintenanceFetchOuis;
 use App\Console\Commands\MaintenanceFetchRSS;
+use App\Console\Commands\MaintenanceNvdCveScan;
 use App\Console\Commands\MaintenanceRefreshSslCertificates;
 use App\Console\Commands\MaintenanceSubmitStats;
 use App\Facades\LibrenmsConfig;
@@ -75,12 +77,25 @@ Schedule::command(MaintenanceFetchRSS::class)
     ->appendOutputTo($maintenance_log_file)
     ->onFailure(fn () => Eventlog::log('The scheduled command maintenance:fetch-rss failed to run. Check the maintenance.log for details.', null, 'maintenance', Severity::Error));
 
+Schedule::command(MaintenanceNvdCveScan::class)
+    ->dailyAt(Time::pseudoRandomBetween('04:00', '04:59'))
+    ->onOneServer()
+    ->when(fn (): bool => LibrenmsConfig::get('nvd.enabled') === true)
+    ->appendOutputTo($maintenance_log_file)
+    ->onFailure(fn () => Eventlog::log('The scheduled command maintenance:nvd-cve-scan failed to run. Check the maintenance.log for details.', null, 'maintenance', Severity::Error));
+
 Schedule::command(MaintenanceCleanupSyslog::class)
     ->hourlyAt(17)
     ->onOneServer()
     ->withoutOverlapping()
     ->appendOutputTo($maintenance_log_file)
     ->onFailure(fn () => Eventlog::log('The scheduled command maintenance:cleanup-syslog failed to run. Check the maintenance.log for details.', null, 'maintenance', Severity::Error));
+
+Schedule::command(MaintenanceCleanupVpnTunnels::class)
+    ->dailyAt(Time::pseudoRandomBetween('02:00', '02:59'))
+    ->onOneServer()
+    ->appendOutputTo($maintenance_log_file)
+    ->onFailure(fn () => Eventlog::log('The scheduled command maintenance:cleanup-vpn-tunnels failed to run. Check the maintenance.log for details.', null, 'maintenance', Severity::Error));
 
 Schedule::command(MaintenanceDiscoverSslCertificates::class)
     ->dailyAt(Time::pseudoRandomBetween('04:00', '04:59'))

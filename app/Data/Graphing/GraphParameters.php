@@ -68,8 +68,8 @@ readonly class GraphParameters
      */
     public function __construct(array $input)
     {
-        $this->input = $input = new GraphInput($input);
-
+        $this->input = new GraphInput($input);
+        $input = $this->input;
         $this->imageFormat = ImageFormat::forGraph($input->string('graph_type'));
         [$this->type, $this->subtype] = $this->extractType($input->string('type') ?? '');
 

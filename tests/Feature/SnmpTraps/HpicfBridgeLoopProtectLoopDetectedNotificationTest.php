@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * HpicfBridgeLoopProtectLoopDetectedNotificationTest.php
  *
@@ -36,8 +38,6 @@ final class HpicfBridgeLoopProtectLoopDetectedNotificationTest extends SnmpTrapT
 
     /**
      * Test HpicfBridgeLoopProtectLoopDetectedNotification.php handler
-     *
-     * @return void
      */
     public function testHpicfBridgeLoopProtectLoopDetectedNotification(): void
     {

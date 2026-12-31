@@ -30,17 +30,22 @@ namespace LibreNMS\OS;
 
 use App\Facades\PortCache;
 use App\Models\EntPhysical;
+use App\Models\Port;
 use App\Models\PortVlan;
 use App\Models\Qos;
-use App\Models\Transceiver;
+use App\Models\Sensor;
 use App\Models\Vlan;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 use LibreNMS\Device\WirelessSensor;
+use LibreNMS\Discovery\DiscoversSensors;
 use LibreNMS\Discovery\Neighbors\Neighbor;
 use LibreNMS\Discovery\Neighbors\NeighborParser;
+use LibreNMS\Enum\IfOperStatus;
 use LibreNMS\Enum\SensorType;
 use LibreNMS\Enum\WirelessSensorType;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
+use LibreNMS\Interfaces\Discovery\PoeDiscovery;
 use LibreNMS\Interfaces\Discovery\QosDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessCcqDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessCellDiscovery;
@@ -63,8 +68,9 @@ use LibreNMS\Interfaces\Polling\QosPolling;
 use LibreNMS\Interfaces\Polling\Sensors\WirelessCellPolling;
 use LibreNMS\OS;
 use LibreNMS\OS\Traits\MikrotikPowerEthernet;
+use LibreNMS\OS\Traits\MikrotikTransceiver;
 use LibreNMS\RRD\RrdDefinition;
-use LibreNMS\Util\Number;
+use LibreNMS\Util\Mac;
 use SnmpQuery;
 
 class Routeros extends OS implements
@@ -87,18 +93,20 @@ class Routeros extends OS implements
     WirelessRsrpDiscovery,
     WirelessSinrDiscovery,
     WirelessQualityDiscovery,
+    PoeDiscovery,
     PoePolling
 {
     use MikrotikPowerEthernet;
+    use MikrotikTransceiver;
 
     private Collection $qosIdxToParent;
 
     /**
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
-    public function discoverWirelessCcq()
+    public function discoverWirelessCcq(): array
     {
         $sensors = [];
 
@@ -154,9 +162,9 @@ class Routeros extends OS implements
     /**
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
-    public function discoverWirelessClients()
+    public function discoverWirelessClients(): array
     {
         $sensors = [];
         $data = SnmpQuery::cache()->walk('MIKROTIK-MIB::mtxrWlApTable')->table(1);
@@ -181,9 +189,9 @@ class Routeros extends OS implements
      * Discover wireless frequency.  This is in MHz. Type is frequency.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
-    public function discoverWirelessFrequency()
+    public function discoverWirelessFrequency(): array
     {
         $sensors = [];
         $data = SnmpQuery::cache()->walk('MIKROTIK-MIB::mtxrWlApTable')->table(1);
@@ -240,9 +248,9 @@ class Routeros extends OS implements
      * Discover wireless Rssi.  This is in Dbm. Type is Dbm.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
-    public function discoverWirelessRssi()
+    public function discoverWirelessRssi(): array
     {
         $sensors = [];
         $data = SnmpQuery::cache()->walk('MIKROTIK-MIB::mtxrWl60GTable')->table(1);
@@ -283,9 +291,9 @@ class Routeros extends OS implements
      * Discover wireless Quality.  This is in Dbm. Type is Dbm.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
-    public function discoverWirelessQuality()
+    public function discoverWirelessQuality(): array
     {
         $sensors = [];
         $data = SnmpQuery::cache()->walk('MIKROTIK-MIB::mtxrWl60GTable')->table(1);
@@ -327,9 +335,9 @@ class Routeros extends OS implements
     /**
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
-    public function discoverWirelessNoiseFloor()
+    public function discoverWirelessNoiseFloor(): array
     {
         $sensors = [];
         $data = SnmpQuery::cache()->walk('MIKROTIK-MIB::mtxrWlApTable')->table(1);
@@ -355,9 +363,9 @@ class Routeros extends OS implements
      * Discover wireless rate. This is in bps. Type is rate.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array
+     * @return WirelessSensor[]
      */
-    public function discoverWirelessRate()
+    public function discoverWirelessRate(): array
     {
         $sensors = [];
 
@@ -435,9 +443,9 @@ class Routeros extends OS implements
      * Discover wireless distance.  This is in Kilometers. Type is distance.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
-    public function discoverWirelessDistance()
+    public function discoverWirelessDistance(): array
     {
         $sensors = [];
 
@@ -463,7 +471,7 @@ class Routeros extends OS implements
      * Discover LTE RSRQ (and 5G NR RSRQ on RouterOS versions that report it).  This is in dB.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
     public function discoverWirelessRsrq(): array
     {
@@ -520,7 +528,7 @@ class Routeros extends OS implements
      * Discover LTE RSRP (and 5G NR RSRP on RouterOS versions that report it).  This is in dBm.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
     public function discoverWirelessRsrp(): array
     {
@@ -561,7 +569,7 @@ class Routeros extends OS implements
      * Discover LTE SINR (and 5G NR SINR on RouterOS versions that report it).  This is in dB.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
     public function discoverWirelessSinr(): array
     {
@@ -609,7 +617,7 @@ class Routeros extends OS implements
         // walked numerically like the poller: by name the MIB display hint renders the HexInt as hex
         $cellIds = SnmpQuery::numeric()->walk('.1.3.6.1.4.1.14988.1.1.16.1.1.5')->pluck('.1.3.6.1.4.1.14988.1.1.16.1.1.5');
 
-        return SnmpQuery::cache()->walk(['MIKROTIK-MIB::mtxrLTEModemTable', 'MIKROTIK-MIB::mtxrInterfaceStatsName'])->mapTable(function (array $modem, string $ifIndex) use ($cellIds) {
+        return SnmpQuery::cache()->walk(['MIKROTIK-MIB::mtxrLTEModemTable', 'MIKROTIK-MIB::mtxrInterfaceStatsName'])->mapTable(function (array $modem, string $ifIndex) use ($cellIds): ?WirelessSensor {
             $cellId = self::validCellId($cellIds[$ifIndex] ?? null);
 
             return $cellId === null ? null : new WirelessSensor(
@@ -632,7 +640,7 @@ class Routeros extends OS implements
      */
     public function pollWirelessCell(array $sensors): array
     {
-        $values = SnmpQuery::numeric()->get(array_map(fn ($sensor) => $sensor->sensor_oids[0], $sensors))->values();
+        $values = SnmpQuery::numeric()->get(array_map(fn (\App\Models\WirelessSensor $sensor) => $sensor->sensor_oids[0], $sensors))->values();
 
         $cellIds = [];
         foreach ($sensors as $sensor) {
@@ -661,7 +669,7 @@ class Routeros extends OS implements
         $inventory = parent::discoverEntityPhysical();
         $chassis = $inventory->firstWhere('entPhysicalClass', 'chassis')->entPhysicalIndex ?? 0;
 
-        return $inventory->concat(SnmpQuery::cache()->walk(['MIKROTIK-MIB::mtxrLTEModemTable', 'MIKROTIK-MIB::mtxrInterfaceStatsName'])->mapTable(function (array $modem, string $ifIndex) use ($chassis) {
+        return $inventory->concat(SnmpQuery::cache()->walk(['MIKROTIK-MIB::mtxrLTEModemTable', 'MIKROTIK-MIB::mtxrInterfaceStatsName'])->mapTable(function (array $modem, string $ifIndex) use ($chassis): array {
             $modemIndex = self::lteEntityIndex($ifIndex);
             $simIndex = self::lteEntityIndex($ifIndex, true);
             // interfaces that are not LTE modems only have a name
@@ -715,8 +723,197 @@ class Routeros extends OS implements
     }
 
     /**
+     * LTE modem states. RouterOS reports these as free-form strings, so they are normalized to numeric states
+     * here and again at poll time (pollLteState()).
+     * PIN and registration status only exist on newer RouterOS (MIB 2025+) and may be left empty (seen on 7.23.5).
+     *
+     * @return Collection<int, Sensor>
+     */
+    #[DiscoversSensors('lte', SensorType::State)]
+    protected function discoverLteStates(): Collection
+    {
+        $sensors = new Collection;
+        $modems = SnmpQuery::cache()->walk(['MIKROTIK-MIB::mtxrLTEModemTable', 'MIKROTIK-MIB::mtxrInterfaceStatsName'])->throwIfConnectionError()->table(1);
+
+        foreach ($modems as $ifIndex => $modem) {
+            $name = $modem['MIKROTIK-MIB::mtxrInterfaceStatsName'] ?? "lte$ifIndex";
+
+            // the ICCID works on every RouterOS version, it is empty without a SIM
+            if (isset($modem['MIKROTIK-MIB::mtxrLTEModemUICC'])) {
+                $sensors->push(new Sensor([
+                    'sensor_class' => 'state',
+                    'sensor_oid' => ".1.3.6.1.4.1.14988.1.1.16.1.1.13.$ifIndex",
+                    'sensor_index' => "mtxrLTEModemUICC.$ifIndex",
+                    'sensor_type' => 'mtxrLTEModemUICC',
+                    'sensor_descr' => "$name: SIM card",
+                    'sensor_current' => self::normalizeLteState('mtxrLTEModemUICC', $modem['MIKROTIK-MIB::mtxrLTEModemUICC']),
+                    'group' => 'LTE',
+                    'user_func' => self::class . '::pollLteState',
+                    'entPhysicalIndex' => self::lteEntityIndex($ifIndex, true),
+                ])->withStates([
+                    ['value' => 0, 'generic' => 2, 'descr' => 'not detected'],
+                    ['value' => 1, 'generic' => 0, 'descr' => 'present'],
+                ]));
+            }
+
+            if (trim($modem['MIKROTIK-MIB::mtxrLTEModemRAT'] ?? '') !== '') {
+                $sensors->push(new Sensor([
+                    'sensor_class' => 'state',
+                    'sensor_oid' => ".1.3.6.1.4.1.14988.1.1.16.1.1.14.$ifIndex",
+                    'sensor_index' => "mtxrLTEModemRAT.$ifIndex",
+                    'sensor_type' => 'mtxrLTEModemRAT',
+                    'sensor_descr' => "$name: Access technology",
+                    'sensor_current' => self::normalizeLteState('mtxrLTEModemRAT', $modem['MIKROTIK-MIB::mtxrLTEModemRAT']),
+                    'group' => 'LTE',
+                    'user_func' => self::class . '::pollLteState',
+                    'entPhysicalIndex' => self::lteEntityIndex($ifIndex),
+                ])->withStates([
+                    ['value' => 0, 'generic' => 3, 'descr' => 'unknown'],
+                    ['value' => 2, 'generic' => 0, 'descr' => '2G'],
+                    ['value' => 3, 'generic' => 0, 'descr' => '3G'],
+                    ['value' => 4, 'generic' => 0, 'descr' => 'LTE'],
+                    ['value' => 5, 'generic' => 0, 'descr' => '5G NSA'],
+                    ['value' => 6, 'generic' => 0, 'descr' => '5G SA'],
+                ]));
+            }
+
+            if (trim($modem['MIKROTIK-MIB::mtxrLTEModemRegStatus'] ?? '') !== '') {
+                $sensors->push(new Sensor([
+                    'sensor_class' => 'state',
+                    'sensor_oid' => ".1.3.6.1.4.1.14988.1.1.16.1.1.17.$ifIndex",
+                    'sensor_index' => "mtxrLTEModemRegStatus.$ifIndex",
+                    'sensor_type' => 'mtxrLTEModemRegStatus',
+                    'sensor_descr' => "$name: Registration",
+                    'sensor_current' => self::normalizeLteState('mtxrLTEModemRegStatus', $modem['MIKROTIK-MIB::mtxrLTEModemRegStatus']),
+                    'group' => 'LTE',
+                    'user_func' => self::class . '::pollLteState',
+                    'entPhysicalIndex' => self::lteEntityIndex($ifIndex),
+                ])->withStates([
+                    ['value' => 0, 'generic' => 3, 'descr' => 'unknown'],
+                    ['value' => 1, 'generic' => 0, 'descr' => 'registered'],
+                    ['value' => 2, 'generic' => 0, 'descr' => 'roaming'],
+                    ['value' => 3, 'generic' => 1, 'descr' => 'searching'],
+                    ['value' => 4, 'generic' => 2, 'descr' => 'denied'],
+                    ['value' => 5, 'generic' => 2, 'descr' => 'not registered'],
+                ]));
+            }
+
+            if (trim($modem['MIKROTIK-MIB::mtxrLTEModemPinStatus'] ?? '') !== '') {
+                $sensors->push(new Sensor([
+                    'sensor_class' => 'state',
+                    'sensor_oid' => ".1.3.6.1.4.1.14988.1.1.16.1.1.18.$ifIndex",
+                    'sensor_index' => "mtxrLTEModemPinStatus.$ifIndex",
+                    'sensor_type' => 'mtxrLTEModemPinStatus',
+                    'sensor_descr' => "$name: SIM PIN status",
+                    'sensor_current' => self::normalizeLteState('mtxrLTEModemPinStatus', $modem['MIKROTIK-MIB::mtxrLTEModemPinStatus']),
+                    'group' => 'LTE',
+                    'user_func' => self::class . '::pollLteState',
+                    'entPhysicalIndex' => self::lteEntityIndex($ifIndex),
+                ])->withStates([
+                    ['value' => 0, 'generic' => 2, 'descr' => 'SIM not inserted'],
+                    ['value' => 1, 'generic' => 0, 'descr' => 'ok'],
+                    ['value' => 2, 'generic' => 2, 'descr' => 'PIN required'],
+                    ['value' => 3, 'generic' => 2, 'descr' => 'PUK required'],
+                    ['value' => 4, 'generic' => 3, 'descr' => 'unknown'],
+                ]));
+            }
+        }
+
+        return $sensors;
+    }
+
+    /**
+     * RouterOS has no VRRP MIB, a VRRP interface is only running (ifOperStatus up) while it is master.
+     * VRRP interfaces are found by their virtual MAC 00:00:5e:00:01:<vrid> (IPv4) or 00:00:5e:00:02:<vrid> (IPv6).
+     * Only ports from the ports table are checked (it excludes PPPoE session interfaces), so concentrators
+     * with many sessions are not walked again.
+     *
+     * @return Collection<int, Sensor>
+     */
+    #[DiscoversSensors('vrrp', SensorType::State)]
+    protected function discoverVrrpStates(): Collection
+    {
+        $sensors = new Collection;
+        $ports = $this->getDevice()->ports()->where('deleted', 0)->get();
+
+        // ifPhysAddress is filled by the ports poller, fetch it for ports that were not polled yet (new device)
+        $unpolledOids = $ports->whereNull('ifPhysAddress')->map(fn (Port $port): string => "IF-MIB::ifPhysAddress.$port->ifIndex");
+        $macs = $unpolledOids->isEmpty() ? [] : SnmpQuery::get($unpolledOids->values()->all())->throwIfConnectionError()->values();
+
+        foreach ($ports as $port) {
+            $mac = $port->ifPhysAddress ?? $macs["IF-MIB::ifPhysAddress[$port->ifIndex]"] ?? null;
+            if (! Str::startsWith(Mac::parse($mac)->hex(), ['00005e0001', '00005e0002'])) {
+                continue;
+            }
+
+            $sensors->push(new Sensor([
+                'sensor_class' => 'state',
+                'sensor_oid' => ".1.3.6.1.2.1.2.2.1.8.$port->ifIndex",
+                'sensor_index' => "vrrp.$port->ifIndex",
+                'sensor_type' => 'routerosVrrpState',
+                'sensor_descr' => "VRRP $port->ifDescr",
+                'sensor_current' => match ($port->ifOperStatus) {
+                    IfOperStatus::Up => 1,
+                    IfOperStatus::Down => 2,
+                    IfOperStatus::Testing => 3,
+                    IfOperStatus::Unknown => 4,
+                    IfOperStatus::Dormant => 5,
+                    IfOperStatus::NotPresent => 6,
+                    IfOperStatus::LowerLayerDown => 7,
+                    null => null,
+                },
+                'group' => 'VRRP',
+                'entPhysicalIndex' => $port->ifIndex,
+                'entPhysicalIndex_measured' => 'ports',
+            ])->withStates([
+                // master and backup are both normal states, which router should be master is configuration.
+                // The other ifOperStatus values mean the VRRP interface can't run, e.g. its parent interface is down.
+                ['value' => 1, 'generic' => 0, 'descr' => 'master'],
+                ['value' => 2, 'generic' => 0, 'descr' => 'backup'],
+                ['value' => 3, 'generic' => 3, 'descr' => 'testing'],
+                ['value' => 4, 'generic' => 3, 'descr' => 'unknown'],
+                ['value' => 5, 'generic' => 1, 'descr' => 'dormant'],
+                ['value' => 6, 'generic' => 1, 'descr' => 'notPresent'],
+                ['value' => 7, 'generic' => 1, 'descr' => 'lowerLayerDown'],
+            ]));
+        }
+
+        return $sensors;
+    }
+
+    /**
+     * Active PPPoE sessions. Every RouterOS answers 0 without a PPP server, so the sensor is only created once there
+     * are sessions, an existing sensor is kept at 0 so it can alert when all sessions drop.
+     *
+     * @return Collection<int, Sensor>
+     */
+    #[DiscoversSensors('pppoe', SensorType::Count)]
+    protected function discoverPppoeSessions(): Collection
+    {
+        $sessions = SnmpQuery::mibDir('cisco')->get('CISCO-AAA-SESSION-MIB::casnActiveTableEntries.0')->throwIfConnectionError()->value();
+
+        if (! is_numeric($sessions)) {
+            return new Collection;
+        }
+
+        if ($sessions == 0 && $this->getDevice()->sensors()->where('sensor_index', 'casnActiveTableEntries.0')->doesntExist()) {
+            return new Collection;
+        }
+
+        return new Collection([new Sensor([
+            'sensor_class' => 'count',
+            'sensor_oid' => '.1.3.6.1.4.1.9.9.150.1.1.1.0',
+            'sensor_index' => 'casnActiveTableEntries.0',
+            'sensor_type' => 'routeros',
+            'sensor_descr' => 'PPPoE Session Count',
+            'sensor_current' => $sessions,
+        ])]);
+    }
+
+    /**
      * Sensor user_func: the sensor oid is the installed RouterBOOT version, compare it with the version RouterOS would upgrade to.
      * Keep the previous state when either version can't be fetched, so a lost packet does not change the state.
+     * A sensor that is being discovered has no previous state, it is unknown.
      *
      * @param  array<string, mixed>  $sensor
      */
@@ -725,10 +922,10 @@ class Routeros extends OS implements
         $upgrade = $raw === '' ? '' : SnmpQuery::get('MIKROTIK-MIB::mtxrFirmwareUpgradeVersion.0')->value();
 
         if ($raw === '' || $upgrade === '') {
-            return (int) $sensor['sensor_current'];
+            return isset($sensor['sensor_id']) ? (int) $sensor['sensor_current'] : 2;
         }
 
-        return self::firmwareState($raw, $upgrade);
+        return version_compare($upgrade, $raw, '>') ? 1 : 0;
     }
 
     /**
@@ -752,21 +949,6 @@ class Routeros extends OS implements
         }
 
         return self::normalizeLteState($sensor['sensor_type'], $raw) ?? (int) $sensor['sensor_current'];
-    }
-
-    /**
-     * RouterBOARD firmware (RouterBOOT) state: 0 up to date, 1 upgrade available, 2 unknown
-     */
-    public static function firmwareState(?string $current, ?string $upgrade): int
-    {
-        $current = trim((string) $current);
-        $upgrade = trim((string) $upgrade);
-
-        if ($current === '' || $upgrade === '') {
-            return 2;
-        }
-
-        return version_compare($upgrade, $current, '>') ? 1 : 0;
     }
 
     /**
@@ -842,7 +1024,7 @@ class Routeros extends OS implements
         $this->qosIdxToParent = new Collection();
         $qos = new Collection();
 
-        $qos = $qos->concat(\SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueSimpleTable')->mapTable(fn ($data, $qosIndex) => new Qos([
+        $qos = $qos->concat(SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueSimpleTable')->mapTable(fn ($data, $qosIndex): Qos => new Qos([
             'device_id' => $this->getDeviceId(),
             'type' => 'routeros_simple',
             'title' => $data['MIKROTIK-MIB::mtxrQueueSimpleName'],
@@ -853,7 +1035,8 @@ class Routeros extends OS implements
         ])));
 
         $this->qosIdxToParent->put('routeros_tree', new Collection());
-        $qos = $qos->concat(\SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueTreeTable')->mapTable(function ($data, $qosIndex) {
+
+        return $qos->concat(SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueTreeTable')->mapTable(function ($data, $qosIndex): Qos {
             $thisQos = new Qos([
                 'device_id' => $this->getDeviceId(),
                 'port_id' => PortCache::getIdFromIfIndex(hexdec((string) $data['MIKROTIK-MIB::mtxrQueueTreeParentIndex']), $this->getDevice()),
@@ -870,11 +1053,9 @@ class Routeros extends OS implements
 
             return $thisQos;
         }));
-
-        return $qos;
     }
 
-    public function setQosParents($qos)
+    public function setQosParents($qos): void
     {
         $qos->each(function (Qos $thisQos, int $key) use ($qos): void {
             $qosParentMap = $this->qosIdxToParent->get($thisQos->type);
@@ -902,23 +1083,23 @@ class Routeros extends OS implements
         });
     }
 
-    public function pollQos($qos)
+    public function pollQos($qos): void
     {
         $poll_time = time();
-        $treeNames = \SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueTreeName')->table(1);
-        $treeBytes = \SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueTreeHCBytes')->table(1);
+        $treeNames = SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueTreeName')->table(1);
+        $treeBytes = SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueTreeHCBytes')->table(1);
         // Packet counters are not updating
         //$treePackets = \SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueTreePackets')->table(1);
-        $treeDrops = \SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueTreeDropped')->table(1);
+        $treeDrops = SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueTreeDropped')->table(1);
 
-        $simpleNames = \SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueSimpleName')->table(1);
-        $simpleBytesIn = \SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueSimpleBytesIn')->table(1);
-        $simpleBytesOut = \SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueSimpleBytesOut')->table(1);
+        $simpleNames = SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueSimpleName')->table(1);
+        $simpleBytesIn = SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueSimpleBytesIn')->table(1);
+        $simpleBytesOut = SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueSimpleBytesOut')->table(1);
         // Packet counters are not updating
         //$simplePacketsIn = \SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueSimplePacketsIn')->table(1);
         //$simplePacketsOut = \SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueSimplePacketsOut')->table(1);
-        $simpleDropsIn = \SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueSimpleDroppedIn')->table(1);
-        $simpleDropsOut = \SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueSimpleDroppedOut')->table(1);
+        $simpleDropsIn = SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueSimpleDroppedIn')->table(1);
+        $simpleDropsOut = SnmpQuery::walk('MIKROTIK-MIB::mtxrQueueSimpleDroppedOut')->table(1);
 
         $qos->each(function (Qos $thisQos, int $key) use ($poll_time, $treeNames, $treeBytes, $treeDrops, $simpleNames, $simpleBytesIn, $simpleBytesOut, $simpleDropsIn, $simpleDropsOut): void {
             switch ($thisQos->type) {
@@ -973,31 +1154,6 @@ class Routeros extends OS implements
         });
     }
 
-    public function discoverTransceivers(): Collection
-    {
-        return \SnmpQuery::walk('MIKROTIK-MIB::mtxrOpticalTable')->mapTable(function ($data, $ifIndex) {
-            // RouterOS >= 7.24 lists every SFP cage, including empty ones
-            if (isset($data['MIKROTIK-MIB::mtxrOpticalModulePresent'])) {
-                if (! in_array($data['MIKROTIK-MIB::mtxrOpticalModulePresent'], ['true', '1'], true)) {
-                    return null;
-                }
-            } elseif (isset($data['MIKROTIK-MIB::mtxrOpticalVendorSerial']) && $data['MIKROTIK-MIB::mtxrOpticalVendorSerial'] === '' && empty($data['MIKROTIK-MIB::mtxrOpticalVendorName'])) {
-                return null;
-            }
-
-            $wavelength = isset($data['MIKROTIK-MIB::mtxrOpticalWavelength']) && $data['MIKROTIK-MIB::mtxrOpticalWavelength'] != '.00' ? Number::cast($data['MIKROTIK-MIB::mtxrOpticalWavelength']) : null;
-
-            return new Transceiver([
-                'port_id' => (int) PortCache::getIdFromIfIndex($ifIndex, $this->getDevice()),
-                'index' => $ifIndex,
-                'vendor' => $data['MIKROTIK-MIB::mtxrOpticalVendorName'] ?? null,
-                'serial' => $data['MIKROTIK-MIB::mtxrOpticalVendorSerial'] ?? null,
-                'wavelength' => $wavelength == 65535 ? null : $wavelength, // NA value = 65535.00
-                'entity_physical_index' => $ifIndex,
-            ]);
-        })->filter();
-    }
-
     public function discoverVlans(): Collection
     {
         $vlans = parent::discoverVlans(); // Q-BRIDGE-MIB
@@ -1048,7 +1204,7 @@ class Routeros extends OS implements
 
         if (! empty($scriptIndex)) {
             $data = SnmpQuery::cache()->get('MIKROTIK-MIB::mtxrScriptRunOutput.' . $scriptIndex)->value();
-            $ifNames = array_flip(SnmpQuery::cache()->walk('IF-MIB::ifName')->pluck());
+            $ifNames = array_flip(SnmpQuery::walk('IF-MIB::ifName')->pluck());
 
             foreach (preg_split("/((\r?\n)|(\r\n?))/", (string) $data) as $line) {
                 if (! empty($line)) {
@@ -1104,7 +1260,7 @@ class Routeros extends OS implements
         $interfaceIds = SnmpQuery::hideMib()->walk('MIKROTIK-MIB::mtxrNeighborInterfaceID')->pluck();
         $interfaceNames = SnmpQuery::hideMib()->walk('MIKROTIK-MIB::mtxrInterfaceStatsName')->pluck();
 
-        return new Collection($entries)->filter(fn ($entry) => is_array($entry))->map(function (array $entry, $index) use ($interfaceIds, $interfaceNames) {
+        return new Collection($entries)->filter(fn ($entry): bool => is_array($entry))->map(function (array $entry, $index) use ($interfaceIds, $interfaceNames): Neighbor {
             $ifName = isset($interfaceIds[$index]) ? $interfaceNames[hexdec((string) $interfaceIds[$index])] ?? null : null;
 
             return NeighborParser::fromLldpRemEntry($entry, $this->lldpLocalPorts()->byDescr($ifName)?->port_id);

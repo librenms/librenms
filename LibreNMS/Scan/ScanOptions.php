@@ -26,7 +26,6 @@
 
 namespace LibreNMS\Scan;
 
-use App\Actions\Device\BuildPollingMethodCandidates;
 use App\Facades\LibrenmsConfig;
 use App\Models\Device;
 use App\Models\DevicePollingMethod;
@@ -96,7 +95,7 @@ final readonly class ScanOptions
 
         return array_map(
             fn (DevicePollingMethod $candidate): array => [(int) $candidate->secret_id, $method->config($device, $candidate)],
-            app(BuildPollingMethodCandidates::class)->execute($device, $deviceMethod),
+            $method->candidates($device, $deviceMethod),
         );
     }
 }

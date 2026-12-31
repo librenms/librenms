@@ -34,14 +34,16 @@ class OspfPortPolicy
 
     /**
      * Determine whether the user can view the model.
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
      */
-    public function view(User $user, OspfPort $ospfPort): bool
+    public function view(User $user, ?OspfPort $ospfPort = null): bool
     {
         if ($this->hasGlobalPermission($user, 'viewAll')) {
             return true;
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && Permissions::canAccessDevice($ospfPort->device_id, $user);
+            && (! $ospfPort instanceof OspfPort || Permissions::canAccessDevice($ospfPort->device_id, $user));
     }
 }

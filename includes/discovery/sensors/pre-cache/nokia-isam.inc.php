@@ -1,8 +1,8 @@
 <?php
 
 // Lookup the Isam Port Numbering Method
-$asamPortNumberingMethod = \SnmpQuery::get('ASAM-SYSTEM-MIB::asamPortNumberingMethodSystem.0')->value();
-$eqptHolderActualType = \SnmpQuery::get('ASAM-EQUIP-MIB::eqptHolderActualType.17')->value();
+$asamPortNumberingMethod = SnmpQuery::get('ASAM-SYSTEM-MIB::asamPortNumberingMethodSystem.0')->value();
+$eqptHolderActualType = SnmpQuery::get('ASAM-EQUIP-MIB::eqptHolderActualType.17')->value();
 echo 'ISAM Slot/Port Mapping for ' . $eqptHolderActualType . '';
 
 //Typ to prodcut name

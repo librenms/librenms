@@ -50,8 +50,6 @@ class RipeApi extends BaseApi
     }
 
     /**
-     * Get Abuse contact
-     *
      * @throws ApiClientException
      */
     public function getAbuseContact(string $resource): mixed
@@ -65,6 +63,8 @@ class RipeApi extends BaseApi
 
     /**
      * @throws ApiClientException
+     *
+     * @param  array<string, mixed>  $options
      */
     private function makeApiCall(string $uri, array $options): mixed
     {

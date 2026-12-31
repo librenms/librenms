@@ -197,6 +197,24 @@ jobs:
           php lnms dev:check ci ${{ matrix.arguments }}
 
       -
+        # the mibs group is too slow to run in full, only test the directories this PR changes
+        name: Test changed MIBs
+        if: github.event_name == 'pull_request' && matrix.name == 'PHP 8.5 Other'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          sets=$(git diff --name-only "$BASE_SHA" HEAD -- mibs/ | while read -r file; do
+            rel=${file#mibs/}
+            if [ "${rel%%/*}" = "$rel" ]; then printf 'mibs\n%s\n' "$rel"; else echo "${rel%%/*}"; fi
+          done | sort -u | sed 's/[.[\*^$()+?{|]/\\&/g' | paste -sd'|')
+          if [ -z "$sets" ]; then
+            echo "No MIB changes"
+            exit 0
+          fi
+          vendor/bin/phpunit --colors=always --group mibs --filter "/::(testMibDirectory|testMibNameMatches|testMibContents) with data set \"($sets)(\/|\")/" tests/Unit/MibTest.php
+
+      -
         name: Dump docker logs on failure
         if: failure()
         uses: jwalton/gh-docker-logs@v2

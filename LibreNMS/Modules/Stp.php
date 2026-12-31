@@ -29,8 +29,10 @@ namespace LibreNMS\Modules;
 use App\Models\Device;
 use App\Models\PortStp;
 use App\Observers\ModuleModelObserver;
+use Illuminate\Support\Facades\Log;
 use LibreNMS\DB\SyncsModels;
 use LibreNMS\Enum\PollingMethodType;
+use LibreNMS\Exceptions\SnmpConnectionException;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Module;
 use LibreNMS\OS;
@@ -49,6 +51,9 @@ class Stp implements Module
         return ['ports', 'vlans'];
     }
 
+    /**
+     * @return PollingMethodType[]
+     */
     public function pollingMethods(Device $device): array
     {
         return [PollingMethodType::Snmp];
@@ -58,12 +63,19 @@ class Stp implements Module
     {
         $device = $os->getDevice();
 
-        $instances = $os->discoverStpInstances();
+        try {
+            $instances = $os->discoverStpInstances();
+            $ports = $os->discoverStpPorts($instances);
+        } catch (SnmpConnectionException $snmpConnectionException) {
+            Log::warning('Device did not answer, keeping the discovered STP data: ' . $snmpConnectionException->getMessage());
+
+            return;
+        }
+
         ModuleModelObserver::observe(\App\Models\Stp::class, 'Instances');
         $this->syncModels($device, 'stpInstances', $instances);
         ModuleModelObserver::done();
 
-        $ports = $os->discoverStpPorts($instances);
         ModuleModelObserver::observe(PortStp::class, 'Ports');
         $this->syncModels($device, 'stpPorts', $ports);
         ModuleModelObserver::done();

@@ -48,7 +48,7 @@ class DhcpStats extends ApplicationDefinition
      */
     private function pools(ApplicationPage $page, array $pools, array $networks): void
     {
-        $rows = array_map(fn (array $pool) => [
+        $rows = array_map(fn (array $pool): array => [
             $pool['cidr'], $pool['first_ip'], $pool['last_ip'], $pool['max'], $pool['cur'], $pool['percent'],
         ], $pools);
         $page->addTable('Pools', ['CIDR', 'First IP', 'Last IP', 'Max', 'In Use', 'Use%'], $rows);
@@ -63,7 +63,7 @@ class DhcpStats extends ApplicationDefinition
             $page->addTable($title, ['Key', 'Value'], $rows);
         }
 
-        $rows = array_map(fn (array $network) => [
+        $rows = array_map(fn (array $network): array => [
             $network['network'], $network['max'], $network['cur'], $network['percent'], json_encode($network['pools']),
         ], $networks);
         $page->addTable('Networks', ['Name', 'Max', 'In Use', 'Use%', 'Pools'], $rows);
@@ -80,7 +80,7 @@ class DhcpStats extends ApplicationDefinition
             }
         }
         $ports = $macs === [] ? collect() : Port::with('device')->whereIn('ifPhysAddress', array_unique($macs))->orderBy('port_id')->get()
-            ->groupBy(fn (Port $port) => strtolower(str_replace(':', '', (string) $port->ifPhysAddress)))->map->first();
+            ->groupBy(fn (Port $port): string => strtolower(str_replace(':', '', (string) $port->ifPhysAddress)))->map->first();
 
         $rows = [];
         foreach ($leases as $lease) {

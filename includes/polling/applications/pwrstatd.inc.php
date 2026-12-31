@@ -48,7 +48,7 @@ foreach ($pwrstatd_data as $data) {
         'wrating' => $data['wrating'],
     ];
 
-    $sn = \LibreNMS\Util\Clean::fileName($data['sn']);
+    $sn = LibreNMS\Util\Clean::fileName($data['sn']);
     $rrd_name = ['app', $name, $app->app_id, $sn];
     $metrics[$sn] = $fields;
     $tags = ['name' => $sn, 'app_id' => $app->app_id, 'rrd_def' => $rrd_def, 'rrd_name' => $rrd_name];

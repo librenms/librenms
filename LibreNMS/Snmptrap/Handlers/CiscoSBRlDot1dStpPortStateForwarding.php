@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * CiscoSBRlDot1dStpPortStateForwarding.php
  *
@@ -37,12 +39,8 @@ class CiscoSBRlDot1dStpPortStateForwarding implements SnmptrapHandler
     /**
      * Handle snmptrap.
      * Data is pre-parsed and delivered as a Trap.
-     *
-     * @param  Device  $device
-     * @param  Trap  $trap
-     * @return void
      */
-    public function handle(Device $device, Trap $trap)
+    public function handle(Device $device, Trap $trap): void
     {
         $ifIndex = $trap->getOidData($trap->findOid('CISCOSB-BRIDGEMIBOBJECTS-MIB::rldot1dStpTrapVrblifIndex'));
 

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 $airos_stats = snmpwalk_cache_oid($device, '.1.3.6.1.4.1.41112.1.3.3.1', [], 'UBNT-AirFIBER-MIB');
 
 if (isset($airos_stats[1]['rxOctetsOK'])) {

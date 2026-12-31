@@ -1,6 +1,13 @@
 <?php
 
 use App\Http\Controllers\Api\V1;
+use App\Http\Resources\Api\V1\ArpEntryResource;
+use App\Http\Resources\Api\V1\DeviceGroupResource;
+use App\Http\Resources\Api\V1\DeviceResource;
+use App\Http\Resources\Api\V1\FdbEntryResource;
+use App\Http\Resources\Api\V1\IsisAdjacencyResource;
+use App\Http\Resources\Api\V1\LocationResource;
+use App\Http\Resources\Api\V1\PortResource;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -9,7 +16,12 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 |
 | Served under /api/v1, named api.v1.* and wrapped in the api.v1
-| middleware group (see bootstrap/app.php). See doc/API/v1.md.
+| middleware group (see bootstrap/app.php). Document the routes in
+| resources/openapi/v1.yaml.
+|
+| Resources use the jsonApiResource route macro (see AppServiceProvider), it
+| adds a related route for each of the resource's relationships. Route names
+| must match the resource type, the resource links use them.
 |
 */
 
@@ -18,9 +30,14 @@ Route::get('health', V1\HealthController::class)->middleware('throttle:60,1')->n
 Route::middleware(['auth:sanctum', 'can:api.access'])->group(function (): void {
     Route::get('system', V1\SystemController::class)->name('system');
 
-    Route::apiResource('devices', V1\DeviceController::class)->only(['index', 'show']);
-    Route::get('devices/{device}/ports', [V1\PortController::class, 'index'])->name('devices.ports');
+    Route::jsonApiResource('devices', V1\DeviceController::class, DeviceResource::class);
+    Route::jsonApiResource('device-groups', V1\DeviceGroupController::class, DeviceGroupResource::class);
+    Route::jsonApiResource('locations', V1\LocationController::class, LocationResource::class);
+    Route::jsonApiResource('ports', V1\PortController::class, PortResource::class);
+    Route::jsonApiResource('fdb-entries', V1\FdbEntryController::class, FdbEntryResource::class);
+    Route::jsonApiResource('arp-entries', V1\ArpEntryController::class, ArpEntryResource::class);
 
-    Route::apiResource('ports', V1\PortController::class)->only(['index', 'show']);
-    Route::get('ports/{port}/device', [V1\DeviceController::class, 'showForPort'])->name('ports.device');
+    Route::prefix('routing')->group(function (): void {
+        Route::jsonApiResource('isis-adjacencies', V1\IsisAdjacencyController::class, IsisAdjacencyResource::class);
+    });
 });

@@ -69,7 +69,7 @@ the web interface at Device -> Edit -> Modules.
     lnms config:set poller_modules.cisco-cef false
     lnms config:set poller_modules.slas false
     lnms config:set poller_modules.mac-accounting true
-    lnms config:set poller_modules.cipsec-tunnels false
+    lnms config:set poller_modules.vpn-tunnels true
     lnms config:set poller_modules.cisco-ace-loadbalancer false
     lnms config:set poller_modules.cisco-ace-serverfarms false
     lnms config:set poller_modules.cisco-cbqos false
@@ -81,6 +81,7 @@ the web interface at Device -> Edit -> Modules.
     lnms config:set poller_modules.entity-state false
     lnms config:set poller_modules.applications true
     lnms config:set poller_modules.availability true
+    lnms config:set poller_modules.mtu true
     lnms config:set poller_modules.stp true
     lnms config:set poller_modules.vminfo false
     lnms config:set poller_modules.ntp true
@@ -170,7 +171,7 @@ ports that the configuration options ignore.
 
 `mac-accounting`: MAC address account support.
 
-`cipsec-tunnels`: IPSec tunnel support.
+`vpn-tunnels`: status and traffic of discovered VPN tunnels.
 
 `cisco-ace-loadbalancer`: Cisco ACE support.
 
@@ -185,6 +186,8 @@ ports that the configuration options ignore.
 `applications`: device application support.
 
 `availability`: device availability calculation.
+
+`mtu`: tests that packets of `mtu_options.bytes` reach the device.
 
 ## Running
 

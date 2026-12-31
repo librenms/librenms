@@ -29,15 +29,18 @@ namespace LibreNMS\OS;
 use App\Facades\PortCache;
 use App\Models\Device;
 use App\Models\PortPoe;
+use App\Models\Transceiver;
 use Illuminate\Support\Collection;
 use LibreNMS\Discovery\Neighbors\Neighbor;
 use LibreNMS\Discovery\Neighbors\NeighborParser;
+use LibreNMS\Interfaces\Discovery\PoeDiscovery;
+use LibreNMS\Interfaces\Discovery\TransceiverDiscovery;
 use LibreNMS\Interfaces\Polling\PoePolling;
 use LibreNMS\OS\Shared\Foundry;
 use LibreNMS\Util\IP;
 use SnmpQuery;
 
-class Ironware extends Foundry implements PoePolling
+class Ironware extends Foundry implements PoeDiscovery, PoePolling, TransceiverDiscovery
 {
     /**
      * @return Collection<int, Neighbor>
@@ -55,7 +58,7 @@ class Ironware extends Foundry implements PoePolling
     private function discoverFdpNeighbors(): Collection
     {
         return SnmpQuery::hideMib()->walk('FOUNDRY-SN-SWITCH-GROUP-MIB::snFdpCacheTable')
-            ->mapTable(fn (array $entry, $ifIndex, $deviceIndex = null) => $deviceIndex === null ? null : new Neighbor(
+            ->mapTable(fn (array $entry, $ifIndex, $deviceIndex = null): ?Neighbor => $deviceIndex === null ? null : new Neighbor(
                 protocol: ($entry['snFdpCacheVendorId'] ?? 1) == 2 ? 'cdp' : 'fdp',
                 localPortId: PortCache::getIdFromIfIndex($ifIndex, $this->getDeviceId()),
                 sysName: NeighborParser::parseName($entry['snFdpCacheDeviceId'] ?? ''),
@@ -64,7 +67,7 @@ class Ironware extends Foundry implements PoePolling
                 managementIp: IP::fromHexString($entry['snFdpCacheAddress'] ?? '', true)?->compressed(),
                 portId: NeighborParser::parseText($entry['snFdpCacheDevicePort'] ?? ''),
             ))
-            ->filter(fn (?Neighbor $neighbor) => $neighbor !== null && $neighbor->sysName !== '')
+            ->filter(fn (?Neighbor $neighbor): bool => $neighbor instanceof Neighbor && $neighbor->sysName !== '')
             ->values();
     }
 
@@ -75,7 +78,7 @@ class Ironware extends Foundry implements PoePolling
         $this->rewriteHardware();
     }
 
-    private function rewriteHardware()
+    private function rewriteHardware(): void
     {
         $rewrite_ironware_hardware = [
             'snFIWGSwitch' => 'Stackable FastIron workgroup',
@@ -689,6 +692,17 @@ class Ironware extends Foundry implements PoePolling
     /**
      * @return Collection<int, PortPoe>
      */
+    public function discoverPoe(): Collection
+    {
+        return $this->pollPoe()->map(fn (PortPoe $poe, int|string $ifIndex) => $poe->fill([
+            'port_id' => PortCache::getIdFromIfIndex($ifIndex, $this->getDevice()),
+            'poe_index' => (string) $ifIndex,
+        ]))->values();
+    }
+
+    /**
+     * @return Collection<int|string, PortPoe>
+     */
     public function pollPoe(): Collection
     {
         $supplies = SnmpQuery::walk([
@@ -697,23 +711,27 @@ class Ironware extends Foundry implements PoePolling
             'FOUNDRY-POE-MIB::snAgentPoePortConsumed',
         ])->throwIfConnectionError()->valuesByIndex();
 
-        $power = new Collection;
-        foreach ($supplies as $ifIndex => $supply) {
-            $port_id = PortCache::getIdFromIfIndex($ifIndex, $this->getDevice());
-            if ($port_id) {
-                $power->push(new PortPoe([
-                    'port_id' => $port_id,
-                    'available' => isset($supply['FOUNDRY-POE-MIB::snAgentPoePortWattage']) ? $supply['FOUNDRY-POE-MIB::snAgentPoePortWattage'] / 1000 : null,
-                    'consumption' => isset($supply['FOUNDRY-POE-MIB::snAgentPoePortConsumed']) ? $supply['FOUNDRY-POE-MIB::snAgentPoePortConsumed'] / 1000 : null,
-                    'enabled' => match ((string) ($supply['FOUNDRY-POE-MIB::snAgentPoePortControl'] ?? '')) {
-                        '2' => false,
-                        '3', '4' => true,
-                        default => null,
-                    },
-                ]));
-            }
-        }
+        return collect($supplies)->map(fn (array $supply): PortPoe => new PortPoe([
+            'available' => isset($supply['FOUNDRY-POE-MIB::snAgentPoePortWattage']) ? $supply['FOUNDRY-POE-MIB::snAgentPoePortWattage'] / 1000 : null,
+            'consumption' => isset($supply['FOUNDRY-POE-MIB::snAgentPoePortConsumed']) ? $supply['FOUNDRY-POE-MIB::snAgentPoePortConsumed'] / 1000 : null,
+            'enabled' => match ((string) ($supply['FOUNDRY-POE-MIB::snAgentPoePortControl'] ?? '')) {
+                '2' => false,
+                '3', '4' => true,
+                default => null,
+            },
+        ]));
+    }
 
-        return $power;
+    public function discoverTransceivers(): Collection
+    {
+         return SnmpQuery::walk('FOUNDRY-SN-SWITCH-GROUP-MIB::snIfMediaInfoTable')->throwIfConnectionError()->mapTable(fn ($entry, $ifIndex): Transceiver => new Transceiver([
+             'port_id' => (int) PortCache::getIdFromIfIndex($ifIndex, $this->getDevice()),
+             'entity_physical_index' => $ifIndex,
+             'index' => $ifIndex,
+             'type' => preg_replace('/^Type\s*:\s*/', '', $entry['FOUNDRY-SN-SWITCH-GROUP-MIB::snIfMediaType'] ?? ''), // remove `Type` prefix
+             'serial' => $entry['FOUNDRY-SN-SWITCH-GROUP-MIB::snIfMediaSerialNumber'] ?? null,
+             'model' => $entry['FOUNDRY-SN-SWITCH-GROUP-MIB::snIfMediaPartNumber'] ?? null,
+             'revision' => $entry['FOUNDRY-SN-SWITCH-GROUP-MIB::snIfMediaVersion'] ?? null,
+         ]));
     }
 }

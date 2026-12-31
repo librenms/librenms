@@ -110,7 +110,7 @@ class ComposerHelper
             $packages[] = "$package:$version";
         }
 
-        if (empty($packages)) {
+        if ($packages === []) {
             return 0;
         }
 
@@ -209,8 +209,8 @@ class ComposerHelper
                 'VAPID_PUBLIC_KEY' => $vapid['publicKey'],
                 'VAPID_PRIVATE_KEY' => $vapid['privateKey'],
             ]);
-        } catch (FileWriteFailedException $exception) {
-            echo $exception->getMessage() . PHP_EOL;
+        } catch (FileWriteFailedException $fileWriteFailedException) {
+            echo $fileWriteFailedException->getMessage() . PHP_EOL;
         }
     }
 
@@ -244,7 +244,6 @@ class ComposerHelper
     /**
      * @param  string[]  $command
      * @param  array<string, string|int|float>  $env
-     * @return int
      */
     private static function execComposerCommand(array $command, array $env = []): int
     {

@@ -19,7 +19,7 @@ class AlertTransportGroupController extends Controller
         return response()->json([
             'id' => $alertTransportGroup->transport_group_id,
             'name' => $alertTransportGroup->transport_group_name,
-            'members' => $alertTransportGroup->transports()->get()->map(fn (AlertTransport $transport) => [
+            'members' => $alertTransportGroup->transports()->get()->map(fn (AlertTransport $transport): array => [
                 'id' => $transport->transport_id,
                 'text' => ucfirst((string) $transport->transport_type) . ': ' . $transport->transport_name,
             ]),

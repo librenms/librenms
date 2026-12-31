@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * TemplateField.php
  *
@@ -36,9 +38,8 @@ class TemplateField extends YamlDiscoveryField
 {
     /**
      * @param  array<string, mixed>  $yaml
-     * @param  array<int|string, mixed>  $data
      */
-    public function calculateValue(array $yaml, array $data, string $index, int $count): void
+    public function calculateValue(array $yaml, YamlSnmpData $data, string $index, int $count): void
     {
         $value = $yaml[$this->key] ?? $this->default;
 

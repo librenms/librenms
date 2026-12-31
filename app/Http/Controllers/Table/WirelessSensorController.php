@@ -41,6 +41,9 @@ class WirelessSensorController extends TableController
     /** @use SensorTrait<WirelessSensor> */
     use SensorTrait;
 
+    /**
+     * @return array<string, \Illuminate\Validation\Rules\In>
+     */
     protected function rules(): array
     {
         return [

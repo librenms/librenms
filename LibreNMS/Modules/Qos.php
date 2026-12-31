@@ -49,6 +49,9 @@ class Qos implements Module
         return [];
     }
 
+    /**
+     * @return PollingMethodType[]
+     */
     public function pollingMethods(Device $device): array
     {
         return [PollingMethodType::Snmp];
@@ -62,8 +65,6 @@ class Qos implements Module
     /**
      * Discover this module. Heavier processes can be run here
      * Run infrequently (default 4 times a day)
-     *
-     * @param  OS  $os
      */
     public function discover(OS $os): void
     {
@@ -84,8 +85,6 @@ class Qos implements Module
      * Poll data for this module and update the DB / RRD.
      * Try to keep this efficient and only run if discovery has indicated there is a reason to run.
      * Run frequently (default every 5 minutes)
-     *
-     * @param  OS  $os
      */
     public function poll(OS $os, DataStorageInterface $datastore): void
     {

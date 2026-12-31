@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * ComponentTest.php
  *
@@ -41,7 +43,7 @@ final class ComponentTest extends DBTestCase
     public function testDeleteComponent(): void
     {
         $target = \App\Models\Component::factory()->create(); /** @var \App\Models\Component $target */
-        $this->assertTrue(\App\Models\Component::where('id', $target->id)->exists(), 'Failed to create component, this shouldn\'t happen');
+        $this->assertTrue(\App\Models\Component::where('id', $target->id)->exists(), "Failed to create component, this shouldn't happen");
 
         $component = new Component();
         $component->deleteComponent($target->id);
@@ -185,8 +187,8 @@ final class ComponentTest extends DBTestCase
         $this->assertEquals($type, $fromDb->type);
 
         $log = $fromDb->logs->first();
-        $this->assertEquals($log->status, 0);
-        $this->assertEquals($log->message, 'Component Created');
+        $this->assertEquals(0, $log->status);
+        $this->assertEquals('Component Created', $log->message);
     }
 
     public function testGetComponentStatusLog(): void
@@ -210,7 +212,7 @@ final class ComponentTest extends DBTestCase
     {
         $collection = $target instanceof \App\Models\Component ? collect([$target]) : $target;
 
-        return $collection->groupBy('device_id')->map(fn ($group) => $group->keyBy('id')->map(function ($model) {
+        return $collection->groupBy('device_id')->map(fn ($group) => $group->keyBy('id')->map(function ($model): array {
             $base = ['type' => null, 'label' => null, 'status' => 0, 'ignore' => 0, 'disabled' => 0, 'error' => null];
             $merge = $model->toArray();
             unset($merge['device_id'], $merge['id']);

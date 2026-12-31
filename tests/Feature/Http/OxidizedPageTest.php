@@ -1,11 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Facades\LibrenmsConfig;
 use App\Models\Device;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use LibreNMS\Tests\TestCase;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -46,12 +49,12 @@ final class OxidizedPageTest extends TestCase
             ->assertSee('visible.example.com')
             ->assertDontSee('hidden.example.com')
             ->assertDontSee('unknown.example.com')
-            ->assertViewHas('nodes', fn ($nodes) => $nodes->count() === 1 && $nodes[0]['device']->is($visible));
+            ->assertViewHas('nodes', fn ($nodes): bool => $nodes->count() === 1 && $nodes[0]['device']->is($visible));
     }
 
     public function testPageShowsUnreachableOxidized(): void
     {
-        Http::fake(['oxidized.test/*' => fn () => throw new \Illuminate\Http\Client\ConnectionException('down')]);
+        Http::fake(['oxidized.test/*' => fn (): never => throw new ConnectionException('down')]);
 
         $this->actingAs($this->admin())
             ->get(route('oxidized'))
@@ -83,7 +86,7 @@ final class OxidizedPageTest extends TestCase
                 ['name' => 'core/other', 'url' => null],
             ]]);
 
-        Http::assertSent(fn ($request) => $request['search_in_conf_textbox'] === 'password');
+        Http::assertSent(fn ($request): bool => $request['search_in_conf_textbox'] === 'password');
     }
 
     public function testSearchRequiresPermission(): void
@@ -109,7 +112,7 @@ final class OxidizedPageTest extends TestCase
         $this->actingAs($this->admin())->postJson(route('oxidized.reload'))
             ->assertOk()
             ->assertExactJson(['message' => 'Oxidized node list was reloaded']);
-        Http::assertSent(fn ($request) => str_ends_with($request->url(), '/reload.json'));
+        Http::assertSent(fn ($request): bool => str_ends_with($request->url(), '/reload.json'));
     }
 
     #[TestWith([200, true])]
@@ -156,7 +159,7 @@ final class OxidizedPageTest extends TestCase
 
         $this->actingAs($this->admin())->get(route('oxidized'))
             ->assertOk()
-            ->assertViewHas('nodes', fn ($nodes) => $nodes->pluck('time')->all() === ['', '', '2026-11-01 04:00:00 CST', 'never']);
+            ->assertViewHas('nodes', fn ($nodes): bool => $nodes->pluck('time')->all() === ['', '', '2026-11-01 04:00:00 CST', 'never']);
 
         Http::assertSentCount(1);
     }
@@ -195,7 +198,7 @@ final class OxidizedPageTest extends TestCase
     {
         LibrenmsConfig::set('oxidized.reload_nodes', true);
         Http::preventStrayRequests();
-        Http::fake(['oxidized.test/reload.json' => fn () => throw new \Illuminate\Http\Client\ConnectionException('down')]);
+        Http::fake(['oxidized.test/reload.json' => fn (): never => throw new ConnectionException('down')]);
 
         $this->actingAs($this->admin())->postJson(route('oxidized.reload'))
             ->assertStatus(503)

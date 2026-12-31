@@ -1,8 +1,9 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature;
 
-use App\Actions\Device\BuildPollingMethodCandidates;
 use App\Actions\Device\DiscoverPollingMethod;
 use App\Facades\LibrenmsConfig;
 use App\Models\Device;
@@ -14,6 +15,7 @@ use LibreNMS\Data\Source\Snmp\SnmpBackendInterface;
 use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Enum\SecretType;
 use LibreNMS\Polling\Method\Config\SnmpConfig;
+use LibreNMS\Polling\Method\Methods\IpmiPollingMethod;
 use LibreNMS\Tests\DBTestCase;
 use Mockery;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -105,7 +107,7 @@ final class DiscoverPollingMethodTest extends DBTestCase
     {
         $deviceMethod = new DevicePollingMethod(['method_type' => PollingMethodType::Ipmi, 'settings' => ['port' => 623]]);
 
-        $candidates = app(BuildPollingMethodCandidates::class)->execute(new Device, $deviceMethod);
+        $candidates = (new IpmiPollingMethod)->candidates(new Device, $deviceMethod);
 
         $this->assertCount(1, $candidates);
         $this->assertNotSame($deviceMethod, $candidates[0], 'a copy, the method is not changed');
@@ -119,7 +121,7 @@ final class DiscoverPollingMethodTest extends DBTestCase
     private function fakeSnmp(array &$probed, callable $replies): void
     {
         $backend = Mockery::mock(SnmpBackendInterface::class);
-        $backend->shouldReceive('get')->andReturnUsing(function ($target, $oids, SnmpConfig $config) use (&$probed, $replies) {
+        $backend->shouldReceive('get')->andReturnUsing(function ($target, $oids, SnmpConfig $config) use (&$probed, $replies): RawSnmpResponse {
             $probed[] = [$config->version, $config->community];
 
             return $replies($config)

@@ -33,7 +33,10 @@ use LibreNMS\RRD\RrdDefinition;
 
 class Panos extends \LibreNMS\OS implements OSPolling
 {
-    private $validNetBufferMemory = [
+    /**
+     * @var string[]
+     */
+    private array $validNetBufferMemory = [
         'Packet Descriptors',
         'Packet Buffers',
     ];

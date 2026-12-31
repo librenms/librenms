@@ -17,7 +17,7 @@ class ValidateController extends Controller
         $validationGroups = new Validator()->getValidationGroups();
 
         $groups = collect($validationGroups)
-            ->map(fn (bool $enabled, string $group) => [
+            ->map(fn (bool $enabled, string $group): array => [
                 'group' => $group,
                 'enabled' => $enabled,
                 'name' => trans("validation.validations.groups.{$group}"),

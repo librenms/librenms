@@ -300,10 +300,9 @@ if ($out_phaseNum == '3') {
             $voltage
         );
     }
-}
 
-// Bypass voltage 3 Phase system
-if ($out_phaseNum == '3') {
+    // Bypass voltage 3 Phase system
+
     // Phase L1 (R)
     $bypass_voltage1_oid = '.1.3.6.1.4.1.935.1.1.1.8.4.2.0';
     $bypass_voltage1 = SnmpQuery::get($bypass_voltage1_oid)->value();
@@ -393,23 +392,12 @@ if ($out_phaseNum == '3') {
 // BATTERY Voltage
 // Set divisor and limit ranges 1 phase UPS systems
 if ($in_phaseNum == '1') {
-    $battery_voltage1_oid = '.1.3.6.1.2.1.33.1.2.5.0';
+    $battery_voltage1_oid = '.1.3.6.1.4.1.935.1.1.1.2.2.2.0';
     $battery_voltage1 = SnmpQuery::get($battery_voltage1_oid)->value();
-
-    if (is_numeric($battery_voltage1) && $battery_voltage1 > 0) {
-        $limit = null;
-        $warnlimit = null;
-        $lowlimit = null;
-        $lowwarnlimit = null;
-    } else {
-        $battery_voltage1_oid = '.1.3.6.1.4.1.935.1.1.1.2.2.2.0';
-        $battery_voltage1 = SnmpQuery::get($battery_voltage1_oid)->value();
-        $limit = $bat_1phase_limit;
-        $warnlimit = $bat_1phase_warnlimit;
-        $lowlimit = $bat_1phase_lowlimit;
-        $lowwarnlimit = $bat_1phase_lowwarnlimit;
-    }
-
+    $limit = $bat_1phase_limit;
+    $warnlimit = $bat_1phase_warnlimit;
+    $lowlimit = $bat_1phase_lowlimit;
+    $lowwarnlimit = $bat_1phase_lowwarnlimit;
     $divisor = $bat_1phase_divisor;
 }
 

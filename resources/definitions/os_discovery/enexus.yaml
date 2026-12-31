@@ -656,6 +656,24 @@ modules:
                     entPhysicalIndex: '100'
                     low_warn_limit: SP2-MIB::batteryTimeLeftMinorAlarmLevel
                     low_limit: SP2-MIB::batteryTimeLeftMajorAlarmLevel
+                # every row has the same index, the last test result replaces the earlier ones
+                -
+                    oid: SP2-MIB::batteryTestResultTable
+                    value: SP2-MIB::batteryTestResultDuration
+                    num_oid: '.1.3.6.1.4.1.12148.10.10.16.4.1.3{{ $noindex }}'
+                    descr: Battery Test Duration
+                    index: batteryTestResultDuration
+                    sensor_type: batteryTestDuration
+        percent:
+            data:
+                # every row has the same index, the last test result replaces the earlier ones
+                -
+                    oid: SP2-MIB::batteryTestResultTable
+                    value: SP2-MIB::batteryTestResultQuality
+                    num_oid: '.1.3.6.1.4.1.12148.10.10.16.4.1.5{{ $noindex }}'
+                    descr: Battery Test Quality
+                    index: batteryTestResultQuality
+                    sensor_type: batteryTestQuality
         load:
             data:
                 -

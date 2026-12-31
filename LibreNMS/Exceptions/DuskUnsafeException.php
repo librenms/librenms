@@ -39,7 +39,7 @@ class DuskUnsafeException extends \Exception implements UpgradeableException
      */
     public static function upgrade(Throwable $exception): ?static
     {
-        return $exception->getMessage() == 'It is unsafe to run Dusk in production.' ?
+        return $exception->getMessage() === 'It is unsafe to run Dusk in production.' ?
             new static($exception->getMessage(), $exception->getCode(), $exception) :
             null;
     }

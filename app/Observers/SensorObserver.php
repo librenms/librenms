@@ -9,9 +9,9 @@ use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\Enum\Severity;
 
-class SensorObserver
+readonly class SensorObserver
 {
-    private readonly bool $consoleOutputEnabled;
+    private bool $consoleOutputEnabled;
 
     public function __construct(Application $app)
     {
@@ -32,9 +32,6 @@ class SensorObserver
 
     /**
      * Handle the service "created" event.
-     *
-     * @param  Sensor  $sensor
-     * @return void
      */
     public function created(Sensor $sensor): void
     {
@@ -57,13 +54,6 @@ class SensorObserver
             self::calculateLimits($sensor);
             $sensor->sensor_custom = 'No';
         } elseif ($sensor->sensor_custom === 'No') {
-            if ($sensor->isDirty('sensor_oid')) {
-                // The new source may report values on a different scale.
-                self::calculateLimits($sensor);
-
-                return;
-            }
-
             // keep existing limits when discovery does not provide them
             $sensor->sensor_limit ??= $sensor->getOriginal('sensor_limit');
             $sensor->sensor_limit_warn ??= $sensor->getOriginal('sensor_limit_warn');

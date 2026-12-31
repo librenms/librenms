@@ -9,9 +9,9 @@ $name = 'php-fpm';
 try {
     // phpfpmsp is the original name and being kept for compatbility purposes... sp stood for single pool
     $extend_return = json_app_get($device, 'phpfpmsp');
-} catch (JsonAppParsingFailedException $e) {
+} catch (JsonAppParsingFailedException $jsonAppParsingFailedException) {
     // Legacy script, build compatible array
-    $phpfpm = $e->getOutput();
+    $phpfpm = $jsonAppParsingFailedException->getOutput();
 
     [$pool,$start_time,$start_since,$accepted_conn,$listen_queue,$max_listen_queue,$listen_queue_len,$idle_processes,
         $active_processes,$total_processes,$max_active_processes,$max_children_reached,$slow_requests] = explode("\n", (string) $phpfpm);
@@ -89,7 +89,7 @@ foreach ($extend_return['data']['pools'] as $pool => $pool_stats) {
 
         $metrics['pools___' . $pool . '___' . $stat] = $extend_return['data']['pools'][$pool][$stat_key];
 
-        if ($stat == 'accepted_conn' || $stat == 'slow_requests' || $stat == 'max_children_reached') {
+        if (in_array($stat, ['accepted_conn', 'slow_requests', 'max_children_reached'], true)) {
             $rrd_def = $counter_rrd_def;
         } else {
             $rrd_def = $gauge_rrd_def;
@@ -107,7 +107,7 @@ foreach ($var_mappings as $stat => $stat_key) {
 
     $metrics['totals_' . $stat] = $extend_return['data']['totals'][$stat_key];
 
-    if ($stat == 'accepted_conn' || $stat == 'slow_requests' || $stat == 'max_children_reached') {
+    if (in_array($stat, ['accepted_conn', 'slow_requests', 'max_children_reached'], true)) {
         $rrd_def = $counter_rrd_def;
     } else {
         $rrd_def = $gauge_rrd_def;

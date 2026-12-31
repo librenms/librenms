@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 if (is_numeric($vars['id'])) {
     $data = dbFetchRow('SELECT * FROM bgpPeers WHERE bgpPeer_id = ?', [$vars['id']]);
 

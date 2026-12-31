@@ -2,7 +2,13 @@
 
 namespace LibreNMS\OS;
 
+use App\Models\Sensor;
+use App\Models\StateTranslation;
+use Illuminate\Support\Collection;
 use LibreNMS\Device\WirelessSensor;
+use LibreNMS\Discovery\DiscoversSensors;
+use LibreNMS\Enum\SensorType;
+use LibreNMS\Enum\Severity;
 use LibreNMS\Enum\WirelessSensorType;
 use LibreNMS\Interfaces\Discovery\OSDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessDistanceDiscovery;
@@ -11,6 +17,8 @@ use LibreNMS\Interfaces\Discovery\Sensors\WirelessPowerDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessQualityDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessRateDiscovery;
 use LibreNMS\OS;
+use LibreNMS\Ports\IfMibParser;
+use SnmpQuery;
 
 class AirosAfLtu extends OS implements
     OSDiscovery,
@@ -24,9 +32,9 @@ class AirosAfLtu extends OS implements
      * Discover wireless frequency.  This is in Hz. Type is frequency.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
-    public function discoverWirelessFrequency()
+    public function discoverWirelessFrequency(): array
     {
         $oid = '.1.3.6.1.4.1.41112.1.10.1.2.2.0'; //UBNT-AFLTU-MIB::afLTUFrequency.1
 
@@ -41,13 +49,13 @@ class AirosAfLtu extends OS implements
      *
      * @return array Sensors
      */
-    public function discoverWirelessDistance()
+    public function discoverWirelessDistance(): array
     {
         $oids = snmpwalk_cache_oid($this->getDeviceArray(), 'afLTUStaRemoteDistance', [], 'UBNT-AFLTU-MIB', null, '-OteQUsb');
 
         foreach ($oids as $index => $entry) {
             return [
-                new WirelessSensor(WirelessSensorType::Distance, $this->getDeviceId(), '.1.3.6.1.4.1.41112.1.10.1.4.1.23.' . $index, 'airos-af-ltu', 1, 'Distance', $entry['afLTUStaRemoteDistance'], 1, 1000), //UBNT-AFLTU-MIB::afLTUStaRemoteDistance
+                new WirelessSensor(WirelessSensorType::Distance, $this->getDeviceId(), '.1.3.6.1.4.1.41112.1.10.1.4.1.23.' . $index, 'airos-af-ltu', 1, 'Distance', isset($entry['afLTUStaRemoteDistance']) ? $entry['afLTUStaRemoteDistance'] / 1000 : null, 1, 1000), //UBNT-AFLTU-MIB::afLTUStaRemoteDistance
             ];
         }
 
@@ -57,10 +65,8 @@ class AirosAfLtu extends OS implements
     /**
      * Discover wireless tx or rx power. This is in dBm. Type is power.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
-     *
-     * @return array
      */
-    public function discoverWirelessPower()
+    public function discoverWirelessPower(): array
     {
         $sensors = [];
 
@@ -88,9 +94,9 @@ class AirosAfLtu extends OS implements
      * Discover wireless quality. This is a percent. Type is quality.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
-    public function discoverWirelessQuality()
+    public function discoverWirelessQuality(): array
     {
         $sensors = [];
 
@@ -110,9 +116,9 @@ class AirosAfLtu extends OS implements
      * Discover wireless rate. This is in bps. Type is rate.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array
+     * @return WirelessSensor[]
      */
-    public function discoverWirelessRate()
+    public function discoverWirelessRate(): array
     {
         $sensors = [];
 
@@ -120,11 +126,101 @@ class AirosAfLtu extends OS implements
         $oids = snmpwalk_cache_oid($this->getDeviceArray(), 'afLTUStaRxCapacity', $oids, 'UBNT-AFLTU-MIB', null, '-OteQUsb');
 
         foreach ($oids as $index => $entry) {
-            $sensors[] = new WirelessSensor(WirelessSensorType::Rate, $this->getDeviceId(), '.1.3.6.1.4.1.41112.1.10.1.4.1.3.' . $index, 'airos-af-ltu-tx', 1, 'TX Rate', $entry['afLTUStaTxCapacity'], 1000); //UBNT-AFLTU-MIB::afLTUStaTxCapacity
-            $sensors[] = new WirelessSensor(WirelessSensorType::Rate, $this->getDeviceId(), '.1.3.6.1.4.1.41112.1.10.1.4.1.4.' . $index, 'airos-af-ltu-rx', 1, 'RX Rate', $entry['afLTUStaRxCapacity'], 1000); //UBNT-AFLTU-MIB::afLTUStaRxCapacity
+            $sensors[] = new WirelessSensor(WirelessSensorType::Rate, $this->getDeviceId(), '.1.3.6.1.4.1.41112.1.10.1.4.1.3.' . $index, 'airos-af-ltu-tx', 1, 'TX Rate', isset($entry['afLTUStaTxCapacity']) ? $entry['afLTUStaTxCapacity'] * 1000 : null, 1000); //UBNT-AFLTU-MIB::afLTUStaTxCapacity
+            $sensors[] = new WirelessSensor(WirelessSensorType::Rate, $this->getDeviceId(), '.1.3.6.1.4.1.41112.1.10.1.4.1.4.' . $index, 'airos-af-ltu-rx', 1, 'RX Rate', isset($entry['afLTUStaRxCapacity']) ? $entry['afLTUStaRxCapacity'] * 1000 : null, 1000); //UBNT-AFLTU-MIB::afLTUStaRxCapacity
             break;
         }
 
         return $sensors;
+    }
+
+    /**
+     * In PHP because only the first connected station is used, like for the wireless sensors.
+     *
+     * @return Collection<int, Sensor>
+     */
+    #[DiscoversSensors('modulation-rates', SensorType::State)]
+    protected function discoverModulationRateSensors(): Collection
+    {
+        $sensors = new Collection;
+        $stations = SnmpQuery::numericIndex()->walk([
+            'UBNT-AFLTU-MIB::afLTUStaTxRate',
+            'UBNT-AFLTU-MIB::afLTUStaRxRate',
+        ])->throwIfConnectionError()->valuesByIndex();
+
+        $index = array_key_first($stations);
+        if ($index === null) {
+            return $sensors;
+        }
+
+        $station = $stations[$index];
+
+        if (isset($station['UBNT-AFLTU-MIB::afLTUStaTxRate'])) {
+            $sensors->push(new Sensor([
+                'sensor_class' => 'state',
+                'sensor_oid' => ".1.3.6.1.4.1.41112.1.10.1.4.1.1.$index",
+                'sensor_index' => 1,
+                'sensor_type' => 'afLTUStaTxRate',
+                'sensor_descr' => 'TX Modulation Rate',
+                'sensor_current' => $station['UBNT-AFLTU-MIB::afLTUStaTxRate'],
+            ])->withStates([
+                StateTranslation::define('1X (QPSK+SFBC)', 1, Severity::Error),
+                StateTranslation::define('2X (QPSK)', 2, Severity::Error),
+                StateTranslation::define('4X (16QAM)', 4, Severity::Warning),
+                StateTranslation::define('6X (64QAM)', 6, Severity::Warning),
+                StateTranslation::define('8X (256QAM)', 8, Severity::Ok),
+                StateTranslation::define('10X (1024QAM)', 10, Severity::Ok),
+                StateTranslation::define('12X (4096QAM)', 12, Severity::Ok),
+            ]));
+        }
+
+        if (isset($station['UBNT-AFLTU-MIB::afLTUStaRxRate'])) {
+            $sensors->push(new Sensor([
+                'sensor_class' => 'state',
+                'sensor_oid' => ".1.3.6.1.4.1.41112.1.10.1.4.1.2.$index",
+                'sensor_index' => 2,
+                'sensor_type' => 'afLTUStaRxRate',
+                'sensor_descr' => 'RX Modulation Rate',
+                'sensor_current' => $station['UBNT-AFLTU-MIB::afLTUStaRxRate'],
+            ])->withStates([
+                StateTranslation::define('1X (QPSK+SFBC)', 1, Severity::Error),
+                StateTranslation::define('2X (QPSK)', 2, Severity::Error),
+                StateTranslation::define('4X (16QAM)', 4, Severity::Warning),
+                StateTranslation::define('6X (64QAM)', 6, Severity::Warning),
+                StateTranslation::define('8X (256QAM)', 8, Severity::Ok),
+                StateTranslation::define('10X (1024QAM)', 10, Severity::Ok),
+                StateTranslation::define('12X (4096QAM)', 12, Severity::Ok),
+            ]));
+        }
+
+        return $sensors;
+    }
+
+    protected function modifyPortData(array $rows): array
+    {
+        $oids = ['UBNT-AFLTU-MIB::afLTUethConnected.0'];
+        if ($this->getDevice()->polling()->snmp()->version !== 'v1') {
+            $oids[] = 'UBNT-AFLTU-MIB::afLTUethRxBytes.0';
+            $oids[] = 'UBNT-AFLTU-MIB::afLTUethTxBytes.0';
+        }
+        $ethernet = SnmpQuery::enumStrings()->get($oids)->throwIfConnectionError()->valuesByIndex()[0] ?? [];
+        foreach ($rows as $index => $row) {
+            if (($row['ifDescr'] ?? '') !== 'eth0') {
+                continue;
+            }
+            if (! isset($ethernet['UBNT-AFLTU-MIB::afLTUethConnected'])) {
+                unset($rows[$index]);
+                continue;
+            }
+            $rows[$index] = [
+                'ifOperStatus' => $ethernet['UBNT-AFLTU-MIB::afLTUethConnected'] === 'connected' ? 'up' : 'down',
+                'ifHighSpeed' => 1000,
+            ] + IfMibParser::map($ethernet, [
+                'ifHCInOctets' => 'UBNT-AFLTU-MIB::afLTUethRxBytes', 'ifHCOutOctets' => 'UBNT-AFLTU-MIB::afLTUethTxBytes',
+            ]) + $row;
+            break;
+        }
+
+        return $rows;
     }
 }

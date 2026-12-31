@@ -58,8 +58,9 @@
      *     'visible_if'  => string|null,   // Alpine x-show expression
      *     'fixed_if'    => string|null,   // Alpine expression, a select then shows fixed_text disabled
      *     'fixed_text'  => string|null,
-     *     'min'         => int|null,
-     *     'max'         => int|null,
+     *     'min'         => int|float|null,
+     *     'max'         => int|float|null,
+     *     'step'        => string|null,
      *     'placeholder' => string|null,
      *     'required'    => bool,
      *   ]
@@ -92,6 +93,7 @@
             'fixed_text'  => $config['fixed_text'] ?? null,
             'min'         => $config['min'] ?? null,
             'max'         => $config['max'] ?? null,
+            'step'        => $config['step'] ?? null,
             'placeholder' => $config['placeholder'] ?? null,
             'default'     => $config['default'] ?? null,
             'default_option' => $config['default_option'] ?? null,
@@ -222,6 +224,7 @@
                    @if(filled($field['placeholder'])) placeholder="{{ __($field['placeholder']) }}" @endif
                    @if($field['required']) required @endif
                    @isset($field['min']) min="{{ $field['min'] }}" @endisset
+                   @isset($field['step']) step="{{ $field['step'] }}" @endisset
                    @isset($field['max']) max="{{ $field['max'] }}" @endisset>
 
         @else

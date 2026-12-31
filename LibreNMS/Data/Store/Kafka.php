@@ -13,10 +13,10 @@ use RdKafka\Producer;
 
 class Kafka extends BaseDatastore
 {
-    private $topicName = null;
+    private $topicName;
     private $kafkaFlushTimeout = 100;
-    private $excluded_groups = [];
-    private $excluded_measurement = [];
+    private array $excluded_groups = [];
+    private array $excluded_measurement = [];
 
     public function __construct(private ?Producer $client)
     {
@@ -132,10 +132,10 @@ class Kafka extends BaseDatastore
         return new Producer($conf);
     }
 
-    public function safeFlush()
+    public function safeFlush(): void
     {
         // check if client instance exists
-        if ($this->client === null) {
+        if (! $this->client instanceof Producer) {
             return;
         }
 
@@ -161,8 +161,8 @@ class Kafka extends BaseDatastore
                     error_log($error_msg);
                 }
             }
-        } catch (\Throwable $e) {
-            $error_msg = 'KAFKA: SafeFlush | failed with exception. Error: ' . $e->getMessage() . '. Trace: ' . $e->getTraceAsString();
+        } catch (\Throwable $throwable) {
+            $error_msg = 'KAFKA: SafeFlush | failed with exception. Error: ' . $throwable->getMessage() . '. Trace: ' . $throwable->getTraceAsString();
             error_log($error_msg);
         } finally {
             // Reset the client to null to avoid further operations
@@ -220,9 +220,9 @@ class Kafka extends BaseDatastore
             $stat = Measurement::start('write');
 
             // remove tags with empty values
-            $tags = array_filter($this->seriesTags($tags, $meta), fn ($value) => $value !== '' && $value !== null);
+            $tags = array_filter($this->seriesTags($tags, $meta), fn ($value): bool => $value !== '' && $value !== null);
 
-            if (empty($fields)) {
+            if ($fields === []) {
                 Log::warning('KAFKA: All fields empty, skipping update', [
                     'device_id' => $device_data->device_id,
                 ]);
@@ -264,11 +264,11 @@ class Kafka extends BaseDatastore
 
             // end
             $this->recordStatistic($stat->end());
-        } catch (\Throwable $e) {
+        } catch (\Throwable $throwable) {
             Log::error('KAFKA: Put failed with exception', [
                 'device_id' => $device_data->device_id,
-                'error' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
+                'error' => $throwable->getMessage(),
+                'trace' => $throwable->getTraceAsString(),
             ]);
         }
     }

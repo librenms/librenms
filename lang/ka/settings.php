@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'title' => 'მორგება',
     'readonly' => 'დააყენეთ config.php-ში, წაშალეთ config.php-დან გასააქტიურებლად.',
@@ -1407,8 +1409,8 @@ return [
             'mac-accounting' => [
                 'description' => 'MAC აღრიცხვა',
             ],
-            'cipsec-tunnels' => [
-                'description' => 'Cipsec გვირაბები',
+            'vpn-tunnels' => [
+                'description' => 'VPN გვირაბები',
             ],
             'cisco-ace-loadbalancer' => [
                 'description' => 'Cisco ACE დატვირთვის განმანაწილებელი',

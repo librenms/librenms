@@ -1,7 +1,9 @@
 os: pixos
 group: cisco
 text: 'Cisco PIX-OS'
-ifname: true
+ports:
+    label:
+        source: ifName
 type: firewall
 icon: cisco
 over:
@@ -14,7 +16,6 @@ poller_modules:
     cisco-remote-access-monitor: true
     slas: true
     cisco-ipsec-flow-monitor: true
-    cipsec-tunnels: true
     cisco-otv: true
     hr-mib: false
     ipmi: false

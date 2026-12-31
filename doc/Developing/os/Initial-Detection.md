@@ -65,14 +65,27 @@ discovery:
 `group`: it puts several operating systems into one group. For example,
 ios, nx-os, and iosxr are in the group `cisco`.
 
-`bad_ifXEntry`: a list of the models without ifXEntry support. LibreNMS
-then ignores ifXEntry on these models:
+`ports.ifXTable.broken_hardware`: a list of the models without ifXTable support.
+LibreNMS then ignores ifXTable on these models:
 
 ```yaml
- bad_ifXEntry:
-     - cisco1941
-     - cisco886Va
-     - cisco2811
+ ports:
+     ifXTable:
+         broken_hardware:
+             - cisco1941
+             - cisco886Va
+             - cisco2811
+```
+
+`ports.ifXTable.unsupported_columns`: ifXTable columns the OS does not support
+on any model. Only ports module version 2 reads it:
+
+```yaml
+ ports:
+     ifXTable:
+         unsupported_columns:
+             - ifHCInOctets
+             - ifHCOutOctets
 ```
 
 `mib_dir`: the OS name is included in the MIB search path by default (`mibs/<os>`).
@@ -81,6 +94,24 @@ the OS name (for example, `mib_dir: juniper`). Give only one directory. An array
 
 ```yaml
 mib_dir: juniper
+```
+
+`nvd`: maps the OS to an NVD CPE (`vendor:product`) so LibreNMS can look
+up known CVEs for a device's version. See
+[CVE Matching](../../Extensions/CVE-Matching.md) for the user-facing
+feature. Set it only when the OS corresponds to a product in the
+[NVD CPE dictionary](https://nvd.nist.gov/products/cpe/search); omit it
+otherwise and the OS is not scanned. `vendor` and `product` must match
+the CPE exactly. `part` is optional and defaults to `o` (operating
+system); use `a` for an application or `h` for hardware. Check the
+part NVD actually uses rather than assuming: NVD sometimes files a
+network OS under `a` (for example IP Infusion OcNOS is
+`cpe:2.3:a:ipinfusion:ocnos`), and the wrong part matches no records.
+
+```yaml
+nvd:
+    vendor: cisco
+    product: ios
 ```
 
 Do not set modules to `false` in the OS definition. That is what discovery is for.
@@ -150,6 +181,17 @@ collection, use `LibreNMS/OS/<os>.php`.
   enabled software features.
 - `serial` the main serial number of the device.
 
+##### ENTITY-MIB fallback
+
+If `version`, `serial` or `hardware` are empty and not defined in the OS
+discovery YAML, they are filled from the ENTITY-MIB chassis entry
+(`entPhysicalSoftwareRev`, `entPhysicalSerialNum`, `entPhysicalModelName`).
+This needs the `entity-physical` discovery module enabled.
+
+Only add these OIDs to your OS if the chassis values are wrong or need a
+regex. Override `discoverEntityMibOS()` in your OS class to change or
+disable the fallback.
+
 ##### Yaml based OS discovery
 
 - `sysDescr_regex` it applies one or more regular expressions to the
@@ -179,6 +221,50 @@ modules:
         version: ENTITY-MIB::entPhysicalSoftwareRev.1
         version_regex: '/V(?<version>.*)/'
 ```
+
+##### Shared discovery fragments
+
+Multiple OS discovery files can reuse common YAML definitions via top-level
+`include:` entries referencing fragments under
+`resources/definitions/os_discovery/shared/` (subdirectories are allowed, for
+example `cisco/hsrp` resolves to
+`resources/definitions/os_discovery/shared/cisco/hsrp.yaml`):
+
+```yaml
+include:
+    - power-ethernet-mib
+    - cisco/hsrp
+modules:
+    sensors:
+        temperature:
+            data:
+                -
+                    oid: ACME-SYSTEM-MIB::acmeTempTable
+                    value: ACME-SYSTEM-MIB::acmeTempValue
+                    num_oid: '.1.3.6.1.4.1.99999.1.1.{{ $index }}'
+                    descr: '{{ ACME-SYSTEM-MIB::acmeTempDescr }}'
+```
+
+Rules for shared fragments:
+
+- Only fragments in `resources/definitions/os_discovery/shared/` can be
+  included—other OS definitions cannot be included directly.
+- Includes are flat: fragments cannot contain `include:` entries.
+- Fragments are merged in listed order, followed by the OS file itself:
+  - `modules.os` keys merge key-by-key, with later fragments and the OS file
+    taking precedence.
+  - `data` lists (`sensors`, `processors`, `mempools`, `storage`, and
+    `sensors.additional_oids`) are concatenated (included first, OS-local
+    appended) with exact duplicates removed, and `additional_oids.oids` lists
+    are merged and deduplicated.
+  - Per-section sensor `options` apply only to items in the file where they are
+    defined and do not carry over to other files.
+  - Merging is additive only (no item-level patching or deletion). If an OS
+    only needs part of a fragment, split the fragment finer or keep that
+    section in the OS file.
+- An OS discovery file may omit `modules:` when `include:` provides all of its
+  YAML discovery. Set `mib_dir` in `resources/definitions/os_detection/<os>.yaml`
+  if any included fragment relies on vendor MIBs outside `mibs/`.
 
 ##### PHP based OS discovery
 

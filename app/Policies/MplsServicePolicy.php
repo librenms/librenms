@@ -34,14 +34,16 @@ class MplsServicePolicy
 
     /**
      * Determine whether the user can view the model.
+     *
+     * Without a model, whether the user can view the ones they can reach (used by list scopes).
      */
-    public function view(User $user, MplsService $mplsService): bool
+    public function view(User $user, ?MplsService $mplsService = null): bool
     {
         if ($this->hasGlobalPermission($user, 'viewAll')) {
             return true;
         }
 
         return $this->hasGlobalPermission($user, 'view', true)
-            && Permissions::canAccessDevice($mplsService->device_id, $user);
+            && (! $mplsService instanceof MplsService || Permissions::canAccessDevice($mplsService->device_id, $user));
     }
 }

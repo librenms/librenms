@@ -22,8 +22,8 @@ class GraphDataController extends Controller
 
         try {
             return response()->json($graph->getData());
-        } catch (GraphException $e) {
-            return response()->json(['message' => $e->getMessage()], $e->httpStatus());
+        } catch (GraphException $graphException) {
+            return response()->json(['message' => $graphException->getMessage()], $graphException->httpStatus());
         }
     }
 }

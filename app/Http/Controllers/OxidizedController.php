@@ -25,7 +25,7 @@ class OxidizedController extends Controller
             'reachable' => $nodeData !== null && $oxidized->lastError() === null,
             'nodes' => $nodes
                 ->filter(fn (array $node) => $devices->has($node['name'] ?? ''))
-                ->map(fn (array $node) => [
+                ->map(fn (array $node): array => [
                     'device' => $devices->get($node['name']),
                     'name' => $node['name'],
                     'status' => $node['status'] ?? '',
@@ -51,11 +51,11 @@ class OxidizedController extends Controller
         $devices = Device::hasAccess($request->user())
             ->whereIn('hostname', $nodeNames)->get()->keyBy('hostname');
         $knownHostnames = Device::whereIn('hostname', $nodeNames)->pluck('hostname')->flip();
-        $results = array_filter($results, fn (array $result) => ! $knownHostnames->has($result['node'] ?? '')
+        $results = array_filter($results, fn (array $result): bool => ! $knownHostnames->has($result['node'] ?? '')
             || $devices->has($result['node'] ?? ''));
 
         return response()->json([
-            'results' => array_map(function (array $result) use ($devices) {
+            'results' => array_map(function (array $result) use ($devices): array {
                 $device = $devices->get($result['node'] ?? '');
 
                 return $device

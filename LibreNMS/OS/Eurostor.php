@@ -4,8 +4,13 @@ namespace LibreNMS\OS;
 
 use App\Models\Device;
 use App\Models\EntPhysical;
+use App\Models\Sensor;
+use App\Models\StateTranslation;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
+use LibreNMS\Discovery\DiscoversSensors;
+use LibreNMS\Enum\SensorType;
+use LibreNMS\Enum\Severity;
 use LibreNMS\Interfaces\Discovery\OSDiscovery;
 use LibreNMS\OS;
 use LibreNMS\Util\StringHelpers;
@@ -102,19 +107,64 @@ class Eurostor extends OS implements OSDiscovery
     }
 
     /**
+     * The disks of up to 8 enclosures, grouped by the raid set they are a member of
+     *
+     * @return Collection<int, Sensor>
+     */
+    #[DiscoversSensors('disks', SensorType::State)]
+    protected function discoverDiskSensors(): Collection
+    {
+        $sensors = new Collection;
+        $raidSets = [];
+
+        foreach (SnmpQuery::walk('proware-SNMP-MIB::raidInfoTable')->table(1) as $raid) {
+            // enclosure and slot of the disks, like E1S1,E1S2,E2S1
+            foreach (explode(',', $raid['proware-SNMP-MIB::raidMemberDiskChannels'] ?? '') as $channel) {
+                $raidSets[$channel] ??= $raid['proware-SNMP-MIB::raidName'] ?? null;
+            }
+        }
+
+        for ($i = 1; $i <= 8; $i++) {
+            foreach (SnmpQuery::walk("proware-SNMP-MIB::hddEnclosure0{$i}InfoTable")->throwIfConnectionError()->table(1) as $slot => $disk) {
+                $sensors->push(new Sensor([
+                    'sensor_class' => SensorType::State->value,
+                    'sensor_oid' => ".1.3.6.1.4.1.14752.1.3.3.$i.4.1.8.$slot",
+                    'sensor_index' => "hddEnclosure0$i$slot",
+                    'sensor_type' => 'raidMember',
+                    'sensor_descr' => $disk["proware-SNMP-MIB::hddEnclosure0{$i}Desc"] ?? '',
+                    'sensor_current' => $this->diskState($disk["proware-SNMP-MIB::hddEnclosure0{$i}State"] ?? ''),
+                    'entPhysicalIndex' => "hddEnclosure0$i$slot",
+                    'group' => $raidSets["E{$i}S$slot"] ?? 'Non RAID member',
+                ])->withStates([
+                    StateTranslation::define('undefined', 0, Severity::Warning),
+                    StateTranslation::define('member', 1, Severity::Ok),
+                    StateTranslation::define('spare', 2, Severity::Unknown),
+                    StateTranslation::define('failed', 3, Severity::Error),
+                ]));
+            }
+        }
+
+        return $sensors;
+    }
+
+    /**
      * Disk states are polled as strings
      */
     public function pollSensors(EloquentCollection $sensors): array
     {
-        $states = ['RaidSet Member' => 1, 'Hot Spare' => 2, 'Failed' => 3];
         $values = parent::pollSensors($sensors);
 
-        foreach ($sensors->where('sensor_class', 'state') as $sensor) {
-            if (isset($values[$sensor->sensor_id], $states[$values[$sensor->sensor_id]])) {
-                $values[$sensor->sensor_id] = $states[$values[$sensor->sensor_id]];
+        foreach ($sensors->where('sensor_type', 'raidMember') as $sensor) {
+            if (isset($values[$sensor->sensor_id])) {
+                $values[$sensor->sensor_id] = $this->diskState($values[$sensor->sensor_id]);
             }
         }
 
         return $values;
+    }
+
+    private function diskState(string $state): int
+    {
+        return ['RaidSet Member' => 1, 'Hot Spare' => 2, 'Failed' => 3][$state] ?? 0;
     }
 }

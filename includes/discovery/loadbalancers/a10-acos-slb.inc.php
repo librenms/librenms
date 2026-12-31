@@ -56,7 +56,7 @@ if (! function_exists('acos_slb_walk_table')) {
      * Returns null if any walk failed, so callers can tell an incomplete read
      * apart from a table that is genuinely empty.
      */
-    function acos_slb_walk_table($device, $base, array $columns, $idField)
+    function acos_slb_walk_table($device, $base, array $columns, $idField): ?array
     {
         $idOid = $base . '.' . $columns[$idField];
         $idValues = acos_slb_walk_numeric($idOid);
@@ -288,7 +288,7 @@ $acosReadTypes = array_keys(array_filter([
 
 // Reconcile whenever at least one table was read, even if it is empty, so
 // removed SLB objects are cleared. Skip entirely when every walk failed.
-if (! empty($acosReadTypes)) {
+if ($acosReadTypes !== []) {
     $tblAcos = [];
 
     // ---- Virtual Servers (VIPs) ----

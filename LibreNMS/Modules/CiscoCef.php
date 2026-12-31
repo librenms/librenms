@@ -33,6 +33,8 @@ class CiscoCef implements Module
 
     /**
      * @inheritDoc
+     *
+     * @return PollingMethodType[]
      */
     public function pollingMethods(Device $device): array
     {
@@ -96,7 +98,7 @@ class CiscoCef implements Module
 
         $existing = $device->cefSwitching()
             ->get()
-            ->keyBy(fn (CefSwitching $cef) => $cef->getCompositeKey());
+            ->keyBy(fn (CefSwitching $cef): string => $cef->getCompositeKey());
 
         $models = collect();
         foreach ($cefs as $entity => $afis) {
@@ -187,14 +189,14 @@ class CiscoCef implements Module
      */
     public function dump(Device $device, string $type): ?array
     {
-        if ($type != 'discovery') {
+        if ($type !== 'discovery') {
             return null;
         }
 
         return [
             'cef_switching' => $device->cefSwitching()
                 ->get()
-                ->sort(fn (CefSwitching $a, CefSwitching $b) => $a->entPhysicalIndex <=> $b->entPhysicalIndex)
+                ->sort(fn (CefSwitching $a, CefSwitching $b): int => $a->entPhysicalIndex <=> $b->entPhysicalIndex)
                 ->values()
                 ->makeHidden(['cef_switching_id']),
         ];

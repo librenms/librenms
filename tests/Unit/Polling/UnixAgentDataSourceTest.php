@@ -1,9 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\Polling;
 
 use App\Models\Mempool;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use LibreNMS\Exceptions\DataSourceUnavailable;
 use LibreNMS\Polling\Method\DataSources\UnixAgentDataSource;
 use LibreNMS\Polling\Method\ProbeResult;
 use LibreNMS\Tests\TestCase;
@@ -70,7 +73,8 @@ final class UnixAgentDataSourceTest extends TestCase
             'timed_out' => true,
         ]));
 
-        $this->assertCount(0, $source->discoverPackages());
+        $this->expectException(DataSourceUnavailable::class);
+        $source->discoverPackages();
     }
 
     private function source(string $output): UnixAgentDataSource

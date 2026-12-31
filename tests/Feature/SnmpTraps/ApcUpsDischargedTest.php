@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * ApcUpsDischargedTest.php
  *
@@ -29,8 +31,6 @@ final class ApcUpsDischargedTest extends SnmpTrapTestCase
 {
     /**
      * Test ApcUpsDischarged handle
-     *
-     * @return void
      */
     public function testApcUpsDischarged(): void
     {

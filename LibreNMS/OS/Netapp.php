@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * Netapp.php
  *
@@ -26,24 +28,81 @@
 
 namespace LibreNMS\OS;
 
-use Illuminate\Database\Eloquent\Collection;
+use App\Models\Sensor;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Support\Collection;
+use LibreNMS\Discovery\DiscoversSensors;
+use LibreNMS\Enum\SensorType;
 use LibreNMS\OS;
+use SnmpQuery;
 
 class Netapp extends OS
 {
     /**
      * A shelf reports all its temperatures in one string, the second part of the index is the position
+     *
+     * @return Collection<int, Sensor>
      */
-    public function pollSensors(Collection $sensors): array
+    #[DiscoversSensors('shelf-temperature', SensorType::Temperature)]
+    protected function discoverShelfTemperatureSensors(): Collection
+    {
+        $sensors = new Collection;
+
+        $shelves = SnmpQuery::walk('NETAPP-MIB::enclTempSensorsCurrentTemp')->throwIfConnectionError()->pluck();
+        if ($shelves === []) {
+            return $sensors;
+        }
+
+        $limits = SnmpQuery::walk([
+            'NETAPP-MIB::enclTempSensorsUnderTempFailThr',
+            'NETAPP-MIB::enclTempSensorsUnderTempWarnThr',
+            'NETAPP-MIB::enclTempSensorsOverTempWarnThr',
+            'NETAPP-MIB::enclTempSensorsOverTempFailThr',
+        ])->table(1);
+
+        foreach ($shelves as $shelf => $temperatures) {
+            $shelfLimits = array_map($this->parseTemperatures(...), $limits[$shelf] ?? []);
+
+            foreach ($this->parseTemperatures($temperatures) as $position => $temperature) {
+                $sensors->push(new Sensor([
+                    'sensor_class' => SensorType::Temperature->value,
+                    'sensor_oid' => ".1.3.6.1.4.1.789.1.21.1.2.1.25.$shelf",
+                    'sensor_index' => "$shelf.$position",
+                    'sensor_type' => 'netapp',
+                    'sensor_descr' => 'Temp Sensor',
+                    'sensor_current' => $temperature,
+                    'sensor_limit_low' => $shelfLimits['NETAPP-MIB::enclTempSensorsUnderTempFailThr'][$position] ?? null,
+                    'sensor_limit_low_warn' => $shelfLimits['NETAPP-MIB::enclTempSensorsUnderTempWarnThr'][$position] ?? null,
+                    'sensor_limit_warn' => $shelfLimits['NETAPP-MIB::enclTempSensorsOverTempWarnThr'][$position] ?? null,
+                    'sensor_limit' => $shelfLimits['NETAPP-MIB::enclTempSensorsOverTempFailThr'][$position] ?? null,
+                ]));
+            }
+        }
+
+        return $sensors;
+    }
+
+    public function pollSensors(EloquentCollection $sensors): array
     {
         $values = parent::pollSensors($sensors);
 
-        foreach ($sensors->where('sensor_class', 'temperature') as $sensor) {
-            preg_match_all('/([0-9]+C)+/', (string) ($values[$sensor->sensor_id] ?? ''), $temperatures);
-            $position = explode('.', (string) $sensor->sensor_index)[1] ?? null;
-            $values[$sensor->sensor_id] = $temperatures[0][$position] ?? null;
+        foreach ($sensors->where('sensor_class', 'temperature')->where('sensor_type', 'netapp') as $sensor) {
+            [, $position] = explode('.', (string) $sensor->sensor_index);
+            $values[$sensor->sensor_id] = $this->parseTemperatures((string) ($values[$sensor->sensor_id] ?? ''))[$position] ?? null;
         }
 
-        return array_filter($values, fn ($value) => $value !== null);
+        return array_filter($values, fn ($value): bool => $value !== null);
+    }
+
+    /**
+     * The celsius values of a list like "24C (75F) ambient, 28C (82F)"
+     *
+     * @return list<int>
+     */
+    private function parseTemperatures(string $list): array
+    {
+        preg_match_all('/-?\d+(?=C)/', $list, $temperatures);
+
+        return array_map(intval(...), $temperatures[0]);
     }
 }

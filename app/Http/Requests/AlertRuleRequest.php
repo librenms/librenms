@@ -107,7 +107,7 @@ class AlertRuleRequest extends FormRequest
 
         // Convert checkbox values ('on' string) to boolean
         $this->merge(collect(['invert', 'recovery', 'mute', 'acknowledgement', 'invert_map', 'notify_per_entity', 'override_query'])
-            ->mapWithKeys(fn ($field) => [$field => match ($this->input($field)) {
+            ->mapWithKeys(fn ($field): array => [$field => match ($this->input($field)) {
                 'on', '1', 1, true => true,
                 default => false
             }])->all());

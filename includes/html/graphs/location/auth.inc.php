@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 $authorized_all = $auth; // guest auth (signed url, unauth graphs) covers all devices
 
 foreach (dbFetchRows('SELECT * FROM `devices`,`locations` WHERE location_id = ? && devices.location_id = locations.id', [$vars['id']]) as $device) {

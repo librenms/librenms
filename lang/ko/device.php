@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'all_devices' => '모든 장비',
     'attributes' => [

@@ -10,8 +10,6 @@ class MefInfoObserver
 {
     /**
      * Handle the MefInfo "created" event.
-     *
-     * @return void
      */
     public function created(MefInfo $mef): void
     {
@@ -20,8 +18,6 @@ class MefInfoObserver
 
     /**
      * Handle the MefInfo "deleted" event.
-     *
-     * @return void
      */
     public function deleted(MefInfo $mef): void
     {

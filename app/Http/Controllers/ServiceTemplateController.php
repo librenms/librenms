@@ -15,10 +15,8 @@ class ServiceTemplateController extends Controller
 {
     /**
      * Display a listing of the resource.
-     *
-     * @return \Illuminate\Http\Response|\Illuminate\View\View
      */
-    public function index()
+    public function index(): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
     {
         $this->authorize('viewAny', ServiceTemplate::class);
 
@@ -33,10 +31,8 @@ class ServiceTemplateController extends Controller
 
     /**
      * Show the form for creating a new resource.
-     *
-     * @return \Illuminate\Http\Response|\Illuminate\View\View
      */
-    public function create()
+    public function create(): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
     {
         $this->authorize('create', ServiceTemplate::class);
 
@@ -53,7 +49,6 @@ class ServiceTemplateController extends Controller
     /**
      * Store a newly created resource in storage.
      *
-     * @param  Request  $request
      * @return \Illuminate\Http\RedirectResponse|\Illuminate\Http\Response|\Illuminate\View\View
      */
     public function store(Request $request, ToastInterface $toast)
@@ -111,7 +106,6 @@ class ServiceTemplateController extends Controller
     /**
      * Display the specified resource.
      *
-     * @param  ServiceTemplate  $template
      * @return \Illuminate\Http\RedirectResponse|\Illuminate\Http\Response|\Illuminate\View\View
      */
     public function show(ServiceTemplate $template)
@@ -123,11 +117,8 @@ class ServiceTemplateController extends Controller
 
     /**
      * Show the form for editing the specified resource.
-     *
-     * @param  ServiceTemplate  $template
-     * @return \Illuminate\Http\Response|\Illuminate\View\View
      */
-    public function edit(ServiceTemplate $template)
+    public function edit(ServiceTemplate $template): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
     {
         $this->authorize('update', $template);
 
@@ -144,8 +135,6 @@ class ServiceTemplateController extends Controller
     /**
      * Update the specified resource in storage.
      *
-     * @param  Request  $request
-     * @param  ServiceTemplate  $template
      * @return \Illuminate\Http\RedirectResponse|\Illuminate\Http\Response|\Illuminate\View\View
      */
     public function update(Request $request, ServiceTemplate $template, ToastInterface $toast)
@@ -234,8 +223,6 @@ class ServiceTemplateController extends Controller
 
     /**
      * Apply specified Service Template to Device Groups.
-     *
-     * @param  ServiceTemplate  $template
      */
     private function applyDeviceGroups(ServiceTemplate $template): void
     {
@@ -262,8 +249,6 @@ class ServiceTemplateController extends Controller
 
     /**
      * Apply specified Service Template to Devices.
-     *
-     * @param  ServiceTemplate  $template
      */
     private function applyDevices(ServiceTemplate $template): void
     {
@@ -288,10 +273,8 @@ class ServiceTemplateController extends Controller
 
     /**
      * Apply all Service Templates.
-     *
-     * @return \Illuminate\Http\RedirectResponse|\Illuminate\Http\Response|\Illuminate\View\View
      */
-    public function applyAll()
+    public function applyAll(): \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
     {
         $this->authorize('service-template.update');
 
@@ -318,11 +301,8 @@ class ServiceTemplateController extends Controller
 
     /**
      * Apply specified Service Template.
-     *
-     * @param  ServiceTemplate  $template
-     * @return \Illuminate\Http\RedirectResponse|\Illuminate\Http\Response|\Illuminate\View\View
      */
-    public function apply(ServiceTemplate $template)
+    public function apply(ServiceTemplate $template): \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
     {
         $this->authorize('update', $template);
 
@@ -343,9 +323,6 @@ class ServiceTemplateController extends Controller
 
     /**
      * Apply specified Service Template to a device.
-     *
-     * @param  ServiceTemplate  $template
-     * @param  int  $device_id
      */
     private function applyDevice(ServiceTemplate $template, int $device_id): void
     {
@@ -400,11 +377,8 @@ class ServiceTemplateController extends Controller
 
     /**
      * Remove specified Service Template.
-     *
-     * @param  ServiceTemplate  $template
-     * @return \Illuminate\Http\RedirectResponse|\Illuminate\Http\Response|\Illuminate\View\View
      */
-    public function remove(ServiceTemplate $template)
+    public function remove(ServiceTemplate $template): \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
     {
         $this->authorize('update', $template);
 
@@ -417,11 +391,8 @@ class ServiceTemplateController extends Controller
 
     /**
      * Destroy the specified resource from storage.
-     *
-     * @param  ServiceTemplate  $template
-     * @return \Illuminate\Http\RedirectResponse|\Illuminate\Http\Response|\Illuminate\View\View
      */
-    public function destroy(ServiceTemplate $template)
+    public function destroy(ServiceTemplate $template): \Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response
     {
         $this->authorize('delete', $template);
 

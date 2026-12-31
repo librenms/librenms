@@ -2,8 +2,9 @@ os: gos
 type: security
 group: greenbone
 text: 'Greenbone OS'
-ifXmcbc: true
-ifname: true
+ports:
+    label:
+        source: ifName
 mib_dir: greenbone
 over:
     - { graph: device_processor, text: 'Processor Usage' }
