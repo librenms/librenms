@@ -217,7 +217,7 @@ trait PrinterMib
      * @param  int  $capacity  the normalized capacity
      * @return int|float|false the toner level as a percentage, false when unknown
      */
-    protected function getTonerLevel(?string $raw_value, int $capacity): int|float|false
+    private function getTonerLevel(?string $raw_value, int $capacity): int|float|false
     {
         // -3 means some toner is left
         if ($raw_value == '-3') {

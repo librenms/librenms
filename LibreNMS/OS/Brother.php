@@ -94,21 +94,6 @@ class Brother extends Shared\Printer implements OSDiscovery
         return $this->fillLevels(parent::pollPrinterSupplies($supplies), $levels ?? []);
     }
 
-    protected function getTonerLevel(?string $raw_value, int $capacity): int|float|false
-    {
-        if (Str::contains($this->getDevice()->hardware ?? '', 'MFC-L8850')) {
-            return parent::getTonerLevel($raw_value, $capacity);
-        }
-
-        return match ($raw_value) {
-            '0' => 100,
-            '1' => 5,
-            '2' => 0,
-            '3' => 1,
-            default => parent::getTonerLevel($raw_value, $capacity),
-        };
-    }
-
     /**
      * Printer-MIB only reports that some toner or ink remains (-3), the percentage is in brInfoMaintenance.
      * It is a list of records: code, 0x01, length and value. The life is in hundredths of a percent
