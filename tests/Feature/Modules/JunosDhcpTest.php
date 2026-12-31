@@ -11,6 +11,7 @@ use App\Facades\DeviceCache;
 use App\Graphs\Device\JunosDhcpGraph;
 use App\Graphs\GraphFactory;
 use App\Models\Device;
+use App\Models\DevicePollingMethod;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use LibreNMS\Data\Source\Snmp\SnmpBackendInterface;
 use LibreNMS\Data\Source\Snmp\SnmpQueryBuilder;
@@ -19,6 +20,7 @@ use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\OS;
 use LibreNMS\OS\Junos;
 use LibreNMS\Tests\DBTestCase;
+use LibreNMS\Tests\Mocks\SnmprecSnmpBackend;
 use Mockery;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -70,6 +72,18 @@ final class JunosDhcpTest extends DBTestCase
             ],
         ], $stored);
         $this->assertEqualsCanonicalizing(['junos_dhcpv4_server', 'junos_dhcpv6_server'], $this->graphs($os));
+    }
+
+    /** The DHCPv6 relay counters were not available in the test setup */
+    public function testReadsTheRecordingOfAnMx960(): void
+    {
+        $this->app->bind(SnmpBackendInterface::class, SnmprecSnmpBackend::class);
+        $os = $this->os('junos_mx960-dhcp-messages');
+
+        $stored = $this->storePoll($os);
+
+        $this->assertEqualsCanonicalizing(['junos_dhcpv4_server', 'junos_dhcpv6_server'], $this->graphs($os));
+        $this->assertEquals($this->poll($this->os(), self::MX960), $stored);
     }
 
     public function testDeviceWithoutDhcpGetsNoGraphs(): void
@@ -159,9 +173,10 @@ final class JunosDhcpTest extends DBTestCase
         $this->assertEqualsCanonicalizing($sent, array_keys(array_filter($series, fn (DataSeries $data): bool => $data->style->invert)));
     }
 
-    private function os(): Junos
+    private function os(string $hostname = 'junos'): Junos
     {
-        $device = Device::factory()->create(['os' => 'junos']);
+        $device = Device::factory()->create(['hostname' => $hostname, 'os' => 'junos']);
+        DevicePollingMethod::factory()->for($device)->create();
         DeviceCache::setPrimary($device->device_id);
         $deviceArray = DeviceCache::refresh($device->device_id)->toArray();
         $os = OS::make($deviceArray);
@@ -187,6 +202,12 @@ final class JunosDhcpTest extends DBTestCase
         $backend->shouldReceive('get')->andReturn(new SnmpResponse);
         $this->app->instance(SnmpBackendInterface::class, $backend);
 
+        return $this->storePoll($os);
+    }
+
+    /** @return array<string, array<string, string|null>> stored fields by measurement */
+    private function storePoll(Junos $os): array
+    {
         $stored = [];
         $datastore = Mockery::mock(DataStorageInterface::class);
         $datastore->shouldReceive('put')->andReturnUsing(function ($device, string $measurement, array $tags, array $fields) use (&$stored): void {
