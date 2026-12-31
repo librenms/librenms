@@ -528,3 +528,536 @@ modules:
                     index: 'voltage4Int.0'
                     high_limit: TERACOM-TCW241-MIB::voltage4max
                     low_limit: TERACOM-TCW241-MIB::voltage4min
+        temperature:
+            # the device adds the type of an attached probe to the description of the input
+            data:
+                -
+                    value: TERACOM-TCW220-MIB::s11Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.2.3.1.1.1.0'
+                    descr: TERACOM-TCW220-MIB::s1description.0
+                    index: TCW220s11Int
+                    divisor: 1000
+                    low_limit: TERACOM-TCW220-MIB::s11MINInt.0
+                    high_limit: TERACOM-TCW220-MIB::s11MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW220-MIB::s1description.0', op: not_contains, value: [':TST1', ':TSH2'] }
+                        - { oid: 'TERACOM-TCW220-MIB::temperatureUnit.0', op: '=', value: 1 } # fahrenheit
+                -
+                    value: TERACOM-TCW220-MIB::s11Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.2.3.1.1.1.0'
+                    descr: TERACOM-TCW220-MIB::s1description.0
+                    index: TCW220s11Int
+                    divisor: 1000
+                    user_func: fahrenheit_to_celsius
+                    low_limit: TERACOM-TCW220-MIB::s11MINInt.0
+                    high_limit: TERACOM-TCW220-MIB::s11MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW220-MIB::s1description.0', op: not_contains, value: [':TST1', ':TSH2'] }
+                        - { oid: 'TERACOM-TCW220-MIB::temperatureUnit.0', op: '!=', value: 1 } # fahrenheit
+                -
+                    value: TERACOM-TCW220-MIB::s21Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.2.3.1.2.1.0'
+                    descr: TERACOM-TCW220-MIB::s2description.0
+                    index: TCW220s21Int
+                    divisor: 1000
+                    low_limit: TERACOM-TCW220-MIB::s21MINInt.0
+                    high_limit: TERACOM-TCW220-MIB::s21MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW220-MIB::s2description.0', op: not_contains, value: [':TST1', ':TSH2'] }
+                        - { oid: 'TERACOM-TCW220-MIB::temperatureUnit.0', op: '=', value: 1 } # fahrenheit
+                -
+                    value: TERACOM-TCW220-MIB::s21Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.2.3.1.2.1.0'
+                    descr: TERACOM-TCW220-MIB::s2description.0
+                    index: TCW220s21Int
+                    divisor: 1000
+                    user_func: fahrenheit_to_celsius
+                    low_limit: TERACOM-TCW220-MIB::s21MINInt.0
+                    high_limit: TERACOM-TCW220-MIB::s21MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW220-MIB::s2description.0', op: not_contains, value: [':TST1', ':TSH2'] }
+                        - { oid: 'TERACOM-TCW220-MIB::temperatureUnit.0', op: '!=', value: 1 } # fahrenheit
+                -
+                    value: TERACOM-TCW220-MIB::s31Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.2.3.1.3.1.0'
+                    descr: TERACOM-TCW220-MIB::s3description.0
+                    index: TCW220s31Int
+                    divisor: 1000
+                    low_limit: TERACOM-TCW220-MIB::s31MINInt.0
+                    high_limit: TERACOM-TCW220-MIB::s31MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW220-MIB::s3description.0', op: not_contains, value: [':TST1', ':TSH2'] }
+                        - { oid: 'TERACOM-TCW220-MIB::temperatureUnit.0', op: '=', value: 1 } # fahrenheit
+                -
+                    value: TERACOM-TCW220-MIB::s31Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.2.3.1.3.1.0'
+                    descr: TERACOM-TCW220-MIB::s3description.0
+                    index: TCW220s31Int
+                    divisor: 1000
+                    user_func: fahrenheit_to_celsius
+                    low_limit: TERACOM-TCW220-MIB::s31MINInt.0
+                    high_limit: TERACOM-TCW220-MIB::s31MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW220-MIB::s3description.0', op: not_contains, value: [':TST1', ':TSH2'] }
+                        - { oid: 'TERACOM-TCW220-MIB::temperatureUnit.0', op: '!=', value: 1 } # fahrenheit
+                -
+                    value: TERACOM-TCW220-MIB::s41Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.2.3.1.4.1.0'
+                    descr: TERACOM-TCW220-MIB::s4description.0
+                    index: TCW220s41Int
+                    divisor: 1000
+                    low_limit: TERACOM-TCW220-MIB::s41MINInt.0
+                    high_limit: TERACOM-TCW220-MIB::s41MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW220-MIB::s4description.0', op: not_contains, value: [':TST1', ':TSH2'] }
+                        - { oid: 'TERACOM-TCW220-MIB::temperatureUnit.0', op: '=', value: 1 } # fahrenheit
+                -
+                    value: TERACOM-TCW220-MIB::s41Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.2.3.1.4.1.0'
+                    descr: TERACOM-TCW220-MIB::s4description.0
+                    index: TCW220s41Int
+                    divisor: 1000
+                    user_func: fahrenheit_to_celsius
+                    low_limit: TERACOM-TCW220-MIB::s41MINInt.0
+                    high_limit: TERACOM-TCW220-MIB::s41MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW220-MIB::s4description.0', op: not_contains, value: [':TST1', ':TSH2'] }
+                        - { oid: 'TERACOM-TCW220-MIB::temperatureUnit.0', op: '!=', value: 1 } # fahrenheit
+                -
+                    value: TERACOM-TCW220-MIB::s51Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.2.3.1.5.1.0'
+                    descr: TERACOM-TCW220-MIB::s5description.0
+                    index: TCW220s51Int
+                    divisor: 1000
+                    low_limit: TERACOM-TCW220-MIB::s51MINInt.0
+                    high_limit: TERACOM-TCW220-MIB::s51MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW220-MIB::s5description.0', op: not_contains, value: [':TST1', ':TSH2'] }
+                        - { oid: 'TERACOM-TCW220-MIB::temperatureUnit.0', op: '=', value: 1 } # fahrenheit
+                -
+                    value: TERACOM-TCW220-MIB::s51Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.2.3.1.5.1.0'
+                    descr: TERACOM-TCW220-MIB::s5description.0
+                    index: TCW220s51Int
+                    divisor: 1000
+                    user_func: fahrenheit_to_celsius
+                    low_limit: TERACOM-TCW220-MIB::s51MINInt.0
+                    high_limit: TERACOM-TCW220-MIB::s51MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW220-MIB::s5description.0', op: not_contains, value: [':TST1', ':TSH2'] }
+                        - { oid: 'TERACOM-TCW220-MIB::temperatureUnit.0', op: '!=', value: 1 } # fahrenheit
+                -
+                    value: TERACOM-TCW220-MIB::s61Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.2.3.1.6.1.0'
+                    descr: TERACOM-TCW220-MIB::s6description.0
+                    index: TCW220s61Int
+                    divisor: 1000
+                    low_limit: TERACOM-TCW220-MIB::s61MINInt.0
+                    high_limit: TERACOM-TCW220-MIB::s61MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW220-MIB::s6description.0', op: not_contains, value: [':TST1', ':TSH2'] }
+                        - { oid: 'TERACOM-TCW220-MIB::temperatureUnit.0', op: '=', value: 1 } # fahrenheit
+                -
+                    value: TERACOM-TCW220-MIB::s61Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.2.3.1.6.1.0'
+                    descr: TERACOM-TCW220-MIB::s6description.0
+                    index: TCW220s61Int
+                    divisor: 1000
+                    user_func: fahrenheit_to_celsius
+                    low_limit: TERACOM-TCW220-MIB::s61MINInt.0
+                    high_limit: TERACOM-TCW220-MIB::s61MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW220-MIB::s6description.0', op: not_contains, value: [':TST1', ':TSH2'] }
+                        - { oid: 'TERACOM-TCW220-MIB::temperatureUnit.0', op: '!=', value: 1 } # fahrenheit
+                -
+                    value: TERACOM-TCW220-MIB::s71Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.2.3.1.7.1.0'
+                    descr: TERACOM-TCW220-MIB::s7description.0
+                    index: TCW220s71Int
+                    divisor: 1000
+                    low_limit: TERACOM-TCW220-MIB::s71MINInt.0
+                    high_limit: TERACOM-TCW220-MIB::s71MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW220-MIB::s7description.0', op: not_contains, value: [':TST1', ':TSH2'] }
+                        - { oid: 'TERACOM-TCW220-MIB::temperatureUnit.0', op: '=', value: 1 } # fahrenheit
+                -
+                    value: TERACOM-TCW220-MIB::s71Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.2.3.1.7.1.0'
+                    descr: TERACOM-TCW220-MIB::s7description.0
+                    index: TCW220s71Int
+                    divisor: 1000
+                    user_func: fahrenheit_to_celsius
+                    low_limit: TERACOM-TCW220-MIB::s71MINInt.0
+                    high_limit: TERACOM-TCW220-MIB::s71MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW220-MIB::s7description.0', op: not_contains, value: [':TST1', ':TSH2'] }
+                        - { oid: 'TERACOM-TCW220-MIB::temperatureUnit.0', op: '!=', value: 1 } # fahrenheit
+                -
+                    value: TERACOM-TCW220-MIB::s81Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.2.3.1.8.1.0'
+                    descr: TERACOM-TCW220-MIB::s8description.0
+                    index: TCW220s81Int
+                    divisor: 1000
+                    low_limit: TERACOM-TCW220-MIB::s81MINInt.0
+                    high_limit: TERACOM-TCW220-MIB::s81MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW220-MIB::s8description.0', op: not_contains, value: [':TST1', ':TSH2'] }
+                        - { oid: 'TERACOM-TCW220-MIB::temperatureUnit.0', op: '=', value: 1 } # fahrenheit
+                -
+                    value: TERACOM-TCW220-MIB::s81Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.2.3.1.8.1.0'
+                    descr: TERACOM-TCW220-MIB::s8description.0
+                    index: TCW220s81Int
+                    divisor: 1000
+                    user_func: fahrenheit_to_celsius
+                    low_limit: TERACOM-TCW220-MIB::s81MINInt.0
+                    high_limit: TERACOM-TCW220-MIB::s81MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW220-MIB::s8description.0', op: not_contains, value: [':TST1', ':TSH2'] }
+                        - { oid: 'TERACOM-TCW220-MIB::temperatureUnit.0', op: '!=', value: 1 } # fahrenheit
+                -
+                    value: TERACOM-TCW241-MIB::s11Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.3.3.1.1.1.0'
+                    descr: TERACOM-TCW241-MIB::s1description.0
+                    index: TCW241s11Int
+                    divisor: 1000
+                    low_limit: TERACOM-TCW241-MIB::s11MINInt.0
+                    high_limit: TERACOM-TCW241-MIB::s11MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW241-MIB::s1description.0', op: not_contains, value: [':TST1', ':TSH2'] }
+                        - { oid: 'TERACOM-TCW241-MIB::temperatureUnit.0', op: '=', value: 1 } # fahrenheit
+                -
+                    value: TERACOM-TCW241-MIB::s11Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.3.3.1.1.1.0'
+                    descr: TERACOM-TCW241-MIB::s1description.0
+                    index: TCW241s11Int
+                    divisor: 1000
+                    user_func: fahrenheit_to_celsius
+                    low_limit: TERACOM-TCW241-MIB::s11MINInt.0
+                    high_limit: TERACOM-TCW241-MIB::s11MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW241-MIB::s1description.0', op: not_contains, value: [':TST1', ':TSH2'] }
+                        - { oid: 'TERACOM-TCW241-MIB::temperatureUnit.0', op: '!=', value: 1 } # fahrenheit
+                -
+                    value: TERACOM-TCW241-MIB::s21Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.3.3.1.2.1.0'
+                    descr: TERACOM-TCW241-MIB::s2description.0
+                    index: TCW241s21Int
+                    divisor: 1000
+                    low_limit: TERACOM-TCW241-MIB::s21MINInt.0
+                    high_limit: TERACOM-TCW241-MIB::s21MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW241-MIB::s2description.0', op: not_contains, value: [':TST1', ':TSH2'] }
+                        - { oid: 'TERACOM-TCW241-MIB::temperatureUnit.0', op: '=', value: 1 } # fahrenheit
+                -
+                    value: TERACOM-TCW241-MIB::s21Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.3.3.1.2.1.0'
+                    descr: TERACOM-TCW241-MIB::s2description.0
+                    index: TCW241s21Int
+                    divisor: 1000
+                    user_func: fahrenheit_to_celsius
+                    low_limit: TERACOM-TCW241-MIB::s21MINInt.0
+                    high_limit: TERACOM-TCW241-MIB::s21MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW241-MIB::s2description.0', op: not_contains, value: [':TST1', ':TSH2'] }
+                        - { oid: 'TERACOM-TCW241-MIB::temperatureUnit.0', op: '!=', value: 1 } # fahrenheit
+                -
+                    value: TERACOM-TCW241-MIB::s31Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.3.3.1.3.1.0'
+                    descr: TERACOM-TCW241-MIB::s3description.0
+                    index: TCW241s31Int
+                    divisor: 1000
+                    low_limit: TERACOM-TCW241-MIB::s31MINInt.0
+                    high_limit: TERACOM-TCW241-MIB::s31MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW241-MIB::s3description.0', op: not_contains, value: [':TST1', ':TSH2'] }
+                        - { oid: 'TERACOM-TCW241-MIB::temperatureUnit.0', op: '=', value: 1 } # fahrenheit
+                -
+                    value: TERACOM-TCW241-MIB::s31Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.3.3.1.3.1.0'
+                    descr: TERACOM-TCW241-MIB::s3description.0
+                    index: TCW241s31Int
+                    divisor: 1000
+                    user_func: fahrenheit_to_celsius
+                    low_limit: TERACOM-TCW241-MIB::s31MINInt.0
+                    high_limit: TERACOM-TCW241-MIB::s31MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW241-MIB::s3description.0', op: not_contains, value: [':TST1', ':TSH2'] }
+                        - { oid: 'TERACOM-TCW241-MIB::temperatureUnit.0', op: '!=', value: 1 } # fahrenheit
+                -
+                    value: TERACOM-TCW241-MIB::s41Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.3.3.1.4.1.0'
+                    descr: TERACOM-TCW241-MIB::s4description.0
+                    index: TCW241s41Int
+                    divisor: 1000
+                    low_limit: TERACOM-TCW241-MIB::s41MINInt.0
+                    high_limit: TERACOM-TCW241-MIB::s41MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW241-MIB::s4description.0', op: not_contains, value: [':TST1', ':TSH2'] }
+                        - { oid: 'TERACOM-TCW241-MIB::temperatureUnit.0', op: '=', value: 1 } # fahrenheit
+                -
+                    value: TERACOM-TCW241-MIB::s41Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.3.3.1.4.1.0'
+                    descr: TERACOM-TCW241-MIB::s4description.0
+                    index: TCW241s41Int
+                    divisor: 1000
+                    user_func: fahrenheit_to_celsius
+                    low_limit: TERACOM-TCW241-MIB::s41MINInt.0
+                    high_limit: TERACOM-TCW241-MIB::s41MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW241-MIB::s4description.0', op: not_contains, value: [':TST1', ':TSH2'] }
+                        - { oid: 'TERACOM-TCW241-MIB::temperatureUnit.0', op: '!=', value: 1 } # fahrenheit
+                -
+                    value: TERACOM-TCW241-MIB::s51Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.3.3.1.5.1.0'
+                    descr: TERACOM-TCW241-MIB::s5description.0
+                    index: TCW241s51Int
+                    divisor: 1000
+                    low_limit: TERACOM-TCW241-MIB::s51MINInt.0
+                    high_limit: TERACOM-TCW241-MIB::s51MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW241-MIB::s5description.0', op: not_contains, value: [':TST1', ':TSH2'] }
+                        - { oid: 'TERACOM-TCW241-MIB::temperatureUnit.0', op: '=', value: 1 } # fahrenheit
+                -
+                    value: TERACOM-TCW241-MIB::s51Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.3.3.1.5.1.0'
+                    descr: TERACOM-TCW241-MIB::s5description.0
+                    index: TCW241s51Int
+                    divisor: 1000
+                    user_func: fahrenheit_to_celsius
+                    low_limit: TERACOM-TCW241-MIB::s51MINInt.0
+                    high_limit: TERACOM-TCW241-MIB::s51MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW241-MIB::s5description.0', op: not_contains, value: [':TST1', ':TSH2'] }
+                        - { oid: 'TERACOM-TCW241-MIB::temperatureUnit.0', op: '!=', value: 1 } # fahrenheit
+                -
+                    value: TERACOM-TCW241-MIB::s61Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.3.3.1.6.1.0'
+                    descr: TERACOM-TCW241-MIB::s6description.0
+                    index: TCW241s61Int
+                    divisor: 1000
+                    low_limit: TERACOM-TCW241-MIB::s61MINInt.0
+                    high_limit: TERACOM-TCW241-MIB::s61MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW241-MIB::s6description.0', op: not_contains, value: [':TST1', ':TSH2'] }
+                        - { oid: 'TERACOM-TCW241-MIB::temperatureUnit.0', op: '=', value: 1 } # fahrenheit
+                -
+                    value: TERACOM-TCW241-MIB::s61Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.3.3.1.6.1.0'
+                    descr: TERACOM-TCW241-MIB::s6description.0
+                    index: TCW241s61Int
+                    divisor: 1000
+                    user_func: fahrenheit_to_celsius
+                    low_limit: TERACOM-TCW241-MIB::s61MINInt.0
+                    high_limit: TERACOM-TCW241-MIB::s61MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW241-MIB::s6description.0', op: not_contains, value: [':TST1', ':TSH2'] }
+                        - { oid: 'TERACOM-TCW241-MIB::temperatureUnit.0', op: '!=', value: 1 } # fahrenheit
+                -
+                    value: TERACOM-TCW241-MIB::s71Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.3.3.1.7.1.0'
+                    descr: TERACOM-TCW241-MIB::s7description.0
+                    index: TCW241s71Int
+                    divisor: 1000
+                    low_limit: TERACOM-TCW241-MIB::s71MINInt.0
+                    high_limit: TERACOM-TCW241-MIB::s71MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW241-MIB::s7description.0', op: not_contains, value: [':TST1', ':TSH2'] }
+                        - { oid: 'TERACOM-TCW241-MIB::temperatureUnit.0', op: '=', value: 1 } # fahrenheit
+                -
+                    value: TERACOM-TCW241-MIB::s71Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.3.3.1.7.1.0'
+                    descr: TERACOM-TCW241-MIB::s7description.0
+                    index: TCW241s71Int
+                    divisor: 1000
+                    user_func: fahrenheit_to_celsius
+                    low_limit: TERACOM-TCW241-MIB::s71MINInt.0
+                    high_limit: TERACOM-TCW241-MIB::s71MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW241-MIB::s7description.0', op: not_contains, value: [':TST1', ':TSH2'] }
+                        - { oid: 'TERACOM-TCW241-MIB::temperatureUnit.0', op: '!=', value: 1 } # fahrenheit
+                -
+                    value: TERACOM-TCW241-MIB::s81Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.3.3.1.8.1.0'
+                    descr: TERACOM-TCW241-MIB::s8description.0
+                    index: TCW241s81Int
+                    divisor: 1000
+                    low_limit: TERACOM-TCW241-MIB::s81MINInt.0
+                    high_limit: TERACOM-TCW241-MIB::s81MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW241-MIB::s8description.0', op: not_contains, value: [':TST1', ':TSH2'] }
+                        - { oid: 'TERACOM-TCW241-MIB::temperatureUnit.0', op: '=', value: 1 } # fahrenheit
+                -
+                    value: TERACOM-TCW241-MIB::s81Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.3.3.1.8.1.0'
+                    descr: TERACOM-TCW241-MIB::s8description.0
+                    index: TCW241s81Int
+                    divisor: 1000
+                    user_func: fahrenheit_to_celsius
+                    low_limit: TERACOM-TCW241-MIB::s81MINInt.0
+                    high_limit: TERACOM-TCW241-MIB::s81MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW241-MIB::s8description.0', op: not_contains, value: [':TST1', ':TSH2'] }
+                        - { oid: 'TERACOM-TCW241-MIB::temperatureUnit.0', op: '!=', value: 1 } # fahrenheit
+        humidity:
+            data:
+                -
+                    value: TERACOM-TCW220-MIB::s12Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.2.3.1.1.2.0'
+                    descr: TERACOM-TCW220-MIB::s1description.0
+                    index: TCW220s12Int
+                    divisor: 1000
+                    low_limit: TERACOM-TCW220-MIB::s12MINInt.0
+                    high_limit: TERACOM-TCW220-MIB::s12MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW220-MIB::s1description.0', op: not_contains, value: ':TSH2' }
+                -
+                    value: TERACOM-TCW220-MIB::s22Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.2.3.1.2.2.0'
+                    descr: TERACOM-TCW220-MIB::s2description.0
+                    index: TCW220s22Int
+                    divisor: 1000
+                    low_limit: TERACOM-TCW220-MIB::s22MINInt.0
+                    high_limit: TERACOM-TCW220-MIB::s22MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW220-MIB::s2description.0', op: not_contains, value: ':TSH2' }
+                -
+                    value: TERACOM-TCW220-MIB::s32Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.2.3.1.3.2.0'
+                    descr: TERACOM-TCW220-MIB::s3description.0
+                    index: TCW220s32Int
+                    divisor: 1000
+                    low_limit: TERACOM-TCW220-MIB::s32MINInt.0
+                    high_limit: TERACOM-TCW220-MIB::s32MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW220-MIB::s3description.0', op: not_contains, value: ':TSH2' }
+                -
+                    value: TERACOM-TCW220-MIB::s42Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.2.3.1.4.2.0'
+                    descr: TERACOM-TCW220-MIB::s4description.0
+                    index: TCW220s42Int
+                    divisor: 1000
+                    low_limit: TERACOM-TCW220-MIB::s42MINInt.0
+                    high_limit: TERACOM-TCW220-MIB::s42MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW220-MIB::s4description.0', op: not_contains, value: ':TSH2' }
+                -
+                    value: TERACOM-TCW220-MIB::s52Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.2.3.1.5.2.0'
+                    descr: TERACOM-TCW220-MIB::s5description.0
+                    index: TCW220s52Int
+                    divisor: 1000
+                    low_limit: TERACOM-TCW220-MIB::s52MINInt.0
+                    high_limit: TERACOM-TCW220-MIB::s52MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW220-MIB::s5description.0', op: not_contains, value: ':TSH2' }
+                -
+                    value: TERACOM-TCW220-MIB::s62Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.2.3.1.6.2.0'
+                    descr: TERACOM-TCW220-MIB::s6description.0
+                    index: TCW220s62Int
+                    divisor: 1000
+                    low_limit: TERACOM-TCW220-MIB::s62MINInt.0
+                    high_limit: TERACOM-TCW220-MIB::s62MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW220-MIB::s6description.0', op: not_contains, value: ':TSH2' }
+                -
+                    value: TERACOM-TCW220-MIB::s72Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.2.3.1.7.2.0'
+                    descr: TERACOM-TCW220-MIB::s7description.0
+                    index: TCW220s72Int
+                    divisor: 1000
+                    low_limit: TERACOM-TCW220-MIB::s72MINInt.0
+                    high_limit: TERACOM-TCW220-MIB::s72MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW220-MIB::s7description.0', op: not_contains, value: ':TSH2' }
+                -
+                    value: TERACOM-TCW220-MIB::s82Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.2.3.1.8.2.0'
+                    descr: TERACOM-TCW220-MIB::s8description.0
+                    index: TCW220s82Int
+                    divisor: 1000
+                    low_limit: TERACOM-TCW220-MIB::s82MINInt.0
+                    high_limit: TERACOM-TCW220-MIB::s82MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW220-MIB::s8description.0', op: not_contains, value: ':TSH2' }
+                -
+                    value: TERACOM-TCW241-MIB::s12Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.3.3.1.1.2.0'
+                    descr: TERACOM-TCW241-MIB::s1description.0
+                    index: TCW241s12Int
+                    divisor: 1000
+                    low_limit: TERACOM-TCW241-MIB::s12MINInt.0
+                    high_limit: TERACOM-TCW241-MIB::s12MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW241-MIB::s1description.0', op: not_contains, value: ':TSH2' }
+                -
+                    value: TERACOM-TCW241-MIB::s22Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.3.3.1.2.2.0'
+                    descr: TERACOM-TCW241-MIB::s2description.0
+                    index: TCW241s22Int
+                    divisor: 1000
+                    low_limit: TERACOM-TCW241-MIB::s22MINInt.0
+                    high_limit: TERACOM-TCW241-MIB::s22MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW241-MIB::s2description.0', op: not_contains, value: ':TSH2' }
+                -
+                    value: TERACOM-TCW241-MIB::s32Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.3.3.1.3.2.0'
+                    descr: TERACOM-TCW241-MIB::s3description.0
+                    index: TCW241s32Int
+                    divisor: 1000
+                    low_limit: TERACOM-TCW241-MIB::s32MINInt.0
+                    high_limit: TERACOM-TCW241-MIB::s32MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW241-MIB::s3description.0', op: not_contains, value: ':TSH2' }
+                -
+                    value: TERACOM-TCW241-MIB::s42Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.3.3.1.4.2.0'
+                    descr: TERACOM-TCW241-MIB::s4description.0
+                    index: TCW241s42Int
+                    divisor: 1000
+                    low_limit: TERACOM-TCW241-MIB::s42MINInt.0
+                    high_limit: TERACOM-TCW241-MIB::s42MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW241-MIB::s4description.0', op: not_contains, value: ':TSH2' }
+                -
+                    value: TERACOM-TCW241-MIB::s52Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.3.3.1.5.2.0'
+                    descr: TERACOM-TCW241-MIB::s5description.0
+                    index: TCW241s52Int
+                    divisor: 1000
+                    low_limit: TERACOM-TCW241-MIB::s52MINInt.0
+                    high_limit: TERACOM-TCW241-MIB::s52MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW241-MIB::s5description.0', op: not_contains, value: ':TSH2' }
+                -
+                    value: TERACOM-TCW241-MIB::s62Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.3.3.1.6.2.0'
+                    descr: TERACOM-TCW241-MIB::s6description.0
+                    index: TCW241s62Int
+                    divisor: 1000
+                    low_limit: TERACOM-TCW241-MIB::s62MINInt.0
+                    high_limit: TERACOM-TCW241-MIB::s62MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW241-MIB::s6description.0', op: not_contains, value: ':TSH2' }
+                -
+                    value: TERACOM-TCW241-MIB::s72Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.3.3.1.7.2.0'
+                    descr: TERACOM-TCW241-MIB::s7description.0
+                    index: TCW241s72Int
+                    divisor: 1000
+                    low_limit: TERACOM-TCW241-MIB::s72MINInt.0
+                    high_limit: TERACOM-TCW241-MIB::s72MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW241-MIB::s7description.0', op: not_contains, value: ':TSH2' }
+                -
+                    value: TERACOM-TCW241-MIB::s82Int.0
+                    num_oid: '.1.3.6.1.4.1.38783.3.3.1.8.2.0'
+                    descr: TERACOM-TCW241-MIB::s8description.0
+                    index: TCW241s82Int
+                    divisor: 1000
+                    low_limit: TERACOM-TCW241-MIB::s82MINInt.0
+                    high_limit: TERACOM-TCW241-MIB::s82MAXInt.0
+                    skip_values:
+                        - { oid: 'TERACOM-TCW241-MIB::s8description.0', op: not_contains, value: ':TSH2' }

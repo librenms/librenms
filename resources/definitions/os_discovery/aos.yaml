@@ -44,6 +44,16 @@ modules:
                             oid: RADLAN-HWENVIROMENT::rlEnvMonSupplyState
                             op: '='
                             value: 5
+        temperature:
+            data:
+                -
+                    # the MIB has the temperature in the next column, OmniStack LS returns it in the column of fan 6
+                    oid: RADLAN-Physicaldescription-MIB::rlPhdUnitEnvParamFan6Status.1
+                    value: RADLAN-Physicaldescription-MIB::rlPhdUnitEnvParamFan6Status
+                    num_oid: '.1.3.6.1.4.1.89.53.15.1.9.{{ $index }}'
+                    descr: 'Chassis Temperature'
+                    sensor_type: alcatel-device
+                    skip_value_lt: 1
     processors:
         data:
             -

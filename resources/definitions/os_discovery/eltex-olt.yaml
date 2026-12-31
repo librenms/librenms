@@ -10,3 +10,44 @@ modules:
                 oid: ELTEX-LTP8X-STANDALONE::ltp8xCPULoadAverage5Minutes
                 num_oid: '.1.3.6.1.4.1.35265.1.22.1.10.4.{{ $index }}'
                 precision: 10
+    sensors:
+        fanspeed:
+            data:
+                -
+                    value: ELTEX-LTP8X-STANDALONE::ltp8xFan0RPM.0
+                    num_oid: '.1.3.6.1.4.1.35265.1.22.1.10.7.0'
+                    index: '0'
+                    descr: 'Fan 0'
+                    low_limit: ELTEX-LTP8X-STANDALONE::ltp8xFanMinRPM.0
+                    high_limit: ELTEX-LTP8X-STANDALONE::ltp8xFanMaxRPM.0
+                -
+                    value: ELTEX-LTP8X-STANDALONE::ltp8xFan1RPM.0
+                    num_oid: '.1.3.6.1.4.1.35265.1.22.1.10.9.0'
+                    index: '1'
+                    descr: 'Fan 1'
+                    low_limit: ELTEX-LTP8X-STANDALONE::ltp8xFanMinRPM.0
+                    high_limit: ELTEX-LTP8X-STANDALONE::ltp8xFanMaxRPM.0
+        temperature:
+            options:
+                skip_values: 65535 # not valid
+            data:
+                -
+                    value: ELTEX-LTP8X-STANDALONE::ltp8xSensor1Temperature.0
+                    num_oid: '.1.3.6.1.4.1.35265.1.22.1.10.10.0'
+                    index: ltp8xSensor1Temperature
+                    descr: 'Sensor 1 Temp'
+                -
+                    value: ELTEX-LTP8X-STANDALONE::ltp8xSensor2Temperature.0
+                    num_oid: '.1.3.6.1.4.1.35265.1.22.1.10.11.0'
+                    index: ltp8xSensor2Temperature
+                    descr: 'Sensor 2 Temp'
+                -
+                    value: ELTEX-LTP8X-STANDALONE::ltp8xSensor1TemperatureExt.0
+                    num_oid: '.1.3.6.1.4.1.35265.1.22.1.10.12.0'
+                    index: ltp8xSensor1TemperatureExt
+                    descr: 'Sensor 1 External Temp'
+                -
+                    value: ELTEX-LTP8X-STANDALONE::ltp8xSensor2TemperatureExt.0
+                    num_oid: '.1.3.6.1.4.1.35265.1.22.1.10.13.0'
+                    index: ltp8xSensor2TemperatureExt
+                    descr: 'Sensor 2 External Temp'

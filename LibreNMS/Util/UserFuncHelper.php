@@ -63,7 +63,7 @@ class UserFuncHelper
         $method = self::LEGACY_NAMES[$function] ?? $function;
 
         if (method_exists(self::class, $method)) {
-            return new self($value, $raw, $sensor)->$method();
+            return new self($value, $raw, $sensor)->{$method}();
         }
 
         if (! is_callable($function)) {

@@ -535,7 +535,7 @@ class AlertUtil
     public static function currentProblemSegments(int $ruleId, array $segmentIds): array
     {
         $operationId = AlertRule::query()->whereKey($ruleId)->value('alert_operation_id');
-        if ($operationId === null || empty($segmentIds)) {
+        if ($operationId === null || $segmentIds === []) {
             return [];
         }
 
@@ -556,7 +556,7 @@ class AlertUtil
     public static function segmentTransports(array $segmentIds): array
     {
         $segmentIds = array_values(array_unique(array_map(intval(...), $segmentIds)));
-        if (empty($segmentIds)) {
+        if ($segmentIds === []) {
             return [];
         }
 

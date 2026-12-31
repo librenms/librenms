@@ -12,3 +12,29 @@ modules:
                 free: ISILON-MIB::ifsAvailableBytes.0
                 free_num_oid: '.1.3.6.1.4.1.12124.1.3.3.{{ $index }}'
                 units: 1024
+    sensors:
+        fanspeed:
+            data:
+                -
+                    oid: ISILON-MIB::fanTable
+                    value: ISILON-MIB::fanSpeed
+                    num_oid: '.1.3.6.1.4.1.12124.2.53.1.4.{{ $index }}'
+                    descr: '{{ ISILON-MIB::fanDescription }}'
+                    low_limit: 0
+                    low_warn_limit: 0
+                    warn_limit: 5000
+                    high_limit: 9000
+        temperature:
+            data:
+                -
+                    oid: ISILON-MIB::tempSensorTable
+                    value: ISILON-MIB::tempSensorValue
+                    num_oid: '.1.3.6.1.4.1.12124.2.54.1.4.{{ $index }}'
+                    descr: '{{ ISILON-MIB::tempSensorDescription }}'
+        voltage:
+            data:
+                -
+                    oid: ISILON-MIB::powerSensorTable
+                    value: ISILON-MIB::powerSensorValue
+                    num_oid: '.1.3.6.1.4.1.12124.2.55.1.4.{{ $index }}'
+                    descr: '{{ ISILON-MIB::powerSensorDescription }}'

@@ -214,7 +214,7 @@ class Rrd extends BaseDatastore
      */
     public function tune(RrdPath $rrd, array $limits): bool
     {
-        if ($this->isSuspended() || empty($limits)) {
+        if ($this->isSuspended() || $limits === []) {
             return false;
         }
 

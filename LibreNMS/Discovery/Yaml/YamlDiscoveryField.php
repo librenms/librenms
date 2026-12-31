@@ -46,7 +46,10 @@ class YamlDiscoveryField
         $this->should_poll = fn (YamlDiscoveryDefinition $def): bool => false;
     }
 
-    public function calculateValue(array $yaml, array $data, string $index, int $count): void
+    /**
+     * @param  array<string, mixed>  $yaml
+     */
+    public function calculateValue(array $yaml, YamlSnmpData $data, string $index, int $count): void
     {
         if (array_key_exists($this->key, $yaml)) {
             $key = $this->key;

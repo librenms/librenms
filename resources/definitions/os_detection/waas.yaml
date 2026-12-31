@@ -10,7 +10,6 @@ icon: cisco
 poller_modules:
     applications: false
     bgp-peers: false
-    cipsec-tunnels: false
     cisco-cef: false
     cisco-ipsec-flow-monitor: false
     mac-accounting: false
@@ -30,6 +29,7 @@ discovery_modules:
     cisco-pw: false
     slas: false
     vrf: false
+    vpn-tunnels: false
     ntp: false
     stp: false
     printer-supplies:   false

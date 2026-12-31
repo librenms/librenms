@@ -29,9 +29,13 @@ namespace LibreNMS\OS;
 use App\Facades\PortCache;
 use App\Models\Device;
 use App\Models\Mempool;
+use App\Models\Sensor;
 use App\Models\Transceiver;
 use Illuminate\Support\Collection;
 use LibreNMS\Device\WirelessSensor;
+use LibreNMS\Discovery\DiscoversSensors;
+use LibreNMS\Enum\IfOperStatus;
+use LibreNMS\Enum\SensorType;
 use LibreNMS\Enum\WirelessSensorType;
 use LibreNMS\Interfaces\Discovery\MempoolsDiscovery;
 use LibreNMS\Interfaces\Discovery\ProcessorDiscovery;
@@ -39,6 +43,7 @@ use LibreNMS\Interfaces\Discovery\Sensors\WirelessApCountDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessClientsDiscovery;
 use LibreNMS\Interfaces\Discovery\TransceiverDiscovery;
 use LibreNMS\OS;
+use LibreNMS\Util\UserFuncHelper;
 use SnmpQuery;
 
 class Comware extends OS implements
@@ -161,7 +166,15 @@ class Comware extends OS implements
 
         // serial
         $serial_nums = explode("\n", (string) snmp_walk($this->getDeviceArray(), 'hh3cEntityExtManuSerialNum', '-Osqv', 'HH3C-ENTITY-EXT-MIB'));
-        $this->getDevice()->serial = $serial_nums[0]; // use the first s/n
+        $serial = trim($serial_nums[0]); // use the first s/n
+
+        // some HPE models (ex. 1920) return the H3C board serial here, the HPE serial is only in ENTITY-MIB
+        if ($serial === '' || preg_match('/^21[0-9A-Z]{18}$/', $serial)) {
+            $entity_serials = array_filter(SnmpQuery::walk('ENTITY-MIB::entPhysicalSerialNum')->values());
+            $serial = reset($entity_serials) ?: $serial;
+        }
+
+        $this->getDevice()->serial = $serial;
     }
 
     public function discoverMempools(): Collection
@@ -210,5 +223,123 @@ class Comware extends OS implements
             'wavelength' => isset($data['HH3C-TRANSCEIVER-INFO-MIB::hh3cTransceiverWaveLength']) && $data['HH3C-TRANSCEIVER-INFO-MIB::hh3cTransceiverWaveLength'] != 2147483647 ? $data['HH3C-TRANSCEIVER-INFO-MIB::hh3cTransceiverWaveLength'] : null,
             'entity_physical_index' => $ifIndex,
         ]));
+    }
+
+    /**
+     * @return Collection<int, Sensor>
+     */
+    #[DiscoversSensors('transceivers', SensorType::Current, SensorType::Dbm, SensorType::Temperature, SensorType::Voltage)]
+    protected function discoverTransceiverSensors(): Collection
+    {
+        $sensors = new Collection;
+        $isValid = fn (?string $value): bool => is_numeric($value) && $value != 2147483647;
+
+        foreach (SnmpQuery::cache()->enumStrings()->walk('HH3C-TRANSCEIVER-INFO-MIB::hh3cTransceiverInfoTable')->throwIfConnectionError()->table(1) as $ifIndex => $data) {
+            $port = PortCache::getByIfIndex($ifIndex, $this->getDevice());
+            if ($port?->ifAdminStatus !== IfOperStatus::Up || ! isset($data['HH3C-TRANSCEIVER-INFO-MIB::hh3cTransceiverDiagnostic'])) {
+                continue;
+            }
+
+            // all thresholds are 0 when the transceiver has none
+            $hasThresholds = ! empty($data['HH3C-TRANSCEIVER-INFO-MIB::hh3cTransceiverTempHiAlarm']);
+            $limit = fn (?string $value, int $divisor): ?float => $hasThresholds && is_numeric($value) ? $value / $divisor : null;
+            $dbmLimit = fn (?string $value): ?float => is_numeric($value) && $value > 0 ? round(UserFuncHelper::apply('uw_to_dbm', $value / 10), 2) : null;
+
+            if ($isValid($data['HH3C-TRANSCEIVER-INFO-MIB::hh3cTransceiverBiasCurrent'] ?? null)) {
+                $sensors->push(new Sensor([
+                    'sensor_class' => 'current',
+                    'sensor_oid' => ".1.3.6.1.4.1.25506.2.70.1.1.1.17.$ifIndex",
+                    'sensor_index' => "bias-$ifIndex",
+                    'sensor_type' => 'comware',
+                    'sensor_descr' => $port->getShortLabel() . ' Bias Current',
+                    'sensor_divisor' => 100000,
+                    'sensor_limit_low' => $limit($data['HH3C-TRANSCEIVER-INFO-MIB::hh3cTransceiverBiasLoAlarm'] ?? null, 1000000),
+                    'sensor_limit_low_warn' => $limit($data['HH3C-TRANSCEIVER-INFO-MIB::hh3cTransceiverBiasLoWarn'] ?? null, 1000000),
+                    'sensor_limit_warn' => $limit($data['HH3C-TRANSCEIVER-INFO-MIB::hh3cTransceiverBiasHiWarn'] ?? null, 1000000),
+                    'sensor_limit' => $limit($data['HH3C-TRANSCEIVER-INFO-MIB::hh3cTransceiverBiasHiAlarm'] ?? null, 1000000),
+                    'sensor_current' => $data['HH3C-TRANSCEIVER-INFO-MIB::hh3cTransceiverBiasCurrent'] / 100000,
+                    'entPhysicalIndex' => $ifIndex,
+                    'entPhysicalIndex_measured' => 'ports',
+                    'group' => 'transceiver',
+                ]));
+            }
+
+            if ($isValid($data['HH3C-TRANSCEIVER-INFO-MIB::hh3cTransceiverCurRXPower'] ?? null)) {
+                $sensors->push(new Sensor([
+                    'sensor_class' => 'dbm',
+                    'sensor_oid' => ".1.3.6.1.4.1.25506.2.70.1.1.1.12.$ifIndex",
+                    'sensor_index' => "rx-$ifIndex",
+                    'sensor_type' => 'comware',
+                    'sensor_descr' => $port->getShortLabel() . ' Receive Power',
+                    'sensor_divisor' => 100,
+                    'sensor_limit_low' => $dbmLimit($data['HH3C-TRANSCEIVER-INFO-MIB::hh3cTransceiverRcvPwrLoAlarm'] ?? null),
+                    'sensor_limit_low_warn' => $dbmLimit($data['HH3C-TRANSCEIVER-INFO-MIB::hh3cTransceiverRcvPwrLoWarn'] ?? null),
+                    'sensor_limit_warn' => $dbmLimit($data['HH3C-TRANSCEIVER-INFO-MIB::hh3cTransceiverRcvPwrHiWarn'] ?? null),
+                    'sensor_limit' => $dbmLimit($data['HH3C-TRANSCEIVER-INFO-MIB::hh3cTransceiverRcvPwrHiAlarm'] ?? null),
+                    'sensor_current' => $data['HH3C-TRANSCEIVER-INFO-MIB::hh3cTransceiverCurRXPower'] / 100,
+                    'entPhysicalIndex' => $ifIndex,
+                    'entPhysicalIndex_measured' => 'ports',
+                    'group' => 'transceiver',
+                ]));
+            }
+
+            if ($isValid($data['HH3C-TRANSCEIVER-INFO-MIB::hh3cTransceiverCurTXPower'] ?? null)) {
+                $sensors->push(new Sensor([
+                    'sensor_class' => 'dbm',
+                    'sensor_oid' => ".1.3.6.1.4.1.25506.2.70.1.1.1.9.$ifIndex",
+                    'sensor_index' => "tx-$ifIndex",
+                    'sensor_type' => 'comware',
+                    'sensor_descr' => $port->getShortLabel() . ' Transmit Power',
+                    'sensor_divisor' => 100,
+                    'sensor_limit_low' => $dbmLimit($data['HH3C-TRANSCEIVER-INFO-MIB::hh3cTransceiverPwrOutLoAlarm'] ?? null),
+                    'sensor_limit_low_warn' => $dbmLimit($data['HH3C-TRANSCEIVER-INFO-MIB::hh3cTransceiverPwrOutLoWarn'] ?? null),
+                    'sensor_limit_warn' => $dbmLimit($data['HH3C-TRANSCEIVER-INFO-MIB::hh3cTransceiverPwrOutHiWarn'] ?? null),
+                    'sensor_limit' => $dbmLimit($data['HH3C-TRANSCEIVER-INFO-MIB::hh3cTransceiverPwrOutHiAlarm'] ?? null),
+                    'sensor_current' => $data['HH3C-TRANSCEIVER-INFO-MIB::hh3cTransceiverCurTXPower'] / 100,
+                    'entPhysicalIndex' => $ifIndex,
+                    'entPhysicalIndex_measured' => 'ports',
+                    'group' => 'transceiver',
+                ]));
+            }
+
+            if ($isValid($data['HH3C-TRANSCEIVER-INFO-MIB::hh3cTransceiverTemperature'] ?? null)) {
+                $sensors->push(new Sensor([
+                    'sensor_class' => 'temperature',
+                    'sensor_oid' => ".1.3.6.1.4.1.25506.2.70.1.1.1.15.$ifIndex",
+                    'sensor_index' => "temp-trans-$ifIndex",
+                    'sensor_type' => 'comware',
+                    'sensor_descr' => $port->getShortLabel() . ' Module',
+                    'sensor_limit_low' => $limit($data['HH3C-TRANSCEIVER-INFO-MIB::hh3cTransceiverTempLoAlarm'] ?? null, 1000),
+                    'sensor_limit_low_warn' => $limit($data['HH3C-TRANSCEIVER-INFO-MIB::hh3cTransceiverTempLoWarn'] ?? null, 1000),
+                    'sensor_limit_warn' => $limit($data['HH3C-TRANSCEIVER-INFO-MIB::hh3cTransceiverTempHiWarn'] ?? null, 1000),
+                    'sensor_limit' => $limit($data['HH3C-TRANSCEIVER-INFO-MIB::hh3cTransceiverTempHiAlarm'] ?? null, 1000),
+                    'sensor_current' => $data['HH3C-TRANSCEIVER-INFO-MIB::hh3cTransceiverTemperature'],
+                    'entPhysicalIndex' => $ifIndex,
+                    'entPhysicalIndex_measured' => 'ports',
+                    'group' => 'transceiver',
+                ]));
+            }
+
+            if ($isValid($data['HH3C-TRANSCEIVER-INFO-MIB::hh3cTransceiverVoltage'] ?? null)) {
+                $sensors->push(new Sensor([
+                    'sensor_class' => 'voltage',
+                    'sensor_oid' => ".1.3.6.1.4.1.25506.2.70.1.1.1.16.$ifIndex",
+                    'sensor_index' => "volt-$ifIndex",
+                    'sensor_type' => 'comware',
+                    'sensor_descr' => $port->getShortLabel() . ' Supply Voltage',
+                    'sensor_divisor' => 100,
+                    'sensor_limit_low' => $limit($data['HH3C-TRANSCEIVER-INFO-MIB::hh3cTransceiverVccLoAlarm'] ?? null, 10000),
+                    'sensor_limit_low_warn' => $limit($data['HH3C-TRANSCEIVER-INFO-MIB::hh3cTransceiverVccLoWarn'] ?? null, 10000),
+                    'sensor_limit_warn' => $limit($data['HH3C-TRANSCEIVER-INFO-MIB::hh3cTransceiverVccHiWarn'] ?? null, 10000),
+                    'sensor_limit' => $limit($data['HH3C-TRANSCEIVER-INFO-MIB::hh3cTransceiverVccHiAlarm'] ?? null, 10000),
+                    'sensor_current' => $data['HH3C-TRANSCEIVER-INFO-MIB::hh3cTransceiverVoltage'] / 100,
+                    'entPhysicalIndex' => $ifIndex,
+                    'entPhysicalIndex_measured' => 'ports',
+                    'group' => 'transceiver',
+                ]));
+            }
+        }
+
+        return $sensors;
     }
 }

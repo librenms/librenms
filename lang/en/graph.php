@@ -329,4 +329,7 @@ return [
         'total_memory' => 'Total Memory',
         'ops' => 'Ops/sec',
     ],
+    'vpntunnel' => [
+        'subtitle' => ' :: VPN Tunnel :: :name',
+    ],
 ];

@@ -5,7 +5,6 @@ declare(strict_types=1);
 use Rector\CodeQuality\Rector\Catch_\ThrowWithPreviousExceptionRector;
 use Rector\CodeQuality\Rector\ClassMethod\ExplicitReturnNullRector;
 use Rector\CodeQuality\Rector\ClassMethod\LocallyCalledStaticMethodToNonStaticRector;
-use Rector\CodeQuality\Rector\Empty_\SimplifyEmptyCheckOnEmptyArrayRector;
 use Rector\CodeQuality\Rector\FuncCall\ChangeArrayPushToArrayAssignRector;
 use Rector\CodeQuality\Rector\FuncCall\CompactToVariablesRector;
 use Rector\CodeQuality\Rector\FuncCall\SortCallLikeNamedArgsRector;
@@ -15,7 +14,6 @@ use Rector\CodeQuality\Rector\Include_\AbsolutizeRequireAndIncludePathRector;
 use Rector\CodeQuality\Rector\Isset_\IssetOnPropertyObjectToPropertyExistsRector;
 use Rector\CodeQuality\Rector\Ternary\NumberCompareToMaxFuncCallRector;
 use Rector\CodingStyle\Rector\ClassLike\NewlineBetweenClassLikeStmtsRector;
-use Rector\CodingStyle\Rector\ClassMethod\MakeInheritedMethodVisibilitySameAsParentRector;
 use Rector\CodingStyle\Rector\ClassMethod\NewlineBeforeNewAssignSetRector;
 use Rector\CodingStyle\Rector\FuncCall\StrictArraySearchRector;
 use Rector\CodingStyle\Rector\FuncCall\StrictInArrayRector;
@@ -130,7 +128,6 @@ return RectorConfig::configure()
         ],
         RemoveDoubleAssignRector::class => [
             __DIR__ . '/LibreNMS/OS/Voss.php',
-            __DIR__ . '/includes/discovery/sensors/temperature/f5.inc.php',
             __DIR__ . '/LibreNMS/OS/WisBridge.php', // overridden OIDs are kept as documentation
         ],
         RemoveNullPropertyInitializationRector::class => [
@@ -172,7 +169,6 @@ return RectorConfig::configure()
         DocblockVarArrayFromPropertyDefaultsRector::class,
         ExplicitReturnNullRector::class,
         FuncCallToConstFetchRector::class,
-        MakeInheritedMethodVisibilitySameAsParentRector::class,
         NumberCompareToMaxFuncCallRector::class,
         PrivatizeFinalClassPropertyRector::class,
         RemoveDeadZeroAndOneOperationRector::class,
@@ -182,7 +178,6 @@ return RectorConfig::configure()
         RemoveUnusedNonEmptyArrayBeforeForeachRector::class,
         RemoveUselessTernaryRector::class,
         RemoveUselessUnionReturnDocblockRector::class,
-        SimplifyEmptyCheckOnEmptyArrayRector::class,
         SortCallLikeNamedArgsRector::class,
         StringCastAssertStringContainsStringRector::class,
         TypedPropertyFromStrictConstructorRector::class,

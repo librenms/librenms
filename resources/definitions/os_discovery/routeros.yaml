@@ -1,3 +1,5 @@
+include:
+    - mikrotik/poe
 modules:
     os:
         sysDescr_regex: '/RouterOS (?<hardware>.+?)(?: (?<version>\d+\.\d+\S*) \([^)]+\))?$/'
@@ -61,16 +63,6 @@ modules:
                             op: '<='
                             value: 0
                 -
-                    oid: MIKROTIK-MIB::mtxrPOETable
-                    value: MIKROTIK-MIB::mtxrPOEVoltage
-                    num_oid: '.1.3.6.1.4.1.14988.1.1.15.1.1.4.{{ $index }}'
-                    divisor: 10
-                    descr: '{{ MIKROTIK-MIB::mtxrPOEName }} POE'
-                    entPhysicalIndex: '{{ $index }}'
-                    entPhysicalIndex_measured: ports
-                    group: poe
-                    index: 'mtxrPOEVoltage.{{ $index }}'
-                -
                     oid: MIKROTIK-MIB::mtxrGaugeTable
                     value: MIKROTIK-MIB::mtxrGaugeValue
                     num_oid: '.1.3.6.1.4.1.14988.1.1.3.100.1.3.{{ $index }}'
@@ -106,16 +98,6 @@ modules:
                         -   oid: MIKROTIK-MIB::mtxrOpticalSupplyVoltage
                             op: '<='
                             value: 0
-                -
-                    oid: MIKROTIK-MIB::mtxrPOETable
-                    value: MIKROTIK-MIB::mtxrPOECurrent
-                    num_oid: '.1.3.6.1.4.1.14988.1.1.15.1.1.5.{{ $index }}'
-                    descr: '{{ MIKROTIK-MIB::mtxrPOEName }} POE'
-                    entPhysicalIndex: '{{ $index }}'
-                    entPhysicalIndex_measured: ports
-                    group: poe
-                    divisor: 1000
-                    index: 'mtxrPOECurrent.{{ $index }}'
                 -
                     oid: MIKROTIK-MIB::mtxrGaugeTable
                     value: MIKROTIK-MIB::mtxrGaugeValue
@@ -241,6 +223,24 @@ modules:
                         - { value: 1, generic: 0, descr: 'Station Bridge' }
                         - { value: 2, generic: 0, descr: 'Sniff' }
                         - { value: 3, generic: 0, descr: 'Bridge' }
+                # RouterBOARD firmware (RouterBOOT) is not upgraded together with RouterOS, it stays behind until
+                # "/system routerboard upgrade" and a reboot. CHR and x86 have no RouterBOOT.
+                -
+                    value: MIKROTIK-MIB::mtxrFirmwareVersion.0
+                    num_oid: '.1.3.6.1.4.1.14988.1.1.7.4.0'
+                    descr: RouterBOOT firmware
+                    group: System
+                    index: 'mtxrFirmwareUpgrade.0'
+                    state_name: mtxrFirmwareUpgrade
+                    user_func: LibreNMS\OS\Routeros::pollFirmwareState
+                    skip_values:
+                        -   oid: MIKROTIK-MIB::mtxrFirmwareUpgradeVersion.0
+                            op: '='
+                            value: ''
+                    states:
+                        - { value: 0, generic: 0, descr: 'up to date' }
+                        - { value: 1, generic: 0, descr: 'upgrade available' }
+                        - { value: 2, generic: 3, descr: 'unknown' }
         power:
             data:
                 -
