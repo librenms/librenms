@@ -48,14 +48,6 @@ if (isset($options['h'])) {
             $query->where('devices.hostname', $options['h']);
         }
     }
-} else {
-    $scheduler = LibrenmsConfig::get('schedule_type.services');
-    if ($scheduler != 'legacy' && $scheduler != 'cron') {
-        if (Debug::isEnabled()) {
-            echo "Services are not enabled for cron scheduling\n";
-        }
-        exit(0);
-    }
 }
 
 $services = $query->get();

@@ -39,14 +39,6 @@ if (Debug::set(isset($options['d']))) {
     echo "DEBUG!\n";
 }
 
-$scheduler = \App\Facades\LibrenmsConfig::get('schedule_type.alerting');
-if (! isset($options['f']) && $scheduler != 'legacy' && $scheduler != 'cron') {
-    if (Debug::isEnabled()) {
-        echo "Alerts are not enabled for cron scheduling.  Add the -f command argument if you want to force this command to run.\n";
-    }
-    exit(0);
-}
-
 $alerts_lock = Cache::lock('alerts', \App\Facades\LibrenmsConfig::get('service_alerting_frequency'));
 if ($alerts_lock->get()) {
     $alerts = new RunAlerts();
