@@ -23,6 +23,22 @@ modules:
                     index: 'slot.{{ $index }}'
                     group: 'RAID Controller {{ LSI-MegaRAID-SAS-MIB::adpID-PDT }} Enclosure {{ LSI-MegaRAID-SAS-MIB::enclDeviceId }}'
                     descr: '/c{{ LSI-MegaRAID-SAS-MIB::adpID-PDT }}/e{{ LSI-MegaRAID-SAS-MIB::enclDeviceId }}/s{{ LSI-MegaRAID-SAS-MIB::slotNumber }}'
+                # raspberry extend
+                -
+                    value: '.1.3.6.1.4.1.8072.1.3.2.4.1.2.9.114.97.115.112.98.101.114.114.121.1'
+                    index: 1
+                    descr: 'CPU Temp'
+                    sensor_type: raspberry_temp
+                # power-stat extend of a NTC CHIP
+                -
+                    value: '.1.3.6.1.4.1.8072.1.3.2.4.1.2.10.112.111.119.101.114.45.115.116.97.116.1'
+                    index: '116.1'
+                    descr: 'AXP209 Temperature'
+                    sensor_type: chip_axp209_temperature
+                    low_limit: -40
+                    low_warn_limit: -35
+                    warn_limit: 120
+                    high_limit: 130
         count:
             data:
                 -
@@ -163,3 +179,146 @@ modules:
                         - { descr: not availible    , value: -1, generic: 3 }
                         - { descr: needsReplacement , value:  1, generic: 2 }
                         - { descr: ok               , value:  0, generic: 0 }
+                # raspberry extend
+                -
+                    value: '.1.3.6.1.4.1.8072.1.3.2.4.1.2.9.114.97.115.112.98.101.114.114.121.8'
+                    index: 8
+                    entPhysicalIndex: 8
+                    descr: 'H264 codec'
+                    state_name: raspberry_codec
+                    states: &raspberry_codec
+                        - { value: 2, descr: enabled, generic: 0 }
+                        - { value: 3, descr: disabled, generic: 3 }
+                -
+                    value: '.1.3.6.1.4.1.8072.1.3.2.4.1.2.9.114.97.115.112.98.101.114.114.121.9'
+                    index: 9
+                    entPhysicalIndex: 9
+                    descr: 'MPG2 codec'
+                    state_name: raspberry_codec
+                    states: *raspberry_codec
+                -
+                    value: '.1.3.6.1.4.1.8072.1.3.2.4.1.2.9.114.97.115.112.98.101.114.114.121.10'
+                    index: 10
+                    entPhysicalIndex: 10
+                    descr: 'WVC1 codec'
+                    state_name: raspberry_codec
+                    states: *raspberry_codec
+                -
+                    value: '.1.3.6.1.4.1.8072.1.3.2.4.1.2.9.114.97.115.112.98.101.114.114.121.11'
+                    index: 11
+                    entPhysicalIndex: 11
+                    descr: 'MPG4 codec'
+                    state_name: raspberry_codec
+                    states: *raspberry_codec
+                -
+                    value: '.1.3.6.1.4.1.8072.1.3.2.4.1.2.9.114.97.115.112.98.101.114.114.121.12'
+                    index: 12
+                    entPhysicalIndex: 12
+                    descr: 'MJPG codec'
+                    state_name: raspberry_codec
+                    states: *raspberry_codec
+                -
+                    value: '.1.3.6.1.4.1.8072.1.3.2.4.1.2.9.114.97.115.112.98.101.114.114.121.13'
+                    index: 13
+                    entPhysicalIndex: 13
+                    descr: 'WMV9 codec'
+                    state_name: raspberry_codec
+                    states: *raspberry_codec
+        voltage:
+            data:
+                # raspberry extend
+                -
+                    value: '.1.3.6.1.4.1.8072.1.3.2.4.1.2.9.114.97.115.112.98.101.114.114.121.2'
+                    index: 2
+                    descr: Core
+                    sensor_type: raspberry_volts
+                -
+                    value: '.1.3.6.1.4.1.8072.1.3.2.4.1.2.9.114.97.115.112.98.101.114.114.121.3'
+                    index: 3
+                    descr: SDRAMc
+                    sensor_type: raspberry_volts
+                -
+                    value: '.1.3.6.1.4.1.8072.1.3.2.4.1.2.9.114.97.115.112.98.101.114.114.121.4'
+                    index: 4
+                    descr: SDRAMi
+                    sensor_type: raspberry_volts
+                -
+                    value: '.1.3.6.1.4.1.8072.1.3.2.4.1.2.9.114.97.115.112.98.101.114.114.121.5'
+                    index: 5
+                    descr: SDRAMp
+                    sensor_type: raspberry_volts
+                # power-stat extend of a NTC CHIP
+                -
+                    value: '.1.3.6.1.4.1.8072.1.3.2.4.1.2.10.112.111.119.101.114.45.115.116.97.116.2'
+                    index: '116.2'
+                    descr: 'AC IN voltage'
+                    sensor_type: chip_volts
+                    low_limit: 3.8
+                    low_warn_limit: 3.8
+                    warn_limit: 6.3
+                    high_limit: 6.3
+                -
+                    value: '.1.3.6.1.4.1.8072.1.3.2.4.1.2.10.112.111.119.101.114.45.115.116.97.116.4'
+                    index: '116.4'
+                    descr: 'VBUS voltage'
+                    sensor_type: chip_volts
+                    low_limit: 3.8
+                    low_warn_limit: 3.8
+                    warn_limit: 6.3
+                    high_limit: 6.3
+                -
+                    value: '.1.3.6.1.4.1.8072.1.3.2.4.1.2.10.112.111.119.101.114.45.115.116.97.116.6'
+                    index: '116.6'
+                    descr: 'Battery voltage'
+                    sensor_type: chip_volts
+                    low_limit: 2.75
+                    low_warn_limit: 2.8
+                    warn_limit: 4.2
+                    high_limit: 4.2
+        current:
+            data:
+                # power-stat extend of a NTC CHIP
+                -
+                    value: '.1.3.6.1.4.1.8072.1.3.2.4.1.2.10.112.111.119.101.114.45.115.116.97.116.3'
+                    index: '116.3'
+                    descr: 'AC IN current'
+                    sensor_type: chip_currents
+                    low_limit: 0
+                    low_warn_limit: 0
+                -
+                    value: '.1.3.6.1.4.1.8072.1.3.2.4.1.2.10.112.111.119.101.114.45.115.116.97.116.5'
+                    index: '116.5'
+                    descr: 'VBUS current'
+                    sensor_type: chip_currents
+                    low_limit: 0
+                    low_warn_limit: 0
+                -
+                    value: '.1.3.6.1.4.1.8072.1.3.2.4.1.2.10.112.111.119.101.114.45.115.116.97.116.7'
+                    index: '116.7'
+                    descr: 'Battery current'
+                    sensor_type: chip_currents
+                    low_limit: 0
+                    low_warn_limit: 0
+        charge:
+            data:
+                # power-stat extend of a NTC CHIP
+                -
+                    value: '.1.3.6.1.4.1.8072.1.3.2.4.1.2.10.112.111.119.101.114.45.115.116.97.116.8'
+                    index: '116.8'
+                    descr: 'Battery charge'
+                    sensor_type: chip_battery_charge
+                    low_limit: 5
+                    low_warn_limit: 9
+        frequency:
+            data:
+                # raspberry extend
+                -
+                    value: '.1.3.6.1.4.1.8072.1.3.2.4.1.2.9.114.97.115.112.98.101.114.114.121.6'
+                    index: 6
+                    descr: ARM
+                    sensor_type: raspberry_freq
+                -
+                    value: '.1.3.6.1.4.1.8072.1.3.2.4.1.2.9.114.97.115.112.98.101.114.114.121.7'
+                    index: 7
+                    descr: Core
+                    sensor_type: raspberry_freq
