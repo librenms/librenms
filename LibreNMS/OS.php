@@ -35,7 +35,6 @@ use DeviceCache;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
 use LibreNMS\Data\Source\Snmp\SnmpQueryOptions;
 use LibreNMS\Device\WirelessSensor;
 use LibreNMS\Discovery\DiscoversSensors;
@@ -181,7 +180,6 @@ class OS implements
     public $stpTimeFactor; // for stp time quirks
     private ?array $device = null; // annoying use of references to make sure this is in sync with global $device variable
     private array $graphs; // stores device graphs
-    private $cache; // data cache
     private ?PerDeviceMethodResults $methodResults = null;
 
     protected ?string $entityVendorTypeMib = null;
@@ -302,71 +300,6 @@ class OS implements
 
         // create missing graphs
         $device->graphs()->saveMany($graphs->diff($device->graphs->pluck('graph'))->map(fn ($graph): DeviceGraph => new DeviceGraph(['graph' => $graph])));
-    }
-
-    /**
-     * Snmpwalk the specified oid and return an array of the data indexed by the oid index.
-     * If the data is cached, return the cached data.
-     * DO NOT use numeric oids with this function! The snmp result must contain only one oid.
-     *
-     * @param  string  $oid  textual oid
-     * @param  string  $mib  mib for this oid
-     * @param  string  $snmpflags  snmpflags for this oid
-     * @return array|null array indexed by the snmp index with the value as the data returned by snmp
-     *
-     * @deprecated Please use SnmpQuery instead
-     */
-    public function getCacheByIndex($oid, $mib = null, $snmpflags = '-OQUs')
-    {
-        if (Str::contains($oid, '.')) {
-            echo "Error: don't use this with numeric oids!\n";
-
-            return null;
-        }
-
-        if (! isset($this->cache['cache_oid'][$oid])) {
-            $data = snmpwalk_cache_oid($this->getDeviceArray(), $oid, [], $mib, null, $snmpflags);
-            $this->cache['cache_oid'][$oid] = array_map(current(...), $data);
-        }
-
-        return $this->cache['cache_oid'][$oid];
-    }
-
-    /**
-     * Snmpwalk the specified oid table and return an array of the data indexed by the oid index.
-     * If the data is cached, return the cached data.
-     * DO NOT use numeric oids with this function! The snmp result must contain only one oid.
-     *
-     * @param  string  $oid  textual oid
-     * @param  string  $mib  mib for this oid (optional)
-     * @param  int  $depth  depth for snmpwalk_group (optional)
-     * @return array|null array indexed by the snmp index with the value as the data returned by snmp
-     *
-     * @deprecated Use SnmpQuery
-     */
-    public function getCacheTable($oid, $mib = null, $depth = 1)
-    {
-        if (Str::contains($oid, '.')) {
-            echo "Error: don't use this with numeric oids!\n";
-
-            return null;
-        }
-
-        $this->cache['group'][$depth][$oid] ??= snmpwalk_group($this->getDeviceArray(), $oid, $mib, $depth);
-
-        return $this->cache['group'][$depth][$oid];
-    }
-
-    /**
-     * Check if an OID has been cached
-     *
-     * @param  string  $oid
-     *
-     * @deprecated Only applies to getCacheByIndex(), use SnmpQuery::cache() instead
-     */
-    public function isCached($oid): bool
-    {
-        return isset($this->cache['cache_oid'][$oid]);
     }
 
     /**
