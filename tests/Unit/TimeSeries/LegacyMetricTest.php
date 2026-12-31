@@ -29,13 +29,4 @@ final class LegacyMetricTest extends TestCase
 
         $this->assertSame(['thing', 'id7'], $legacy->rrdNameOf(new MetricIdentity('thing', ['hostname' => 'localhost', 'index' => 7])));
     }
-
-    public function test_rrd_fields_rename_canonical_keys_for_legacy_storage(): void
-    {
-        $legacy = new LegacyMetric('f5-ltm-vs', rrdName: ['f5-ltm-vs', 'web', 'abcd', 'currconns'], rrdFields: ['curconns' => 'currconns']);
-
-        $this->assertSame('currconns', $legacy->rrdField('curconns'));
-        $this->assertSame('bytesin', $legacy->rrdField('bytesin'));
-        $this->assertSame(['currconns' => 42, 'other' => 1], $legacy->fieldsOf(['curconns' => 42, 'other' => 1]));
-    }
 }

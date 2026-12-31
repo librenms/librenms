@@ -183,7 +183,6 @@ trait BuildsLoadbalancerSeries
      */
     protected function multiMetricSeries(
         Collection $items,
-        string $measurement,
         string $field,
         string $unit = '',
         float $scale = 1,
@@ -201,7 +200,7 @@ trait BuildsLoadbalancerSeries
             $key = "lb_$item->id";
             $keys[] = $key;
             $series[$key] = new DataSeries(
-                $item->metricIdentity($measurement),
+                $item->metricIdentity('loadbalancer'),
                 $field,
                 $this->loadbalancerLabel($item),
                 $unit,

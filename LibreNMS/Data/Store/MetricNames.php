@@ -61,74 +61,7 @@ class MetricNames
             'poller_module' => new LegacyMetric('poller-perf', ['module' => 'module'], ['poller-perf', '{module}']),
             'ucd_diskio' => new LegacyMetric('ucd_diskio', ['descr' => 'descr'], ['ucd_diskio', '{descr}']),
             'vpn_tunnel' => new LegacyMetric('ipsectunnel', ['index' => 'address'], ['ipsectunnel', '{index}'], 'cipSec'),
-            'loadbalancer', 'loadbalancer_currconns', 'loadbalancer_l7' => $this->legacyLoadbalancerOf($metric),
             default => null,
         };
-    }
-
-    private function legacyLoadbalancerOf(MetricIdentity $metric): ?LegacyMetric
-    {
-        $os = (string) ($metric->labels['os'] ?? '');
-        $type = (string) ($metric->tags['type'] ?? '');
-        $index = (string) ($metric->tags['index'] ?? '');
-        $name = (string) ($metric->labels['name'] ?? '');
-        $tags = ['type' => 'type', 'index' => 'hash', 'name' => 'label'];
-
-        if ($os === 'f5') {
-            $legacyType = match ($type) {
-                'virtual_server' => 'f5-ltm-vs',
-                'pool' => 'f5-ltm-pool',
-                'pool_member' => 'f5-ltm-poolmember',
-                'bandwidth_controller' => 'f5-ltm-bwc',
-                'wide_ip' => 'f5-gtm-wide',
-                'gslb_pool' => 'f5-gtm-pool',
-                default => null,
-            };
-            if ($legacyType === null) {
-                return null;
-            }
-
-            $label = $type === 'pool_member'
-                ? (string) (($metric->labels['pool'] ?: $name) ?: '')
-                : $name;
-
-            if ($metric->measurement === 'loadbalancer_currconns') {
-                return in_array($type, ['virtual_server', 'pool_member'], true)
-                    ? new LegacyMetric($legacyType, $tags, [$legacyType, $label, $index, 'currconns'], rrdFields: ['curconns' => 'currconns'])
-                    : null;
-            }
-
-            return $metric->measurement === 'loadbalancer'
-                ? new LegacyMetric($legacyType, $tags, [$legacyType, $label, $index])
-                : null;
-        }
-
-        if ($os === 'acos') {
-            $legacyType = match ($type) {
-                'virtual_server' => 'acos-slb-vs',
-                'virtual_service' => 'acos-slb-vport',
-                'pool' => 'acos-slb-pool',
-                'pool_member' => 'acos-slb-member',
-                'real_server' => 'acos-slb-server',
-                default => null,
-            };
-            if ($legacyType === null) {
-                return null;
-            }
-
-            $label = $type === 'pool_member'
-                ? $name . ':' . ($metric->labels['port'] ?? '')
-                : $name;
-
-            if ($metric->measurement === 'loadbalancer_l7') {
-                return $type === 'pool_member'
-                    ? null
-                    : new LegacyMetric("$legacyType-l7", $tags, [$legacyType, 'l7', $label, $index]);
-            }
-
-            return new LegacyMetric($legacyType, $tags, [$legacyType, $label, $index]);
-        }
-
-        return null;
     }
 }

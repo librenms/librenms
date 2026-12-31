@@ -23,7 +23,7 @@ class ConnsGraph extends LoadbalancerGraph
         if ($lb->type === LoadBalancerType::Pool) {
             $members = $this->poolMembers($lb);
             if ($members->isNotEmpty()) {
-                return $this->multiMetricSeries($members, 'loadbalancer', 'totconns');
+                return $this->multiMetricSeries($members, 'totconns');
             }
         }
 

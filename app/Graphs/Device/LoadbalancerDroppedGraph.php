@@ -18,7 +18,6 @@ class LoadbalancerDroppedGraph extends LoadbalancerGraph
     {
         return $this->multiMetricSeries(
             $this->loadbalancers(),
-            'loadbalancer',
             'dropped',
             totalRole: SeriesRole::Discard,
         );

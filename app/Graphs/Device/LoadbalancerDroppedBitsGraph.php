@@ -18,7 +18,6 @@ class LoadbalancerDroppedBitsGraph extends LoadbalancerGraph
     {
         return $this->multiMetricSeries(
             $this->loadbalancers(),
-            'loadbalancer',
             'bytesdropped',
             'bps',
             8,

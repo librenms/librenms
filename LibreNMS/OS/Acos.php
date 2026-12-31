@@ -6,7 +6,6 @@ namespace LibreNMS\OS;
 
 use App\Models\Loadbalancer;
 use Illuminate\Support\Collection;
-use LibreNMS\Data\Store\MetricNames;
 use LibreNMS\Enum\LoadBalancerStatus;
 use LibreNMS\Enum\LoadBalancerType;
 use LibreNMS\Interfaces\Data\WriteInterface;
@@ -596,16 +595,6 @@ class Acos extends OS implements LoadBalancerDiscovery, LoadBalancerPolling
             'metric' => $metric,
             'rrd_def' => $rrdDef,
         ]);
-
-        if (app(MetricNames::class)->isCanonical()) {
-            $currMetric = $item->metricIdentity('loadbalancer_currconns');
-            $datastore->write($currMetric->measurement, [
-                'curconns' => $fields['curconns'] ?? null,
-            ], $currMetric->tags, [
-                'metric' => $currMetric,
-                'rrd_def' => RrdDefinition::make()->addDataset('curconns', 'GAUGE', 0),
-            ]);
-        }
     }
 
     /**

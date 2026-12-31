@@ -233,17 +233,22 @@ final class LoadbalancersTest extends DBTestCase
         $this->assertSame('Degraded', $vs->status_message);
 
         $hash = hash('crc32', '1.65');
-        $this->assertCount(2, $writes);
-        $this->assertSame(['f5-ltm-vs', '/Common/vs-web', $hash], $writes[0]['rrd_name']);
+        $this->assertCount(1, $writes);
+        $this->assertSame('loadbalancer', $writes[0]['measurement']);
+        $this->assertSame([
+            'hostname' => $os->getDevice()->hostname,
+            'type' => 'virtual_server',
+            'index' => $hash,
+            'name' => '/Common/vs-web',
+        ], $writes[0]['tags']);
         $this->assertSame([
             'pktsin' => '100',
             'pktsout' => '200',
             'bytesin' => '3000',
             'bytesout' => '4000',
             'totconns' => '50',
+            'curconns' => '12',
         ], $writes[0]['fields']);
-        $this->assertSame(['f5-ltm-vs', '/Common/vs-web', $hash, 'currconns'], $writes[1]['rrd_name']);
-        $this->assertSame(['currconns' => '12'], $writes[1]['fields']);
     }
 
     public function testF5GtmIsDiscoveredOnlyWhenProvisionedAndPolledForStatusAndMetrics(): void
@@ -397,9 +402,10 @@ final class LoadbalancersTest extends DBTestCase
         $this->assertSame(LoadBalancerStatus::Ok, $server->fresh()->status, 'Missing status column must keep previous status');
 
         $measurements = array_column($writes, 'measurement');
-        $this->assertSame(['acos-slb-vs', 'acos-slb-vs-l7', 'acos-slb-member', 'acos-slb-server', 'acos-slb-server-l7'], $measurements);
+        $this->assertSame(['loadbalancer', 'loadbalancer_l7', 'loadbalancer', 'loadbalancer', 'loadbalancer_l7'], $measurements);
         $this->assertSame('42', $writes[2]['fields']['responsetime']);
-        $this->assertSame(['acos-slb-member', 'web1:80', hash('crc32', '2.2')], $writes[2]['rrd_name']);
+        $this->assertSame('pool_member', $writes[2]['tags']['type']);
+        $this->assertSame(hash('crc32', '2.2'), $writes[2]['tags']['index']);
         $this->assertSame(['l7reqs' => '50', 'l7succreqs' => '49', 'l7currreqs' => '3'], $writes[1]['fields']);
 
         $event = Eventlog::where('device_id', $device->device_id)
@@ -441,7 +447,7 @@ final class LoadbalancersTest extends DBTestCase
     }
 
     /**
-     * @param  list<array{measurement: string, fields: array<string, mixed>, tags: array<string, mixed>, rrd_name: mixed}>  $writes
+     * @param  list<array{measurement: string, fields: array<string, mixed>, tags: array<string, mixed>, metric: mixed}>  $writes
      */
     private function collectWrites(array &$writes): WriteInterface
     {
@@ -455,7 +461,7 @@ final class LoadbalancersTest extends DBTestCase
                 'measurement' => $measurement,
                 'fields' => $fields,
                 'tags' => $tags,
-                'rrd_name' => $meta['rrd_name'],
+                'metric' => $meta['metric'],
             ];
         });
 

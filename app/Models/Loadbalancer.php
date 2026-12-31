@@ -81,9 +81,6 @@ class Loadbalancer extends DeviceRelatedModel implements HasMetrics, HasSyncProt
             'index' => $this->hash(),
         ], [
             'name' => $this->name,
-            'pool' => $this->pool,
-            'port' => $this->port,
-            'os' => $this->device?->os,
         ]);
     }
 }

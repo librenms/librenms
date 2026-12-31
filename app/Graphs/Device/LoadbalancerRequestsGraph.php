@@ -15,7 +15,7 @@ class LoadbalancerRequestsGraph extends LoadbalancerGraph
      */
     public function getSeries(): array
     {
-        return $this->multiMetricSeries($this->loadbalancers(), 'loadbalancer', 'requests');
+        return $this->multiMetricSeries($this->loadbalancers(), 'requests');
     }
 
     protected function options(): GraphOptions

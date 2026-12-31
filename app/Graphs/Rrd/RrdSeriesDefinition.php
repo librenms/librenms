@@ -359,7 +359,6 @@ class RrdSeriesDefinition
     public static function valueDefs(string $id, string $filename, DataSeries $series, string $cf, string $range = '', ?int $shift = null): array
     {
         $transform = ($series->scale == 1 ? '' : ',' . self::number($series->scale) . ',*') . ($series->offset == 0 ? '' : ',' . self::number($series->offset) . ',+');
-        $resolveField = fn (string $field): string => RrdFileResolver::fieldFor($series->metric, $filename, $field);
 
         if ($series->field instanceof Formula) {
             // the lowest and highest of a formula are those of its average values
@@ -367,7 +366,7 @@ class RrdSeriesDefinition
             $names = [];
             foreach ($series->field->fields() as $index => $field) {
                 $names[$field] = "$id{$index}f";
-                $defs[] = "DEF:{$names[$field]}=$filename:{$resolveField($field)}:AVERAGE$range";
+                $defs[] = "DEF:{$names[$field]}=$filename:$field:AVERAGE$range";
                 if ($shift !== null) {
                     $defs[] = "SHIFT:{$names[$field]}:$shift";
                 }
@@ -377,11 +376,11 @@ class RrdSeriesDefinition
             return $defs;
         }
 
-        $field = $resolveField(match ($cf) {
+        $field = match ($cf) {
             'MIN' => $series->minField,
             'MAX' => $series->maxField,
             default => null,
-        } ?? $series->field);
+        } ?? $series->field;
 
         $source = $transform === '' ? $id : $id . 'raw';
         $defs = ["DEF:$source=$filename:$field:$cf$range"];

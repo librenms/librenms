@@ -23,13 +23,13 @@ class CurrconnsGraph extends LoadbalancerGraph
         if ($lb->type === LoadBalancerType::Pool) {
             $members = $this->poolMembers($lb);
             if ($members->isNotEmpty()) {
-                return $this->multiMetricSeries($members, 'loadbalancer_currconns', 'curconns');
+                return $this->multiMetricSeries($members, 'curconns');
             }
         }
 
         return [
             'currconns' => new DataSeries(
-                $lb->metricIdentity('loadbalancer_currconns'),
+                $lb->metricIdentity('loadbalancer'),
                 'curconns',
                 __('graph.loadbalancer.current_connections'),
                 style: new SeriesStyle(SeriesRole::In, fill: true, maxFill: true),

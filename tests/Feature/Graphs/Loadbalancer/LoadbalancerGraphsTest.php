@@ -151,38 +151,25 @@ final class LoadbalancerGraphsTest extends TestCase
         $this->assertFalse($vportSeries["lb_$vport->id"]->style->hidden);
     }
 
-    public function testCurrconnsDebugCommandResolvesLegacyF5AndAcosRrdFilesAndDatasets(): void
+    public function testCurrconnsDebugCommandResolvesCanonicalLoadbalancerRrdFile(): void
     {
-        $f5 = Device::factory()->create(['os' => 'f5', 'hostname' => 'f5.example.com']);
-        $f5Vs = Loadbalancer::factory()->for($f5)->create([
+        $device = Device::factory()->create(['os' => 'f5', 'hostname' => 'f5.example.com']);
+        $vs = Loadbalancer::factory()->for($device)->create([
             'type' => LoadBalancerType::VirtualServer,
             'name' => 'vs-web',
             'lb_index' => '1.65',
         ]);
-        $f5File = 'f5.example.com/f5-ltm-vs-vs-web-' . $f5Vs->hash() . '-currconns.rrd';
-
-        $acos = Device::factory()->create(['os' => 'acos', 'hostname' => 'acos.example.com']);
-        $acosVs = Loadbalancer::factory()->for($acos)->create([
-            'type' => LoadBalancerType::VirtualServer,
-            'name' => 'vs-api',
-            'lb_index' => '2.1',
-        ]);
-        $acosFile = 'acos.example.com/acos-slb-vs-vs-api-' . $acosVs->hash() . '.rrd';
+        $file = 'f5.example.com/loadbalancer-virtual_server-' . $vs->hash() . '.rrd';
 
         Rrd::partialMock();
         Rrd::shouldReceive('checkRrdExists')->andReturnUsing(
-            fn (RrdPath $path): bool => in_array($path->relativePath(), [$f5File, $acosFile], true),
+            fn (RrdPath $path): bool => $path->relativePath() === $file,
         );
 
-        $f5Command = app(GraphAccess::class)->trusted(
-            fn (): ?string => new CurrconnsGraph(new GraphParameters(['type' => 'loadbalancer_currconns', 'id' => $f5Vs->id]))->getDebugCommand(),
+        $command = app(GraphAccess::class)->trusted(
+            fn (): ?string => new CurrconnsGraph(new GraphParameters(['type' => 'loadbalancer_currconns', 'id' => $vs->id]))->getDebugCommand(),
         );
-        $this->assertStringContainsString("DEF:ds0=$f5File:currconns:AVERAGE", (string) $f5Command);
-
-        $acosCommand = app(GraphAccess::class)->trusted(
-            fn (): ?string => new CurrconnsGraph(new GraphParameters(['type' => 'loadbalancer_currconns', 'id' => $acosVs->id]))->getDebugCommand(),
-        );
-        $this->assertStringContainsString("DEF:ds0=$acosFile:curconns:AVERAGE", (string) $acosCommand);
+        $this->assertStringContainsString("DEF:ds0=$file:curconns:AVERAGE", (string) $command);
     }
 
     public function testTitlePageContextValidationAndAuthorization(): void

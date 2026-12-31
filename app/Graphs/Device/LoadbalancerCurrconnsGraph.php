@@ -15,7 +15,7 @@ class LoadbalancerCurrconnsGraph extends LoadbalancerGraph
      */
     public function getSeries(): array
     {
-        return $this->multiMetricSeries($this->loadbalancers(), 'loadbalancer_currconns', 'curconns');
+        return $this->multiMetricSeries($this->loadbalancers(), 'curconns');
     }
 
     protected function options(): GraphOptions

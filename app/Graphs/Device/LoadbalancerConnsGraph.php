@@ -15,7 +15,7 @@ class LoadbalancerConnsGraph extends LoadbalancerGraph
      */
     public function getSeries(): array
     {
-        return $this->multiMetricSeries($this->loadbalancers(), 'loadbalancer', 'totconns');
+        return $this->multiMetricSeries($this->loadbalancers(), 'totconns');
     }
 
     protected function options(): GraphOptions
