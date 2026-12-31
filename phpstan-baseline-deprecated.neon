@@ -623,15 +623,6 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated function snmp_getnext\(\)\:
-				Please use SnmpQuery instead$#
-			'''
-			identifier: function.deprecated
-			count: 1
-			path: LibreNMS/OS/Netsure.php
-
-		-
-			message: '''
 				#^Call to deprecated function snmp_get_multi\(\)\:
 				Please use SnmpQuery instead$#
 			'''
@@ -718,15 +709,6 @@ parameters:
 			'''
 			identifier: function.deprecated
 			count: 1
-			path: LibreNMS/OS/Radlan.php
-
-		-
-			message: '''
-				#^Call to deprecated function snmp_getnext\(\)\:
-				Please use SnmpQuery instead$#
-			'''
-			identifier: function.deprecated
-			count: 2
 			path: LibreNMS/OS/Radlan.php
 
 		-
@@ -884,15 +866,6 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated function snmp_getnext\(\)\:
-				Please use SnmpQuery instead$#
-			'''
-			identifier: function.deprecated
-			count: 2
-			path: LibreNMS/OS/Topvision.php
-
-		-
-			message: '''
 				#^Call to deprecated function snmp_walk\(\)\:
 				Please use SnmpQuery instead$#
 			'''
@@ -908,15 +881,6 @@ parameters:
 			identifier: function.deprecated
 			count: 9
 			path: LibreNMS/OS/Unifi.php
-
-		-
-			message: '''
-				#^Call to deprecated function snmp_getnext\(\)\:
-				Please use SnmpQuery instead$#
-			'''
-			identifier: function.deprecated
-			count: 1
-			path: LibreNMS/OS/Vrp.php
 
 		-
 			message: '''

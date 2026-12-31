@@ -191,33 +191,6 @@ function snmp_get($device, $oid, $options = null, $mib = null, $mibdir = null): 
 }//end snmp_get()
 
 /**
- * Calls snmpgetnext.  Getnext returns the next oid after the specified oid.
- * For example instead of get sysName.0, you can getnext sysName to get the .0 value.
- *
- * @param  array  $device  Target device
- * @param  array|string  $oid  The oid to getnext
- * @param  array|string  $options  Options to pass to snmpgetnext (-Oqv for example)
- * @param  string  $mib  The MIB to use
- * @param  string  $mibdir  Optional mib directory to search
- * @return string|false the output or false if the data could not be fetched
- *
- * @deprecated Please use SnmpQuery instead
- */
-function snmp_getnext($device, $oid, $options = null, $mib = null, $mibdir = null): false|string
-{
-    $data = trim(snmp_exec('snmpgetnext', $oid, $options, $device, $mib, $mibdir), "\" \n\r");
-
-    if (preg_match('/(No Such Instance|No Such Object|No more variables left|Authentication failure)/i', $data)) {
-        return false;
-    }
-    if ($data || $data === '0') {
-        return $data;
-    }
-
-    return false;
-}
-
-/**
  * @deprecated Please use SnmpQuery instead
  */
 function snmp_walk($device, $oid, $options = null, $mib = null, $mibdir = null): string|array|false|null
