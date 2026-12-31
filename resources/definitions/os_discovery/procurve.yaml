@@ -222,3 +222,60 @@ modules:
                             oid: ENTITY-MIB::entPhysicalClass
                             op: 'in_array'
                             value: ['', 5, 6, 7, 8, 10]
+                -
+                    oid: HP-ICF-CHASSIS::hpicfSensorTable
+                    value: HP-ICF-CHASSIS::hpicfSensorStatus
+                    num_oid: '.1.3.6.1.4.1.11.2.14.11.1.2.6.1.4.{{ $index }}'
+                    descr: '{{ HP-ICF-CHASSIS::hpicfSensorDescr }}'
+                    index: 'icfPowerSupplySensor.{{ $index }}'
+                    state_name: icfPowerSupplySensor
+                    states: &hpicfSensorStatus
+                        - { descr: unknown, value: 1, generic: 3 }
+                        - { descr: bad, value: 2, generic: 2 }
+                        - { descr: warning, value: 3, generic: 1 }
+                        - { descr: good, value: 4, generic: 0 }
+                        - { descr: notPresent, value: 5, generic: 3 }
+                    skip_values:
+                        -
+                            oid: HP-ICF-CHASSIS::hpicfSensorObjectId
+                            op: '!='
+                            value: HP-ICF-OID::icfPowerSupplySensor
+                -
+                    oid: HP-ICF-CHASSIS::hpicfSensorTable
+                    value: HP-ICF-CHASSIS::hpicfSensorStatus
+                    num_oid: '.1.3.6.1.4.1.11.2.14.11.1.2.6.1.4.{{ $index }}'
+                    descr: '{{ HP-ICF-CHASSIS::hpicfSensorDescr }}'
+                    index: 'icfFanSensor.{{ $index }}'
+                    state_name: icfFanSensor
+                    states: *hpicfSensorStatus
+                    skip_values:
+                        -
+                            oid: HP-ICF-CHASSIS::hpicfSensorObjectId
+                            op: '!='
+                            value: HP-ICF-OID::icfFanSensor
+                -
+                    oid: HP-ICF-CHASSIS::hpicfSensorTable
+                    value: HP-ICF-CHASSIS::hpicfSensorStatus
+                    num_oid: '.1.3.6.1.4.1.11.2.14.11.1.2.6.1.4.{{ $index }}'
+                    descr: '{{ HP-ICF-CHASSIS::hpicfSensorDescr }}'
+                    index: 'icfTemperatureSensor.{{ $index }}'
+                    state_name: icfTemperatureSensor
+                    states: *hpicfSensorStatus
+                    skip_values:
+                        -
+                            oid: HP-ICF-CHASSIS::hpicfSensorObjectId
+                            op: '!='
+                            value: HP-ICF-OID::icfTemperatureSensor
+                -
+                    oid: HP-ICF-CHASSIS::hpicfSensorTable
+                    value: HP-ICF-CHASSIS::hpicfSensorStatus
+                    num_oid: '.1.3.6.1.4.1.11.2.14.11.1.2.6.1.4.{{ $index }}'
+                    descr: '{{ HP-ICF-CHASSIS::hpicfSensorDescr }}'
+                    index: 'icfFutureSlotSensor.{{ $index }}'
+                    state_name: icfFutureSlotSensor
+                    states: *hpicfSensorStatus
+                    skip_values:
+                        -
+                            oid: HP-ICF-CHASSIS::hpicfSensorObjectId
+                            op: '!='
+                            value: HP-ICF-OID::icfFutureSlotSensor

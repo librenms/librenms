@@ -43,6 +43,41 @@ modules:
                         - { value: 1, generic: 1, descr: Nofix }
                         - { value: 2, generic: 0, descr: Fix2d }
                         - { value: 3, generic: 0, descr: Fix3d }
+                -
+                    oid: UI-AF60-MIB::af60StationTable
+                    value: UI-AF60-MIB::af60StaActiveLink
+                    num_oid: '.1.3.6.1.4.1.41112.1.11.1.3.1.2.{{ $index }}'
+                    index: 1
+                    descr: 'Active link'
+                    state_name: af60StaActiveLink
+                    states:
+                        - { value: 1, descr: main, generic: 0 }
+                        - { value: 2, descr: backup, generic: 1 }
+                -
+                    oid: UI-AF60-MIB::af60StationTable
+                    value: UI-AF60-MIB::af60StaTxMCS
+                    num_oid: '.1.3.6.1.4.1.41112.1.11.1.3.1.5.{{ $index }}'
+                    index: 1
+                    descr: 'TX MCS Rate'
+                    state_name: af60StaTxMCS
+                    states: &mcs_states
+                        - { value: 1, descr: 1X, generic: 2 }
+                        - { value: 2, descr: 2X, generic: 2 }
+                        - { value: 3, descr: 3X, generic: 1 }
+                        - { value: 4, descr: 4X, generic: 1 }
+                        - { value: 5, descr: 5X, generic: 0 }
+                        - { value: 6, descr: 6X, generic: 0 }
+                        - { value: 7, descr: 7X, generic: 0 }
+                        - { value: 8, descr: 8X, generic: 0 }
+                        - { value: 9, descr: 9X, generic: 0 }
+                -
+                    oid: UI-AF60-MIB::af60StationTable
+                    value: UI-AF60-MIB::af60StaRxMCS
+                    num_oid: '.1.3.6.1.4.1.41112.1.11.1.3.1.6.{{ $index }}'
+                    index: 2
+                    descr: 'RX MCS Rate'
+                    state_name: af60StaRxMCS
+                    states: *mcs_states
         count:
             data:
                 -

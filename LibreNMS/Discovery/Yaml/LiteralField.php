@@ -30,7 +30,10 @@ namespace LibreNMS\Discovery\Yaml;
 
 class LiteralField extends YamlDiscoveryField
 {
-    public function calculateValue(array $yaml, array $data, string $index, int $count): void
+    /**
+     * @param  array<string, mixed>  $yaml
+     */
+    public function calculateValue(array $yaml, YamlSnmpData $data, string $index, int $count): void
     {
         $this->value = $yaml[$this->key] ?? $this->default;
     }

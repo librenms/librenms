@@ -39,7 +39,9 @@ use Illuminate\Support\Str;
 use LibreNMS\Data\Source\Snmp\SnmpQueryOptions;
 use LibreNMS\Device\WirelessSensor;
 use LibreNMS\Discovery\DiscoversSensors;
-use LibreNMS\Discovery\YamlDiscoveryDefinition;
+use LibreNMS\Discovery\Yaml\YamlSnmpData;
+use LibreNMS\Discovery\Yaml\YamlSnmpFetcher;
+use LibreNMS\Enum\IntegerType;
 use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Enum\ProcessType;
 use LibreNMS\Enum\SensorType;
@@ -74,6 +76,7 @@ use LibreNMS\Interfaces\Polling\Netstats\IpNetstatsPolling;
 use LibreNMS\Interfaces\Polling\Netstats\SnmpNetstatsPolling;
 use LibreNMS\Interfaces\Polling\Netstats\TcpNetstatsPolling;
 use LibreNMS\Interfaces\Polling\Netstats\UdpNetstatsPolling;
+use LibreNMS\Interfaces\Polling\PortDataSource;
 use LibreNMS\Interfaces\Polling\SensorsPolling;
 use LibreNMS\Interfaces\Polling\StpInstancePolling;
 use LibreNMS\Interfaces\Polling\StpPortPolling;
@@ -83,11 +86,10 @@ use LibreNMS\OS\Traits\BridgeMib;
 use LibreNMS\OS\Traits\EntityMib;
 use LibreNMS\OS\Traits\EntitySensorMib;
 use LibreNMS\OS\Traits\HostResources;
+use LibreNMS\OS\Traits\IfMib;
 use LibreNMS\OS\Traits\IpMib;
 use LibreNMS\OS\Traits\LegacySensorDiscovery;
 use LibreNMS\OS\Traits\LegacySensorPolling;
-use LibreNMS\Interfaces\Polling\PortDataSource;
-use LibreNMS\OS\Traits\IfMib;
 use LibreNMS\OS\Traits\LldpMib;
 use LibreNMS\OS\Traits\LmSensorsMib;
 use LibreNMS\OS\Traits\MefUniEvcMib;
@@ -103,6 +105,8 @@ use LibreNMS\OS\Traits\YamlSensorDiscovery;
 use LibreNMS\OS\Traits\YamlStorageDiscovery;
 use LibreNMS\Polling\PerDeviceMethodResults;
 use LibreNMS\Util\ModuleList;
+use LibreNMS\Util\Number;
+use LibreNMS\Util\OsDiscoveryDefinition;
 use LibreNMS\Util\StringHelpers;
 use ReflectionClass;
 use Throwable;
@@ -668,9 +672,10 @@ class OS implements
     /**
      * The legacy pre-cache data is available to the yaml until the pre-cache includes are converted.
      */
-    protected function walkSensorYaml(array $yaml): array
+    protected function walkSensorYaml(array $yaml): YamlSnmpData
     {
-        return $this->legacySensorPreCache() + YamlDiscoveryDefinition::walkAll($yaml, $this->yamlOids());
+        return new YamlSnmpFetcher()->fetch($yaml, $this->yamlOids(), data: $this->legacyYamlData)
+            ->merge(YamlSnmpData::fromArray($this->legacySensorPreCache()));
     }
 
     /**
@@ -698,7 +703,9 @@ class OS implements
         foreach ($sensors as $sensor) {
             $value = $data[$sensor->sensor_oid] ?? $data["$sensor->sensor_oid.0"] ?? null;
             if ($value !== null) {
-                $values[$sensor->sensor_id] = trim(str_replace('"', '', (string) $value));
+                $value = trim(str_replace('"', '', (string) $value));
+                // Net-SNMP reports negative lm-sensors values as large unsigned numbers
+                $values[$sensor->sensor_id] = $sensor->sensor_type === 'lmsensors' ? Number::constrainInteger((int) $value, IntegerType::Int32) : $value;
             }
         }
 
@@ -708,9 +715,9 @@ class OS implements
     public function getDiscovery($module = null)
     {
         if (! array_key_exists('dynamic_discovery', $this->device)) {
-            $file = resource_path('definitions/os_discovery/' . $this->getName() . '.yaml');
-            if (file_exists($file)) {
-                $this->device['dynamic_discovery'] = \Symfony\Component\Yaml\Yaml::parse(file_get_contents($file));
+            $definition = OsDiscoveryDefinition::load($this->getName());
+            if ($definition !== []) {
+                $this->device['dynamic_discovery'] = $definition;
             }
         }
 

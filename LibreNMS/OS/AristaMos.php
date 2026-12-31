@@ -44,8 +44,8 @@ class AristaMos extends Shared\Arista
 
         foreach ($sensors->where('sensor_class', 'fanspeed') as $sensor) {
             $value = $values[$sensor->sensor_id] ?? null;
-            if (is_numeric($value) && $value >= 2 ** 31 && str_starts_with((string) $sensor->sensor_oid, '.1.3.6.1.4.1.2021.13.16.3.1.3.')) {
-                $values[$sensor->sensor_id] = ((int) $value ^ 0xFFFFFFFF) + 1;
+            if ($value < 0) {
+                $values[$sensor->sensor_id] = -$value;
             }
         }
 
