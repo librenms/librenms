@@ -200,7 +200,7 @@ trait IpMib
 
         // try IP-MIB::ipAddressPrefixTable to get the prefix length
         if (isset($snmpRowData['IP-MIB::ipAddressIfIndex'])) {
-            $prefixOrigins ??= SnmpQuery::context($context_name)->cache()->walk('IP-MIB::ipAddressPrefixOrigin')->throwIfConnectionError()->table(4); // walk this and parse from index
+            $prefixOrigins ??= SnmpQuery::context($context_name)->walk('IP-MIB::ipAddressPrefixOrigin')->throwIfConnectionError()->table(4); // walk this and parse from index
             $longestPrefixLen = 0;
             foreach ($prefixOrigins[$snmpRowData['IP-MIB::ipAddressIfIndex']][$ipAddressAddrType] ?? [] as $prefix => $prefixData) {
                 foreach (array_keys($prefixData) as $prefixLen) {

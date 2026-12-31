@@ -57,7 +57,7 @@ class Zxa10 extends \LibreNMS\OS implements TransceiverDiscovery
      */
     private function discoverInfoTable(): Collection
     {
-        return SnmpQuery::cache()->walk([
+        return SnmpQuery::walk([
             'ZTE-AN-OPTICAL-MODULE-MIB::zxAnOpticalVendorName',
             'ZTE-AN-OPTICAL-MODULE-MIB::zxAnOpticalVendorPn',
             'ZTE-AN-OPTICAL-MODULE-MIB::zxAnOpticalModuleType',
@@ -98,7 +98,7 @@ class Zxa10 extends \LibreNMS\OS implements TransceiverDiscovery
      */
     private function discoverMonTable(): Collection
     {
-        return SnmpQuery::cache()->walk([
+        return SnmpQuery::walk([
             'ZTE-AN-INTERFACE-MIB::zxAnOpticalVenderName',
             'ZTE-AN-INTERFACE-MIB::zxAnOpticalVenderPn',
             'ZTE-AN-INTERFACE-MIB::zxAnOpticalModuleType',
