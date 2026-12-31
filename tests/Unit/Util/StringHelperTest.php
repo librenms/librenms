@@ -49,6 +49,7 @@ final class StringHelperTest extends TestCase
         $this->assertSame('~null', StringHelpers::inferEncoding('~null'));
         $this->assertSame('Øverbyvegen', StringHelpers::inferEncoding('Øverbyvegen'));
         $this->assertSame("first\nsecond", StringHelpers::inferEncoding("first\xDAsecond"));
+        $this->assertSame('Bandeja Única', StringHelpers::inferEncoding("Bandeja \xDAnica", multiline: false));
 
         $this->assertSame('Øverbyvegen', StringHelpers::inferEncoding(base64_decode('w5h2ZXJieXZlZ2Vu')));
         $this->assertSame('Øverbyvegen', StringHelpers::inferEncoding(base64_decode('2HZlcmJ5dmVnZW4=')));

@@ -306,7 +306,7 @@ class PrinterSupplies implements Module
             $last_index = substr((string) $index, strrpos((string) $index, '.') + 1);
 
             $name = (string) preg_replace('/\s+/', '', $data['prtInputName']);
-            $descr = StringHelpers::isHex($name) ? (string) StringHelpers::inferEncoding(rtrim((string) hex2bin($name), "\0")) : $data['prtInputName'];
+            $descr = StringHelpers::isHex($name) ? (string) StringHelpers::inferEncoding(rtrim((string) hex2bin($name), "\0"), multiline: false) : $data['prtInputName'];
 
             $capacity = $data['prtInputMaxCapacity'];
             $current = $data['prtInputCurrentLevel'];

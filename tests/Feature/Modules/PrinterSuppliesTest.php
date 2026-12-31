@@ -52,7 +52,7 @@ final class PrinterSuppliesTest extends InMemoryDbTestCase
 
     /**
      * "A4" is what net-snmp prints for the byte 0xA4 too. The third name is UTF-8, long enough to be wrapped
-     * over two lines and ends in a null byte; the last one is Windows-1252.
+     * over two lines and ends in a null byte; the last two are Windows-1252, where 0xDA is a letter.
      */
     public function testDecodesTrayNames(): void
     {
@@ -62,13 +62,14 @@ final class PrinterSuppliesTest extends InMemoryDbTestCase
             2 => 'A4',
             3 => "Cartulina 250 g/m\u{B2}\0",
             4 => "Introducci\xF3n manual",
+            5 => "Bandeja \xDAnica",
         ]);
 
         (new PrinterSupplies)->discover($os);
 
         $trays = PrinterSupply::where('device_id', $os->getDeviceId())->where('supply_type', 'input')->orderBy('supply_index')->get();
-        $this->assertSame(['Tray 1', 'A4', 'Cartulina 250 g/m²', 'Introducción manual'], $trays->pluck('supply_descr')->all());
-        $this->assertSame([50, 50, 50, 50], $trays->pluck('supply_current')->all());
+        $this->assertSame(['Tray 1', 'A4', 'Cartulina 250 g/m²', 'Introducción manual', 'Bandeja Única'], $trays->pluck('supply_descr')->all());
+        $this->assertSame([50, 50, 50, 50, 50], $trays->pluck('supply_current')->all());
     }
 
     /**

@@ -60,15 +60,18 @@ class StringHelpers
      * Sometimes devices store strings as non-unicode strings and return them directly.
      * NetSnmp parses those as UTF-8, try to convert the string if it contains non-printable ascii characters.
      *
+     * @param  bool  $multiline  some devices send the byte 0xDA as a line break, false keeps it as a letter (Ú in Windows-1252)
      * @return string
      */
-    public static function inferEncoding(?string $string): ?string
+    public static function inferEncoding(?string $string, bool $multiline = true): ?string
     {
         if (empty($string) || self::isValidUtf8($string)) {
             return $string;
         }
 
-        $string = str_replace(chr(218), "\n", $string);
+        if ($multiline) {
+            $string = str_replace(chr(218), "\n", $string);
+        }
 
         if (! function_exists('iconv')) {
             return $string;
