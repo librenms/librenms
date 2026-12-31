@@ -21,6 +21,9 @@
             ajax: true,
             rowCount: [50, 100, 250, -1],
             navigation: @json(! $hidenavigation),
+            labels: {
+                infos: "Showing @{{ctx.start}} to @{{ctx.end}}"
+            },
             post: function ()
             {
                 return {
