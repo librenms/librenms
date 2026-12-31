@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * HpicfUsrAuthCLIAuthFail.php
  *
@@ -39,10 +41,8 @@ class HpicfUsrAuthCLIAuthFail implements SnmptrapHandler
     /**
      * Handle snmptrap.
      * Data is pre-parsed and delivered as a Trap.
-     *
-     * @return void
      */
-    public function handle(Device $device, Trap $trap)
+    public function handle(Device $device, Trap $trap): void
     {
         $interface = $trap->getOidData($trap->findOid('HP-USER-AUTH::hpicfUsrAuthCLIInterface'));
         $fail_cnt = $trap->getOidData($trap->findOid('HP-USER-AUTH::hpicfUsrAuthCLIFailCnt'));
