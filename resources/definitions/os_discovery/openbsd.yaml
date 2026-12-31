@@ -7,7 +7,6 @@ modules:
                     value: OPENBSD-CARP-MIB::carpIfState
                     num_oid: '.1.3.6.1.4.1.30155.6.2.2.1.7.{{ $index }}'
                     descr: 'CARP - {{ OPENBSD-CARP-MIB::carpIfDev }}'
-                    index: '{{ $index }}'
                     state_name: carpIfTable
                     states:
                         - { value: 0, descr: init, generic: 1 }
@@ -19,7 +18,6 @@ modules:
                     oid: OPENBSD-SENSORS-MIB::sensorTable
                     value: OPENBSD-SENSORS-MIB::sensorValue
                     num_oid: '.1.3.6.1.4.1.30155.2.1.2.1.5.{{ $index }}'
-                    index: '{{ $index }}'
                     descr: '{{ OPENBSD-SENSORS-MIB::sensorDevice }} {{ OPENBSD-SENSORS-MIB::sensorDescr }}'
                     sensor_type: openbsd-sensor
                     skip_value_lt: -40
@@ -35,7 +33,6 @@ modules:
                     oid: OPENBSD-SENSORS-MIB::sensorTable
                     value: OPENBSD-SENSORS-MIB::sensorValue
                     num_oid: '.1.3.6.1.4.1.30155.2.1.2.1.5.{{ $index }}'
-                    index: '{{ $index }}'
                     descr: '{{ OPENBSD-SENSORS-MIB::sensorDevice }} {{ OPENBSD-SENSORS-MIB::sensorDescr }}'
                     sensor_type: openbsd-sensor
                     skip_values:
@@ -49,7 +46,6 @@ modules:
                     oid: OPENBSD-SENSORS-MIB::sensorTable
                     value: OPENBSD-SENSORS-MIB::sensorValue
                     num_oid: '.1.3.6.1.4.1.30155.2.1.2.1.5.{{ $index }}'
-                    index: '{{ $index }}'
                     descr: '{{ OPENBSD-SENSORS-MIB::sensorDevice }} {{ OPENBSD-SENSORS-MIB::sensorDescr }}'
                     sensor_type: openbsd-sensor
                     skip_values:
@@ -63,7 +59,6 @@ modules:
                     oid: OPENBSD-SENSORS-MIB::sensorTable
                     value: OPENBSD-SENSORS-MIB::sensorValue
                     num_oid: '.1.3.6.1.4.1.30155.2.1.2.1.5.{{ $index }}'
-                    index: '{{ $index }}'
                     descr: '{{ OPENBSD-SENSORS-MIB::sensorDevice }} {{ OPENBSD-SENSORS-MIB::sensorDescr }}'
                     sensor_type: openbsd-sensor
                     skip_values:
@@ -77,7 +72,6 @@ modules:
                     oid: OPENBSD-SENSORS-MIB::sensorTable
                     value: OPENBSD-SENSORS-MIB::sensorValue
                     num_oid: '.1.3.6.1.4.1.30155.2.1.2.1.5.{{ $index }}'
-                    index: '{{ $index }}'
                     descr: '{{ OPENBSD-SENSORS-MIB::sensorDevice }} {{ OPENBSD-SENSORS-MIB::sensorDescr }}'
                     sensor_type: openbsd-sensor
                     skip_values:
@@ -91,7 +85,6 @@ modules:
                     oid: OPENBSD-SENSORS-MIB::sensorTable
                     value: OPENBSD-SENSORS-MIB::sensorValue
                     num_oid: '.1.3.6.1.4.1.30155.2.1.2.1.5.{{ $index }}'
-                    index: '{{ $index }}'
                     descr: '{{ OPENBSD-SENSORS-MIB::sensorDevice }} {{ OPENBSD-SENSORS-MIB::sensorDescr }}'
                     sensor_type: openbsd-sensor
                     skip_values:
@@ -105,7 +98,6 @@ modules:
                     oid: OPENBSD-SENSORS-MIB::sensorTable
                     value: OPENBSD-SENSORS-MIB::sensorValue
                     num_oid: '.1.3.6.1.4.1.30155.2.1.2.1.5.{{ $index }}'
-                    index: '{{ $index }}'
                     descr: '{{ OPENBSD-SENSORS-MIB::sensorDevice }} {{ OPENBSD-SENSORS-MIB::sensorDescr }}'
                     sensor_type: openbsd-sensor
                     skip_values:
