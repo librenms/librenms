@@ -154,6 +154,9 @@ return [
             'collectd' => [
                 'name' => 'Collectd 整合',
             ],
+            'nvd' => [
+                'name' => 'NVD CVE 比對整合',
+            ],
         ],
         'poller' => [
             'availability' => [
@@ -1035,6 +1038,9 @@ return [
             'ipv6-nd' => [
                 'description' => 'IPv6 鄰居探索',
             ],
+            'ports-poe' => [
+                'description' => 'PoE',
+            ],
         ],
         'distributed_poller' => [
             'description' => '啟用分散式輪詢 (需要額外設定)',
@@ -1273,6 +1279,10 @@ return [
                 'description' => '將連接埠圖表縮放至連接埠速度',
                 'help' => '縮放連接埠圖表，使最大值永遠為連接埠速度；停用後連接埠圖表會縮放至流量',
             ],
+            'split_axis' => [
+                'description' => '將相對的資料列跨零分割',
+                'help' => '將相對的資料列（例如 In/Out 或 Read/Write）繪製在零軸上方與下方，而不是重疊在零上方',
+            ],
         ],
         'graylog' => [
             'base_uri' => [
@@ -1441,6 +1451,15 @@ return [
             'debug' => [
                 'description' => '除錯',
                 'help' => '啟用或停用對 CLI 的詳細輸出',
+            ],
+            'precision' => [
+                'description' => '時間戳記精確度',
+                'help' => '與 UDP 監聽器的精確度相符，或讓 InfluxDB 為每個批次加上時間戳記。',
+                'options' => [
+                    's' => '秒',
+                    'n' => '奈秒',
+                    'server' => '伺服器接收時間（舊版）',
+                ],
             ],
         ],
         'influxdbv2' => [
@@ -1695,6 +1714,10 @@ return [
             'bytes' => [
                 'description' => 'MTU 測試封包大小',
                 'help' => 'MTU 測試封包的大小（位元組）（留空以停用 MTU 測試）',
+            ],
+            'fragmentation' => [
+                'description' => 'MTU 測試分割',
+                'help' => 'MTU 測試如何處理需要分割的封包。請參閱設定文件。',
             ],
         ],
         'mydomain' => [
@@ -2071,6 +2094,9 @@ return [
             ],
             'ipSystemStats' => [
                 'description' => 'ipSystemStats',
+            ],
+            'mtu' => [
+                'description' => 'MTU',
             ],
         ],
         'polling' => [
@@ -2815,6 +2841,108 @@ return [
         'rancid_repo_url' => [
             'description' => 'RANCID 儲存庫 URL',
             'help' => 'RANCID 儲存庫 URL，用於指向視覺化 bare Git 儲存庫的 GitWeb',
+        ],
+        'nvd' => [
+            'enabled' => [
+                'description' => '啟用 CVE 比對',
+                'help' => '每天掃描裝置，在 NIST 國家漏洞資料庫（NVD）中尋找已知漏洞並顯示結果。只會比對具有支援的作業系統且已探索到版本的裝置。',
+            ],
+            'api_key' => [
+                'description' => 'NVD API 金鑰',
+                'help' => '選填，但強烈建議填寫。沒有金鑰時掃描會慢很多。在 https://nvd.nist.gov/developers/request-an-api-key 申請免費金鑰',
+            ],
+            'base_url' => [
+                'description' => 'NVD API 基礎 URL',
+                'help' => '只有在透過 Proxy 或鏡像存取 NVD API 時才需要變更。',
+            ],
+        ],
+        'ports' => [
+            'default_group' => [
+                'description' => '預設連接埠群組',
+                'help' => '新探索到的連接埠會指派到此連接埠群組。',
+            ],
+            'description_parser' => [
+                'description' => '連接埠描述解析器',
+                'help' => 'includes/ 中解析連接埠描述的檔案。',
+            ],
+            'exclude' => [
+                'empty_ifDescr' => [
+                    'description' => '排除空的 ifDescr',
+                    'help' => '略過 IF-MIB:!:ifDescr 為空的連接埠。沒有 ifDescr、ifName 與 ifAlias 的連接埠一律略過。',
+                ],
+                'ifDescr' => [
+                    'description' => '依 ifDescr 排除',
+                    'help' => '略過 IF-MIB:!:ifDescr 符合的連接埠。子字串，或 /regex/ 模式。不區分大小寫。',
+                ],
+                'ifName' => [
+                    'description' => '依 ifName 排除',
+                    'help' => '略過 IF-MIB:!:ifName 符合的連接埠。子字串，或 /regex/ 模式。不區分大小寫。',
+                ],
+                'ifAlias' => [
+                    'description' => '依 ifAlias 排除',
+                    'help' => '略過 IF-MIB:!:ifAlias 符合的連接埠。子字串，或 /regex/ 模式。不區分大小寫。',
+                ],
+                'ifType' => [
+                    'description' => '依 ifType 排除',
+                    'help' => '略過 IF-MIB:!:ifType 符合的連接埠。子字串，或 /regex/ 模式。區分大小寫。',
+                ],
+                'ifOperStatus' => [
+                    'description' => '依 ifOperStatus 排除',
+                    'help' => '略過 IF-MIB:!:ifOperStatus 符合的連接埠。子字串，或 /regex/ 模式。區分大小寫。',
+                ],
+                'unmappable' => [
+                    'description' => '排除無法對應的連接埠',
+                    'help' => '略過連接埠關聯模式沒有值的新的連接埠。',
+                ],
+            ],
+            'include' => [
+                'ifDescr' => [
+                    'description' => '依 ifDescr 包含',
+                    'help' => '保留 IF-MIB:!:ifDescr 符合的連接埠，即使有排除設定符合它們。子字串，或 /regex/ 模式。不區分大小寫。',
+                ],
+                'ifName' => [
+                    'description' => '依 ifName 包含',
+                    'help' => '保留 IF-MIB:!:ifName 符合的連接埠，即使有排除設定符合它們。子字串，或 /regex/ 模式。不區分大小寫。',
+                ],
+                'ifAlias' => [
+                    'description' => '依 ifAlias 包含',
+                    'help' => '保留 IF-MIB:!:ifAlias 符合的連接埠，即使有排除設定符合它們。子字串，或 /regex/ 模式。不區分大小寫。',
+                ],
+                'ifType' => [
+                    'description' => '依 ifType 包含',
+                    'help' => '保留 IF-MIB:!:ifType 符合的連接埠，即使有排除設定符合它們。子字串，或 /regex/ 模式。區分大小寫。',
+                ],
+                'ifOperStatus' => [
+                    'description' => '依 ifOperStatus 包含',
+                    'help' => '保留 IF-MIB:!:ifOperStatus 符合的連接埠，即使有排除設定符合它們。子字串，或 /regex/ 模式。區分大小寫。',
+                ],
+            ],
+            'label' => [
+                'rewrite' => [
+                    'description' => '改寫 ifDescr',
+                    'help' => '改寫 ifDescr 以移除介面類型與編號。例如 GigabitEthernet0/1 會變成 GigabitEthernet。',
+                ],
+                'rewrite_regexp' => [
+                    'description' => '改寫 ifDescr Regex',
+                    'help' => '將 ifDescr 中符合這些正規表示式的部分取代為給定的文字。比對時忽略大小寫。',
+                ],
+            ],
+            'rrd_tune' => [
+                'description' => '調整所有 rrd 連接埠檔案以使用最大值',
+                'help' => '將每個連接埠的 RRD 檔案最大值設為連接埠速度，以移除圖表中不可能的尖峰。',
+            ],
+            'selected_polling' => [
+                'description' => '選定的連接埠輪詢',
+                'help' => '只輪詢已啟動且啟用的連接埠',
+            ],
+            'version' => [
+                'description' => '連接埠模組版本',
+                'help' => '選擇用於連接埠探索與輪詢的實作。',
+                'options' => [
+                    '1' => '原始版（預設）',
+                    '2' => '第 2 版（實驗性）',
+                ],
+            ],
         ],
     ],
     'twofactor' => [
