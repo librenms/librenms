@@ -34,7 +34,6 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use LibreNMS\DB\Eloquent;
-use LibreNMS\Util\Binaries;
 use LibreNMS\Util\Debug;
 use Log;
 use Symfony\Component\Yaml\Yaml;
@@ -524,22 +523,6 @@ class ConfigRepository
             $value = $this->get($old);
             $this->set($new, $invert ? ! $value : $value);
         }
-    }
-
-    /**
-     * Locate the actual path of a binary
-     *
-     * @param  string  $binary
-     *
-     * @deprecated use LibreNMS\Util\Binaries
-     */
-    public function locateBinary($binary): mixed
-    {
-        if (Str::contains($binary, '/')) {
-            return $binary;
-        }
-
-        return resolve(Binaries::class)->path($binary);
     }
 
     private function populateTime(): void
