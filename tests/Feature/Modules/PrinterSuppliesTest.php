@@ -14,6 +14,7 @@ use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Enum\SnmpStringOutput;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Modules\PrinterSupplies;
+use LibreNMS\Polling\Method\Config\SnmpConfig;
 use LibreNMS\Tests\InMemoryDbTestCase;
 use LibreNMS\Tests\Traits\FakesPollingMethods;
 use Mockery;
@@ -49,14 +50,18 @@ final class PrinterSuppliesTest extends InMemoryDbTestCase
         $this->assertEquals(['toner' => [2 => 82], 'input' => [2 => 50]], $levels);
     }
 
+    /**
+     * "A4" is what net-snmp prints for the byte 0xA4 too. The third name is UTF-8, long enough to be wrapped
+     * over two lines and ends in a null byte; the last one is Windows-1252.
+     */
     public function testDecodesTrayNames(): void
     {
         $os = $this->makeOs([PollingMethodType::Snmp]);
         $this->fakeSnmpTrays([
             1 => 'Tray 1',
-            2 => 'A4', // net-snmp would print the byte 0xA4 the same way
-            3 => "Cartulina 250 g/m\u{B2}\0", // UTF-8, wrapped over two lines, trailing null byte
-            4 => "Introducci\xF3n manual", // Windows-1252
+            2 => 'A4',
+            3 => "Cartulina 250 g/m\u{B2}\0",
+            4 => "Introducci\xF3n manual",
         ]);
 
         (new PrinterSupplies)->discover($os);
@@ -73,7 +78,7 @@ final class PrinterSuppliesTest extends InMemoryDbTestCase
     {
         $backend = Mockery::mock(SnmpBackendInterface::class);
         $backend->shouldReceive('get')->zeroOrMoreTimes()->andReturn(new RawSnmpResponse);
-        $backend->shouldReceive('walk')->zeroOrMoreTimes()->andReturnUsing(function (string $target, string $oid, $config, SnmpQueryOptions $options) use ($names): RawSnmpResponse {
+        $backend->shouldReceive('walk')->zeroOrMoreTimes()->andReturnUsing(function (string $target, string $oid, SnmpConfig $config, SnmpQueryOptions $options) use ($names): RawSnmpResponse {
             $lines = [];
             foreach ($names as $index => $name) {
                 $lines[] = match ($oid) {

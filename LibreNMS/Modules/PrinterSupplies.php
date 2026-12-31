@@ -271,6 +271,10 @@ class PrinterSupplies implements Module
     }
 
     /**
+     * net-snmp prints prtInputName as text or as hex depending on its bytes, so a tray named "A4" looks like
+     * the byte 0xA4. Strings are always requested as hex (-Ox), which net-snmp wraps every 16 bytes, and the
+     * name is decoded here: it has no declared charset and some devices send a trailing null byte.
+     *
      * @param  string[]  $contexts
      */
     private function discoveryPapers(array $contexts): Collection
@@ -279,8 +283,6 @@ class PrinterSupplies implements Module
 
         $tray_oids = [];
         foreach ($contexts as $context) {
-            // net-snmp prints prtInputName as text or as hex depending on its bytes, so a tray named "A4"
-            // looks like the byte 0xA4: get strings always as hex (-Ox) and decode the name below
             $tray_oids = SnmpQuery::options('-OQUXx')
                 ->hideMib()
                 ->enumStrings()
@@ -303,8 +305,7 @@ class PrinterSupplies implements Module
 
             $last_index = substr((string) $index, strrpos((string) $index, '.') + 1);
 
-            $name = (string) preg_replace('/\s+/', '', $data['prtInputName']); // net-snmp wraps hex every 16 bytes
-            // the name has no declared charset and some devices send a trailing null byte
+            $name = (string) preg_replace('/\s+/', '', $data['prtInputName']);
             $descr = StringHelpers::isHex($name) ? (string) StringHelpers::inferEncoding(rtrim((string) hex2bin($name), "\0")) : $data['prtInputName'];
 
             $capacity = $data['prtInputMaxCapacity'];
