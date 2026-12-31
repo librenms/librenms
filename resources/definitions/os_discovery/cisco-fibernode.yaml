@@ -14,20 +14,20 @@ modules:
                     descr: 'AC Line Feed 1'
                     index: 1
                     group: 'Fiber Node Power'
-                    low_limit: 45
-                    low_warn_limit: 50
-                    warn_limit: 95
-                    high_limit: 100
+                    low_limit: "{{ SCTE-HMS-PROPERTY-MIB::analogAlarmLOLO.11.1.3.6.1.4.1.5591.1.5.14.0|default(45) }}"
+                    low_warn_limit: "{{ SCTE-HMS-PROPERTY-MIB::analogAlarmLO.11.1.3.6.1.4.1.5591.1.5.14.0|default(50) }}"
+                    warn_limit: "{{ SCTE-HMS-PROPERTY-MIB::analogAlarmHI.11.1.3.6.1.4.1.5591.1.5.14.0|default(95) }}"
+                    high_limit: "{{ SCTE-HMS-PROPERTY-MIB::analogAlarmHIHI.11.1.3.6.1.4.1.5591.1.5.14.0|default(100) }}"
                 -
                     value: SCTE-HMS-FIBERNODE-MIB::fnLinePowerVoltage2.0
                     num_oid: '.1.3.6.1.4.1.5591.1.5.15.0'
                     descr: 'AC Line Feed 2'
                     index: 2
                     group: 'Fiber Node Power'
-                    low_limit: 45
-                    low_warn_limit: 50
-                    warn_limit: 95
-                    high_limit: 100
+                    low_limit: "{{ SCTE-HMS-PROPERTY-MIB::analogAlarmLOLO.11.1.3.6.1.4.1.5591.1.5.15.0|default(45) }}"
+                    low_warn_limit: "{{ SCTE-HMS-PROPERTY-MIB::analogAlarmLO.11.1.3.6.1.4.1.5591.1.5.15.0|default(50) }}"
+                    warn_limit: "{{ SCTE-HMS-PROPERTY-MIB::analogAlarmHI.11.1.3.6.1.4.1.5591.1.5.15.0|default(95) }}"
+                    high_limit: "{{ SCTE-HMS-PROPERTY-MIB::analogAlarmHIHI.11.1.3.6.1.4.1.5591.1.5.15.0|default(100) }}"
 
         power:
             data:
