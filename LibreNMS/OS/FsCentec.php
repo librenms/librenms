@@ -17,7 +17,7 @@ class FsCentec extends OS implements TransceiverDiscovery
 {
     public function discoverTransceivers(): Collection
     {
-        return SnmpQuery::cache()->walk('FS-SWITCH-V2-MIB::transbasicinformationTable')->mapTable(function ($data, $ifIndex): ?Transceiver {
+        return SnmpQuery::walk('FS-SWITCH-V2-MIB::transbasicinformationTable')->mapTable(function ($data, $ifIndex): ?Transceiver {
             if ($data['FS-SWITCH-V2-MIB::transceiveStatus'] == 'inactive') {
                 return null;
             }
@@ -65,7 +65,7 @@ class FsCentec extends OS implements TransceiverDiscovery
     protected function discoverTransceiverLaneSensors(): Collection
     {
         $sensors = new Collection;
-        $ifNames = SnmpQuery::cache()->walk('IF-MIB::ifName')->pluck();
+        $ifNames = SnmpQuery::walk('IF-MIB::ifName')->pluck();
         $limit = fn (?string $value, int $divisor = 1): int|float|null => is_numeric($value) ? $value / $divisor : null;
 
         foreach (SnmpQuery::walk([
