@@ -145,6 +145,428 @@ modules:
                     states:
                         - { value: 1, generic: 0, descr: 'normal' }
                         - { value: 2, generic: 2, descr: 'outage' }
+        current:
+            data:
+                -
+                    oid: CM-ENTITY-MIB::psuOutputCurrent
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.4.1.8.{{ $index }}'
+                    index: 'psuOutputCurrent{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    divisor: 1000
+        temperature:
+            data:
+                -
+                    oid: CM-ENTITY-MIB::psuTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.4.1.7.{{ $index }}'
+                    index: 'psuTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::scuTable
+                    value: CM-ENTITY-MIB::scuTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.6.1.6.{{ $index }}'
+                    index: 'scuTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::nemiTable
+                    value: CM-ENTITY-MIB::nemiTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.7.1.6.{{ $index }}'
+                    index: 'nemiTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernetNTUCardTable
+                    value: CM-ENTITY-MIB::ethernetNTUCardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.8.1.6.{{ $index }}'
+                    index: 'ethernetNTUCardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernetCPMRCardTable
+                    value: CM-ENTITY-MIB::ethernetCPMRCardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.9.1.6.{{ $index }}'
+                    index: 'ethernetCPMRCardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernetNTEGE101CardTable
+                    value: CM-ENTITY-MIB::ethernetNTEGE101CardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.10.1.6.{{ $index }}'
+                    index: 'ethernetNTEGE101CardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernetNTEGE206CardTable
+                    value: CM-ENTITY-MIB::ethernetNTEGE206CardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.11.1.6.{{ $index }}'
+                    index: 'ethernetNTEGE206CardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::scuTTable
+                    value: CM-ENTITY-MIB::scuTTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.13.1.6.{{ $index }}'
+                    index: 'scuTTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernetNTECardTable
+                    value: CM-ENTITY-MIB::ethernetNTECardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.14.1.6.{{ $index }}'
+                    index: 'ethernetNTECardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernetNTEGE201CardTable
+                    value: CM-ENTITY-MIB::ethernetNTEGE201CardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.15.1.6.{{ $index }}'
+                    index: 'ethernetNTEGE201CardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernetNTEGE201SyncECardTable
+                    value: CM-ENTITY-MIB::ethernetNTEGE201SyncECardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.16.1.6.{{ $index }}'
+                    index: 'ethernetNTEGE201SyncECardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernetNTEGE206FCardTable
+                    value: CM-ENTITY-MIB::ethernetNTEGE206FCardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.17.1.6.{{ $index }}'
+                    index: 'ethernetNTEGE206FCardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernet1x10GCardTable
+                    value: CM-ENTITY-MIB::ethernet1x10GCardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.18.1.5.{{ $index }}'
+                    index: 'ethernet1x10GCardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernet10x1GCardTable
+                    value: CM-ENTITY-MIB::ethernet10x1GCardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.19.1.5.{{ $index }}'
+                    index: 'ethernet10x1GCardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernetSWFCardTable
+                    value: CM-ENTITY-MIB::ethernetSWFCardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.20.1.5.{{ $index }}'
+                    index: 'ethernetSWFCardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::stuCardTable
+                    value: CM-ENTITY-MIB::stuCardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.21.1.5.{{ $index }}'
+                    index: 'stuCardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::amiTable
+                    value: CM-ENTITY-MIB::amiTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.22.1.5.{{ $index }}'
+                    index: 'amiTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::stiTable
+                    value: CM-ENTITY-MIB::stiTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.23.1.5.{{ $index }}'
+                    index: 'stiTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernetNTEGE112CardTable
+                    value: CM-ENTITY-MIB::ethernetNTEGE112CardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.25.1.6.{{ $index }}'
+                    index: 'ethernetNTEGE112CardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernetNTEGE114CardTable
+                    value: CM-ENTITY-MIB::ethernetNTEGE114CardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.26.1.6.{{ $index }}'
+                    index: 'ethernetNTEGE114CardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernetNTEGE206VCardTable
+                    value: CM-ENTITY-MIB::ethernetNTEGE206VCardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.27.1.6.{{ $index }}'
+                    index: 'ethernetNTEGE206VCardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernetGE4SCCCardTable
+                    value: CM-ENTITY-MIB::ethernetGE4SCCCardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.28.1.6.{{ $index }}'
+                    index: 'ethernetGE4SCCCardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernetGE4ECCCardTable
+                    value: CM-ENTITY-MIB::ethernetGE4ECCCardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.29.1.6.{{ $index }}'
+                    index: 'ethernetGE4ECCCardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernetNTEXG210CardTable
+                    value: CM-ENTITY-MIB::ethernetNTEXG210CardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.30.1.6.{{ $index }}'
+                    index: 'ethernetNTEXG210CardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernetXG1XCCCardTable
+                    value: CM-ENTITY-MIB::ethernetXG1XCCCardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.31.1.6.{{ $index }}'
+                    index: 'ethernetXG1XCCCardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernetXG1SCCCardTable
+                    value: CM-ENTITY-MIB::ethernetXG1SCCCardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.32.1.6.{{ $index }}'
+                    index: 'ethernetXG1SCCCardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernetOverOCSTMCardTable
+                    value: CM-ENTITY-MIB::ethernetOverOCSTMCardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.33.1.5.{{ $index }}'
+                    index: 'ethernetOverOCSTMCardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernet1x10GHighPerCardTable
+                    value: CM-ENTITY-MIB::ethernet1x10GHighPerCardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.36.1.5.{{ $index }}'
+                    index: 'ethernet1x10GHighPerCardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernet10x1GHighPerCardTable
+                    value: CM-ENTITY-MIB::ethernet10x1GHighPerCardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.37.1.5.{{ $index }}'
+                    index: 'ethernet10x1GHighPerCardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernetNTET1804CardTable
+                    value: CM-ENTITY-MIB::ethernetNTET1804CardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.38.1.6.{{ $index }}'
+                    index: 'ethernetNTET1804CardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernetGE8SCCCardTable
+                    value: CM-ENTITY-MIB::ethernetGE8SCCCardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.41.1.6.{{ $index }}'
+                    index: 'ethernetGE8SCCCardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernetNTEGE114HCardTable
+                    value: CM-ENTITY-MIB::ethernetNTEGE114HCardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.42.1.6.{{ $index }}'
+                    index: 'ethernetNTEGE114HCardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernetNTEGE114PHCardTable
+                    value: CM-ENTITY-MIB::ethernetNTEGE114PHCardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.43.1.6.{{ $index }}'
+                    index: 'ethernetNTEGE114PHCardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernetNTEGE114SHCardTable
+                    value: CM-ENTITY-MIB::ethernetNTEGE114SHCardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.45.1.6.{{ $index }}'
+                    index: 'ethernetNTEGE114SHCardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernetNTEGE114SCardTable
+                    value: CM-ENTITY-MIB::ethernetNTEGE114SCardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.46.1.6.{{ $index }}'
+                    index: 'ethernetNTEGE114SCardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::stuHighPerCardTable
+                    value: CM-ENTITY-MIB::stuHighPerCardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.47.1.5.{{ $index }}'
+                    index: 'stuHighPerCardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::stiHighPerTable
+                    value: CM-ENTITY-MIB::stiHighPerTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.48.1.5.{{ $index }}'
+                    index: 'stiHighPerTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernetGE8ECCCardTable
+                    value: CM-ENTITY-MIB::ethernetGE8ECCCardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.49.1.6.{{ $index }}'
+                    index: 'ethernetGE8ECCCardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernetNTEGE112ProCardTable
+                    value: CM-ENTITY-MIB::ethernetNTEGE112ProCardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.53.1.6.{{ $index }}'
+                    index: 'ethernetNTEGE112ProCardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernetNTEGE112ProMCardTable
+                    value: CM-ENTITY-MIB::ethernetNTEGE112ProMCardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.54.1.6.{{ $index }}'
+                    index: 'ethernetNTEGE112ProMCardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernetNTEXG210CCardTable
+                    value: CM-ENTITY-MIB::ethernetNTEXG210CCardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.55.1.6.{{ $index }}'
+                    index: 'ethernetNTEXG210CCardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernetGE8SCryptoConnectorCardTable
+                    value: CM-ENTITY-MIB::ethernetGE8SCryptoConnectorCardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.56.1.6.{{ $index }}'
+                    index: 'ethernetGE8SCryptoConnectorCardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernetNTEGE114ProCardTable
+                    value: CM-ENTITY-MIB::ethernetNTEGE114ProCardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.57.1.6.{{ $index }}'
+                    index: 'ethernetNTEGE114ProCardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernetNTEGE114ProCCardTable
+                    value: CM-ENTITY-MIB::ethernetNTEGE114ProCCardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.58.1.6.{{ $index }}'
+                    index: 'ethernetNTEGE114ProCCardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernetNTEGE114ProSHCardTable
+                    value: CM-ENTITY-MIB::ethernetNTEGE114ProSHCardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.59.1.6.{{ $index }}'
+                    index: 'ethernetNTEGE114ProSHCardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernetNTEGE114ProCSHCardTable
+                    value: CM-ENTITY-MIB::ethernetNTEGE114ProCSHCardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.60.1.6.{{ $index }}'
+                    index: 'ethernetNTEGE114ProCSHCardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernetNTEGE114ProHECardTable
+                    value: CM-ENTITY-MIB::ethernetNTEGE114ProHECardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.61.1.6.{{ $index }}'
+                    index: 'ethernetNTEGE114ProHECardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernetNTEGE112ProHCardTable
+                    value: CM-ENTITY-MIB::ethernetNTEGE112ProHCardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.62.1.6.{{ $index }}'
+                    index: 'ethernetNTEGE112ProHCardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernetNTEGE114GCardTable
+                    value: CM-ENTITY-MIB::ethernetNTEGE114GCardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.65.1.6.{{ $index }}'
+                    index: 'ethernetNTEGE114GCardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernetNTEGE114ProVmHCardTable
+                    value: CM-ENTITY-MIB::ethernetNTEGE114ProVmHCardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.67.1.6.{{ $index }}'
+                    index: 'ethernetNTEGE114ProVmHCardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernetNTEGE114ProVmCHCardTable
+                    value: CM-ENTITY-MIB::ethernetNTEGE114ProVmCHCardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.68.1.6.{{ $index }}'
+                    index: 'ethernetNTEGE114ProVmCHCardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernetNTEGE114ProVmCSHCardTable
+                    value: CM-ENTITY-MIB::ethernetNTEGE114ProVmCSHCardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.69.1.6.{{ $index }}'
+                    index: 'ethernetNTEGE114ProVmCSHCardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::serverCardTable
+                    value: CM-ENTITY-MIB::serverCardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.70.1.7.{{ $index }}'
+                    index: 'serverCardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernetNTEXG116PROCardTable
+                    value: CM-ENTITY-MIB::ethernetNTEXG116PROCardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.80.1.6.{{ $index }}'
+                    index: 'ethernetNTEXG116PROCardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernetNTEXG120PROCardTable
+                    value: CM-ENTITY-MIB::ethernetNTEXG120PROCardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.81.1.6.{{ $index }}'
+                    index: 'ethernetNTEXG120PROCardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernetNTEXG116PROHCardTable
+                    value: CM-ENTITY-MIB::ethernetNTEXG116PROHCardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.91.1.6.{{ $index }}'
+                    index: 'ethernetNTEXG116PROHCardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernetNTEXG118PROSHCardTable
+                    value: CM-ENTITY-MIB::ethernetNTEXG118PROSHCardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.93.1.6.{{ $index }}'
+                    index: 'ethernetNTEXG118PROSHCardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernetNTEXG118PROACSHCardTable
+                    value: CM-ENTITY-MIB::ethernetNTEXG118PROACSHCardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.94.1.6.{{ $index }}'
+                    index: 'ethernetNTEXG118PROACSHCardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
+                -
+                    oid: CM-ENTITY-MIB::ethernetNTEXG120PROSHCardTable
+                    value: CM-ENTITY-MIB::ethernetNTEXG120PROSHCardTemperature
+                    num_oid: '.1.3.6.1.4.1.2544.1.12.3.1.97.1.6.{{ $index }}'
+                    index: 'ethernetNTEXG120PROSHCardTemperature{{ $index }}'
+                    descr: '{{ CM-ENTITY-MIB::slotCardUnitName }} [#{{ CM-ENTITY-MIB::slotIndex }}]'
+                    skip_values: 0
         voltage:
             data:
                 -
