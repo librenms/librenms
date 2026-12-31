@@ -59,7 +59,6 @@
     <script src="{{ asset('js/bootstrap.min.js?ver=05072021') }}"></script>
     <script src="{{ asset('js/bootstrap-hover-dropdown.min.js?ver=05072021') }}"></script>
     <script src="{{ asset('js/bootstrap-switch.min.js?ver=05072021') }}"></script>
-    <script src="{{ asset('js/hogan-2.0.0.js') }}"></script>
     <script src="{{ asset('js/moment.min.js') }}"></script>
     <script src="{{ asset('js/bootstrap-datetimepicker.min.js?ver=05072021') }}"></script>
     <script src="{{ asset('js/mktree.js') }}"></script>
