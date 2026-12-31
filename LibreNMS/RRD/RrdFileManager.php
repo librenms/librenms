@@ -81,8 +81,7 @@ final readonly class RrdFileManager
             return false;
         }
 
-        $operations = app(RrdOperations::class);
-        if (LibrenmsConfig::get('rrdcached') && ! is_file($oldrrd) && ! $operations->checkRrdExists($newpath) && $operations->checkRrdExists($oldpath)) {
+        if (app(RrdBackendInterface::class)->remote() && ! is_file($oldrrd) && ! Rrd::checkRrdExists($newpath) && Rrd::checkRrdExists($oldpath)) {
             Eventlog::log("Unable to rename {$oldpath->relativePath()} to {$newpath->relativePath()} on remote rrdcached server, rename manually to keep history", $device, 'poller', Severity::Warning);
         }
 

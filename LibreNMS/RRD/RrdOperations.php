@@ -131,7 +131,7 @@ class RrdOperations
      */
     public function tune(RrdPath $rrd, array $limits): bool
     {
-        if ($this->isSuspended() || empty($limits)) {
+        if ($this->isSuspended() || $limits === []) {
             return false;
         }
 
@@ -140,9 +140,9 @@ class RrdOperations
             $this->backend()->tune($rrd, $limits);
 
             return true;
-        } catch (RrdException $e) {
-            if (! $e instanceof RrdNotFoundException) {
-                Log::debug('RRD tune failed: ' . $e->getMessage());
+        } catch (RrdException $rrdException) {
+            if (! $rrdException instanceof RrdNotFoundException) {
+                Log::debug('RRD tune failed: ' . $rrdException->getMessage());
             }
 
             return false;
