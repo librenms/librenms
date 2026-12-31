@@ -196,8 +196,8 @@ class Loadbalancers implements Module
                 ->merge($component->only(['type', 'label', 'status', 'ignore', 'disabled', 'error']))
                 ->all())
             ->sort(fn (array $a, array $b): int => strcmp(
-                (string) ($a['type'] ?? '') . (string) ($a['label'] ?? ''),
-                (string) ($b['type'] ?? '') . (string) ($b['label'] ?? ''),
+                ($a['type'] ?? '') . ($a['label'] ?? ''),
+                ($b['type'] ?? '') . ($b['label'] ?? ''),
             ) ?: strcmp((string) ($a['UID'] ?? ''), (string) ($b['UID'] ?? '')))
             ->values()
             ->all();
