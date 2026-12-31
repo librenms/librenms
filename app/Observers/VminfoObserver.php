@@ -19,10 +19,8 @@ class VminfoObserver
 
     /**
      * Handle the Vminfo "updated" event.
-     *
-     * @return void
      */
-    public function updating(Vminfo $vminfo)
+    public function updating(Vminfo $vminfo): void
     {
         foreach ($vminfo->getDirty() as $field => $value) {
             if ($field === 'device_id') {

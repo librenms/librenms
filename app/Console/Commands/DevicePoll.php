@@ -26,8 +26,6 @@ class DevicePoll extends LnmsCommand
 
     /**
      * Create a new command instance.
-     *
-     * @return void
      */
     public function __construct()
     {
@@ -75,8 +73,8 @@ class DevicePoll extends LnmsCommand
             $processor->run();
 
             return $processor->processResults($measurements, $this->getOutput());
-        } catch (QueryException $e) {
-            return $this->handleQueryException($e);
+        } catch (QueryException $queryException) {
+            return $this->handleQueryException($queryException);
         }
     }
 }

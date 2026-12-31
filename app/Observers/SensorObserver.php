@@ -9,9 +9,9 @@ use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\Enum\Severity;
 
-class SensorObserver
+readonly class SensorObserver
 {
-    private readonly bool $consoleOutputEnabled;
+    private bool $consoleOutputEnabled;
 
     public function __construct(Application $app)
     {

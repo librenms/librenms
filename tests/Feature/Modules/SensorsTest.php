@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * SensorsTest.php
  *
@@ -52,6 +54,7 @@ use LibreNMS\Interfaces\Data\WriteInterface;
 use LibreNMS\Interfaces\Discovery\SensorsDiscovery;
 use LibreNMS\Modules\Sensors;
 use LibreNMS\OS;
+use LibreNMS\OS\Linux;
 use LibreNMS\Polling\Method\Methods\SnmpPollingMethod;
 use LibreNMS\Polling\Method\Methods\UnixAgentPollingMethod;
 use LibreNMS\RRD\Backend\RrdBackendInterface;
@@ -98,7 +101,7 @@ EOT;
         ]);
         DeviceCache::setPrimary($this->device->device_id);
 
-        Process::fake(fn (PendingProcess $process) => in_array('sdr', (array) $process->command)
+        Process::fake(fn (PendingProcess $process): string => in_array('sdr', (array) $process->command)
             ? self::SDR_OUTPUT
             : self::SENSOR_OUTPUT);
     }
@@ -172,7 +175,7 @@ EOT;
     {
         (new Sensors)->discover($this->os());
 
-        Process::assertRanTimes(fn (PendingProcess $process) => in_array('sensor', (array) $process->command), 1);
+        Process::assertRanTimes(fn (PendingProcess $process): bool => in_array('sensor', (array) $process->command), 1);
     }
 
     public function testSubmodulesReplaceOnlyTheirClass(): void
@@ -222,7 +225,7 @@ EOT;
         };
         $os = Mockery::mock(OS::class);
         $os->shouldReceive('getDevice')->andReturn($this->device);
-        $os->shouldReceive('dataSource')->andReturnUsing(fn (PollingMethodType $method) => $method === PollingMethodType::Snmp ? $source : null);
+        $os->shouldReceive('dataSource')->andReturnUsing(fn (PollingMethodType $method): ?object => $method === PollingMethodType::Snmp ? $source : null);
 
         $module = new Sensors;
         $module->setSubmodules(['temperature']);
@@ -237,6 +240,7 @@ EOT;
         $existing('temperature', 'broken', 'broken');
         $existing('temperature', 'working', 'working');
         $existing('temperature', 'untagged', null);
+        $existing('temperature', 'converted', 'legacy');
         $existing('voltage', 'untagged', null);
         $state = $existing('state', 'broken', 'broken');
         $stateIndex = StateIndex::create(['state_name' => 'test']);
@@ -253,7 +257,7 @@ EOT;
         $module->discover($this->sourcesOs());
 
         // the untagged voltage is not of a class of the failed source
-        $this->assertSame(['state-broken', 'temperature-broken', 'temperature-new', 'temperature-untagged'], $this->device->sensors()->orderBy('sensor_class')->orderBy('sensor_index')->get()
+        $this->assertSame(['state-broken', 'temperature-broken', 'temperature-converted', 'temperature-new', 'temperature-untagged'], $this->device->sensors()->orderBy('sensor_class')->orderBy('sensor_index')->get()
             ->map(fn (Sensor $sensor): string => "$sensor->sensor_class-$sensor->sensor_index")->all());
         $this->assertSame('working', $this->device->sensors()->where('sensor_index', 'new')->value('sensor_source'));
         $this->assertSame(1, SensorToStateIndex::where('sensor_id', $state->sensor_id)->count());
@@ -346,8 +350,8 @@ EOT;
         $module->poll($os, new Datastore([$store]));
 
         // the check reads the records, polling does not run ipmitool again
-        Process::assertRanTimes(fn (PendingProcess $process) => in_array('sdr', (array) $process->command), 1);
-        Process::assertDidntRun(fn (PendingProcess $process) => in_array('power', (array) $process->command));
+        Process::assertRanTimes(fn (PendingProcess $process): bool => in_array('sdr', (array) $process->command), 1);
+        Process::assertDidntRun(fn (PendingProcess $process): bool => in_array('power', (array) $process->command));
         $this->assertEquals(47, $this->device->sensors()->where('sensor_descr', 'CPU Temp')->value('sensor_current'));
     }
 
@@ -464,6 +468,26 @@ EOT;
         $this->assertEquals(37, Sensor::where('device_id', $os->getDeviceId())->value('sensor_current'));
     }
 
+    public function testLmSensorsTemperatureBelowZero(): void
+    {
+        $os = $this->makeOs([PollingMethodType::Snmp]);
+        $this->assertInstanceOf(Linux::class, $os);
+        $oid = '.1.3.6.1.4.1.2021.13.16.2.1.3.2';
+        $this->fakeSnmp(
+            fn (array $oids): ?RawSnmpResponse => in_array($oid, $oids) ? new RawSnmpResponse("$oid = 4294966609", '', 0) : null,
+            new RawSnmpResponse("LM-SENSORS-MIB::lmTempSensorsDevice[2] = w1_slave_virtual-0:temp1\nLM-SENSORS-MIB::lmTempSensorsValue[2] = 4294967171", '', 0),
+        );
+
+        $sensor = $os->discoverLmSensors()->sole();
+        $this->assertEquals(-0.125, $sensor->sensor_current);
+
+        $os->getDevice()->sensors()->save($sensor);
+        $datastore = Mockery::mock(WriteInterface::class);
+        $datastore->shouldReceive('write')->once();
+        (new Sensors)->poll($os, $datastore);
+        $this->assertEquals(-0.687, $sensor->refresh()->sensor_current);
+    }
+
     #[TestWith([false, true, false, 'Receive Power', '1085', '1085'], 'legacy index key')]
     #[TestWith([false, true, true, 'Receive Power', '1085', 'Receive_Power'], 'legacy description key')]
     #[TestWith([false, true, false, null, '1085', '1085'], 'missing description')]
@@ -512,7 +536,7 @@ EOT;
             'class' => 'dbm',
             'type' => 'cisco-entity-sensor',
             ...$key,
-            ...($labels ? array_filter($label, fn ($value): bool => $value !== null) : []),
+            ...($labels ? array_filter($label, fn (?string $value): bool => $value !== null) : []),
         ] : [
             'hostname' => $hostname,
             'sensor_class' => 'dbm',
@@ -522,6 +546,65 @@ EOT;
         ], $points[0]->getTags());
         $this->assertInstanceOf(RrdPath::class, $rrdPath);
         $this->assertSame("$hostname/sensor-dbm-cisco-entity-sensor-$rrdKey.rrd", $rrdPath->relativePath());
+    }
+
+    public function testLegacyDiscoveryIncludeDiscoversSensors(): void
+    {
+        $root = base_path('includes/discovery/sensors');
+        $preCacheDir = "$root/pre-cache";
+        $tempDir = "$root/temperature";
+        $preCacheFile = "$preCacheDir/linux.inc.php";
+        $tempFile = "$tempDir/linux.inc.php";
+        if (file_exists($preCacheFile) || file_exists($tempFile)) {
+            $this->markTestSkipped('legacy discovery include already exists');
+        }
+
+        $os = $this->makeOs([PollingMethodType::Snmp]);
+        $this->fakeSnmp(fn (): ?RawSnmpResponse => null);
+
+        $warnings = [];
+        Event::listen(MessageLogged::class, function (MessageLogged $log) use (&$warnings): void {
+            if ($log->level === 'warning') {
+                $warnings[] = $log->message;
+            }
+        });
+
+        // remove only the directories the test creates
+        $created = [];
+        if (! is_dir($root)) {
+            $created[] = $root;
+        } else {
+            if (! is_dir($preCacheDir)) {
+                $created[] = $preCacheDir;
+            }
+            if (! is_dir($tempDir)) {
+                $created[] = $tempDir;
+            }
+        }
+        File::ensureDirectoryExists($preCacheDir);
+        File::ensureDirectoryExists($tempDir);
+        file_put_contents($preCacheFile, '<?php $pre_cache["legacy_temp"] = 42;');
+        file_put_contents($tempFile, '<?php discover_sensor(null, "temperature", $device, ".1.3.6.1.4.1.2021.13.16.2.1.3.99", "legacy-1", "linux", "Legacy Temp", 1, 1, null, null, null, null, $pre_cache["legacy_temp"]);');
+
+        try {
+            (new Sensors)->discover($os);
+        } finally {
+            @unlink($preCacheFile);
+            @unlink($tempFile);
+            foreach ($created as $dir) {
+                File::deleteDirectory($dir);
+            }
+        }
+
+        $sensor = Sensor::where('device_id', $os->getDeviceId())
+            ->where('sensor_index', 'legacy-1')
+            ->first();
+        $this->assertNotNull($sensor);
+        $this->assertSame('Legacy Temp', $sensor->sensor_descr);
+        $this->assertEquals(42, $sensor->sensor_current);
+        $this->assertSame('legacy', $sensor->sensor_source);
+        $this->assertNotEmpty(array_filter($warnings, fn (string $msg): bool => str_contains($msg, $preCacheFile)));
+        $this->assertNotEmpty(array_filter($warnings, fn (string $msg): bool => str_contains($msg, $tempFile)));
     }
 
     public function testLegacyPollingIncludeAdjustsTheValues(): void
@@ -642,6 +725,11 @@ EOT;
                 return new Collection;
             }
 
+            public function discoverLmSensors(): Collection
+            {
+                return new Collection;
+            }
+
             protected function discoverLegacySensors(array $types): Collection
             {
                 return new Collection;
@@ -654,7 +742,7 @@ EOT;
         };
         $os = Mockery::mock(OS::class);
         $os->shouldReceive('getDevice')->andReturn($this->device);
-        $os->shouldReceive('dataSource')->andReturnUsing(fn (PollingMethodType $method) => $method === PollingMethodType::Snmp ? $source : null);
+        $os->shouldReceive('dataSource')->andReturnUsing(fn (PollingMethodType $method): ?object => $method === PollingMethodType::Snmp ? $source : null);
 
         return $os;
     }

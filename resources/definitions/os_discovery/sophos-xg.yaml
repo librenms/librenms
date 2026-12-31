@@ -16,13 +16,13 @@ modules:
       temperature:
           data:
              -
-                oid: SFOS-FIREWALL-MIB::sfosNPUTemperature
+                table: SFOS-FIREWALL-MIB::sfosNPUTemperature
                 num_oid: '.1.3.6.1.4.1.2604.5.1.9.1.0{{ $noindex }}'
                 index: sfosNPUTemperature.0
                 descr: 'NPU temperature'
                 divisor: 10
              -
-                oid: SFOS-FIREWALL-MIB::sfosCPUTemperature
+                table: SFOS-FIREWALL-MIB::sfosCPUTemperature
                 num_oid: '.1.3.6.1.4.1.2604.5.1.9.2.0{{ $noindex }}'
                 index: sfosCPUTemperature.0
                 descr: 'CPU temperature'
@@ -30,7 +30,7 @@ modules:
       fanspeed:
           data:
              -
-                oid: SFOS-FIREWALL-MIB::sfosFanTable
+                table: SFOS-FIREWALL-MIB::sfosFanTable
                 value: SFOS-FIREWALL-MIB::sfosFanSpeed
                 num_oid: '.1.3.6.1.4.1.2604.5.1.9.3.1.2.{{ $index }}'
                 index: sfosFanSpeed.{{ $index }}
@@ -38,7 +38,7 @@ modules:
       power:
           data:
              -
-                oid: SFOS-FIREWALL-MIB::sfosPoEConsumptionTable
+                table: SFOS-FIREWALL-MIB::sfosPoEConsumptionTable
                 value: SFOS-FIREWALL-MIB::sfosPoEPowerUsage
                 num_oid: '.1.3.6.1.4.1.2604.5.1.9.5.1.5.{{ $index }}'
                 index: sfosPoEPowerUsage.{{ $index }}
@@ -47,7 +47,7 @@ modules:
       voltage:
           data:
              -
-                oid: SFOS-FIREWALL-MIB::sfosPoEConsumptionTable
+                table: SFOS-FIREWALL-MIB::sfosPoEConsumptionTable
                 value: SFOS-FIREWALL-MIB::sfosPoEVoltage
                 num_oid: '.1.3.6.1.4.1.2604.5.1.9.5.1.6.{{ $index }}'
                 index: sfosPoEVoltage.{{ $index }}
@@ -56,7 +56,7 @@ modules:
       current:
           data:
              -
-                oid: SFOS-FIREWALL-MIB::sfosPoEConsumptionTable
+                table: SFOS-FIREWALL-MIB::sfosPoEConsumptionTable
                 value: SFOS-FIREWALL-MIB::sfosPoECurrent
                 num_oid: '.1.3.6.1.4.1.2604.5.1.9.5.1.7.{{ $index }}'
                 index: sfosPoECurrent.{{ $index }}
@@ -65,7 +65,7 @@ modules:
       state:
          data:
             -
-               oid: SFOS-FIREWALL-MIB::sfosPowerSupplyTable
+               table: SFOS-FIREWALL-MIB::sfosPowerSupplyTable
                value: SFOS-FIREWALL-MIB::sfosPowerSupplyStatus
                num_oid: '.1.3.6.1.4.1.2604.5.1.9.4.1.2.{{ $index }}'
                index: sfosPowerSupplyStatus.{{ $index }}
@@ -75,7 +75,7 @@ modules:
                   - { value: 1, generic: 0, descr: up }
                   - { value: 2, generic: 2, descr: down }
             -
-               oid: SFOS-FIREWALL-MIB::sfosPoEConsumptionTable
+               table: SFOS-FIREWALL-MIB::sfosPoEConsumptionTable
                value: SFOS-FIREWALL-MIB::sfosPoEPowerEnabled
                num_oid: '.1.3.6.1.4.1.2604.5.1.9.5.1.3.{{ $index }}'
                index: sfosPoEPowerEnabled.{{ $index }}
@@ -86,7 +86,7 @@ modules:
                   - { value: 2, generic: 1, descr: disabled }
 # HA
             -
-               oid: SFOS-FIREWALL-MIB::sfosHAStatus
+               table: SFOS-FIREWALL-MIB::sfosHAStatus
                num_oid: '.1.3.6.1.4.1.2604.5.1.4.1.{{ $index }}'
                index: 'sfosHAStatus.{{ $index }}'
                descr: 'HA status'
@@ -97,7 +97,7 @@ modules:
                   - { value: 0, generic: 0, descr: disabled }
                   - { value: 1, generic: 0, descr: enabled }
             -
-               oid: SFOS-FIREWALL-MIB::sfosDeviceCurrentHAState
+               table: SFOS-FIREWALL-MIB::sfosDeviceCurrentHAState
                num_oid: '.1.3.6.1.4.1.2604.5.1.4.4.{{ $index }}'
                index: 'sfosDeviceCurrentHAState.{{ $index }}'
                descr: 'HA local appliance state'
@@ -112,7 +112,7 @@ modules:
                   - { value: 4, generic: 2, descr: faulty }
                   - { value: 5, generic: 0, descr: ready }
             -
-               oid: SFOS-FIREWALL-MIB::sfosDevicePeerHAState
+               table: SFOS-FIREWALL-MIB::sfosDevicePeerHAState
                num_oid: '.1.3.6.1.4.1.2604.5.1.4.5.{{ $index }}'
                index: 'sfosDevicePeerHAState.{{ $index }}'
                descr: 'HA peer appliance state'
@@ -128,7 +128,7 @@ modules:
                   - { value: 5, generic: 0, descr: ready }
 # Licensing
             -
-               oid: SFOS-FIREWALL-MIB::sfosNetProtectionLicRegStatus
+               table: SFOS-FIREWALL-MIB::sfosNetProtectionLicRegStatus
                num_oid: '.1.3.6.1.4.1.2604.5.1.5.2.1.{{ $index }}'
                index: 'sfosNetProtectionLicRegStatus.{{ $index }}'
                descr: 'Network Protection registration Lic status'
@@ -143,7 +143,7 @@ modules:
                   - { value: 4, generic: 2, descr: expired }
                   - { value: 5, generic: 0, descr: deactivated }
             -
-               oid: SFOS-FIREWALL-MIB::sfosWebProtectionLicRegStatus
+               table: SFOS-FIREWALL-MIB::sfosWebProtectionLicRegStatus
                num_oid: '.1.3.6.1.4.1.2604.5.1.5.3.1.{{ $index }}'
                index: 'sfosWebProtectionLicRegStatus.{{ $index }}'
                descr: 'Web Protection registration Lic status'
@@ -158,7 +158,7 @@ modules:
                   - { value: 4, generic: 2, descr: expired }
                   - { value: 5, generic: 0, descr: deactivated }
             -
-               oid: SFOS-FIREWALL-MIB::sfosMailProtectionLicRegStatus
+               table: SFOS-FIREWALL-MIB::sfosMailProtectionLicRegStatus
                num_oid: '.1.3.6.1.4.1.2604.5.1.5.4.1.{{ $index }}'
                index: 'sfosMailProtectionLicRegStatus.{{ $index }}'
                descr: 'EMail Protection Lic Status'
@@ -173,7 +173,7 @@ modules:
                   - { value: 4, generic: 2, descr: expired }
                   - { value: 5, generic: 0, descr: deactivated }
             -
-               oid: SFOS-FIREWALL-MIB::sfosWebServerProtectionLicRegStatus
+               table: SFOS-FIREWALL-MIB::sfosWebServerProtectionLicRegStatus
                num_oid: '.1.3.6.1.4.1.2604.5.1.5.5.1.{{ $index }}'
                index: 'sfosWebServerProtectionLicRegStatus.{{ $index }}'
                descr: 'Web Server Protection Lic status'
@@ -188,7 +188,7 @@ modules:
                   - { value: 4, generic: 2, descr: expired }
                   - { value: 5, generic: 0, descr: deactivated }
             -
-               oid: SFOS-FIREWALL-MIB::sfosSandstromLicRegStatus
+               table: SFOS-FIREWALL-MIB::sfosSandstromLicRegStatus
                num_oid: '.1.3.6.1.4.1.2604.5.1.5.6.1.{{ $index }}'
                index: 'sfosSandstromLicRegStatus.{{ $index }}'
                descr: 'Sandstorm Protection Lic status'
@@ -203,7 +203,7 @@ modules:
                   - { value: 4, generic: 2, descr: expired }
                   - { value: 5, generic: 0, descr: deactivated }
             -
-               oid: SFOS-FIREWALL-MIB::sfosEnhancedSupportLicRegStatus
+               table: SFOS-FIREWALL-MIB::sfosEnhancedSupportLicRegStatus
                num_oid: '.1.3.6.1.4.1.2604.5.1.5.7.1.{{ $index }}'
                index: 'sfosEnhancedSupportLicRegStatus.{{ $index }}'
                descr: 'Enhanced Support Lic Status'
@@ -218,7 +218,7 @@ modules:
                   - { value: 4, generic: 2, descr: expired }
                   - { value: 5, generic: 0, descr: deactivated }
             -
-               oid: SFOS-FIREWALL-MIB::sfosEnhancedPlusLicRegStatus
+               table: SFOS-FIREWALL-MIB::sfosEnhancedPlusLicRegStatus
                num_oid: '.1.3.6.1.4.1.2604.5.1.5.8.1.{{ $index }}'
                index: 'sfosEnhancedPlusLicRegStatus.{{ $index }}'
                descr: 'Enhanced Plus Support Lic Status'
@@ -233,7 +233,7 @@ modules:
                   - { value: 4, generic: 2, descr: expired }
                   - { value: 5, generic: 0, descr: deactivated }
             -
-               oid: SFOS-FIREWALL-MIB::sfosCentralOrchestrationLicRegStatus
+               table: SFOS-FIREWALL-MIB::sfosCentralOrchestrationLicRegStatus
                num_oid: '.1.3.6.1.4.1.2604.5.1.5.9.1.{{ $index }}'
                index: 'sfosCentralOrchestrationLicRegStatus.{{ $index }}'
                descr: 'Central Orchestration registration Lic Status'
@@ -250,12 +250,12 @@ modules:
       count:
          data:
             -
-               oid: SFOS-FIREWALL-MIB::sfosLiveUsersCount
+               table: SFOS-FIREWALL-MIB::sfosLiveUsersCount
                num_oid: '.1.3.6.1.4.1.2604.5.1.2.6.0{{ $noindex }}'
                index: sfosLiveUsersCount.0
                descr: 'Live Users'
             -
-               oid: SFOS-FIREWALL-MIB::sfosIPSecVpnActiveTunnel
+               table: SFOS-FIREWALL-MIB::sfosIPSecVpnActiveTunnel
                num_oid: '.1.3.6.1.4.1.2604.5.1.6.1.1.1.1.8.{{ $index }}'
                index: 'sfosIPSecVpnActiveTunnel.{{ $index }}'
                descr: '{{ SFOS-FIREWALL-MIB::sfosIPSecVpnConnName }} active tunnels'

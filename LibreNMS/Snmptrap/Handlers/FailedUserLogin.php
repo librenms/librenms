@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * FailedUserLogin.php
  *
@@ -33,10 +35,8 @@ class FailedUserLogin implements SnmptrapHandler
     /**
      * Handle snmptrap.
      * Data is pre-parsed and delivered as a Trap.
-     *
-     * @return void
      */
-    public function handle(Device $device, Trap $trap)
+    public function handle(Device $device, Trap $trap): void
     {
         $trap->log('SNMP Trap: Failed User Login: ' . $device->hostname, Severity::Warning, 'auth');
     }

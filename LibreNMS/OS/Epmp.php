@@ -259,7 +259,7 @@ class Epmp extends OS implements
 
     private function persistAntennaGainAttrib(?Device $device, $antenna_gain): void
     {
-        if (! $device) {
+        if (! $device instanceof Device) {
             return;
         }
 
@@ -270,7 +270,7 @@ class Epmp extends OS implements
         }
     }
 
-    public function discoverWirelessCapacity()
+    public function discoverWirelessCapacity(): array
     {
         if (! $this->isAp()) {
             return [];
@@ -297,7 +297,7 @@ class Epmp extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessDistance()
+    public function discoverWirelessDistance(): array
     {
         if (! $this->isAp()) {
             return [];
@@ -332,7 +332,7 @@ class Epmp extends OS implements
      *
      * @return array Sensors
      */
-    public function discoverWirelessRssi()
+    public function discoverWirelessRssi(): array
     {
         if ($this->isAp()) {
             $sensors = [];
@@ -365,7 +365,7 @@ class Epmp extends OS implements
                 }
             }
 
-            if (! empty($sensors)) {
+            if ($sensors !== []) {
                 return $sensors;
             }
         }
@@ -391,7 +391,7 @@ class Epmp extends OS implements
      *
      * @return array Sensors
      */
-    public function discoverWirelessSnr()
+    public function discoverWirelessSnr(): array
     {
         if ($this->isAp()) {
             $sensors = [];
@@ -424,7 +424,7 @@ class Epmp extends OS implements
                 }
             }
 
-            if (! empty($sensors)) {
+            if ($sensors !== []) {
                 return $sensors;
             }
         }
@@ -447,9 +447,9 @@ class Epmp extends OS implements
      * Discover wireless frequency.  This is in MHz. Type is frequency.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
-    public function discoverWirelessFrequency()
+    public function discoverWirelessFrequency(): array
     {
         $frequency = '.1.3.6.1.4.1.17713.21.1.2.1.0'; //CAMBIUM-PMP80211-MIB::cambiumSTAConnectedRFFrequency"
 
@@ -469,9 +469,9 @@ class Epmp extends OS implements
      * Discover wireless client counts. Type is clients.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
-    public function discoverWirelessClients()
+    public function discoverWirelessClients(): array
     {
         $registeredSM = '.1.3.6.1.4.1.17713.21.1.2.10.0'; //CAMBIUM-PMP80211-MIB::cambiumAPNumberOfConnectedSTA.0
 
@@ -487,7 +487,7 @@ class Epmp extends OS implements
         ];
     }
 
-    public function discoverWirelessQuality()
+    public function discoverWirelessQuality(): array
     {
         if (! $this->isAp()) {
             return [];
@@ -514,7 +514,7 @@ class Epmp extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessMcs()
+    public function discoverWirelessMcs(): array
     {
         if (! $this->isAp()) {
             return [];
@@ -553,6 +553,9 @@ class Epmp extends OS implements
         return $sensors;
     }
 
+    /**
+     * @param  array<string, mixed>  $entry
+     */
     private function formatSubscriberLabel(string $index, array $entry): string
     {
         $hostname = trim((string) ($entry['connectedSTAClickTHostName'] ?? ''));
@@ -615,5 +618,31 @@ class Epmp extends OS implements
         $this->isAp ??= \SnmpQuery::get('CAMBIUM-PMP80211-MIB::wirelessInterfaceMode.0')->value() == 1;
 
         return $this->isAp;
+    }
+
+    protected function modifyPortData(array $ports): array
+    {
+        $link = \SnmpQuery::get(['CAMBIUM-PMP80211-MIB::cambiumLANModeStatus.0', 'CAMBIUM-PMP80211-MIB::cambiumLANSpeedStatus.0',
+            'CAMBIUM-PMP80211-MIB::cambiumLAN2ModeStatus.0', 'CAMBIUM-PMP80211-MIB::cambiumLAN2SpeedStatus.0'])->throwIfConnectionError();
+        foreach ($ports as &$port) {
+            if (preg_match('/^LAN interface ([12])$/', $port['ifDescr'] ?? '', $match)) {
+                $prefix = 'CAMBIUM-PMP80211-MIB::cambiumLAN' . ($match[1] === '2' ? '2' : '');
+                $speed = $link->value($prefix . 'SpeedStatus.0');
+                if (is_numeric($speed)) {
+                    $port['ifHighSpeed'] = max(0, (int) $speed);
+                }
+                $port['ifDuplex'] = match ($link->value($prefix . 'ModeStatus.0')) {
+                    '0' => 'halfDuplex', '1' => 'fullDuplex', default => null,
+                };
+            } elseif (($port['ifHighSpeed'] ?? 0) > 1000000) {
+                $down = $port['ifHighSpeed'] >= 4290000000 && ($port['ifOperStatus'] ?? '') !== 'up';
+                $port['ifHighSpeed'] = $down ? 0 : round($port['ifHighSpeed'] / 1000000);
+                if ($down) {
+                    $port['ifSpeed'] = 0;
+                }
+            }
+        }
+
+        return $ports;
     }
 }

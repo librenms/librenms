@@ -34,7 +34,7 @@ return new class extends Migration
 
                     $deviceIds = array_diff($deviceIds, $existingDeviceIds);
 
-                    if (empty($deviceIds)) {
+                    if ($deviceIds === []) {
                         return;
                     }
 
@@ -111,7 +111,7 @@ return new class extends Migration
                         ];
                     }
 
-                    if (! empty($pollingMethods)) {
+                    if ($pollingMethods !== []) {
                         DB::table('device_polling_methods')->insert($pollingMethods);
                     }
                 });
@@ -131,9 +131,9 @@ return new class extends Migration
 
         // Migrate default SNMP credentials into secrets and set snmp.default_credentials
         $defaultSecretIds = [];
-        $snmpVersions = \App\Facades\LibrenmsConfig::get('snmp.version', ['v2c', 'v3', 'v1']);
-        $communities = \Illuminate\Support\Arr::wrap(\App\Facades\LibrenmsConfig::get('snmp.community', ['public']));
-        $v3Credentials = \App\Facades\LibrenmsConfig::get('snmp.v3', []);
+        $snmpVersions = App\Facades\LibrenmsConfig::get('snmp.version', ['v2c', 'v3', 'v1']);
+        $communities = Illuminate\Support\Arr::wrap(App\Facades\LibrenmsConfig::get('snmp.community', ['public']));
+        $v3Credentials = App\Facades\LibrenmsConfig::get('snmp.v3', []);
 
         foreach ($snmpVersions as $version) {
             if ($version === 'v3') {
@@ -163,18 +163,18 @@ return new class extends Migration
             }
         }
 
-        if (empty($defaultSecretIds)) {
+        if ($defaultSecretIds === []) {
             $v2Data = ['version' => 'v2c', 'community' => 'public'];
             $defaultSecretIds[] = $this->getOrCreateSecret($v2Data, $this->defaultDescription('v2c', $defaultSecretIds));
         }
 
         $defaultSecretIds = array_values(array_unique($defaultSecretIds));
-        if (! empty($defaultSecretIds)) {
+        if ($defaultSecretIds !== []) {
             DB::table('config')->updateOrInsert(
                 ['config_name' => 'snmp.default_credentials'],
                 ['config_value' => json_encode($defaultSecretIds)]
             );
-            \App\Facades\LibrenmsConfig::invalidateCache(); // the cached config does not have the default credentials yet
+            App\Facades\LibrenmsConfig::invalidateCache(); // the cached config does not have the default credentials yet
         }
     }
 
@@ -197,7 +197,7 @@ return new class extends Migration
 
         $failed = array_filter(array_map(trim(...), explode(',', (string) $device->status_reason)));
 
-        return ! empty($failed) && ! in_array($source, $failed, true);
+        return $failed !== [] && ! in_array($source, $failed, true);
     }
 
     /**

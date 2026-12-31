@@ -70,7 +70,7 @@ class BitsGraph extends AbstractSeriesGraph
      */
     private function ports(): Collection
     {
-        if ($this->ports === null) {
+        if (! $this->ports instanceof Collection) {
             $found = Port::with('device')->whereIntegerInRaw('port_id', $this->portIds())->get()->keyBy('port_id');
             $this->ports = collect($this->portIds())->map(fn (int $id) => $found->get($id))->filter()->values();
         }

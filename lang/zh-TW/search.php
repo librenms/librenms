@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'placeholder' => '輸入 / 進行搜尋',
     'searching' => '搜尋中...',

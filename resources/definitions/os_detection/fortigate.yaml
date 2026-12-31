@@ -1,10 +1,16 @@
 os: fortigate
+nvd:
+    vendor: fortinet
+    product: fortios
 text: 'Fortinet Fortigate'
 type: firewall
 icon: fortinet
 mib_dir: fortinet
-empty_ifdescr: true
-ifname: true
+ports:
+    label:
+        source: ifName
+    exclude:
+        empty_ifDescr: false
 over:
     - { graph: device_bits, text: 'Device Traffic' }
     - { graph: device_fortigate_cpu, text: 'CPU Usage' }

@@ -4,6 +4,9 @@ type: server
 icon: unitrends
 group: unix
 mib_dir: unitrends
+sensors:
+    sources:
+        lm-sensors: true
 discovery:
     -
         sysObjectID: .1.3.6.1.4.1.8072.3.2.10

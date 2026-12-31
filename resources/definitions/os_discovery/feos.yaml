@@ -7,7 +7,7 @@ modules:
         fanspeed:
             data:
                 -
-                    oid: FE-FIREEYE-MIB::feFanStatusTable
+                    table: FE-FIREEYE-MIB::feFanStatusTable
                     value: FE-FIREEYE-MIB::feFanSpeed
                     num_oid: '.1.3.6.1.4.1.25597.11.4.1.3.1.4.{{ $index }}'
                     descr: 'Fan {{ FE-FIREEYE-MIB::feFanIndex }}'
@@ -15,14 +15,14 @@ modules:
         temperature:
             data:
                 -
-                    oid: FE-FIREEYE-MIB::feSystemInfo
+                    table: FE-FIREEYE-MIB::feSystemInfo
                     value: FE-FIREEYE-MIB::feTemperatureValue
                     num_oid: '.1.3.6.1.4.1.25597.11.1.1.4.{{ $index }}'
                     descr: 'System Temperature'
         state:
             data:
                 -
-                    oid: FE-FIREEYE-MIB::feSystemInfo
+                    table: FE-FIREEYE-MIB::feSystemInfo
                     value: FE-FIREEYE-MIB::feTemperatureIsHealthy
                     num_oid: '.1.3.6.1.4.1.25597.11.1.1.6.{{ $index }}'
                     group: System Health
@@ -32,7 +32,7 @@ modules:
                         - { value: 2, generic: 2, descr: 'Bad' }
                         - { value: 1, generic: 0, descr: 'Good' } 
                 -
-                    oid: FE-FIREEYE-MIB::feStorageInfo
+                    table: FE-FIREEYE-MIB::feStorageInfo
                     value: FE-FIREEYE-MIB::feRaidIsHealthy
                     num_oid: '.1.3.6.1.4.1.25597.11.2.1.2.{{ $index }}'
                     group: System Health
@@ -42,7 +42,7 @@ modules:
                         - { value: 2, generic: 2, descr: 'Bad' }
                         - { value: 1, generic: 0, descr: 'Good' }
                 -
-                    oid: FE-FIREEYE-MIB::fePhysicalDiskTable
+                    table: FE-FIREEYE-MIB::fePhysicalDiskTable
                     value: FE-FIREEYE-MIB::fePhysicalDiskIsHealthy 
                     num_oid: '.1.3.6.1.4.1.25597.11.2.1.3.1.4.{{ $index }}'
                     group: Disk Health
@@ -53,7 +53,7 @@ modules:
                         - { value: 2, generic: 2, descr: 'Bad' }
                         - { value: 1, generic: 0, descr: 'Good' } 
                 -
-                    oid: FE-FIREEYE-MIB::fePowerSupply
+                    table: FE-FIREEYE-MIB::fePowerSupply
                     value:  FE-FIREEYE-MIB::fePowerSupplyOverallIsHealthy
                     num_oid: '.1.3.6.1.4.1.25597.11.3.1.2.{{ $index }}'
                     group: System Health
@@ -63,7 +63,7 @@ modules:
                         - { value: 2, generic: 2, descr: 'Bad' }
                         - { value: 1, generic: 0, descr: 'Good' }
                 -
-                    oid: FE-FIREEYE-MIB::feFanHealth
+                    table: FE-FIREEYE-MIB::feFanHealth
                     value: FE-FIREEYE-MIB::feFanOverallIsHealthy
                     num_oid: '.1.3.6.1.4.1.25597.11.4.1.2.{{ $index }}'
                     group: System Health
@@ -73,7 +73,7 @@ modules:
                         - { value: 2, generic: 2, descr: 'Bad' }
                         - { value: 1, generic: 0, descr: 'Good' }
                 -
-                    oid: FE-FIREEYE-MIB::feFanStatusTable
+                    table: FE-FIREEYE-MIB::feFanStatusTable
                     value: FE-FIREEYE-MIB::feFanIsHealthy
                     num_oid: '.1.3.6.1.4.1.25597.11.4.1.3.1.3.{{ $index }}'
                     group: Fan Health
@@ -84,7 +84,7 @@ modules:
                         - { value: 2, generic: 2, descr: 'Bad' }
                         - { value: 1, generic: 0, descr: 'Good' }
                 -
-                    oid: FE-FIREEYE-MIB::feApplication
+                    table: FE-FIREEYE-MIB::feApplication
                     value: FE-FIREEYE-MIB::feProductLicenseActive
                     num_oid: '.1.3.6.1.4.1.25597.11.5.1.10.{{ $index }}'
                     group: License Status
@@ -94,7 +94,7 @@ modules:
                         - { value: 2, generic: 2, descr: 'Not Active' }
                         - { value: 1, generic: 0, descr: 'Active' }
                 -
-                    oid: FE-FIREEYE-MIB::feApplication
+                    table: FE-FIREEYE-MIB::feApplication
                     value: FE-FIREEYE-MIB::feContentLicenseActive 
                     num_oid: '.1.3.6.1.4.1.25597.11.5.1.11.{{ $index }}'
                     group: License Status
@@ -104,7 +104,7 @@ modules:
                         - { value: 2, generic: 2, descr: 'Not Active' }
                         - { value: 1, generic: 0, descr: 'Active' }
                 -
-                    oid: FE-FIREEYE-MIB::feApplication
+                    table: FE-FIREEYE-MIB::feApplication
                     value:  FE-FIREEYE-MIB::feSupportLicenseActive
                     num_oid: '.1.3.6.1.4.1.25597.11.5.1.12.{{ $index }}'
                     group: License Status

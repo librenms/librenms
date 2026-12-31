@@ -5,3 +5,31 @@ modules:
       - .1.3.6.1.4.1.18928.1.2.1.1.0
     serial: .1.3.6.1.4.1.18928.1.2.1.3.0
     version: .1.3.6.1.4.1.18928.1.2.1.4.0
+  sensors:
+    fanspeed:
+      data:
+        -
+          table: ARECA-SNMP-MIB::hwControllerBoardFanTable
+          value: ARECA-SNMP-MIB::hwControllerBoardFanSpeed
+          num_oid: '.1.3.6.1.4.1.18928.1.2.2.1.9.1.3.{{ $index }}'
+          descr: '{{ ARECA-SNMP-MIB::hwControllerBoardFanDesc }}'
+    temperature:
+      data:
+        -
+          table: ARECA-SNMP-MIB::hwControllerBoardTempTable
+          value: ARECA-SNMP-MIB::hwControllerBoardTempValue
+          num_oid: '.1.3.6.1.4.1.18928.1.2.2.1.10.1.3.{{ $index }}'
+          descr: '{{ ARECA-SNMP-MIB::hwControllerBoardTempDesc }}'
+    voltage:
+      data:
+        -
+          table: ARECA-SNMP-MIB::hwControllerBoardVolTable
+          value: ARECA-SNMP-MIB::hwControllerBoardVolValue
+          num_oid: '.1.3.6.1.4.1.18928.1.2.2.1.8.1.3.{{ $index }}'
+          descr: '{{ ARECA-SNMP-MIB::hwControllerBoardVolDesc }}'
+          divisor: 1000
+          skip_values:
+            -
+              oid: ARECA-SNMP-MIB::hwControllerBoardVolDesc
+              op: contains
+              value: 'Battery Status' # the charge in percent, or 255 without a battery

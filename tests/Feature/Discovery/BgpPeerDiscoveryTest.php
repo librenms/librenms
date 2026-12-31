@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * BgpPeerDiscoveryTest.php
  *
@@ -258,7 +260,7 @@ trait FakesBgpTables
         return $os;
     }
 
-    protected function walkBgpTable(string $context, string $mib, array $columns): array
+    protected function walkBgpTable(string $context, string $mib, array $columns, ?string $table = null): array
     {
         $this->walked[] = "$context:$mib::" . reset($columns);
         $data = $this->snmp[$context] ?? [];

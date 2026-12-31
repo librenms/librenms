@@ -3,7 +3,7 @@ modules:
         state:
             data:
                 -
-                    oid: SFA-INFO::tempTable
+                    table: SFA-INFO::tempTable
                     value: SFA-INFO::tempStatus
                     num_oid: '.1.3.6.1.4.1.6894.2.2.1.4.{{ $index }}'
                     state_name: tempTable
@@ -14,7 +14,7 @@ modules:
                         - { value: 2, descr: warning, generic: 1 }
                         - { value: 3, descr: critical, generic: 2 }
                 -
-                    oid: SFA-INFO::fanTable
+                    table: SFA-INFO::fanTable
                     value: SFA-INFO::fanStatus
                     num_oid: '.1.3.6.1.4.1.6894.2.4.1.4.{{ $index }}'
                     state_name: fanTable
@@ -24,7 +24,7 @@ modules:
                         - { value: 1, descr: healthy, generic: 0 }
                         - { value: 2, descr: failure, generic: 2 }
                 -
-                    oid: SFA-INFO::powerTable
+                    table: SFA-INFO::powerTable
                     value: SFA-INFO::powerStatus
                     state_name: powerTable
                     num_oid: '.1.3.6.1.4.1.6894.2.6.1.4.{{ $index }}'
@@ -34,7 +34,7 @@ modules:
                         - { value: 1, descr: healthy, generic: 0 }
                         - { value: 2, descr: failure, generic: 2 }
                 -
-                    oid: SFA-INFO::physicalDiskTable
+                    table: SFA-INFO::physicalDiskTable
                     value: SFA-INFO::physDiskState
                     num_oid: '.1.3.6.1.4.1.6894.2.9.1.7.{{ $index }}'
                     state_name: physicalDiskTable

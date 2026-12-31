@@ -79,14 +79,14 @@ class Application extends DeviceRelatedModel
         ] + $options);
     }
 
-    public function getShowNameAttribute()
+    public function getShowNameAttribute(): string
     {
         return $this->displayName();
     }
 
     // ---- Define Relationships ----
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\ApplicationMetric, $this>
+     * @return HasMany<ApplicationMetric, $this>
      */
     public function metrics(): HasMany
     {

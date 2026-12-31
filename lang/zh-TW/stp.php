@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'stp_info' => 'STP 執行個體資訊',
     'stp_ports' => 'STP 連接埠',

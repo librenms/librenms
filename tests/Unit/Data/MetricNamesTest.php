@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\Data;
 
 use App\Data\TimeSeries\MetricIdentity;
@@ -55,6 +57,12 @@ final class MetricNamesTest extends TestCase
         $legacy = new MetricNames()->storedAs($poe);
         $this->assertSame('poe', $legacy?->measurement);
         $this->assertSame(['port', 'id12', 'poe'], $legacy->rrdNameOf($poe));
+
+        $tunnel = new MetricIdentity('vpn_tunnel', ['hostname' => 'localhost', 'index' => '192.0.2.1']);
+        $legacy = new MetricNames()->storedAs($tunnel);
+        $this->assertSame('ipsectunnel', $legacy?->measurement);
+        $this->assertSame(['address' => '192.0.2.1'], $legacy->tagsOf($tunnel));
+        $this->assertSame(['ipsectunnel', '192.0.2.1'], $legacy->rrdNameOf($tunnel));
 
         $ping = new MetricIdentity('ping', ['hostname' => 'localhost']);
         $legacy = new MetricNames()->storedAs($ping);

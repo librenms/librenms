@@ -159,7 +159,7 @@ class Package extends DeviceRelatedModel implements Keyable
         [$compareEpoch, $compareVersion] = $this->splitEpoch((string) $value);
 
         $query->whereIn($this->qualifyColumn('version'), $query->clone()->distinct()->pluck('version')
-            ->filter(function (string $version) use ($compareEpoch, $compareVersion, $operator) {
+            ->filter(function (string $version) use ($compareEpoch, $compareVersion, $operator): bool {
                 [$epoch, $version] = $this->splitEpoch($version);
 
                 return $epoch === $compareEpoch

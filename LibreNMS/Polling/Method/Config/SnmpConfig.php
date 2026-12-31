@@ -69,7 +69,7 @@ final readonly class SnmpConfig extends PollingMethodConfig
     {
         $community = $secret instanceof SnmpCommunitySecretData ? $secret : null;
         $v3 = $secret instanceof SnmpV3SecretData ? $secret : null;
-        $version = self::version($v3 ? SecretType::SnmpV3 : SecretType::SnmpCommunity, $settings['version'] ?? null);
+        $version = self::version($v3 instanceof SnmpV3SecretData ? SecretType::SnmpV3 : SecretType::SnmpCommunity, $settings['version'] ?? null);
 
         return new self(
             version: $version,

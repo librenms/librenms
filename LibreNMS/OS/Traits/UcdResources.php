@@ -37,7 +37,6 @@ use SnmpQuery;
 trait UcdResources
 {
     /**
-     * Discover processors.
      * Returns a Collection of Processor models that have been discovered
      *
      * @return Collection<Processor>
@@ -64,7 +63,7 @@ trait UcdResources
         ]);
     }
 
-    public function discoverMempools()
+    public function discoverMempools(): Collection
     {
         $mempools = new Collection();
         $data = snmp_get_multi($this->getDeviceArray(), [
@@ -137,7 +136,7 @@ trait UcdResources
 
     public function discoverStorage(): Collection
     {
-        return \SnmpQuery::walk('UCD-SNMP-MIB::dskTable')->mapTable(function ($data, $index) {
+        return SnmpQuery::walk('UCD-SNMP-MIB::dskTable')->mapTable(function ($data, $index): Storage {
             $units = 1024;
             $total = $data['UCD-SNMP-MIB::dskTotal'] ?? null;
             $used = $data['UCD-SNMP-MIB::dskUsed'] ?? null;
@@ -165,7 +164,7 @@ trait UcdResources
         });
     }
 
-    private function oidValid($data, $oid)
+    private function oidValid($data, $oid): bool
     {
         return isset($data[0][$oid]) && $data[0][$oid] !== 'NULL';
     }

@@ -21,7 +21,7 @@ return new class extends Migration
         $this->migrateCharsetTo('utf8', 'utf8_unicode_ci');
     }
 
-    protected function migrateCharsetTo($charset, $collation)
+    protected function migrateCharsetTo($charset, $collation): void
     {
         if (LibreNMS\DB\Eloquent::getDriver() != 'mysql') {
             return;
@@ -62,7 +62,7 @@ return new class extends Migration
             if (is_null($column->COLUMN_DEFAULT) || $column->COLUMN_DEFAULT == 'NULL') {
                 //
             } else {
-                $default = "DEFAULT '" . trim($column->COLUMN_DEFAULT, '\'') . "'";
+                $default = "DEFAULT '" . trim($column->COLUMN_DEFAULT, "'") . "'";
             }
 
             $sql = "ALTER TABLE `{$column->TABLE_NAME}`

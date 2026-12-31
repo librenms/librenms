@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * SimpleTemplateTest.php
  *
@@ -46,7 +48,7 @@ final class SimpleTemplateTest extends TestCase
     public function testStaticParseMethod(): void
     {
         $result = SimpleTemplate::parse('Hello {{ name }}!', ['name' => 'World']);
-        $this->assertEquals('Hello World!', $result);
+        $this->assertSame('Hello World!', $result);
     }
 
     public function testSetVariable(): void
@@ -69,7 +71,7 @@ final class SimpleTemplateTest extends TestCase
     public function testCustomCallback(): void
     {
         $template = new SimpleTemplate('Hello {{ name }}!');
-        $template->replaceWith(fn ($matches) => strtoupper((string) $matches[1]));
+        $template->replaceWith(fn ($matches): string => strtoupper((string) $matches[1]));
         $this->assertSame('Hello NAME!', (string) $template);
     }
 

@@ -88,7 +88,7 @@ class JobMonitor
             'attempts' => $payload['attempts'] ?? null,
             'started' => $started,
             'finished' => $finished,
-            'runtime' => $started && $finished ? $started->diffInSeconds($finished) : null,
+            'runtime' => $started instanceof Carbon && $finished instanceof Carbon ? $started->diffInSeconds($finished) : null,
             'error' => FailedJobs::exceptionSummary($exception),
             'exception' => $exception,
             'retried' => ! empty($job->retried_by),

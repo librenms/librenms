@@ -10,7 +10,7 @@ use LibreNMS\Enum\ImageFormat;
 /**
  * The rrdtool graph options that come before the graph definition: time range, size, fonts, colors, title and scale
  */
-class RrdOptionsBuilder
+readonly class RrdOptionsBuilder
 {
     private const int TINY = 99;
     private const int MEDIUM_SMALL = 300;
@@ -18,9 +18,9 @@ class RrdOptionsBuilder
     // measured, added to the graph width by the axis, by font size
     private const array AXIS_PIXELS = [7 => 75, 8 => 81];
 
-    private readonly int $fontSize;
+    private int $fontSize;
 
-    public function __construct(private readonly GraphParameters $params)
+    public function __construct(private GraphParameters $params)
     {
         $this->fontSize = self::fontSize($params->width);
     }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'title' => '設定',
     'readonly' => '在 config.php 裡被設定成唯讀，請由 config.php 移除它來啟用。',
@@ -1978,8 +1980,8 @@ return [
             'mac-accounting' => [
                 'description' => 'Cisco MAC Accounting',
             ],
-            'cipsec-tunnels' => [
-                'description' => 'Cipsec Tunnels',
+            'vpn-tunnels' => [
+                'description' => 'VPN Tunnels',
             ],
             'cisco-ace-loadbalancer' => [
                 'description' => 'Cisco ACE Loadbalancer',

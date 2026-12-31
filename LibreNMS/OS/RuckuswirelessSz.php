@@ -4,11 +4,15 @@ namespace LibreNMS\OS;
 
 use App\Models\Device;
 use App\Models\EntPhysical;
+use App\Models\Sensor;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use LibreNMS\Data\Source\Snmp\SnmpResponse;
 use LibreNMS\Device\WirelessSensor;
+use LibreNMS\Discovery\DiscoversSensors;
+use LibreNMS\Enum\SensorCategory;
+use LibreNMS\Enum\SensorType;
 use LibreNMS\Enum\WirelessSensorType;
 use LibreNMS\Interfaces\Discovery\EntityPhysicalDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessApCountDiscovery;
@@ -36,7 +40,7 @@ class RuckuswirelessSz extends OS implements
         // licenses are pooled across all nodes in the cluster
         $ap_count = $sz->value('RUCKUS-SZ-SYSTEM-MIB::ruckusSZSystemStatsNumAP.0');
         $licenses = array_column($nodes, 'RUCKUS-CTRL-MIB::ruckusCtrlSystemNodeNumApLicense');
-        $ap_license = empty($licenses) ? '?' : array_sum($licenses);
+        $ap_license = $licenses === [] ? '?' : array_sum($licenses);
         $device->features = "Licenses: $ap_count/$ap_license";
 
         $ruckuscountry = SnmpQuery::next('RUCKUS-CTRL-MIB::ruckusCtrlZoneCountryCode')->value();
@@ -45,6 +49,9 @@ class RuckuswirelessSz extends OS implements
         }
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessClients(): array
     {
         // clients - Discover Per SSID Client Count
@@ -79,6 +86,9 @@ class RuckuswirelessSz extends OS implements
         return $sensors;
     }
 
+    /**
+     * @return WirelessSensor[]
+     */
     public function discoverWirelessApCount(): array
     {
         $apstatus = [];
@@ -154,7 +164,7 @@ class RuckuswirelessSz extends OS implements
     }
 
     /**
-     * Controller serial and total AP count, shared by os and wireless discovery
+     * Controller serial and total AP count, shared by os, sensor and wireless discovery
      */
     private function getSystemStats(): SnmpResponse
     {
@@ -170,6 +180,71 @@ class RuckuswirelessSz extends OS implements
     private function getNodes(): array
     {
         return SnmpQuery::cache()->walk('RUCKUS-CTRL-MIB::ruckusCTRLSystemNodeTable')->table(1);
+    }
+
+    /**
+     * AP licenses are reported per node, sum them for the cluster
+     *
+     * @return Collection<int, Sensor>
+     */
+    #[DiscoversSensors('ap-licenses', SensorType::Count)]
+    protected function discoverApLicenseSensors(): Collection
+    {
+        $sensors = new Collection;
+        $licenses = SnmpQuery::walk('RUCKUS-CTRL-MIB::ruckusCtrlSystemNodeNumApLicense')->throwIfConnectionError()->values();
+
+        if (empty($licenses)) {
+            return $sensors;
+        }
+
+        $total = array_sum($licenses);
+        $sensors->push(new Sensor([
+            'sensor_class' => 'count',
+            'sensor_oid' => '.1.3.6.1.4.1.25053.1.8.1.1.1.1.1.1.10',
+            'sensor_index' => 'licenses.total',
+            'sensor_type' => 'ruckuswireless-sz',
+            'sensor_descr' => 'AP Licenses: Total',
+            'category' => SensorCategory::License,
+            'sensor_current' => $total,
+            'sensor_limit_low' => null,
+            'sensor_limit_low_warn' => null,
+            'sensor_limit_warn' => null,
+            'sensor_limit' => null,
+        ]));
+
+        $consumed = $this->getSystemStats()->throwIfConnectionError()->value('RUCKUS-SZ-SYSTEM-MIB::ruckusSZSystemStatsNumAP.0');
+        if (is_numeric($consumed)) {
+            // every connected AP consumes a license, APs above the total do not serve WiFi
+            $sensors->push(new Sensor([
+                'sensor_class' => 'count',
+                'sensor_oid' => '.1.3.6.1.4.1.25053.1.4.1.1.1.15.1.0',
+                'sensor_index' => 'licenses.consumed',
+                'sensor_type' => 'ruckuswireless-sz',
+                'sensor_descr' => 'AP Licenses: Consumed',
+                'category' => SensorCategory::License,
+                'sensor_current' => $consumed,
+                'sensor_limit_low' => null,
+                'sensor_limit_low_warn' => null,
+                'sensor_limit_warn' => null,
+                'sensor_limit' => $total,
+            ]));
+
+            $sensors->push(new Sensor([
+                'sensor_class' => 'count',
+                'sensor_oid' => '.1.3.6.1.4.1.25053.1.4.1.1.1.15.1.0',
+                'sensor_index' => 'licenses.remaining',
+                'sensor_type' => 'ruckuswireless-sz',
+                'sensor_descr' => 'AP Licenses: Remaining',
+                'category' => SensorCategory::License,
+                'sensor_current' => $total - $consumed,
+                'sensor_limit_low' => 0,
+                'sensor_limit_low_warn' => null,
+                'sensor_limit_warn' => null,
+                'sensor_limit' => null,
+            ]));
+        }
+
+        return $sensors;
     }
 
     /**

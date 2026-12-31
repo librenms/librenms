@@ -10,49 +10,49 @@ modules:
                 skip_value_lt: 0
             data:
                 -
-                    oid: PRIMEKEY-APPLIANCE-MIB::pkASfpLoad1m
+                    table: PRIMEKEY-APPLIANCE-MIB::pkASfpLoad1m
                     num_oid: '.1.3.6.1.4.1.22408.1.1.2.1.5.108.111.97.100.50.1{{ $noindex }}'
                     descr: '1m CPU load'
                     group: 'CPU'
                     index: pkASfpLoad1m
                 -
-                    oid: PRIMEKEY-APPLIANCE-MIB::pkASfpLoad5m
+                    table: PRIMEKEY-APPLIANCE-MIB::pkASfpLoad5m
                     num_oid: '.1.3.6.1.4.1.22408.1.1.2.1.5.108.111.97.100.51.1{{ $noindex }}'
                     descr: '5m CPU load'
                     group: 'CPU'
                     index: pkASfpLoad5m
                 -
-                    oid: PRIMEKEY-APPLIANCE-MIB::pkASfpLoad15m
+                    table: PRIMEKEY-APPLIANCE-MIB::pkASfpLoad15m
                     num_oid: '.1.3.6.1.4.1.22408.1.1.2.1.5.108.111.97.100.52.1{{ $noindex }}'
                     descr: '15m CPU load'
                     group: 'CPU'
                     index: pkASfpLoad15m
                 -
-                    oid: PRIMEKEY-APPLIANCE-MIB::pkAClusterLocalNodeID
+                    table: PRIMEKEY-APPLIANCE-MIB::pkAClusterLocalNodeID
                     num_oid: '.1.3.6.1.4.1.22408.1.1.2.1.8.99.108.117.115.116.101.114.49.1{{ $noindex }}'
                     descr: 'Node ID'
                     group: 'Database'
                     index: pkAClusterLocalNodeID
                 -
-                    oid: PRIMEKEY-APPLIANCE-MIB::pkAClusterSize
+                    table: PRIMEKEY-APPLIANCE-MIB::pkAClusterSize
                     num_oid: '.1.3.6.1.4.1.22408.1.1.2.1.8.99.108.117.115.116.101.114.50.1{{ $noindex }}'
                     descr: 'Node Count'
                     group: 'Database'
                     index: pkAClusterSize
                 -
-                    oid: PRIMEKEY-APPLIANCE-MIB::pkAClusterActiveNodes
+                    table: PRIMEKEY-APPLIANCE-MIB::pkAClusterActiveNodes
                     num_oid: '.1.3.6.1.4.1.22408.1.1.2.1.8.99.108.117.115.116.101.114.51.1{{ $noindex }}'
                     descr: 'Nodes Active'
                     group: 'Database'
                     index: pkAClusterActiveNodes
                 -
-                    oid: PRIMEKEY-APPLIANCE-MIB::pkASfpRaidTotalDevices
+                    table: PRIMEKEY-APPLIANCE-MIB::pkASfpRaidTotalDevices
                     num_oid: '.1.3.6.1.4.1.22408.1.1.2.1.5.114.97.105.100.52.1{{ $noindex }}'
                     descr: 'RAID Devices'
                     group: 'RAID'
                     index: pkASfpRaidTotalDevices
                 -
-                    oid: PRIMEKEY-APPLIANCE-MIB::pkASfpRaidActiveDevices
+                    table: PRIMEKEY-APPLIANCE-MIB::pkASfpRaidActiveDevices
                     num_oid: '.1.3.6.1.4.1.22408.1.1.2.1.5.114.97.105.100.54.1{{ $noindex }}'
                     descr: 'RAID Active'
                     group: 'RAID'
@@ -62,25 +62,25 @@ modules:
                 skip_value_lt: 0
             data:
                 -
-                    oid: PRIMEKEY-APPLIANCE-MIB::pkASfpCpuFan
+                    table: PRIMEKEY-APPLIANCE-MIB::pkASfpCpuFan
                     num_oid: '.1.3.6.1.4.1.22408.1.1.2.1.4.102.97.110.49.1{{ $noindex }}'
                     descr: 'CPU Fan'
                     group: 'CPU'
                     index: pkASfpCpuFan
                 -
-                    oid: PRIMEKEY-APPLIANCE-MIB::pkASfpSysFan1
+                    table: PRIMEKEY-APPLIANCE-MIB::pkASfpSysFan1
                     num_oid: '.1.3.6.1.4.1.22408.1.1.2.1.4.102.97.110.50.1{{ $noindex }}'
                     descr: 'System Fan 1'
                     group: 'System'
                     index: pkASfpSysFan1
                 -
-                    oid: PRIMEKEY-APPLIANCE-MIB::pkASfpSysFan2
+                    table: PRIMEKEY-APPLIANCE-MIB::pkASfpSysFan2
                     num_oid: '.1.3.6.1.4.1.22408.1.1.2.1.4.102.97.110.51.1{{ $noindex }}'
                     descr: 'System Fan 2'
                     group: 'System'
                     index: pkASfpSysFan2
                 -
-                    oid: PRIMEKEY-APPLIANCE-MIB::pkASfpSysFan3
+                    table: PRIMEKEY-APPLIANCE-MIB::pkASfpSysFan3
                     num_oid: '.1.3.6.1.4.1.22408.1.1.2.1.4.102.97.110.52.1{{ $noindex }}'
                     descr: 'System Fan 3'
                     group: 'System'
@@ -90,7 +90,7 @@ modules:
                 skip_value_lt: 0
             data:
                 -
-                    oid: PRIMEKEY-APPLIANCE-MIB::pkAVdbUsagePercent
+                    table: PRIMEKEY-APPLIANCE-MIB::pkAVdbUsagePercent
                     num_oid: '.1.3.6.1.4.1.22408.1.1.2.1.4.118.100.98.49.1{{ $noindex }}'
                     descr: 'DB Usage %'
                     group: 'Database'
@@ -100,7 +100,7 @@ modules:
         state:
             data:
                 -
-                    oid: PRIMEKEY-APPLIANCE-MIB::pkASfpVmStatus
+                    table: PRIMEKEY-APPLIANCE-MIB::pkASfpVmStatus
                     num_oid: '.1.3.6.1.4.1.22408.1.1.2.1.2.118.109.1{{ $noindex }}'
                     descr: 'Health VMs'
                     group: 'Health of VMs'
@@ -110,7 +110,7 @@ modules:
                         -  { value: 0, generic: 0, descr: 'All OK' }
                         -  { value: 1, generic: 2, descr: 'Some Inactive' }
                 -
-                    oid: PRIMEKEY-APPLIANCE-MIB::pkAEJBCAHealth
+                    table: PRIMEKEY-APPLIANCE-MIB::pkAEJBCAHealth
                     num_oid: '.1.3.6.1.4.1.22408.1.1.2.1.8.104.101.97.108.116.104.101.50.1{{ $noindex }}'
                     descr: 'Health EJBCA'
                     group: 'Health of VMs'
@@ -120,7 +120,7 @@ modules:
                         -  { value: 0, generic: 0, descr: 'All OK' }
                         -  { value: 1, generic: 3, descr: 'Not Running or Unhealthy' }
                 -
-                    oid: PRIMEKEY-APPLIANCE-MIB::pkASignServerHealth
+                    table: PRIMEKEY-APPLIANCE-MIB::pkASignServerHealth
                     num_oid: '.1.3.6.1.4.1.22408.1.1.2.1.8.104.101.97.108.116.104.115.50.1{{ $noindex }}'
                     descr: 'Health SignServer'
                     group: 'Health of VMs'
@@ -130,7 +130,7 @@ modules:
                         -  { value: 0, generic: 0, descr: 'All OK' }
                         -  { value: 1, generic: 3, descr: 'Not Running or Unhealthy' }
                 -
-                    oid: PRIMEKEY-APPLIANCE-MIB::pkASfpCpuFanStatus
+                    table: PRIMEKEY-APPLIANCE-MIB::pkASfpCpuFanStatus
                     num_oid: '.1.3.6.1.4.1.22408.1.1.2.1.4.102.97.110.53.1{{ $noindex }}'
                     descr: 'Fan CPU'
                     group: 'Fans'
@@ -140,7 +140,7 @@ modules:
                         -  { value: 0, generic: 0, descr: 'OK' }
                         -  { value: 1, generic: 2, descr: 'Fail' }
                 -
-                    oid: PRIMEKEY-APPLIANCE-MIB::pkASfpSysFansStatus
+                    table: PRIMEKEY-APPLIANCE-MIB::pkASfpSysFansStatus
                     num_oid: '.1.3.6.1.4.1.22408.1.1.2.1.4.102.97.110.54.1{{ $noindex }}'
                     descr: 'Fans System'
                     group: 'Fans'
@@ -150,7 +150,7 @@ modules:
                         -  { value: 0, generic: 0, descr: 'All OK' }
                         -  { value: 1, generic: 1, descr: 'Fail' }
                 -
-                    oid: PRIMEKEY-APPLIANCE-MIB::pkAVdbStatus
+                    table: PRIMEKEY-APPLIANCE-MIB::pkAVdbStatus
                     num_oid: '.1.3.6.1.4.1.22408.1.1.2.1.4.118.100.98.50.1{{ $noindex }}'
                     descr: 'DB Storage'
                     group: 'Database'
@@ -160,7 +160,7 @@ modules:
                         -  { value: 0, generic: 0, descr: '< 80% full' }
                         -  { value: 1, generic: 2, descr: '> 80% full' }
                 -
-                    oid: PRIMEKEY-APPLIANCE-MIB::pkAClusterLocalGaleraState
+                    table: PRIMEKEY-APPLIANCE-MIB::pkAClusterLocalGaleraState
                     num_oid: '.1.3.6.1.4.1.22408.1.1.2.1.8.99.108.117.115.116.101.114.52.1{{ $noindex }}'
                     descr: 'DB Enum'
                     group: 'Database'
@@ -186,7 +186,7 @@ modules:
                         -  { value: 5, generic: 2, descr: 'Error' }     # this and above is provider-specific error code
                         -  { value: 6, generic: 2, descr: 'Max' }
                 -
-                    oid: PRIMEKEY-APPLIANCE-MIB::pkASfpRaidStatus
+                    table: PRIMEKEY-APPLIANCE-MIB::pkASfpRaidStatus
                     num_oid: '.1.3.6.1.4.1.22408.1.1.2.1.5.114.97.105.100.49.1{{ $noindex }}'
                     descr: 'RAID Health'
                     group: 'RAID'
@@ -196,7 +196,7 @@ modules:
                         -  { value: 0, generic: 0, descr: 'Clean or Active' }
                         -  { value: 1, generic: 2, descr: 'Degraded' }
                 -
-                    oid: PRIMEKEY-APPLIANCE-MIB::pkAHsmStatusEnum
+                    table: PRIMEKEY-APPLIANCE-MIB::pkAHsmStatusEnum
                     num_oid: '.1.3.6.1.4.1.22408.1.1.2.2.4.104.115.109.50.1{{ $noindex }}'
                     descr: 'HSM Enum'
                     group: 'HSM'
@@ -211,7 +211,7 @@ modules:
                         -  { value: 5, generic: 2, descr: 'STATUS_is_FAIL' }
                         -  { value: 5, generic: 3, descr: 'STATUS_is_OTHER' }
                 -
-                    oid: PRIMEKEY-APPLIANCE-MIB::pkAHsmStatusBool
+                    table: PRIMEKEY-APPLIANCE-MIB::pkAHsmStatusBool
                     num_oid: '.1.3.6.1.4.1.22408.1.1.2.2.4.104.115.109.51.1{{ $noindex }}'
                     descr: 'HSM Healthy'
                     group: 'HSM'
@@ -221,7 +221,7 @@ modules:
                         -  { value: 0, generic: 0, descr: 'OK' }
                         -  { value: 1, generic: 2, descr: 'Fail' }
                 -
-                    oid: PRIMEKEY-APPLIANCE-MIB::pkAHsmBatteryIntStatus
+                    table: PRIMEKEY-APPLIANCE-MIB::pkAHsmBatteryIntStatus
                     num_oid: '.1.3.6.1.4.1.22408.1.1.2.2.4.104.115.109.53.1{{ $noindex }}'
                     descr: 'Battery Int'
                     group: 'HSM'
@@ -231,7 +231,7 @@ modules:
                         -  { value: 0, generic: 0, descr: 'OK' }
                         -  { value: 1, generic: 2, descr: 'Low or Fail' }
                 -
-                    oid: PRIMEKEY-APPLIANCE-MIB::pkAHsmBatteryExtStatus
+                    table: PRIMEKEY-APPLIANCE-MIB::pkAHsmBatteryExtStatus
                     num_oid: '.1.3.6.1.4.1.22408.1.1.2.2.4.104.115.109.56.1{{ $noindex }}'
                     descr: 'Battery Ext'
                     group: 'HSM'
@@ -243,7 +243,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: PRIMEKEY-APPLIANCE-MIB::pkASfpCpuTemp
+                    table: PRIMEKEY-APPLIANCE-MIB::pkASfpCpuTemp
                     num_oid: '.1.3.6.1.4.1.22408.1.1.2.1.3.99.112.117.1{{ $noindex }}'
                     descr: 'CPU Temp'
                     group: 'CPU'
@@ -253,14 +253,14 @@ modules:
                 skip_value_lt: 0
             data:
                 -
-                    oid: PRIMEKEY-APPLIANCE-MIB::pkAHsmBatteryInt
+                    table: PRIMEKEY-APPLIANCE-MIB::pkAHsmBatteryInt
                     num_oid: '.1.3.6.1.4.1.22408.1.1.2.2.4.104.115.109.52.1{{ $noindex }}'
                     descr: 'Int Battery'
                     group: 'HSM'
                     index: pkAHsmBatteryInt
                     user_func: \LibreNMS\Util\Number::cast
                 -
-                    oid: PRIMEKEY-APPLIANCE-MIB::pkAHsmBatteryExt
+                    table: PRIMEKEY-APPLIANCE-MIB::pkAHsmBatteryExt
                     num_oid: '.1.3.6.1.4.1.22408.1.1.2.2.4.104.115.109.55.1{{ $noindex }}'
                     descr: 'Ext Battery'
                     group: 'HSM'

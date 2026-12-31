@@ -8,12 +8,12 @@
                     "sysDescr": "Infinera FlexILS MTC_6 R22.2.0.0120 Linux 3.10.40.cge-rt38-prert TST01-MTC6-1",
                     "sysContact": "<private>",
                     "version": null,
-                    "hardware": null,
+                    "hardware": "8001",
                     "features": null,
                     "location": "<private>",
                     "os": "iqnos",
                     "type": "optical",
-                    "serial": null,
+                    "serial": "M",
                     "icon": "infinera.png"
                 }
             ]

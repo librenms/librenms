@@ -57,6 +57,8 @@ class Core implements Module
 
     /**
      * ICMP alone is enough to poll uptime and availability.
+     *
+     * @return PollingMethodType[]
      */
     public function pollingMethods(Device $device): array
     {
@@ -97,8 +99,8 @@ class Core implements Module
 
         foreach (['sysObjectID', 'sysName', 'sysDescr', 'snmpEngineID'] as $attribute) {
             if ($device->isDirty($attribute)) {
-                Log::debug(DeviceObserver::attributeChangedMessage($attribute, $device->$attribute, $device->getOriginal($attribute)));
-                $os->getDeviceArray()[$attribute] = $device->$attribute; // update device array
+                Log::debug(DeviceObserver::attributeChangedMessage($attribute, $device->{$attribute}, $device->getOriginal($attribute)));
+                $os->getDeviceArray()[$attribute] = $device->{$attribute}; // update device array
             }
         }
 
@@ -345,7 +347,7 @@ class Core implements Module
     private function storeIcmpResponse(OS $os): void
     {
         $result = $os->getMethodResults()->result(PollingMethodType::Icmp);
-        if ($result === null) {
+        if (! $result instanceof \LibreNMS\Polling\Method\ProbeResult) {
             return;
         }
 
@@ -399,6 +401,9 @@ class Core implements Module
         }
     }
 
+    /**
+     * @param  array<string, mixed>  $def
+     */
     protected static function discoveryIsSlow(array $def): bool
     {
         foreach ($def['discovery'] as $item) {

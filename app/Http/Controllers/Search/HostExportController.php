@@ -59,13 +59,13 @@ class HostExportController extends Controller
         return response()->streamDownload(function () use ($rows, $query, $lookup, $macFormat, $validated): void {
             $output = fopen('php://output', 'w');
             fprintf($output, chr(0xEF) . chr(0xBB) . chr(0xBF));
-            fputcsv($output, $this->headers(), ',', '"', '\\');
+            fputcsv($output, $this->headers(), ',', '"', '');
 
             $write = function (Enumerable $page) use ($output, $query, $lookup, $macFormat): void {
                 $hosts = $lookup->find($page->map(fn (object $row): HostKey => $query->hostKey((array) $row))->values()->all());
                 foreach ($hosts as $host) {
                     foreach ($this->rows($host, $macFormat) as $row) {
-                        fputcsv($output, array_map(StringHelpers::neutralizeCsvFormula(...), $row), ',', '"', '\\');
+                        fputcsv($output, array_map(StringHelpers::neutralizeCsvFormula(...), $row), ',', '"', '');
                     }
                 }
             };
@@ -99,22 +99,22 @@ class HostExportController extends Controller
 
         return array_map(fn (HostRow $row): array => [
             $ips,
-            $row->mac ? $this->formatMac($row->mac->hex, $macFormat) : '',
-            $row->mac && LibrenmsConfig::get('mac_oui.enabled') ? Mac::parse($row->mac->hex)->vendor() : '',
+            $row->mac instanceof Data\HostMac ? $this->formatMac($row->mac->hex, $macFormat) : '',
+            $row->mac instanceof Data\HostMac && LibrenmsConfig::get('mac_oui.enabled') ? Mac::parse($row->mac->hex)->vendor() : '',
             $this->portText($host->interface) ?: $host->device?->display,
             $row->location?->port?->device?->display,
             $row->location?->port?->getLabel(),
             $row->location?->portDescription(),
             $row->location?->vlan,
             $row->location?->macCount,
-            $row->location ? '' : $this->portText($host->viaPort()),
+            $row->location instanceof Data\HostLocation ? '' : $this->portText($host->viaPort()),
             $row->seen?->toDateTimeString(),
         ], $host->rows());
     }
 
     private function portText(?Port $port): string
     {
-        return $port ? trim($port->device?->display . ' ' . $port->getLabel()) : '';
+        return $port instanceof Port ? trim($port->device?->display . ' ' . $port->getLabel()) : '';
     }
 
     private function formatMac(string $hex, string $format): string

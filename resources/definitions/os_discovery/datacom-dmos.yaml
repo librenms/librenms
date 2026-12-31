@@ -7,14 +7,14 @@ modules:
     processors:
         data:
             -
-                oid: DMOS-SYSMON-MIB::cpuLoadOneMinuteActive
+                table: DMOS-SYSMON-MIB::cpuLoadOneMinuteActive
                 num_oid: '.1.3.6.1.4.1.3709.3.6.4.1.2.1.4.{{ $index }}'
                 descr: 'Processor'
                 index: '{{ $subindex0 }}.{{ $subindex1 }}'
     mempools:
         data:
             -
-                oid: DMOS-SYSMON-MIB::memory
+                table: DMOS-SYSMON-MIB::memory
                 total: DMOS-SYSMON-MIB::memoryOneMinuteTotal
                 free: DMOS-SYSMON-MIB::memoryOneMinuteFree
                 used: DMOS-SYSMON-MIB::memoryOneMinuteUsed
@@ -31,7 +31,7 @@ modules:
         dbm:
             data:
                 -
-                    oid: DATACOM-XCVR-MIB::dmXcvrLaneTable
+                    table: DATACOM-XCVR-MIB::dmXcvrLaneTable
                     value: DATACOM-XCVR-MIB::dmXcvrRxDbm
                     num_oid: '.1.3.6.1.4.1.3709.3.6.8.2.1.1.2.{{ $index }}'
                     divisor: 100
@@ -51,7 +51,7 @@ modules:
                             op: '<='
                             value: 0
                 -
-                    oid: DATACOM-XCVR-MIB::dmXcvrLaneTable
+                    table: DATACOM-XCVR-MIB::dmXcvrLaneTable
                     value: DATACOM-XCVR-MIB::dmXcvrTxDbm
                     num_oid: '.1.3.6.1.4.1.3709.3.6.8.2.1.1.3.{{ $index }}'
                     divisor: 100
@@ -73,7 +73,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: DATACOM-XCVR-MIB::dmXcvrDiagTable
+                    table: DATACOM-XCVR-MIB::dmXcvrDiagTable
                     value: DATACOM-XCVR-MIB::dmXcvrDiagTemp
                     num_oid: '.1.3.6.1.4.1.3709.3.6.8.1.1.1.1.{{ $index }}'
                     divisor: 100
@@ -90,7 +90,7 @@ modules:
                     skip_values:
                         - 0
                 -
-                    oid: DATACOM-XCVR-MIB::dmEnvTempTable
+                    table: DATACOM-XCVR-MIB::dmEnvTempTable
                     value: DATACOM-XCVR-MIB::dmEnvTempValue
                     num_oid: '.1.3.6.1.4.1.3709.3.6.6.1.3.1.6.{{ $index }}'
                     divisor: 10
@@ -101,7 +101,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: DATACOM-XCVR-MIB::dmXcvrDiagTable
+                    table: DATACOM-XCVR-MIB::dmXcvrDiagTable
                     value: DATACOM-XCVR-MIB::dmXcvrDiagVolt
                     num_oid: '.1.3.6.1.4.1.3709.3.6.8.1.1.1.2.{{ $index }}'
                     divisor: 100
@@ -120,7 +120,7 @@ modules:
         current:
             data:
                 -
-                    oid: DATACOM-XCVR-MIB::dmXcvrLaneTable
+                    table: DATACOM-XCVR-MIB::dmXcvrLaneTable
                     value: DATACOM-XCVR-MIB::dmXcvrBias
                     num_oid: '.1.3.6.1.4.1.3709.3.6.8.2.1.1.4.{{ $index }}'
                     divisor: 100
@@ -139,7 +139,7 @@ modules:
         fanspeed:
             data:
                 -
-                    oid: DATACOM-XCVR-MIB::dmEnvFanTable
+                    table: DATACOM-XCVR-MIB::dmEnvFanTable
                     value: DATACOM-XCVR-MIB::dmEnvFanRpm
                     num_oid: '.1.3.6.1.4.1.3709.3.6.6.1.4.1.4.{{ $index }}'
                     index: 'dmEnvFanRpm.{{ $index }}'
@@ -150,7 +150,7 @@ modules:
         state:
             data:
                 -
-                    oid: DATACOM-XCVR-MIB::dmInvTable
+                    table: DATACOM-XCVR-MIB::dmInvTable
                     value: DATACOM-XCVR-MIB::dmUnitStatus
                     num_oid: '.1.3.6.1.4.1.3709.3.6.11.2.1.18.{{ $index }}'
                     index: 'dmPsuStatus.{{ $index }}'

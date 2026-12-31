@@ -30,15 +30,15 @@ use App\Models\Port;
 use App\Models\PortsFdb;
 use Carbon\Carbon;
 
-class HostLocation
+readonly class HostLocation
 {
     public function __construct(
-        public readonly string $mac,
-        public readonly int $portId,
-        public readonly ?Port $port,
-        public readonly ?int $vlan,
-        public readonly int $macCount,
-        public readonly ?Carbon $updatedAt,
+        public string $mac,
+        public int $portId,
+        public ?Port $port,
+        public ?int $vlan,
+        public int $macCount,
+        public ?Carbon $updatedAt,
     ) {
     }
 
@@ -83,6 +83,6 @@ class HostLocation
      */
     public static function describePort(?Port $port): ?string
     {
-        return $port && $port->getDescription() != $port->getLabel() ? $port->getDescription() : null;
+        return $port instanceof Port && $port->getDescription() !== $port->getLabel() ? $port->getDescription() : null;
     }
 }

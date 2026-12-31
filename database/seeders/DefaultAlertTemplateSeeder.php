@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
@@ -70,6 +72,6 @@ class DefaultAlertTemplateSeeder extends Seeder
 
         $existing = DB::table('alert_templates')->pluck('name');
 
-        DB::table('alert_templates')->insert(array_filter($templates, fn ($entry): bool => ! $existing->contains($entry['name'])));
+        DB::table('alert_templates')->insert(array_filter($templates, fn (array $entry): bool => ! $existing->contains($entry['name'])));
     }
 }

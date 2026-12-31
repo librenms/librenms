@@ -26,8 +26,6 @@ abstract class SnmpFetch extends LnmsCommand
 
     /**
      * Create a new command instance.
-     *
-     * @return void
      */
     public function __construct()
     {
@@ -105,7 +103,7 @@ abstract class SnmpFetch extends LnmsCommand
                         continue 2;
                     }
 
-                    $headers = $this->type == 'translate'
+                    $headers = $this->type === 'translate'
                         ? [__('commands.snmp:fetch.textual'), __('commands.snmp:fetch.numeric')]
                         : [__('commands.snmp:fetch.oid'), __('commands.snmp:fetch.value')];
                     $this->table($headers, $values);
@@ -160,7 +158,7 @@ abstract class SnmpFetch extends LnmsCommand
     }
 
     /**
-     * @return \Illuminate\Support\Collection<int, \App\Models\Device>
+     * @return \Illuminate\Support\Collection<int, Device>
      */
     protected function getDevices(): \Illuminate\Support\Collection
     {
@@ -176,7 +174,7 @@ abstract class SnmpFetch extends LnmsCommand
             ->enumStrings()
             ->numeric($this->numeric)
             ->device($device)
-            ->$type($this->oids);
+            ->{$type}($this->oids);
     }
 
     protected function printDataLine(string $key, string $data, int $indent, string $color): void

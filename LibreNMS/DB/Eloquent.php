@@ -52,7 +52,7 @@ class Eloquent
     {
         try {
             $conn = self::DB($name);
-            if ($conn) {
+            if ($conn instanceof Connection) {
                 $conn->getPdo();
 
                 return true;

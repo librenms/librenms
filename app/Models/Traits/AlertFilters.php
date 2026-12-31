@@ -45,13 +45,13 @@ trait AlertFilters
                 'key' => 'state',
                 'label' => __('State'),
                 'type' => 'select',
-                'options' => array_map(fn (array $state) => $state[1], static::filterStates()),
+                'options' => array_map(fn (array $state): string => $state[1], static::filterStates()),
             ],
             [
                 'key' => 'rule.severity',
                 'label' => __('Severity'),
                 'type' => 'select',
-                'options' => array_combine(self::SEVERITIES, array_map(fn ($s) => __(ucfirst($s)), self::SEVERITIES)),
+                'options' => array_combine(self::SEVERITIES, array_map(fn (string $s): string => __(ucfirst($s)), self::SEVERITIES)),
             ],
             [
                 'key' => 'rule_id',
@@ -119,6 +119,9 @@ trait AlertFilters
         return null;
     }
 
+    /**
+     * @param  array<string, mixed>  $config
+     */
     public function filterState(Builder $query, mixed $value, array $config): void
     {
         // state always has a value: "None" (is_empty) matches nothing, "Any" (is_not_empty) everything
@@ -152,6 +155,8 @@ trait AlertFilters
     /**
      * Filter on the device ids from $devices matching the filter values in $column.
      * "None" (is_empty) means the device has no match at all, "Any" (is_not_empty) that it has one.
+     *
+     * @param  array<string, mixed>  $config
      */
     private function filterByDeviceIds(Builder $query, QueryBuilder $devices, string $column, mixed $value, array $config): void
     {

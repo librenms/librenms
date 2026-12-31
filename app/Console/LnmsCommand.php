@@ -43,8 +43,6 @@ abstract class LnmsCommand extends Command
 
     /**
      * Create a new command instance.
-     *
-     * @return void
      */
     public function __construct()
     {
@@ -116,6 +114,8 @@ abstract class LnmsCommand extends Command
     /**
      * Validate the input of this command.  Uses Laravel input validation
      * merging the arguments and options together to check.
+     *
+     * @param  array<string, mixed>  $messages
      */
     protected function validate(array $rules, array $messages = []): array
     {

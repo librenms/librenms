@@ -1,9 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\Graphs\Rrd;
 
 use App\Data\Graphing\DataSeries;
 use App\Data\Graphing\Formula;
+use App\Data\Graphing\SeriesStyle;
 use App\Data\Graphing\SeriesSum;
 use App\Data\TimeSeries\MetricIdentity;
 use App\Graphs\Rrd\RrdFileResolver;
@@ -12,7 +15,7 @@ use LibreNMS\RRD\Backend\RrdBackendInterface;
 use LibreNMS\Tests\TestCase;
 use Mockery;
 
-class RrdSeriesReaderTest extends TestCase
+final class RrdSeriesReaderTest extends TestCase
 {
     private MetricIdentity $metric;
     private MetricIdentity $missing;
@@ -40,7 +43,7 @@ class RrdSeriesReaderTest extends TestCase
             'DEF:ds1avg=localhost/traffic.rrd:out:AVERAGE', 'XPORT:ds1avg:ds1avg',
             'DEF:ds1min=localhost/traffic.rrd:out:MIN', 'XPORT:ds1min:ds1min',
             'DEF:ds1max=localhost/traffic.rrd:out:MAX', 'XPORT:ds1max:ds1max',
-        ])->andReturn(array_map(fn (array $values) => array_combine([1200, 1500, 1800], $values), [
+        ])->andReturn(array_map(fn (array $values): array => array_combine([1200, 1500, 1800], $values), [
             'ds0avg' => [2.0, null, 4.0], 'ds0min' => [1.0, null, 3.0], 'ds0max' => [3.0, null, 5.0],
             'ds1avg' => [20.0, null, 40.0], 'ds1min' => [10.0, null, 30.0], 'ds1max' => [30.0, null, 50.0],
         ]));
@@ -115,6 +118,27 @@ class RrdSeriesReaderTest extends TestCase
 
         $this->assertSame(['avg' => [5.0], 'min' => null, 'max' => null], $data->series['total']);
         $this->assertArrayNotHasKey('nothing', $data->series, 'a sum without any series with data is left out');
+    }
+
+    public function test_hidden_series_are_read_for_sums_and_averages_but_not_exported(): void
+    {
+        $this->backend->shouldReceive('xport')->once()->with(Mockery::on(fn (array $options): bool => array_slice($options, 6) === [
+            'DEF:ds0avg=localhost/traffic.rrd:in:AVERAGE', 'DEF:ds1avg=localhost/traffic.rrd:out:AVERAGE',
+            'CDEF:ds2avg=ds0avg,ds1avg,ADDNAN', 'XPORT:ds2avg:ds2avg',
+            'CDEF:ds3avg=ds0avg,ds1avg,2,AVG', 'XPORT:ds3avg:ds3avg',
+        ]))->andReturn(['ds2avg' => [1200 => 6.0], 'ds3avg' => [1200 => 3.0]]);
+        $hidden = new SeriesStyle(hidden: true);
+
+        $data = $this->reader()->read([
+            'in' => new DataSeries($this->metric, 'in', 'In', style: $hidden),
+            'gone' => new DataSeries($this->missing, 'in', 'Gone', style: $hidden),
+            'out' => new DataSeries($this->metric, 'out', 'Out', style: $hidden),
+            'total' => new SeriesSum(['in', 'gone', 'out'], 'Total'),
+            'average' => new SeriesSum(['in', 'gone', 'out'], 'Average', average: true),
+        ], 1000, 1900, 500);
+
+        $this->assertSame(['total', 'average'], array_keys($data->series));
+        $this->assertSame([3.0], $data->series['average']['avg']);
     }
 
     public function test_rrdtool_is_asked_for_at_least_its_minimum_of_rows(): void

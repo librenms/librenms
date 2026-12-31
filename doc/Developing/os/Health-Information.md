@@ -50,8 +50,10 @@ therefore do not need PHP knowledge.
 
 All the YAML files are in `resources/definitions/os_discovery/$os.yaml`.
 You can use scalar values in the sensors module instead of only tables.
-For SNMP tables, give the table in `oid:` and the column in `value:`.
-For scalar sensors, give the scalar OID in `oid:` and omit `value:`.
+For SNMP tables, give the table in `table:` and the column in `value:`.
+For scalar sensors, omit `table:` and give the scalar OID (including its
+instance suffix, such as `.0`, or a numeric OID) in `value:`. Scalar
+sensors are fetched in batched SNMP `get` requests instead of being walked.
 
 The example below shows a table-based sensor for netbotz:
 
@@ -63,7 +65,7 @@ modules:
         airflow:
             data:
                 -
-                    oid: NETBOTZV2-MIB::airFlowSensorTable
+                    table: NETBOTZV2-MIB::airFlowSensorTable
                     value: NETBOTZV2-MIB::airFlowSensorValue
                     skip_value_lt: 0
                     divisor: 10
@@ -72,7 +74,7 @@ modules:
                     index: 'airFlowSensorValue.{{ $index }}'
 ```
 
-The example below shows a scalar sensor:
+The example below shows scalar sensors (textual and numeric):
 
 ```yaml
 modules:
@@ -80,14 +82,18 @@ modules:
         temperature:
             data:
                 -
-                    oid: ACME-SYSTEM-MIB::acmeChassisTemp.0
+                    value: ACME-SYSTEM-MIB::acmeChassisTemp.0
                     num_oid: '.1.3.6.1.4.1.99999.3.2.0'
                     descr: 'Chassis Temperature'
+                -
+                    value: '.1.3.6.1.4.1.99999.3.3.0'
+                    index: 'intake'
+                    descr: 'Intake Temperature'
 ```
 
-Always prefer textual OIDs over numeric OIDs in discovery files. The
-sensors module only supports textual OIDs for `oid:` and `value:`. Never
-use numeric OIDs for `oid:` or `value:`.
+Prefer textual OIDs over numeric OIDs when a MIB is available. For scalar
+sensors, numeric OIDs are also supported in `value:` (and `num_oid:` may
+be omitted since `value:` is already numeric).
 
 Avoid using `options:` at the class level. Define settings explicitly on each
 sensor entry under `data:`. It is better to be explicit.
@@ -97,20 +103,23 @@ sensor entry under `data:`. It is better to be explicit.
 This example defines only the airflow sensor. These options are
 available:
 
-- `oid` (required): the name of the table for the SNMP walk, with the
-  MIB name in front. An example is `NETBOTZV2-MIB::airFlowSensorTable`.
-  Do not use `*Entry` names; use `*Table` instead. For scalar sensors,
-  provide the scalar OID. The sensors module only supports textual OIDs.
-- `value` (optional): the key of the value in the table, with the MIB
-  name in front. An example is `NETBOTZV2-MIB::airFlowSensorValue`.
-  If the sensors use an SNMP table, `oid` must be the table, and `value`
-  must be the column in that table. Omit this option if `value` matches
-  `oid` (such as for scalar sensors). Without this option, LibreNMS uses `oid`.
-  The sensors module only supports textual OIDs.
-- `num_oid` (required for pull requests): the numeric OID of `value`.
-  Without this option, the discovery process calculates it. A pull
-  request still needs this parameter. It usually holds `{{ $index }}`.
-the string to the equivalent OID representation.
+- `table` (required for table sensors, omitted for scalar sensors): the name
+  of the table for the SNMP walk, with the MIB name in front. An example is
+  `NETBOTZV2-MIB::airFlowSensorTable`. Do not use `*Entry` names; use
+  `*Table` instead. Omit `table:` for scalar sensors so LibreNMS fetches them
+  with batched `get` requests instead of walking.
+- `value` (required for scalar sensors, optional for table sensors): for a
+  table sensor, the column in that table with the MIB name in front (for
+  example, `NETBOTZV2-MIB::airFlowSensorValue`); without this option,
+  LibreNMS uses `table`. For a scalar sensor (no `table:`), the scalar OID to
+  fetch via `get`, either textual with instance suffix (for example,
+  `ACME-SYSTEM-MIB::acmeChassisTemp.0`) or numeric (for example,
+  `.1.3.6.1.4.1.99999.3.2.0`).
+- `num_oid` (required for pull requests, except scalar sensors with a
+  numeric `value:`): the numeric OID of `value`. Without this option, the
+  discovery process calculates it (or reuses `value:` directly when `value:`
+  is numeric). For table sensors, it holds `{{ $index }}`. For scalar
+  sensors, it is a fixed numeric OID such as `.1.3.6.1.4.1.99999.3.2.0`.
 - `divisor` (optional): the divisor of the returned `value`.
 - `multiplier` (optional): the multiplier of the returned `value`.
 - `low_limit` (optional): the critical low threshold of `value`, for
@@ -217,14 +226,14 @@ sensors:
                         - Stulz-WIB8000-MIB::unitsettingName
         data:
             -
-                oid: Stulz-WIB8000-MIB::unitTemperature
+                table: Stulz-WIB8000-MIB::unitTemperature
                 value: Stulz-WIB8000-MIB::unitTemperature
                 num_oid: '.1.3.6.1.4.1.29462.10.2.1.1.1.1.1.1.1.1170.{{ $index }}'
                 index: 'unitTemperature.{{ $index }}'
                 descr: 'Unit {{ Stulz-WIB8000-MIB::unitsettingName:0-1 }} temp'
                 divisor: 10
             -
-                oid: Stulz-WIB8000-MIB::unitSupplyAirTemperature
+                table: Stulz-WIB8000-MIB::unitSupplyAirTemperature
                 value: Stulz-WIB8000-MIB::unitSupplyAirTemperature
                 num_oid: '.1.3.6.1.4.1.29462.10.2.1.1.1.1.1.1.1.1193.{{ $index }}'
                 index: 'unitSupplyAirTemperature.{{ $index }}'
@@ -329,7 +338,7 @@ Example:
                             - ENTITY-MIB::entPhysicalName
             data:
                 -
-                    oid: HUAWEI-ENTITY-EXTENT-MIB::hwOpticalModuleInfoTable
+                    table: HUAWEI-ENTITY-EXTENT-MIB::hwOpticalModuleInfoTable
                     value: HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalTemperature
                     descr: '{{ ENTITY-MIB::entPhysicalName }}'
                     index: '{{ $index }}'
@@ -360,6 +369,8 @@ The OS discovers, in this order:
      sensors, they replace the ENTITY-SENSOR-MIB sensors of the same
      entity.
    - UPS-MIB sensors when the OS has the `rfc1628_compat` setting.
+   - LM-SENSORS-MIB sensors of the Net-SNMP agent when the OS has the
+     `sensors.sources.lm-sensors` setting.
 
    OS that run on servers (Unix, Windows, VMware ESXi) use the
    `ServerHardware` trait, it adds the sensors of the Dell OpenManage,

@@ -227,9 +227,9 @@ class FirstRunController extends Controller
                 // runs in this process until there are workers, then the page will read the results the job stored
                 Bus::dispatchSync($job);
                 $this->send(['type' => 'done', 'seconds' => round(microtime(true) - $start, 1)]);
-            } catch (Throwable $e) {
-                Log::error('First run scan failed: ' . $e->getMessage(), ['exception' => $e]);
-                $this->send(['type' => 'error', 'message' => $e->getMessage()]);
+            } catch (Throwable $throwable) {
+                Log::error('First run scan failed: ' . $throwable->getMessage(), ['exception' => $throwable]);
+                $this->send(['type' => 'error', 'message' => $throwable->getMessage()]);
             }
         }, 200, [
             'Content-Type' => 'application/x-ndjson',
@@ -250,7 +250,7 @@ class FirstRunController extends Controller
         $unmask = Gate::forUser($user)->allows('unmask', Secret::class);
 
         return Secret::hasAccess($user)->whereIn('id', $ids)->whereIn('secret_type', [SecretType::SnmpCommunity, SecretType::SnmpV3])->get()
-            ->sortBy(fn (Secret $secret) => array_search($secret->id, $ids))
+            ->sortBy(fn (Secret $secret): int|string|false => array_search($secret->id, $ids))
             ->map(fn (Secret $secret): array => $secret->secret_type === SecretType::SnmpCommunity ? [
                 'id' => $secret->id,
                 'type' => 'community',
@@ -332,7 +332,7 @@ class FirstRunController extends Controller
         }
 
         $device = $result->device;
-        if ($device !== null) {
+        if ($device instanceof Device) {
             $line['device'] = [
                 'name' => $device->display,
                 'sysName' => $device->sysName,
@@ -386,7 +386,7 @@ class FirstRunController extends Controller
     private function validateV3(array $data, string $errorKey): array
     {
         $definition = SecretType::SnmpV3->definition();
-        $labels = collect($definition->fields())->map(fn (FieldDefinition $field) => $field->label ?? $field->key)->all();
+        $labels = collect($definition->fields())->map(fn (FieldDefinition $field): string => $field->label ?? $field->key)->all();
         $rules = $definition->rules();
         // net-snmp refuses shorter passphrases
         $rules['authpass'] = [...(array) $rules['authpass'], 'min:8'];

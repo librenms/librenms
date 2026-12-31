@@ -24,9 +24,9 @@ class AirosAf60 extends OS implements
      * Discover wireless frequency.  This is in GHz. Type is frequency.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
-    public function discoverWirelessFrequency()
+    public function discoverWirelessFrequency(): array
     {
         $oid = '.1.3.6.1.4.1.41112.1.11.1.1.2.1'; // UI-AF60-MIB::af60Frequency.1
 
@@ -35,7 +35,10 @@ class AirosAf60 extends OS implements
         ];
     }
 
-    public function discoverWirelessDistance()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessDistance(): array
     {
         $sensors = [];
 
@@ -48,7 +51,10 @@ class AirosAf60 extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessRate()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessRate(): array
     {
         $sensors = [];
 
@@ -63,7 +69,10 @@ class AirosAf60 extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessRssi()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessRssi(): array
     {
         $sensors = [];
 
@@ -78,7 +87,10 @@ class AirosAf60 extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessSnr()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessSnr(): array
     {
         $sensors = [];
 

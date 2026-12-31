@@ -167,7 +167,10 @@ return new class extends Migration
         //
     }
 
-    private function renameIndex($table, $old, $new, array $fields, $unique = false)
+    /**
+     * @param  string[]  $fields
+     */
+    private function renameIndex(string $table, string $old, string $new, array $fields, bool $unique = false): void
     {
         // skip pre-existing new index
         if (! Schema::hasIndex($table, $new)) {

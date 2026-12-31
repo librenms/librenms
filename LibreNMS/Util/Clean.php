@@ -35,9 +35,8 @@ class Clean
      * Does not make the string safe for javascript or sql!
      *
      * @param  string  $file
-     * @return string|string[]|null
      */
-    public static function fileName($file)
+    public static function fileName($file): ?string
     {
         return preg_replace('/[^a-zA-Z0-9\-._]/', '', $file ?? '');
     }
@@ -48,7 +47,7 @@ class Clean
      * @param  string  $string
      * @return string
      */
-    public static function alphaDash($string)
+    public static function alphaDash($string): ?string
     {
         return preg_replace('/[^a-zA-Z0-9\-_]/', '', $string);
     }
@@ -68,7 +67,7 @@ class Clean
         // If $purifier_config is non-empty then we don't want
         // to convert html tags and allow these to be controlled
         // by purifier instead.
-        if (empty($purifier_config)) {
+        if ($purifier_config === []) {
             $value = htmlentities($value);
         }
 

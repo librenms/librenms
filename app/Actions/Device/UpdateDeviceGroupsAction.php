@@ -30,9 +30,9 @@ use App\Models\Device;
 use App\Models\DeviceGroup;
 use Log;
 
-class UpdateDeviceGroupsAction
+readonly class UpdateDeviceGroupsAction
 {
-    public function __construct(private readonly Device $device)
+    public function __construct(private Device $device)
     {
     }
 

@@ -29,16 +29,18 @@ namespace LibreNMS\OS;
 use App\Facades\PortCache;
 use App\Models\Device;
 use App\Models\PortPoe;
+use App\Models\Transceiver;
 use Illuminate\Support\Collection;
 use LibreNMS\Discovery\Neighbors\Neighbor;
 use LibreNMS\Discovery\Neighbors\NeighborParser;
 use LibreNMS\Interfaces\Discovery\PoeDiscovery;
+use LibreNMS\Interfaces\Discovery\TransceiverDiscovery;
 use LibreNMS\Interfaces\Polling\PoePolling;
 use LibreNMS\OS\Shared\Foundry;
 use LibreNMS\Util\IP;
 use SnmpQuery;
 
-class Ironware extends Foundry implements PoeDiscovery, PoePolling
+class Ironware extends Foundry implements PoeDiscovery, PoePolling, TransceiverDiscovery
 {
     /**
      * @return Collection<int, Neighbor>
@@ -56,7 +58,7 @@ class Ironware extends Foundry implements PoeDiscovery, PoePolling
     private function discoverFdpNeighbors(): Collection
     {
         return SnmpQuery::hideMib()->walk('FOUNDRY-SN-SWITCH-GROUP-MIB::snFdpCacheTable')
-            ->mapTable(fn (array $entry, $ifIndex, $deviceIndex = null) => $deviceIndex === null ? null : new Neighbor(
+            ->mapTable(fn (array $entry, $ifIndex, $deviceIndex = null): ?Neighbor => $deviceIndex === null ? null : new Neighbor(
                 protocol: ($entry['snFdpCacheVendorId'] ?? 1) == 2 ? 'cdp' : 'fdp',
                 localPortId: PortCache::getIdFromIfIndex($ifIndex, $this->getDeviceId()),
                 sysName: NeighborParser::parseName($entry['snFdpCacheDeviceId'] ?? ''),
@@ -65,7 +67,7 @@ class Ironware extends Foundry implements PoeDiscovery, PoePolling
                 managementIp: IP::fromHexString($entry['snFdpCacheAddress'] ?? '', true)?->compressed(),
                 portId: NeighborParser::parseText($entry['snFdpCacheDevicePort'] ?? ''),
             ))
-            ->filter(fn (?Neighbor $neighbor) => $neighbor !== null && $neighbor->sysName !== '')
+            ->filter(fn (?Neighbor $neighbor): bool => $neighbor instanceof Neighbor && $neighbor->sysName !== '')
             ->values();
     }
 
@@ -76,7 +78,7 @@ class Ironware extends Foundry implements PoeDiscovery, PoePolling
         $this->rewriteHardware();
     }
 
-    private function rewriteHardware()
+    private function rewriteHardware(): void
     {
         $rewrite_ironware_hardware = [
             'snFIWGSwitch' => 'Stackable FastIron workgroup',
@@ -709,7 +711,7 @@ class Ironware extends Foundry implements PoeDiscovery, PoePolling
             'FOUNDRY-POE-MIB::snAgentPoePortConsumed',
         ])->throwIfConnectionError()->valuesByIndex();
 
-        return collect($supplies)->map(fn (array $supply) => new PortPoe([
+        return collect($supplies)->map(fn (array $supply): PortPoe => new PortPoe([
             'available' => isset($supply['FOUNDRY-POE-MIB::snAgentPoePortWattage']) ? $supply['FOUNDRY-POE-MIB::snAgentPoePortWattage'] / 1000 : null,
             'consumption' => isset($supply['FOUNDRY-POE-MIB::snAgentPoePortConsumed']) ? $supply['FOUNDRY-POE-MIB::snAgentPoePortConsumed'] / 1000 : null,
             'enabled' => match ((string) ($supply['FOUNDRY-POE-MIB::snAgentPoePortControl'] ?? '')) {
@@ -718,5 +720,18 @@ class Ironware extends Foundry implements PoeDiscovery, PoePolling
                 default => null,
             },
         ]));
+    }
+
+    public function discoverTransceivers(): Collection
+    {
+         return SnmpQuery::walk('FOUNDRY-SN-SWITCH-GROUP-MIB::snIfMediaInfoTable')->throwIfConnectionError()->mapTable(fn ($entry, $ifIndex): Transceiver => new Transceiver([
+             'port_id' => (int) PortCache::getIdFromIfIndex($ifIndex, $this->getDevice()),
+             'entity_physical_index' => $ifIndex,
+             'index' => $ifIndex,
+             'type' => preg_replace('/^Type\s*:\s*/', '', $entry['FOUNDRY-SN-SWITCH-GROUP-MIB::snIfMediaType'] ?? ''), // remove `Type` prefix
+             'serial' => $entry['FOUNDRY-SN-SWITCH-GROUP-MIB::snIfMediaSerialNumber'] ?? null,
+             'model' => $entry['FOUNDRY-SN-SWITCH-GROUP-MIB::snIfMediaPartNumber'] ?? null,
+             'revision' => $entry['FOUNDRY-SN-SWITCH-GROUP-MIB::snIfMediaVersion'] ?? null,
+         ]));
     }
 }

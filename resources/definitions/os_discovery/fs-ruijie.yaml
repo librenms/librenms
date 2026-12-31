@@ -1,3 +1,5 @@
+include:
+    - power-ethernet-mib
 modules:
     os:
         hardware: FS-SYSTEM-MIB::fsSystemSysModel.0
@@ -6,13 +8,13 @@ modules:
     processors:
         data:
             -
-                oid: FS-PROCESS-MIB::fsCPUUtilization5Min
+                table: FS-PROCESS-MIB::fsCPUUtilization5Min
                 num_oid: '.1.3.6.1.4.1.52642.1.1.10.2.36.1.1.3.{{ $index }}'
                 descr: 'CPU {{ $index }}'
     mempools:
         data:
             -
-                oid: FS-MEMORY-MIB::fsMemoryPoolUtilizationTable
+                table: FS-MEMORY-MIB::fsMemoryPoolUtilizationTable
                 total: FS-MEMORY-MIB::fsMemoryPoolSize
                 used: FS-MEMORY-MIB::fsMemoryPoolUsed
                 precision: 1024
@@ -21,7 +23,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: FS-SYSTEM-MIB::fsSystemMultipleTemperatureTable
+                    table: FS-SYSTEM-MIB::fsSystemMultipleTemperatureTable
                     value: FS-SYSTEM-MIB::fsSystemMultipleTemperatureCurrent
                     num_oid: '.1.3.6.1.4.1.52642.1.1.10.2.1.1.44.1.5.{{ $index }}'
                     descr: 'Temperature Slot {{ $subindex0 }} Sensor {{ $subindex1 }}'
@@ -29,7 +31,7 @@ modules:
                     warn_limit: FS-SYSTEM-MIB::fsSystemMultipleTemperatureWarning
                     low_limit: FS-SYSTEM-MIB::fsSystemMultipleTemperatureLow
                 -
-                    oid: FS-FIBER-MIB::fsFiberTable
+                    table: FS-FIBER-MIB::fsFiberTable
                     value: FS-FIBER-MIB::fsFiberTemp
                     num_oid: '.1.3.6.1.4.1.52642.1.1.10.2.105.1.1.1.17.{{ $index }}'
                     descr: '{{ FS-FIBER-MIB::fsFiberPortDescr }} Temperature'
@@ -47,7 +49,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: FS-FIBER-MIB::fsFiberTable
+                    table: FS-FIBER-MIB::fsFiberTable
                     value: FS-FIBER-MIB::fsFiberVoltage
                     num_oid: '.1.3.6.1.4.1.52642.1.1.10.2.105.1.1.1.19.{{ $index }}'
                     descr: '{{ FS-FIBER-MIB::fsFiberPortDescr }} Voltage'
@@ -66,7 +68,7 @@ modules:
         current:
             data:
                 -
-                    oid: FS-FIBER-MIB::fsFiberTable
+                    table: FS-FIBER-MIB::fsFiberTable
                     value: FS-FIBER-MIB::fsFiberBias
                     num_oid: '.1.3.6.1.4.1.52642.1.1.10.2.105.1.1.1.21.{{ $index }}'
                     descr: '{{ FS-FIBER-MIB::fsFiberPortDescr }} Bias Current'
@@ -83,7 +85,7 @@ modules:
         power:
             data:
                 -
-                    oid: FS-POE-MIB::fsIfPoeTable
+                    table: FS-POE-MIB::fsIfPoeTable
                     value: FS-POE-MIB::ifPoeConsumingPwr
                     num_oid: '.1.3.6.1.4.1.52642.1.1.10.2.110.1.1.1.7.{{ $index }}'
                     descr: 'PoE Port {{ $index }}'
@@ -93,24 +95,10 @@ modules:
                             oid: FS-POE-MIB::ifIsPoe
                             op: '!='
                             value: 1
-                -
-                    oid: POWER-ETHERNET-MIB::pethMainPseTable
-                    value: POWER-ETHERNET-MIB::pethMainPsePower
-                    num_oid: '.1.3.6.1.2.1.105.1.3.1.1.2.{{ $index }}'
-                    index: 'pethMainPsePower.{{ $index }}'
-                    group: PoE
-                    descr: 'PoE Budget Total - ID {{ $index }}'
-                -
-                    oid: POWER-ETHERNET-MIB::pethMainPseTable
-                    value: POWER-ETHERNET-MIB::pethMainPseConsumptionPower
-                    num_oid: '.1.3.6.1.2.1.105.1.3.1.1.4.{{ $index }}'
-                    index: 'pethMainPseConsumptionPower.{{ $index }}'
-                    group: PoE
-                    descr: 'PoE Budget Consumed - ID {{ $index }}'
         state:
             data:
                 -
-                    oid: FS-SYSTEM-MIB::fsSystemElectricalSourceIsNormalTable
+                    table: FS-SYSTEM-MIB::fsSystemElectricalSourceIsNormalTable
                     value: FS-SYSTEM-MIB::fsSystemElectricalSourceIsNormal
                     num_oid: '.1.3.6.1.4.1.52642.1.1.10.2.1.1.18.1.2.{{ $index }}'
                     descr: '{{ FS-SYSTEM-MIB::fsSystemElectricalSourceName }}'
@@ -123,7 +111,7 @@ modules:
                         - { value: 5, generic: 2, descr: 'powerbutabnormal' }
                         - { value: 6, generic: 3, descr: 'unknow' }
                 -
-                    oid: FS-SYSTEM-MIB::fsSystemFanIsNormalTable
+                    table: FS-SYSTEM-MIB::fsSystemFanIsNormalTable
                     value: FS-SYSTEM-MIB::fsSystemFanIsNormal
                     num_oid: '.1.3.6.1.4.1.52642.1.1.10.2.1.1.21.1.2.{{ $index }}'
                     descr: '{{ FS-SYSTEM-MIB::fsSystemFanName }}'
@@ -134,7 +122,7 @@ modules:
                         - { value: 4, generic: 0, descr: 'Normal' }
                         - { value: 5, generic: 2, descr: 'Abnormal' }
                 -
-                    oid: FS-POE-MIB::fsIfPoeTable
+                    table: FS-POE-MIB::fsIfPoeTable
                     value: FS-POE-MIB::ifPoePwrStatus
                     num_oid: '.1.3.6.1.4.1.52642.1.1.10.2.110.1.1.1.4.{{ $index }}'
                     descr: 'PoE Port {{ $index }} Status'

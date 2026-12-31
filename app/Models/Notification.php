@@ -48,7 +48,7 @@ class Notification extends Model
         'datetime',
     ];
 
-    public static function boot()
+    protected static function boot(): void
     {
         parent::boot();
 
@@ -76,12 +76,9 @@ class Notification extends Model
         return $this->setAttrib('sticky', $enabled);
     }
 
-    /**
-     * @param  string  $name
-     */
-    private function setAttrib($name, bool $enabled): bool
+    private function setAttrib(string $name, bool $enabled): bool
     {
-        if ($enabled === true) {
+        if ($enabled) {
             $this->attribs()->firstOrCreate([
                 'user_id' => Auth::id(),
                 'key' => $name,
@@ -90,9 +87,9 @@ class Notification extends Model
             ]);
 
             return true;
-        } else {
-            return (bool) $this->attribs()->where('user_id', Auth::id())->where('key', $name)->delete();
         }
+
+        return (bool) $this->attribs()->where('user_id', Auth::id())->where('key', $name)->delete();
     }
 
     // ---- Query Scopes ----
@@ -129,7 +126,7 @@ class Notification extends Model
 
     // ---- Define Relationships ----
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\HasMany<\App\Models\NotificationAttrib, $this>
+     * @return HasMany<NotificationAttrib, $this>
      */
     public function attribs(): HasMany
     {

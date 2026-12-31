@@ -18,3 +18,26 @@ modules:
             - E5-111-IESCOMMON-MIB::iesSlotModuleFWVersion.0.0
             - E5-110-IESCOMMON-MIB::iesSlotModuleFWVersion.0.0
             - AE-ALARM-TABLE-MIB::aeOntFirmwareVersion.0
+    sensors:
+        temperature:
+            data:
+                -
+                    table: E5-110-IESCOMMON-MIB::iesSysTempTable
+                    value: E5-110-IESCOMMON-MIB::iesSysTempCurValue
+                    num_oid: '.1.3.6.1.4.1.6321.1.2.3.1.98.2.3.1.2.{{ $index }}'
+                    descr: '{{ E5-110-IESCOMMON-MIB::iesSysTempDescr }}'
+                -
+                    table: E5-111-IESCOMMON-MIB::iesSysTempTable
+                    value: E5-111-IESCOMMON-MIB::iesSysTempCurValue
+                    num_oid: '.1.3.6.1.4.1.6321.1.2.3.2.98.2.3.1.2.{{ $index }}'
+                    descr: '{{ E5-111-IESCOMMON-MIB::iesSysTempDescr }}'
+                -
+                    table: E5-120-IESCOMMON-MIB::iesSysTempTable
+                    value: E5-120-IESCOMMON-MIB::iesSysTempCurValue
+                    num_oid: '.1.3.6.1.4.1.6321.1.2.3.3.98.2.3.1.2.{{ $index }}'
+                    descr: '{{ E5-120-IESCOMMON-MIB::iesSysTempDescr }}'
+                -
+                    table: E5-121-IESCOMMON-MIB::iesSysTempTable
+                    value: E5-121-IESCOMMON-MIB::iesSysTempCurValue
+                    num_oid: '.1.3.6.1.4.1.6321.1.2.3.4.98.2.3.1.2.{{ $index }}'
+                    descr: '{{ E5-121-IESCOMMON-MIB::iesSysTempDescr }}'

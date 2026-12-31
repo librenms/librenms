@@ -27,12 +27,10 @@
 namespace LibreNMS\Modules;
 
 use App\Models\Device;
-use App\Models\Eventlog;
 use App\Models\Location;
 use App\Observers\DeviceObserver;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\Enum\PollingMethodType;
-use LibreNMS\Enum\Severity;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Module;
 use LibreNMS\Interfaces\Polling\OSPolling;
@@ -52,6 +50,9 @@ class Os implements Module
         return [];
     }
 
+    /**
+     * @return PollingMethodType[]
+     */
     public function pollingMethods(Device $device): array
     {
         return [PollingMethodType::Snmp];
@@ -73,6 +74,7 @@ class Os implements Module
         ]);
 
         $os->discoverOS($device);
+        $os->discoverEntityMibOS();
 
         // reset type if user overrode it
         if ($device->getAttrib('override_device_type') && $device->isDirty('type')) {
@@ -84,33 +86,8 @@ class Os implements Module
 
     public function poll(\LibreNMS\OS $os, DataStorageInterface $datastore): void
     {
-        $deviceModel = $os->getDevice(); /** @var Device $deviceModel */
         if ($os instanceof OSPolling) {
             $os->pollOS($datastore);
-        } else {
-            $device = $os->getDeviceArray();
-            $location = null;
-
-            if (is_file(base_path('/includes/polling/os/' . $device['os'] . '.inc.php'))) {
-                // OS Specific
-                Eventlog::log("Warning: OS {$device['os']} using deprecated polling method", $deviceModel, 'poller', Severity::Error);
-                include base_path('/includes/polling/os/' . $device['os'] . '.inc.php');
-            } elseif (! empty($device['os_group']) && is_file(base_path('/includes/polling/os/' . $device['os_group'] . '.inc.php'))) {
-                // OS Group Specific
-                Eventlog::log("Warning: OS {$device['os']} using deprecated polling method", $deviceModel, 'poller', Severity::Error);
-                include base_path('/includes/polling/os/' . $device['os_group'] . '.inc.php');
-            }
-
-            // handle legacy variables, sometimes they are false
-            $deviceModel->version = ($version ?? $deviceModel->version) ?: null; // @phpstan-ignore nullCoalesce.variable (set by include)
-            $deviceModel->hardware = ($hardware ?? $deviceModel->hardware) ?: null; // @phpstan-ignore nullCoalesce.variable (set by include)
-            $deviceModel->features = ($features ?? $deviceModel->features) ?: null; // @phpstan-ignore nullCoalesce.variable (set by include)
-            $deviceModel->serial = ($serial ?? $deviceModel->serial) ?: null; // @phpstan-ignore nullCoalesce.variable (set by include)
-
-            if (! empty($location)) { // legacy support, remove when no longer needed // @phpstan-ignore empty.variable (set by include)
-                $deviceModel->setLocation($location);
-                $deviceModel->location?->save();
-            }
         }
 
         $this->handleChanges($os);
@@ -151,11 +128,11 @@ class Os implements Module
 
         Log::info(trans('device.attributes.location') . ': ' . $device->location?->display());
         foreach (['hardware', 'version', 'features', 'serial'] as $attribute) {
-            if (isset($device->$attribute)) {
-                $device->$attribute = trim(preg_replace('/^[\x00-\x1F\x7F-\xFF]+/', '', $device->$attribute));
+            if (isset($device->{$attribute})) {
+                $device->{$attribute} = trim(preg_replace('/^[\x00-\x1F\x7F-\xFF]+/', '', $device->{$attribute}));
             }
             if ($device->isDirty($attribute)) {
-                Log::info(DeviceObserver::attributeChangedMessage($attribute, $device->$attribute, $device->getOriginal($attribute)));
+                Log::info(DeviceObserver::attributeChangedMessage($attribute, $device->{$attribute}, $device->getOriginal($attribute)));
             }
         }
 

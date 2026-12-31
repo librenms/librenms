@@ -30,7 +30,7 @@ foreach ($sensors as $index => $sensor) {
         default => 'FF0084',
     };
 
-    $sensor_descr_fixed = \LibreNMS\Data\Store\Rrd::fixedSafeDescr($sensor->sensor_descr, 12);
+    $sensor_descr_fixed = LibreNMS\Data\Store\Rrd::fixedSafeDescr($sensor->sensor_descr, 12);
     $rrd_filename = Rrd::name($device['hostname'], get_sensor_rrd_name($device, $sensor));
     $field = 'sensor' . $sensor->sensor_id;
     $rrd_options[] = "DEF:$field=$rrd_filename:sensor:AVERAGE";

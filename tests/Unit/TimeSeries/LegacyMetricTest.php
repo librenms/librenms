@@ -1,12 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\TimeSeries;
 
 use App\Data\TimeSeries\LegacyMetric;
 use App\Data\TimeSeries\MetricIdentity;
 use LibreNMS\Tests\TestCase;
 
-class LegacyMetricTest extends TestCase
+final class LegacyMetricTest extends TestCase
 {
     public function test_only_the_tags_that_were_stored_are_kept(): void
     {

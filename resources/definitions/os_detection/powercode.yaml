@@ -2,6 +2,9 @@ os: powercode
 group: unix
 text: 'Powercode BMU'
 icon: powercode
+sensors:
+    sources:
+        lm-sensors: true
 over:
     - { graph: device_bits, text: 'Device Traffic' }
     - { graph: device_processor, text: 'Processor Usage' }

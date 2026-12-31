@@ -72,17 +72,17 @@ trait UpsMib
         ];
 
         foreach ([
-            ['upsInputFrequency', SensorType::Frequency, '.1.3.6.1.2.1.33.1.3.3.1.2', 'Input', fn ($index) => "3.2.0.$index"],
+            ['upsInputFrequency', SensorType::Frequency, '.1.3.6.1.2.1.33.1.3.3.1.2', 'Input', fn ($index): string => "3.2.0.$index"],
             ['upsOutputCurrent', SensorType::Current, '.1.3.6.1.2.1.33.1.4.4.1.3', 'Output', fn ($index) => $index],
-            ['upsInputCurrent', SensorType::Current, '.1.3.6.1.2.1.33.1.3.3.1.4', 'Input', fn ($index) => 100 + $index],
-            ['upsBypassCurrent', SensorType::Current, '.1.3.6.1.2.1.33.1.5.3.1.3', 'Bypass', fn ($index) => 200 + $index],
-            ['upsOutputPower', SensorType::Power, '.1.3.6.1.2.1.33.1.4.4.1.4', 'Output', fn ($index) => 300 + $index],
-            ['upsInputTruePower', SensorType::Power, '.1.3.6.1.2.1.33.1.3.3.1.5', 'Input', fn ($index) => 100 + $index],
-            ['upsBypassPower', SensorType::Power, '.1.3.6.1.2.1.33.1.5.3.1.4', 'Bypass', fn ($index) => 200 + $index],
+            ['upsInputCurrent', SensorType::Current, '.1.3.6.1.2.1.33.1.3.3.1.4', 'Input', fn ($index): int|float => 100 + $index],
+            ['upsBypassCurrent', SensorType::Current, '.1.3.6.1.2.1.33.1.5.3.1.3', 'Bypass', fn ($index): int|float => 200 + $index],
+            ['upsOutputPower', SensorType::Power, '.1.3.6.1.2.1.33.1.4.4.1.4', 'Output', fn ($index): int|float => 300 + $index],
+            ['upsInputTruePower', SensorType::Power, '.1.3.6.1.2.1.33.1.3.3.1.5', 'Input', fn ($index): int|float => 100 + $index],
+            ['upsBypassPower', SensorType::Power, '.1.3.6.1.2.1.33.1.5.3.1.4', 'Bypass', fn ($index): int|float => 200 + $index],
             ['upsOutputVoltage', SensorType::Voltage, '.1.3.6.1.2.1.33.1.4.4.1.2', 'Output', fn ($index) => $index],
-            ['upsInputVoltage', SensorType::Voltage, '.1.3.6.1.2.1.33.1.3.3.1.3', 'Input', fn ($index) => 100 + $index],
-            ['upsBypassVoltage', SensorType::Voltage, '.1.3.6.1.2.1.33.1.5.3.1.2', 'Bypass', fn ($index) => 200 + $index],
-            ['upsOutputPercentLoad', SensorType::Load, '.1.3.6.1.2.1.33.1.4.4.1.5', 'Percentage load', fn ($index) => 500 + $index],
+            ['upsInputVoltage', SensorType::Voltage, '.1.3.6.1.2.1.33.1.3.3.1.3', 'Input', fn ($index): int|float => 100 + $index],
+            ['upsBypassVoltage', SensorType::Voltage, '.1.3.6.1.2.1.33.1.5.3.1.2', 'Bypass', fn ($index): int|float => 200 + $index],
+            ['upsOutputPercentLoad', SensorType::Load, '.1.3.6.1.2.1.33.1.4.4.1.5', 'Percentage load', fn ($index): int|float => 500 + $index],
         ] as [$name, $type, $oid, $descr, $sensorIndex]) {
             // some devices add .0 to the line index
             $lines = [];

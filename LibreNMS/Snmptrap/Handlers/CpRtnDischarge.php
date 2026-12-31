@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * CpRtnDischarge.php
  *
@@ -38,10 +40,8 @@ class CpRtnDischarge implements SnmptrapHandler
     /**
      * Handle snmptrap.
      * Data is pre-parsed and delivered as a Trap.
-     *
-     * @return void
      */
-    public function handle(Device $device, Trap $trap)
+    public function handle(Device $device, Trap $trap): void
     {
         $returnInfo = CyberPowerUtil::getMessage($trap);
         $trap->log("$returnInfo", Severity::Ok);

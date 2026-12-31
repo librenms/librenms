@@ -23,6 +23,7 @@
 
 namespace LibreNMS\OS;
 
+use LibreNMS\Discovery\Yaml\YamlSnmpData;
 use LibreNMS\OS;
 use SnmpQuery;
 
@@ -33,16 +34,15 @@ class Drac extends OS
 
     /**
      * @param  array<string, array{data?: list<array<string, mixed>>}>  $yaml
-     * @return array<string, array<int|string, mixed>>
      */
-    protected function walkSensorYaml(array $yaml): array
+    protected function walkSensorYaml(array $yaml): YamlSnmpData
     {
         // a rack iDRAC has no chassis status and it can take longer than the timeout to say so
         if ($this->isIdrac()) {
             foreach ($yaml as $class => $section) {
                 $yaml[$class]['data'] = array_values(array_filter(
                     $section['data'] ?? [],
-                    fn (array $item) => ! str_starts_with((string) ($item['num_oid'] ?? ''), self::CHASSIS_STATUS_OID),
+                    fn (array $item): bool => ! str_starts_with((string) ($item['num_oid'] ?? $item['value'] ?? ''), self::CHASSIS_STATUS_OID),
                 ));
             }
         }
@@ -53,6 +53,6 @@ class Drac extends OS
     private function isIdrac(): bool
     {
         // iDRAC, iDRAC7, iDRAC8...; a CMC is PowerEdge M1000e, VRTX or FX2
-        return str_starts_with(SnmpQuery::cache()->get('DELL-RAC-MIB::drsProductShortName.0')->value(), 'iDRAC');
+        return str_starts_with(SnmpQuery::get('DELL-RAC-MIB::drsProductShortName.0')->value(), 'iDRAC');
     }
 }

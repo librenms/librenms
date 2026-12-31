@@ -9,31 +9,31 @@ modules:
                 skip_value_lt: -40
             data:
                 -
-                    oid: DANTHERM-COOLING-MIB::onBoardTempr
+                    table: DANTHERM-COOLING-MIB::onBoardTempr
                     value: DANTHERM-COOLING-MIB::onBoardTempr
                     index: onBoardTempr.{{ $index }}
                     num_oid: .1.3.6.1.4.1.46651.1.1.1.{{ $index }}
                     descr: onBoard temperature
                 -
-                    oid: DANTHERM-COOLING-MIB::roomTempr
+                    table: DANTHERM-COOLING-MIB::roomTempr
                     value: DANTHERM-COOLING-MIB::roomTempr
                     index: roomTempr.{{ $index }}
                     num_oid: .1.3.6.1.4.1.46651.1.1.2.{{ $index }}
                     descr: Room temperature
                 -
-                    oid: DANTHERM-COOLING-MIB::hotSpotTempr
+                    table: DANTHERM-COOLING-MIB::hotSpotTempr
                     value: DANTHERM-COOLING-MIB::hotSpotTempr
                     index: hotSpotTempr.{{ $index }}
                     num_oid: .1.3.6.1.4.1.46651.1.1.3.{{ $index }}
                     descr: hotSpot temperature
                 -
-                    oid: DANTHERM-COOLING-MIB::outdoor1Tempr
+                    table: DANTHERM-COOLING-MIB::outdoor1Tempr
                     value: DANTHERM-COOLING-MIB::outdoor1Tempr
                     index: outdoor1Tempr.{{ $index }}
                     num_oid: .1.3.6.1.4.1.46651.1.1.6.{{ $index }}
                     descr: Outdoor temperature
                 -
-                    oid: DANTHERM-COOLING-MIB::shelter1Setpoint
+                    table: DANTHERM-COOLING-MIB::shelter1Setpoint
                     value: DANTHERM-COOLING-MIB::shelter1Setpoint
                     index: shelter1Setpoint.{{ $index }}
                     num_oid: .1.3.6.1.4.1.46651.1.1.29.{{ $index }}
@@ -41,13 +41,13 @@ modules:
         fanspeed:
             data:
                 -
-                    oid: DANTHERM-COOLING-MIB::fan1RPM
+                    table: DANTHERM-COOLING-MIB::fan1RPM
                     value: DANTHERM-COOLING-MIB::fan1RPM
                     index: fan1RPM.{{ $index }}
                     num_oid: .1.3.6.1.4.1.46651.1.1.8.{{ $index }}
                     descr: Fan 1 RPM
                 -
-                    oid: DANTHERM-COOLING-MIB::fan2RPM
+                    table: DANTHERM-COOLING-MIB::fan2RPM
                     value: DANTHERM-COOLING-MIB::fan2RPM
                     index: fan2RPM.{{ $index }}
                     num_oid: .1.3.6.1.4.1.46651.1.1.9.{{ $index }}
@@ -55,25 +55,25 @@ modules:
         percent:
             data:
                 -
-                    oid: DANTHERM-COOLING-MIB::fan1SpeedPercentage
+                    table: DANTHERM-COOLING-MIB::fan1SpeedPercentage
                     value: DANTHERM-COOLING-MIB::fan1SpeedPercentage
                     index: fan1SpeedPercentage.{{ $index }}
                     num_oid: .1.3.6.1.4.1.46651.1.1.10.{{ $index }}
                     descr: Fan 1 percent utilization
                 -
-                    oid: DANTHERM-COOLING-MIB::fan2SpeedPercentage
+                    table: DANTHERM-COOLING-MIB::fan2SpeedPercentage
                     value: DANTHERM-COOLING-MIB::fan2SpeedPercentage
                     index: fan2SpeedPercentage.{{ $index }}
                     num_oid: .1.3.6.1.4.1.46651.1.1.11.{{ $index }}
                     descr: Fan 2 percent utilization
                 -
-                    oid: DANTHERM-COOLING-MIB::damper1Position
+                    table: DANTHERM-COOLING-MIB::damper1Position
                     value: DANTHERM-COOLING-MIB::damper1Position
                     index: damper1Position.{{ $index }}
                     num_oid: .1.3.6.1.4.1.46651.1.1.12.{{ $index }}
                     descr: Damper 1 position (0% closed / 100% open)
                 -
-                    oid: DANTHERM-COOLING-MIB::damper2Position
+                    table: DANTHERM-COOLING-MIB::damper2Position
                     value: DANTHERM-COOLING-MIB::damper2Position
                     index: damper2Position.{{ $index }}
                     num_oid: .1.3.6.1.4.1.46651.1.1.13.{{ $index }}
@@ -81,7 +81,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: DANTHERM-COOLING-MIB::voltage
+                    table: DANTHERM-COOLING-MIB::voltage
                     value: DANTHERM-COOLING-MIB::voltage
                     index: voltage.{{ $index }}
                     num_oid: .1.3.6.1.4.1.46651.1.1.33.{{ $index }}
@@ -89,7 +89,7 @@ modules:
         state:
             data:
                 -
-                    oid: DANTHERM-COOLING-MIB::fan1Status
+                    table: DANTHERM-COOLING-MIB::fan1Status
                     value: DANTHERM-COOLING-MIB::fan1Status
                     num_oid: .1.3.6.1.4.1.46651.1.1.18.{{ $index }}
                     descr: Fan 1 status
@@ -100,7 +100,7 @@ modules:
                         - { value: 1, generic: 0, descr: On }
                         - { value: 2, generic: 2, descr: emergency/boost }
                 -
-                    oid: DANTHERM-COOLING-MIB::fan2Status
+                    table: DANTHERM-COOLING-MIB::fan2Status
                     value: DANTHERM-COOLING-MIB::fan2Status
                     num_oid: .1.3.6.1.4.1.46651.1.1.19.{{ $index }}
                     descr: Fan 2 status
@@ -111,7 +111,7 @@ modules:
                         - { value: 1, generic: 0, descr: On }
                         - { value: 2, generic: 2, descr: emergency/boost }
                 -
-                    oid: DANTHERM-COOLING-MIB::damper1Status
+                    table: DANTHERM-COOLING-MIB::damper1Status
                     value: DANTHERM-COOLING-MIB::damper1Status
                     num_oid: .1.3.6.1.4.1.46651.1.1.20.{{ $index }}
                     descr: Damper 1 status
@@ -123,7 +123,7 @@ modules:
                         - { value: 2, generic: 0, descr: dynamic }
                         - { value: 3, generic: 2, descr: emergency/boost}
                 -
-                    oid: DANTHERM-COOLING-MIB::damper2Status
+                    table: DANTHERM-COOLING-MIB::damper2Status
                     value: DANTHERM-COOLING-MIB::damper2Status
                     num_oid: .1.3.6.1.4.1.46651.1.1.21.{{ $index }}
                     descr: Damper 2 status
@@ -135,7 +135,7 @@ modules:
                         - { value: 2, generic: 0, descr: dynamic }
                         - { value: 3, generic: 2, descr: emergency/boost}
                 -
-                    oid: DANTHERM-COOLING-MIB::shelter1Status
+                    table: DANTHERM-COOLING-MIB::shelter1Status
                     value: DANTHERM-COOLING-MIB::shelter1Status
                     num_oid: .1.3.6.1.4.1.46651.1.1.25.{{ $index }}
                     descr: Shelter 1 status
@@ -150,7 +150,7 @@ modules:
                         - { value: 5, generic: 2, descr: Emergency state }
                         - { value: 6, generic: 0, descr: Intermediate state }
                 -
-                    oid: DANTHERM-COOLING-MIB::shelter1Mode
+                    table: DANTHERM-COOLING-MIB::shelter1Mode
                     value: DANTHERM-COOLING-MIB::shelter1Mode
                     num_oid: .1.3.6.1.4.1.46651.1.1.27.{{ $index }}
                     descr: Shelter 1 mode

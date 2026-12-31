@@ -28,7 +28,7 @@ modules:
         fanspeed:
             data:
                 -
-                    oid: NETGEAR-BOXSERVICES-PRIVATE-MIB::boxServicesFansTable
+                    table: NETGEAR-BOXSERVICES-PRIVATE-MIB::boxServicesFansTable
                     value: NETGEAR-BOXSERVICES-PRIVATE-MIB::boxServicesFanSpeed
                     num_oid: '.1.3.6.1.4.1.4413.1.1.43.1.6.1.4.{{ $index }}'
                     index: '{{ $index }}'
@@ -37,7 +37,7 @@ modules:
         percent:
             data:
                 -
-                    oid: NETGEAR-BOXSERVICES-PRIVATE-MIB::boxServicesFansTable
+                    table: NETGEAR-BOXSERVICES-PRIVATE-MIB::boxServicesFansTable
                     value: NETGEAR-BOXSERVICES-PRIVATE-MIB::boxServicesFanDutyLevel
                     num_oid: '.1.3.6.1.4.1.4413.1.1.43.1.6.1.5.{{ $index }}'
                     index: 'boxServicesFanDutyLevel.{{ $index }}'
@@ -51,7 +51,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: NETGEAR-BOXSERVICES-PRIVATE-MIB::boxServicesTempSensorsTable
+                    table: NETGEAR-BOXSERVICES-PRIVATE-MIB::boxServicesTempSensorsTable
                     value: NETGEAR-BOXSERVICES-PRIVATE-MIB::boxServicesTempSensorState
                     num_oid: '.1.3.6.1.4.1.4413.1.1.43.1.8.1.4.{{ $index }}'
                     index: '{{ $index }}'
@@ -62,7 +62,7 @@ modules:
         state:
             data:
                 -
-                    oid: NETGEAR-BOXSERVICES-PRIVATE-MIB::boxServicesFansTable
+                    table: NETGEAR-BOXSERVICES-PRIVATE-MIB::boxServicesFansTable
                     value: NETGEAR-BOXSERVICES-PRIVATE-MIB::boxServicesFanItemState
                     num_oid: '.1.3.6.1.4.1.4413.1.1.43.1.6.1.3.{{ $index }}'
                     index: '{{ $index }}'
@@ -77,7 +77,7 @@ modules:
                         - { value: 6, generic: 1, descr: notpowering }
                         - { value: 7, generic: 2, descr: incompatible }
                 -
-                    oid: NETGEAR-BOXSERVICES-PRIVATE-MIB::boxServicesPowSuppliesTable
+                    table: NETGEAR-BOXSERVICES-PRIVATE-MIB::boxServicesPowSuppliesTable
                     value: NETGEAR-BOXSERVICES-PRIVATE-MIB::boxServicesPowSupplyItemState
                     num_oid: '.1.3.6.1.4.1.4413.1.1.43.1.7.1.3.{{ $index }}'
                     index: '{{ $index }}'

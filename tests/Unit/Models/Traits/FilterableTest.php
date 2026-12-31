@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\Models\Traits;
 
 use App\Models\Traits\Filterable;
@@ -9,7 +11,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Facades\Schema;
 use LibreNMS\Tests\TestCase;
 
-class FilterableTest extends TestCase
+final class FilterableTest extends TestCase
 {
     protected function setUp(): void
     {

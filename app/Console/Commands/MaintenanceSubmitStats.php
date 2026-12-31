@@ -14,8 +14,8 @@ class MaintenanceSubmitStats extends LnmsCommand
     {
         try {
             Stats::submit();
-        } catch (ConnectionException $e) {
-            $this->error(__('commands.maintenance:submit-stats.failed', ['error' => $e->getMessage()]));
+        } catch (ConnectionException $connectionException) {
+            $this->error(__('commands.maintenance:submit-stats.failed', ['error' => $connectionException->getMessage()]));
 
             return 1;
         }

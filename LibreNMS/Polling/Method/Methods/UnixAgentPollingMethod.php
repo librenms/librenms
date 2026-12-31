@@ -95,8 +95,8 @@ final class UnixAgentPollingMethod extends PollingMethod
 
         try {
             $socket = @fsockopen(Rewrite::addIpv6Brackets($hostname), $config->port, $errno, $errstr, $config->timeout);
-        } catch (\ErrorException $e) {
-            return ProbeResult::failure($stats, $e->getMessage()); // usually connection timed out
+        } catch (\ErrorException $errorException) {
+            return ProbeResult::failure($stats, $errorException->getMessage()); // usually connection timed out
         }
 
         if (! $socket) {

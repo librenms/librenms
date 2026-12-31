@@ -41,12 +41,15 @@ class EricssonTn extends OS implements
     WirelessPowerDiscovery,
     WirelessRateDiscovery
 {
-    public function discoverWirelessMSE()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessMSE(): array
     {
         $sensors = [];
 
         $data = snmpwalk_cache_oid($this->getDeviceArray(), 'xfModemEntry', [], 'XF-RADIOLINK-PTP-MODEM-MIB');
-        $ifname = SnmpQuery::cache()->walk('ENTITY-MIB::entPhysicalName')->pluck();
+        $ifname = SnmpQuery::walk('ENTITY-MIB::entPhysicalName')->pluck();
         foreach ($data as $index => $entry) {
             $sensors[] = new WirelessSensor(
                 WirelessSensorType::Mse,
@@ -64,7 +67,10 @@ class EricssonTn extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessRate()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessRate(): array
     {
         $sensors = [];
 
@@ -87,7 +93,10 @@ class EricssonTn extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessFrequency()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessFrequency(): array
     {
         $sensors = [];
 
@@ -124,7 +133,10 @@ class EricssonTn extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessPower()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessPower(): array
     {
         $sensors = [];
 

@@ -64,6 +64,9 @@ class Isis implements Module
         return ['ports'];
     }
 
+    /**
+     * @return PollingMethodType[]
+     */
     public function pollingMethods(Device $device): array
     {
         return [PollingMethodType::Snmp];
@@ -136,7 +139,7 @@ class Isis implements Module
                             $adjacency_data['ISIS-MIB::isisISAdjUsage'] ?? null
                         ));
 
-                        if (! empty($adjacency_data)) {
+                        if ($adjacency_data !== []) {
                             $addresses = $adjacency_data['ISIS-MIB::isisISAdjIPAddrAddress'] ?? [];
                             $addressIndex = array_key_last($addresses);
 
@@ -163,7 +166,7 @@ class Isis implements Module
     {
         $data = SnmpQuery::enumStrings()->walk('ISIS-MIB::isisISAdjState')->table(2);
 
-        $realAdjacencies = $adjacencies->filter(fn (IsisAdjacency $adjacency) => $adjacency->index !== null || ! empty($adjacency->isisISAdjNeighSysID));
+        $realAdjacencies = $adjacencies->filter(fn (IsisAdjacency $adjacency): bool => $adjacency->index !== null || ! empty($adjacency->isisISAdjNeighSysID));
 
         $missingAdjacency = $realAdjacencies->contains(function (IsisAdjacency $adjacency) use ($data): bool {
             if ($adjacency->index === null) {
@@ -175,7 +178,7 @@ class Isis implements Module
             return ! isset($data[$circuit][$index]['ISIS-MIB::isisISAdjState']);
         });
 
-        if (collect($data)->sum(fn (array $rows) => count($rows)) !== $realAdjacencies->count() || $missingAdjacency) {
+        if (collect($data)->sum(fn (array $rows): int => count($rows)) !== $realAdjacencies->count() || $missingAdjacency) {
             Log::info('New Adjacencies, running discovery');
 
             $discovered = $this->discoverIsIsMib($os);

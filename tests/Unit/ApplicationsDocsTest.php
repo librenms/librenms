@@ -1,16 +1,18 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit;
 
 use LibreNMS\Applications\ApplicationDefinition;
 use LibreNMS\Tests\TestCase;
 
-class ApplicationsDocsTest extends TestCase
+final class ApplicationsDocsTest extends TestCase
 {
     /** @return list<string> */
     private function types(): array
     {
-        return array_map(fn (string $file) => basename($file, '.inc.php'), glob(base_path('includes/polling/applications/*.inc.php')) ?: []);
+        return array_map(fn (string $file): string => basename($file, '.inc.php'), glob(base_path('includes/polling/applications/*.inc.php')) ?: []);
     }
 
     public function testDocUrlsUseTheApplicationsDocsBase(): void

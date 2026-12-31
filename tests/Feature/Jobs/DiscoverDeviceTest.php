@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Jobs;
 
 use App\Actions\Device\CheckDeviceAvailability;
@@ -96,6 +98,9 @@ final class DiscoverDeviceTest extends DBTestCase
         $this->assertSame($expected ? 1 : 0, $device->mempools()->count());
     }
 
+    /**
+     * @return array<string, bool[]|int[]|null[]>
+     */
     public static function deviceModuleSettings(): array
     {
         return [

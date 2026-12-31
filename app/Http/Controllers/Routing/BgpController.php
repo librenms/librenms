@@ -62,7 +62,7 @@ class BgpController extends Controller
             ->orderBy('bgpPeerIdentifier')
             ->get();
 
-        $link = fn (array $params) => route('routing.bgp', array_filter(array_merge($request->query(), $params), fn ($v): bool => $v !== null));
+        $link = fn (array $params): string => route('routing.bgp', array_filter(array_merge($request->query(), $params), fn ($v): bool => $v !== null));
 
         $activeAfis = BgpPeerCbgp::hasAccess($user)->distinct()->get(['afi', 'safi'])
             ->map(fn (BgpPeerCbgp $c): string => $c->afi . $c->safi)->all();

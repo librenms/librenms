@@ -7,7 +7,7 @@ modules:
         state:
             data:
                 -
-                    oid: PT3080-MIB::pt3080InputTSPrimaryStatus
+                    table: PT3080-MIB::pt3080InputTSPrimaryStatus
                     num_oid: '.1.3.6.1.4.1.18086.3080.3.36.{{ $index }}'
                     descr: TS Primary Status
                     group: Input
@@ -17,7 +17,7 @@ modules:
                         - { descr: 'Unavailable', value: 1, generic: 1 }
                         - { descr: 'No sync', value: 2, generic: 2 }
                 -
-                    oid: PT3080-MIB::pt3080InputTSSecondaryStatus
+                    table: PT3080-MIB::pt3080InputTSSecondaryStatus
                     num_oid: '.1.3.6.1.4.1.18086.3080.3.37.{{ $index }}'
                     descr: TS Secondary Status
                     group: Input
@@ -27,7 +27,7 @@ modules:
                         - { descr: 'Unavailable', value: 1, generic: 3 }
                         - { descr: 'No sync', value: 2, generic: 2 }
                 -
-                    oid: PT3080-MIB::pt3080InputTSHp
+                    table: PT3080-MIB::pt3080InputTSHp
                     num_oid: '.1.3.6.1.4.1.18086.3080.3.38.{{ $index }}'
                     descr: Input source On Air
                     group: Input
@@ -41,7 +41,7 @@ modules:
                         - { descr: 'tsoip-rx2', value: 5, generic: 0 }
                         - { descr: 'satRecv', value: 6, generic: 0 }
                 -
-                    oid: PT3080-MIB::pt3080InputTSLp
+                    table: PT3080-MIB::pt3080InputTSLp
                     num_oid: '.1.3.6.1.4.1.18086.3080.3.39.{{ $index }}'
                     descr: Input source Backup
                     group: Input
@@ -55,7 +55,7 @@ modules:
                         - { descr: 'tsoip-rx2', value: 5, generic: 0 }
                         - { descr: 'satRecv', value: 6, generic: 0 }
                 -
-                    oid: PT3080-MIB::pt3080SystemModulationStandard
+                    table: PT3080-MIB::pt3080SystemModulationStandard
                     num_oid: '.1.3.6.1.4.1.18086.3080.1.32.{{ $index }}'
                     descr: Modulation standard
                     group: System
@@ -67,7 +67,7 @@ modules:
                         - { descr: 'isdbt', value: 3, generic: 0 }
                         - { descr: 'iboc', value: 4, generic: 0 }
                 -
-                    oid: PT3080-MIB::pt3080OutputSynchronized
+                    table: PT3080-MIB::pt3080OutputSynchronized
                     num_oid: '.1.3.6.1.4.1.18086.3080.4.6.{{ $index }}'
                     descr: Output Synchronized Status
                     group: Output
@@ -76,7 +76,7 @@ modules:
                         - { descr: 'not-synchronized', value: 0, generic: 2 }
                         - { descr: 'synchronized', value: 1, generic: 0 }
                 -
-                    oid: PT3080-MIB::pt3080Gps1PPSStatus
+                    table: PT3080-MIB::pt3080Gps1PPSStatus
                     num_oid: '.1.3.6.1.4.1.18086.3080.7.1.{{ $index }}'
                     descr: GPS Status
                     group: GPS
@@ -85,7 +85,7 @@ modules:
                         - { descr: 'locked', value: 0, generic: 0 }
                         - { descr: 'unlocked', value: 1, generic: 2 }
                 -
-                    oid: PT3080-MIB::pt3080GpsBias
+                    table: PT3080-MIB::pt3080GpsBias
                     num_oid: '.1.3.6.1.4.1.18086.3080.7.4.{{ $index }}'
                     descr: GPS Bias
                     group: GPS
@@ -94,7 +94,7 @@ modules:
                         - { descr: 'off', value: 0, generic: 3 }
                         - { descr: 'on', value: 1, generic: 0 }
                 -
-                    oid: PT3080-MIB::pt3080GpsbiasVoltage
+                    table: PT3080-MIB::pt3080GpsbiasVoltage
                     num_oid: '.1.3.6.1.4.1.18086.3080.7.15.{{ $index }}'
                     descr: GPS Bias Voltage
                     group: GPS
@@ -103,7 +103,7 @@ modules:
                         - { descr: 'gpsant-5v', value: 0, generic: 0 }
                         - { descr: 'gpsant-33v', value: 1, generic: 0 }
                 -
-                    oid: PT3080-MIB::pt3080GpsSatelliteSystemGPS
+                    table: PT3080-MIB::pt3080GpsSatelliteSystemGPS
                     num_oid: '.1.3.6.1.4.1.18086.3080.7.16.{{ $index }}'
                     descr: GPS Satellites Timing
                     group: GPS
@@ -112,7 +112,7 @@ modules:
                         - { descr: 'disable', value: 0, generic: 3 }
                         - { descr: 'enable', value: 1, generic: 0 }
                 -
-                    oid: PT3080-MIB::pt3080GpsSatelliteSystemGLONASS
+                    table: PT3080-MIB::pt3080GpsSatelliteSystemGLONASS
                     num_oid: '.1.3.6.1.4.1.18086.3080.7.17.{{ $index }}'
                     descr: GPS GLONASS Satellites Timing
                     group: GPS
@@ -121,7 +121,7 @@ modules:
                         - { descr: 'disable', value: 0, generic: 3 }
                         - { descr: 'enable', value: 1, generic: 0 }
                 -
-                    oid: PT3080-MIB::pt3080GpsSatelliteSystemGALILEO
+                    table: PT3080-MIB::pt3080GpsSatelliteSystemGALILEO
                     num_oid: '.1.3.6.1.4.1.18086.3080.7.18.{{ $index }}'
                     descr: GPS GALILEO Satellites Timing
                     group: GPS
@@ -130,7 +130,7 @@ modules:
                         - { descr: 'disable', value: 0, generic: 3 }
                         - { descr: 'enable', value: 1, generic: 0 }
                 -
-                    oid: PT3080-MIB::pt3080GpsSatelliteSystemCOMPASS
+                    table: PT3080-MIB::pt3080GpsSatelliteSystemCOMPASS
                     num_oid: '.1.3.6.1.4.1.18086.3080.7.19.{{ $index }}'
                     descr: GPS COMPASS Satellites Timing
                     group: GPS
@@ -139,7 +139,7 @@ modules:
                         - { descr: 'disable', value: 0, generic: 3 }
                         - { descr: 'enable', value: 1, generic: 0 }
                 -
-                    oid: PT3080-MIB::pt3080SystemDateTimeSyncActual
+                    table: PT3080-MIB::pt3080SystemDateTimeSyncActual
                     num_oid: '.1.3.6.1.4.1.18086.3080.1.31.{{ $index }}'
                     descr: Time Sync
                     group: System
@@ -150,7 +150,7 @@ modules:
                         - { descr: 'gps', value: 2, generic: 0 }
                         - { descr: 'ntp', value: 3, generic: 1 }
                 -
-                    oid: PT3080-MIB::pt3080ModeCodeRateHighPrio
+                    table: PT3080-MIB::pt3080ModeCodeRateHighPrio
                     num_oid: '.1.3.6.1.4.1.18086.3080.2.4.{{ $index }}'
                     descr: HP Code Rate
                     group: Mode
@@ -162,7 +162,7 @@ modules:
                         - { descr: 'code-rate-5/6', value: 3, generic: 0 }
                         - { descr: 'code-rate-7/8', value: 4, generic: 0 }
                 -
-                    oid: PT3080-MIB::pt3080ModeCodeRateLowPrio
+                    table: PT3080-MIB::pt3080ModeCodeRateLowPrio
                     num_oid: '.1.3.6.1.4.1.18086.3080.2.5.{{ $index }}'
                     descr: LP Code Rate
                     group: Mode
@@ -174,7 +174,7 @@ modules:
                         - { descr: 'code-rate-5/6', value: 3, generic: 0 }
                         - { descr: 'code-rate-7/8', value: 4, generic: 0 }
                 -
-                    oid: PT3080-MIB::pt3080ModeConstellation
+                    table: PT3080-MIB::pt3080ModeConstellation
                     num_oid: '.1.3.6.1.4.1.18086.3080.2.6.{{ $index }}'
                     descr: OFDM Constellation Mode
                     group: Mode
@@ -184,7 +184,7 @@ modules:
                         - { descr: 'qam16', value: 1, generic: 0 }
                         - { descr: 'qam64', value: 2, generic: 0 }
                 -
-                    oid: PT3080-MIB::pt3080OutputMode
+                    table: PT3080-MIB::pt3080OutputMode
                     num_oid: '.1.3.6.1.4.1.18086.3080.4.1.{{ $index }}'
                     descr: RF Output Mode
                     group: Output
@@ -193,7 +193,7 @@ modules:
                         - { descr: 'normal', value: 0, generic: 0 }
                         - { descr: 'standby', value: 1, generic: 1 }
                 -
-                    oid: PT3080-MIB::pt3080TSoIPRx1Status
+                    table: PT3080-MIB::pt3080TSoIPRx1Status
                     num_oid: '.1.3.6.1.4.1.18086.3080.10.17.{{ $index }}'
                     descr: TSoIP 1 Receiver Status
                     group: TSoIP
@@ -203,7 +203,7 @@ modules:
                         - { descr: 'unlocked', value: 1, generic: 2 }
                         - { descr: 'disabled', value: 2, generic: 3 }
                 -
-                    oid: PT3080-MIB::pt3080TSoIPRx2Status
+                    table: PT3080-MIB::pt3080TSoIPRx2Status
                     num_oid: '.1.3.6.1.4.1.18086.3080.10.47.{{ $index }}'
                     descr: TSoIP 2 Receiver Status
                     group: TSoIP
@@ -213,7 +213,7 @@ modules:
                         - { descr: 'unlocked', value: 1, generic: 2 }
                         - { descr: 'disabled', value: 2, generic: 3 }
                 -
-                    oid: PT3080-MIB::pt3080ModeGuardInterval
+                    table: PT3080-MIB::pt3080ModeGuardInterval
                     num_oid: '.1.3.6.1.4.1.18086.3080.2.7.{{ $index }}'
                     descr: OFDM Guard Interval
                     group: Mode
@@ -224,7 +224,7 @@ modules:
                         - { descr: 'guard-1/8', value: 2, generic: 0 }
                         - { descr: 'guard-1/4', value: 3, generic: 0 }
                 -
-                    oid: PT3080-MIB::pt3080Modeifft
+                    table: PT3080-MIB::pt3080Modeifft
                     num_oid: '.1.3.6.1.4.1.18086.3080.2.3.{{ $index }}'
                     descr: OFDM IFFT Mode
                     group: Mode
@@ -236,19 +236,19 @@ modules:
         dbm:
             data:
                 -
-                    oid: PT3080-MIB::pt3080OutputEffectiveLevel
+                    table: PT3080-MIB::pt3080OutputEffectiveLevel
                     num_oid: '.1.3.6.1.4.1.18086.3080.4.17.{{ $index }}'
                     index: 0
                     descr: 'Effective RF Output Level'
                     divisor: 100
                 -
-                    oid: PT3080-MIB::pt3080OutputActualLevel
+                    table: PT3080-MIB::pt3080OutputActualLevel
                     num_oid: '.1.3.6.1.4.1.18086.3080.4.18.{{ $index }}'
                     index: 1
                     descr: 'Actual RF Output Level'
                     divisor: 100
                 -
-                    oid: PT3080-MIB::pt3080OutputRfDetectedActualLevel
+                    table: PT3080-MIB::pt3080OutputRfDetectedActualLevel
                     num_oid: '.1.3.6.1.4.1.18086.3080.4.19.{{ $index }}'
                     index: 2
                     descr: 'Detected RF Output Level'
@@ -256,6 +256,6 @@ modules:
         delay:
             data:
                 -
-                    oid: PT3080-MIB::pt3080ModeNetworkDelayHP
+                    table: PT3080-MIB::pt3080ModeNetworkDelayHP
                     num_oid: '.1.3.6.1.4.1.18086.3080.2.20.{{ $index }}'
                     descr: 'Network delay of HP TS'

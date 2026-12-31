@@ -1,7 +1,9 @@
 os: asa
 group: cisco
 text: 'Cisco ASA'
-ifname: true
+ports:
+    label:
+        source: ifName
 type: firewall
 icon: cisco
 over:
@@ -10,7 +12,6 @@ over:
 poller_modules:
     applications: false
     bgp-peers: false
-    cipsec-tunnels: true
     cisco-ipsec-flow-monitor: true
     cisco-remote-access-monitor: true
     hr-mib: false

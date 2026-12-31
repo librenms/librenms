@@ -9,14 +9,14 @@ modules:
     mempools:
         data:
             - # Heap ESP32 only
-                oid: ESPHOME-ESP32-SNMP-MIB::heap
+                table: ESPHOME-ESP32-SNMP-MIB::heap
                 total: ESPHOME-ESP32-SNMP-MIB::heapSize
                 free: ESPHOME-ESP32-SNMP-MIB::freeHeap
                 precision: 1
                 descr: 'Heap'
                 class: Heap
             - # SPI RAM If Attached
-                oid: HOST-RESOURCES-MIB::hrStorage
+                table: HOST-RESOURCES-MIB::hrStorage
                 total: HOST-RESOURCES-MIB::hrStorageSize
                 used: HOST-RESOURCES-MIB::hrStorageUsed
                 precision: 1
@@ -32,7 +32,7 @@ modules:
         dbm:
             data:
                 - # RSSI
-                    oid: ESPHOME-ESP8266-SNMP-MIB::wifi
+                    table: ESPHOME-ESP8266-SNMP-MIB::wifi
                     descr: 'BSSID: {{ ESPHOME-ESP8266-SNMP-MIB::bssi }}'
                     group: 'RSSI of SSID: {{ ESPHOME-ESP8266-SNMP-MIB::ssid }}'
                     value: ESPHOME-ESP8266-SNMP-MIB::rssi
@@ -40,7 +40,7 @@ modules:
         state:
             data:
                 - # Chip Type
-                    oid: ESPHOME-ESP8266-SNMP-MIB::chipType
+                    table: ESPHOME-ESP8266-SNMP-MIB::chipType
                     descr: 'Chip Type'
                     num_oid: '.1.3.9999.2.1.{{ $index }}'
                     states:
@@ -49,25 +49,25 @@ modules:
         frequency:
             data:
                 - # Chip Frequency
-                    oid: ESPHOME-ESP8266-SNMP-MIB::cpuClock
+                    table: ESPHOME-ESP8266-SNMP-MIB::cpuClock
                     descr: 'Chip Frequency'
                     num_oid: '.1.3.9999.2.2.{{ $index }}'
                     multiplier: 1000000
         count:
             data:
                 - # Total RAM
-                    oid: HOST-RESOURCES-MIB::hrMemorySize
+                    table: HOST-RESOURCES-MIB::hrMemorySize
                     descr: 'Total RAM'
                     num_oid: '.1.3.6.1.2.1.25.2.2{{ $noindex }}'
                     multiplier: 1000
                 - # Core Count
-                    oid: ESPHOME-ESP8266-SNMP-MIB::numCores
+                    table: ESPHOME-ESP8266-SNMP-MIB::numCores
                     descr: 'Core Count'
                     num_oid: '.1.3.9999.2.4.{{ $index }}'
         percent:
             data:
                 - # ESP8266 only Heap Fragmentation In percents
-                    oid: ESPHOME-ESP8266-SNMP-MIB::heapFragmentation
+                    table: ESPHOME-ESP8266-SNMP-MIB::heapFragmentation
                     descr: 'Heap Fragmentation In percents'
                     num_oid: '.1.3.9999.8266.2.{{ $index }}'
 

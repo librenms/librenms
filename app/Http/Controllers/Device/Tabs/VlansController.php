@@ -95,8 +95,8 @@ class VlansController implements DeviceTab
 
     private static function getVlans(
         Device $device,
-        $searchVlanNumber = null,
-        $searchVlanName = null
+        string|int|float|bool|null $searchVlanNumber = null,
+        string|int|float|bool|null $searchVlanName = null
     ) {
         // port.device needed to prevent loading device multiple times
         $query = PortVlan::where('ports_vlans.device_id', $device->device_id)

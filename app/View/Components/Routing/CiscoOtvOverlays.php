@@ -58,7 +58,7 @@ class CiscoOtvOverlays extends Component
             $adjacencies = $items->filter(fn ($item): bool => ($item['prefs']['otvtype'] ?? null) === 'adjacency' && ($item['prefs']['index'] ?? null) == $index);
 
             $this->overlays[] = $this->formatItem($overlay['component'], $overlay['prefs']['transport'] ?? '') + [
-                'adjacencies' => $adjacencies->map(fn ($adjacency) => $this->formatItem($adjacency['component'], $adjacency['prefs']['endpoint'] ?? ''))->values()->all(),
+                'adjacencies' => $adjacencies->map(fn ($adjacency): array => $this->formatItem($adjacency['component'], $adjacency['prefs']['endpoint'] ?? ''))->values()->all(),
             ];
         }
     }

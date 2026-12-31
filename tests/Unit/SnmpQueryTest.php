@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit;
 
 use App\Models\Device;
@@ -19,7 +21,7 @@ use LibreNMS\Polling\Method\Config\SnmpConfig;
 use LibreNMS\Tests\TestCase;
 use Mockery;
 
-class SnmpQueryTest extends TestCase
+final class SnmpQueryTest extends TestCase
 {
     private Device $device;
 
@@ -30,6 +32,11 @@ class SnmpQueryTest extends TestCase
         $this->device = $this->makeDeviceWithSnmpConfig();
     }
 
+    /**
+     * @param  array<string, string|null>  $secretData
+     * @param  array<string, int>  $settings
+     * @param  array<string, int>  $deviceAttrs
+     */
     private function makeDeviceWithSnmpConfig(array $secretData = [], array $settings = [], array $deviceAttrs = [], \LibreNMS\Enum\SecretType $secretType = \LibreNMS\Enum\SecretType::SnmpCommunity): Device
     {
         $device = new Device(array_merge(['hostname' => '10.1.2.3'], $deviceAttrs));
@@ -200,8 +207,8 @@ class SnmpQueryTest extends TestCase
                 'authlevel' => 'noAuthNoPriv',
                 'authname' => null,
             ],
-            secretType: \LibreNMS\Enum\SecretType::SnmpV3,
             deviceAttrs: ['device_id' => 2],
+            secretType: \LibreNMS\Enum\SecretType::SnmpV3,
         );
 
         $mockBackend = $this->mockBackend();
@@ -222,10 +229,10 @@ class SnmpQueryTest extends TestCase
         $mockBackend = $this->mockBackend();
         $mockBackend->shouldReceive('walk')
             ->once()
-            ->withArgs(fn (string $target, string $oid, SnmpConfig $config, SnmpQueryOptions $options): bool => $options->numericIndexes === true
+            ->withArgs(fn (string $target, string $oid, SnmpConfig $config, SnmpQueryOptions $options): bool => $options->numericIndexes
                 && $options->oidFormat === SnmpOidOutput::Suffix
                 && $options->numericEnums === false
-                && $options->tolerateUnorderedIndexes === true)
+                && $options->tolerateUnorderedIndexes)
             ->andReturn(new SnmpResponse(['test' => '1']));
 
         $query = new SnmpQueryBuilder($mockBackend)
@@ -242,7 +249,7 @@ class SnmpQueryTest extends TestCase
         $mockBackend->shouldReceive('walk')
             ->once()
             ->withArgs(fn (string $target, string $oid, SnmpConfig $config, SnmpQueryOptions $options): bool => $options->applyDisplayHints === false
-                && $options->allowUnderscores === true)
+                && $options->allowUnderscores)
             ->andReturn(new SnmpResponse(['test' => '793']));
 
         $query = new SnmpQueryBuilder($mockBackend)
@@ -279,10 +286,10 @@ class SnmpQueryTest extends TestCase
         $mockBackend->shouldReceive('get')
             ->once()
             ->withArgs(fn (string $target, array $oids, SnmpConfig $config, SnmpQueryOptions $options): bool => $options->quickPrint === SnmpQuickPrint::Equals
-                    && $options->extendedIndex === true
+                    && $options->extendedIndex
                     && $options->printUnits === false
-                    && $options->numericEnums === true
-                    && $options->numericTimeticks === true)
+                    && $options->numericEnums
+                    && $options->numericTimeticks)
             ->andReturn(new SnmpResponse(['sysDescr.0' => 'Linux']));
 
         $query = new SnmpQueryBuilder($mockBackend)->device($this->device);

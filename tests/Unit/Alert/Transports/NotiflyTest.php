@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * NotiflyTest.php
  *
@@ -47,7 +49,7 @@ final class NotiflyTest extends TestCase
         $mock_device = Device::factory()->make();
         $alert_data = AlertData::testData($mock_device);
 
-        $this->transport()->deliverAlert($alert_data);
+        $this->transport()->deliver($alert_data);
 
         Http::assertSent(fn (Request $request): bool => $request->url() === 'https://api.notifly.io/v1/events/trigger'
             && $request->method() === 'POST'
@@ -75,10 +77,9 @@ final class NotiflyTest extends TestCase
 
         /** @var Device $mock_device */
         $mock_device = Device::factory()->make();
-        $alert_data = AlertData::testData($mock_device);
-        $alert_data['state'] = AlertState::RECOVERED;
+        $alert_data = AlertData::testData($mock_device, ['state' => AlertState::RECOVERED]);
 
-        $this->transport()->deliverAlert($alert_data);
+        $this->transport()->deliver($alert_data);
 
         Http::assertSent(fn (Request $request): bool => $request->data()['payload']['state'] === 'recovered');
     }
@@ -96,7 +97,7 @@ final class NotiflyTest extends TestCase
         /** @var Device $mock_device */
         $mock_device = Device::factory()->make();
 
-        $this->transport()->deliverAlert(AlertData::testData($mock_device));
+        $this->transport()->deliver(AlertData::testData($mock_device));
     }
 
     public function testApiErrorDelivery(): void
@@ -113,7 +114,7 @@ final class NotiflyTest extends TestCase
         /** @var Device $mock_device */
         $mock_device = Device::factory()->make();
 
-        $this->transport()->deliverAlert(AlertData::testData($mock_device));
+        $this->transport()->deliver(AlertData::testData($mock_device));
     }
 
     public function testApiErrorWithListMessage(): void
@@ -130,7 +131,7 @@ final class NotiflyTest extends TestCase
         /** @var Device $mock_device */
         $mock_device = Device::factory()->make();
 
-        $this->transport()->deliverAlert(AlertData::testData($mock_device));
+        $this->transport()->deliver(AlertData::testData($mock_device));
     }
 
     private function transport(): Transport\Notifly

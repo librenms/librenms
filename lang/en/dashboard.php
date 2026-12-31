@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'title' => 'Dashboards',
     'deleted_user' => 'Deleted User',

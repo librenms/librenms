@@ -51,6 +51,9 @@ class GoogleMapsApi extends BaseApi implements Geocoder
 
     /**
      * Get messages from response.
+     *
+     * @param  array<string, mixed>  $data
+     * @return array<string, mixed>
      */
     protected function parseMessages(array $data): array
     {
@@ -82,6 +85,8 @@ class GoogleMapsApi extends BaseApi implements Geocoder
 
     /**
      * Checks if the request was a success
+     *
+     * @param  array<string, mixed>  $data
      */
     protected function checkResponse(Response $response, array $data): bool
     {

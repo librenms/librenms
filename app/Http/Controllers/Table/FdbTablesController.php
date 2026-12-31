@@ -109,7 +109,7 @@ class FdbTablesController extends TableController
         return $query;
     }
 
-    public function sort(Request $request, Builder $query): Builder
+    protected function sort(Request $request, Builder $query): Builder
     {
         $sort = $request->input('sort');
 
@@ -183,7 +183,7 @@ class FdbTablesController extends TableController
             if ($model->port->ifInErrors_delta > 0 || $model->port->ifOutErrors_delta > 0) {
                 $item['interface'] .= Blade::render(' <x-port-link :port="$port"><i class="fa fa-flag fa-lg" style="color:red" aria-hidden="true"></i></x-port-link>', ['port' => $model->port]);
             }
-            if ($this->getMacCount($model->port) == 1) {
+            if ($this->getMacCount($model->port) === 1) {
                 // only one mac on this port, likely the endpoint
                 $item['interface'] .= ' <i class="fa fa-star fa-lg" style="color:green" aria-hidden="true" title="' . __('This indicates the most likely endpoint switchport') . '"></i>';
             }

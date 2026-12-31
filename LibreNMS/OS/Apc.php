@@ -27,6 +27,7 @@
 namespace LibreNMS\OS;
 
 use App\Models\Device;
+use App\Models\EntPhysical;
 use App\Models\Sensor;
 use App\Models\StateTranslation;
 use Illuminate\Support\Collection;
@@ -107,6 +108,66 @@ class Apc extends OS implements OSDiscovery
     }
 
     /**
+     * The UPS and its replacement battery cartridges
+     */
+    public function discoverEntityPhysical(): Collection
+    {
+        $inventory = parent::discoverEntityPhysical();
+
+        $ups = SnmpQuery::get([
+            'PowerNet-MIB::upsBasicIdentModel.0',
+            'PowerNet-MIB::upsAdvIdentSkuNumber.0',
+            'PowerNet-MIB::upsAdvIdentSerialNumber.0',
+            'PowerNet-MIB::upsAdvBatteryInternalSKU.0',
+            'PowerNet-MIB::upsAdvBatteryExternalSKU.0',
+        ])->throwIfConnectionError();
+
+        $cartridges = array_filter([
+            'Internal' => trim($ups->value('PowerNet-MIB::upsAdvBatteryInternalSKU.0')),
+            'External' => trim($ups->value('PowerNet-MIB::upsAdvBatteryExternalSKU.0')),
+        ]);
+        if ($cartridges === []) {
+            return $inventory;
+        }
+
+        $index = (int) $inventory->max('entPhysicalIndex');
+        $chassisIndex = $inventory->firstWhere('entPhysicalClass', 'chassis')?->entPhysicalIndex;
+
+        if ($chassisIndex === null) {
+            $chassisIndex = ++$index;
+            $model = trim($ups->value('PowerNet-MIB::upsBasicIdentModel.0'));
+            $inventory->push(new EntPhysical([
+                'entPhysicalIndex' => $chassisIndex,
+                'entPhysicalContainedIn' => 0,
+                'entPhysicalClass' => 'chassis',
+                'entPhysicalName' => 'UPS',
+                'entPhysicalDescr' => $model ?: 'UPS',
+                'entPhysicalModelName' => trim($ups->value('PowerNet-MIB::upsAdvIdentSkuNumber.0')) ?: null,
+                'entPhysicalSerialNum' => trim($ups->value('PowerNet-MIB::upsAdvIdentSerialNumber.0')) ?: null,
+                'entPhysicalMfgName' => 'APC',
+                'entPhysicalParentRelPos' => -1,
+                'entPhysicalIsFRU' => 'false',
+            ]));
+        }
+
+        foreach ($cartridges as $location => $sku) {
+            $inventory->push(new EntPhysical([
+                'entPhysicalIndex' => ++$index,
+                'entPhysicalContainedIn' => $chassisIndex,
+                'entPhysicalClass' => 'battery',
+                'entPhysicalName' => "$location Battery",
+                'entPhysicalDescr' => "$location replacement battery cartridge",
+                'entPhysicalModelName' => $sku,
+                'entPhysicalMfgName' => 'APC',
+                'entPhysicalParentRelPos' => -1,
+                'entPhysicalIsFRU' => 'true',
+            ]));
+        }
+
+        return $inventory;
+    }
+
+    /**
      * Phase and bank currents of rack PDUs
      *
      * @return Collection<int, Sensor>
@@ -121,8 +182,8 @@ class Apc extends OS implements OSDiscovery
             'PowerNet-MIB::rPDULoadStatusBankNumber',
         ])->throwIfConnectionError()->valuesByIndex();
 
-        $phaseRows = array_filter($rows, fn (array $row) => isset($row['PowerNet-MIB::rPDULoadStatusPhaseNumber']));
-        if (empty($phaseRows)) {
+        $phaseRows = array_filter($rows, fn (array $row): bool => isset($row['PowerNet-MIB::rPDULoadStatusPhaseNumber']));
+        if ($phaseRows === []) {
             return $sensors;
         }
 
@@ -139,11 +200,14 @@ class Apc extends OS implements OSDiscovery
 
             $phase = (int) ($row['PowerNet-MIB::rPDULoadStatusPhaseNumber'] ?? 0);
             $bank = (int) ($row['PowerNet-MIB::rPDULoadStatusBankNumber'] ?? 0);
-            $descr = $low = $warn = $high = null;
+            $descr = null;
+            $low = null;
+            $warn = null;
+            $high = null;
 
             if ($phase) {
                 $limits = $phaseLimits[$phase] ?? [];
-                $descr = count($phaseRows) == 1 ? 'Output' : "Phase $phase";
+                $descr = count($phaseRows) === 1 ? 'Output' : "Phase $phase";
                 $low = $limits['PowerNet-MIB::rPDULoadPhaseConfigLowLoadThreshold'] ?? null;
                 $warn = $limits['PowerNet-MIB::rPDULoadPhaseConfigNearOverloadThreshold'] ?? null;
                 $high = $limits['PowerNet-MIB::rPDULoadPhaseConfigOverloadThreshold'] ?? null;
@@ -392,7 +456,7 @@ class Apc extends OS implements OSDiscovery
             ]));
         }
 
-        return $sensors->filter(fn (Sensor $sensor) => is_numeric($sensor->sensor_current))->values();
+        return $sensors->filter(fn (Sensor $sensor): bool => is_numeric($sensor->sensor_current))->values();
     }
 
     /**
@@ -470,7 +534,7 @@ class Apc extends OS implements OSDiscovery
 
             // the filter alarm can be disabled, 1 is enabled
             $weeks = $values["PowerNet-MIB::$interval.0"] ?? null;
-            $alarm = $name != 'airIRRP100UnitRunHoursAirFilter' || ($values['PowerNet-MIB::airIRRP100UnitServiceIntervalAirFilterAlarm.0'] ?? null) == 1;
+            $alarm = $name !== 'airIRRP100UnitRunHoursAirFilter' || ($values['PowerNet-MIB::airIRRP100UnitServiceIntervalAirFilterAlarm.0'] ?? null) == 1;
 
             $sensors->push(new Sensor([
                 'sensor_class' => SensorType::Runtime->value,

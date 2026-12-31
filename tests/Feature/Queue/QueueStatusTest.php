@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Queue;
 
 use App\Facades\LibrenmsConfig;
@@ -82,7 +84,7 @@ final class QueueStatusTest extends TestCase
         $queue->shouldReceive('pendingSize')->andReturn(1);
         $queue->shouldReceive('delayedSize')->andReturn(2);
         $queue->shouldReceive('reservedSize')->andReturn(0);
-        $queue->shouldReceive('creationTimeOfOldestPendingJob')->andReturnUsing(fn (string $name) => $name == 'poll' ? time() - 30 : null);
+        $queue->shouldReceive('creationTimeOfOldestPendingJob')->andReturnUsing(fn (string $name): ?int => $name === 'poll' ? time() - 30 : null);
         Queue::shouldReceive('connection')->withNoArgs()->andReturn($queue);
         Device::factory()->create(['poller_group' => 0, 'last_polled_timetaken' => 150, 'last_discovered_timetaken' => 21600]);
         app(WorkedQueues::class)->looping('poll');

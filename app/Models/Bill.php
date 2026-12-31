@@ -64,7 +64,7 @@ class Bill extends BaseModel
         'bill_autoadded',
     ];
 
-    public static function boot()
+    protected static function boot(): void
     {
         parent::boot();
 

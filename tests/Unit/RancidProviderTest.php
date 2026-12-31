@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * RancidProviderTest.php
  *
@@ -26,6 +28,7 @@ namespace LibreNMS\Tests\Unit;
 use App\ConfigBackup\Providers\RancidProvider;
 use App\Facades\LibrenmsConfig;
 use App\Models\Device;
+use LibreNMS\Util\Binaries;
 use App\Models\Eventlog;
 use LibreNMS\Enum\Severity;
 use LibreNMS\Interfaces\ConfigBackupProvider;
@@ -94,7 +97,7 @@ final class RancidProviderTest extends TestCase
      */
     private function initSvnRepo(array $revisions): void
     {
-        $svn = LibrenmsConfig::locateBinary('svn');
+        $svn = resolve(Binaries::class)->path('svn');
         if (! is_executable($svn) || ! is_executable(dirname($svn) . '/svnadmin')) {
             $this->markTestSkipped('svn is not installed');
         }

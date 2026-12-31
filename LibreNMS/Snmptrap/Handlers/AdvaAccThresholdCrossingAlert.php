@@ -62,6 +62,9 @@ class AdvaAccThresholdCrossingAlert implements SnmptrapHandler
         return 'unknown';
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function getThresholds(): array
     {
         return [

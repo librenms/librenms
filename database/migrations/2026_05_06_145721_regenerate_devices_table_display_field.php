@@ -18,7 +18,7 @@ return new class extends Migration
                             $device->regenerateDisplayName();
                             $device->timestamps = false; // just to be safe, disable timestamps
                             $device->save();
-                        } catch (\Throwable $e) {
+                        } catch (Throwable $e) {
                             Log::error("Failed to regen device {$device->device_id}: " . $e->getMessage());
                         }
                     }

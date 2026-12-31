@@ -38,10 +38,8 @@ class LinkUp implements SnmptrapHandler
     /**
      * Handle snmptrap.
      * Data is pre-parsed and delivered as a Trap.
-     *
-     * @return void
      */
-    public function handle(Device $device, Trap $trap)
+    public function handle(Device $device, Trap $trap): void
     {
         $ifIndex = $trap->getOidData($trap->findOid('IF-MIB::ifIndex'));
 

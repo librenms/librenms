@@ -35,7 +35,7 @@ class HistorictransferGraph extends BillGraph
         }
 
         if ($imgtype === 'day') {
-            $graph_data['ticklabels'] = array_map(fn ($label) => $label ? date("j\nM", strtotime((string) $label)) : $label, $graph_data['ticklabels']);
+            $graph_data['ticklabels'] = array_map(fn ($label): string|array|false|int|float|null => $label ? date("j\nM", strtotime((string) $label)) : $label, $graph_data['ticklabels']);
         }
 
         $graph = $this->transferGraph($graph_data);

@@ -12,7 +12,7 @@ return new class extends Migration
         // contexts mapped to a VRF become the context of that VRF, they were walked until now
         foreach (DB::table('vrf_lite_cisco')->get() as $vrfLite) {
             $name = (string) $vrfLite->vrf_name;
-            if ($name === '' || strcasecmp($name, 'default') == 0) {
+            if ($name === '' || strcasecmp($name, 'default') === 0) {
                 continue; // not a VRF (bridge domain contexts) or the default VRF
             }
 
@@ -58,7 +58,7 @@ return new class extends Migration
         foreach (DB::table('devices_attribs')->where('attrib_type', 'routing_snmp_contexts')->get() as $attrib) {
             $contexts = json_decode((string) $attrib->attrib_value, true);
             foreach (is_array($contexts) ? $contexts : [] as $context) {
-                if (! is_string($context) || $context === '' || strcasecmp($context, 'default') == 0) {
+                if (! is_string($context) || $context === '' || strcasecmp($context, 'default') === 0) {
                     continue;
                 }
 

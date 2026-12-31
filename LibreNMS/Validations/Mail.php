@@ -40,41 +40,39 @@ class Mail extends BaseValidation
      */
     public function validate(Validator $validator): void
     {
-        if (LibrenmsConfig::get('alert.transports.mail') === true) {
-            $run_test = 1;
-            if (! LibrenmsConfig::has('alert.default_mail')) {
-                $validator->fail('default_mail config option needs to be specified to test email');
+        $run_test = 1;
+        if (! LibrenmsConfig::has('alert.default_mail')) {
+            $validator->fail('default_mail config option needs to be specified to test email');
+            $run_test = 0;
+        } elseif (LibrenmsConfig::get('email_backend') == 'sendmail') {
+            if (resolve(Binaries::class)->find('sendmail') === null) {
+                $validator->fail('You have selected sendmail but it was not found', 'Install sendmail or, if it is installed somewhere else or under another name, add SENDMAIL_PATH=/path/to/sendmail to .env.');
                 $run_test = 0;
-            } elseif (LibrenmsConfig::get('email_backend') == 'sendmail') {
-                if (resolve(Binaries::class)->find('sendmail') === null) {
-                    $validator->fail('You have selected sendmail but it was not found', 'Install sendmail or, if it is installed somewhere else or under another name, add SENDMAIL_PATH=/path/to/sendmail to .env.');
-                    $run_test = 0;
-                }
-            } elseif (LibrenmsConfig::get('email_backend') == 'smtp') {
-                if (! LibrenmsConfig::has('email_smtp_host')) {
-                    $validator->fail('You have selected SMTP but not configured an SMTP host');
-                    $run_test = 0;
-                }
-                if (! LibrenmsConfig::has('email_smtp_port')) {
-                    $validator->fail('You have selected SMTP but not configured an SMTP port');
-                    $run_test = 0;
-                }
-                if (LibrenmsConfig::get('email_smtp_auth')
-                    && (! LibrenmsConfig::has('email_smtp_username') || ! LibrenmsConfig::has('email_smtp_password'))
-                ) {
-                    $validator->fail('You have selected SMTP auth but have not configured both username and password');
-                    $run_test = 0;
-                }
-            }//end if
-            if ($run_test == 1) {
-                $email = LibrenmsConfig::get('alert.default_mail');
-                try {
-                    \LibreNMS\Util\Mail::send($email, 'Test email', 'Testing email from NMS');
-                    $validator->ok('Email has been sent');
-                } catch (\Exception $e) {
-                    $validator->fail("Issue sending email to $email with error " . $e->getMessage());
-                }
             }
-        }//end if
+        } elseif (LibrenmsConfig::get('email_backend') == 'smtp') {
+            if (! LibrenmsConfig::has('email_smtp_host')) {
+                $validator->fail('You have selected SMTP but not configured an SMTP host');
+                $run_test = 0;
+            }
+            if (! LibrenmsConfig::has('email_smtp_port')) {
+                $validator->fail('You have selected SMTP but not configured an SMTP port');
+                $run_test = 0;
+            }
+            if (LibrenmsConfig::get('email_smtp_auth')
+                && (! LibrenmsConfig::has('email_smtp_username') || ! LibrenmsConfig::has('email_smtp_password'))
+            ) {
+                $validator->fail('You have selected SMTP auth but have not configured both username and password');
+                $run_test = 0;
+            }
+        }
+        if ($run_test === 1) {
+            $email = LibrenmsConfig::get('alert.default_mail');
+            try {
+                \LibreNMS\Util\Mail::send($email, 'Test email', 'Testing email from NMS');
+                $validator->ok('Email has been sent');
+            } catch (\Exception $e) {
+                $validator->fail("Issue sending email to $email with error " . $e->getMessage());
+            }
+        }
     }
 }

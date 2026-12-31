@@ -6,6 +6,6 @@ modules:
     processors:
         data:
             -
-                oid: TELTONIKA-MIB::cpuUsage
+                table: TELTONIKA-MIB::cpuUsage
                 num_oid: '.1.3.6.1.4.1.48690.1.8.{{ $index }}'
                 index: cpuUsage.{{ $index }}

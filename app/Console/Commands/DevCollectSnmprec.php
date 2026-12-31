@@ -86,7 +86,7 @@ class DevCollectSnmprec extends LnmsCommand
         }
 
         $device = $this->resolveDevice();
-        if (! $device) {
+        if (! $device instanceof Device) {
             return 1;
         }
 
@@ -139,7 +139,7 @@ class DevCollectSnmprec extends LnmsCommand
         }
 
         $device = $this->resolveDevice();
-        if (! $device) {
+        if (! $device instanceof Device) {
             return 1;
         }
 
@@ -187,17 +187,17 @@ class DevCollectSnmprec extends LnmsCommand
 
             $deviceSpec = suggest(
                 label: __('commands.dev:collect-snmprec.ask_device'),
-                options: fn (string $value) => $this->completeArgument('device', $value),
+                options: fn (string $value): array|false => $this->completeArgument('device', $value),
                 required: true,
-                validate: fn (string $value) => $this->findDevice($value) === null
-                    ? __('commands.dev:collect-snmprec.device_not_found', ['device' => $value])
-                    : null,
+                validate: fn (string $value): string|array|null => $this->findDevice($value) instanceof Device
+                    ? null
+                    : __('commands.dev:collect-snmprec.device_not_found', ['device' => $value]),
             );
         }
 
         $device = $this->findDevice($deviceSpec);
 
-        if ($device === null) {
+        if (! $device instanceof Device) {
             $this->error(__('commands.dev:collect-snmprec.device_not_found', ['device' => $deviceSpec]));
         }
 
@@ -244,7 +244,7 @@ class DevCollectSnmprec extends LnmsCommand
             $parsed = $this->convertSnmpToSnmprec($event->response);
 
             // Re-query if bulk response couldn't be parsed into numeric snmprec lines
-            if (empty($parsed) && ! empty($event->oids)) {
+            if ($parsed === [] && $event->oids !== []) {
                 $this->isRequerying = true;
                 $this->requeryOids($device, $event, $snmprecDataByContext);
                 $this->isRequerying = false;
@@ -252,7 +252,7 @@ class DevCollectSnmprec extends LnmsCommand
                 return;
             }
 
-            if (! empty($parsed)) {
+            if ($parsed !== []) {
                 $snmprecDataByContext[$event->options->context][] = $parsed;
             }
         });
@@ -297,7 +297,7 @@ class DevCollectSnmprec extends LnmsCommand
      */
     private function requeryOids(Device $device, SnmpQueryExecuted $event, array &$snmprecDataByContext): void
     {
-        $mibOption = ! empty($event->options->mibs) ? '+' . implode(':', $event->options->mibs) : 'ALL';
+        $mibOption = $event->options->mibs !== [] ? '+' . implode(':', $event->options->mibs) : 'ALL';
         $snmpOptions = ['-OUneb', '-Ih', '-m', $mibOption];
 
         foreach ($event->oids as $oid) {
@@ -314,7 +314,7 @@ class DevCollectSnmprec extends LnmsCommand
 
             if ($data->getExitCode() === 0) {
                 $reParsed = $this->convertSnmpToSnmprec($data);
-                if (! empty($reParsed)) {
+                if ($reParsed !== []) {
                     $snmprecDataByContext[$event->options->context][] = $reParsed;
                 }
             }
@@ -448,7 +448,7 @@ class DevCollectSnmprec extends LnmsCommand
             }
 
             $this->cleanSnmprecData($newData);
-            uksort($newData, fn ($a, $b) => $this->compareOids((string) $a, (string) $b));
+            uksort($newData, fn ($a, $b): int => $this->compareOids((string) $a, (string) $b));
 
             if ($newData !== []) {
                 $results[$filename] = $newData;
@@ -601,7 +601,7 @@ class DevCollectSnmprec extends LnmsCommand
         };
 
         // suggest bare models, with the OS name standing in for the base fixture
-        $suggestions = array_map(function ($fixture) use ($os) {
+        $suggestions = array_map(function (string $fixture) use ($os) {
             $model = ModuleTestHelper::extractVariant($fixture)[1];
 
             return $model === '' ? $os : $model;
@@ -611,7 +611,7 @@ class DevCollectSnmprec extends LnmsCommand
             label: __('commands.dev:collect-snmprec.ask_model'),
             options: fn (string $value) => $this->filterCompletions($suggestions, $value)->all(),
             required: true,
-            validate: fn (string $value) => $this->validateModel($toModel($value)),
+            validate: fn (string $value): ?string => $this->validateModel($toModel($value)),
             hint: __('commands.dev:collect-snmprec.ask_model_hint', ['os' => $os]),
         ));
     }
@@ -624,7 +624,7 @@ class DevCollectSnmprec extends LnmsCommand
     private function fixtureNames(): Collection
     {
         return collect(glob(base_path('tests/snmpsim/*.snmprec')))
-            ->map(fn ($file) => explode('@', basename($file, '.snmprec'), 2)[0])
+            ->map(fn ($file): string => explode('@', basename($file, '.snmprec'), 2)[0])
             ->unique()
             ->sort()
             ->values();
@@ -638,7 +638,7 @@ class DevCollectSnmprec extends LnmsCommand
     private function fixtureModels(): array
     {
         return $this->fixtureNames()
-            ->map(fn ($name) => ModuleTestHelper::extractVariant($name)[1])
+            ->map(fn ($name): string => ModuleTestHelper::extractVariant($name)[1])
             ->filter(fn ($model): bool => $model !== '')
             ->unique()
             ->values()

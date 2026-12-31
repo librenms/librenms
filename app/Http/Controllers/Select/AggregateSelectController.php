@@ -71,7 +71,7 @@ abstract class AggregateSelectController extends SelectController
         return $this->formatResponse($groups, $hasMore);
     }
 
-    public function baseQuery(Request $request): Builder
+    protected function baseQuery(Request $request): Builder
     {
         return Model::query(); // unused
     }
@@ -81,7 +81,7 @@ abstract class AggregateSelectController extends SelectController
      */
     protected function formatResponse($paginator, bool $hasMore = false): JsonResponse
     {
-        $results = $paginator->map(fn (array $group) => $this->formatGroup($group));
+        $results = $paginator->map(fn (array $group): array => $this->formatGroup($group));
 
         return response()->json([
             'results' => $results->filter()->values(),
@@ -101,7 +101,7 @@ abstract class AggregateSelectController extends SelectController
 
         $items = $group['items']->getCollection()
             ->map(fn ($item) => $group['controller']->formatItem($item))
-            ->map(function (array $item) use ($group) {
+            ->map(function (array $item) use ($group): array {
                 $item['id'] = $group['prefix'] . $item['id'];
 
                 return $item;

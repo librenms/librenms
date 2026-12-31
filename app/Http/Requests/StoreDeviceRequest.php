@@ -38,7 +38,7 @@ class StoreDeviceRequest extends FormRequest
         // Loop over the methods provided in the request
         foreach ($this->input('polling_methods', []) as $method => $data) {
             $type = PollingMethodType::tryFromKnown($method);
-            if (! $type) {
+            if (! $type instanceof PollingMethodType) {
                 continue;
             }
 
@@ -57,7 +57,7 @@ class StoreDeviceRequest extends FormRequest
 
             $pollingMethod = $pollingMethods->get($type);
             $secretTypes = $pollingMethod->secretTypes();
-            if (! empty($secretTypes)) {
+            if ($secretTypes !== []) {
                 $rules["polling_methods.{$method}.secret_id"] = [
                     'required_if:polling_methods.' . $method . '.secret_mode,existing',
                     'nullable',

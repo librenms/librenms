@@ -219,6 +219,7 @@ LibreNMS contributors:
 - Kayck Matias <kayckmatias04@gmail.com> [KayckMatias](https://github.com/KayckMatias/)
 - Peca Nesovanovic <peca.nesovanovic@sattrakt.com>
 - Cas de Reuver <cas@reuver.co> (casdr)
+- Blake <bhagin@bulloch.solutions> (bhagin-btc)
 
 Observium was written by:
 - Adam Armstrong

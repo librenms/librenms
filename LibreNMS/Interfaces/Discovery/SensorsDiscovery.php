@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * SensorsDiscovery.php
  *
@@ -29,8 +31,7 @@ namespace LibreNMS\Interfaces\Discovery;
 use App\Models\Sensor;
 use Illuminate\Support\Collection;
 use LibreNMS\Enum\SensorType;
-use LibreNMS\Exceptions\IpmiConnectionFailed;
-use LibreNMS\Exceptions\SnmpConnectionException;
+use LibreNMS\Exceptions\DataSourceUnavailable;
 
 interface SensorsDiscovery
 {
@@ -43,7 +44,7 @@ interface SensorsDiscovery
      * @param  list<SensorType>  $types
      * @return Collection<int, Sensor>
      *
-     * @throws SnmpConnectionException|IpmiConnectionFailed when the device did not answer, existing sensors are kept
+     * @throws DataSourceUnavailable when the device did not answer, existing sensors are kept
      */
     public function discoverSensors(array $types): Collection;
 }

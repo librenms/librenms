@@ -40,22 +40,6 @@ class IsisAdjacency extends PortRelatedModel implements Keyable
     //public $primaryKey = 'id';
     public $timestamps = false;
 
-    /**
-     * Columns the v1 API may filter and sort on, see App\Http\Controllers\Api\V1\IsisAdjacencyController.
-     *
-     * @var list<string>
-     */
-    protected array $filterable = [
-        'id',
-        'device_id',
-        'port_id',
-        'ifIndex',
-        'isisISAdjState',
-        'isisISAdjNeighSysID',
-        'isisISAdjIPAddrAddress',
-        'search',
-    ];
-
     protected $fillable = [
         'device_id',
         'index',
@@ -78,7 +62,7 @@ class IsisAdjacency extends PortRelatedModel implements Keyable
 
     // ---- Define Relationships ----
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Device, $this>
+     * @return BelongsTo<Device, $this>
      */
     public function device(): BelongsTo
     {

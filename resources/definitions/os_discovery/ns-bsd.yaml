@@ -13,7 +13,7 @@ modules:
     temperature:
       data:
         -
-          oid: STORMSHIELD-SYSTEM-MONITOR-MIB::snsCpuTable
+          table: STORMSHIELD-SYSTEM-MONITOR-MIB::snsCpuTable
           value: STORMSHIELD-SYSTEM-MONITOR-MIB::snsCpuTemp
           num_oid: '.1.3.6.1.4.1.11256.1.10.7.1.2.{{ $index }}'
           descr: 'CPU Temperature {{ $index }}'
@@ -21,7 +21,7 @@ modules:
     fanspeed:
       data:
         -
-          oid: STORMSHIELD-SYSTEM-MONITOR-MIB::snsFanTable
+          table: STORMSHIELD-SYSTEM-MONITOR-MIB::snsFanTable
           value: STORMSHIELD-SYSTEM-MONITOR-MIB::snsFanRpm
           num_oid: '.1.3.6.1.4.1.11256.1.10.9.1.4.{{ $index }}'
           descr: 'Fan {{ $index }} Speed'
@@ -29,7 +29,7 @@ modules:
     state:
       data:
         -
-          oid: STORMSHIELD-SYSTEM-MONITOR-MIB::snsPowerSupplyTable
+          table: STORMSHIELD-SYSTEM-MONITOR-MIB::snsPowerSupplyTable
           value: STORMSHIELD-SYSTEM-MONITOR-MIB::snsPowerSupplyPowered
           num_oid: '.1.3.6.1.4.1.11256.1.10.6.1.2.{{ $index }}'
           descr: 'Power Supply {{ $index }}'
@@ -39,7 +39,7 @@ modules:
             - { descr: 'Powered',   value: 1, generic: 0 }
             - { descr: 'Unpowered', value: 2, generic: 2 }
         -
-          oid: STORMSHIELD-SYSTEM-MONITOR-MIB::snsPowerSupplyTable
+          table: STORMSHIELD-SYSTEM-MONITOR-MIB::snsPowerSupplyTable
           value: STORMSHIELD-SYSTEM-MONITOR-MIB::snsPowerSupplyStatus
           num_oid: '.1.3.6.1.4.1.11256.1.10.6.1.3.{{ $index }}'
           descr: 'Power Supply {{ $index }} Status'
@@ -49,7 +49,7 @@ modules:
             - { descr: 'Warning', value: 0, generic: 2 }
             - { descr: 'OK',      value: 1, generic: 0 }
         -
-          oid: STORMSHIELD-SYSTEM-MONITOR-MIB::snsDiskTable
+          table: STORMSHIELD-SYSTEM-MONITOR-MIB::snsDiskTable
           value: STORMSHIELD-SYSTEM-MONITOR-MIB::snsDiskEntrySmartResult
           num_oid: '.1.3.6.1.4.1.11256.1.10.5.1.3.{{ $index }}'
           descr: 'Disk {{ $index }} {{ STORMSHIELD-SYSTEM-MONITOR-MIB::snsDiskEntryDiskName }} {{ STORMSHIELD-SYSTEM-MONITOR-MIB::snsDiskEntryRaidStatus }}'
@@ -59,7 +59,7 @@ modules:
             - { descr: 'SMART Warning', value: 0, generic: 2 }
             - { descr: 'PASSED',        value: 1, generic: 0 }
         -
-          oid: STORMSHIELD-HEALTH-MONITOR-MIB::snsFirewallHealthTable
+          table: STORMSHIELD-HEALTH-MONITOR-MIB::snsFirewallHealthTable
           value: STORMSHIELD-HEALTH-MONITOR-MIB::snsHaModeHealth
           num_oid: '.1.3.6.1.4.1.11256.1.16.2.1.3.{{ $index }}'
           descr: 'Ha Mode'
@@ -71,7 +71,7 @@ modules:
             - { descr: 'Active',  value: 1, generic: 0 }
             - { descr: 'Passive', value: 2, generic: 3 }
         -
-          oid: STORMSHIELD-HEALTH-MONITOR-MIB::snsFirewallHealthTable
+          table: STORMSHIELD-HEALTH-MONITOR-MIB::snsFirewallHealthTable
           value: STORMSHIELD-HEALTH-MONITOR-MIB::snsHaLinkHealth
           num_oid: '.1.3.6.1.4.1.11256.1.16.2.1.4.{{ $index }}'
           descr: 'Ha Link'
@@ -83,7 +83,7 @@ modules:
             - { descr: 'Minor', value: 1, generic: 1 }
             - { descr: 'Major', value: 2, generic: 2 }
         -
-          oid: STORMSHIELD-HEALTH-MONITOR-MIB::snsFirewallHealthTable
+          table: STORMSHIELD-HEALTH-MONITOR-MIB::snsFirewallHealthTable
           value: STORMSHIELD-HEALTH-MONITOR-MIB::snsPowerSupplyHealth
           num_oid: '.1.3.6.1.4.1.11256.1.16.2.1.5.{{ $index }}'
           descr: 'Power Supply'
@@ -95,7 +95,7 @@ modules:
             - { descr: 'Minor', value: 1, generic: 1 }
             - { descr: 'Major', value: 2, generic: 2 }
         -
-          oid: STORMSHIELD-HEALTH-MONITOR-MIB::snsFirewallHealthTable
+          table: STORMSHIELD-HEALTH-MONITOR-MIB::snsFirewallHealthTable
           value: STORMSHIELD-HEALTH-MONITOR-MIB::snsFanHealth
           num_oid: '.1.3.6.1.4.1.11256.1.16.2.1.6.{{ $index }}'
           descr: 'Fans'
@@ -107,7 +107,7 @@ modules:
             - { descr: 'Minor', value: 1, generic: 1 }
             - { descr: 'Major', value: 2, generic: 2 }
         -
-          oid: STORMSHIELD-HEALTH-MONITOR-MIB::snsFirewallHealthTable
+          table: STORMSHIELD-HEALTH-MONITOR-MIB::snsFirewallHealthTable
           value: STORMSHIELD-HEALTH-MONITOR-MIB::snsCpuHealth
           num_oid: '.1.3.6.1.4.1.11256.1.16.2.1.7.{{ $index }}'
           descr: 'CPU Utilization'
@@ -119,7 +119,7 @@ modules:
             - { descr: 'Minor', value: 1, generic: 1 }
             - { descr: 'Major', value: 2, generic: 2 }
         -
-          oid: STORMSHIELD-HEALTH-MONITOR-MIB::snsFirewallHealthTable
+          table: STORMSHIELD-HEALTH-MONITOR-MIB::snsFirewallHealthTable
           value: STORMSHIELD-HEALTH-MONITOR-MIB::snsMemHealth
           num_oid: '.1.3.6.1.4.1.11256.1.16.2.1.8.{{ $index }}'
           descr: 'Memory'
@@ -131,7 +131,7 @@ modules:
             - { descr: 'Minor', value: 1, generic: 1 }
             - { descr: 'Major', value: 2, generic: 2 }
         -
-          oid: STORMSHIELD-HEALTH-MONITOR-MIB::snsFirewallHealthTable
+          table: STORMSHIELD-HEALTH-MONITOR-MIB::snsFirewallHealthTable
           value: STORMSHIELD-HEALTH-MONITOR-MIB::snsDiskHealth
           num_oid: '.1.3.6.1.4.1.11256.1.16.2.1.9.{{ $index }}'
           descr: 'Disk'
@@ -143,7 +143,7 @@ modules:
             - { descr: 'Minor', value: 1, generic: 1 }
             - { descr: 'Major', value: 2, generic: 2 }
         -
-          oid: STORMSHIELD-HEALTH-MONITOR-MIB::snsFirewallHealthTable
+          table: STORMSHIELD-HEALTH-MONITOR-MIB::snsFirewallHealthTable
           value: STORMSHIELD-HEALTH-MONITOR-MIB::snsRaidHealth
           num_oid: '.1.3.6.1.4.1.11256.1.16.2.1.10.{{ $index }}'
           descr: 'RAID'
@@ -155,7 +155,7 @@ modules:
             - { descr: 'Minor', value: 1, generic: 1 }
             - { descr: 'Major', value: 2, generic: 2 }
         -
-          oid: STORMSHIELD-HEALTH-MONITOR-MIB::snsFirewallHealthTable
+          table: STORMSHIELD-HEALTH-MONITOR-MIB::snsFirewallHealthTable
           value: STORMSHIELD-HEALTH-MONITOR-MIB::snsCertHealth
           num_oid: '.1.3.6.1.4.1.11256.1.16.2.1.11.{{ $index }}'
           descr: 'Certificate'
@@ -167,7 +167,7 @@ modules:
             - { descr: 'Minor', value: 1, generic: 1 }
             - { descr: 'Major', value: 2, generic: 2 }
         -
-          oid: STORMSHIELD-HEALTH-MONITOR-MIB::snsFirewallHealthTable
+          table: STORMSHIELD-HEALTH-MONITOR-MIB::snsFirewallHealthTable
           value: STORMSHIELD-HEALTH-MONITOR-MIB::snsCRLHealth
           num_oid: '.1.3.6.1.4.1.11256.1.16.2.1.12.{{ $index }}'
           descr: 'CRL'
@@ -179,7 +179,7 @@ modules:
             - { descr: 'Minor', value: 1, generic: 1 }
             - { descr: 'Major', value: 2, generic: 2 }
         -
-          oid: STORMSHIELD-HEALTH-MONITOR-MIB::snsFirewallHealthTable
+          table: STORMSHIELD-HEALTH-MONITOR-MIB::snsFirewallHealthTable
           value: STORMSHIELD-HEALTH-MONITOR-MIB::snsTPMHealth
           num_oid: '.1.3.6.1.4.1.11256.1.16.2.1.13.{{ $index }}'
           descr: 'TPM'
@@ -191,7 +191,7 @@ modules:
             - { descr: 'Minor', value: 1, generic: 1 }
             - { descr: 'Major', value: 2, generic: 2 }
         -
-          oid: STORMSHIELD-HEALTH-MONITOR-MIB::snsFirewallHealthTable
+          table: STORMSHIELD-HEALTH-MONITOR-MIB::snsFirewallHealthTable
           value: STORMSHIELD-HEALTH-MONITOR-MIB::snsPasswdHealth
           num_oid: '.1.3.6.1.4.1.11256.1.16.2.1.14.{{ $index }}'
           descr: 'Admin Password'
@@ -203,7 +203,7 @@ modules:
             - { descr: 'Minor', value: 1, generic: 1 }
             - { descr: 'Major', value: 2, generic: 2 }
         -
-          oid: STORMSHIELD-HEALTH-MONITOR-MIB::snsFirewallHealthTable
+          table: STORMSHIELD-HEALTH-MONITOR-MIB::snsFirewallHealthTable
           value: STORMSHIELD-HEALTH-MONITOR-MIB::snsCpuTempHealth
           num_oid: '.1.3.6.1.4.1.11256.1.16.2.1.15.{{ $index }}'
           descr: 'CPU Temperature'
@@ -215,7 +215,7 @@ modules:
             - { descr: 'Minor', value: 1, generic: 1 }
             - { descr: 'Major', value: 2, generic: 2 }
         -
-          oid: STORMSHIELD-HEALTH-MONITOR-MIB::snsFirewallHealthTable
+          table: STORMSHIELD-HEALTH-MONITOR-MIB::snsFirewallHealthTable
           value: STORMSHIELD-HEALTH-MONITOR-MIB::snsRouterHealth
           num_oid: '.1.3.6.1.4.1.11256.1.16.2.1.16.{{ $index }}'
           descr: 'Router Gateway'
@@ -227,7 +227,7 @@ modules:
             - { descr: 'Minor', value: 1, generic: 1 }
             - { descr: 'Major', value: 2, generic: 2 }
         -
-          oid: STORMSHIELD-HEALTH-MONITOR-MIB::snsFirewallHealthTable
+          table: STORMSHIELD-HEALTH-MONITOR-MIB::snsFirewallHealthTable
           value: STORMSHIELD-HEALTH-MONITOR-MIB::snsNTPHealth
           num_oid: '.1.3.6.1.4.1.11256.1.16.2.1.17.{{ $index }}'
           descr: 'NTP'
@@ -239,3 +239,247 @@ modules:
             - { descr: 'Minor', value: 1, generic: 1 }
             - { descr: 'Major', value: 2, generic: 2 }
             - { descr: 'N/A',   value: 3, generic: 3 }
+        -
+          table: STORMSHIELD-AUTOUPDATE-MIB::snsAutoupdateTable
+          value: STORMSHIELD-AUTOUPDATE-MIB::snsAutoupdateState
+          num_oid: '.1.3.6.1.4.1.11256.1.9.1.1.3.{{ $index }}'
+          descr: '{{ STORMSHIELD-AUTOUPDATE-MIB::snsAutoupdateSubsys }}'
+          group: 'Autoupdate Subsystems'
+          index: 'snsAutoupdateState.{{ $index }}'
+          state_name: snsAutoupdateState
+          states:
+            - { descr: 'Unknown',       value: 0, generic: 2 }
+            - { descr: 'Uptodate',      value: 1, generic: 0 }
+            - { descr: 'Never started', value: 2, generic: 3 }
+            - { descr: 'Disabled',      value: 3, generic: 3 }
+        -
+          table: STORMSHIELD-ROUTE-MIB::snsRouteTable
+          value: STORMSHIELD-ROUTE-MIB::snsRouteState
+          num_oid: '.1.3.6.1.4.1.11256.1.14.1.1.9.{{ $index }}'
+          descr: 'Default Route - {{ STORMSHIELD-ROUTE-MIB::snsRouteRouterName }} - {{ STORMSHIELD-ROUTE-MIB::snsRouteGatewayName }} - {{ STORMSHIELD-ROUTE-MIB::snsRouteGatewayAddr }} - {{ STORMSHIELD-ROUTE-MIB::snsRouteGatewayType }}'
+          group: 'Route Status'
+          index: 'snsRouteState.{{ $index }}'
+          state_name: snsRouteState
+          states:
+            - { descr: 'Unknown', value: 0, generic: 3 }
+            - { descr: 'UP',      value: 1, generic: 0 }
+            - { descr: 'DOWN',    value: 2, generic: 2 }
+            - { descr: 'UNDEF',   value: 3, generic: 3 }
+          skip_values:
+            -
+              oid: STORMSHIELD-ROUTE-MIB::snsRouteType
+              op: '!='
+              value: 'DefaultRoute'
+        -
+          table: STORMSHIELD-ROUTE-MIB::snsRouteTable
+          value: STORMSHIELD-ROUTE-MIB::snsRouteActive
+          num_oid: '.1.3.6.1.4.1.11256.1.14.1.1.11.{{ $index }}'
+          descr: 'Default Route - {{ STORMSHIELD-ROUTE-MIB::snsRouteRouterName }} - {{ STORMSHIELD-ROUTE-MIB::snsRouteGatewayName }} - {{ STORMSHIELD-ROUTE-MIB::snsRouteGatewayAddr }} - {{ STORMSHIELD-ROUTE-MIB::snsRouteGatewayType }}'
+          group: 'Route Status'
+          index: 'snsRouteActive.{{ $index }}'
+          state_name: snsRouteActive
+          states:
+            - { descr: 'INACTIVE', value: 0, generic: 1 }
+            - { descr: 'ACTIVE',   value: 1, generic: 0 }
+          skip_values:
+            -
+              oid: STORMSHIELD-ROUTE-MIB::snsRouteType
+              op: '!='
+              value: 'DefaultRoute'
+        -
+          table: STORMSHIELD-ROUTE-MIB::snsRouteTable
+          value: STORMSHIELD-ROUTE-MIB::snsRouteState
+          num_oid: '.1.3.6.1.4.1.11256.1.14.1.1.9.{{ $index }}'
+          descr: 'Policy Based Route - {{ STORMSHIELD-ROUTE-MIB::snsRouteRouterName }} - {{ STORMSHIELD-ROUTE-MIB::snsRouteGatewayName }} - {{ STORMSHIELD-ROUTE-MIB::snsRouteGatewayAddr }} - {{ STORMSHIELD-ROUTE-MIB::snsRouteGatewayType }}'
+          group: 'Route Status'
+          index: 'snsRouteState.{{ $index }}'
+          state_name: snsRouteState
+          states:
+            - { descr: 'Unknown', value: 0, generic: 3 }
+            - { descr: 'UP',      value: 1, generic: 0 }
+            - { descr: 'DOWN',    value: 2, generic: 2 }
+            - { descr: 'UNDEF',   value: 3, generic: 3 }
+          skip_values:
+            -
+              oid: STORMSHIELD-ROUTE-MIB::snsRouteType
+              op: '!='
+              value: 'PBR'
+        -
+          table: STORMSHIELD-ROUTE-MIB::snsRouteTable
+          value: STORMSHIELD-ROUTE-MIB::snsRouteActive
+          num_oid: '.1.3.6.1.4.1.11256.1.14.1.1.11.{{ $index }}'
+          descr: 'Policy Based Route - {{ STORMSHIELD-ROUTE-MIB::snsRouteRouterName }} - {{ STORMSHIELD-ROUTE-MIB::snsRouteGatewayName }} - {{ STORMSHIELD-ROUTE-MIB::snsRouteGatewayAddr }} - {{ STORMSHIELD-ROUTE-MIB::snsRouteGatewayType }}'
+          group: 'Route Status'
+          index: 'snsRouteActive.{{ $index }}'
+          state_name: snsRouteActive
+          states:
+            - { descr: 'INACTIVE', value: 0, generic: 1 }
+            - { descr: 'ACTIVE',   value: 1, generic: 0 }
+          skip_values:
+            -
+              oid: STORMSHIELD-ROUTE-MIB::snsRouteType
+              op: '!='
+              value: 'PBR'
+    count:
+      data:
+        -
+          table: STORMSHIELD-IPSEC-STATS-MIB::snsIPSECStatsSPDIn
+          value: STORMSHIELD-IPSEC-STATS-MIB::snsIPSECStatsSPDIn
+          num_oid: '.1.3.6.1.4.1.11256.1.13.1.1.{{ $index }}'
+          descr: 'Incoming Security Policies'
+          group: 'IPSEC Statistics'
+          index: 'snsIPSECStatsSPDIn.{{ $index }}'
+        -
+          table: STORMSHIELD-IPSEC-STATS-MIB::snsIPSECStatsSPDOut
+          value: STORMSHIELD-IPSEC-STATS-MIB::snsIPSECStatsSPDOut
+          num_oid: '.1.3.6.1.4.1.11256.1.13.1.2.{{ $index }}'
+          descr: 'Outgoing Security Policies'
+          group: 'IPSEC Statistics'
+          index: 'snsIPSECStatsSPDOut.{{ $index }}'
+        -
+          table: STORMSHIELD-IPSEC-STATS-MIB::snsIPSECStatsSADLarval
+          value: STORMSHIELD-IPSEC-STATS-MIB::snsIPSECStatsSADLarval
+          num_oid: '.1.3.6.1.4.1.11256.1.13.2.1.{{ $index }}'
+          descr: 'Security Associations - Establishing'
+          group: 'IPSEC Statistics'
+          index: 'snsIPSECStatsSADLarval.{{ $index }}'
+        -
+          table: STORMSHIELD-IPSEC-STATS-MIB::snsIPSECStatsSADMature
+          value: STORMSHIELD-IPSEC-STATS-MIB::snsIPSECStatsSADMature
+          num_oid: '.1.3.6.1.4.1.11256.1.13.2.2.{{ $index }}'
+          descr: 'Security Associations - Established'
+          group: 'IPSEC Statistics'
+          index: 'snsIPSECStatsSADMature.{{ $index }}'
+        -
+          table: STORMSHIELD-IPSEC-STATS-MIB::snsIPSECStatsSADDying
+          value: STORMSHIELD-IPSEC-STATS-MIB::snsIPSECStatsSADDying
+          num_oid: '.1.3.6.1.4.1.11256.1.13.2.3.{{ $index }}'
+          descr: 'Security Associations - End-of-Life'
+          group: 'IPSEC Statistics'
+          index: 'snsIPSECStatsSADDying.{{ $index }}'
+        -
+          table: STORMSHIELD-IPSEC-STATS-MIB::snsIPSECStatsSADDead
+          value: STORMSHIELD-IPSEC-STATS-MIB::snsIPSECStatsSADDead
+          num_oid: '.1.3.6.1.4.1.11256.1.13.2.4.{{ $index }}'
+          descr: 'Security Associations - Dead'
+          group: 'IPSEC Statistics'
+          index: 'snsIPSECStatsSADDead.{{ $index }}'
+        -
+          table: STORMSHIELD-IPSEC-STATS-MIB::snsIPSECStatsESPReplayed
+          value: STORMSHIELD-IPSEC-STATS-MIB::snsIPSECStatsESPReplayed
+          num_oid: '.1.3.6.1.4.1.11256.1.13.3.1.{{ $index }}'
+          descr: 'Replayed ESP Packets'
+          group: 'IPSEC Statistics'
+          index: 'snsIPSECStatsESPReplayed.{{ $index }}'
+        -
+          table: STORMSHIELD-IPSEC-STATS-MIB::snsIPSECStatsESPDropped
+          value: STORMSHIELD-IPSEC-STATS-MIB::snsIPSECStatsESPDropped
+          num_oid: '.1.3.6.1.4.1.11256.1.13.3.2.{{ $index }}'
+          descr: 'Dropped ESP Packet'
+          group: 'IPSEC Statistics'
+          index: 'snsIPSECStatsESPDropped.{{ $index }}'
+        -
+          table: STORMSHIELD-ASQ-STATS-MIB::snsASQStatsStatefulPktBlocked
+          value: STORMSHIELD-ASQ-STATS-MIB::snsASQStatsStatefulPktBlocked
+          num_oid: '.1.3.6.1.4.1.11256.1.12.1.1.{{ $index }}'
+          descr: 'Packets Dropped'
+          group: 'ASQ Statistics'
+          index: 'snsASQStatsStatefulPktBlocked.{{ $index }}'
+        -
+          table: STORMSHIELD-ASQ-STATS-MIB::snsASQStatsStatefulPktBlockedAsync
+          value: STORMSHIELD-ASQ-STATS-MIB::snsASQStatsStatefulPktBlockedAsync
+          num_oid: '.1.3.6.1.4.1.11256.1.12.1.2.{{ $index }}'
+          descr: 'Packets Dropped by Async'
+          group: 'ASQ Statistics'
+          index: 'snsASQStatsStatefulPktBlockedAsync.{{ $index }}'
+        -
+          table: STORMSHIELD-ASQ-STATS-MIB::snsASQStatsStatefulPktBlockedSynProxy
+          value: STORMSHIELD-ASQ-STATS-MIB::snsASQStatsStatefulPktBlockedSynProxy
+          num_oid: '.1.3.6.1.4.1.11256.1.12.1.3.{{ $index }}'
+          descr: 'Packets Dropped by Synproxy'
+          group: 'ASQ Statistics'
+          index: 'snsASQStatsStatefulPktBlockedSynProxy.{{ $index }}'
+        -
+          table: STORMSHIELD-ASQ-STATS-MIB::snsASQStatsStatefulLogged
+          value: STORMSHIELD-ASQ-STATS-MIB::snsASQStatsStatefulLogged
+          num_oid: '.1.3.6.1.4.1.11256.1.12.1.5.{{ $index }}'
+          descr: 'Packets Logged'
+          group: 'ASQ Statistics'
+          index: 'snsASQStatsStatefulLogged.{{ $index }}'
+        -
+          table: STORMSHIELD-ASQ-STATS-MIB::snsASQStatsStatefulMinorAlarm
+          value: STORMSHIELD-ASQ-STATS-MIB::snsASQStatsStatefulMinorAlarm
+          num_oid: '.1.3.6.1.4.1.11256.1.12.1.11.{{ $index }}'
+          descr: 'Minor Alarms'
+          group: 'ASQ Statistics'
+          index: 'snsASQStatsStatefulMinorAlarm.{{ $index }}'
+        -
+          table: STORMSHIELD-ASQ-STATS-MIB::snsASQStatsStatefulMajorAlarm
+          value: STORMSHIELD-ASQ-STATS-MIB::snsASQStatsStatefulMajorAlarm
+          num_oid: '.1.3.6.1.4.1.11256.1.12.1.12.{{ $index }}'
+          descr: 'Major Alarms'
+          group: 'ASQ Statistics'
+          index: 'snsASQStatsStatefulMajorAlarm.{{ $index }}'
+        -
+          table: STORMSHIELD-ASQ-STATS-MIB::snsASQStatsStatefulPktFragmented
+          value: STORMSHIELD-ASQ-STATS-MIB::snsASQStatsStatefulPktFragmented
+          num_oid: '.1.3.6.1.4.1.11256.1.12.1.13.{{ $index }}'
+          descr: 'Packets Fragmented'
+          group: 'ASQ Statistics'
+          index: 'snsASQStatsStatefulPktFragmented.{{ $index }}'
+        -
+          table: STORMSHIELD-ASQ-STATS-MIB::snsASQStatsStatefulNatFailures
+          value: STORMSHIELD-ASQ-STATS-MIB::snsASQStatsStatefulNatFailures
+          num_oid: '.1.3.6.1.4.1.11256.1.12.1.16.{{ $index }}'
+          descr: 'Failed NAT port allocations'
+          group: 'ASQ Statistics'
+          index: 'snsASQStatsStatefulNatFailures.{{ $index }}'
+        -
+          table: STORMSHIELD-ASQ-STATS-MIB::snsASQStatsStatefulFlowConflicts
+          value: STORMSHIELD-ASQ-STATS-MIB::snsASQStatsStatefulFlowConflicts
+          num_oid: '.1.3.6.1.4.1.11256.1.12.1.17.{{ $index }}'
+          descr: 'Generic flow management conflicts'
+          group: 'ASQ Statistics'
+          index: 'snsASQStatsStatefulFlowConflicts.{{ $index }}'
+        -
+          table: STORMSHIELD-ASQ-STATS-MIB::snsASQStatsStatefulFlowFailures
+          value: STORMSHIELD-ASQ-STATS-MIB::snsASQStatsStatefulFlowFailures
+          num_oid: '.1.3.6.1.4.1.11256.1.12.1.18.{{ $index }}'
+          descr: 'Generic flow management failures'
+          group: 'ASQ Statistics'
+          index: 'snsASQStatsStatefulFlowFailures.{{ $index }}'
+        -
+          table: STORMSHIELD-ASQ-STATS-MIB::snsASQStatsStatefulTcpPkt
+          value: STORMSHIELD-ASQ-STATS-MIB::snsASQStatsStatefulTcpPkt
+          num_oid: '.1.3.6.1.4.1.11256.1.12.1.20.{{ $index }}'
+          descr: 'TCP Packets In & Out'
+          group: 'ASQ Statistics'
+          index: 'snsASQStatsStatefulTcpPkt.{{ $index }}'
+        -
+          table: STORMSHIELD-ASQ-STATS-MIB::snsASQStatsStatefulTcpConn
+          value: STORMSHIELD-ASQ-STATS-MIB::snsASQStatsStatefulTcpConn
+          num_oid: '.1.3.6.1.4.1.11256.1.12.1.23.{{ $index }}'
+          descr: 'TCP Connections'
+          group: 'ASQ Statistics'
+          index: 'snsASQStatsStatefulTcpConn.{{ $index }}'
+        -
+          table: STORMSHIELD-ASQ-STATS-MIB::snsASQStatsStatefulUdpPkt
+          value: STORMSHIELD-ASQ-STATS-MIB::snsASQStatsStatefulUdpPkt
+          num_oid: '.1.3.6.1.4.1.11256.1.12.1.30.{{ $index }}'
+          descr: 'UDP Packets In & Out'
+          group: 'ASQ Statistics'
+          index: 'snsASQStatsStatefulUdpPkt.{{ $index }}'
+        -
+          table: STORMSHIELD-ASQ-STATS-MIB::snsASQStatsStatefulUdpConn
+          value: STORMSHIELD-ASQ-STATS-MIB::snsASQStatsStatefulUdpConn
+          num_oid: '.1.3.6.1.4.1.11256.1.12.1.33.{{ $index }}'
+          descr: 'UDP Connections'
+          group: 'ASQ Statistics'
+          index: 'snsASQStatsStatefulUdpConn.{{ $index }}'
+        -
+          table: STORMSHIELD-ASQ-STATS-MIB::snsASQStatsStatefulIcmpPkt
+          value: STORMSHIELD-ASQ-STATS-MIB::snsASQStatsStatefulIcmpPkt
+          num_oid: '.1.3.6.1.4.1.11256.1.12.1.38.{{ $index }}'
+          descr: 'ICMP Packets In & Out'
+          group: 'ASQ Statistics'
+          index: 'snsASQStatsStatefulIcmpPkt.{{ $index }}'

@@ -2,73 +2,57 @@
 
 namespace App\Http\Resources\Api\V1;
 
+use App\Http\Resources\Api\V1\Fields\Field;
+use App\Models\Port;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 
 /**
- * @mixin \App\Models\Port
+ * @mixin Port
  */
 class PortResource extends JsonApiResource
 {
+    public static string $model = Port::class;
+
     public function toType(Request $request): string
     {
         return 'ports';
     }
 
     /**
-     * @return array<string, mixed>
+     * @return list<Field>
      */
-    public function toAttributes(Request $request): array
+    public function fields(): array
     {
         return [
-            'displayName' => $this->getLabel(...),
-            'name' => $this->ifName,
-            'description' => $this->ifAlias,
-            'ifIndex' => $this->ifIndex,
-            'ifDescr' => $this->ifDescr,
-            'interfaceType' => $this->ifType,
-            'administrativeStatus' => $this->ifAdminStatus,
-            'operationalStatus' => $this->ifOperStatus,
-            'speed' => $this->ifSpeed,
-            'duplex' => $this->ifDuplex,
-            'mtu' => $this->ifMtu,
-            'macAddress' => $this->ifPhysAddress,
-            'untaggedVlan' => $this->ifVlan,
-            'trunkEncapsulation' => $this->ifTrunk,
-            'isPollingEnabled' => ! $this->disabled,
-            'isIgnored' => (bool) $this->ignore,
-            'isDeleted' => (bool) $this->deleted,
-            'lastPolledAt' => $this->poll_time ? Carbon::createFromTimestampUTC($this->poll_time) : null,
+            Field::computed('displayName', $this->getLabel(...)),
+            Field::attribute('name', 'ifName')->sortable()->filterable(),
+            Field::attribute('description', 'ifAlias')->sortable()->filterable(),
+            Field::attribute('ifIndex', 'ifIndex')->sortable()->filterable(),
+            Field::attribute('ifDescr', 'ifDescr')->sortable()->filterable(),
+            Field::attribute('interfaceType', 'ifType')->sortable()->filterable(),
+            Field::attribute('administrativeStatus', 'ifAdminStatus')->sortable()->filterable(),
+            Field::attribute('operationalStatus', 'ifOperStatus')->sortable()->filterable(),
+            Field::attribute('speed', 'ifSpeed')->sortable()->filterable(),
+            Field::attribute('duplex', 'ifDuplex')->filterable(),
+            Field::attribute('mtu', 'ifMtu')->filterable(),
+            Field::mac('macAddress', 'ifPhysAddress')->filterable(),
+            Field::attribute('untaggedVlan', 'ifVlan')->filterable(),
+            Field::attribute('trunkEncapsulation', 'ifTrunk'),
+            Field::boolean('isPollingEnabled', 'disabled', inverted: true)->filterable(),
+            Field::boolean('isIgnored', 'ignore')->filterable(),
+            Field::boolean('isDeleted', 'deleted')->filterable(),
+            Field::computed('lastPolledAt', fn (): ?Carbon => $this->poll_time ? Carbon::createFromTimestampUTC($this->poll_time) : null),
         ];
     }
 
     /**
-     * @return array<string, class-string<JsonApiResource>>
+     * @return list<Relationship>
      */
-    public function toRelationships(Request $request): array
+    public static function relationships(): array
     {
         return [
-            'device' => DeviceResource::class,
-        ];
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    protected function toRelationshipLinks(Request $request): array
-    {
-        return [
-            'device' => route('api.v1.ports.device', $this->port_id),
-        ];
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    public function toLinks(Request $request): array
-    {
-        return [
-            'self' => route('api.v1.ports.show', $this->port_id),
+            Relationship::toOne('device', DeviceResource::class)->required(),
         ];
     }
 }

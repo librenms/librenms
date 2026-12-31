@@ -35,12 +35,14 @@ use DeviceCache;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
 use LibreNMS\Data\Source\Snmp\SnmpQueryOptions;
 use LibreNMS\Device\WirelessSensor;
 use LibreNMS\Discovery\DiscoversSensors;
-use LibreNMS\Discovery\YamlDiscoveryDefinition;
+use LibreNMS\Discovery\Yaml\YamlSnmpData;
+use LibreNMS\Discovery\Yaml\YamlSnmpFetcher;
+use LibreNMS\Enum\IntegerType;
 use LibreNMS\Enum\PollingMethodType;
+use LibreNMS\Enum\ProcessType;
 use LibreNMS\Enum\SensorType;
 use LibreNMS\Enum\SnmpOidOutput;
 use LibreNMS\Enum\SnmpQuickPrint;
@@ -49,6 +51,8 @@ use LibreNMS\Exceptions\SnmpConnectionException;
 use LibreNMS\Interfaces\Discovery\BgpPeerDiscovery;
 use LibreNMS\Interfaces\Discovery\EntityPhysicalDiscovery;
 use LibreNMS\Interfaces\Discovery\FdbTableDiscovery;
+use LibreNMS\Interfaces\Discovery\Ipv4AddressDiscovery;
+use LibreNMS\Interfaces\Discovery\Ipv6AddressDiscovery;
 use LibreNMS\Interfaces\Discovery\MefDiscovery;
 use LibreNMS\Interfaces\Discovery\MempoolsDiscovery;
 use LibreNMS\Interfaces\Discovery\NeighborDiscovery;
@@ -71,6 +75,7 @@ use LibreNMS\Interfaces\Polling\Netstats\IpNetstatsPolling;
 use LibreNMS\Interfaces\Polling\Netstats\SnmpNetstatsPolling;
 use LibreNMS\Interfaces\Polling\Netstats\TcpNetstatsPolling;
 use LibreNMS\Interfaces\Polling\Netstats\UdpNetstatsPolling;
+use LibreNMS\Interfaces\Polling\PortDataSource;
 use LibreNMS\Interfaces\Polling\SensorsPolling;
 use LibreNMS\Interfaces\Polling\StpInstancePolling;
 use LibreNMS\Interfaces\Polling\StpPortPolling;
@@ -80,9 +85,12 @@ use LibreNMS\OS\Traits\BridgeMib;
 use LibreNMS\OS\Traits\EntityMib;
 use LibreNMS\OS\Traits\EntitySensorMib;
 use LibreNMS\OS\Traits\HostResources;
+use LibreNMS\OS\Traits\IfMib;
+use LibreNMS\OS\Traits\IpMib;
 use LibreNMS\OS\Traits\LegacySensorDiscovery;
 use LibreNMS\OS\Traits\LegacySensorPolling;
 use LibreNMS\OS\Traits\LldpMib;
+use LibreNMS\OS\Traits\LmSensorsMib;
 use LibreNMS\OS\Traits\MefUniEvcMib;
 use LibreNMS\OS\Traits\MplsVpnMib;
 use LibreNMS\OS\Traits\NetstatsPolling;
@@ -95,6 +103,9 @@ use LibreNMS\OS\Traits\YamlProcessorDiscovery;
 use LibreNMS\OS\Traits\YamlSensorDiscovery;
 use LibreNMS\OS\Traits\YamlStorageDiscovery;
 use LibreNMS\Polling\PerDeviceMethodResults;
+use LibreNMS\Util\ModuleList;
+use LibreNMS\Util\Number;
+use LibreNMS\Util\OsDiscoveryDefinition;
 use LibreNMS\Util\StringHelpers;
 use ReflectionClass;
 use Throwable;
@@ -113,7 +124,10 @@ class OS implements
     EntityPhysicalDiscovery,
     FdbTableDiscovery,
     IcmpNetstatsPolling,
+    Ipv4AddressDiscovery,
+    Ipv6AddressDiscovery,
     NeighborDiscovery,
+    PortDataSource,
     IpNetstatsPolling,
     IpForwardNetstatsPolling,
     MefDiscovery,
@@ -147,11 +161,14 @@ class OS implements
     use LegacySensorDiscovery;
     use LegacySensorPolling;
     use UpsMib;
+    use LmSensorsMib;
     use NetstatsPolling;
     use Bgp4Mib;
     use BridgeMib;
     use EntityMib;
     use EntitySensorMib;
+    use IfMib;
+    use IpMib;
     use LldpMib;
     use MefUniEvcMib;
     use MplsVpnMib;
@@ -161,9 +178,8 @@ class OS implements
      * @var float|null
      */
     public $stpTimeFactor; // for stp time quirks
-    private $device; // annoying use of references to make sure this is in sync with global $device variable
-    private $graphs; // stores device graphs
-    private $cache; // data cache
+    private ?array $device = null; // annoying use of references to make sure this is in sync with global $device variable
+    private array $graphs; // stores device graphs
     private ?PerDeviceMethodResults $methodResults = null;
 
     protected ?string $entityVendorTypeMib = null;
@@ -173,6 +189,8 @@ class OS implements
 
     /**
      * OS constructor. Not allowed to be created directly.  Use OS::make()
+     *
+     * @param  array<string, mixed>  $device
      */
     protected function __construct(array &$device)
     {
@@ -185,17 +203,15 @@ class OS implements
      *
      * @return array
      */
-    public function &getDeviceArray()
+    public function &getDeviceArray(): ?array
     {
         return $this->device;
     }
 
     /**
      * Get the device_id of the device that owns this OS instance
-     *
-     * @return int
      */
-    public function getDeviceId()
+    public function getDeviceId(): int
     {
         return (int) $this->device['device_id'];
     }
@@ -267,7 +283,7 @@ class OS implements
      *
      * @param  string  $name
      */
-    public function enableGraph($name)
+    public function enableGraph($name): void
     {
         $this->graphs[$name] = true;
     }
@@ -283,81 +299,19 @@ class OS implements
         }
 
         // create missing graphs
-        $device->graphs()->saveMany($graphs->diff($device->graphs->pluck('graph'))->map(fn ($graph) => new DeviceGraph(['graph' => $graph])));
-    }
-
-    /**
-     * Snmpwalk the specified oid and return an array of the data indexed by the oid index.
-     * If the data is cached, return the cached data.
-     * DO NOT use numeric oids with this function! The snmp result must contain only one oid.
-     *
-     * @param  string  $oid  textual oid
-     * @param  string  $mib  mib for this oid
-     * @param  string  $snmpflags  snmpflags for this oid
-     * @return array|null array indexed by the snmp index with the value as the data returned by snmp
-     *
-     * @deprecated Please use SnmpQuery instead
-     */
-    public function getCacheByIndex($oid, $mib = null, $snmpflags = '-OQUs')
-    {
-        if (Str::contains($oid, '.')) {
-            echo "Error: don't use this with numeric oids!\n";
-
-            return null;
-        }
-
-        if (! isset($this->cache['cache_oid'][$oid])) {
-            $data = snmpwalk_cache_oid($this->getDeviceArray(), $oid, [], $mib, null, $snmpflags);
-            $this->cache['cache_oid'][$oid] = array_map(current(...), $data);
-        }
-
-        return $this->cache['cache_oid'][$oid];
-    }
-
-    /**
-     * Snmpwalk the specified oid table and return an array of the data indexed by the oid index.
-     * If the data is cached, return the cached data.
-     * DO NOT use numeric oids with this function! The snmp result must contain only one oid.
-     *
-     * @param  string  $oid  textual oid
-     * @param  string  $mib  mib for this oid (optional)
-     * @param  int  $depth  depth for snmpwalk_group (optional)
-     * @return array|null array indexed by the snmp index with the value as the data returned by snmp
-     *
-     * @deprecated Use SnmpQuery
-     */
-    public function getCacheTable($oid, $mib = null, $depth = 1)
-    {
-        if (Str::contains($oid, '.')) {
-            echo "Error: don't use this with numeric oids!\n";
-
-            return null;
-        }
-
-        $this->cache['group'][$depth][$oid] ??= snmpwalk_group($this->getDeviceArray(), $oid, $mib, $depth);
-
-        return $this->cache['group'][$depth][$oid];
-    }
-
-    /**
-     * Check if an OID has been cached
-     *
-     * @param  string  $oid
-     * @return bool
-     *
-     * @deprecated Only applies to getCacheByIndex(), use SnmpQuery::cache() instead
-     */
-    public function isCached($oid)
-    {
-        return isset($this->cache['cache_oid'][$oid]);
+        $device->graphs()->saveMany($graphs->diff($device->graphs->pluck('graph'))->map(fn ($graph): DeviceGraph => new DeviceGraph(['graph' => $graph])));
     }
 
     /**
      * OS Factory, returns an instance of the OS for this device
      * If no specific OS is found, Try the OS group.
      * Otherwise, returns Generic
+     *
+     * @param  array<string, mixed>  $device
+     *
+     * @param-out  array  $device
      */
-    public static function make(array &$device): OS
+    public static function make(array &$device): self
     {
         if (isset($device['os'])) {
             // Populate os_group
@@ -394,7 +348,7 @@ class OS implements
             return $this->device['os'];
         }
 
-        $rf = new \ReflectionClass($this);
+        $rf = new ReflectionClass($this);
         $name = $rf->getShortName();
         preg_match_all('/[A-Z][a-z]*/', $name, $segments);
 
@@ -406,9 +360,8 @@ class OS implements
      *
      * @param  array  $sensors
      * @param  callable  $callback  Function to modify the value before converting it to a frequency
-     * @return array
      */
-    protected function pollWirelessChannelAsFrequency($sensors, $callback = null)
+    protected function pollWirelessChannelAsFrequency($sensors, $callback = null): array
     {
         if (empty($sensors)) {
             return [];
@@ -438,7 +391,59 @@ class OS implements
     }
 
     /**
-     * Discover processors.
+     * Fill version, serial and hardware from the ENTITY-MIB chassis entry
+     * when OS specific discovery did not set them.
+     */
+    public function discoverEntityMibOS(): void
+    {
+        $device = $this->getDevice();
+
+        // fields defined in the os discovery yaml belong to the OS, even if it found no value or is set to null
+        $osYaml = $this->getDiscovery('os');
+        $missing = array_filter([
+            'version' => 'entPhysicalSoftwareRev',
+            'serial' => 'entPhysicalSerialNum',
+            'hardware' => 'entPhysicalModelName',
+        ], fn ($field): bool => ! array_key_exists($field, $osYaml) && in_array($device->{$field}, [null, ''], true), ARRAY_FILTER_USE_KEY);
+
+        if ($missing === [] || ! (new ModuleList)->moduleStatus(ProcessType::Discovery, 'entity-physical', $device)->isEnabled()) {
+            return;
+        }
+
+        // the walk is cached and reused by the entity-physical module, which runs after this one
+        $response = $this->entPhysicalTable();
+
+        // without the containment data a nested chassis could be picked, skip on a timeout
+        if ($response->hasConnectionError()) {
+            return;
+        }
+
+        // find the chassis, it is not always at index 1
+        $entities = $response->table(1);
+
+        $chassis = array_filter($entities, fn (array $entity): bool => ($entity['entPhysicalClass'] ?? null) === 'chassis');
+
+        // prefer a top level chassis, then the lowest index stack member
+        // other chassis entries are often line cards in a slot, not the device
+        // some agents do not return entPhysicalContainedIn, treat a missing value as top level
+        $candidates = array_filter($chassis, fn (array $entity): bool => ! isset($entity['entPhysicalContainedIn']) || $entity['entPhysicalContainedIn'] == 0)
+            ?: array_filter($chassis, fn (array $entity): bool => ($entities[$entity['entPhysicalContainedIn'] ?? 0]['entPhysicalClass'] ?? null) === 'stack');
+        if ($candidates === []) {
+            return;
+        }
+
+        $index = min(array_keys($candidates));
+
+        foreach ($missing as $field => $column) {
+            $value = trim((string) ($entities[$index][$column] ?? ''));
+            // skip junk: binary (hex dumped, has control characters) or no letters or numbers (such as ".")
+            if (preg_match('/^[^\p{Cc}]*[\p{L}\p{N}][^\p{Cc}]*$/u', $value)) {
+                $device->{$field} = $value;
+            }
+        }
+    }
+
+    /**
      * Returns a Collection of Processor models that have been discovered
      *
      * @return Collection<int, \App\Models\Processor>
@@ -526,13 +531,13 @@ class OS implements
         $sensors = new Collection;
 
         foreach (self::sensorDiscoveryMethods(static::class) as $method => $attribute) {
-            $sourceTypes = array_values(array_filter($attribute->types ?: $types, fn (SensorType $type) => in_array($type, $types, true)));
-            if (empty($sourceTypes)) {
+            $sourceTypes = array_values(array_filter($attribute->types ?: $types, fn (SensorType $type): bool => in_array($type, $types, true)));
+            if ($sourceTypes === []) {
                 continue;
             }
 
-            foreach ($this->discoverSensorSource($attribute->source, $sourceTypes, $this->$method(...)) as $sensor) {
-                if (empty($attribute->types) || in_array(SensorType::tryFrom((string) $sensor->sensor_class), $attribute->types, true)) {
+            foreach ($this->discoverSensorSource($attribute->source, $sourceTypes, $this->{$method}(...)) as $sensor) {
+                if ($attribute->types === [] || in_array(SensorType::tryFrom((string) $sensor->sensor_class), $attribute->types, true)) {
                     $sensors->push($sensor);
                 } else {
                     Log::error("$method() returned a $sensor->sensor_class sensor, which its DiscoversSensors attribute does not list");
@@ -541,14 +546,14 @@ class OS implements
         }
 
         return $sensors
-            ->merge($this->discoverSensorSource('legacy', $types, fn () => $this->discoverLegacySensors($types)))
-            ->merge($this->discoverSensorSource('yaml', $types, fn () => $this->discoverYamlSensors($types)));
+            ->merge($this->discoverSensorSource('legacy', $types, fn (): Collection => $this->discoverLegacySensors($types)))
+            ->merge($this->discoverSensorSource('yaml', $types, fn (): Collection => $this->discoverYamlSensors($types)));
     }
 
     /**
      * The sensors of a source tagged with its name. A source throws when its data would be partial, such as a walk that
-     * timed out, then its existing sensors are returned instead, along with untagged sensors of its classes,
-     * those were discovered before sensors had a source.
+     * timed out, then its existing sensors are returned instead, along with the legacy and untagged sensors of its classes,
+     * those may be its sensors from before it was converted from a legacy include or before sensors had a source.
      *
      * @param  list<SensorType>  $types
      * @param  callable(): Collection<int, Sensor>  $discover
@@ -557,7 +562,7 @@ class OS implements
     private function discoverSensorSource(string $source, array $types, callable $discover): Collection
     {
         try {
-            return $discover()->each(fn (Sensor $sensor) => $sensor->sensor_source = $source);
+            return $discover()->each(fn (Sensor $sensor): string => $sensor->sensor_source = $source);
         } catch (SnmpConnectionException $e) {
             Log::warning("Device did not answer sensor source $source, keeping its sensors: " . $e->getMessage());
         } catch (Throwable $e) {
@@ -568,7 +573,7 @@ class OS implements
         return $this->getDevice()->sensors()->with('translations')
             ->where('poller_type', 'snmp')
             ->whereIn('sensor_class', array_map(fn (SensorType $type) => $type->value, $types))
-            ->where(fn ($query) => $query->where('sensor_source', $source)->orWhereNull('sensor_source'))
+            ->where(fn ($query) => $query->whereIn('sensor_source', [$source, 'legacy'])->orWhereNull('sensor_source'))
             ->get()->toBase();
     }
 
@@ -600,9 +605,10 @@ class OS implements
     /**
      * The legacy pre-cache data is available to the yaml until the pre-cache includes are converted.
      */
-    protected function walkSensorYaml(array $yaml): array
+    protected function walkSensorYaml(array $yaml): YamlSnmpData
     {
-        return $this->legacySensorPreCache() + YamlDiscoveryDefinition::walkAll($yaml, $this->yamlOids());
+        return new YamlSnmpFetcher()->fetch($yaml, $this->yamlOids(), data: $this->legacyYamlData)
+            ->merge(YamlSnmpData::fromArray($this->legacySensorPreCache()));
     }
 
     /**
@@ -630,7 +636,9 @@ class OS implements
         foreach ($sensors as $sensor) {
             $value = $data[$sensor->sensor_oid] ?? $data["$sensor->sensor_oid.0"] ?? null;
             if ($value !== null) {
-                $values[$sensor->sensor_id] = trim(str_replace('"', '', (string) $value));
+                $value = trim(str_replace('"', '', (string) $value));
+                // Net-SNMP reports negative lm-sensors values as large unsigned numbers
+                $values[$sensor->sensor_id] = $sensor->sensor_type === 'lmsensors' ? Number::constrainInteger((int) $value, IntegerType::Int32) : $value;
             }
         }
 
@@ -640,9 +648,9 @@ class OS implements
     public function getDiscovery($module = null)
     {
         if (! array_key_exists('dynamic_discovery', $this->device)) {
-            $file = resource_path('definitions/os_discovery/' . $this->getName() . '.yaml');
-            if (file_exists($file)) {
-                $this->device['dynamic_discovery'] = \Symfony\Component\Yaml\Yaml::parse(file_get_contents($file));
+            $definition = OsDiscoveryDefinition::load($this->getName());
+            if ($definition !== []) {
+                $this->device['dynamic_discovery'] = $definition;
             }
         }
 

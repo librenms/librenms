@@ -8,7 +8,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: LANTRONIX-SLC-MIB::slcSystem
+                    table: LANTRONIX-SLC-MIB::slcSystem
                     value: LANTRONIX-SLC-MIB::slcSystemInternalTemp
                     num_oid: '.1.3.6.1.4.1.244.1.1.6.25.{{ $index }}'
                     index: 1
@@ -21,7 +21,7 @@ modules:
         state:
             data:
                 -
-                    oid: LANTRONIX-SLC-MIB::slcDevPowerSupply
+                    table: LANTRONIX-SLC-MIB::slcDevPowerSupply
                     value: LANTRONIX-SLC-MIB::slcDevPowerSupplyA
                     num_oid: '.1.3.6.1.4.1.244.1.1.4.4.2.{{ $index }}'
                     index: 'slcDevPowerSupplyA.{{ $index }}'
@@ -31,7 +31,7 @@ modules:
                         - { value: 1, generic: 0, descr: Up }
                         - { value: 2, generic: 1, descr: Down }
                 -
-                    oid: LANTRONIX-SLC-MIB::slcDevPowerSupply
+                    table: LANTRONIX-SLC-MIB::slcDevPowerSupply
                     value: LANTRONIX-SLC-MIB::slcDevPowerSupplyB
                     num_oid: '.1.3.6.1.4.1.244.1.1.4.4.3.{{ $index }}'
                     index: 'slcDevPowerSupplyB.{{ $index }}'

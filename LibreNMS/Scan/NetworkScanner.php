@@ -88,7 +88,7 @@ class NetworkScanner
         foreach ($this->batches($this->withoutOverlaps($networks)) as $batch) {
             $batch = $this->withoutSkipped($batch, $options, $onResult);
             $ping = $options->icmpEnabled && $batch !== [] ? new PingBatch($batch) : null;
-            if ($ping !== null) {
+            if ($ping instanceof PingBatch) {
                 $pings[] = $ping;
             }
 
@@ -113,10 +113,10 @@ class NetworkScanner
     {
         try {
             return Bus::dispatchNow($job);
-        } catch (Exception $e) {
-            Log::error("Failed to add scanned host $job->ip: " . $e->getMessage(), ['exception' => $e]);
+        } catch (Exception $exception) {
+            Log::error("Failed to add scanned host $job->ip: " . $exception->getMessage(), ['exception' => $exception]);
 
-            return new AddFoundDeviceResult(DeviceAddOutcome::Error, $e->getMessage());
+            return new AddFoundDeviceResult(DeviceAddOutcome::Error, $exception->getMessage());
         }
     }
 
@@ -160,7 +160,7 @@ class NetworkScanner
         // a network can only be covered by a larger prefix, check the largest first.
         // not by addressCount(), a /30 and a /31 both yield two addresses
         $bySize = $networks;
-        uasort($bySize, fn (IP $a, IP $b) => ($b->host_bits - $b->cidr) <=> ($a->host_bits - $a->cidr));
+        uasort($bySize, fn (IP $a, IP $b): int => ($b->host_bits - $b->cidr) <=> ($a->host_bits - $a->cidr));
 
         $covering = [];
         /** @var array<int, IP[]> $kept */

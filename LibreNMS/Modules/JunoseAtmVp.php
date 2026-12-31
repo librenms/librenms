@@ -31,6 +31,9 @@ class JunoseAtmVp implements Module
         return ['ports'];
     }
 
+    /**
+     * @return PollingMethodType[]
+     */
     public function pollingMethods(Device $device): array
     {
         return [PollingMethodType::Snmp];
@@ -59,7 +62,7 @@ class JunoseAtmVp implements Module
     {
         $device = $os->getDevice();
 
-        $vp_array = SnmpQuery::mibs(['Juniper-UNI-ATM-MIB'])->hideMib()->cache()->walk('juniAtmVpStatsInCells')->valuesByIndex();
+        $vp_array = SnmpQuery::mibs(['Juniper-UNI-ATM-MIB'])->hideMib()->walk('juniAtmVpStatsInCells')->valuesByIndex();
         $valid_vp = [];
 
         $progress = ProgressList::start('ATM VPs');
@@ -94,7 +97,7 @@ class JunoseAtmVp implements Module
         // Remove ATM vps which weren't redetected here
         $device->juniAtmVps()
             ->get()
-            ->reject(fn (JuniAtmVp $vp) => ! empty($valid_vp[$vp->port_id][$vp->vp_id]))
+            ->reject(fn (JuniAtmVp $vp): bool => ! empty($valid_vp[$vp->port_id][$vp->vp_id]))
             ->each(function (JuniAtmVp $vp): void {
                 Log::debug("Removing stale Juniper ATM VP: port {$vp->port_id} vp {$vp->vp_id}");
                 $vp->delete();
@@ -114,7 +117,7 @@ class JunoseAtmVp implements Module
             return;
         }
 
-        $vp_cache = SnmpQuery::mibs(['Juniper-UNI-ATM-MIB'])->hideMib()->cache()->walk([
+        $vp_cache = SnmpQuery::mibs(['Juniper-UNI-ATM-MIB'])->hideMib()->walk([
             'juniAtmVpStatsInCells',
             'juniAtmVpStatsInPackets',
             'juniAtmVpStatsInPacketOctets',
@@ -186,13 +189,13 @@ class JunoseAtmVp implements Module
      */
     public function dump(Device $device, string $type): ?array
     {
-        if ($type == 'polling') {
+        if ($type === 'polling') {
             return null;
         }
 
         return [
             'juniAtmVp' => $device->juniAtmVps()->get()
-                ->sort(fn (JuniAtmVp $a, JuniAtmVp $b) => $a->port_id <=> $b->port_id ?: $a->vp_id <=> $b->vp_id)
+                ->sort(fn (JuniAtmVp $a, JuniAtmVp $b): int => $a->port_id <=> $b->port_id ?: $a->vp_id <=> $b->vp_id)
                 ->values()
                 ->makeHidden(['id', 'juniAtmVp_id', 'laravel_through_key']),
         ];

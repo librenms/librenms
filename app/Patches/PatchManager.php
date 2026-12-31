@@ -167,7 +167,7 @@ class PatchManager
     {
         $warnings = [];
         $existing = $this->get($patch->pr);
-        if ($existing) {
+        if ($existing instanceof Patch) {
             $warnings = $this->unapply($existing);
         }
 
@@ -342,8 +342,8 @@ class PatchManager
             }
 
             Log::debug("GitHub API returned {$response->status()} for pull request #$pr");
-        } catch (\Exception $e) {
-            Log::debug("Could not reach GitHub API: {$e->getMessage()}");
+        } catch (\Exception $exception) {
+            Log::debug("Could not reach GitHub API: {$exception->getMessage()}");
         }
 
         return null;
@@ -514,7 +514,7 @@ class PatchManager
             return;
         }
 
-        $records = array_values(array_map(fn (Patch $patch) => $patch->toArray(), $this->patches));
+        $records = array_values(array_map(fn (Patch $patch): array => $patch->toArray(), $this->patches));
         file_put_contents($index, json_encode($records, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) . "\n");
     }
 
@@ -621,8 +621,8 @@ class PatchManager
     {
         try {
             $response = Http::client()->timeout(120)->get($url);
-        } catch (\Exception $e) {
-            throw new PatchException("Could not download $description: {$e->getMessage()}");
+        } catch (\Exception $exception) {
+            throw new PatchException("Could not download $description: {$exception->getMessage()}", $exception->getCode(), $exception);
         }
 
         if ($response->status() === 404) {

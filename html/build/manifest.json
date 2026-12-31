@@ -1,10 +1,10 @@
 {
-  "_datetime-C5yIJ4X1.js": {
-    "file": "assets/datetime-C5yIJ4X1.js",
+  "_datetime-B2AbWWUi.js": {
+    "file": "assets/datetime-B2AbWWUi.js",
     "name": "datetime"
   },
-  "_preload-helper-wENDdwkT.js": {
-    "file": "assets/preload-helper-wENDdwkT.js",
+  "_preload-helper-CdQ7gOlR.js": {
+    "file": "assets/preload-helper-CdQ7gOlR.js",
     "name": "preload-helper"
   },
   "html/fonts/glyphicons-halflings-regular.eot": {
@@ -28,13 +28,13 @@
     "src": "html/fonts/glyphicons-halflings-regular.woff2"
   },
   "resources/js/app.js": {
-    "file": "assets/app-BRwU632S.js",
+    "file": "assets/app-BXJ8HQbK.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
     "imports": [
-      "_datetime-C5yIJ4X1.js",
-      "_preload-helper-wENDdwkT.js"
+      "_datetime-B2AbWWUi.js",
+      "_preload-helper-CdQ7gOlR.js"
     ],
     "dynamicImports": [
       "resources/js/configHighlight.js"
@@ -51,7 +51,7 @@
     ]
   },
   "resources/js/configHighlight.js": {
-    "file": "assets/configHighlight-CDopMd1t.js",
+    "file": "assets/configHighlight-Cu7NX7U7.js",
     "name": "configHighlight",
     "src": "resources/js/configHighlight.js",
     "isDynamicEntry": true,
@@ -59,32 +59,40 @@
       "assets/configHighlight-CF-cEoDg.css"
     ],
     "assets": [
-      "assets/configHighlight.worker-D3U8Hr8D.js"
+      "assets/configHighlight.worker-CQWlZJxG.js"
     ]
   },
   "resources/js/graphs.js": {
-    "file": "assets/graphs-MEQK2h8r.js",
+    "file": "assets/graphs-DJmqarlW.js",
     "name": "graphs",
     "src": "resources/js/graphs.js",
     "isEntry": true,
     "imports": [
-      "_preload-helper-wENDdwkT.js"
+      "_preload-helper-CdQ7gOlR.js"
     ],
     "dynamicImports": [
       "resources/js/timeSeriesChart.js"
     ]
   },
   "resources/js/timeSeriesChart.js": {
-    "file": "assets/timeSeriesChart-oahm52qD.js",
+    "file": "assets/timeSeriesChart-BlhntayG.js",
     "name": "timeSeriesChart",
     "src": "resources/js/timeSeriesChart.js",
     "isDynamicEntry": true,
     "imports": [
-      "_datetime-C5yIJ4X1.js",
+      "_datetime-B2AbWWUi.js",
       "resources/js/graphs.js"
     ],
     "css": [
       "assets/timeSeriesChart-CnsZ1jie.css"
     ]
+  },
+  "_worker_assets/configHighlight.worker-CQWlZJxG.js": {
+    "src": "resources/js/configHighlight.worker.js",
+    "file": "assets/configHighlight.worker-CQWlZJxG.js",
+    "isWorkerEntry": true,
+    "name": "configHighlight.worker",
+    "isDynamicEntry": false,
+    "isWorker": true
   }
 }

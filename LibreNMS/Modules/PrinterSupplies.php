@@ -54,6 +54,9 @@ class PrinterSupplies implements Module
         return [];
     }
 
+    /**
+     * @return PollingMethodType[]
+     */
     public function pollingMethods(Device $device): array
     {
         return [PollingMethodType::Snmp];
@@ -117,6 +120,7 @@ class PrinterSupplies implements Module
                 'rrd_def' => RrdDefinition::make()->addDataset('toner', 'GAUGE', 0, 20000),
                 'rrd_name' => ['toner', $toner['supply_type'], $toner['supply_index']],
                 'rrd_oldname' => ['toner', $toner['supply_descr']],
+                'type' => $toner['supply_type'],
                 'index' => $toner['supply_index'],
             ];
             $datastore->put($device, 'toner', $tags, $tonerperc);
@@ -174,6 +178,10 @@ class PrinterSupplies implements Module
         ];
     }
 
+    /**
+     * @param  array<string, mixed>  $device
+     * @param  string[]  $contexts
+     */
     private function discoveryLevels(array $device, array $contexts): Collection
     {
         $levels = new Collection();
@@ -213,7 +221,7 @@ class PrinterSupplies implements Module
             // work around weird HP bug where descriptions are on two lines and the second line is hex
             if (Str::contains($descr, "\n")) {
                 $new_descr = '';
-                foreach (explode("\n", (string) $descr) as $line) {
+                foreach (explode("\n", $descr) as $line) {
                     if (preg_match('/^([A-F\d]{2} )*[A-F\d]{1,2} ?$/', $line)) {
                         $line = StringHelpers::hexToAscii($line, ' ');
                     }
@@ -262,6 +270,9 @@ class PrinterSupplies implements Module
         return $levels;
     }
 
+    /**
+     * @param  string[]  $contexts
+     */
     private function discoveryPapers(array $contexts): Collection
     {
         $papers = new Collection();
@@ -296,10 +307,12 @@ class PrinterSupplies implements Module
                 // capacity unsupported
                 d_echo('Input Capacity unsupported', 'X');
                 continue;
-            } elseif ($current == -3) {
+            }
+            if ($current == -3) {
                 // at least one piece of paper in tray
                 $current = 50;
-            } else {
+            }
+            else {
                 $current = Number::calculatePercent($current, $capacity);
             }
 
@@ -321,8 +334,9 @@ class PrinterSupplies implements Module
      * @param  int|string  $raw_value  The value returned from snmp
      * @param  int  $capacity  the normalized capacity
      * @return int|float|bool the toner level as a percentage
+     * @param  array<string, mixed>  $device
      */
-    private static function getTonerLevel(array $device, $raw_value, $capacity)
+    private static function getTonerLevel(array $device, $raw_value, $capacity): int|bool|float
     {
         // -3 means some toner is left
         if ($raw_value == '-3') {
@@ -340,7 +354,7 @@ class PrinterSupplies implements Module
         }
 
         // Non-standard snmp values
-        if ($device['os'] == 'ricoh' || $device['os'] == 'nrg' || $device['os'] == 'lanier') {
+        if (in_array($device['os'], ['ricoh', 'nrg', 'lanier'])) {
             if ($raw_value == '-100') {
                 return 0;
             }

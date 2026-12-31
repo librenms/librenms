@@ -32,9 +32,13 @@ use App\Facades\PortCache;
 use App\Models\Device;
 use App\Models\Mempool;
 use App\Models\Processor;
+use App\Models\Sensor;
 use App\Models\Transceiver;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use LibreNMS\Discovery\DiscoversSensors;
+use LibreNMS\Discovery\Yaml\YamlSnmpData;
+use LibreNMS\Enum\SensorType;
 use LibreNMS\Interfaces\Discovery\MempoolsDiscovery;
 use LibreNMS\Interfaces\Discovery\ProcessorDiscovery;
 use LibreNMS\Interfaces\Discovery\TransceiverDiscovery;
@@ -44,12 +48,12 @@ use SnmpQuery;
 
 class Edgecos extends OS implements MempoolsDiscovery, ProcessorDiscovery, TransceiverDiscovery
 {
-    public function discoverMempools()
+    public function discoverMempools(): Collection
     {
         $mib = $this->findMib();
         $data = snmp_get_multi_oid($this->getDeviceArray(), ['memoryTotal.0', 'memoryFreed.0', 'memoryAllocated.0'], '-OUQs', $mib);
 
-        if (empty($data)) {
+        if ($data === []) {
             return new Collection();
         }
 
@@ -116,12 +120,11 @@ class Edgecos extends OS implements MempoolsDiscovery, ProcessorDiscovery, Trans
     }
 
     /**
-     * Discover processors.
      * Returns a Collection of Processor models that have been discovered
      *
      * @return Collection<Processor>
      */
-    public function discoverProcessors(): \Illuminate\Support\Collection
+    public function discoverProcessors(): Collection
     {
         $device = $this->getDevice();
 
@@ -152,7 +155,7 @@ class Edgecos extends OS implements MempoolsDiscovery, ProcessorDiscovery, Trans
         }
 
         if (isset($oid)) {
-            $value = \SnmpQuery::get($oid)->value();
+            $value = SnmpQuery::get($oid)->value();
             if (is_numeric($value)) {
                 return collect([
                     new Processor([
@@ -169,7 +172,6 @@ class Edgecos extends OS implements MempoolsDiscovery, ProcessorDiscovery, Trans
     }
 
     /**
-     * Discover transceivers.
      * Returns an array of LibreNMS\Device\Transceiver objects that have been discovered
      *
      * @return Collection<Transceiver>
@@ -178,7 +180,7 @@ class Edgecos extends OS implements MempoolsDiscovery, ProcessorDiscovery, Trans
     {
         $mib = $this->findMib();
 
-        return SnmpQuery::cache()->mibs([$mib])->hideMib()->walk('portMediaInfoTable')->mapTable(function ($data, $ifIndex) {
+        return SnmpQuery::mibs([$mib])->hideMib()->walk('portMediaInfoTable')->mapTable(function ($data, $ifIndex): Transceiver {
             $distance = Number::cast($data['portMediaInfoLinklength'] ?? null);
             $wavelength = Number::cast($data['portMediaInfoWavelength'] ?? null);
 
@@ -202,13 +204,15 @@ class Edgecos extends OS implements MempoolsDiscovery, ProcessorDiscovery, Trans
     }
 
     /**
-     * discover transceiver sensors
+     * @return Collection<int, Sensor>
      */
-    public function discoverTransceiverSensors($types = ['dbm', 'current', 'temperature', 'voltage']): void
+    #[DiscoversSensors('transceivers', SensorType::Current, SensorType::Dbm, SensorType::Temperature, SensorType::Voltage)]
+    protected function discoverTransceiverSensors(): Collection
     {
+        $sensors = new Collection;
         $mib = $this->findMib();
 
-        $portOpticalMonitoringInfoTableOidPrefix = match ($mib) {
+        $tableOid = match ($mib) {
             'ECS2100-MIB' => '.1.3.6.1.4.1.259.10.1.43.1.2.11',
             'ECS3510-MIB' => '.1.3.6.1.4.1.259.10.1.27.1.2.11',
             'ECS4100-52T-MIB' => '.1.3.6.1.4.1.259.10.1.46.1.2.11',
@@ -224,279 +228,134 @@ class Edgecos extends OS implements MempoolsDiscovery, ProcessorDiscovery, Trans
             default => null,
         };
 
-        if ($portOpticalMonitoringInfoTableOidPrefix === null) {
-            return;
+        if ($tableOid === null) {
+            return $sensors;
         }
 
-        $table = SnmpQuery::cache()->mibs([$mib])->hideMib()->walk(['portOpticalMonitoringInfoTable', 'portTransceiverThresholdInfoTable'])->table(1);
+        $transceivers = SnmpQuery::hideMib()->walk("$mib::portOpticalMonitoringInfoTable")->throwIfConnectionError()->table(1);
+        if (empty($transceivers)) {
+            return $sensors;
+        }
 
-        foreach ($table as $ifIndex => $data) {
+        $thresholds = SnmpQuery::hideMib()->walk("$mib::portTransceiverThresholdInfoTable")->table(1);
+        // values are strings like "-2.45 dBm normal", thresholds are integers in hundredths of the same unit
+        $limit = fn (?string $value, int $divisor = 1): ?float => is_numeric($value) ? $value / (100 * $divisor) : null;
+
+        foreach ($transceivers as $ifIndex => $transceiver) {
             $ifName = PortCache::getNameFromIfIndex($ifIndex, $this->getDevice());
-            if (in_array('dbm', $types)) {
-                if (isset($data['portOpticalMonitoringInfoRxPower'])) {
-                    app('sensor-discovery')->discover(new \App\Models\Sensor([
-                        'poller_type' => 'snmp',
-                        'sensor_class' => 'dbm',
-                        'sensor_oid' => "$portOpticalMonitoringInfoTableOidPrefix.1.6.$ifIndex",
-                        'sensor_index' => "portOpticalMonitoringInfoRxPower.$ifIndex",
-                        'sensor_type' => 'edgecos',
-                        'sensor_descr' => "$ifName Transceiver Receive Power",
-                        'sensor_divisor' => 1,
-                        'sensor_multiplier' => 1,
-                        'sensor_limit_low' => isset($data['portTransceiverThresholdInfoRxPowerLowAlarm']) ? $data['portTransceiverThresholdInfoRxPowerLowAlarm'] / 100 : null,
-                        'sensor_limit_low_warn' => isset($data['portTransceiverThresholdInfoRxPowerLowWarn']) ? $data['portTransceiverThresholdInfoRxPowerLowWarn'] / 100 : null,
-                        'sensor_limit_warn' => isset($data['portTransceiverThresholdInfoRxPowerHighWarn']) ? $data['portTransceiverThresholdInfoRxPowerHighWarn'] / 100 : null,
-                        'sensor_limit' => isset($data['portTransceiverThresholdInfoRxPowerHighAlarm']) ? $data['portTransceiverThresholdInfoRxPowerHighAlarm'] / 100 : null,
-                        'sensor_current' => Number::cast($data['portOpticalMonitoringInfoRxPower'] ?? null),
-                        'entPhysicalIndex' => $ifIndex,
-                        'entPhysicalIndex_measured' => 'port',
-                        'group' => 'transceiver',
-                    ]));
-                }
 
-                if (isset($data['portOpticalMonitoringInfoTxPower'])) {
-                    app('sensor-discovery')->discover(new \App\Models\Sensor([
-                        'poller_type' => 'snmp',
-                        'sensor_class' => 'dbm',
-                        'sensor_oid' => "$portOpticalMonitoringInfoTableOidPrefix.1.5.$ifIndex",
-                        'sensor_index' => "portOpticalMonitoringInfoTxPower.$ifIndex",
-                        'sensor_type' => 'edgecos',
-                        'sensor_descr' => "$ifName Transceiver Transmit Power",
-                        'sensor_divisor' => 1,
-                        'sensor_multiplier' => 1,
-                        'sensor_limit_low' => isset($data['portTransceiverThresholdInfoTxPowerLowAlarm']) ? $data['portTransceiverThresholdInfoTxPowerLowAlarm'] / 100 : null,
-                        'sensor_limit_low_warn' => isset($data['portTransceiverThresholdInfoTxPowerLowWarn']) ? $data['portTransceiverThresholdInfoTxPowerLowWarn'] / 100 : null,
-                        'sensor_limit_warn' => isset($data['portTransceiverThresholdInfoTxPowerHighWarn']) ? $data['portTransceiverThresholdInfoTxPowerHighWarn'] / 100 : null,
-                        'sensor_limit' => isset($data['portTransceiverThresholdInfoTxPowerHighAlarm']) ? $data['portTransceiverThresholdInfoTxPowerHighAlarm'] / 100 : null,
-                        'sensor_current' => Number::cast($data['portOpticalMonitoringInfoTxPower'] ?? null),
-                        'entPhysicalIndex' => $ifIndex,
-                        'entPhysicalIndex_measured' => 'port',
-                        'group' => 'transceiver',
-                    ]));
-                }
-            }
-
-            if (in_array('current', $types)) {
-                if (isset($data['portOpticalMonitoringInfoTxBiasCurrent'])) {
-                    app('sensor-discovery')->discover(new \App\Models\Sensor([
-                        'poller_type' => 'snmp',
-                        'sensor_class' => 'current',
-                        'sensor_oid' => "$portOpticalMonitoringInfoTableOidPrefix.1.4.$ifIndex",
-                        'sensor_index' => "portOpticalMonitoringInfoTxBiasCurrent.$ifIndex",
-                        'sensor_type' => 'edgecos',
-                        'sensor_descr' => "$ifName Transceiver Bias Current",
-                        'sensor_divisor' => 1000,
-                        'sensor_multiplier' => 1,
-                        'sensor_limit_low' => isset($data['portTransceiverThresholdInfoTxBiasCurrentLowAlarm']) ? $data['portTransceiverThresholdInfoTxBiasCurrentLowAlarm'] / 100000 : null,
-                        'sensor_limit_low_warn' => isset($data['portTransceiverThresholdInfoTxBiasCurrentLowWarn']) ? $data['portTransceiverThresholdInfoTxBiasCurrentLowWarn'] / 100000 : null,
-                        'sensor_limit_warn' => isset($data['portTransceiverThresholdInfoTxBiasCurrentHighWarn']) ? $data['portTransceiverThresholdInfoTxBiasCurrentHighWarn'] / 100000 : null,
-                        'sensor_limit' => isset($data['portTransceiverThresholdInfoTxBiasCurrentHighAlarm']) ? $data['portTransceiverThresholdInfoTxBiasCurrentHighAlarm'] / 100000 : null,
-                        'sensor_current' => Number::cast($data['portOpticalMonitoringInfoTxBiasCurrent'] ?? null) / 1000,
-                        'entPhysicalIndex' => $ifIndex,
-                        'entPhysicalIndex_measured' => 'port',
-                        'group' => 'transceiver',
-                    ]));
-                }
-            }
-
-            if (in_array('temperature', $types)) {
-                if (isset($data['portOpticalMonitoringInfoTemperature'])) {
-                    app('sensor-discovery')->discover(new \App\Models\Sensor([
-                        'poller_type' => 'snmp',
-                        'sensor_class' => 'temperature',
-                        'sensor_oid' => "$portOpticalMonitoringInfoTableOidPrefix.1.2.$ifIndex",
-                        'sensor_index' => "portOpticalMonitoringInfoTemperature.$ifIndex",
-                        'sensor_type' => 'edgecos',
-                        'sensor_descr' => "$ifName Transceiver Temperature",
-                        'sensor_divisor' => 1,
-                        'sensor_multiplier' => 1,
-                        'sensor_limit_low' => isset($data['portTransceiverThresholdInfoTemperatureLowAlarm']) ? $data['portTransceiverThresholdInfoTemperatureLowAlarm'] / 100 : null,
-                        'sensor_limit_low_warn' => isset($data['portTransceiverThresholdInfoTemperatureLowWarn']) ? $data['portTransceiverThresholdInfoTemperatureLowWarn'] / 100 : null,
-                        'sensor_limit_warn' => isset($data['portTransceiverThresholdInfoTemperatureHighWarn']) ? $data['portTransceiverThresholdInfoTemperatureHighWarn'] / 100 : null,
-                        'sensor_limit' => isset($data['portTransceiverThresholdInfoTemperatureHighAlarm']) ? $data['portTransceiverThresholdInfoTemperatureHighAlarm'] / 100 : null,
-                        'sensor_current' => Number::cast($data['portOpticalMonitoringInfoTemperature'] ?? null),
-                        'entPhysicalIndex' => $ifIndex,
-                        'entPhysicalIndex_measured' => 'port',
-                        'group' => 'transceiver',
-                    ]));
-                }
-            }
-
-            if (in_array('voltage', $types)) {
-                if (isset($data['portOpticalMonitoringInfoVcc'])) {
-                    app('sensor-discovery')->discover(new \App\Models\Sensor([
-                        'poller_type' => 'snmp',
-                        'sensor_class' => 'voltage',
-                        'sensor_oid' => "$portOpticalMonitoringInfoTableOidPrefix.1.3.$ifIndex",
-                        'sensor_index' => "portOpticalMonitoringInfoVcc.$ifIndex",
-                        'sensor_type' => 'edgecos',
-                        'sensor_descr' => "$ifName Transceiver Voltage",
-                        'sensor_divisor' => 1,
-                        'sensor_multiplier' => 1,
-                        'sensor_limit_low' => isset($data['portTransceiverThresholdInfoVccLowAlarm']) ? $data['portTransceiverThresholdInfoVccLowAlarm'] / 100 : null,
-                        'sensor_limit_low_warn' => isset($data['portTransceiverThresholdInfoVccLowWarn']) ? $data['portTransceiverThresholdInfoVccLowWarn'] / 100 : null,
-                        'sensor_limit_warn' => isset($data['portTransceiverThresholdInfoVccHighWarn']) ? $data['portTransceiverThresholdInfoVccHighWarn'] / 100 : null,
-                        'sensor_limit' => isset($data['portTransceiverThresholdInfoVccHighAlarm']) ? $data['portTransceiverThresholdInfoVccHighAlarm'] / 100 : null,
-                        'sensor_current' => Number::cast($data['portOpticalMonitoringInfoVcc'] ?? null),
-                        'entPhysicalIndex' => $ifIndex,
-                        'entPhysicalIndex_measured' => 'port',
-                        'group' => 'transceiver',
-                    ]));
-                }
-            }
-        }
-    }
-
-    /**
-     * discover Power Status sensors
-     */
-    public function discoverPowerStatus(): void
-    {
-        $mib = $this->findMib();
-
-        $powerStatusOidPrefix = match ($mib) {
-            'ECS2100-MIB' => '.1.3.6.1.4.1.259.10.1.43.1.1.3.1.8',
-            'ECS3510-MIB' => '.1.3.6.1.4.1.259.10.1.27.1.1.3.1.8',
-            'ECS4100-52T-MIB' => '.1.3.6.1.4.1.259.10.1.46.1.1.3.1.8',
-            'ECS4110-MIB' => '.1.3.6.1.4.1.259.10.1.39.1.1.3.1.8',
-            'ECS4120-MIB' => '.1.3.6.1.4.1.259.10.1.45.1.1.3.1.8',
-            'ECS4150-MIB' => '.1.3.6.1.4.1.259.10.1.55.1.1.3.1.8',
-            'ECS4210-MIB' => '.1.3.6.1.4.1.259.10.1.42.101.1.1.3.1.8',
-            'ECS4510-MIB' => '.1.3.6.1.4.1.259.10.1.24.1.1.3.1.8',
-            'ECS4610-24F-MIB' => '.1.3.6.1.4.1.259.10.1.5.1.1.3.1.8',
-            'ECS4650-MIB' => '.1.3.6.1.4.1.259.10.1.58.1.1.3.1.8',
-            'ECS5520-MIB' => '.1.3.6.1.4.1.259.10.1.51.1.1.3.1.8',
-            'ES3510MA-MIB' => '.1.3.6.1.4.1.259.8.1.11.1.1.3.1.8',
-            'ES3528MO-MIB' => '.1.3.6.1.4.1.259.6.10.94.1.1.3.1.8',
-            'ES3528MV2-MIB' => '.1.3.6.1.4.1.259.10.1.22.1.1.3.1.8',
-            default => null,
-        };
-
-        if ($powerStatusOidPrefix === null) {
-            return;
-        }
-
-        $table = SnmpQuery::mibs([$mib])->hideMib()->walk('switchInfoTable.switchInfoEntry.swPowerStatus')->table(1);
-
-        //Create power state Index
-        $state_name = 'edgecos-swPowerStatus';
-        $states = [
-            ['value' => 1, 'generic' => 0, 'graph' => 1, 'descr' => 'internalPower'],
-            ['value' => 2, 'generic' => 0, 'graph' => 2, 'descr' => 'redundantPower'],
-            ['value' => 3, 'generic' => 0, 'graph' => 3, 'descr' => 'internalAndRedundantPower'],
-        ];
-        create_state_index($state_name, states: $states);
-
-        foreach ($table as $unit => $data) {
-            // create power state sensor
-            app('sensor-discovery')->discover(new \App\Models\Sensor([
-                'poller_type' => 'snmp',
-                'sensor_class' => 'state',
-                'sensor_oid' => $powerStatusOidPrefix . '.' . $unit,
-                'sensor_index' => "$state_name.$unit",
-                'sensor_type' => $state_name,
-                'sensor_descr' => "Power $unit status",
-                'sensor_current' => $data['swPowerStatus'],
-            ]));
-        }
-    }
-
-    /**
-     * discover Fan Status sensors
-     */
-    public function discoverFanSensors($types = ['fanspeed', 'state']): void
-    {
-        $mib = $this->findMib();
-
-        $switchFanTableOidPrefix = match ($mib) {
-            'ECS4120-MIB' => '.1.3.6.1.4.1.259.10.1.45.1.1.9',
-            'ECS4150-MIB' => '.1.3.6.1.4.1.259.10.1.55.1.1.9',
-            'ECS4650-MIB' => '.1.3.6.1.4.1.259.10.1.58.1.1.9',
-            'ECS5520-MIB' => '.1.3.6.1.4.1.259.10.1.51.1.1.9',
-            default => null,
-        };
-
-        if ($switchFanTableOidPrefix === null) {
-            return;
-        }
-        $table = SnmpQuery::cache()->mibs([$mib])->hideMib()->walk('switchFanTable')->table(2);
-
-        foreach ($table as $unit => $unitData) {
-            foreach ($unitData as $index => $data) {
-                if (in_array('fanspeed', $types)) {
-                    app('sensor-discovery')->discover(new \App\Models\Sensor([
-                        'poller_type' => 'snmp',
-                        'sensor_class' => 'fanspeed',
-                        'sensor_oid' => "$switchFanTableOidPrefix.1.6.$unit.$index",
-                        'sensor_index' => "edgecos-switchFanOperSpeed.$unit.$index",
-                        'sensor_type' => 'edgecos',
-                        'sensor_descr' => "Fan $unit.$index speed",
-                        'sensor_current' => $data['switchFanOperSpeed'],
-                    ]));
-                }
-
-                if (in_array('state', $types)) {
-                    //Create fan state Index
-                    $state_name = 'edgecos-switchFanStatus';
-                    $states = [
-                        ['value' => 1, 'generic' => 0, 'graph' => 1, 'descr' => 'ok'],
-                        ['value' => 2, 'generic' => 2, 'graph' => 0, 'descr' => 'failure'],
-                    ];
-                    create_state_index($state_name, states:  $states);
-
-                    // create fan state sensor
-                    app('sensor-discovery')->discover(new \App\Models\Sensor([
-                        'poller_type' => 'snmp',
-                        'sensor_class' => 'state',
-                        'sensor_oid' => "$switchFanTableOidPrefix.1.3.$unit.$index",
-                        'sensor_index' => "$state_name.$unit.$index",
-                        'sensor_type' => $state_name,
-                        'sensor_descr' => "Fan $unit.$index status",
-                        'sensor_current' => $data['switchFanStatus'],
-                    ]));
-                }
-            }
-        }
-    }
-
-    /**
-     * discover switch temperature sensors
-     */
-    public function discoverSwitchTemperatureSensors(): void
-    {
-        $mib = $this->findMib();
-
-        $switchThermalTempTableOidPrefix = match ($mib) {
-            'ECS4100-52T-MIB' => '.1.3.6.1.4.1.259.10.1.46.1.1.11',
-            'ECS4120-MIB' => '.1.3.6.1.4.1.259.10.1.45.1.1.11',
-            'ECS4150-MIB' => '.1.3.6.1.4.1.259.10.1.55.1.1.11',
-            'ECS4510-MIB' => '.1.3.6.1.4.1.259.10.1.24.1.1.11',
-            'ECS4650-MIB' => '.1.3.6.1.4.1.259.10.1.58.1.1.11',
-            'ECS5520-MIB' => '.1.3.6.1.4.1.259.10.1.51.1.1.11',
-            default => null,
-        };
-
-        if ($switchThermalTempTableOidPrefix === null) {
-            return;
-        }
-        $table = SnmpQuery::cache()->mibs([$mib])->hideMib()->walk('switchThermalTempTable.switchThermalTempEntry.switchThermalTempValue')->table(2);
-
-        foreach ($table as $unit => $unitData) {
-            foreach ($unitData as $index => $data) {
-                app('sensor-discovery')->discover(new \App\Models\Sensor([
-                    'poller_type' => 'snmp',
+            if (isset($transceiver['portOpticalMonitoringInfoTemperature'])) {
+                $sensors->push(new Sensor([
                     'sensor_class' => 'temperature',
-                    'sensor_oid' => "$switchThermalTempTableOidPrefix.1.3.$unit.$index",
-                    'sensor_index' => "edgecos-switchThermalTempValue.$unit.$index",
+                    'sensor_oid' => "$tableOid.1.2.$ifIndex",
+                    'sensor_index' => "portOpticalMonitoringInfoTemperature.$ifIndex",
                     'sensor_type' => 'edgecos',
-                    'sensor_descr' => "Switch Temperature $unit.$index",
-                    'sensor_limit_low' => 0,
-                    'sensor_limit_warn' => 85,
-                    'sensor_limit' => 90,
-                    'sensor_current' => $data['switchThermalTempValue'],
+                    'sensor_descr' => "$ifName Transceiver Temperature",
+                    'sensor_limit_low' => $limit($thresholds[$ifIndex]['portTransceiverThresholdInfoTemperatureLowAlarm'] ?? null),
+                    'sensor_limit_low_warn' => $limit($thresholds[$ifIndex]['portTransceiverThresholdInfoTemperatureLowWarn'] ?? null),
+                    'sensor_limit_warn' => $limit($thresholds[$ifIndex]['portTransceiverThresholdInfoTemperatureHighWarn'] ?? null),
+                    'sensor_limit' => $limit($thresholds[$ifIndex]['portTransceiverThresholdInfoTemperatureHighAlarm'] ?? null),
+                    'sensor_current' => Number::cast($transceiver['portOpticalMonitoringInfoTemperature']),
+                    'entPhysicalIndex' => $ifIndex,
+                    'entPhysicalIndex_measured' => 'ports',
+                    'group' => 'transceiver',
+                ]));
+            }
+
+            if (isset($transceiver['portOpticalMonitoringInfoVcc'])) {
+                $sensors->push(new Sensor([
+                    'sensor_class' => 'voltage',
+                    'sensor_oid' => "$tableOid.1.3.$ifIndex",
+                    'sensor_index' => "portOpticalMonitoringInfoVcc.$ifIndex",
+                    'sensor_type' => 'edgecos',
+                    'sensor_descr' => "$ifName Transceiver Voltage",
+                    'sensor_limit_low' => $limit($thresholds[$ifIndex]['portTransceiverThresholdInfoVccLowAlarm'] ?? null),
+                    'sensor_limit_low_warn' => $limit($thresholds[$ifIndex]['portTransceiverThresholdInfoVccLowWarn'] ?? null),
+                    'sensor_limit_warn' => $limit($thresholds[$ifIndex]['portTransceiverThresholdInfoVccHighWarn'] ?? null),
+                    'sensor_limit' => $limit($thresholds[$ifIndex]['portTransceiverThresholdInfoVccHighAlarm'] ?? null),
+                    'sensor_current' => Number::cast($transceiver['portOpticalMonitoringInfoVcc']),
+                    'entPhysicalIndex' => $ifIndex,
+                    'entPhysicalIndex_measured' => 'ports',
+                    'group' => 'transceiver',
+                ]));
+            }
+
+            if (isset($transceiver['portOpticalMonitoringInfoTxBiasCurrent'])) {
+                $sensors->push(new Sensor([
+                    'sensor_class' => 'current',
+                    'sensor_oid' => "$tableOid.1.4.$ifIndex",
+                    'sensor_index' => "portOpticalMonitoringInfoTxBiasCurrent.$ifIndex",
+                    'sensor_type' => 'edgecos',
+                    'sensor_descr' => "$ifName Transceiver Bias Current",
+                    'sensor_divisor' => 1000,
+                    'sensor_limit_low' => $limit($thresholds[$ifIndex]['portTransceiverThresholdInfoTxBiasCurrentLowAlarm'] ?? null, 1000),
+                    'sensor_limit_low_warn' => $limit($thresholds[$ifIndex]['portTransceiverThresholdInfoTxBiasCurrentLowWarn'] ?? null, 1000),
+                    'sensor_limit_warn' => $limit($thresholds[$ifIndex]['portTransceiverThresholdInfoTxBiasCurrentHighWarn'] ?? null, 1000),
+                    'sensor_limit' => $limit($thresholds[$ifIndex]['portTransceiverThresholdInfoTxBiasCurrentHighAlarm'] ?? null, 1000),
+                    'sensor_current' => Number::cast($transceiver['portOpticalMonitoringInfoTxBiasCurrent']) / 1000,
+                    'entPhysicalIndex' => $ifIndex,
+                    'entPhysicalIndex_measured' => 'ports',
+                    'group' => 'transceiver',
+                ]));
+            }
+
+            if (isset($transceiver['portOpticalMonitoringInfoTxPower'])) {
+                $sensors->push(new Sensor([
+                    'sensor_class' => 'dbm',
+                    'sensor_oid' => "$tableOid.1.5.$ifIndex",
+                    'sensor_index' => "portOpticalMonitoringInfoTxPower.$ifIndex",
+                    'sensor_type' => 'edgecos',
+                    'sensor_descr' => "$ifName Transceiver Transmit Power",
+                    'sensor_limit_low' => $limit($thresholds[$ifIndex]['portTransceiverThresholdInfoTxPowerLowAlarm'] ?? null),
+                    'sensor_limit_low_warn' => $limit($thresholds[$ifIndex]['portTransceiverThresholdInfoTxPowerLowWarn'] ?? null),
+                    'sensor_limit_warn' => $limit($thresholds[$ifIndex]['portTransceiverThresholdInfoTxPowerHighWarn'] ?? null),
+                    'sensor_limit' => $limit($thresholds[$ifIndex]['portTransceiverThresholdInfoTxPowerHighAlarm'] ?? null),
+                    'sensor_current' => Number::cast($transceiver['portOpticalMonitoringInfoTxPower']),
+                    'entPhysicalIndex' => $ifIndex,
+                    'entPhysicalIndex_measured' => 'ports',
+                    'group' => 'transceiver',
+                ]));
+            }
+
+            if (isset($transceiver['portOpticalMonitoringInfoRxPower'])) {
+                $sensors->push(new Sensor([
+                    'sensor_class' => 'dbm',
+                    'sensor_oid' => "$tableOid.1.6.$ifIndex",
+                    'sensor_index' => "portOpticalMonitoringInfoRxPower.$ifIndex",
+                    'sensor_type' => 'edgecos',
+                    'sensor_descr' => "$ifName Transceiver Receive Power",
+                    'sensor_limit_low' => $limit($thresholds[$ifIndex]['portTransceiverThresholdInfoRxPowerLowAlarm'] ?? null),
+                    'sensor_limit_low_warn' => $limit($thresholds[$ifIndex]['portTransceiverThresholdInfoRxPowerLowWarn'] ?? null),
+                    'sensor_limit_warn' => $limit($thresholds[$ifIndex]['portTransceiverThresholdInfoRxPowerHighWarn'] ?? null),
+                    'sensor_limit' => $limit($thresholds[$ifIndex]['portTransceiverThresholdInfoRxPowerHighAlarm'] ?? null),
+                    'sensor_current' => Number::cast($transceiver['portOpticalMonitoringInfoRxPower']),
+                    'entPhysicalIndex' => $ifIndex,
+                    'entPhysicalIndex_measured' => 'ports',
+                    'group' => 'transceiver',
                 ]));
             }
         }
+
+        return $sensors;
+    }
+
+    /**
+     * Only walk the tables of the MIB of this model
+     *
+     * @param  array<string, array{data?: list<array<string, mixed>>}>  $yaml
+     */
+    protected function walkSensorYaml(array $yaml): YamlSnmpData
+    {
+        $mib = $this->findMib();
+
+        foreach ($yaml as $class => $section) {
+            $yaml[$class]['data'] = array_values(array_filter(
+                $section['data'] ?? [],
+                fn (array $item): bool => Str::before((string) ($item['table'] ?? $item['oid'] ?? $item['value'] ?? ''), '::') === $mib,
+            ));
+        }
+
+        return parent::walkSensorYaml($yaml);
     }
 
     /**

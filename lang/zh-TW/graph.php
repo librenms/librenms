@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'interactive' => '互動式圖表',
     'image_only' => '此圖表只能繪製成圖片',

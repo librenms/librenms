@@ -23,8 +23,6 @@ class SetConfigCommand extends LnmsCommand
 
     /**
      * Create a new command instance.
-     *
-     * @return void
      */
     public function __construct()
     {
@@ -45,7 +43,7 @@ class SetConfigCommand extends LnmsCommand
         if (preg_match('/^os\.(?<os>[a-z0-9_\-]+)\.(?<setting>.*)$/', $setting, $matches)) {
             $os = $matches['os'];
             try {
-                if (! $force) {
+                if (! $force && ! ($value === null && Eloquent::isConnected() && Config::query()->where('config_name', $setting)->exists())) {
                     $this->validateOsSetting($os, $matches['setting'], $value);
                 }
             } catch (ValidationException $e) {
@@ -94,7 +92,7 @@ class SetConfigCommand extends LnmsCommand
                 return 2;
             }
 
-            array_push($sub_data, $value);
+            $sub_data[] = $value;
             $value = $sub_data;
         }
 
@@ -145,7 +143,7 @@ class SetConfigCommand extends LnmsCommand
         $parts = explode('.', (string) $setting);
         array_pop($parts); // looking for parent, not this setting
 
-        while (! empty($parts)) {
+        while ($parts !== []) {
             $name = implode('.', $parts);
             if ($definition->isValidSetting($name)) {
                 return $name;
@@ -156,7 +154,7 @@ class SetConfigCommand extends LnmsCommand
         return null;
     }
 
-    private function erase($setting, $parent = null)
+    private function erase($setting, ?string $parent = null)
     {
         if ($parent) {
             $data = LibrenmsConfig::get($parent);
@@ -191,7 +189,7 @@ class SetConfigCommand extends LnmsCommand
         return array_keys($array) === range(0, count($array) - 1);
     }
 
-    private function forgetWithIndex(&$data, $matches)
+    private function forgetWithIndex(&$data, string $matches): void
     {
         // detect sequentially numeric indexed array so we can re-index the array
         if ($this->hasSequentialIndex($data)) {
@@ -206,7 +204,7 @@ class SetConfigCommand extends LnmsCommand
      *
      * @throws ValidationException
      */
-    private function validateOsSetting(string $os, string $setting, $value)
+    private function validateOsSetting(string $os, string $setting, $value): void
     {
         // prep data to be validated
         $os_data = LibrenmsConfig::get("os.$os");

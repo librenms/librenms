@@ -71,7 +71,7 @@ class EditRoutingController
                     return;
                 }
 
-                $vrf = $device->vrfs->first(fn (VrfModel $vrf): bool => strcasecmp((string) $vrf->vrf_name, $value) == 0);
+                $vrf = $device->vrfs->first(fn (VrfModel $vrf): bool => strcasecmp((string) $vrf->vrf_name, $value) === 0);
                 if ($vrf !== null) {
                     $fail(__('VRF :vrf exists, set its context in the table.', ['vrf' => $vrf->vrf_name]));
                 }
@@ -164,7 +164,7 @@ class EditRoutingController
      */
     private function vrfs(Device $device): array
     {
-        return $device->vrfs()->orderBy('vrf_name')->get()->map(fn (VrfModel $vrf) => $this->vrfData($device, $vrf))->all();
+        return $device->vrfs()->orderBy('vrf_name')->get()->map(fn (VrfModel $vrf): array => $this->vrfData($device, $vrf))->all();
     }
 
     /**

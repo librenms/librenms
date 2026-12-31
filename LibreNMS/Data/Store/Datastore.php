@@ -41,7 +41,7 @@ class Datastore implements WriteInterface, DataStorageInterface
     /**
      * Legacy factory method to initialize and create the Datastore(s)
      */
-    public static function init(array $options = []): Datastore
+    public static function init(array $options = []): self
     {
         $opts = [
             'r' => 'rrd.enable',
@@ -61,8 +61,6 @@ class Datastore implements WriteInterface, DataStorageInterface
     }
 
     /**
-     * Datastore constructor.
-     *
      * @param  DatastoreContract[]  $stores
      */
     public function __construct(protected array $stores, private readonly MetricNames $metricNames = new MetricNames)
@@ -100,7 +98,7 @@ class Datastore implements WriteInterface, DataStorageInterface
      *   rrd_oldname array|string: old rrd filename to rename, will be processed with rrd_name()
      *   rrd_step             int: rrd step, defaults to 300
      *
-     * @param  array|\App\Models\Device  $device
+     * @param  array|Device  $device
      * @param  string  $measurement  Name of this measurement
      * @param  array  $tags  tags for the data (or to control rrdtool)
      * @param  array|mixed  $fields  The data to update in an associative array, the order must be consistent with rrd_def,
@@ -137,10 +135,11 @@ class Datastore implements WriteInterface, DataStorageInterface
         $metric = $meta['metric'] ?? null;
         $legacy = $metric instanceof MetricIdentity ? $this->metricNames->storedAs($metric) : null;
 
-        if ($legacy !== null) {
+        if ($legacy instanceof \App\Data\TimeSeries\LegacyMetric) {
             // stored under the names it always had
             $measurement = $legacy->measurement;
             $tags = $legacy->tagsOf($metric);
+            $fields = $legacy->fieldsOf($fields);
             unset($meta['metric']);
 
             if ($rrdName = $legacy->rrdNameOf($metric)) {
@@ -163,7 +162,7 @@ class Datastore implements WriteInterface, DataStorageInterface
      */
     private function rrdTagFilter(array &$tags): array
     {
-        [$metaTags, $filteredTags] = Arr::partition($tags, fn ($value, string $tag) => str_starts_with($tag, 'rrd_'));
+        [$metaTags, $filteredTags] = Arr::partition($tags, fn ($value, string $tag): bool => str_starts_with($tag, 'rrd_'));
 
         $tags = $filteredTags; // Update the original array with remaining tags
 
@@ -185,6 +184,6 @@ class Datastore implements WriteInterface, DataStorageInterface
      */
     public function getStats(): Collection
     {
-        return collect($this->stores)->mapWithKeys(fn (DatastoreContract $store) => [$store->getName() => $store->getStats()]);
+        return collect($this->stores)->mapWithKeys(fn (DatastoreContract $store): array => [$store->getName() => $store->getStats()]);
     }
 }

@@ -42,9 +42,12 @@ use Illuminate\Support\Str;
 
 class DashboardController extends Controller implements HasMiddleware
 {
-    /** @var \Illuminate\Support\Collection<int, \App\Models\Dashboard>|null */
+    /** @var Collection<int, Dashboard>|null */
     private $dashboards;
 
+    /**
+     * @return Middleware[]
+     */
     public static function middleware(): array
     {
         return [
@@ -59,7 +62,7 @@ class DashboardController extends Controller implements HasMiddleware
     /**
      * @return \Illuminate\Contracts\View\View
      */
-    public function index(Request $request)
+    public function index(Request $request): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
     {
         $this->authorize('viewAny', Dashboard::class);
 
@@ -106,7 +109,7 @@ class DashboardController extends Controller implements HasMiddleware
     /**
      * @return \Illuminate\Contracts\View\View
      */
-    public function show(Request $request, Dashboard $dashboard)
+    public function show(Request $request, Dashboard $dashboard): \Illuminate\Contracts\View\Factory|\Illuminate\Contracts\View\View
     {
         $this->authorize('view', $dashboard);
 
@@ -272,7 +275,7 @@ class DashboardController extends Controller implements HasMiddleware
     }
 
     /**
-     * @return \Illuminate\Support\Collection<int, \App\Models\Dashboard>
+     * @return Collection<int, Dashboard>
      */
     private function getAvailableDashboards(User $user): Collection
     {

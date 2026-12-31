@@ -70,14 +70,14 @@ class Mempool extends DeviceRelatedModel implements HasSyncProtectedAttributes, 
             $used = Number::correctIntegerOverflow($used, $total);
             $free = Number::correctIntegerOverflow($free, $total);
 
-            [$this->mempool_total, $this->mempool_used, $this->mempool_free, $this->mempool_perc] = Number::fillMissingRatio(
+            [$this->mempool_total, $this->mempool_used, $this->mempool_free, $this->mempool_perc] = array_map(intval(...), Number::fillMissingRatio(
                 $total,
                 $used,
                 $free,
                 $percent,
                 0,
                 $multiplier,
-            );
+            ));
         } catch (InsufficientDataException|UncorrectableNegativeException $e) {
             Log::info($e::class);
             Log::debug($e->getMessage());
@@ -93,9 +93,8 @@ class Mempool extends DeviceRelatedModel implements HasSyncProtectedAttributes, 
      *
      * @param  string  $class
      * @param  string  $default
-     * @return Mempool
      */
-    public function setClass($class = null, $default = 'system')
+    public function setClass($class = null, $default = 'system'): static
     {
         if ($class) {
             $this->mempool_class = $class;
@@ -133,7 +132,7 @@ class Mempool extends DeviceRelatedModel implements HasSyncProtectedAttributes, 
         return $this;
     }
 
-    public function setMempoolPercAttribute($percent)
+    public function setMempoolPercAttribute($percent): void
     {
         $this->attributes['mempool_perc'] = is_numeric($percent) ? round($percent) : null;
     }
