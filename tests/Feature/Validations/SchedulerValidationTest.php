@@ -46,7 +46,7 @@ final class SchedulerValidationTest extends TestCase
         Cache::forget('scheduler_legacy_timer');
 
         $validator = $this->makeValidator('/opt/librenms');
-        (new Scheduler($this->tempSystemdDir))->validate($validator);
+        new Scheduler($this->tempSystemdDir)->validate($validator);
 
         $this->assertSame(ValidationResult::SUCCESS, $validator->getGroupStatus('scheduler'));
         $this->assertSame([], $validator->getResults('scheduler'));
@@ -58,7 +58,7 @@ final class SchedulerValidationTest extends TestCase
         $this->mockSystemctl('/usr/bin/systemctl');
 
         $validator = $this->makeValidator('/opt/librenms');
-        (new Scheduler($this->tempSystemdDir))->validate($validator);
+        new Scheduler($this->tempSystemdDir)->validate($validator);
 
         $results = $validator->getResults('scheduler');
         $this->assertCount(1, $results);
@@ -77,7 +77,7 @@ final class SchedulerValidationTest extends TestCase
         $this->mockSystemctl('/usr/bin/systemctl');
 
         $validator = $this->makeValidator('/srv/librenms/');
-        (new Scheduler($this->tempSystemdDir))->validate($validator);
+        new Scheduler($this->tempSystemdDir)->validate($validator);
 
         $results = $validator->getResults('scheduler');
         $this->assertCount(1, $results);
@@ -102,7 +102,7 @@ final class SchedulerValidationTest extends TestCase
         }
 
         $validator = $this->makeValidator('/opt/librenms');
-        (new Scheduler($this->tempSystemdDir))->validate($validator);
+        new Scheduler($this->tempSystemdDir)->validate($validator);
 
         $results = $validator->getResults('scheduler');
         $this->assertCount(1, $results);
@@ -134,7 +134,7 @@ final class SchedulerValidationTest extends TestCase
         $this->mockSystemctl(null);
 
         $validator = $this->makeValidator('/opt/librenms');
-        (new Scheduler($this->tempSystemdDir))->validate($validator);
+        new Scheduler($this->tempSystemdDir)->validate($validator);
 
         $results = $validator->getResults('scheduler');
         $this->assertCount(1, $results);
@@ -151,7 +151,7 @@ final class SchedulerValidationTest extends TestCase
         $this->mock(Binaries::class, fn (MockInterface $mock) => $mock->shouldNotReceive('find'));
 
         $validator = $this->makeValidator('/opt/librenms');
-        (new Scheduler($this->tempSystemdDir))->validate($validator);
+        new Scheduler($this->tempSystemdDir)->validate($validator);
 
         $results = $validator->getResults('scheduler');
         $this->assertCount(1, $results);
