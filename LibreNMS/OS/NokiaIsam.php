@@ -185,7 +185,7 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery, OspfContext, Tr
     protected function discoverBoardTemperatures(): Collection
     {
         return SnmpQuery::walk('ASAM-EQUIP-MIB::eqptBoardThermalSensorTable')->throwIfConnectionError()
-            ->mapTable(fn (array $row, string $slot, string $number): Sensor => new Sensor([
+            ->mapTable(fn (array $row, int $slot, int $number): Sensor => new Sensor([
                 'sensor_class' => 'temperature',
                 'sensor_oid' => ".1.3.6.1.4.1.637.61.1.23.10.1.2.$slot.$number",
                 'sensor_index' => "{$this->slotName($slot)}.$number-temp",
@@ -199,7 +199,7 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery, OspfContext, Tr
     }
 
     /**
-     * In PHP because the CLI names of the slots and the name of the shelf are not in the MIB
+     * In PHP because the CLI names of the slots are not in the MIB
      *
      * @return Collection<int, Sensor>
      */
@@ -207,14 +207,12 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery, OspfContext, Tr
     protected function discoverBoardStates(): Collection
     {
         return SnmpQuery::walk('ASAM-EQUIP-MIB::eqptBoardTable')->throwIfConnectionError()
-            ->mapTable(function (array $row, string $slot): ?Sensor {
+            ->mapTable(function (array $row, int $slot): ?Sensor {
                 $planned = $row['ASAM-EQUIP-MIB::eqptSlotPlannedType'] ?? '';
                 $actual = $row['ASAM-EQUIP-MIB::eqptSlotActualType'] ?? '';
                 if (empty($row['ASAM-EQUIP-MIB::eqptBoardOperError']) || ($planned === 'NOT_PLANNED' && $actual === 'EMPTY')) {
                     return null;
                 }
-
-                $rack = ($row['ASAM-EQUIP-MIB::eqptBoardContainerId'] ?? 0) >> 4; // holder id: rack << 4 | shelf
 
                 return new Sensor([
                     'sensor_class' => 'state',
@@ -223,16 +221,7 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery, OspfContext, Tr
                     'sensor_type' => 'eqptBoardOperError',
                     'sensor_descr' => "{$this->slotName($slot)} $actual ($planned)",
                     'sensor_current' => $row['ASAM-EQUIP-MIB::eqptBoardOperError'],
-                    'group' => $rack > 1 ? "Remote Shelf: $rack" : match ($this->shelfType()) {
-                        'NFXS-B' => 'Shelf: ISAM 7330',
-                        'NFXR-A' => 'Shelf: ISAM 7356',
-                        'NFXS-D' => 'Shelf: ISAM 7360 (FX-16)',
-                        'NFXS-E' => 'Shelf: ISAM 7360 (FX-8)',
-                        'NFXS-F' => 'Shelf: ISAM 7360 (FX-4)',
-                        'CFXR-A' => 'Shelf: ISAM 7362 (DF-16GW)',
-                        'CFXS-C' => 'Shelf: ISAM 7362 (SF-8GW)',
-                        default => 'Shelf:',
-                    },
+                    'group' => $slot >> 12 > 1 ? 'Remote Shelf: ' . ($slot >> 12) : 'Local Shelf', // see slotName()
                 ])->withStates([
                     StateTranslation::define('no-error', 1, Severity::Ok),
                     StateTranslation::define('type-mismatch', 2, Severity::Warning),
@@ -270,7 +259,7 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery, OspfContext, Tr
         return SnmpQuery::walk([
             'SFP-MIB::sfpDiagRxPower',
             'SFP-MIB::sfpDiagTxPower',
-        ])->throwIfConnectionError()->mapTable(function (array $row, string $slot, int $cage): array {
+        ])->throwIfConnectionError()->mapTable(function (array $row, int $slot, int $cage): array {
             $rxPower = self::parseDbm($row['SFP-MIB::sfpDiagRxPower'] ?? '');
             $txPower = self::parseDbm($row['SFP-MIB::sfpDiagTxPower'] ?? '');
             if ($rxPower === null && $txPower === null) {
@@ -354,7 +343,7 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery, OspfContext, Tr
             return new Collection;
         }
 
-        return SnmpQuery::enumStrings()->get($oids->all())->throwIfFailed()->mapTable(function (array $row, string $slot, int $cage): Transceiver {
+        return SnmpQuery::enumStrings()->get($oids->all())->throwIfFailed()->mapTable(function (array $row, int $slot, int $cage): Transceiver {
             $row = array_diff($row, ['', 'not-available', 'not-applicable', 'sfpUnknown']);
             $date = DateTime::createFromFormat('!d/m/Y', $row['SFP-MIB::sfpInvMfgDate'] ?? '');
 
@@ -385,94 +374,57 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery, OspfContext, Tr
     }
 
     /**
-     * CLI name of an eqptSlotId, the MIB has no object for it. Tested on ISAM 7330/56/60/62
+     * CLI name of a slot, the MIB has no object for it. Tested on ISAM 7330/56/60/62
+     * A slot id is rack << 12 | shelf << 8 | slot, slots without a known name keep the id
      */
-    private function slotName(string $slot): string
+    private function slotName(int $slotId): string
     {
+        $rack = $slotId >> 12;
+        $slot = $slotId & 0xFF;
+
         if (! $this->isPositionBased()) {
-            return [
+            return match ($slotId) {
                 4352 => 'acu:1/1/',
                 4353 => 'nt-a:',
                 4354 => 'nt-b:',
-                4355 => 'lt:1/1/1/',
-                4356 => 'lt:1/1/2/',
-                4357 => 'lt:1/1/3/',
-                4358 => 'lt:1/1/4/',
-                4359 => 'lt:1/1/5/',
-                4360 => 'lt:1/1/6/',
-                4361 => 'lt:1/1/7/',
-                4362 => 'lt:1/1/8/',
-            ][$slot] ?? $slot;
+                4355, 4356, 4357, 4358, 4359, 4360, 4361, 4362 => 'lt:1/1/' . ($slot - 2) . '/',
+                default => (string) $slotId,
+            };
         }
 
-        $remoteShelves = [
-            12545 => 'ctrl:3/1:',
-            12547 => 'lt:3/1/1:',
-            12548 => 'lt:3/1/2:',
-            16641 => 'ctrl:4/1:',
-            16643 => 'lt:4/1/1:',
-            16644 => 'lt:4/1/2:',
-            20737 => 'ctrl:5/1:',
-            20739 => 'lt:5/1/1:',
-            20740 => 'lt:5/1/2:',
-            24833 => 'ctrl:6/1:',
-            24835 => 'lt:6/1/1:',
-            24836 => 'lt:6/1/2:',
-            28929 => 'ctrl:7/1:',
-            28931 => 'lt:7/1/1:',
-            28932 => 'lt:7/1/2:',
-        ];
+        $shelfType = SnmpQuery::cache()->get('ASAM-EQUIP-MIB::eqptHolderActualType.17')->throwIfConnectionError()->value();
+        if ($rack >= 3 && $rack <= 7 && in_array($shelfType, ['NFXS-B', 'NFXS-F', 'NFXR-A'])) {
+            return match ($slotId & 0xFFF) { // remote shelf
+                0x101 => "ctrl:$rack/1:",
+                0x103, 0x104 => "lt:$rack/1/" . ($slot - 2) . ':',
+                default => (string) $slotId,
+            };
+        }
 
-        $names = match ($this->shelfType()) {
-            'NFXS-B' => [
+        return match ($shelfType) {
+            'NFXS-B' => match ($slotId) {
                 4352 => 'ntio-1:',
                 4353 => 'nt-a:',
                 4354 => 'nt-b:',
-                4355 => 'lt:1/1/4:',
-                4356 => 'lt:1/1/5:',
-                4357 => 'lt:1/1/6:',
-                4358 => 'lt:1/1/7:',
-                4359 => 'lt:1/1/8:',
-                4360 => 'lt:1/1/9:',
-                4361 => 'lt:1/1/10:',
-                4362 => 'lt:1/1/11:',
-                4417 => 'vlt:1/1/63:',
-                4418 => 'vlt:1/1/64:',
-            ] + $remoteShelves,
-            'NFXR-A' => [
-                4353 => 'nt:',
-                4355 => 'lt:1/1/1:',
-                4356 => 'lt:1/1/2:',
-            ] + $remoteShelves,
-            'NFXS-F' => [
+                4355, 4356, 4357, 4358, 4359, 4360, 4361, 4362 => 'lt:1/1/' . ($slot + 1) . ':',
+                4417, 4418 => 'vlt:1/1/' . ($slot - 2) . ':',
+                default => (string) $slotId,
+            },
+            'NFXS-F' => match ($slotId) {
                 4352 => 'acu:1/1:',
                 4353 => 'nt-a:',
                 4354 => 'nt-b:',
-                4355 => 'lt:1/1/5:',
-                4356 => 'lt:1/1/6:',
-                4357 => 'lt:1/1/7:',
-                4358 => 'lt:1/1/8:',
-                4359 => 'lt:1/1/9:',
-                4360 => 'lt:1/1/10:',
-                4361 => 'lt:1/1/11:',
-                4362 => 'lt:1/1/12:',
-                4417 => 'vlt:1/1/63:',
-                4418 => 'vlt:1/1/64:',
-                4481 => 'eqptSlotId:4481', // unknown card type not listed by "show equipment slot"
-            ] + $remoteShelves,
-            'CFXR-A' => [
+                4355, 4356, 4357, 4358, 4359, 4360, 4361, 4362 => 'lt:1/1/' . ($slot + 2) . ':',
+                4417, 4418 => 'vlt:1/1/' . ($slot - 2) . ':',
+                default => (string) $slotId,
+            },
+            'NFXR-A', 'CFXR-A' => match ($slotId) {
                 4353 => 'nt:',
-                4355 => 'lt:1/1/1:',
-            ],
-            default => [],
+                4355, 4356 => 'lt:1/1/' . ($slot - 2) . ':',
+                default => (string) $slotId,
+            },
+            default => (string) $slotId,
         };
-
-        return $names[$slot] ?? $slot;
-    }
-
-    private function shelfType(): string
-    {
-        return SnmpQuery::cache()->get('ASAM-EQUIP-MIB::eqptHolderActualType.17')->throwIfConnectionError()->value();
     }
 
     private function isPositionBased(): bool
