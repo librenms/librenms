@@ -49,7 +49,7 @@ class EricssonTn extends OS implements
         $sensors = [];
 
         $data = snmpwalk_cache_oid($this->getDeviceArray(), 'xfModemEntry', [], 'XF-RADIOLINK-PTP-MODEM-MIB');
-        $ifname = SnmpQuery::cache()->walk('ENTITY-MIB::entPhysicalName')->pluck();
+        $ifname = SnmpQuery::walk('ENTITY-MIB::entPhysicalName')->pluck();
         foreach ($data as $index => $entry) {
             $sensors[] = new WirelessSensor(
                 WirelessSensorType::Mse,

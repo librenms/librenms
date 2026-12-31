@@ -22,13 +22,6 @@ modules:
                     low_warn_limit: LIEBERT-GP-PDU-MIB::lgpPduAuxMeasTempThrshldUndrWarnDegC
                     warn_limit: LIEBERT-GP-PDU-MIB::lgpPduAuxMeasTempThrshldOvrWarnDegC
                     high_limit: LIEBERT-GP-PDU-MIB::lgpPduAuxMeasTempThrshldOvrAlmDegC
-                -
-                    oid: LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvTemperatureTableDegC
-                    value: lgpEnvTemperatureSetPointDegC
-                    snmp_flags: ['-OteQUsab', '-Pu']
-                    num_oid: '.1.3.6.1.4.1.476.1.42.3.4.1.3.3.1.6.{{ $index }}'
-                    descr: 'Setpoint for {{ lgpEnvTemperatureDescrDegC }}'
-                    index: 'lgpEnvTemperatureSetPointDegC.{{ $index }}'
         humidity:
             data:
                 -
@@ -42,13 +35,6 @@ modules:
                     low_warn_limit: LIEBERT-GP-PDU-MIB::lgpPduAuxMeasHumThrshldUndrWarn
                     warn_limit: LIEBERT-GP-PDU-MIB::lgpPduAuxMeasHumThrshldOvrWarn
                     high_limit: LIEBERT-GP-PDU-MIB::lgpPduAuxMeasHumThrshldOvrAlm
-                -
-                    oid: LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvHumidityTableRel
-                    value: lgpEnvHumiditySetPoint
-                    snmp_flags: ['-OteQUsab', '-Pu']
-                    num_oid: '.1.3.6.1.4.1.476.1.42.3.4.2.2.3.1.6.{{ $index }}'
-                    descr: 'Setpoint for {{ lgpEnvHumidityDescrRel }}'
-                    index: 'lgpEnvHumiditySetPoint.{{ $index }}'
         voltage:
             data:
                 -
@@ -178,14 +164,6 @@ modules:
                     descr: 'Utilization Percent {{ LIEBERT-GP-PDU-MIB::lgpPduRbEntryUsrLabel }}'
                     index: 'lgpPduRbEntryEcAvailBeforeAlarmHundredths.{{ $index }}'
                     divisor: 10
-                -
-                    oid: LIEBERT-GP-ENVIRONMENTAL-MIB::lgpEnvOperationalTimeTable
-                    value: lgpEnvOperationTimeValue
-                    snmp_flags: ['-OteQUsab', '-Pu']
-                    group: 'Operating Time'
-                    num_oid: '.1.3.6.1.4.1.476.1.42.3.4.4.32.1.5.{{ $index }}'
-                    descr: '{{ lgpEnvOperationTimePoint }} - ID {{ lgpEnvOperationTimeSubID }}'
-                    index: '.1.3.6.1.4.1.476.1.42.3.4.4.32.1.1.{{ $index }}'
                 -
                     oid: LIEBERT-GP-POWER-MIB::lgpPwrLineMeasurementTable
                     value: LIEBERT-GP-POWER-MIB::lgpPwrLineMeasurementKFactorCurrent
@@ -454,7 +432,6 @@ modules:
                 -
                     oid: LIEBERT-GP-POWER-MIB::lgpPwrLineMeasurementTable
                     value: LIEBERT-GP-POWER-MIB::lgpPwrLineMeasurementPowerFactor
-                    snmp_flags: ['-OteQUsab', '-Pu']
                     divisor: 100
                     num_oid: '.1.3.6.1.4.1.476.1.42.3.5.2.3.1.14.{{ $index }}'
                     descr: '{{ LIEBERT-GP-POWER-MIB::lgpPwrMeasurementPoint }}.{{ $index }}'
