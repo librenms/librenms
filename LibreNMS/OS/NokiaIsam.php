@@ -271,42 +271,59 @@ class NokiaIsam extends Generic implements Ipv4AddressDiscovery, OspfContext, Tr
             'SFP-MIB::sfpDiagRxPower',
             'SFP-MIB::sfpDiagTxPower',
         ])->throwIfConnectionError()->mapTable(function (array $row, string $slot, int $cage): array {
-            // existing sensor indexes only name the first four xfp cages
-            $cageIndex = $cage >= 257 && $cage <= 260 ? $this->cageName($cage) : $cage;
-            $sensors = [];
-
-            foreach (['Rx' => 7, 'Tx' => 6] as $direction => $column) {
-                $power = self::parseDbm($row["SFP-MIB::sfpDiag{$direction}Power"] ?? '');
-                if ($power === null) {
-                    continue;
-                }
-
-                // only set when the cage has an RSSI profile
-                $thresholds = SnmpQuery::get([
-                    "SFP-MIB::sfpDiagRSSI{$direction}PowerAlmLow.$slot.$cage",
-                    "SFP-MIB::sfpDiagRSSI{$direction}PowerWarnLow.$slot.$cage",
-                    "SFP-MIB::sfpDiagRSSI{$direction}PowerWarnHigh.$slot.$cage",
-                    "SFP-MIB::sfpDiagRSSI{$direction}PowerAlmHigh.$slot.$cage",
-                ]);
-
-                $sensors[] = new Sensor([
-                    'sensor_class' => 'dbm',
-                    'sensor_oid' => ".1.3.6.1.4.1.637.61.1.56.5.1.$column.$slot.$cage",
-                    'sensor_index' => $this->slotName($slot) . "$cageIndex-" . strtolower($direction),
-                    'sensor_type' => 'nokia-isam',
-                    'sensor_descr' => $this->slotName($slot) . ($this->isPositionBased() ? $this->cageName($cage) : $cageIndex) . " $direction Power",
-                    'sensor_limit_low' => self::parseDbm($thresholds->value("SFP-MIB::sfpDiagRSSI{$direction}PowerAlmLow")),
-                    'sensor_limit_low_warn' => self::parseDbm($thresholds->value("SFP-MIB::sfpDiagRSSI{$direction}PowerWarnLow")),
-                    'sensor_limit_warn' => self::parseDbm($thresholds->value("SFP-MIB::sfpDiagRSSI{$direction}PowerWarnHigh")),
-                    'sensor_limit' => self::parseDbm($thresholds->value("SFP-MIB::sfpDiagRSSI{$direction}PowerAlmHigh")),
-                    'sensor_current' => $power,
-                    'entPhysicalIndex' => "$slot$cage",
-                    'group' => 'transceiver',
-                ]);
+            $rxPower = self::parseDbm($row['SFP-MIB::sfpDiagRxPower'] ?? '');
+            $txPower = self::parseDbm($row['SFP-MIB::sfpDiagTxPower'] ?? '');
+            if ($rxPower === null && $txPower === null) {
+                return [];
             }
 
-            return $sensors;
-        })->collapse();
+            // only set when the cage has an RSSI profile
+            $thresholds = SnmpQuery::get([
+                "SFP-MIB::sfpDiagRSSIRxPowerAlmLow.$slot.$cage",
+                "SFP-MIB::sfpDiagRSSIRxPowerWarnLow.$slot.$cage",
+                "SFP-MIB::sfpDiagRSSIRxPowerWarnHigh.$slot.$cage",
+                "SFP-MIB::sfpDiagRSSIRxPowerAlmHigh.$slot.$cage",
+                "SFP-MIB::sfpDiagRSSITxPowerAlmLow.$slot.$cage",
+                "SFP-MIB::sfpDiagRSSITxPowerWarnLow.$slot.$cage",
+                "SFP-MIB::sfpDiagRSSITxPowerWarnHigh.$slot.$cage",
+                "SFP-MIB::sfpDiagRSSITxPowerAlmHigh.$slot.$cage",
+            ]);
+
+            // existing sensor indexes only name the first four xfp cages
+            $index = $this->slotName($slot) . ($cage >= 257 && $cage <= 260 ? $this->cageName($cage) : $cage);
+            $descr = $this->isPositionBased() ? $this->slotName($slot) . $this->cageName($cage) : $index;
+
+            return [
+                new Sensor([
+                    'sensor_class' => 'dbm',
+                    'sensor_oid' => ".1.3.6.1.4.1.637.61.1.56.5.1.7.$slot.$cage",
+                    'sensor_index' => "$index-rx",
+                    'sensor_type' => 'nokia-isam',
+                    'sensor_descr' => "$descr Rx Power",
+                    'sensor_limit_low' => self::parseDbm($thresholds->value('SFP-MIB::sfpDiagRSSIRxPowerAlmLow')),
+                    'sensor_limit_low_warn' => self::parseDbm($thresholds->value('SFP-MIB::sfpDiagRSSIRxPowerWarnLow')),
+                    'sensor_limit_warn' => self::parseDbm($thresholds->value('SFP-MIB::sfpDiagRSSIRxPowerWarnHigh')),
+                    'sensor_limit' => self::parseDbm($thresholds->value('SFP-MIB::sfpDiagRSSIRxPowerAlmHigh')),
+                    'sensor_current' => $rxPower,
+                    'entPhysicalIndex' => "$slot$cage",
+                    'group' => 'transceiver',
+                ]),
+                new Sensor([
+                    'sensor_class' => 'dbm',
+                    'sensor_oid' => ".1.3.6.1.4.1.637.61.1.56.5.1.6.$slot.$cage",
+                    'sensor_index' => "$index-tx",
+                    'sensor_type' => 'nokia-isam',
+                    'sensor_descr' => "$descr Tx Power",
+                    'sensor_limit_low' => self::parseDbm($thresholds->value('SFP-MIB::sfpDiagRSSITxPowerAlmLow')),
+                    'sensor_limit_low_warn' => self::parseDbm($thresholds->value('SFP-MIB::sfpDiagRSSITxPowerWarnLow')),
+                    'sensor_limit_warn' => self::parseDbm($thresholds->value('SFP-MIB::sfpDiagRSSITxPowerWarnHigh')),
+                    'sensor_limit' => self::parseDbm($thresholds->value('SFP-MIB::sfpDiagRSSITxPowerAlmHigh')),
+                    'sensor_current' => $txPower,
+                    'entPhysicalIndex' => "$slot$cage",
+                    'group' => 'transceiver',
+                ]),
+            ];
+        })->collapse()->whereNotNull('sensor_current')->values();
     }
 
     private static function parseDbm(string $power): ?float
