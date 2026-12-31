@@ -1,3 +1,45 @@
 modules:
   os:
     sysDescr_regex: '/Cradlepoint (?<hardware>.*), Firmware Version (?<version>.*)/'
+  sensors:
+    dbm:
+      data:
+        -
+          oid: WIPIPE-MIB::mdmTable
+          value: WIPIPE-MIB::mdmSignalStrength
+          num_oid: '.1.3.6.1.4.1.20992.1.2.2.1.4.{{ $index }}'
+          index: 'mdmSignalStrength.{{ $index }}'
+          descr: 'Signal Strength - {{ WIPIPE-MIB::mdmDescr }} - {{ WIPIPE-MIB::mdmMDN }}'
+          skip_values: 0
+    state:
+      data:
+        -
+          oid: WIPIPE-MIB::mdmTable
+          value: WIPIPE-MIB::mdmStatus
+          num_oid: '.1.3.6.1.4.1.20992.1.2.2.1.5.{{ $index }}'
+          descr: 'mdmStatus - {{ WIPIPE-MIB::mdmDescr }} - {{ WIPIPE-MIB::mdmMDN }}'
+          entPhysicalIndex: '{{ $index }}'
+          skip_values: 0
+          state_name: mdmStatus
+          states:
+            - { value: 1, generic: 0, descr: established }
+            - { value: 2, generic: 0, descr: establishing }
+            - { value: 3, generic: 0, descr: ready }
+            - { value: 4, generic: 2, descr: error }
+            - { value: 5, generic: 2, descr: disconnected }
+            - { value: 6, generic: 1, descr: disconnecting }
+            - { value: 7, generic: 2, descr: suspended }
+            - { value: 8, generic: 3, descr: empty }
+            - { value: 9, generic: 3, descr: notconfigured }
+            - { value: 10, generic: 1, descr: userstopped }
+        -
+          value: WIPIPE-MIB::devFWUpgradeStatus.0
+          num_oid: '.1.3.6.1.4.1.20992.1.1.4.0'
+          descr: 'Firmware Upgrade Status'
+          state_name: devFWUpgradeStatus
+          states:
+            - { value: 1, generic: 0, descr: idle }
+            - { value: 2, generic: 0, descr: upgrading }
+            - { value: 3, generic: 0, descr: uptodate }
+            - { value: 4, generic: 1, descr: updateAvail }
+            - { value: 5, generic: 2, descr: failure }

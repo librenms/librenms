@@ -9,3 +9,26 @@ modules:
       - IBM-GbTOR-G8264-MIB::hardwareSerialNumber.0
       - IBM-GbTOR-G8264T-MIB::hardwareSerialNumber.0
       - ENTITY-MIB::entPhysicalSerialNum.1
+  sensors:
+    temperature:
+      data: # there is no MIB for the Flex System switches
+        -
+          value: '.1.3.6.1.4.1.20301.2.5.1.3.1.22.0'
+          index: '.1.3.6.1.4.1.20301.2.5.1.3.1.22.0'
+          descr: 'Temperature Sensor 1'
+        -
+          value: '.1.3.6.1.4.1.20301.2.5.1.3.1.23.0'
+          index: '.1.3.6.1.4.1.20301.2.5.1.3.1.23.0'
+          descr: 'Temperature Sensor 2'
+        -
+          value: '.1.3.6.1.4.1.20301.2.5.1.3.1.26.0'
+          index: '.1.3.6.1.4.1.20301.2.5.1.3.1.26.0'
+          descr: 'Temperature Sensor 3'
+        -
+          value: '.1.3.6.1.4.1.20301.2.5.1.3.1.27.0'
+          index: '.1.3.6.1.4.1.20301.2.5.1.3.1.27.0'
+          descr: 'Temperature Sensor 4'
+        -
+          value: '.1.3.6.1.4.1.20301.2.5.1.3.1.36.0'
+          index: '.1.3.6.1.4.1.20301.2.5.1.3.1.36.0'
+          descr: 'Temperature Sensor 5'

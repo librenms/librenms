@@ -1,0 +1,9 @@
+modules:
+    sensors:
+        temperature:
+            data:
+                -
+                    value: '.1.3.6.1.4.1.18248.1.1.1.0'
+                    descr: '{{ .1.3.6.1.4.1.18248.1.1.3.0 }}'
+                    index: 1
+                    divisor: 10

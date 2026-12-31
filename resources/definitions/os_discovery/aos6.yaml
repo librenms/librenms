@@ -29,6 +29,16 @@ modules:
         temperature:
             data:
                 -
+                    oid: ALCATEL-IND1-CHASSIS-MIB::chasChassisTable
+                    value: ALCATEL-IND1-CHASSIS-MIB::chasHardwareBoardTemp
+                    num_oid: '.1.3.6.1.4.1.6486.800.1.1.1.3.1.1.3.1.4.{{ $index }}'
+                    descr: "Chassis-{{ $index|replace('569','1')|replace('570','2')|replace('571','3')|replace('572','4')|replace('573','5')|replace('574','6')|replace('575','7')|replace('576','8') }} Temperature"
+                    low_limit: 0
+                    low_warn_limit: 5
+                    warn_limit: ALCATEL-IND1-CHASSIS-MIB::chasTempThreshold
+                    high_limit: ALCATEL-IND1-CHASSIS-MIB::chasDangerTempThreshold
+                    skip_values: 0
+                -
                     oid: ALCATEL-IND1-PORT-MIB::ddmInfoEntry
                     value: ALCATEL-IND1-PORT-MIB::ddmTemperature
                     num_oid: '.1.3.6.1.4.1.6486.800.1.2.1.5.1.1.2.5.1.1.{{ $index }}'
@@ -147,6 +157,17 @@ modules:
 
         state:
             data:
+                -
+                    oid: ALCATEL-IND1-CHASSIS-MIB::alaChasEntPhysFanTable
+                    value: ALCATEL-IND1-CHASSIS-MIB::alaChasEntPhysFanStatus
+                    num_oid: '.1.3.6.1.4.1.6486.800.1.1.1.3.1.1.11.1.2.{{ $index }}'
+                    descr: "Chassis-{{ $subindex0|replace('569','1')|replace('570','2')|replace('571','3')|replace('572','4')|replace('573','5')|replace('574','6')|replace('575','7')|replace('576','8') }} Fan {{ $subindex1 }}"
+                    state_name: alaChasEntPhysFanStatus
+                    states:
+                        - { value: 0, generic: 1, descr: noStatus }
+                        - { value: 1, generic: 1, descr: notRunning }
+                        - { value: 2, generic: 0, descr: running }
+                    skip_values: 0
                 -
                     oid: ALCATEL-IND1-CHASSIS-MIB::chasControlModuleTable
                     value: ALCATEL-IND1-CHASSIS-MIB::chasControlCertifyStatus

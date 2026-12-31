@@ -34,6 +34,7 @@ use JsonSchema\Exception\JsonDecodingException;
 use JsonSchema\Exception\ValidationException;
 use JsonSchema\Validator;
 use LibreNMS\Tests\TestCase;
+use LibreNMS\Util\OsDiscoveryDefinition;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\TestDox;
 use PHPUnit\Framework\ExpectationFailedException;
@@ -82,6 +83,165 @@ final class YamlSchemaTest extends TestCase
         $this->validateYamlFilesAgainstSchema(resource_path('definitions/os_discovery'), resource_path('definitions/schema/discovery_schema.json'));
     }
 
+    public function testScalarSensorDiscoverySchema(): void
+    {
+        $schemaFile = resource_path('definitions/schema/discovery_schema.json');
+        $validator = new Validator;
+
+        $valid = [
+            'modules' => [
+                'sensors' => [
+                    'temperature' => [
+                        'data' => [
+                            [
+                                'value' => 'ACME-MIB::chassisTemp.0',
+                                'num_oid' => '.1.3.6.1.4.1.99999.3.2.0',
+                                'descr' => 'Chassis Temperature',
+                            ],
+                            [
+                                'value' => '.1.3.6.1.4.1.99999.3.3.0',
+                                'descr' => 'Numeric Scalar Temperature',
+                            ],
+                            [
+                                'value' => '.1.3.6.1.4.1.99999.3.4.1',
+                                'num_oid' => '.1.3.6.1.4.1.99999.3.4.1',
+                                'descr' => 'Numeric Scalar With Explicit Num Oid',
+                            ],
+                        ],
+                    ],
+                    'state' => [
+                        'data' => [
+                            [
+                                'value' => 'ACME-MIB::psuStatus.0',
+                                'num_oid' => '.1.3.6.1.4.1.99999.4.1.0',
+                                'descr' => 'PSU Status',
+                                'state_name' => 'psuStatus',
+                                'states' => [
+                                    ['value' => 1, 'descr' => 'ok', 'generic' => 0],
+                                ],
+                            ],
+                            [
+                                'value' => '.1.3.6.1.4.1.99999.4.2.0',
+                                'descr' => 'Numeric PSU Status',
+                                'state_name' => 'numericPsuStatus',
+                                'states' => [
+                                    ['value' => 1, 'descr' => 'ok', 'generic' => 0],
+                                ],
+                            ],
+                        ],
+                    ],
+                ],
+            ],
+        ];
+
+        $this->assertNull($this->validateDataAgainstSchema($valid, 'valid-scalar-sensors', $schemaFile, $validator));
+
+        $invalidCases = [
+            'textual scalar missing instance suffix' => [
+                'value' => 'ACME-MIB::chassisTemp',
+                'num_oid' => '.1.3.6.1.4.1.99999.3.2.0',
+                'descr' => 'Chassis Temperature',
+            ],
+            'textual scalar with string instance suffix' => [
+                'value' => 'ACME-MIB::chassisTemp."cpu"',
+                'num_oid' => '.1.3.6.1.4.1.99999.3.2.3.99.112.117',
+                'descr' => 'Chassis Temperature',
+            ],
+            'textual scalar missing num_oid' => [
+                'value' => 'ACME-MIB::chassisTemp.0',
+                'descr' => 'Chassis Temperature',
+            ],
+            'missing both oid and value' => [
+                'num_oid' => '.1.3.6.1.4.1.99999.3.2.0',
+                'descr' => 'Missing Oid',
+            ],
+            'table sensor with fixed num_oid instead of index template' => [
+                'oid' => 'ACME-MIB::tempTable',
+                'num_oid' => '.1.3.6.1.4.1.99999.3.2.0',
+                'descr' => 'Table Temp',
+            ],
+        ];
+
+        foreach ($invalidCases as $label => $item) {
+            $data = ['modules' => ['sensors' => ['temperature' => ['data' => [$item]]]]];
+            $this->assertNotNull(
+                $this->validateDataAgainstSchema($data, $label, $schemaFile, $validator),
+                "Expected schema validation to reject: $label"
+            );
+        }
+    }
+
+    #[TestDox('Shared discovery fragments conform to schema and do not nest includes')]
+    public function testSharedDiscoveryFragmentsSchema(): void
+    {
+        $schemaFile = resource_path('definitions/schema/discovery_schema.json');
+        $validator = new Validator;
+        $errors = [];
+
+        foreach (OsDiscoveryDefinition::listSharedFragments() as $name => $file) {
+            if (! OsDiscoveryDefinition::isValidFragmentName($name)) {
+                $errors[] = "Shared discovery fragment '$name' has an invalid name";
+            }
+
+            $error = $this->validateFileAgainstSchema($file, $schemaFile, $validator);
+            if ($error) {
+                $errors[] = $error;
+                continue;
+            }
+
+            $parsed = Yaml::parseFile($file);
+            if (isset($parsed['include'])) {
+                $errors[] = "Shared discovery fragment '$name' must not contain nested 'include' entries";
+            }
+            if (! isset($parsed['modules'])) {
+                $errors[] = "Shared discovery fragment '$name' must define 'modules'";
+            }
+        }
+
+        $this->assertEmpty($errors, implode("\n", $errors));
+    }
+
+    #[TestDox('OS discovery includes reference existing fragments and merge to valid schema')]
+    public function testDiscoveryIncludesResolveToValidSchema(): void
+    {
+        $schemaFile = resource_path('definitions/schema/discovery_schema.json');
+        $validator = new Validator;
+        $errors = [];
+
+        foreach ($this->listFiles(resource_path('definitions/os_discovery/*.yaml')) as $filename => $file) {
+            if (! str_contains((string) file_get_contents($file), 'include')) {
+                continue;
+            }
+
+            $os = substr((string) $filename, 0, -5);
+            $includes = OsDiscoveryDefinition::includes($os);
+            if ($includes === []) {
+                continue;
+            }
+
+            $missing = false;
+            foreach ($includes as $fragment) {
+                $fragmentFile = OsDiscoveryDefinition::fragmentPath($fragment);
+                if ($fragmentFile === null || ! is_file($fragmentFile)) {
+                    $errors[] = "OS discovery '$os' includes '$fragment', which does not exist in os_discovery/shared/";
+                    $missing = true;
+                }
+            }
+
+            if ($missing) {
+                continue;
+            }
+
+            $resolved = OsDiscoveryDefinition::load($os);
+            $error = $this->validateDataAgainstSchema($resolved, "$filename (resolved)", $schemaFile, $validator);
+            if ($error) {
+                $errors[] = $error;
+            }
+        }
+
+        $this->assertEmpty($errors, implode("\n", $errors));
+    }
+
     private function validateYamlFilesAgainstSchema(string $dir, string $schema_file): void
     {
         $errors = [];
@@ -120,7 +280,6 @@ final class YamlSchemaTest extends TestCase
      */
     private function validateFileAgainstSchema(string $filePath, string $schema_file, Validator $validator): ?string
     {
-        $schema = (object) ['$ref' => 'file://' . $schema_file];
         $filename = basename($filePath);
 
         try {
@@ -130,6 +289,13 @@ final class YamlSchemaTest extends TestCase
         } catch (ParseException $parseException) {
             throw new ExpectationFailedException("$filePath Could not be parsed", null, $parseException);
         }
+
+        return $this->validateDataAgainstSchema($data, $filename, $schema_file, $validator);
+    }
+
+    private function validateDataAgainstSchema(mixed $data, string $label, string $schema_file, Validator $validator): ?string
+    {
+        $schema = (object) ['$ref' => 'file://' . $schema_file];
 
         try {
             $validator->validate(
@@ -144,14 +310,14 @@ final class YamlSchemaTest extends TestCase
                 $error = 'Discovery must contain an identifier sysObjectID or sysDescr';
             }
 
-            return "$filename failed to validate against $schema_file\n\n$error";
+            return "$label failed to validate against $schema_file\n\n$error";
         }
 
         if (! $validator->isValid()) {
             $errors = collect($validator->getErrors())
                 ->reduce(fn ($out, $error): string => sprintf("%s[%s] %s\n", $out, $error['property'], $error['message']), '');
 
-            return "$filename failed to validate against $schema_file\n\n$errors";
+            return "$label failed to validate against $schema_file\n\n$errors";
         }
 
         return null;

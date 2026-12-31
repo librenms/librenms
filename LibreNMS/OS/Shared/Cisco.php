@@ -67,13 +67,16 @@ use LibreNMS\Interfaces\Discovery\StpInstanceDiscovery;
 use LibreNMS\Interfaces\Discovery\TransceiverDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanPortDiscovery;
+use LibreNMS\Interfaces\Discovery\VpnTunnelDiscovery;
 use LibreNMS\Interfaces\Polling\MacAccountingPolling;
 use LibreNMS\Interfaces\Polling\NacPolling;
 use LibreNMS\Interfaces\Polling\QosPolling;
 use LibreNMS\Interfaces\Polling\SlaPolling;
+use LibreNMS\Interfaces\Polling\VpnTunnelPolling;
 use LibreNMS\OS;
 use LibreNMS\OS\Traits\CiscoCdpMib;
 use LibreNMS\OS\Traits\CiscoEntitySensorMib;
+use LibreNMS\OS\Traits\CiscoVpnTunnels;
 use LibreNMS\OS\Traits\YamlOSDiscovery;
 use LibreNMS\Ports\IfMibParser;
 use LibreNMS\RRD\RrdDefinition;
@@ -100,10 +103,13 @@ class Cisco extends OS implements
     StorageDiscovery,
     TransceiverDiscovery,
     VlanDiscovery,
-    VlanPortDiscovery
+    VlanPortDiscovery,
+    VpnTunnelDiscovery,
+    VpnTunnelPolling
 {
     use CiscoCdpMib;
     use CiscoEntitySensorMib;
+    use CiscoVpnTunnels;
     use YamlOSDiscovery {
         YamlOSDiscovery::discoverOS as discoverYamlOS;
     }
@@ -778,7 +784,7 @@ class Cisco extends OS implements
             }
         } else {
             // fetch data via snmp
-            $snmpData = SnmpQuery::cache()->hideMib()->mibs(['CISCO-ENTITY-VENDORTYPE-OID-MIB'])->walk('ENTITY-MIB::entPhysicalTable')->table(1);
+            $snmpData = SnmpQuery::hideMib()->mibs(['CISCO-ENTITY-VENDORTYPE-OID-MIB'])->walk('ENTITY-MIB::entPhysicalTable')->table(1);
             if (empty($snmpData)) {
                 return new Collection;
             }
@@ -1117,8 +1123,8 @@ class Cisco extends OS implements
 
         foreach (SnmpQuery::walk('CISCO-VTP-MIB::vtpVlanState')->table(2) as $vtpVlans) {
             foreach ($vtpVlans as $vlan => $data) {
-                // only operational VLANs, 1002-1005 are reserved for fddi and token ring
-                if (($data['CISCO-VTP-MIB::vtpVlanState'] ?? null) != 1 || ($vlan >= 1002 && $vlan <= 1005) || in_array($vlan, $ignore_vlans)) {
+                // only operational VLANs, reserved VLANs are set per OS in ignore_vlans
+                if (($data['CISCO-VTP-MIB::vtpVlanState'] ?? null) != 1 || in_array($vlan, $ignore_vlans)) {
                     continue;
                 }
 

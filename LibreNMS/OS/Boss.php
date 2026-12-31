@@ -31,8 +31,11 @@ namespace LibreNMS\OS;
 use App\Facades\PortCache;
 use App\Models\Device;
 use App\Models\PortVlan;
+use App\Models\Sensor;
 use App\Models\Vlan;
 use Illuminate\Support\Collection;
+use LibreNMS\Discovery\DiscoversSensors;
+use LibreNMS\Enum\SensorType;
 use LibreNMS\Interfaces\Discovery\OSDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanPortDiscovery;
@@ -134,5 +137,57 @@ class Boss extends OS implements OSDiscovery, VlanDiscovery, VlanPortDiscovery
         }
 
         return $ports;
+    }
+
+    /**
+     * States of the power supplies, temperature sensors and fans of each unit of the stack
+     *
+     * @return Collection<int, Sensor>
+     */
+    #[DiscoversSensors('chassis-components', SensorType::State)]
+    protected function discoverChassisComponentSensors(): Collection
+    {
+        $sensors = new Collection;
+        $powerSupplies = [];
+        $components = SnmpQuery::walk('S5-CHASSIS-MIB::s5ChasComOperState')->throwIfConnectionError()->valuesByIndex();
+        SnmpQuery::walk('S5-CHASSIS-MIB::s5ChasComDescr')->valuesByIndex($components);
+
+        foreach ($components as $index => $component) {
+            [$group, $position] = explode('.', $index);
+            if (! in_array($group, ['4', '5', '6'])) {
+                continue;
+            }
+
+            $unit = intdiv((int) $position, 10);
+            $descr = $component['S5-CHASSIS-MIB::s5ChasComDescr'] ?? '';
+            if ($group === '4') {
+                $powerSupplies[$unit] = ($powerSupplies[$unit] ?? 0) + 1;
+                $descr = "Power Supply $powerSupplies[$unit]";
+            }
+
+            $sensors->push(new Sensor([
+                'sensor_class' => 'state',
+                'sensor_oid' => ".1.3.6.1.4.1.45.1.6.3.3.1.1.10.$index",
+                'sensor_index' => "s5ChasComOperState.$index",
+                'sensor_type' => 's5ChasComOperState',
+                'sensor_descr' => "BOSS Unit $unit: $descr",
+                'sensor_current' => $component['S5-CHASSIS-MIB::s5ChasComOperState'] ?? null,
+            ])->withStates([
+                ['value' => 1, 'generic' => 3, 'descr' => 'other'],
+                ['value' => 2, 'generic' => 3, 'descr' => 'notAvail'],
+                ['value' => 3, 'generic' => 3, 'descr' => 'removed'],
+                ['value' => 4, 'generic' => 3, 'descr' => 'disabled'],
+                ['value' => 5, 'generic' => 0, 'descr' => 'normal'],
+                ['value' => 6, 'generic' => 1, 'descr' => 'resetInProg'],
+                ['value' => 7, 'generic' => 1, 'descr' => 'testing'],
+                ['value' => 8, 'generic' => 1, 'descr' => 'warning'],
+                ['value' => 9, 'generic' => 1, 'descr' => 'nonFatalErr'],
+                ['value' => 10, 'generic' => 2, 'descr' => 'fatalErr'],
+                ['value' => 11, 'generic' => 3, 'descr' => 'notConfig'],
+                ['value' => 12, 'generic' => 3, 'descr' => 'obsoleted'],
+            ]));
+        }
+
+        return $sensors;
     }
 }

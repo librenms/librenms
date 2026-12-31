@@ -870,6 +870,9 @@ return [
             'vminfo' => [
                 'description' => 'Hypervisor VM Info',
             ],
+            'vpn-tunnels' => [
+                'description' => 'VPN Tunnels',
+            ],
             'vrf' => [
                 'description' => 'VRF',
             ],
@@ -1838,9 +1841,6 @@ return [
             'mac-accounting' => [
                 'description' => 'Cisco MAC Accounting',
             ],
-            'cipsec-tunnels' => [
-                'description' => 'Cipsec Tunnels',
-            ],
             'cisco-ace-loadbalancer' => [
                 'description' => 'Cisco ACE Loadbalancer',
             ],
@@ -1885,6 +1885,10 @@ return [
             ],
             'vminfo' => [
                 'description' => 'Hypervisor VM Info',
+            ],
+            'vpn-tunnels' => [
+                'description' => 'VPN Tunnels',
+                'help' => 'Status and traffic of VPN tunnels',
             ],
             'vrf' => [
                 'description' => 'VRF',
@@ -2569,6 +2573,10 @@ return [
         'uptime_warning' => [
             'description' => 'Show Device as warning if Uptime below (seconds)',
             'help' => 'Shows a device as a warning if the uptime is below this value. The custom map status also uses this setting. 0 disables the warning. The default is 24h.',
+        ],
+        'vpn_tunnels_purge' => [
+            'description' => 'Removed VPN tunnels older than',
+            'help' => 'Tunnels a device no longer has are kept for this many days. 0 keeps them.',
         ],
         'web_mouseover' => [
             'description' => 'Enable mouseover',

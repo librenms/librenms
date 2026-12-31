@@ -3,185 +3,184 @@ modules:
         voltage:
             data:
                 -
-                    oid: EXELTECH-XFERSW::batV
-                    num_oid: '.1.3.6.1.4.1.30320.1.0.0.1.{{ $index }}'
+                    value: EXELTECH-XFERSW::batV.0
+                    num_oid: '.1.3.6.1.4.1.30320.1.0.0.1.0'
                     descr: "Battery Voltage"
-                    index: batV.{{ $index }}
+                    index: batV.0
                     divisor: 10
                 -
-                    oid: EXELTECH-XFERSW::aBusV
-                    num_oid: '.1.3.6.1.4.1.30320.1.0.0.3.{{ $index }}'
+                    value: EXELTECH-XFERSW::aBusV.0
+                    num_oid: '.1.3.6.1.4.1.30320.1.0.0.3.0'
                     descr: "A Bus Voltage"
-                    index: aBusV.{{ $index }}
+                    index: aBusV.0
                     divisor: 10
                 -
-                    oid: EXELTECH-XFERSW::bBusV
-                    num_oid: '.1.3.6.1.4.1.30320.1.0.0.4.{{ $index }}'
+                    value: EXELTECH-XFERSW::bBusV.0
+                    num_oid: '.1.3.6.1.4.1.30320.1.0.0.4.0'
                     descr: "B Bus Voltage"
-                    index: bBusV.{{ $index }}
+                    index: bBusV.0
                     divisor: 10
                 -
-                    oid: EXELTECH-XFERSW::voltage1a
-                    num_oid: '.1.3.6.1.4.1.30320.1.0.1.1.{{ $index }}'
+                    value: EXELTECH-XFERSW::voltage1a.0
+                    num_oid: '.1.3.6.1.4.1.30320.1.0.1.1.0'
                     descr: "Source 1a Voltage"
-                    index: voltage1a.{{ $index }}
+                    index: voltage1a.0
                     divisor: 10
                 -
-                    oid: EXELTECH-XFERSW::voltage1b
-                    num_oid: '.1.3.6.1.4.1.30320.1.0.1.4.{{ $index }}'
+                    value: EXELTECH-XFERSW::voltage1b.0
+                    num_oid: '.1.3.6.1.4.1.30320.1.0.1.4.0'
                     descr: "Source 1b Voltage"
-                    index: voltage1b.{{ $index }}
+                    index: voltage1b.0
                     divisor: 10
                 -
-                    oid: EXELTECH-XFERSW::ACVOut1
-                    num_oid: '.1.3.6.1.4.1.30320.1.0.1.7.{{ $index }}'
+                    value: EXELTECH-XFERSW::ACVOut1.0
+                    num_oid: '.1.3.6.1.4.1.30320.1.0.1.7.0'
                     descr: "Source 1 Output Voltage"
-                    index: ACVOut1.{{ $index }}
+                    index: ACVOut1.0
                     divisor: 10
                 -
-                    oid: EXELTECH-XFERSW::voltage2a
-                    num_oid: '.1.3.6.1.4.1.30320.1.0.2.1.{{ $index }}'
+                    value: EXELTECH-XFERSW::voltage2a.0
+                    num_oid: '.1.3.6.1.4.1.30320.1.0.2.1.0'
                     descr: "Source 2a Voltage"
-                    index: voltage2a.{{ $index }}
+                    index: voltage2a.0
                     divisor: 10
                 -
-                    oid: EXELTECH-XFERSW::voltage2b
-                    num_oid: '.1.3.6.1.4.1.30320.1.0.2.4.{{ $index }}'
+                    value: EXELTECH-XFERSW::voltage2b.0
+                    num_oid: '.1.3.6.1.4.1.30320.1.0.2.4.0'
                     descr: "Source 2b Voltage"
-                    index: voltage2b.{{ $index }}
+                    index: voltage2b.0
                     divisor: 10
                 -
-                    oid: EXELTECH-XFERSW::ACVOut2
-                    num_oid: '.1.3.6.1.4.1.30320.1.0.2.7.{{ $index }}'
+                    value: EXELTECH-XFERSW::ACVOut2.0
+                    num_oid: '.1.3.6.1.4.1.30320.1.0.2.7.0'
                     descr: "Source 2 Output Voltage"
-                    index: ACVOut2.{{ $index }}
+                    index: ACVOut2.0
                     divisor: 10
                 -
-                    oid: EXELTECH-XFERSW::voltage3a
-                    num_oid: '.1.3.6.1.4.1.30320.1.0.3.1.{{ $index }}'
+                    value: EXELTECH-XFERSW::voltage3a.0
+                    num_oid: '.1.3.6.1.4.1.30320.1.0.3.1.0'
                     descr: "Source 3a Voltage"
-                    index: voltage3a.{{ $index }}
+                    index: voltage3a.0
                     divisor: 10
                 -
-                    oid: EXELTECH-XFERSW::voltage3b
-                    num_oid: '.1.3.6.1.4.1.30320.1.0.3.4.{{ $index }}'
+                    value: EXELTECH-XFERSW::voltage3b.0
+                    num_oid: '.1.3.6.1.4.1.30320.1.0.3.4.0'
                     descr: "Source 3b Voltage"
-                    index: voltage3b.{{ $index }}
+                    index: voltage3b.0
                     divisor: 10
                 -
-                    oid: EXELTECH-XFERSW::ACVOut3
-                    num_oid: '.1.3.6.1.4.1.30320.1.0.3.7.{{ $index }}'
+                    value: EXELTECH-XFERSW::ACVOut3.0
+                    num_oid: '.1.3.6.1.4.1.30320.1.0.3.7.0'
                     descr: "Source 3 Output Voltage"
-                    index: ACVOut3.{{ $index }}
+                    index: ACVOut3.0
                     divisor: 10
         current:
             data:
                 -
-                    oid: EXELTECH-XFERSW::batI
-                    num_oid: '.1.3.6.1.4.1.30320.1.0.0.2.{{ $index }}'
+                    value: EXELTECH-XFERSW::batI.0
+                    num_oid: '.1.3.6.1.4.1.30320.1.0.0.2.0'
                     descr: "Battery Current"
-                    index: batI.{{ $index }}
+                    index: batI.0
                     divisor: 10
                 -
-                    oid: EXELTECH-XFERSW::current1a
-                    num_oid: '.1.3.6.1.4.1.30320.1.0.1.2.{{ $index }}'
+                    value: EXELTECH-XFERSW::current1a.0
+                    num_oid: '.1.3.6.1.4.1.30320.1.0.1.2.0'
                     descr: "Source 1a Current"
-                    index: current1a.{{ $index }}
+                    index: current1a.0
                     divisor: 10
                 -
-                    oid: EXELTECH-XFERSW::current1b
-                    num_oid: '.1.3.6.1.4.1.30320.1.0.1.5.{{ $index }}'
+                    value: EXELTECH-XFERSW::current1b.0
+                    num_oid: '.1.3.6.1.4.1.30320.1.0.1.5.0'
                     descr: "Source 1b Current"
-                    index: current1b.{{ $index }}
+                    index: current1b.0
                     divisor: 10
                 -
-                    oid: EXELTECH-XFERSW::current2a
-                    num_oid: '.1.3.6.1.4.1.30320.1.0.2.2.{{ $index }}'
+                    value: EXELTECH-XFERSW::current2a.0
+                    num_oid: '.1.3.6.1.4.1.30320.1.0.2.2.0'
                     descr: "Source 2a Current"
-                    index: current2a.{{ $index }}
+                    index: current2a.0
                     divisor: 10
                 -
-                    oid: EXELTECH-XFERSW::current2b
-                    num_oid: '.1.3.6.1.4.1.30320.1.0.2.5.{{ $index }}'
+                    value: EXELTECH-XFERSW::current2b.0
+                    num_oid: '.1.3.6.1.4.1.30320.1.0.2.5.0'
                     descr: "Source 2b Current"
-                    index: current2b.{{ $index }}
+                    index: current2b.0
                     divisor: 10
                 -
-                    oid: EXELTECH-XFERSW::current3a
-                    num_oid: '.1.3.6.1.4.1.30320.1.0.3.2.{{ $index }}'
+                    value: EXELTECH-XFERSW::current3a.0
+                    num_oid: '.1.3.6.1.4.1.30320.1.0.3.2.0'
                     descr: "Source 3a Current"
-                    index: current3a.{{ $index }}
+                    index: current3a.0
                     divisor: 10
                 -
-                    oid: EXELTECH-XFERSW::current3b
-                    num_oid: '.1.3.6.1.4.1.30320.1.0.3.5.{{ $index }}'
+                    value: EXELTECH-XFERSW::current3b.0
+                    num_oid: '.1.3.6.1.4.1.30320.1.0.3.5.0'
                     descr: "Source 3b Current"
-                    index: current3b.{{ $index }}
+                    index: current3b.0
                     divisor: 10
         frequency:
             data:
                 -
-                    oid: EXELTECH-XFERSW::freq1a
-                    num_oid: '.1.3.6.1.4.1.30320.1.0.1.3.{{ $index }}'
+                    value: EXELTECH-XFERSW::freq1a.0
+                    num_oid: '.1.3.6.1.4.1.30320.1.0.1.3.0'
                     descr: "Source 1a Frequency"
-                    index: freq1a.{{ $index }}
+                    index: freq1a.0
                     divisor: 10
                 -
-                    oid: EXELTECH-XFERSW::freq1b
-                    num_oid: '.1.3.6.1.4.1.30320.1.0.1.6.{{ $index }}'
+                    value: EXELTECH-XFERSW::freq1b.0
+                    num_oid: '.1.3.6.1.4.1.30320.1.0.1.6.0'
                     descr: "Source 1b Frequency"
-                    index: freq1b.{{ $index }}
+                    index: freq1b.0
                     divisor: 10
                 -
-                    oid: EXELTECH-XFERSW::freq2a
-                    num_oid: '.1.3.6.1.4.1.30320.1.0.2.3.{{ $index }}'
+                    value: EXELTECH-XFERSW::freq2a.0
+                    num_oid: '.1.3.6.1.4.1.30320.1.0.2.3.0'
                     descr: "Source 2a Frequency"
-                    index: freq2a.{{ $index }}
+                    index: freq2a.0
                     divisor: 10
                 -
-                    oid: EXELTECH-XFERSW::freq2b
-                    num_oid: '.1.3.6.1.4.1.30320.1.0.2.6.{{ $index }}'
+                    value: EXELTECH-XFERSW::freq2b.0
+                    num_oid: '.1.3.6.1.4.1.30320.1.0.2.6.0'
                     descr: "Source 2b Frequency"
-                    index: freq2b.{{ $index }}
+                    index: freq2b.0
                     divisor: 10
                 -
-                    oid: EXELTECH-XFERSW::freq3a
-                    num_oid: '.1.3.6.1.4.1.30320.1.0.3.3.{{ $index }}'
+                    value: EXELTECH-XFERSW::freq3a.0
+                    num_oid: '.1.3.6.1.4.1.30320.1.0.3.3.0'
                     descr: "Source 3a Frequency"
-                    index: freq3a.{{ $index }}
+                    index: freq3a.0
                     divisor: 10
                 -
-                    oid: EXELTECH-XFERSW::freq3b
-                    num_oid: '.1.3.6.1.4.1.30320.1.0.3.6.{{ $index }}'
+                    value: EXELTECH-XFERSW::freq3b.0
+                    num_oid: '.1.3.6.1.4.1.30320.1.0.3.6.0'
                     descr: "Source 3b Frequency"
-                    index: freq3b.{{ $index }}
+                    index: freq3b.0
                     divisor: 10
         temperature:
             data:
                 -
-                    oid: EXELTECH-XFERSW::SCRTemp1
-                    num_oid: '.1.3.6.1.4.1.30320.1.0.1.8.{{ $index }}'
+                    value: EXELTECH-XFERSW::SCRTemp1.0
+                    num_oid: '.1.3.6.1.4.1.30320.1.0.1.8.0'
                     descr: "Source 1 SCR Temperature"
-                    index: SCRTemp1.{{ $index }}
+                    index: SCRTemp1.0
                 -
-                    oid: EXELTECH-XFERSW::SCRTemp2
-                    num_oid: '.1.3.6.1.4.1.30320.1.0.2.8.{{ $index }}'
+                    value: EXELTECH-XFERSW::SCRTemp2.0
+                    num_oid: '.1.3.6.1.4.1.30320.1.0.2.8.0'
                     descr: "Source 2 SCR Temperature"
-                    index: SCRTemp2.{{ $index }}
+                    index: SCRTemp2.0
                 -
-                    oid: EXELTECH-XFERSW::SCRTemp3
-                    num_oid: '.1.3.6.1.4.1.30320.1.0.3.8.{{ $index }}'
+                    value: EXELTECH-XFERSW::SCRTemp3.0
+                    num_oid: '.1.3.6.1.4.1.30320.1.0.3.8.0'
                     descr: "Source 3 SCR Temperature"
-                    index: SCRTemp3.{{ $index }}
+                    index: SCRTemp3.0
         state:
             data:
                 -
-                    oid: EXELTECH-XFERSW::source1Alarms
-                    value: EXELTECH-XFERSW::source1Alarms
+                    value: EXELTECH-XFERSW::source1Alarms.0
                     state_name: source1Alarms
-                    num_oid: '.1.3.6.1.4.1.30320.1.0.4.1.{{ $index }}'
+                    num_oid: '.1.3.6.1.4.1.30320.1.0.4.1.0'
                     descr: "Source 1 Alarms"
-                    index: source1Alarms.{{ $index }}
+                    index: source1Alarms.0
                     states:
                         - { descr: 'OK', value: 0, generic: 0 }
                         - { descr: 'Power Module Overtemp', value: 1, generic: 2 }
@@ -196,12 +195,11 @@ modules:
                         - { descr: 'Both sources are dead', value: 1024, generic: 2 }
                         - { descr: 'Fan Failed or Hot Temperature', value: 2048, generic: 2 }
                 -
-                    oid: EXELTECH-XFERSW::source2Alarms
-                    value: EXELTECH-XFERSW::source2Alarms
+                    value: EXELTECH-XFERSW::source2Alarms.0
                     state_name: source2Alarms
-                    num_oid: '.1.3.6.1.4.1.30320.1.0.4.2.{{ $index }}'
+                    num_oid: '.1.3.6.1.4.1.30320.1.0.4.2.0'
                     descr: "Source 2 Alarms"
-                    index: source2Alarms.{{ $index }}
+                    index: source2Alarms.0
                     states:
                         - { descr: 'OK', value: 0, generic: 0 }
                         - { descr: 'Power Module Overtemp', value: 1, generic: 2 }
@@ -216,12 +214,11 @@ modules:
                         - { descr: 'Both sources are dead', value: 1024, generic: 2 }
                         - { descr: 'Fan Failed or Hot Temperature', value: 2048, generic: 2 }
                 -
-                    oid: EXELTECH-XFERSW::source3Alarms
-                    value: EXELTECH-XFERSW::source3Alarms
+                    value: EXELTECH-XFERSW::source3Alarms.0
                     state_name: source3Alarms
-                    num_oid: '.1.3.6.1.4.1.30320.1.0.4.3.{{ $index }}'
+                    num_oid: '.1.3.6.1.4.1.30320.1.0.4.3.0'
                     descr: "Source 3 Alarms"
-                    index: source3Alarms.{{ $index }}
+                    index: source3Alarms.0
                     states:
                         - { descr: 'OK', value: 0, generic: 0 }
                         - { descr: 'Power Module Overtemp', value: 1, generic: 2 }
@@ -236,22 +233,20 @@ modules:
                         - { descr: 'Both sources are dead', value: 1024, generic: 2 }
                         - { descr: 'Fan Failed or Hot Temperature', value: 2048, generic: 2 }
                 -
-                    oid: EXELTECH-XFERSW::MinorAlarm
-                    value: EXELTECH-XFERSW::MinorAlarm
+                    value: EXELTECH-XFERSW::MinorAlarm.0
                     state_name: MinorAlarm
-                    num_oid: '.1.3.6.1.4.1.30320.1.0.4.4.{{ $index }}'
+                    num_oid: '.1.3.6.1.4.1.30320.1.0.4.4.0'
                     descr: "Minor Alarm"
-                    index: MinorAlarm.{{ $index }}
+                    index: MinorAlarm.0
                     states:
                         - { descr: 'OK', value: 0, generic: 0 }
                         - { descr: 'Alarm', value: 1, generic: 1 }
                 -
-                    oid: EXELTECH-XFERSW::MajorAlarm
-                    value: EXELTECH-XFERSW::MajorAlarm
+                    value: EXELTECH-XFERSW::MajorAlarm.0
                     state_name: MajorAlarm
-                    num_oid: '.1.3.6.1.4.1.30320.1.0.4.5.{{ $index }}'
+                    num_oid: '.1.3.6.1.4.1.30320.1.0.4.5.0'
                     descr: "Major Alarm"
-                    index: MajorAlarm.{{ $index }}
+                    index: MajorAlarm.0
                     states:
                         - { descr: 'OK', value: 0, generic: 0 }
                         - { descr: 'Alarm', value: 1, generic: 2 }

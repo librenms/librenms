@@ -4,6 +4,30 @@ modules:
         version: RS-XX8000-COMMON-MIB::versionNumberSW.0
         sysDescr_regex: "/(?<hardware>.*)/"
     sensors:
+        frequency:
+            data:
+                -
+                    oid: RS-XX8000-DVB-TX-MIB::cmdExcFrequency
+                    value: RS-XX8000-DVB-TX-MIB::cmdExcFrequency
+                    descr: Frequency
+                    num_oid: '.1.3.6.1.4.1.2566.127.1.2.167.4.1.1.1.64.{{ $index }}'
+                    index: cmdExcFrequency.a
+                    skip_values: # exciter b present
+                        -
+                            oid: RS-XX8000-DVB-TX-MIB::cmdExcFrequency.2
+                            op: exists
+                            value: true
+                -
+                    oid: RS-XX8000-DVB-TX-MIB::cmdExcFrequency
+                    value: RS-XX8000-DVB-TX-MIB::cmdExcFrequency
+                    descr: 'Frequency {{ $index|replace("1", "a")|replace("2", "b") }}'
+                    num_oid: '.1.3.6.1.4.1.2566.127.1.2.167.4.1.1.1.64.{{ $index }}'
+                    index: 'cmdExcFrequency.{{ $index|replace("1", "a")|replace("2", "b") }}'
+                    skip_values: # only exciter a present
+                        -
+                            oid: RS-XX8000-DVB-TX-MIB::cmdExcFrequency.2
+                            op: exists
+                            value: false
         power:
             data:
                 -
