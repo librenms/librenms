@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * EntityPhysicalDiscovery.php
  *
@@ -27,14 +29,16 @@
 namespace LibreNMS\Interfaces\Discovery;
 
 use Illuminate\Support\Collection;
+use LibreNMS\Exceptions\SnmpConnectionException;
 
 interface EntityPhysicalDiscovery
 {
     /**
-     * Discover a Collection of IsIsAdjacency models.
-     * Will be keyed by ifIndex
+     * Discover the inventory of the device, entries that are not returned are removed.
      *
-     * @return \Illuminate\Support\Collection<\App\Models\EntPhysical>
+     * @return Collection<\App\Models\EntPhysical>
+     *
+     * @throws SnmpConnectionException when the device did not answer, the discovered inventory is kept
      */
     public function discoverEntityPhysical(): Collection;
 }

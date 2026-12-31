@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\View;
 
 use App\Models\Device;
@@ -33,7 +35,7 @@ final class EditTabsTest extends TestCase
         Mempool::factory()->for($device)->create();
         Storage::factory()->for($device)->create();
 
-        $tabs = (new EditTabs($device))->tabs;
+        $tabs = new EditTabs($device)->tabs;
 
         $this->assertArrayHasKey('mempools', $tabs);
         $this->assertArrayHasKey('storage', $tabs);
@@ -43,13 +45,13 @@ final class EditTabsTest extends TestCase
 
     public function testApplicationsTabNeedsSnmp(): void
     {
-        $this->assertArrayHasKey('apps', (new EditTabs($this->deviceWithMethods(PollingMethodType::Snmp)))->tabs);
-        $this->assertArrayNotHasKey('apps', (new EditTabs($this->deviceWithMethods(PollingMethodType::UnixAgent)))->tabs);
+        $this->assertArrayHasKey('apps', new EditTabs($this->deviceWithMethods(PollingMethodType::Snmp))->tabs);
+        $this->assertArrayNotHasKey('apps', new EditTabs($this->deviceWithMethods(PollingMethodType::UnixAgent))->tabs);
     }
 
     public function testModulesTabIsAlwaysShown(): void
     {
-        $tabs = (new EditTabs($this->deviceWithMethods()))->tabs;
+        $tabs = new EditTabs($this->deviceWithMethods())->tabs;
 
         $this->assertArrayHasKey('modules', $tabs);
         foreach (['ports', 'apps', 'storage', 'processors', 'mempools'] as $tab) {
@@ -57,7 +59,7 @@ final class EditTabsTest extends TestCase
         }
     }
 
-    public function testLegacyEditPageUsesTabs(): void
+    public function testEditPageUsesTabs(): void
     {
         Role::findOrCreate('admin');
         $admin = User::factory()->create(['enabled' => 1]);
@@ -66,11 +68,11 @@ final class EditTabsTest extends TestCase
         Mempool::factory()->for($device)->create();
 
         $response = $this->actingAs($admin)
-            ->get("/device/device=$device->device_id/tab=edit/section=alert-rules/")
+            ->get(route('device.edit.alert-rules', $device))
             ->assertOk()
             ->assertSee(route('device.edit.mempools', $device), false)
             ->assertDontSee(route('device.edit.storage', $device), false);
 
-        $this->assertMatchesRegularExpression('#<span class="pagemenu-selected">\s*<a href="[^"]*section=alert-rules"#', (string) $response->getContent());
+        $this->assertMatchesRegularExpression('#<span class="pagemenu-selected">\s*<a href="' . preg_quote(route('device.edit.alert-rules', $device), '#') . '"#', (string) $response->getContent());
     }
 }

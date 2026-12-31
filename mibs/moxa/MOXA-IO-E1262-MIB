@@ -1,0 +1,313 @@
+-- *****************************************************************
+-- Moxa Active Ethernet I/O Server MIB
+--
+-- 01-03-2013
+--
+-- Copyright (c) 2013 by Moxa Automation Co., Ltd.
+-- All rights reserved.
+-- *****************************************************************
+
+MOXA-IO-E1262-MIB DEFINITIONS ::= BEGIN
+    IMPORTS
+        enterprises, Unsigned32, Integer32, MODULE-IDENTITY, OBJECT-TYPE, NOTIFICATION-TYPE FROM SNMPv2-SMI;
+   
+-- 1.3.6.1.4.1.8691.10.1262
+    e1262   MODULE-IDENTITY
+    LAST-UPDATED "201607281400Z"
+    ORGANIZATION "Moxa Automation,Inc."
+    CONTACT-INFO
+            "Postal: Moxa Automation,Inc.
+             Fl.4, No.135,Lane 235,Pao-Chiao Rd.
+             Shing Tien City,Taipei,Taiwan,R.O.C
+             Tel: +866-2-89191230 "
+    DESCRIPTION
+            "The MIB module for Moxa ioLogik Remote Ethernet I/O specific information." 
+    
+	REVISION "201607281400Z"      
+	DESCRIPTION
+            "rename description of trap item"
+	
+	REVISION "201604071300Z"      
+	DESCRIPTION
+            "rename description of each item"
+	
+	REVISION "201601041300Z"      
+	DESCRIPTION
+            "Validate level 3 of simple web"   
+	REVISION "201512041600Z"
+    DESCRIPTION
+            "First version of this MIB." 
+    REVISION "201302211400Z"    
+    DESCRIPTION
+            "The Trap Support SNMPv2" 
+                        
+           ::= { ioLogik 1262 }    -- 1.3.6.1.4.1.8691.10.1262
+
+-- 1.3.6.1.4.1.8691
+    moxa OBJECT IDENTIFIER ::= { enterprises 8691 }
+
+-- 1.3.6.1.4.1.8691.10
+    ioLogik OBJECT IDENTIFIER ::= { moxa 10 }
+
+-- 1.3.6.1.4.1.8691.10.1262.1
+    totalChannelNumber OBJECT-TYPE
+        SYNTAX Integer32 (1..16)
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "Total I/O channels."
+        ::= { e1262 1 }
+
+-- 1.3.6.1.4.1.8691.10.1262.2
+    serverModel OBJECT-TYPE
+        SYNTAX OCTET STRING
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The I/O server model."
+        ::= { e1262 2 }
+
+-- 1.3.6.1.4.1.8691.10.1262.3
+    systemTime OBJECT-TYPE
+        SYNTAX Integer32
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "I/O server up time (in seconds)."
+        ::= { e1262 3 }
+
+-- 1.3.6.1.4.1.8691.10.1262.4
+    firmwareVersion OBJECT-TYPE
+        SYNTAX OCTET STRING
+        MAX-ACCESS read-only
+        STATUS current
+        DESCRIPTION
+            "The firmware version."
+        ::= { e1262 4 }
+
+----------------------------------------------------------------
+-- I/O
+-- 1.3.6.1.4.1.8691.10.1262.10
+	e1262monitor OBJECT IDENTIFIER ::= { e1262 10 }
+
+----------------------------------------------------------------
+-- TC-00
+tcTable OBJECT-TYPE
+		SYNTAX 			SEQUENCE OF TCEntry
+		MAX-ACCESS 		not-accessible
+		STATUS 			current
+		DESCRIPTION		"The TC channel monitor table"
+		::= { e1262monitor 7 }
+
+tcEntry OBJECT-TYPE
+		SYNTAX			TCEntry
+		MAX-ACCESS 		not-accessible
+		STATUS 			current
+		DESCRIPTION		"The TC channel monitor item"
+		INDEX { tcIndex }
+		::= { tcTable 1 }
+
+TCEntry ::=	SEQUENCE {
+		tcIndex			Integer32,
+		tcEnable		Integer32,
+		tcType			Integer32,
+		tcUnitType		Integer32,
+		tcValueEngineeringMultiplied			Integer32,
+		tcValueScaled	OCTET STRING,
+		tcValueEngineeringMultipliedMin	Integer32,
+		tcValueEngineeringMultipliedMax	Integer32,
+		tcValueScaledMin	OCTET STRING,
+		tcValueScaledMax	OCTET STRING,
+		tcResetMinValue		Integer32,
+		tcResetMaxValue		Integer32
+}
+
+tcIndex OBJECT-TYPE
+		SYNTAX 			Integer32(0..7)
+		MAX-ACCESS 		read-only
+		STATUS 			current
+		DESCRIPTION		"TC - index"
+		::= { tcEntry 1 }    
+
+tcEnable OBJECT-TYPE
+		SYNTAX 			Integer32(0..1)
+		MAX-ACCESS 		read-write
+		STATUS 			current
+		DESCRIPTION		"TC - function (0: Disable, 1: Enable)"
+		::= { tcEntry 2 }
+
+      
+tcType OBJECT-TYPE
+		SYNTAX 			Integer32(0..10)
+		MAX-ACCESS 		read-write
+		STATUS 			current
+		DESCRIPTION		"TC - sensor type (0: J_TYPE, 1: K_TYPE, 2: T_TYPE, 3: E_TYPE, 4: R_TYPE, 5: S_TYPE, 6: B_TYPE, 7: N_TYPE, 8: Voltage_78mV, 9: Voltage_39mV, 10: Voltage_19mV)"
+		::= { tcEntry 3 }
+		   
+tcUnitType OBJECT-TYPE
+		SYNTAX 			Integer32(0..2)
+		MAX-ACCESS 		read-write
+		STATUS 			current
+		DESCRIPTION		"TC - unit (0: CELSIUS, 1: FAHRENHEIT, 2: MILLIVOLT)"
+		::= { tcEntry 4 }
+		
+tcValueEngineeringMultiplied OBJECT-TYPE
+		SYNTAX 			Integer32 (0..2147483647)
+		MAX-ACCESS 		read-only
+		STATUS 			current
+		DESCRIPTION		"TC - engineering multiplied value"
+		::= { tcEntry 5 }
+		
+tcValueScaled OBJECT-TYPE
+		SYNTAX 			OCTET STRING
+		MAX-ACCESS 		read-only
+		STATUS 			current
+		DESCRIPTION		"TC - scaled value"
+		::= { tcEntry 6 } 
+    
+tcValueEngineeringMultipliedMin OBJECT-TYPE
+		SYNTAX 			Integer32(0..65535)
+		MAX-ACCESS 		read-only
+		STATUS 			current
+		DESCRIPTION		"TC - minimum engineering multiplied value"
+		::= { tcEntry 7 }	
+
+tcValueEngineeringMultipliedMax OBJECT-TYPE
+		SYNTAX 			Integer32(0..65535)
+		MAX-ACCESS 		read-only
+		STATUS 			current
+		DESCRIPTION		"TC - maximum engineering multiplied value"
+		::= { tcEntry 8 }	
+
+tcValueScaledMin OBJECT-TYPE
+		SYNTAX 			OCTET STRING
+		MAX-ACCESS 		read-only
+		STATUS 			current
+		DESCRIPTION		"TC - minimum scaled value"
+		::= { tcEntry 9 } 		
+
+tcValueScaledMax OBJECT-TYPE
+		SYNTAX 			OCTET STRING
+		MAX-ACCESS 		read-only
+		STATUS 			current
+		DESCRIPTION		"TC - maximum scaled value"
+		::= { tcEntry 10 } 	
+
+tcResetMinValue OBJECT-TYPE
+		SYNTAX 			Integer32(0..1)
+		MAX-ACCESS 		read-write
+		STATUS 			current
+		DESCRIPTION		"TC - reset minimum value (1: RESET)"
+		::= { tcEntry 11 }
+
+tcResetMaxValue OBJECT-TYPE
+		SYNTAX 			Integer32(0..1)
+		MAX-ACCESS 		read-write
+		STATUS 			current
+		DESCRIPTION		"TC - reset maximum value (1: RESET)"
+		::= { tcEntry 12 }
+
+----------------------------------------------------------------
+-- TC TRAP Greater
+-- 1.3.6.1.4.1.8691.10.1262.28
+    tcTrapGreater OBJECT IDENTIFIER ::= { e1262 28 }
+
+----------------------------------------------------------------   
+tcTrapG0 NOTIFICATION-TYPE
+		STATUS current
+		DESCRIPTION 		"TC-00 - engineering multiplied value greater than threshold"
+        ::= { tcTrapGreater 1 }    
+
+tcTrapG1 NOTIFICATION-TYPE
+		STATUS current
+		DESCRIPTION 		"TC-01 - engineering multiplied value greater than threshold"
+        ::= { tcTrapGreater 2 } 
+        
+tcTrapG2 NOTIFICATION-TYPE
+		STATUS current
+		DESCRIPTION 		"TC-02 - engineering multiplied value greater than threshold"
+        ::= { tcTrapGreater 3 }  
+          
+tcTrapG3 NOTIFICATION-TYPE
+		STATUS current
+		DESCRIPTION 		"TC-03 - engineering multiplied value greater than threshold"
+        ::= { tcTrapGreater 4 }    
+
+tcTrapG4 NOTIFICATION-TYPE
+		STATUS current
+		DESCRIPTION 		"TC-04 - engineering multiplied value greater than threshold"
+        ::= { tcTrapGreater 5 } 
+        
+tcTrapG5 NOTIFICATION-TYPE
+		STATUS current
+		DESCRIPTION 		"TC-05 - engineering multiplied value greater than threshold"
+        ::= { tcTrapGreater 6 }   
+                   
+tcTrapG6 NOTIFICATION-TYPE
+		STATUS current
+		DESCRIPTION 		"TC-06 - engineering multiplied value greater than threshold"
+        ::= { tcTrapGreater 7 } 
+        
+tcTrapG7 NOTIFICATION-TYPE
+		STATUS current
+		DESCRIPTION 		"TC-07 - engineering multiplied value greater than threshold"
+        ::= { tcTrapGreater 8 }  
+----------------------------------------------------------------
+-- TC TRAP Smaller 
+-- 1.3.6.1.4.1.8691.10.1262.29
+    tcTrapSmaller OBJECT IDENTIFIER ::= { e1262 29 }
+
+----------------------------------------------------------------
+tcTrapS0 NOTIFICATION-TYPE
+		STATUS current
+		DESCRIPTION 		"TC-00 - engineering multiplied value smaller than threshold"
+        ::= { tcTrapSmaller 1 }             
+
+tcTrapS1 NOTIFICATION-TYPE
+		STATUS current
+		DESCRIPTION 		"TC-01 - engineering multiplied value smaller than threshold"
+        ::= { tcTrapSmaller 2 }             
+
+tcTrapS2 NOTIFICATION-TYPE
+		STATUS current
+		DESCRIPTION 		"TC-02 - engineering multiplied value smaller than threshold"
+        ::= { tcTrapSmaller 3 }             
+
+tcTrapS3 NOTIFICATION-TYPE
+		STATUS current
+		DESCRIPTION 		"TC-03 - engineering multiplied value smaller than threshold"
+        ::= { tcTrapSmaller 4 }             
+
+tcTrapS4 NOTIFICATION-TYPE
+		STATUS current
+		DESCRIPTION 		"TC-04 - engineering multiplied value smaller than threshold"
+        ::= { tcTrapSmaller 5 }             
+
+tcTrapS5 NOTIFICATION-TYPE
+		STATUS current
+		DESCRIPTION 		"TC-05 - engineering multiplied value smaller than threshold"
+        ::= { tcTrapSmaller 6 }             
+
+tcTrapS6 NOTIFICATION-TYPE
+		STATUS current
+		DESCRIPTION 		"TC-06 - engineering multiplied value smaller than threshold"
+        ::= { tcTrapSmaller 7 }             
+
+tcTrapS7 NOTIFICATION-TYPE
+		STATUS current
+		DESCRIPTION 		"TC-07 - engineering multiplied value smaller than threshold"
+        ::= { tcTrapSmaller 8 }             
+
+----------------------------------------------------------------
+-- Message TRAP
+-- 1.3.6.1.4.1.8691.10.1262.30
+	messageTrap OBJECT IDENTIFIER ::= { e1262 30 }
+
+----------------------------------------------------------------
+activeMessageTrap NOTIFICATION-TYPE
+		STATUS current
+		DESCRIPTION 	"The SNMP trap with active message"
+        ::= { messageTrap 1 }
+
+END
+

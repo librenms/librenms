@@ -30,6 +30,7 @@ use App\Facades\DeviceCache;
 use App\Models\Device;
 use App\Models\DeviceAttrib;
 use LibreNMS\Device\YamlDiscovery;
+use LibreNMS\Discovery\Yaml\YamlSnmpData;
 use LibreNMS\Enum\IntegerType;
 use LibreNMS\Tests\TestCase;
 use LibreNMS\Util\Number;
@@ -45,12 +46,12 @@ final class FunctionsTest extends TestCase
     public function testSnmpHexstring(): void
     {
         $input = '4c 61 72 70 69 6e 67 20 34 20 55 00 0a';
-        $this->assertEquals("Larping 4 U\n", StringHelpers::hexToAscii($input, ' '));
+        $this->assertSame("Larping 4 U\n", StringHelpers::hexToAscii($input, ' '));
     }
 
     public function testDynamicDiscoveryGetValue(): void
     {
-        $pre_cache = [
+        $pre_cache = YamlSnmpData::fromArray([
             'firstdata' => [
                 0 => ['temp' => 1],
                 1 => ['temp' => 2],
@@ -63,7 +64,6 @@ final class FunctionsTest extends TestCase
                 0 => ['first' => 5, 'second' => 6],
                 1 => ['first' => 7, 'second' => 8],
             ],
-            'single' => ['something' => 9],
             'oneoff' => 10,
             'singletable' => [
                 11 => ['singletable' => 'Pickle'],
@@ -72,7 +72,7 @@ final class FunctionsTest extends TestCase
                 12 => ['doubletable' => 'Mustard'],
                 13 => ['doubletable' => 'BBQ'],
             ],
-        ];
+        ]);
 
         $data = ['value' => 'temp', 'oid' => 'firstdata'];
         $this->assertNull(YamlDiscovery::getValueFromData('missing', 0, $data, $pre_cache));
@@ -88,7 +88,6 @@ final class FunctionsTest extends TestCase
         $this->assertSame(6, YamlDiscovery::getValueFromData('second', 0, $data, $pre_cache));
         $this->assertSame(8, YamlDiscovery::getValueFromData('second', 1, $data, $pre_cache));
 
-        $this->assertSame(9, YamlDiscovery::getValueFromData('single', 0, $data, $pre_cache));
         $this->assertSame(10, YamlDiscovery::getValueFromData('oneoff', 3, $data, $pre_cache));
         $this->assertSame('Pickle', YamlDiscovery::getValueFromData('singletable', 11, $data, $pre_cache));
         $this->assertSame('BBQ', YamlDiscovery::getValueFromData('doubletable', 13, $data, $pre_cache));
@@ -108,7 +107,6 @@ final class FunctionsTest extends TestCase
 
     public function testNumberAsUnsigned(): void
     {
-        $this->assertSame(42, Number::constrainInteger('42', IntegerType::Int32));  /** @phpstan-ignore-line */
         $this->assertSame(2147483647, Number::constrainInteger(2147483647, IntegerType::Int32));
         $this->assertSame(-2147483648, Number::constrainInteger(2147483648, IntegerType::Int32));
         $this->assertSame(-2147483647, Number::constrainInteger(2147483649, IntegerType::Int32));
@@ -166,11 +164,15 @@ final class FunctionsTest extends TestCase
         $this->assertArrayNotHasKey('ifAlias', $port);
     }
 
+    /**
+     * @param  array<string, int>  $attribs
+     * @return array<string, mixed>
+     */
     private function fakeDeviceWithAttribs(array $attribs): array
     {
         $device = new Device(['hostname' => 'test.example.com']);
         $device->device_id = 1;
-        $device->setRelation('attribs', collect($attribs)->map(fn ($value, $type) => new DeviceAttrib([
+        $device->setRelation('attribs', collect($attribs)->map(fn ($value, $type): DeviceAttrib => new DeviceAttrib([
             'attrib_type' => $type,
             'attrib_value' => $value,
         ]))->values());

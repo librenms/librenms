@@ -105,12 +105,12 @@ trait Bgp4V2Mib
                 $parts = explode('.', (string) $index);
                 array_shift($parts); // instance
                 $address = Bgp::shiftInetAddress($parts, 2, $zone);
-                if (count($parts) == 2) {
+                if (count($parts) === 2) {
                     $families[] = $this->makeBgpAddressFamily($address, $zone, $context, $parts[0], $parts[1], $counters);
                 }
             }
         }
 
-        return (new Collection($families))->filter()->values();
+        return new Collection($families)->filter()->values();
     }
 }

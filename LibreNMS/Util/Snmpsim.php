@@ -58,7 +58,7 @@ class Snmpsim extends Process
     public function waitForStartup(): string
     {
         $listen = $this->ip . ':' . $this->port;
-        $this->waitUntil(function ($type, $buffer) use ($listen, &$last) {
+        $this->waitUntil(function ($type, $buffer) use ($listen, &$last): bool {
             $last = $buffer;
 
             return $type == Process::ERR && str_contains($buffer, $listen);
@@ -96,7 +96,7 @@ class Snmpsim extends Process
                 Log::error($setupProcess->getErrorOutput());
             }
 
-            $installProcess = new Process([$snmpsim_venv_path . '/bin/pip', 'install', 'https://github.com/librenms/snmpsim/releases/download/v2.0.1/snmpsim-2.0.1-py3-none-any.whl']);
+            $installProcess = new Process([$snmpsim_venv_path . '/bin/pip', 'install', 'https://github.com/librenms/snmpsim/releases/download/v2.0.3/snmpsim-2.0.3-py3-none-any.whl']);
             $installProcess->setTty($print_output);
             $installProcess->run();
 

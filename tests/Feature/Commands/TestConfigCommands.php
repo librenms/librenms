@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /*
  * TestSetConfigCommand.php
  *
@@ -63,14 +65,17 @@ final class TestConfigCommands extends InMemoryDbTestCase
         // os config highlighting
         $this->assertCliSets('os.ios.config_highlighting', 'cisco-config');
 
+        // os name containing digits
+        $this->assertCliSets('os.airos-af60.ports.selected_polling', true);
+
         // os array
-        $this->assertCliSets('os.netonix.bad_iftype', ['ethernet', 'psuedowire']);
+        $this->assertCliSets('os.netonix.ports.exclude.ifType', ['ethernet', 'psuedowire']);
 
         // os array append
-        $this->artisan('config:set', ['setting' => 'os.netonix.bad_iftype', 'value' => '["ethernet","psuedowire"]'])->assertExitCode(0);
-        $this->assertEquals(['ethernet', 'psuedowire'], LibrenmsConfig::get('os.netonix.bad_iftype'));
-        $this->artisan('config:set', ['setting' => 'os.netonix.bad_iftype.+', 'value' => 'other'])->assertExitCode(0);
-        $this->assertCliGets('os.netonix.bad_iftype', ['ethernet', 'psuedowire', 'other']);
+        $this->artisan('config:set', ['setting' => 'os.netonix.ports.exclude.ifType', 'value' => '["ethernet","psuedowire"]'])->assertExitCode(0);
+        $this->assertEquals(['ethernet', 'psuedowire'], LibrenmsConfig::get('os.netonix.ports.exclude.ifType'));
+        $this->artisan('config:set', ['setting' => 'os.netonix.ports.exclude.ifType.+', 'value' => 'other'])->assertExitCode(0);
+        $this->assertCliGets('os.netonix.ports.exclude.ifType', ['ethernet', 'psuedowire', 'other']);
 
         // dump
         $this->artisan('config:get', ['--dump' => true])
@@ -121,11 +126,7 @@ final class TestConfigCommands extends InMemoryDbTestCase
             ->assertExitCode(2);
     }
 
-    /**
-     * @param  string  $setting
-     * @param  mixed  $expected
-     */
-    private function assertCliSets(string $setting, $expected): void
+    private function assertCliSets(string $setting, string|bool|array $expected): void
     {
         $this->assertCliGets($setting, null);
         $this->artisan('config:set', ['setting' => $setting, 'value' => json_encode($expected)])->assertExitCode(0);
@@ -137,7 +138,6 @@ final class TestConfigCommands extends InMemoryDbTestCase
     }
 
     /**
-     * @param  string  $setting
      * @param  mixed  $expected
      */
     private function assertCliGets(string $setting, $expected): void
@@ -174,5 +174,37 @@ final class TestConfigCommands extends InMemoryDbTestCase
             ->assertExitCode(0);
 
         $this->assertNull(LibrenmsConfig::get('alert.macros.rule.my_custom_macro'));
+    }
+
+    public function testCustomDeviceTypeSetting(): void
+    {
+        $this->artisan('config:set', ['setting' => 'device_types.my_type', 'value' => 'star'])
+            ->assertExitCode(0);
+
+        $this->assertEquals('star', LibrenmsConfig::get('device_types.my_type'));
+        $this->assertEquals('star', LibrenmsConfig::get('device_types')['my_type']);
+        $this->assertEquals('network-wired', LibrenmsConfig::get('device_types.network'));
+
+        // Test validation rejects non-string values
+        $this->artisan('config:set', ['setting' => 'device_types.my_type', 'value' => '["invalid"]'])
+            ->assertExitCode(2);
+    }
+
+    public function testDeprecatedOsSettingCanBeRemovedFromDatabase(): void
+    {
+        LibrenmsConfig::persist('os.ios.bad_if', ['legacy']);
+
+        try {
+            // Setting a deprecated OS key is rejected by os_schema.json
+            $this->artisan('config:set', ['setting' => 'os.ios.bad_if', 'value' => '["foo"]'])
+                ->assertExitCode(2);
+
+            // Unsetting an existing leftover legacy DB key is allowed
+            $this->artisan('config:set', ['setting' => 'os.ios.bad_if'])
+                ->expectsQuestion(trans('commands.config:set.confirm', ['setting' => 'os.ios.bad_if']), true)
+                ->assertExitCode(0);
+        } finally {
+            LibrenmsConfig::forget('os.ios.bad_if');
+        }
     }
 }

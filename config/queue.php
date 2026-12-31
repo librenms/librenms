@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 // merged over the framework config, connections here replace the framework ones entirely
 
 return [
@@ -27,9 +29,9 @@ return [
 
     ],
 
-    // framework default is sqlite
+    // framework default is sqlite, the queue pages read failed jobs from this table (App\Models\FailedJob)
     'failed' => [
-        'driver' => env('QUEUE_FAILED_DRIVER', 'database-uuids'),
+        'driver' => 'database-uuids',
         'database' => env('DB_CONNECTION', env('DBTEST') ? 'testing' : 'mysql'),
         'table' => 'failed_jobs',
     ],

@@ -4,7 +4,6 @@
 use LibreNMS\Alert\RunAlerts;
 use LibreNMS\Util\Debug;
 
-$init_modules = ['alerts', 'laravel'];
 require __DIR__ . '/../includes/init.php';
 
 $options = getopt('t:h:r:p:s:d::');
@@ -21,7 +20,7 @@ if (isset($options['r']) && isset($options['h'])) {
     }
     $where = "alerts.device_id = {$device->device_id} && alerts.rule_id = $rule_id";
     $alerts = $runAlerts->loadAlerts($where);
-    if (empty($alerts)) {
+    if ($alerts === []) {
         echo 'No active alert found, please check that you have the correct ids';
         exit(2);
     }

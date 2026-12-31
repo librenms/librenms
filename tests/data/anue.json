@@ -13,7 +13,7 @@
                     "location": "<private>",
                     "os": "anue",
                     "type": "network",
-                    "serial": null,
+                    "serial": "7300-00000195",
                     "icon": "ixia.svg"
                 }
             ]

@@ -37,13 +37,13 @@ class PortTypeController extends Controller
     /**
      * Port types whose matching descriptions can be extended with a <type>_descr config setting.
      */
-    private const CONFIGURABLE_TYPES = ['core', 'customers', 'peering', 'transit'];
+    private const array CONFIGURABLE_TYPES = ['core', 'customers', 'peering', 'transit'];
 
     public function graph(Request $request, string $types): View
     {
         $this->authorize('viewAny', Port::class);
 
-        $types = explode(',', (string) $types);
+        $types = explode(',', $types);
 
         $ports = Port::hasAccess($request->user())
             ->whereIn('port_descr_type', $this->expandTypes($types))
@@ -76,6 +76,6 @@ class PortTypeController extends Controller
             }
         }
 
-        return array_values(array_unique(array_filter($searchTypes, fn ($type) => $type !== '')));
+        return array_values(array_unique(array_filter($searchTypes, fn (string $type): bool => $type !== '')));
     }
 }

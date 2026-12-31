@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'notification-subscription-status' => [
         'no-support' => '이 브라우저는 알림을 지원하지 않습니다',

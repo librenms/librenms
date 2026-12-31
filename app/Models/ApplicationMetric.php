@@ -14,7 +14,7 @@ class ApplicationMetric extends Model
 
     // ---- Define Relationships ----
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Application, $this>
+     * @return BelongsTo<Application, $this>
      */
     public function app(): BelongsTo
     {

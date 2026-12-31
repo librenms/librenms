@@ -26,28 +26,27 @@
 
 namespace LibreNMS\Discovery;
 
-use App\Models\Eventlog;
 use App\View\SimpleTemplate;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
-use LibreNMS\Data\Source\Snmp\SnmpQueryInterface;
 use LibreNMS\Device\YamlDiscovery;
 use LibreNMS\Discovery\Yaml\YamlDiscoveryField;
+use LibreNMS\Discovery\Yaml\YamlSnmpData;
+use LibreNMS\Discovery\Yaml\YamlSnmpFetcher;
 use LibreNMS\Exceptions\InvalidOidException;
 use LibreNMS\Util\Oid;
-use SnmpQuery;
 
 class YamlDiscoveryDefinition
 {
     /**
-     * @var \LibreNMS\Discovery\Yaml\YamlDiscoveryField[]
+     * @var YamlDiscoveryField[]
      */
     private array $fields = [];
 
     /**
      * @var callable|null
      */
-    private $afterEachCallback = null;
+    private $afterEachCallback;
 
     public function __construct(
         private readonly string $model,
@@ -66,6 +65,9 @@ class YamlDiscoveryDefinition
         return $this;
     }
 
+    /**
+     * @return YamlDiscoveryField[]
+     */
     public function getFields(): array
     {
         return $this->fields;
@@ -95,43 +97,31 @@ class YamlDiscoveryDefinition
         }
     }
 
-    public function discover($yaml, $attributes = []): Collection
+    /**
+     * Discover models from a yaml section.
+     * When $data is omitted, the section's OIDs are fetched via YamlSnmpFetcher (used by mempools, processors, storage).
+     * When $data is provided (see YamlSnmpFetcher::fetch()), items read their rows from it directly.
+     *
+     * @param  array<string, mixed>  $yaml
+     * @param  array<string, mixed>  $attributes  default attributes of the models
+     */
+    public function discover($yaml, $attributes = [], ?YamlSnmpData $data = null): Collection
     {
         $models = new Collection;
-        $fetchedData = $this->preFetch($yaml);
+        $oidFieldKeys = array_keys(array_filter($this->fields, fn (YamlDiscoveryField $field): bool => $field->isOid));
+
+        $data ??= new YamlSnmpFetcher(
+            numericEnums: false,
+            throwOnConnectionError: false,
+            resolveReferences: false,
+        )->fetch([$yaml], oidFieldKeys: $oidFieldKeys);
 
         foreach ($yaml['data'] ?? [] as $yamlItem) {
-            // if a table is given fetch it otherwise, fetch scalar or table columns individually
-            if (isset($yamlItem['oid'])) {
-                if (Oid::of($yamlItem['oid'])->isNumeric()) {
-                    $oids = [];
-                    $numeric_oids = $yamlItem['oid'];
-                } else {
-                    $oids = $yamlItem['oid'];
-                    $numeric_oids = [];
-                }
-            } else {
-                [$numeric_oids, $oids] = collect($yamlItem)->only(collect($this->fields)->where('isOid')->keys())
-                        ->partition(fn ($oid) => Oid::of($oid)->isNumeric())->toArray();
-            }
-
-            $snmp_data = [];
-            if (! empty($numeric_oids)) {
-                $snmp_data = $this->snmpQuery($yamlItem)->numeric()->get($numeric_oids)->values();
-                $fetchedData = array_merge($fetchedData, $snmp_data);
-            }
-
-            if (! empty($oids)) {
-                $response = $this->snmpQuery($yamlItem, enumStrings: true)->walk($oids);
-                $response->valuesByIndex($snmp_data); // load into the $snmp_data array
-                $response->valuesByIndex($fetchedData); // load into the $fetchedData array
-            }
-
+            $snmp_data = $data->rowsFor($yamlItem, $oidFieldKeys);
             $count = 0;
 
             foreach ($snmp_data as $index => $snmpItem) {
-                $rawSingleValue = $snmpItem[$yamlItem['value'] ?? $yamlItem['oid'] ?? ''] ?? null;
-                if (YamlDiscovery::canSkipItem($rawSingleValue, $index, $yamlItem, $yaml, $fetchedData)) {
+                if ($this->canSkipItem($snmpItem, $index, $yamlItem, $yaml, $data)) {
                     Log::debug('Data at index ' . $index . ' skipped due to skip_values');
                     Log::info('x');
                     continue;
@@ -144,7 +134,7 @@ class YamlDiscoveryDefinition
                 foreach ($this->fields as $field) {
                     // fill attributes
                     if ($field->model_column !== null) {
-                        $field->calculateValue($yamlItem, $fetchedData, $index, $count);
+                        $field->calculateValue($yamlItem, $data, (string) $index, $count);
                         $modelAttributes[$field->model_column] = $field->value;
                     }
                 }
@@ -168,38 +158,24 @@ class YamlDiscoveryDefinition
         return $models;
     }
 
-    private function preFetch(array $yaml): array
+    /**
+     * Check the skip rules of the yaml against the value of a row.
+     *
+     * @param  array<string, mixed>  $row
+     * @param  array<string, mixed>  $yamlItem
+     * @param  array<string, mixed>  $yaml
+     */
+    protected function canSkipItem(array $row, int|string $index, array $yamlItem, array $yaml, YamlSnmpData $fetchedData): bool
     {
-        $data = $yaml['additional_oids'] ?? $yaml['pre-cache'] ?? [];
+        $value = $row[$yamlItem['value'] ?? $yamlItem['oid'] ?? ''] ?? null;
 
-        if (empty($data['oids'])) {
-            return [];
-        }
-
-        if (isset($yaml['pre-cache'])) {
-            Eventlog::log('This device discovery yaml is using deprecated pre-cache key, use additional_oids instead.  pre-cache will be removed in a future version.');
-        }
-
-        return $this->snmpQuery($data, enumStrings: true)->walk($data['oids'])->valuesByIndex();
+        return YamlDiscovery::canSkipItem($value, $index, $yamlItem, $yaml, $fetchedData);
     }
 
     /**
-     * Build an snmp query for a yaml section. Indexes are numeric (so numeric oids can be built from them) unless
-     * snmp_flags override the options. Display hints are always disabled to match the raw values seen when polling.
-     *
-     * @param  array{snmp_flags?: string|string[]}  $yaml
+     * @param  array<string, mixed>  $modelAttributes
+     * @param  array<string, mixed>  $yaml
      */
-    private function snmpQuery(array $yaml, bool $enumStrings = false): SnmpQueryInterface
-    {
-        if (isset($yaml['snmp_flags'])) {
-            return SnmpQuery::options($yaml['snmp_flags'])->displayHints(false);
-        }
-
-        $query = $enumStrings ? SnmpQuery::enumStrings() : SnmpQuery::make();
-
-        return $query->numericIndex()->displayHints(false);
-    }
-
     private function fillNumericOids(array &$modelAttributes, array $yaml, int|string $index): bool
     {
         $num_oid_found = false;
@@ -210,22 +186,27 @@ class YamlDiscoveryDefinition
                 [$field_name, $column_name] = $field->getNumericNames();
 
                 if (call_user_func($field->should_poll, $this)) {
+                    $oidValue = $yaml[$field->key] ?? ($field->key === 'value' ? ($yaml['oid'] ?? null) : null);
+
                     if (isset($yaml[$field_name])) {
                         $num_oid = SimpleTemplate::parse($yaml[$field_name], ['index' => $index]);
                         $num_oid_found = true;
-                    } elseif (isset($yaml[$field->key])) {
-                        if (Oid::of($yaml[$field->key])->isNumeric()) {
+                    } elseif (is_string($oidValue)) {
+                        if (Oid::of($oidValue)->isNumeric()) {
                             // if numeric, assume it is a scalar, not a table
-                            $num_oid = $yaml[$field->key];
+                            $num_oid = $oidValue;
                             $num_oid_found = true;
                         } else {
                             Log::debug("$field_name should be added to the discovery yaml to increase discovery performance");
                             try {
-                                // if index is numeric, exclude it so we can cache the translation
-                                if (Oid::of($index)->isNumeric()) {
-                                    $num_oid = Oid::of($yaml[$field->key])->toNumeric() . '.' . $index;
+                                // scalar textual oid already includes its instance suffix
+                                if (! isset($yaml['oid']) && YamlSnmpFetcher::isScalarOid($oidValue)) {
+                                    $num_oid = Oid::of($oidValue)->toNumeric();
+                                } elseif (Oid::of((string) $index)->isNumeric()) {
+                                    // if index is numeric, exclude it so we can cache the translation
+                                    $num_oid = Oid::of($oidValue)->toNumeric() . '.' . $index;
                                 } else {
-                                    $num_oid = Oid::of($yaml[$field->key] . '.' . $index)->toNumeric();
+                                    $num_oid = Oid::of($oidValue . '.' . $index)->toNumeric();
                                 }
 
                                 $num_oid_found = true;

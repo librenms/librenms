@@ -22,7 +22,7 @@ class UpdateDeviceOutage
             return;
         }
 
-        if ($device->getCurrentOutage() === null) {
+        if (! $device->getCurrentOutage() instanceof DeviceOutage) {
             $device->outages()->save(new DeviceOutage(['going_down' => time()]));
         }
     }

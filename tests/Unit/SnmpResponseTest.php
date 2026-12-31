@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * SnmpResponseTest.php
  *
@@ -29,7 +31,7 @@ namespace LibreNMS\Tests\Unit;
 use App\Facades\LibrenmsConfig;
 use LibreNMS\Data\Source\Snmp\RawSnmpResponse;
 use LibreNMS\Data\Source\Snmp\SnmpResponse;
-use LibreNMS\Exceptions\SnmpException;
+use LibreNMS\Exceptions\SnmpConnectionException;
 use LibreNMS\Tests\TestCase;
 
 final class SnmpResponseTest extends TestCase
@@ -49,7 +51,7 @@ final class SnmpResponseTest extends TestCase
 
         $this->assertTrue($response->isValid());
         $this->assertEquals(['IF-MIB::ifDescr[1]' => 'lo', 'IF-MIB::ifDescr[2]' => 'enp4s0'], $response->values());
-        $this->assertEquals('lo', $response->value());
+        $this->assertSame('lo', $response->value());
         $this->assertEquals(['IF-MIB::ifDescr' => [1 => 'lo', 2 => 'enp4s0']], $response->table());
         $this->assertEquals([1 => ['IF-MIB::ifDescr' => 'lo'], 2 => ['IF-MIB::ifDescr' => 'enp4s0']], $response->table(1));
 
@@ -58,13 +60,13 @@ final class SnmpResponseTest extends TestCase
 
         $this->assertTrue($response->isValid());
         $this->assertEquals(['' => 'IF-MIB::ifDescr'], $response->values());
-        $this->assertEquals('IF-MIB::ifDescr', $response->value());
+        $this->assertSame('IF-MIB::ifDescr', $response->value());
         $this->assertEquals(['' => 'IF-MIB::ifDescr'], $response->table());
 
         // unescaped strings
         $response = new RawSnmpResponse("Q-BRIDGE-MIB::dot1qVlanStaticName[1] = \"\\default\\\"\nQ-BRIDGE-MIB::dot1qVlanStaticName[6] = \\single\\\nQ-BRIDGE-MIB::dot1qVlanStaticName[9] = \\\\double\\\\\n");
         $this->assertTrue($response->isValid());
-        $this->assertEquals('default', $response->value());
+        $this->assertSame('default', $response->value());
         LibrenmsConfig::set('snmp.unescape', false);
         $this->assertEquals([
             'Q-BRIDGE-MIB::dot1qVlanStaticName[1]' => 'default',
@@ -95,25 +97,25 @@ final class SnmpResponseTest extends TestCase
     {
         $response = new RawSnmpResponse("IF-MIB::ifDescr[1] = lo\nIF-MIB::ifDescr[2] = enp4s0\nIF-MIB::ifAlias[1] = alias one\nIF-MIB::ifAlias[2] = alias two\n\n");
 
-        $this->assertEquals('lo', $response->value());
-        $this->assertEquals('lo', $response->value('IF-MIB::ifDescr[1]'));
-        $this->assertEquals('enp4s0', $response->value('IF-MIB::ifDescr[2]'));
-        $this->assertEquals('enp4s0', $response->value('IF-MIB::ifDescr.2'));
-        $this->assertEquals('lo', $response->value(['IF-MIB::ifDescr[1]', 'IF-MIB::ifDescr[2]']));
-        $this->assertEquals('enp4s0', $response->value(['IF-MIB::ifName[2]', 'IF-MIB::ifDescr[2]', 'IF-MIB::ifDescr[1]']));
-        $this->assertEquals('lo', $response->value(['IF-MIB::ifDescr.1', 'IF-MIB::ifDescr.2']));
+        $this->assertSame('lo', $response->value());
+        $this->assertSame('lo', $response->value('IF-MIB::ifDescr[1]'));
+        $this->assertSame('enp4s0', $response->value('IF-MIB::ifDescr[2]'));
+        $this->assertSame('enp4s0', $response->value('IF-MIB::ifDescr.2'));
+        $this->assertSame('lo', $response->value(['IF-MIB::ifDescr[1]', 'IF-MIB::ifDescr[2]']));
+        $this->assertSame('enp4s0', $response->value(['IF-MIB::ifName[2]', 'IF-MIB::ifDescr[2]', 'IF-MIB::ifDescr[1]']));
+        $this->assertSame('lo', $response->value(['IF-MIB::ifDescr.1', 'IF-MIB::ifDescr.2']));
 
-        $this->assertEquals('lo', $response->value('IF-MIB::ifDescr'));
-        $this->assertEquals('alias one', $response->value('IF-MIB::ifAlias'));
-        $this->assertEquals('', $response->value('ifAlias'));
-        $this->assertEquals('', $response->value('IF-MIB:'));
-        $this->assertEquals('', $response->value('IF-MIB::ifA'));
+        $this->assertSame('lo', $response->value('IF-MIB::ifDescr'));
+        $this->assertSame('alias one', $response->value('IF-MIB::ifAlias'));
+        $this->assertSame('', $response->value('ifAlias'));
+        $this->assertSame('', $response->value('IF-MIB:'));
+        $this->assertSame('', $response->value('IF-MIB::ifA'));
 
         $response = new RawSnmpResponse("ifName.1 = lo\nifAlias.3 = cust42\nifAlias.4 = cust51\n\n");
-        $this->assertEquals('lo', $response->value('ifName'));
-        $this->assertEquals('lo', $response->value('ifName'));
-        $this->assertEquals('cust42', $response->value('ifAlias'));
-        $this->assertEquals('cust51', $response->value('ifAlias.4'));
+        $this->assertSame('lo', $response->value('ifName'));
+        $this->assertSame('lo', $response->value('ifName'));
+        $this->assertSame('cust42', $response->value('ifAlias'));
+        $this->assertSame('cust51', $response->value('ifAlias.4'));
         $this->assertEquals(null, $response->value('ifAlias[4]'));
     }
 
@@ -122,10 +124,10 @@ final class SnmpResponseTest extends TestCase
         // empty values
         $response = new RawSnmpResponse("IF-MIB::ifAlias[1] = \nIF-MIB::ifAlias[2] = 0\nIF-MIB::ifAlias[3] = \"\"\n\n");
         $this->assertTrue($response->isValid());
-        $this->assertEquals('', $response->value());
-        $this->assertEquals('', $response->value('IF-MIB::ifAlias[1]'));
+        $this->assertSame('', $response->value());
+        $this->assertSame('', $response->value('IF-MIB::ifAlias[1]'));
         $this->assertEquals('0', $response->value('IF-MIB::ifAlias[2]'));
-        $this->assertEquals('', $response->value('IF-MIB::ifAlias[3]'));
+        $this->assertSame('', $response->value('IF-MIB::ifAlias[3]'));
         $this->assertEquals('0', $response->value(['IF-MIB::ifAlias[1]', 'IF-MIB::ifAlias[2]', 'IF-MIB::ifAlias[3]']));
     }
 
@@ -185,7 +187,7 @@ final class SnmpResponseTest extends TestCase
         $response = new RawSnmpResponse("SNMPv2-MIB::sysDescr.1 = \"something\n on two lines\"\n");
 
         $this->assertTrue($response->isValid());
-        $this->assertEquals("something\n on two lines", $response->value());
+        $this->assertSame("something\n on two lines", $response->value());
         $this->assertEquals(['SNMPv2-MIB::sysDescr.1' => "something\n on two lines"], $response->values());
         $this->assertEquals(['SNMPv2-MIB::sysDescr' => [1 => "something\n on two lines"]], $response->table());
     }
@@ -314,7 +316,7 @@ HOST-RESOURCES-MIB::hrStorageUsed.36 = 127044934
 
         $response = new RawSnmpResponse(".1.3.6.1.2.1.31.1.1.1.18.1 = \"internal\\\\backslash\"\n");
         $this->assertTrue($response->isValid());
-        $this->assertEquals('internal\\backslash', $response->value());
+        $this->assertSame('internal\\backslash', $response->value());
     }
 
     public function testErrorHandling(): void
@@ -322,12 +324,12 @@ HOST-RESOURCES-MIB::hrStorageUsed.36 = 127044934
         // no response
         $response = new RawSnmpResponse('', "Timeout: No Response from udp:127.1.6.1:1161.\n", 1);
         $this->assertFalse($response->isValid());
-        $this->assertEquals('Timeout: No Response from udp:127.1.6.1:1161.', $response->getErrorMessage());
+        $this->assertSame('Timeout: No Response from udp:127.1.6.1:1161.', $response->getErrorMessage());
 
         // correct handling of empty output
         $response = new RawSnmpResponse('');
         $this->assertFalse($response->isValid());
-        $this->assertEquals('Empty Output', $response->getErrorMessage());
+        $this->assertSame('Empty Output', $response->getErrorMessage());
         $this->assertEmpty($response->value());
         $this->assertEmpty($response->values());
         $this->assertEmpty($response->table());
@@ -335,38 +337,38 @@ HOST-RESOURCES-MIB::hrStorageUsed.36 = 127044934
         // invalid type (should ignore)
         $response = new RawSnmpResponse("SNMPv2-MIB::sysObjectID.0 = Wrong Type (should be OBJECT IDENTIFIER): wrong thing\n");
         $this->assertTrue($response->isValid());
-        $this->assertEquals('', $response->getErrorMessage());
+        $this->assertSame('', $response->getErrorMessage());
         $this->assertEquals(['SNMPv2-MIB::sysObjectID.0' => 'wrong thing'], $response->values());
 
         // No more variables left in this MIB View
         $response = new RawSnmpResponse("iso.9 = No more variables left in this MIB View (It is past the end of the MIB tree)\n");
         $this->assertFalse($response->isValid());
-        $this->assertEquals('No more variables left in this MIB View (It is past the end of the MIB tree)', $response->getErrorMessage());
+        $this->assertSame('No more variables left in this MIB View (It is past the end of the MIB tree)', $response->getErrorMessage());
 
         // No Such Instance currently exists at this OID.
         $response = new RawSnmpResponse("SNMPv2-SMI::enterprises.9.9.661.1.3.2.1.1 = No Such Instance currently exists at this OID.\n");
         $this->assertFalse($response->isValid());
-        $this->assertEquals('No Such Instance currently exists at this OID.', $response->getErrorMessage());
+        $this->assertSame('No Such Instance currently exists at this OID.', $response->getErrorMessage());
 
         // No Such Object available on this agent at this OID
         $response = new RawSnmpResponse("SNMPv2-MIB::sysDescr.0 = No Such Object available on this agent at this OID\n");
         $this->assertFalse($response->isValid());
-        $this->assertEquals('No Such Object available on this agent at this OID', $response->getErrorMessage());
+        $this->assertSame('No Such Object available on this agent at this OID', $response->getErrorMessage());
 
         // Unknown user name
         $response = new RawSnmpResponse('', "snmpget: Unknown user name (Sub-id not found: (top) -> sysDescr)\n", 1);
         $this->assertFalse($response->isValid());
-        $this->assertEquals('Unknown user name', $response->getErrorMessage());
+        $this->assertSame('Unknown user name', $response->getErrorMessage());
 
         // Authentication failure
         $response = new RawSnmpResponse('', "snmpget: Authentication failure (incorrect password, community or key) (Sub-id not found: (top) -> sysDescr)\n", 1);
         $this->assertFalse($response->isValid());
-        $this->assertEquals('Authentication failure', $response->getErrorMessage());
+        $this->assertSame('Authentication failure', $response->getErrorMessage());
 
         // OID not increasing
         $response = new RawSnmpResponse(".1.3.6.1.2.1.2.2.1.1.1 = INTEGER: 1\n", "Error: OID not increasing: .1.3.6.1.2.100.2.2.1.1\n >= .1.3.6.1.2.1.2.2.1.1.1\n", 1);
         $this->assertFalse($response->isValid());
-        $this->assertEquals('Error: OID not increasing: .1.3.6.1.2.100.2.2.1.1', $response->getErrorMessage());
+        $this->assertSame('Error: OID not increasing: .1.3.6.1.2.100.2.2.1.1', $response->getErrorMessage());
 
         // NULL return
         $response = new RawSnmpResponse("hrDeviceTable = NULL\n", '', 0);
@@ -384,7 +386,7 @@ HOST-RESOURCES-MIB::hrStorageUsed.36 = 127044934
         // Multiple errors in raw output (first error captured)
         $response = new RawSnmpResponse("sysDescr.0 = No Such Instance currently exists at this OID.\nsysName.0 = No Such Object available on this agent at this OID\n");
         $this->assertFalse($response->isValid());
-        $this->assertEquals('No Such Instance currently exists at this OID.', $response->getErrorMessage());
+        $this->assertSame('No Such Instance currently exists at this OID.', $response->getErrorMessage());
     }
 
     public function testFromValues(): void
@@ -512,11 +514,12 @@ HOST-RESOURCES-MIB::hrStorageUsed.36 = 127044934
 
     public function testConnectionError(): void
     {
-        $this->assertTrue((new SnmpResponse([], "Timeout: No Response from udp:192.0.2.1:161.\n", 1))->hasConnectionError());
-        $this->assertTrue((new SnmpResponse([], 'snmpget(): No response from 192.0.2.1', 1))->hasConnectionError(), 'php-snmp');
-        $this->assertTrue((new SnmpResponse([], "snmpwalk: Unknown user name\n", 1))->hasConnectionError());
-        $this->assertFalse((new SnmpResponse(['IF-MIB::ifDescr.1' => 'No Such Object available on this agent at this OID']))->hasConnectionError(), 'No data is not an error');
-        $this->assertFalse((new SnmpResponse([], "TEST-MIB::foo: Unknown Object Identifier\n", 1))->hasConnectionError());
+        $this->assertTrue(new SnmpResponse([], "Timeout: No Response from udp:192.0.2.1:161.\n", 1)->hasConnectionError());
+        $this->assertTrue(new SnmpResponse([], 'snmpget(): No response from 192.0.2.1', 1)->hasConnectionError(), 'php-snmp');
+        $this->assertTrue(new SnmpResponse([], "snmpbulkwalk: Timeout\n", 1)->hasConnectionError(), 'v3 engine id discovery');
+        $this->assertTrue(new SnmpResponse([], "snmpwalk: Unknown user name\n", 1)->hasConnectionError());
+        $this->assertFalse(new SnmpResponse(['IF-MIB::ifDescr.1' => 'No Such Object available on this agent at this OID'])->hasConnectionError(), 'No data is not an error');
+        $this->assertFalse(new SnmpResponse([], "TEST-MIB::foo: Unknown Object Identifier\n", 1)->hasConnectionError());
     }
 
     public function testThrowIfConnectionError(): void
@@ -524,7 +527,7 @@ HOST-RESOURCES-MIB::hrStorageUsed.36 = 127044934
         $response = new SnmpResponse(['IF-MIB::ifDescr.1' => 'lo']);
         $this->assertSame($response, $response->throwIfConnectionError());
 
-        $this->expectException(SnmpException::class);
-        (new SnmpResponse([], "Timeout: No Response from udp:192.0.2.1:161.\n", 1))->throwIfConnectionError();
+        $this->expectException(SnmpConnectionException::class);
+        new SnmpResponse([], "Timeout: No Response from udp:192.0.2.1:161.\n", 1)->throwIfConnectionError();
     }
 }

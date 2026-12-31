@@ -85,8 +85,18 @@ trait Bgp4Mib
         return collect($this->walkBgpTable($context, 'BGP4-MIB', self::BGP4_MIB_COLUMNS))->map(function (array $columns, int|string $index) use ($context, $vrfId): ?BgpPeer {
             $parts = explode('.', (string) $index);
 
-            return $this->makeBgpPeer(Bgp::shiftIp($parts), null, $context, $vrfId, $columns);
+            return $this->makeBgpPeer($this->bgp4MibPeerAddress($parts), null, $context, $vrfId, $columns);
         })->filter()->values();
+    }
+
+    /**
+     * The peer address of a bgpPeerTable index
+     *
+     * @param  string[]  $parts
+     */
+    protected function bgp4MibPeerAddress(array $parts): ?IP
+    {
+        return Bgp::shiftIp($parts);
     }
 
     /**
@@ -94,7 +104,7 @@ trait Bgp4Mib
      */
     protected function bgpLocalAsFallback(?int $localAs, string $oid): ?int
     {
-        if ($localAs !== null && $localAs != Bgp::AS_TRANS) {
+        if ($localAs !== null && $localAs !== Bgp::AS_TRANS) {
             return $localAs;
         }
 
@@ -104,20 +114,22 @@ trait Bgp4Mib
     /**
      * Walk the columns of a table, rows are keyed by numeric index and hold the values by model column.
      * The first column is walked alone, so devices without the table only cost a single walk.
+     * Give the table to walk it once instead, which is cheaper when most columns are needed in many contexts.
      *
      * @param  array<string, string>  $columns  model column to table column
+     * @param  string|null  $table  full oid, such as CISCO-BGP4-MIB::cbgpPeer2Table
      * @return array<string, array<string, string>>
      */
-    protected function walkBgpTable(string $context, string $mib, array $columns): array
+    protected function walkBgpTable(string $context, string $mib, array $columns, ?string $table = null): array
     {
-        $oids = array_map(fn (string $column) => "$mib::$column", array_values(array_unique($columns)));
+        $oids = $table === null ? array_map(fn (string $column): string => "$mib::$column", array_values(array_unique($columns))) : [$table];
         $first = SnmpQuery::context($context)->hideMib()->enumStrings()->numericIndex()->walk(array_shift($oids))->throwIfConnectionError();
         if (! $first->isValid()) {
             return [];
         }
 
         $values = $first->valuesByIndex();
-        if (! empty($oids)) {
+        if ($oids !== []) {
             SnmpQuery::context($context)->hideMib()->enumStrings()->numericIndex()->walk($oids)->valuesByIndex($values);
         }
 
@@ -164,7 +176,7 @@ trait Bgp4Mib
             };
         }
 
-        $peer = new BgpPeer(array_filter($columns, fn ($value) => $value !== null));
+        $peer = new BgpPeer(array_filter($columns, fn ($value): bool => $value !== null));
         if ($peer->bgpPeerRemoteAs === null) {
             return null;
         }
@@ -189,7 +201,7 @@ trait Bgp4Mib
             return null;
         }
 
-        $family = new BgpPeerCbgp(array_filter(array_map(Bgp::counter(...), $counters), fn ($value) => $value !== null));
+        $family = new BgpPeerCbgp(array_filter(array_map(Bgp::counter(...), $counters), fn (?int $value): bool => $value !== null));
         $family->bgpPeerIdentifier = $identifier;
         $family->context_name = $context;
         $family->afi = Bgp::afi($afi);
@@ -215,8 +227,8 @@ trait Bgp4Mib
      */
     private function bgpPeerIdentifier(?IP $address, int|string|null $iface): ?string
     {
-        if ($iface !== null && ($address === null || $address->isLinkLocal())) {
-            return is_numeric($iface) ? PortCache::getNameFromIfIndex((int) $iface, $this->getDevice()) ?? (string) $iface : (string) $iface;
+        if ($iface !== null && (! $address instanceof IP || $address->isLinkLocal())) {
+            return is_numeric($iface) ? PortCache::getNameFromIfIndex((int) $iface, $this->getDevice()) ?? (string) $iface : $iface;
         }
 
         $identifier = $address?->compressed();

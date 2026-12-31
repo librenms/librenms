@@ -37,7 +37,7 @@ class HealthSensorsController extends WidgetController
 {
     protected string $name = 'health-sensors';
 
-    private const MAX_ENTRIES = 100;
+    private const int MAX_ENTRIES = 100;
 
     /** @var array<string, mixed> */
     protected $defaults = [
@@ -168,7 +168,7 @@ class HealthSensorsController extends WidgetController
             default => 'device',
         };
         $settings['device'] = isset($settings['device']) && is_numeric($settings['device']) ? (int) $settings['device'] : null;
-        if (! ($settingsView && ($settings['device_group'] ?? null) instanceof DeviceGroup)) {
+        if (! $settingsView || ! ($settings['device_group'] ?? null) instanceof DeviceGroup) {
             $settings['device_group'] = isset($settings['device_group']) && is_numeric($settings['device_group'])
                 ? (int) $settings['device_group']
                 : null;

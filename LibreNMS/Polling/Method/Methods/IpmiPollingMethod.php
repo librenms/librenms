@@ -5,10 +5,12 @@ namespace LibreNMS\Polling\Method\Methods;
 use App\Models\Device;
 use App\Models\DevicePollingMethod;
 use LibreNMS\Data\Source\Ipmitool;
+use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Enum\SecretType;
 use LibreNMS\Exceptions\IpmiConnectionFailed;
 use LibreNMS\Polling\Method\Config\IpmiConfig;
 use LibreNMS\Polling\Method\Config\PollingMethodConfig;
+use LibreNMS\Polling\Method\DataSources\IpmiDataSource;
 use LibreNMS\Polling\Method\Definitions\IpmiDefinition;
 use LibreNMS\Polling\Method\ProbeResult;
 use LibreNMS\Polling\Secrets\Data\IpmiSecretData;
@@ -62,26 +64,45 @@ final class IpmiPollingMethod extends PollingMethod
         );
     }
 
+    public function dataSourceClass(): string
+    {
+        return IpmiDataSource::class;
+    }
+
+    public function dataSource(Device $device, PollingMethodConfig $config, ProbeResult $result): IpmiDataSource
+    {
+        assert($config instanceof IpmiConfig);
+
+        return new IpmiDataSource($config, $result);
+    }
+
     /**
-     * Reads the sensor data records, they are in the sdr stat for the ipmi module.
+     * Reads the sensor data records, the data source polls the sensors from them.
+     * A detected interface type is stored, so it is not detected again.
      */
     public function probe(Device $device, PollingMethodConfig $config): ProbeResult
     {
         assert($config instanceof IpmiConfig);
 
-        $ipmi = Ipmitool::init($device, $config);
-
-        if (! $ipmi) {
-            return ProbeResult::failure();
-        }
+        $ipmi = new Ipmitool($config);
 
         try {
-            return ProbeResult::success(['sdr' => $ipmi->sdr()]);
-        } catch (IpmiConnectionFailed $e) {
-            return ProbeResult::failure(errorMessage: $e->getMessage());
+            $sdr = $ipmi->sdr();
+        } catch (IpmiConnectionFailed $ipmiConnectionFailed) {
+            return ProbeResult::failure(errorMessage: $ipmiConnectionFailed->getMessage());
         }
+
+        $deviceMethod = $device->pollingMethod(PollingMethodType::Ipmi);
+        if ($deviceMethod instanceof DevicePollingMethod && $ipmi->type() !== $config->type) {
+            $deviceMethod->settings = [...$deviceMethod->settings ?? [], 'type' => $ipmi->type()];
+        }
+
+        return ProbeResult::success(['sdr' => $sdr]);
     }
 
+    /**
+     * @return SecretType[]
+     */
     public function secretTypes(): array
     {
         return [SecretType::Ipmi];

@@ -40,7 +40,7 @@ abstract class PortRelatedModel extends BaseModel
 
     // ---- Define Relationships ----
     /**
-     * @return \Illuminate\Database\Eloquent\Relations\BelongsTo<\App\Models\Port, $this>
+     * @return BelongsTo<Port, $this>
      */
     public function port(): BelongsTo
     {

@@ -5,6 +5,7 @@ namespace LibreNMS\OS;
 use App\Models\EntPhysical;
 use Illuminate\Support\Collection;
 use LibreNMS\OS;
+use LibreNMS\Ports\IfMibParser;
 use SnmpQuery;
 
 class CienaSds extends OS
@@ -135,7 +136,7 @@ class CienaSds extends OS
             'CIENA-CES-MODULE-MIB::cienaCesModuleTable',
             'CIENA-CES-MODULE-MIB::cienaCesModuleDescriptionTable',
             'CIENA-CES-MODULE-MIB::cienaCesModuleSwTable',
-        ])->mapTable(function ($contents, $chassisIndex, $shelfIndex, $slotIndex) {
+        ])->mapTable(function ($contents, $chassisIndex, $shelfIndex, $slotIndex): EntPhysical {
             $descr = $contents['cienaCesModuleDescription'];
             $release = $contents['cienaCesModuleSwRunningRelease'] ?? null;
             if ($release) {
@@ -203,5 +204,37 @@ class CienaSds extends OS
         }
 
         return $inventory;
+    }
+
+    /**
+     * @copyright  2020 Dan Baker, Lancaster-Lebanon IU13
+     */
+    protected function pollPortData(Collection $ports): array
+    {
+        $rows = parent::pollPortData($ports);
+        if (! in_array($this->getDevice()->hardware, ['170-5170-905', '154-8700-930'], true)) {
+            return $rows;
+        }
+        $statistics = SnmpQuery::walk('CIENA-CES-PM::cienaCesPmExtendedTxRxStatisticsBinEntry')->throwIfFailed()->valuesByIndex();
+        foreach ($statistics as $index => $values) {
+            $ifIndex = (int) $index - 900000;
+            if (ctype_digit((string) $index) && isset($rows[$ifIndex])) {
+                $rows[$ifIndex] = IfMibParser::map($values, [
+                    'ifHCInOctets' => 'CIENA-CES-PM::cienaCesPmExtendedTxRxStatsBinRxBytes',
+                    'ifHCInUcastPkts' => 'CIENA-CES-PM::cienaCesPmExtendedTxRxStatsBinRxPkts',
+                    'ifHCInMulticastPkts' => 'CIENA-CES-PM::cienaCesPmExtendedTxRxStatsBinRxMcastPkts',
+                    'ifHCInBroadcastPkts' => 'CIENA-CES-PM::cienaCesPmExtendedTxRxStatsBinRxBcastPkts',
+                    'ifHCOutOctets' => 'CIENA-CES-PM::cienaCesPmExtendedTxRxStatsBinTxBytes',
+                    'ifHCOutUcastPkts' => 'CIENA-CES-PM::cienaCesPmExtendedTxRxStatsBinTxPkts',
+                    'ifHCOutMulticastPkts' => 'CIENA-CES-PM::cienaCesPmExtendedTxRxStatsBinTxMcastPkts',
+                    'ifHCOutBroadcastPkts' => 'CIENA-CES-PM::cienaCesPmExtendedTxRxStatsBinTxBcastPkts',
+                    'ifInErrors' => 'CIENA-CES-PM::cienaCesPmExtendedTxRxStatsBinRxCrcErrorPkts',
+                    'ifOutErrors' => 'CIENA-CES-PM::cienaCesPmExtendedTxRxStatsBinTxCrcErrorPkts',
+                    'ifInDiscards' => 'CIENA-CES-PM::cienaCesPmExtendedTxRxStatsBinInDiscards',
+                ]) + $rows[$ifIndex];
+            }
+        }
+
+        return $rows;
     }
 }

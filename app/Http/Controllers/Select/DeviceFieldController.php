@@ -31,6 +31,7 @@ use App\Models\Device;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use LibreNMS\Enum\DeviceType;
 
 /**
  * @extends SelectController<Device>
@@ -81,15 +82,15 @@ class DeviceFieldController extends SelectController
     {
         $field = \Request::input('field');
 
-        $text = $model->$field;
+        $text = $model->{$field};
         if ($field == 'os') {
             $text = LibrenmsConfig::getOsSetting($text, 'text');
         } elseif ($field == 'type') {
-            $text = ucfirst((string) $text);
+            $text = DeviceType::labelFor((string) $text);
         }
 
         return [
-            'id' => $model->$field,
+            'id' => $model->{$field},
             'text' => $text,
         ];
     }

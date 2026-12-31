@@ -1,3 +1,5 @@
+include:
+    - power-ethernet-mib
 modules:
     os:
         hardware: FS-SYSTEM-MIB::fsSystemSysModel.0

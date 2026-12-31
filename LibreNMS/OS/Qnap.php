@@ -29,10 +29,13 @@ namespace LibreNMS\OS;
 use App\Models\Device;
 use LibreNMS\Interfaces\Discovery\OSDiscovery;
 use LibreNMS\OS;
+use LibreNMS\OS\Traits\NetSnmpSensors;
 use SnmpQuery;
 
 class Qnap extends OS implements OSDiscovery
 {
+    use NetSnmpSensors;
+
     public function discoverOS(Device $device): void
     {
         $response = SnmpQuery::next([

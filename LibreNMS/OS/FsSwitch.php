@@ -26,10 +26,20 @@
 
 namespace LibreNMS\OS;
 
+use App\Models\Device;
 use LibreNMS\OS;
 
 class FsSwitch extends OS
 {
+    public function discoverOS(Device $device): void
+    {
+        parent::discoverOS($device); // yaml
+
+        if (str_starts_with((string) $device->serial, 'System MAC:')) {
+            $device->serial = null;
+        }
+    }
+
     public static function normalizeTransceiverValues($value): float
     {
         // Convert fixed-point integer thresholds to float
@@ -44,7 +54,7 @@ class FsSwitch extends OS
 
     public static function normalizeTransceiverValuesCurrent($value): float
     {
-        $value = FsSwitch::normalizeTransceiverValues($value);
+        $value = self::normalizeTransceiverValues($value);
         $value *= 0.001; // mA to A
 
         return $value;

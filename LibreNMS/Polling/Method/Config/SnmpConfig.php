@@ -32,6 +32,12 @@ use LibreNMS\Polling\Secrets\Data\SnmpV3SecretData;
 
 final readonly class SnmpConfig extends PollingMethodConfig
 {
+    public const array SECRET_TYPE_BY_VERSION = [
+        'v1' => SecretType::SnmpCommunity,
+        'v2c' => SecretType::SnmpCommunity,
+        'v3' => SecretType::SnmpV3,
+    ];
+
     public function __construct(
         // Secrets
         public string $version,
@@ -63,9 +69,10 @@ final readonly class SnmpConfig extends PollingMethodConfig
     {
         $community = $secret instanceof SnmpCommunitySecretData ? $secret : null;
         $v3 = $secret instanceof SnmpV3SecretData ? $secret : null;
+        $version = self::version($v3 instanceof SnmpV3SecretData ? SecretType::SnmpV3 : SecretType::SnmpCommunity, $settings['version'] ?? null);
 
         return new self(
-            version: self::version($v3 ? SecretType::SnmpV3 : SecretType::SnmpCommunity, $settings['version'] ?? null),
+            version: $version,
             community: $community?->community,
             authname: $v3?->authname,
             authpass: $v3?->authpass,
@@ -80,7 +87,7 @@ final readonly class SnmpConfig extends PollingMethodConfig
             retries: $settings['retries'],
             maxRepeaters: $settings['max_repeaters'],
             maxOid: $settings['max_oid'],
-            bulk: $settings['bulk'],
+            bulk: $version !== 'v1' && $settings['bulk'], // v1 has no GETBULK
             portAssociationMode: $settings['port_association_mode'],
         );
     }

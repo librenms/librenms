@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * AddScannedHost.php
  *
@@ -41,7 +43,9 @@ use LibreNMS\Util\Dns;
 
 class AddScannedHost implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable;
+    use Dispatchable;
+    use InteractsWithQueue;
+    use Queueable;
 
     public int $tries = 1; // a scan is repeated on its own schedule, don't retry
 
@@ -60,9 +64,14 @@ class AddScannedHost implements ShouldQueue
     ) {
     }
 
-    public function displayName(): string
+    /**
+     * Tags shown in Horizon
+     *
+     * @return string[]
+     */
+    public function tags(): array
     {
-        return "AddScannedHost:$this->ip";
+        return ['scan', "ip:$this->ip"];
     }
 
     /**

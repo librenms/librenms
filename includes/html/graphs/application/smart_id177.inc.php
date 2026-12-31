@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 $unit_text = 'SSD Wear Lvl';
 $unitlen = 20;
 $bigdescrlen = 15;

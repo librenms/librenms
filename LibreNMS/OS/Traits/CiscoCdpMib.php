@@ -51,7 +51,7 @@ trait CiscoCdpMib
     protected function discoverCdpNeighbors(): Collection
     {
         return SnmpQuery::hideMib()->walk('CISCO-CDP-MIB::cdpCacheTable')
-            ->mapTable(fn (array $entry, $ifIndex, $deviceIndex = null) => $deviceIndex === null ? null : new Neighbor(
+            ->mapTable(fn (array $entry, $ifIndex, $deviceIndex = null): ?Neighbor => $deviceIndex === null ? null : new Neighbor(
                 protocol: 'cdp',
                 localPortId: PortCache::getIdFromIfIndex($ifIndex, $this->getDeviceId()),
                 sysName: self::cdpDeviceName($entry['cdpCacheDeviceId'] ?? ''),
@@ -60,7 +60,7 @@ trait CiscoCdpMib
                 managementIp: IP::fromHexString($entry['cdpCacheAddress'] ?? '', true)?->compressed(),
                 portId: NeighborParser::parseText($entry['cdpCacheDevicePort'] ?? ''),
             ))
-            ->filter(fn (?Neighbor $neighbor) => $neighbor !== null && $neighbor->sysName !== '')
+            ->filter(fn (?Neighbor $neighbor): bool => $neighbor instanceof Neighbor && $neighbor->sysName !== '')
             ->values();
     }
 

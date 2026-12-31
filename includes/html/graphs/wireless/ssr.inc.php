@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 $scale_min = '-100';
 $scale_max = '100';
 

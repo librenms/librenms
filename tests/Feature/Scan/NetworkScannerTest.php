@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Scan;
 
 use App\Actions\Device\AddFoundDeviceResult;
@@ -79,7 +81,7 @@ final class NetworkScannerTest extends DBTestCase
         // the add uses the SNMP backend, the probe uses snmpget
         $communities = [];
         $backend = Mockery::mock(SnmpBackendInterface::class);
-        $backend->shouldReceive('get')->andReturnUsing(function ($target, $oids, $config) use (&$communities) {
+        $backend->shouldReceive('get')->andReturnUsing(function ($target, $oids, $config) use (&$communities): RawSnmpResponse {
             $communities[] = $config->community;
 
             return new RawSnmpResponse('SNMPv2-MIB::sysObjectID.0 = .1.3.6.1.4.1.8072.3.2.10', '', 0);

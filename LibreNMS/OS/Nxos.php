@@ -49,8 +49,8 @@ class Nxos extends Shared\Cisco
         }
 
         return collect($names)
-            ->reject(fn (string $name) => $name === '' || Vrf::isDefaultName($name))
-            ->map(fn (string $name, $vrfId) => new Vrf(['vrf_oid' => (string) $vrfId, 'vrf_name' => $name, 'mplsVpnVrfDescription' => '']))
+            ->reject(fn (string $name): bool => $name === '' || Vrf::isDefaultName($name))
+            ->map(fn (string $name, $vrfId): Vrf => new Vrf(['vrf_oid' => (string) $vrfId, 'vrf_name' => $name, 'mplsVpnVrfDescription' => '']))
             ->values();
     }
 }

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * CiscoUnifiedComputingCucsFaultActiveNotif.php
  *
@@ -36,12 +38,8 @@ class CiscoUnifiedComputingCucsFaultActiveNotif implements SnmptrapHandler
     /**
      * Handle snmptrap.
      * Data is pre-parsed and delivered as a Trap.
-     *
-     * @param  Device  $device
-     * @param  Trap  $trap
-     * @return void
      */
-    public function handle(Device $device, Trap $trap)
+    public function handle(Device $device, Trap $trap): void
     {
         $FaultIndex = $trap->getOidData($trap->findOid('CISCO-UNIFIED-COMPUTING-MIB::cucsFaultIndex'));
         $Desc = $trap->getOidData($trap->findOid('CISCO-UNIFIED-COMPUTING-MIB::cucsFaultDescription'));

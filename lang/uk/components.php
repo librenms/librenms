@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 return [
     'notification-subscription-status' => [
         'no-support' => 'Цей браузер не підтримує сповіщень',

@@ -33,13 +33,11 @@ class Action
     /**
      * Execute an action and return the results
      *
-     * @param  string  $action
      * @param  mixed  ...$parameters
-     * @return mixed
      */
     public static function execute(string $action, ...$parameters): mixed
     {
-        if (array_is_list($parameters) && ! empty($parameters)) {
+        if (array_is_list($parameters) && $parameters !== []) {
             throw new InvalidArgumentException("Action::execute() requires named arguments, e.g. Action::execute($action, device: \$device)");
         }
 

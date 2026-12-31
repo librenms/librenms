@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Models\Device;
@@ -9,7 +11,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use LibreNMS\Tests\TestCase;
 use Spatie\Permission\Models\Role;
 
-class LocationsPageTest extends TestCase
+final class LocationsPageTest extends TestCase
 {
     use RefreshDatabase;
 
@@ -81,9 +83,9 @@ class LocationsPageTest extends TestCase
         $lines = array_values(array_filter(explode("\n", trim($csv))));
 
         $this->assertCount(2, $lines);
-        $this->assertSame(['ID', 'Location', 'Latitude', 'Longitude', 'Devices', 'Down'], str_getcsv($lines[0]));
-        $this->assertSame('Berlin', str_getcsv($lines[1])[1]);
-        $this->assertSame('1', str_getcsv($lines[1])[4]);
+        $this->assertSame(['ID', 'Location', 'Latitude', 'Longitude', 'Devices', 'Down'], str_getcsv($lines[0], escape: '\\'));
+        $this->assertSame('Berlin', str_getcsv($lines[1], escape: '\\')[1]);
+        $this->assertSame('1', str_getcsv($lines[1], escape: '\\')[4]);
     }
 
     private function admin(): User

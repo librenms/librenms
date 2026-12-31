@@ -2,7 +2,13 @@
 
 namespace LibreNMS\OS;
 
+use App\Models\Sensor;
+use App\Models\StateTranslation;
+use Illuminate\Support\Collection;
 use LibreNMS\Device\WirelessSensor;
+use LibreNMS\Discovery\DiscoversSensors;
+use LibreNMS\Enum\SensorType;
+use LibreNMS\Enum\Severity;
 use LibreNMS\Enum\WirelessSensorType;
 use LibreNMS\Interfaces\Discovery\OSDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessDistanceDiscovery;
@@ -11,6 +17,8 @@ use LibreNMS\Interfaces\Discovery\Sensors\WirelessRateDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessRssiDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessSnrDiscovery;
 use LibreNMS\OS;
+use LibreNMS\Util\Number;
+use SnmpQuery;
 
 class AirosAf60 extends OS implements
     OSDiscovery,
@@ -21,12 +29,93 @@ class AirosAf60 extends OS implements
     WirelessSnrDiscovery
 {
     /**
+     * Only the first station has sensors, their indexes do not identify a station.
+     *
+     * @return Collection<int, Sensor>
+     */
+    #[DiscoversSensors('station', SensorType::State)]
+    protected function discoverStationSensors(): Collection
+    {
+        $sensors = new Collection;
+        $stations = SnmpQuery::numericIndex()->walk([
+            'UI-AF60-MIB::af60StaTxMCS',
+            'UI-AF60-MIB::af60StaRxMCS',
+            'UI-AF60-MIB::af60StaActiveLink',
+        ])->throwIfConnectionError()->valuesByIndex();
+
+        $index = array_key_first($stations);
+        if ($index === null) {
+            return $sensors;
+        }
+
+        $station = $stations[$index];
+
+        if (isset($station['UI-AF60-MIB::af60StaActiveLink'])) {
+            $sensors->push(new Sensor([
+                'sensor_class' => 'state',
+                'sensor_oid' => ".1.3.6.1.4.1.41112.1.11.1.3.1.2.$index",
+                'sensor_index' => 1,
+                'sensor_type' => 'af60StaActiveLink',
+                'sensor_descr' => 'Active link',
+                'sensor_current' => $station['UI-AF60-MIB::af60StaActiveLink'] === 'main' ? 1 : 2,
+            ])->withStates([
+                StateTranslation::define('Main', 1, Severity::Ok),
+                StateTranslation::define('Backup', 2, Severity::Warning),
+            ]));
+        }
+
+        if (isset($station['UI-AF60-MIB::af60StaTxMCS'])) {
+            $sensors->push(new Sensor([
+                'sensor_class' => 'state',
+                'sensor_oid' => ".1.3.6.1.4.1.41112.1.11.1.3.1.5.$index",
+                'sensor_index' => 1,
+                'sensor_type' => 'af60StaTxMCS',
+                'sensor_descr' => 'TX MCS Rate',
+                'sensor_current' => Number::cast($station['UI-AF60-MIB::af60StaTxMCS']),
+            ])->withStates([
+                StateTranslation::define('1X', 1, Severity::Error),
+                StateTranslation::define('2X', 2, Severity::Error),
+                StateTranslation::define('3X', 3, Severity::Warning),
+                StateTranslation::define('4X', 4, Severity::Warning),
+                StateTranslation::define('5X', 5, Severity::Ok),
+                StateTranslation::define('6X', 6, Severity::Ok),
+                StateTranslation::define('7X', 7, Severity::Ok),
+                StateTranslation::define('8X', 8, Severity::Ok),
+                StateTranslation::define('9X', 9, Severity::Ok),
+            ]));
+        }
+
+        if (isset($station['UI-AF60-MIB::af60StaRxMCS'])) {
+            $sensors->push(new Sensor([
+                'sensor_class' => 'state',
+                'sensor_oid' => ".1.3.6.1.4.1.41112.1.11.1.3.1.6.$index",
+                'sensor_index' => 2,
+                'sensor_type' => 'af60StaRxMCS',
+                'sensor_descr' => 'RX MCS Rate',
+                'sensor_current' => Number::cast($station['UI-AF60-MIB::af60StaRxMCS']),
+            ])->withStates([
+                StateTranslation::define('1X', 1, Severity::Error),
+                StateTranslation::define('2X', 2, Severity::Error),
+                StateTranslation::define('3X', 3, Severity::Warning),
+                StateTranslation::define('4X', 4, Severity::Warning),
+                StateTranslation::define('5X', 5, Severity::Ok),
+                StateTranslation::define('6X', 6, Severity::Ok),
+                StateTranslation::define('7X', 7, Severity::Ok),
+                StateTranslation::define('8X', 8, Severity::Ok),
+                StateTranslation::define('9X', 9, Severity::Ok),
+            ]));
+        }
+
+        return $sensors;
+    }
+
+    /**
      * Discover wireless frequency.  This is in GHz. Type is frequency.
      * Returns an array of LibreNMS\Device\Sensor objects that have been discovered
      *
-     * @return array Sensors
+     * @return WirelessSensor[] Sensors
      */
-    public function discoverWirelessFrequency()
+    public function discoverWirelessFrequency(): array
     {
         $oid = '.1.3.6.1.4.1.41112.1.11.1.1.2.1'; // UI-AF60-MIB::af60Frequency.1
 
@@ -35,20 +124,26 @@ class AirosAf60 extends OS implements
         ];
     }
 
-    public function discoverWirelessDistance()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessDistance(): array
     {
         $sensors = [];
 
         $oids = snmpwalk_cache_oid($this->getDeviceArray(), 'af60StaRemoteDistance', [], 'UI-AF60-MIB', 'ubnt', '-OteQUsb');
 
         foreach ($oids as $index => $entry) {
-            $sensors[] = new WirelessSensor(WirelessSensorType::Distance, $this->getDeviceId(), '.1.3.6.1.4.1.41112.1.11.1.3.1.15.' . $index, 'airos-af60', 1, 'Distance', $entry['af60StaRemoteDistance'], 1, 1000); //UI-AF60-MIB::af60StaRemoteDistance
+            $sensors[] = new WirelessSensor(WirelessSensorType::Distance, $this->getDeviceId(), '.1.3.6.1.4.1.41112.1.11.1.3.1.15.' . $index, 'airos-af60', 1, 'Distance', isset($entry['af60StaRemoteDistance']) ? $entry['af60StaRemoteDistance'] / 1000 : null, 1, 1000); //UI-AF60-MIB::af60StaRemoteDistance
         }
 
         return $sensors;
     }
 
-    public function discoverWirelessRate()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessRate(): array
     {
         $sensors = [];
 
@@ -56,14 +151,17 @@ class AirosAf60 extends OS implements
         $oids = snmpwalk_cache_oid($this->getDeviceArray(), 'af60StaRxCapacity', $oids, 'UI-AF60-MIB', 'ubnt', '-OteQUsb');
 
         foreach ($oids as $index => $entry) {
-            $sensors[] = new WirelessSensor(WirelessSensorType::Rate, $this->getDeviceId(), '.1.3.6.1.4.1.41112.1.11.1.3.1.7.' . $index, 'airos-af60-TX', 1, 'Tx Capacity', $entry['af60StaTxCapacity'], 1000); //UI-AF60-MIB::af60StaTxCapacity
-            $sensors[] = new WirelessSensor(WirelessSensorType::Rate, $this->getDeviceId(), '.1.3.6.1.4.1.41112.1.11.1.3.1.8.' . $index, 'airos-af60-RX', 1, 'Rx Capacity', $entry['af60StaRxCapacity'], 1000); //UI-AF60-MIB::af60StaRxCapacity
+            $sensors[] = new WirelessSensor(WirelessSensorType::Rate, $this->getDeviceId(), '.1.3.6.1.4.1.41112.1.11.1.3.1.7.' . $index, 'airos-af60-TX', 1, 'Tx Capacity', isset($entry['af60StaTxCapacity']) ? $entry['af60StaTxCapacity'] * 1000 : null, 1000); //UI-AF60-MIB::af60StaTxCapacity
+            $sensors[] = new WirelessSensor(WirelessSensorType::Rate, $this->getDeviceId(), '.1.3.6.1.4.1.41112.1.11.1.3.1.8.' . $index, 'airos-af60-RX', 1, 'Rx Capacity', isset($entry['af60StaRxCapacity']) ? $entry['af60StaRxCapacity'] * 1000 : null, 1000); //UI-AF60-MIB::af60StaRxCapacity
         }
 
         return $sensors;
     }
 
-    public function discoverWirelessRssi()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessRssi(): array
     {
         $sensors = [];
 
@@ -78,7 +176,10 @@ class AirosAf60 extends OS implements
         return $sensors;
     }
 
-    public function discoverWirelessSnr()
+    /**
+     * @return WirelessSensor[]
+     */
+    public function discoverWirelessSnr(): array
     {
         $sensors = [];
 

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Facades\LibrenmsConfig;
 use App\Models\Device;
 use App\Models\DeviceGroup;
 use App\Models\Location;
@@ -67,11 +68,11 @@ class DevicesController extends Controller
             'graph' => $graph,
             'detailed' => $view === 'detail',
             'devices' => $devices,
-            'deviceGraphs' => $devices->map(function (Device $device) use ($graphTemplate) {
+            'deviceGraphs' => $devices->map(function (Device $device) use ($graphTemplate): array {
                 $graph = array_merge($graphTemplate, ['device' => $device->device_id]);
 
                 return [
-                    'link' => Url::graphPageUrl($graph['type'], Arr::except($graph, ['height', 'width', 'legend', 'title'])),
+                    'link' => route('graphs', Arr::except($graph, ['height', 'width', 'legend', 'title'])),
                     'graphTag' => Url::lazyGraphTag($graph, 'tw:w-full tw:h-auto'),
                     'deviceLinkOptions' => ['device_id' => $device->device_id, 'params' => ['type' => $graph['type']]],
                 ];
@@ -228,6 +229,14 @@ class DevicesController extends Controller
             ];
         }
 
+        if (LibrenmsConfig::get('nvd.enabled') && $request->user()->can('vulnerability.view')) {
+            $fields[] = [
+                'key' => 'cves.cve_id',
+                'label' => __('CVE'),
+                'type' => 'text',
+            ];
+        }
+
         $fields[] = [
             'key' => 'disabled',
             'label' => __('Disabled'),
@@ -304,7 +313,7 @@ class DevicesController extends Controller
             }
         }
 
-        if (! empty($filters)) {
+        if ($filters !== []) {
             $request->merge(['filter' => array_merge($request->input('filter', []), $filters)]);
         }
 

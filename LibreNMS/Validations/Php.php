@@ -40,8 +40,6 @@ class Php extends BaseValidation
     /**
      * Validate this module.
      * To return ValidationResults, call ok, warn, fail, or result methods on the $validator
-     *
-     * @param  Validator  $validator
      */
     public function validate(Validator $validator): void
     {
@@ -51,7 +49,7 @@ class Php extends BaseValidation
         $this->checkTimezone($validator);
     }
 
-    private function checkVersion(Validator $validator)
+    private function checkVersion(Validator $validator): void
     {
         // if update is not set to false and version is min or newer
         if (LibrenmsConfig::get('update') && version_compare(PHP_VERSION, self::PHP_MIN_VERSION, '<')) {
@@ -65,9 +63,9 @@ class Php extends BaseValidation
         }
     }
 
-    private function checkExtensions(Validator $validator)
+    private function checkExtensions(Validator $validator): void
     {
-        $required_modules = ['mysqlnd', 'mbstring', 'pcre', 'curl', 'xml', 'gd', 'sockets', 'dom'];
+        $required_modules = ['mysqlnd', 'mbstring', 'pcre', 'curl', 'xml', 'gd', 'sockets', 'dom', 'posix'];
 
         if (LibrenmsConfig::get('distributed_poller') && Config::get('cache.default') == 'memcached') {
             $required_modules[] = 'memcached';
@@ -81,15 +79,16 @@ class Php extends BaseValidation
             }
         }
 
-        $suggested_extensions = ['posix' => 'php-process'];
-        foreach ($suggested_extensions as $extension => $packages) {
-            if (! extension_loaded($extension)) {
-                $validator->warn("Missing optional PHP extension: $extension", "It is suggested you install $packages or the one that matches your php version");
+        // only available on the cli
+        $required_cli_modules = ['pcntl'];
+        foreach ($required_cli_modules as $extension) {
+            if (shell_exec($this->php() . " -r \"var_export(extension_loaded('$extension'));\"") == 'false') {
+                $validator->fail("Missing CLI PHP extension: $extension", "Please install $extension");
             }
         }
     }
 
-    private function checkFunctions(Validator $validator)
+    private function checkFunctions(Validator $validator): void
     {
         $disabled_functions = explode(',', ini_get('disable_functions'));
         $required_functions = [
@@ -117,7 +116,7 @@ class Php extends BaseValidation
         }
     }
 
-    private function checkTimezone(Validator $validator)
+    private function checkTimezone(Validator $validator): void
     {
         // collect data
         $ini_tz = ini_get('date.timezone');

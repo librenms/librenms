@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * BgpPeer.php
  *
@@ -28,6 +30,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use LibreNMS\Interfaces\Models\HasSyncProtectedAttributes;
 use LibreNMS\Interfaces\Models\Keyable;
 
@@ -64,7 +67,7 @@ class BgpPeer extends DeviceRelatedModel implements Keyable, HasSyncProtectedAtt
     /**
      * Session state is updated by polling, so state changes are seen there
      */
-    private const POLLED_ATTRIBUTES = [
+    private const array POLLED_ATTRIBUTES = [
         'bgpPeerState',
         'bgpPeerAdminStatus',
         'bgpPeerLastErrorCode',
@@ -88,6 +91,16 @@ class BgpPeer extends DeviceRelatedModel implements Keyable, HasSyncProtectedAtt
     public function getSyncProtectedAttributes(): array
     {
         return self::POLLED_ATTRIBUTES;
+    }
+
+    // ---- Define Relationships ----
+
+    /**
+     * @return BelongsTo<Vrf, $this>
+     */
+    public function vrf(): BelongsTo
+    {
+        return $this->belongsTo(Vrf::class, 'vrf_id');
     }
 
     // ---- Query scopes ----

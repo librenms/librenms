@@ -34,11 +34,11 @@ if ($width > '500') {
     $rrd_options[] = 'COMMENT:' . substr(str_pad((string) $unit_text, $descr_len + 5), 0, $descr_len + 5) . "Total       Used       Free\l";
 }
 
-$descr = \LibreNMS\Data\Store\Rrd::fixedSafeDescr(short_hrDeviceDescr($components['name']), $descr_len);
+$descr = LibreNMS\Data\Store\Rrd::fixedSafeDescr(LibreNMS\Util\Rewrite::processorDescr($components['name']), $descr_len);
 
-$perc = \LibreNMS\Util\Number::calculatePercent((int) $components['memory_used'], (int) $tmp_component['memory_total']);
+$perc = LibreNMS\Util\Number::calculatePercent((int) $components['memory_used'], (int) $tmp_component['memory_total']);
 
-$background = \LibreNMS\Util\Color::percentage($perc, 75);
+$background = LibreNMS\Util\Color::percentage($perc, 75);
 
 $rrd_options[] = "DEF:qfp_used=$rrd_filename:InUse:AVERAGE";
 $rrd_options[] = "DEF:qfp_free=$rrd_filename:Free:AVERAGE";

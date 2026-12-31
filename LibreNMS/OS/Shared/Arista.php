@@ -61,7 +61,7 @@ class Arista extends OS implements BgpAddressFamilyDiscovery
     {
         $rds = SnmpQuery::hideMib()->numericIndex()->walk('ARISTA-VRF-MIB::aristaVrfRouteDistinguisher')->throwIfConnectionError()->pluck('aristaVrfRouteDistinguisher');
 
-        return collect($rds)->map(fn ($rd, $index) => new Vrf([
+        return collect($rds)->map(fn ($rd, $index): Vrf => new Vrf([
             'vrf_oid' => (string) $index,
             'vrf_name' => Oid::stringFromOid((string) $index),
             'mplsVpnVrfRouteDistinguisher' => RouteDistinguisher::parse($rd),

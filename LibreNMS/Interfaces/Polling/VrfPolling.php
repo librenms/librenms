@@ -1,10 +1,12 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Interfaces\Polling;
 
 use App\Models\Vrf;
 use Illuminate\Support\Collection;
-use LibreNMS\Exceptions\SnmpException;
+use LibreNMS\Exceptions\SnmpConnectionException;
 
 interface VrfPolling
 {
@@ -14,7 +16,7 @@ interface VrfPolling
      * @param  Collection<int, Vrf>  $vrfs
      * @return Collection<int, Vrf>
      *
-     * @throws SnmpException when the device did not answer, existing VRFs are kept
+     * @throws SnmpConnectionException when the device did not answer, existing VRFs are kept
      */
     public function pollVrfs(Collection $vrfs): Collection;
 }

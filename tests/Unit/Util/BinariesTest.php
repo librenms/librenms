@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Tests\Unit\Util;
 
 use App\Facades\LibrenmsConfig;
@@ -8,7 +10,7 @@ use LibreNMS\Util\Binaries;
 
 final class BinariesTest extends TestCase
 {
-    private const BINARY = 'librenms-binaries-test';
+    private const string BINARY = 'librenms-binaries-test';
 
     private string $dir;
     private string|false $path;

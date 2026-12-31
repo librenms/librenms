@@ -54,7 +54,7 @@ trait VminfoXcpNg
 
         $vm_info = SnmpQuery::mibDir('librenms')->hideMib()->walk('XCP-NG-VMINFO-MIB::xcpNgVmTable');
 
-        return $vm_info->mapTable(function ($data, $index) {
+        return $vm_info->mapTable(function ($data, $index): ?Vminfo {
             if (str_starts_with((string) ($data['xcpNgVmDisplayName'] ?? ''), 'Control domain on host: ')) {
                 return null;
             }

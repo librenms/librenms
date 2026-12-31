@@ -1,11 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace LibreNMS\Interfaces\Discovery;
 
 use App\Models\Port;
 use App\Models\Vrf;
 use Illuminate\Support\Collection;
-use LibreNMS\Exceptions\SnmpException;
+use LibreNMS\Exceptions\SnmpConnectionException;
 
 interface VrfPortDiscovery
 {
@@ -15,7 +17,7 @@ interface VrfPortDiscovery
      * @param  Collection<int, Vrf>  $vrfs  saved VRFs
      * @return Collection<int, Port>
      *
-     * @throws SnmpException when the device did not answer, existing members are kept
+     * @throws SnmpConnectionException when the device did not answer, existing members are kept
      */
     public function discoverVrfPorts(Collection $vrfs): Collection;
 }
