@@ -163,6 +163,10 @@ return [
                 'remove_config_php' => 'Remove :setting from config.php',
             ],
         ],
+        'scheduler' => [
+            'legacy_timer' => 'Scheduler is using the old librenms-scheduler.timer. Migrate to librenms-scheduler.service so long-running tasks do not block the scheduler or get killed early.',
+            'not_running' => 'Scheduler is not running',
+        ],
         'smokeping' => [
             'smokepingdir_absolutepath_rrdcached' => 'Smokeping data directory must sit within the librenms rrd_dir where using rrdcached.  See https://docs.librenms.org/Extensions/Smokeping/#share-rrdcached-with-librenms for instructions on how to fix.',
         ],

@@ -5,7 +5,7 @@ After=network.target
 [Service]
 Type=simple
 StandardOutput=null
-StandardError=null
+StandardError=journal
 WorkingDirectory=/opt/librenms/
 # Run php through its symlink instead of the resolved binary, so PHP upgrades are picked up without a restart
 Environment=PHP_BINARY=php
@@ -16,7 +16,8 @@ User=librenms
 Group=librenms
 Restart=always
 RestartSec=10
-# Give running tasks time to finish after SIGTERM before they are killed
+# Only signal schedule:work on stop so in-flight scheduled tasks can finish before TimeoutStopSec
+KillMode=mixed
 TimeoutStopSec=300
 
 [Install]
