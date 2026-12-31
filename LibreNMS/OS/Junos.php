@@ -511,7 +511,7 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
     {
         $entPhysical = SnmpQuery::walk('ENTITY-MIB::entityPhysical')->table(1);
 
-        $jnxDomCurrentTable = SnmpQuery::cache()->walk('JUNIPER-DOM-MIB::jnxDomCurrentTable')->mapTable(function ($data, $ifIndex) use ($entPhysical): ?Transceiver {
+        $jnxDomCurrentTable = SnmpQuery::walk('JUNIPER-DOM-MIB::jnxDomCurrentTable')->mapTable(function ($data, $ifIndex) use ($entPhysical): ?Transceiver {
             $ent = $this->findTransceiverEntityByPortName($entPhysical, PortCache::getNameFromIfIndex($ifIndex, $this->getDevice()));
             if ($ent === []) {
                 return null; // no module
@@ -535,7 +535,7 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
         }
 
         // could use improvement by mapping JUNIPER-IFOPTICS-MIB::jnxOpticsConfigTable for a tiny bit more info
-        return SnmpQuery::cache()->walk('JUNIPER-IFOPTICS-MIB::jnxOpticsPMCurrentTable')
+        return SnmpQuery::walk('JUNIPER-IFOPTICS-MIB::jnxOpticsPMCurrentTable')
             ->mapTable(fn ($data, $ifIndex): Transceiver => new Transceiver([
                 'port_id' => (int) PortCache::getIdFromIfIndex($ifIndex),
                 'index' => $ifIndex,

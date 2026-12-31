@@ -53,6 +53,6 @@ class Drac extends OS
     private function isIdrac(): bool
     {
         // iDRAC, iDRAC7, iDRAC8...; a CMC is PowerEdge M1000e, VRTX or FX2
-        return str_starts_with(SnmpQuery::cache()->get('DELL-RAC-MIB::drsProductShortName.0')->value(), 'iDRAC');
+        return str_starts_with(SnmpQuery::get('DELL-RAC-MIB::drsProductShortName.0')->value(), 'iDRAC');
     }
 }

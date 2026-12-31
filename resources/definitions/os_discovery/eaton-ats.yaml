@@ -4,8 +4,24 @@ modules:
         serial: EATON-ATS2-MIB::ats2IdentSerialNumber.0
         version: EATON-ATS2-MIB::ats2IdentFWVersion.0
     sensors:
+        frequency:
+            data:
+                -
+                    oid: EATON-ATS2-MIB::ats2InputTable
+                    value: EATON-ATS2-MIB::ats2InputFrequency
+                    num_oid: '.1.3.6.1.4.1.534.10.2.2.2.1.3.{{ $index }}'
+                    divisor: 10
+                    descr: 'Input {{ $index }}'
+                    index: '.1.3.6.1.4.1.534.10.2.2.2.1.1.{{ $index }}'
         voltage:
             data:
+                -
+                    oid: EATON-ATS2-MIB::ats2InputTable
+                    value: EATON-ATS2-MIB::ats2InputVoltage
+                    num_oid: '.1.3.6.1.4.1.534.10.2.2.2.1.2.{{ $index }}'
+                    divisor: 10
+                    descr: 'Input {{ $index }}'
+                    index: '.1.3.6.1.4.1.534.10.2.2.2.1.1.{{ $index }}'
                 -
                     oid: EATON-ATS2-MIB::ats2OutputVoltage
                     value: EATON-ATS2-MIB::ats2OutputVoltage
