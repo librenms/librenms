@@ -70,6 +70,7 @@ class Websensor extends OS
                 'sensor_limit_low_warn' => null,
                 'sensor_limit_warn' => null,
                 'sensor_limit' => is_numeric($high) ? $high / $limitDivisor : null,
+                'user_func' => null, // clears it when the unit is changed back to Celsius
             ]);
 
             // the unit has a degree sign that snmp may return as hex
