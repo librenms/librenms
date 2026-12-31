@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace LibreNMS\Tests\Feature;
 
+use App\Facades\LibrenmsConfig;
 use App\Models\Bill;
 use App\Models\BillData;
 use App\Models\BillHistory;
@@ -14,6 +15,8 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use InvalidArgumentException;
 use LibreNMS\Billing;
 use LibreNMS\Tests\DBTestCase;
+use LibreNMS\Util\Number;
+use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 
 final class BillingTest extends DBTestCase
@@ -278,6 +281,44 @@ final class BillingTest extends DBTestCase
         $bill = Bill::factory()->create();
 
         $this->assertNull(Billing::getHistoryBitsGraphData($bill->bill_id, 999999, 1));
+    }
+
+    public function testPreviousPeriodUsesHistoricalAllowance(): void
+    {
+        LibrenmsConfig::set('enable_billing', true);
+        $user = User::factory()->create(['enabled' => 1]);
+        Permission::findOrCreate('bill.viewAll');
+        $user->givePermissionTo('bill.viewAll');
+        $headers = ['X-Auth-Token' => $user->createToken('test')->plainTextToken];
+
+        foreach (['CDR', 'Quota'] as $type) {
+            $bill = Bill::factory()->create([
+                'bill_type' => strtolower($type),
+                'bill_cdr' => 2000000,
+                'bill_quota' => 2000000,
+                'bill_ref' => $type,
+            ]);
+            $this->addHistory($bill, now()->subDays(30)->timestamp, now()->subDay()->timestamp, [
+                'bill_type' => $type,
+                'bill_allowed' => 1000000,
+                'bill_used' => 1500000,
+                'bill_overuse' => 500000,
+                'bill_percent' => 150,
+                'rate_95th' => 1500000,
+                'traf_total' => 1500000,
+            ]);
+
+            $this->getJson("/api/v0/bills?ref=$type&period=previous", $headers)
+                ->assertOk()
+                ->assertJsonCount(1, 'bills')
+                ->assertJsonPath('bills.0.percent', 150)
+                ->assertJsonPath('bills.0.allowed', $type === 'CDR' ? Number::formatSi(1000000, 2, 0, '') . 'bps' : Billing::formatBytes(1000000))
+                ->assertJsonPath('bills.0.overuse', $type === 'CDR' ? Number::formatSi(500000, 2, 0, '') : Billing::formatBytes(500000));
+
+            $this->getJson("/api/v0/bills?ref=$type", $headers)
+                ->assertOk()
+                ->assertJsonPath('bills.0.allowed', $type === 'CDR' ? Number::formatSi(2000000, 2, 0, '') . 'bps' : Billing::formatBytes(2000000));
+        }
     }
 
     public function testHistoricTransferGraphDataLimitsToNewestTwelve(): void
