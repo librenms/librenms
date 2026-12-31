@@ -3,7 +3,7 @@ modules:
         state:
             data:
                 -
-                    oid: OPENBSD-CARP-MIB::carpIfTable
+                    table: OPENBSD-CARP-MIB::carpIfTable
                     value: OPENBSD-CARP-MIB::carpIfState
                     num_oid: '.1.3.6.1.4.1.30155.6.2.2.1.7.{{ $index }}'
                     descr: 'CARP - {{ OPENBSD-CARP-MIB::carpIfDev }}'
@@ -15,7 +15,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: OPENBSD-SENSORS-MIB::sensorTable
+                    table: OPENBSD-SENSORS-MIB::sensorTable
                     value: OPENBSD-SENSORS-MIB::sensorValue
                     num_oid: '.1.3.6.1.4.1.30155.2.1.2.1.5.{{ $index }}'
                     descr: '{{ OPENBSD-SENSORS-MIB::sensorDevice }} {{ OPENBSD-SENSORS-MIB::sensorDescr }}'
@@ -30,7 +30,7 @@ modules:
         fanspeed:
             data:
                 -
-                    oid: OPENBSD-SENSORS-MIB::sensorTable
+                    table: OPENBSD-SENSORS-MIB::sensorTable
                     value: OPENBSD-SENSORS-MIB::sensorValue
                     num_oid: '.1.3.6.1.4.1.30155.2.1.2.1.5.{{ $index }}'
                     descr: '{{ OPENBSD-SENSORS-MIB::sensorDevice }} {{ OPENBSD-SENSORS-MIB::sensorDescr }}'
@@ -43,7 +43,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: OPENBSD-SENSORS-MIB::sensorTable
+                    table: OPENBSD-SENSORS-MIB::sensorTable
                     value: OPENBSD-SENSORS-MIB::sensorValue
                     num_oid: '.1.3.6.1.4.1.30155.2.1.2.1.5.{{ $index }}'
                     descr: '{{ OPENBSD-SENSORS-MIB::sensorDevice }} {{ OPENBSD-SENSORS-MIB::sensorDescr }}'
@@ -56,7 +56,7 @@ modules:
         power:
             data:
                 -
-                    oid: OPENBSD-SENSORS-MIB::sensorTable
+                    table: OPENBSD-SENSORS-MIB::sensorTable
                     value: OPENBSD-SENSORS-MIB::sensorValue
                     num_oid: '.1.3.6.1.4.1.30155.2.1.2.1.5.{{ $index }}'
                     descr: '{{ OPENBSD-SENSORS-MIB::sensorDevice }} {{ OPENBSD-SENSORS-MIB::sensorDescr }}'
@@ -69,7 +69,7 @@ modules:
         current:
             data:
                 -
-                    oid: OPENBSD-SENSORS-MIB::sensorTable
+                    table: OPENBSD-SENSORS-MIB::sensorTable
                     value: OPENBSD-SENSORS-MIB::sensorValue
                     num_oid: '.1.3.6.1.4.1.30155.2.1.2.1.5.{{ $index }}'
                     descr: '{{ OPENBSD-SENSORS-MIB::sensorDevice }} {{ OPENBSD-SENSORS-MIB::sensorDescr }}'
@@ -82,7 +82,7 @@ modules:
         humidity:
             data:
                 -
-                    oid: OPENBSD-SENSORS-MIB::sensorTable
+                    table: OPENBSD-SENSORS-MIB::sensorTable
                     value: OPENBSD-SENSORS-MIB::sensorValue
                     num_oid: '.1.3.6.1.4.1.30155.2.1.2.1.5.{{ $index }}'
                     descr: '{{ OPENBSD-SENSORS-MIB::sensorDevice }} {{ OPENBSD-SENSORS-MIB::sensorDescr }}'
@@ -95,7 +95,7 @@ modules:
         frequency:
             data:
                 -
-                    oid: OPENBSD-SENSORS-MIB::sensorTable
+                    table: OPENBSD-SENSORS-MIB::sensorTable
                     value: OPENBSD-SENSORS-MIB::sensorValue
                     num_oid: '.1.3.6.1.4.1.30155.2.1.2.1.5.{{ $index }}'
                     descr: '{{ OPENBSD-SENSORS-MIB::sensorDevice }} {{ OPENBSD-SENSORS-MIB::sensorDescr }}'

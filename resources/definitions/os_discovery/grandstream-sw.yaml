@@ -9,19 +9,19 @@ modules:
         temperature:
             data:
                 -
-                    oid: GRANDSTREAM-GWN-PRODUCTS-SWITCH-MIB::gwnSystemTemper
+                    table: GRANDSTREAM-GWN-PRODUCTS-SWITCH-MIB::gwnSystemTemper
                     num_oid: '.1.3.6.1.4.1.42397.1.4.12.1.1.{{ $index }}'
                     descr: 'switch-temperature-{{ $index }}'
         voltage:
             data:
                 -
-                    oid: GRANDSTREAM-GWN-PRODUCTS-L2-LITE-SWITCH-MIB::poeExtInputVoltage
+                    table: GRANDSTREAM-GWN-PRODUCTS-L2-LITE-SWITCH-MIB::poeExtInputVoltage
                     num_oid: '.1.3.6.1.4.1.42397.1.4.8.3.1.1.{{ $index }}'
                     descr: 'PoE Input'
                     group: PoE
                     divisor: 1000
                 -
-                    oid: GRANDSTREAM-GWN-PRODUCTS-L2-LITE-SWITCH-MIB::poeExtPortVoltageTable
+                    table: GRANDSTREAM-GWN-PRODUCTS-L2-LITE-SWITCH-MIB::poeExtPortVoltageTable
                     value: GRANDSTREAM-GWN-PRODUCTS-L2-LITE-SWITCH-MIB::poeExtPortOutputVoltage
                     num_oid: '.1.3.6.1.4.1.42397.1.4.8.3.3.1.2.{{ $index }}'
                     descr: 'PoE Port {{ $index }}'
@@ -35,7 +35,7 @@ modules:
         power:
             data:
                 -
-                    oid: GRANDSTREAM-GWN-PRODUCTS-L2-LITE-SWITCH-MIB::poeExtUsedPower
+                    table: GRANDSTREAM-GWN-PRODUCTS-L2-LITE-SWITCH-MIB::poeExtUsedPower
                     num_oid: '.1.3.6.1.4.1.42397.1.4.8.3.4.2.{{ $index }}'
                     descr: 'PoE Total Used'
                     group: PoE

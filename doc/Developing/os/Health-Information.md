@@ -50,8 +50,8 @@ therefore do not need PHP knowledge.
 
 All the YAML files are in `resources/definitions/os_discovery/$os.yaml`.
 You can use scalar values in the sensors module instead of only tables.
-For SNMP tables, give the table in `oid:` and the column in `value:`.
-For scalar sensors, omit `oid:` and give the scalar OID (including its
+For SNMP tables, give the table in `table:` and the column in `value:`.
+For scalar sensors, omit `table:` and give the scalar OID (including its
 instance suffix, such as `.0`, or a numeric OID) in `value:`. Scalar
 sensors are fetched in batched SNMP `get` requests instead of being walked.
 
@@ -65,7 +65,7 @@ modules:
         airflow:
             data:
                 -
-                    oid: NETBOTZV2-MIB::airFlowSensorTable
+                    table: NETBOTZV2-MIB::airFlowSensorTable
                     value: NETBOTZV2-MIB::airFlowSensorValue
                     skip_value_lt: 0
                     divisor: 10
@@ -103,15 +103,15 @@ sensor entry under `data:`. It is better to be explicit.
 This example defines only the airflow sensor. These options are
 available:
 
-- `oid` (required for table sensors, omitted for scalar sensors): the name
+- `table` (required for table sensors, omitted for scalar sensors): the name
   of the table for the SNMP walk, with the MIB name in front. An example is
   `NETBOTZV2-MIB::airFlowSensorTable`. Do not use `*Entry` names; use
-  `*Table` instead. Omit `oid:` for scalar sensors so LibreNMS fetches them
+  `*Table` instead. Omit `table:` for scalar sensors so LibreNMS fetches them
   with batched `get` requests instead of walking.
 - `value` (required for scalar sensors, optional for table sensors): for a
   table sensor, the column in that table with the MIB name in front (for
   example, `NETBOTZV2-MIB::airFlowSensorValue`); without this option,
-  LibreNMS uses `oid`. For a scalar sensor (no `oid:`), the scalar OID to
+  LibreNMS uses `table`. For a scalar sensor (no `table:`), the scalar OID to
   fetch via `get`, either textual with instance suffix (for example,
   `ACME-SYSTEM-MIB::acmeChassisTemp.0`) or numeric (for example,
   `.1.3.6.1.4.1.99999.3.2.0`).
@@ -226,14 +226,14 @@ sensors:
                         - Stulz-WIB8000-MIB::unitsettingName
         data:
             -
-                oid: Stulz-WIB8000-MIB::unitTemperature
+                table: Stulz-WIB8000-MIB::unitTemperature
                 value: Stulz-WIB8000-MIB::unitTemperature
                 num_oid: '.1.3.6.1.4.1.29462.10.2.1.1.1.1.1.1.1.1170.{{ $index }}'
                 index: 'unitTemperature.{{ $index }}'
                 descr: 'Unit {{ Stulz-WIB8000-MIB::unitsettingName:0-1 }} temp'
                 divisor: 10
             -
-                oid: Stulz-WIB8000-MIB::unitSupplyAirTemperature
+                table: Stulz-WIB8000-MIB::unitSupplyAirTemperature
                 value: Stulz-WIB8000-MIB::unitSupplyAirTemperature
                 num_oid: '.1.3.6.1.4.1.29462.10.2.1.1.1.1.1.1.1.1193.{{ $index }}'
                 index: 'unitSupplyAirTemperature.{{ $index }}'
@@ -338,7 +338,7 @@ Example:
                             - ENTITY-MIB::entPhysicalName
             data:
                 -
-                    oid: HUAWEI-ENTITY-EXTENT-MIB::hwOpticalModuleInfoTable
+                    table: HUAWEI-ENTITY-EXTENT-MIB::hwOpticalModuleInfoTable
                     value: HUAWEI-ENTITY-EXTENT-MIB::hwEntityOpticalTemperature
                     descr: '{{ ENTITY-MIB::entPhysicalName }}'
                     index: '{{ $index }}'

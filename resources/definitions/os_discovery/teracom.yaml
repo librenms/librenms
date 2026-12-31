@@ -70,7 +70,7 @@ modules:
         state:
             data:
                 -
-                    oid: TERACOM-TCW241-MIB::hardwareErr
+                    table: TERACOM-TCW241-MIB::hardwareErr
                     value: TERACOM-TCW241-MIB::hardwareErr
                     num_oid: '.1.3.6.1.4.1.38783.3.3.8.{{ $index }}'
                     descr: 'Hardware Error'
@@ -81,7 +81,7 @@ modules:
                         - { value: 1, generic: 1, descr: owErr }
                         - { value: 2, generic: 2, descr: hwErr }
                 -
-                    oid: TERACOM-TCW241-MIB::s11Al
+                    table: TERACOM-TCW241-MIB::s11Al
                     value: TERACOM-TCW241-MIB::s11Al
                     num_oid: '.1.3.6.1.4.1.38783.3.3.1.1.4.1.{{ $index }}'
                     descr: TERACOM-TCW241-MIB::s1description
@@ -97,7 +97,7 @@ modules:
                             op: '<'
                             value: 0
                 -
-                    oid: TERACOM-TCW241-MIB::s12Al
+                    table: TERACOM-TCW241-MIB::s12Al
                     value: TERACOM-TCW241-MIB::s12Al
                     num_oid: '.1.3.6.1.4.1.38783.3.3.1.1.4.2.{{ $index }}'
                     descr: TERACOM-TCW241-MIB::s1description
@@ -113,7 +113,7 @@ modules:
                             op: '<'
                             value: 0
                 -
-                    oid: TERACOM-TCW241-MIB::s21Al
+                    table: TERACOM-TCW241-MIB::s21Al
                     value: TERACOM-TCW241-MIB::s21Al
                     num_oid: '.1.3.6.1.4.1.38783.3.3.1.2.4.1.{{ $index }}'
                     descr: TERACOM-TCW241-MIB::s2description
@@ -129,7 +129,7 @@ modules:
                             op: '<'
                             value: 0
                 -
-                    oid: TERACOM-TCW241-MIB::s22Al
+                    table: TERACOM-TCW241-MIB::s22Al
                     value: TERACOM-TCW241-MIB::s22Al
                     num_oid: '.1.3.6.1.4.1.38783.3.3.1.2.4.2.{{ $index }}'
                     descr: TERACOM-TCW241-MIB::s2description
@@ -145,7 +145,7 @@ modules:
                             op: '<'
                             value: 0
                 -
-                    oid: TERACOM-TCW241-MIB::s31Al
+                    table: TERACOM-TCW241-MIB::s31Al
                     value: TERACOM-TCW241-MIB::s31Al
                     num_oid: '.1.3.6.1.4.1.38783.3.3.1.3.4.1.{{ $index }}'
                     descr: TERACOM-TCW241-MIB::s3description
@@ -161,7 +161,7 @@ modules:
                             op: '<'
                             value: 0
                 -
-                    oid: TERACOM-TCW241-MIB::s32Al
+                    table: TERACOM-TCW241-MIB::s32Al
                     value: TERACOM-TCW241-MIB::s32Al
                     num_oid: '.1.3.6.1.4.1.38783.3.3.1.3.4.2.{{ $index }}'
                     descr: TERACOM-TCW241-MIB::s3description
@@ -177,7 +177,7 @@ modules:
                             op: '<'
                             value: 0
                 -
-                    oid: TERACOM-TCW241-MIB::s41Al
+                    table: TERACOM-TCW241-MIB::s41Al
                     value: TERACOM-TCW241-MIB::s41Al
                     num_oid: '.1.3.6.1.4.1.38783.3.3.1.4.4.1.{{ $index }}'
                     descr: TERACOM-TCW241-MIB::s4description
@@ -193,7 +193,7 @@ modules:
                             op: '<'
                             value: 0
                 -
-                    oid: TERACOM-TCW241-MIB::s42Al
+                    table: TERACOM-TCW241-MIB::s42Al
                     value: TERACOM-TCW241-MIB::s42Al
                     num_oid: '.1.3.6.1.4.1.38783.3.3.1.4.4.2.{{ $index }}'
                     descr: TERACOM-TCW241-MIB::s4description
@@ -209,7 +209,7 @@ modules:
                             op: '<'
                             value: 0
                 -
-                    oid: TERACOM-TCW241-MIB::s51Al
+                    table: TERACOM-TCW241-MIB::s51Al
                     value: TERACOM-TCW241-MIB::s51Al
                     num_oid: '.1.3.6.1.4.1.38783.3.3.1.5.4.1.{{ $index }}'
                     descr: TERACOM-TCW241-MIB::s5description
@@ -225,7 +225,7 @@ modules:
                             op: '<'
                             value: 0
                 -
-                    oid: TERACOM-TCW241-MIB::s52Al
+                    table: TERACOM-TCW241-MIB::s52Al
                     value: TERACOM-TCW241-MIB::s52Al
                     num_oid: '.1.3.6.1.4.1.38783.3.3.1.5.4.2.{{ $index }}'
                     descr: TERACOM-TCW241-MIB::s5description
@@ -241,7 +241,7 @@ modules:
                             op: '<'
                             value: 0
                 -
-                    oid: TERACOM-TCW241-MIB::s61Al
+                    table: TERACOM-TCW241-MIB::s61Al
                     value: TERACOM-TCW241-MIB::s61Al
                     num_oid: '.1.3.6.1.4.1.38783.3.3.1.6.4.1.{{ $index }}'
                     descr: TERACOM-TCW241-MIB::s6description
@@ -257,7 +257,7 @@ modules:
                             op: '<'
                             value: 0
                 -
-                    oid: TERACOM-TCW241-MIB::s62Al
+                    table: TERACOM-TCW241-MIB::s62Al
                     value: TERACOM-TCW241-MIB::s62Al
                     num_oid: '.1.3.6.1.4.1.38783.3.3.1.6.4.2.{{ $index }}'
                     descr: TERACOM-TCW241-MIB::s6description
@@ -273,7 +273,7 @@ modules:
                             op: '<'
                             value: 0
                 -
-                    oid: TERACOM-TCW241-MIB::s71Al
+                    table: TERACOM-TCW241-MIB::s71Al
                     value: TERACOM-TCW241-MIB::s71Al
                     num_oid: '.1.3.6.1.4.1.38783.3.3.1.7.4.1.{{ $index }}'
                     descr: TERACOM-TCW241-MIB::s7description
@@ -289,7 +289,7 @@ modules:
                             op: '<'
                             value: 0
                 -
-                    oid: TERACOM-TCW241-MIB::s72Al
+                    table: TERACOM-TCW241-MIB::s72Al
                     value: TERACOM-TCW241-MIB::s72Al
                     num_oid: '.1.3.6.1.4.1.38783.3.3.1.7.4.2.{{ $index }}'
                     descr: TERACOM-TCW241-MIB::s7description
@@ -305,7 +305,7 @@ modules:
                             op: '<'
                             value: 0
                 -
-                    oid: TERACOM-TCW241-MIB::s81Al
+                    table: TERACOM-TCW241-MIB::s81Al
                     value: TERACOM-TCW241-MIB::s81Al
                     num_oid: '.1.3.6.1.4.1.38783.3.3.1.8.4.1.{{ $index }}'
                     descr: TERACOM-TCW241-MIB::s8description
@@ -321,7 +321,7 @@ modules:
                             op: '<'
                             value: 0
                 -
-                    oid: TERACOM-TCW241-MIB::s82Al
+                    table: TERACOM-TCW241-MIB::s82Al
                     value: TERACOM-TCW241-MIB::s82Al
                     num_oid: '.1.3.6.1.4.1.38783.3.3.1.8.4.2.{{ $index }}'
                     descr: TERACOM-TCW241-MIB::s8description
@@ -337,7 +337,7 @@ modules:
                             op: '<'
                             value: 0
                 -
-                    oid: TERACOM-TCW241-MIB::volt1Al
+                    table: TERACOM-TCW241-MIB::volt1Al
                     value: TERACOM-TCW241-MIB::volt1Al
                     num_oid: '.1.3.6.1.4.1.38783.3.3.2.5.1.{{ $index }}'
                     descr: TERACOM-TCW241-MIB::voltage1description
@@ -353,7 +353,7 @@ modules:
                             op: '<='
                             value: '100'
                 -
-                    oid: TERACOM-TCW241-MIB::volt2Al
+                    table: TERACOM-TCW241-MIB::volt2Al
                     value: TERACOM-TCW241-MIB::volt2Al
                     num_oid: '.1.3.6.1.4.1.38783.3.3.2.5.2.{{ $index }}'
                     descr: TERACOM-TCW241-MIB::voltage2description
@@ -369,7 +369,7 @@ modules:
                             op: '<='
                             value: '100'
                 -
-                    oid: TERACOM-TCW241-MIB::volt3Al
+                    table: TERACOM-TCW241-MIB::volt3Al
                     value: TERACOM-TCW241-MIB::volt3Al
                     num_oid: '.1.3.6.1.4.1.38783.3.3.2.5.3.{{ $index }}'
                     descr: TERACOM-TCW241-MIB::voltage3description
@@ -385,7 +385,7 @@ modules:
                             op: '<='
                             value: '100'
                 -
-                    oid: TERACOM-TCW241-MIB::volt4Al
+                    table: TERACOM-TCW241-MIB::volt4Al
                     value: TERACOM-TCW241-MIB::volt4Al
                     num_oid: '.1.3.6.1.4.1.38783.3.3.2.5.4.{{ $index }}'
                     descr: TERACOM-TCW241-MIB::voltage4description
@@ -401,7 +401,7 @@ modules:
                             op: '<='
                             value: '100'
                 -
-                    oid: TERACOM-TCW241-MIB::digitalInput1State
+                    table: TERACOM-TCW241-MIB::digitalInput1State
                     value: TERACOM-TCW241-MIB::digitalInput1State
                     num_oid: '.1.3.6.1.4.1.38783.3.3.3.1.{{ $index }}'
                     descr: TERACOM-TCW241-MIB::digitalInput1description
@@ -412,7 +412,7 @@ modules:
                         - { value: 0, generic: 1, descr: closed }
                         - { value: 1, generic: 0, descr: open }
                 -
-                    oid: TERACOM-TCW241-MIB::digitalInput2State
+                    table: TERACOM-TCW241-MIB::digitalInput2State
                     value: TERACOM-TCW241-MIB::digitalInput2State
                     num_oid: '.1.3.6.1.4.1.38783.3.3.3.2.{{ $index }}'
                     descr: TERACOM-TCW241-MIB::digitalInput2description
@@ -423,7 +423,7 @@ modules:
                         - { value: 0, generic: 1, descr: closed }
                         - { value: 1, generic: 0, descr: open }
                 -
-                    oid: TERACOM-TCW241-MIB::digitalInput3State
+                    table: TERACOM-TCW241-MIB::digitalInput3State
                     value: TERACOM-TCW241-MIB::digitalInput3State
                     num_oid: '.1.3.6.1.4.1.38783.3.3.3.3.{{ $index }}'
                     descr: TERACOM-TCW241-MIB::digitalInput3description
@@ -434,7 +434,7 @@ modules:
                         - { value: 0, generic: 1, descr: closed }
                         - { value: 1, generic: 0, descr: open }
                 -
-                    oid: TERACOM-TCW241-MIB::digitalInput4State
+                    table: TERACOM-TCW241-MIB::digitalInput4State
                     value: TERACOM-TCW241-MIB::digitalInput4State
                     num_oid: '.1.3.6.1.4.1.38783.3.3.3.4.{{ $index }}'
                     descr: TERACOM-TCW241-MIB::digitalInput4description
@@ -445,7 +445,7 @@ modules:
                         - { value: 0, generic: 1, descr: closed }
                         - { value: 1, generic: 0, descr: open }
                 -
-                    oid: TERACOM-TCW241-MIB::relay1State
+                    table: TERACOM-TCW241-MIB::relay1State
                     value: TERACOM-TCW241-MIB::relay1State
                     num_oid: '.1.3.6.1.4.1.38783.3.3.4.1.1.{{ $index }}'
                     descr: TERACOM-TCW241-MIB::relay1description
@@ -456,7 +456,7 @@ modules:
                         - { value: 0, generic: 0, descr: off }
                         - { value: 1, generic: 0, descr: on }
                 -
-                    oid: TERACOM-TCW241-MIB::relay2State
+                    table: TERACOM-TCW241-MIB::relay2State
                     value: TERACOM-TCW241-MIB::relay2State
                     num_oid: '.1.3.6.1.4.1.38783.3.3.4.2.1.{{ $index }}'
                     descr: TERACOM-TCW241-MIB::relay2description
@@ -467,7 +467,7 @@ modules:
                         - { value: 0, generic: 0, descr: off }
                         - { value: 1, generic: 0, descr: on }
                 -
-                    oid: TERACOM-TCW241-MIB::relay3State
+                    table: TERACOM-TCW241-MIB::relay3State
                     value: TERACOM-TCW241-MIB::relay3State
                     num_oid: '.1.3.6.1.4.1.38783.3.3.4.3.1.{{ $index }}'
                     descr: TERACOM-TCW241-MIB::relay3description
@@ -478,7 +478,7 @@ modules:
                         - { value: 0, generic: 0, descr: off }
                         - { value: 1, generic: 0, descr: on }
                 -
-                    oid: TERACOM-TCW241-MIB::relay4State
+                    table: TERACOM-TCW241-MIB::relay4State
                     value: TERACOM-TCW241-MIB::relay4State
                     num_oid: '.1.3.6.1.4.1.38783.3.3.4.4.1.{{ $index }}'
                     descr: TERACOM-TCW241-MIB::relay4description
@@ -493,7 +493,7 @@ modules:
                 skip_value_lt: 100
             data:
                 -
-                    oid: TERACOM-TCW241-MIB::voltage1Int
+                    table: TERACOM-TCW241-MIB::voltage1Int
                     value: TERACOM-TCW241-MIB::voltage1Int
                     num_oid: '.1.3.6.1.4.1.38783.3.3.2.1.{{ $index }}'
                     divisor: 1000
@@ -502,7 +502,7 @@ modules:
                     high_limit: TERACOM-TCW241-MIB::voltage1max
                     low_limit: TERACOM-TCW241-MIB::voltage1min
                 -
-                    oid: TERACOM-TCW241-MIB::voltage2Int
+                    table: TERACOM-TCW241-MIB::voltage2Int
                     value: TERACOM-TCW241-MIB::voltage2Int
                     num_oid: '.1.3.6.1.4.1.38783.3.3.2.2.{{ $index }}'
                     divisor: 1000
@@ -511,7 +511,7 @@ modules:
                     high_limit: TERACOM-TCW241-MIB::voltage2max
                     low_limit: TERACOM-TCW241-MIB::voltage2min
                 -
-                    oid: TERACOM-TCW241-MIB::voltage3Int
+                    table: TERACOM-TCW241-MIB::voltage3Int
                     value: TERACOM-TCW241-MIB::voltage3Int
                     num_oid: '.1.3.6.1.4.1.38783.3.3.2.3.{{ $index }}'
                     divisor: 1000
@@ -520,7 +520,7 @@ modules:
                     high_limit: TERACOM-TCW241-MIB::voltage3max
                     low_limit: TERACOM-TCW241-MIB::voltage3min
                 -
-                    oid: TERACOM-TCW241-MIB::voltage4Int
+                    table: TERACOM-TCW241-MIB::voltage4Int
                     value: TERACOM-TCW241-MIB::voltage4Int
                     num_oid: '.1.3.6.1.4.1.38783.3.3.2.4.{{ $index }}'
                     divisor: 1000

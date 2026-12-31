@@ -10,7 +10,7 @@ modules:
         power:
             data:
                 -
-                    oid: CORIANT-GROOVE-MIB::shelfPowerConsumptionTable
+                    table: CORIANT-GROOVE-MIB::shelfPowerConsumptionTable
                     value: CORIANT-GROOVE-MIB::shelfPowerConsumptionPowerConsumptionCurrent
                     num_oid: '.1.3.6.1.4.1.42229.1.2.2.9.1.1.3.{{ $index }}'
                     descr: 'Shelf {{ $subindex15 }} Power Consumption'
@@ -18,21 +18,21 @@ modules:
         temperature:
             data:
                 -
-                    oid: CORIANT-GROOVE-MIB::shelfTable
+                    table: CORIANT-GROOVE-MIB::shelfTable
                     descr: 'Chassis Inlet'
                     value: CORIANT-GROOVE-MIB::shelfInletTemperature
                     num_oid: '.1.3.6.1.4.1.42229.1.2.3.1.1.1.3.{{ $index }}'
                     index: 'shelfInletTemperature.{{ $index }}'
                     skip_values: -99
                 -
-                    oid: CORIANT-GROOVE-MIB::shelfTable
+                    table: CORIANT-GROOVE-MIB::shelfTable
                     descr: 'Chassis Outlet'
                     value: CORIANT-GROOVE-MIB::shelfOutletTemperature
                     num_oid: '.1.3.6.1.4.1.42229.1.2.3.1.1.1.4.{{ $index }}'
                     index: 'shelfOutletTemperature.{{ $index }}'
                     skip_values: -99
                 -
-                    oid: CORIANT-GROOVE-MIB::cardTable
+                    table: CORIANT-GROOVE-MIB::cardTable
                     value: CORIANT-GROOVE-MIB::cardTemperature
                     num_oid: '.1.3.6.1.4.1.42229.1.2.3.3.1.1.9.{{ $index }}'
                     descr: 'slot-{{ $subindex0 }}/{{ $subindex1 }} {{ CORIANT-GROOVE-MIB::cardEquipmentName }}'
@@ -41,7 +41,7 @@ modules:
         chromatic_dispersion:
             data:
                 -
-                    oid: CORIANT-GROOVE-MIB::ochOsTable
+                    table: CORIANT-GROOVE-MIB::ochOsTable
                     value: CORIANT-GROOVE-MIB::ochOsCD
                     num_oid: '.1.3.6.1.4.1.42229.1.2.4.1.19.1.1.23.{{ $index }}'
                     descr: 'och-os-{{ $subindex0 }}/{{ $subindex1 }}/{{ $subindex3 }} CD'
@@ -51,7 +51,7 @@ modules:
         snr:
             data:
                 -
-                    oid: CORIANT-GROOVE-MIB::ochOsTable
+                    table: CORIANT-GROOVE-MIB::ochOsTable
                     value: CORIANT-GROOVE-MIB::ochOsOSNR
                     num_oid: '.1.3.6.1.4.1.42229.1.2.4.1.19.1.1.24.{{ $index }}'
                     descr: 'och-os-{{ $subindex0 }}/{{ $subindex1 }}/{{ $subindex3 }} Optical SNR'
@@ -61,7 +61,7 @@ modules:
         delay:
             data:
                 -
-                    oid: CORIANT-GROOVE-MIB::ochOsTable
+                    table: CORIANT-GROOVE-MIB::ochOsTable
                     value: CORIANT-GROOVE-MIB::ochOsDGD
                     num_oid: '.1.3.6.1.4.1.42229.1.2.4.1.19.1.1.22.{{ $index }}'
                     descr: 'och-os-{{ $subindex0 }}/{{ $subindex1 }}/{{ $subindex3 }} Differential Group Delay'
@@ -72,7 +72,7 @@ modules:
         load:
             data:
                 -
-                    oid: CORIANT-GROOVE-MIB::cardTable
+                    table: CORIANT-GROOVE-MIB::cardTable
                     value: CORIANT-GROOVE-MIB::cardFanSpeedRate
                     num_oid: '.1.3.6.1.4.1.42229.1.2.3.3.1.1.7.{{ $index }}'
                     descr: 'Chassis fan slot-{{ $subindex0 }}/{{ $subindex1 }}'
@@ -86,7 +86,7 @@ modules:
         dbm:
             data:
                 -
-                    oid: CORIANT-GROOVE-MIB::portTable
+                    table: CORIANT-GROOVE-MIB::portTable
                     value: CORIANT-GROOVE-MIB::portRxOpticalPower
                     num_oid: '.1.3.6.1.4.1.42229.1.2.3.6.1.1.4.{{ $index }}'
                     descr: 'och-os-{{ $subindex0 }}/{{ $subindex1 }}/{{ $subindex3 }} Port Receive Power'
@@ -102,7 +102,7 @@ modules:
                             op: not_in_array
                             value: [1, 3]
                 -
-                    oid: CORIANT-GROOVE-MIB::portTable
+                    table: CORIANT-GROOVE-MIB::portTable
                     value: CORIANT-GROOVE-MIB::portRxOpticalPower
                     num_oid: '.1.3.6.1.4.1.42229.1.2.3.6.1.1.4.{{ $index }}'
                     descr: 'port-{{ $subindex0 }}/{{ $subindex1 }}/{{ $subindex3 }} Port Receive Power'
@@ -118,7 +118,7 @@ modules:
                             op: not_in_array
                             value: [1, 3]
                 -
-                    oid: CORIANT-GROOVE-MIB::portTable
+                    table: CORIANT-GROOVE-MIB::portTable
                     value: CORIANT-GROOVE-MIB::portTxOpticalPower
                     num_oid: '.1.3.6.1.4.1.42229.1.2.3.6.1.1.5.{{ $index }}'
                     descr: 'och-os-{{ $subindex0 }}/{{ $subindex1 }}/{{ $subindex3 }} Port Transmit Power'
@@ -134,7 +134,7 @@ modules:
                             op: not_in_array
                             value: [1, 3]
                 -
-                    oid: CORIANT-GROOVE-MIB::portTable
+                    table: CORIANT-GROOVE-MIB::portTable
                     value: CORIANT-GROOVE-MIB::portTxOpticalPower
                     num_oid: '.1.3.6.1.4.1.42229.1.2.3.6.1.1.5.{{ $index }}'
                     descr: 'port-{{ $subindex0 }}/{{ $subindex1 }}/{{ $subindex3 }} Port Transmit Power'
@@ -153,7 +153,7 @@ modules:
         quality_factor:
             data:
                 -
-                    oid: CORIANT-GROOVE-MIB::ochOsTable
+                    table: CORIANT-GROOVE-MIB::ochOsTable
                     value: CORIANT-GROOVE-MIB::ochOsQFactor
                     num_oid: '.1.3.6.1.4.1.42229.1.2.4.1.19.1.1.25.{{ $index }}'
                     descr: 'och-os-{{ $subindex0 }}/{{ $subindex1 }}/{{ $subindex3 }} Q-factor'
@@ -162,7 +162,7 @@ modules:
         ber:
             data:
                 -
-                    oid: CORIANT-GROOVE-MIB::bitErrorRatePreFecTable
+                    table: CORIANT-GROOVE-MIB::bitErrorRatePreFecTable
                     value: CORIANT-GROOVE-MIB::bitErrorRatePreFecInstant
                     num_oid: '.1.3.6.1.4.1.42229.1.2.13.1.1.1.1.{{ $index }}'
                     descr: 'och-os-{{ $subindex0 }}/{{ $subindex1 }}/{{ $subindex3 }} PreFecBer'
@@ -178,7 +178,7 @@ modules:
                             op: not_in_array
                             value: [1, 3]
                 -
-                    oid: CORIANT-GROOVE-MIB::bitErrorRatePreFecTable
+                    table: CORIANT-GROOVE-MIB::bitErrorRatePreFecTable
                     value: CORIANT-GROOVE-MIB::bitErrorRatePreFecInstant
                     num_oid: '.1.3.6.1.4.1.42229.1.2.13.1.1.1.1.{{ $index }}'
                     descr: 'port-{{ $subindex0 }}/{{ $subindex1 }}/{{ $subindex3 }} PreFecBer'
@@ -194,7 +194,7 @@ modules:
                             op: not_in_array
                             value: [1, 3]
                 -
-                    oid: CORIANT-GROOVE-MIB::bitErrorRatePostFecTable
+                    table: CORIANT-GROOVE-MIB::bitErrorRatePostFecTable
                     value: CORIANT-GROOVE-MIB::bitErrorRatePostFecInstant
                     num_oid: '.1.3.6.1.4.1.42229.1.2.13.2.1.1.1.{{ $index }}'
                     descr: 'och-os-{{ $subindex0 }}/{{ $subindex1 }}/{{ $subindex3 }} PostFecBer'
@@ -210,7 +210,7 @@ modules:
                             op: not_in_array
                             value: [1, 3]
                 -
-                    oid: CORIANT-GROOVE-MIB::bitErrorRatePostFecTable
+                    table: CORIANT-GROOVE-MIB::bitErrorRatePostFecTable
                     value: CORIANT-GROOVE-MIB::bitErrorRatePostFecInstant
                     num_oid: '.1.3.6.1.4.1.42229.1.2.13.2.1.1.1.{{ $index }}'
                     descr: 'port-{{ $subindex0 }}/{{ $subindex1 }}/{{ $subindex3 }} PostFecBer'
@@ -229,7 +229,7 @@ modules:
         state:
             data:
                 -
-                    oid: CORIANT-GROOVE-MIB::cardTable
+                    table: CORIANT-GROOVE-MIB::cardTable
                     value: CORIANT-GROOVE-MIB::cardOperStatus
                     num_oid: '.1.3.6.1.4.1.42229.1.2.3.3.1.1.4.{{ $index }}'
                     descr: 'slot-{{ $subindex0 }}/{{ $subindex1 }} {{ CORIANT-GROOVE-MIB::cardEquipmentName }}'

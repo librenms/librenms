@@ -9,7 +9,7 @@ modules:
         state:
             data:
                 -
-                    oid: SPAGENT-MIB::spStatus
+                    table: SPAGENT-MIB::spStatus
                     num_oid: '.1.3.6.1.4.1.3854.1.1.2.{{ $index }}'
                     state_name: spStatus
                     descr: 'Probe Status'
@@ -20,7 +20,7 @@ modules:
                         - { descr: critical, value: 4, generic: 2 }
                         - { descr: sensorError, value: 7, generic: 3 }
                 -
-                    oid: SPAGENT-MIB::sensorProbeSwitchTable
+                    table: SPAGENT-MIB::sensorProbeSwitchTable
                     value: SPAGENT-MIB::sensorProbeSwitchStatus
                     num_oid: '.1.3.6.1.4.1.3854.1.2.2.1.18.1.3.{{ $index }}'
                     state_name: sensorProbeSwitchTable
@@ -40,7 +40,7 @@ modules:
         humidity:
             data:
                 -
-                    oid: SPAGENT-MIB::sensorProbeHumidityTable
+                    table: SPAGENT-MIB::sensorProbeHumidityTable
                     value: SPAGENT-MIB::sensorProbeHumidityRaw
                     num_oid: '.1.3.6.1.4.1.3854.1.2.2.1.17.1.13.{{ $index }}'
                     descr: SPAGENT-MIB::sensorProbeHumidityDescription
@@ -57,7 +57,7 @@ modules:
         current:
             data:
                 -
-                    oid: SPAGENT-MIB::current4to20mASensorTable
+                    table: SPAGENT-MIB::current4to20mASensorTable
                     value: SPAGENT-MIB::current4to20mASensorRaw
                     num_oid: '.1.3.6.1.4.1.3854.2.5.5.1.20.{{ $index }}'
                     descr: SPAGENT-MIB::current4to20mASensorDescription
@@ -69,7 +69,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: SPAGENT-MIB::dcVoltageSensorTable
+                    table: SPAGENT-MIB::dcVoltageSensorTable
                     value: SPAGENT-MIB::dcVoltageSensorRaw
                     num_oid: '.1.3.6.1.4.1.3854.2.5.6.1.20.{{ $index }}'
                     descr: SPAGENT-MIB::dcVoltageSensorDescription
@@ -81,7 +81,7 @@ modules:
         airflow:
             data:
                 -
-                    oid: SPAGENT-MIB::airflowSensorTable
+                    table: SPAGENT-MIB::airflowSensorTable
                     value: SPAGENT-MIB::airflowSensorRaw
                     num_oid: '.1.3.6.1.4.1.3854.2.5.7.1.20.{{ $index }}'
                     descr: SPAGENT-MIB::airflowSensorDescription
@@ -93,7 +93,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: SPAGENT-MIB::temperatureTable
+                    table: SPAGENT-MIB::temperatureTable
                     value: SPAGENT-MIB::temperatureRaw
                     num_oid: .1.3.6.1.4.1.3854.3.5.2.1.20.{{ $index }}
                     descr:  SPAGENT-MIB::temperatureDescription
@@ -102,7 +102,7 @@ modules:
                     high_limit: SPAGENT-MIB::temperatureHighCritical
                     low_limit: SPAGENT-MIB::temperatureLowCritical
                 -
-                    oid: SPAGENT-MIB::sensorProbeTempTable
+                    table: SPAGENT-MIB::sensorProbeTempTable
                     value: SPAGENT-MIB::sensorProbeTempDegreeRaw
                     num_oid: '.1.3.6.1.4.1.3854.1.2.2.1.16.1.14.{{ $index }}'
                     descr: '{{ SPAGENT-MIB::sensorProbeTempDescription }}'
@@ -122,7 +122,7 @@ modules:
                             op: regex
                             value: '/^0$/'
                 -
-                    oid: SPAGENT-MIB::sensorProbeTempTable
+                    table: SPAGENT-MIB::sensorProbeTempTable
                     value: SPAGENT-MIB::sensorProbeTempDegreeRaw
                     num_oid: '.1.3.6.1.4.1.3854.1.2.2.1.16.1.14.{{ $index }}'
                     descr: '{{ SPAGENT-MIB::sensorProbeTempDescription }}'
@@ -143,7 +143,7 @@ modules:
                             op: not_regex
                             value: '/^0$/'
                 -
-                    oid: SPAGENT-MIB::sensorProbeTempTable
+                    table: SPAGENT-MIB::sensorProbeTempTable
                     value: SPAGENT-MIB::sensorProbeTempDegree
                     num_oid: '.1.3.6.1.4.1.3854.1.2.2.1.16.1.3.{{ $index }}'
                     descr: '{{ SPAGENT-MIB::sensorProbeTempDescription }}'
@@ -165,7 +165,7 @@ modules:
                             op: exists
                             value: true
                 -
-                    oid: SPAGENT-MIB::sensorProbeTempTable
+                    table: SPAGENT-MIB::sensorProbeTempTable
                     value: SPAGENT-MIB::sensorProbeTempDegree
                     num_oid: '.1.3.6.1.4.1.3854.1.2.2.1.16.1.3.{{ $index }}'
                     descr: '{{ SPAGENT-MIB::sensorProbeTempDescription }}'

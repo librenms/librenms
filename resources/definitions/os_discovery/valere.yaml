@@ -6,7 +6,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: ELTEK-BC2000-DC-POWER-MIB::vpwrSystemParameterGroup
+                    table: ELTEK-BC2000-DC-POWER-MIB::vpwrSystemParameterGroup
                     value: ELTEK-BC2000-DC-POWER-MIB::vpwrSystemVoltage
                     num_oid: '.1.3.6.1.4.1.13858.2.3.2.{{ $index }}'
                     descr: System Voltage
@@ -14,12 +14,12 @@ modules:
         current:
             data:
                 -
-                    oid: ELTEK-BC2000-DC-POWER-MIB::vpwrSystemParameterGroup
+                    table: ELTEK-BC2000-DC-POWER-MIB::vpwrSystemParameterGroup
                     value: ELTEK-BC2000-DC-POWER-MIB::vpwrSystemCurrent
                     num_oid: '.1.3.6.1.4.1.13858.2.3.3.{{ $index }}'
                     descr: System Current
                 -
-                    oid: ELTEK-BC2000-DC-POWER-MIB::vpwrSystemIdentTable
+                    table: ELTEK-BC2000-DC-POWER-MIB::vpwrSystemIdentTable
                     value: ELTEK-BC2000-DC-POWER-MIB::vpwrModuleCurrent
                     num_oid: '.1.3.6.1.4.1.13858.2.1.6.1.4.{{ $index }}'
                     high_limit: ELTEK-BC2000-DC-POWER-MIB::vpwrModuleCapacity
@@ -34,12 +34,12 @@ modules:
         temperature:
             data:
                 -
-                    oid: ELTEK-BC2000-DC-POWER-MIB::vpwrSystemParameterGroup
+                    table: ELTEK-BC2000-DC-POWER-MIB::vpwrSystemParameterGroup
                     value: ELTEK-BC2000-DC-POWER-MIB::vpwrSystemInternalTemperature
                     num_oid: '.1.3.6.1.4.1.13858.2.3.5.{{ $index }}'
                     descr: Internal Temperature
                 -
-                    oid: ELTEK-BC2000-DC-POWER-MIB::vpwrBatteryTempTable
+                    table: ELTEK-BC2000-DC-POWER-MIB::vpwrBatteryTempTable
                     value: ELTEK-BC2000-DC-POWER-MIB::vpwrBatteryTemp
                     num_oid: '.1.3.6.1.4.1.13858.7.1.1.1.3.{{ $index }}'
                     descr: ELTEK-BC2000-DC-POWER-MIB::vpwrBatteryTempName
@@ -49,7 +49,7 @@ modules:
         state:
             data:
                 -
-                    oid: ELTEK-BC2000-DC-POWER-MIB::vpwrSystemParameterGroup
+                    table: ELTEK-BC2000-DC-POWER-MIB::vpwrSystemParameterGroup
                     value: ELTEK-BC2000-DC-POWER-MIB::vpwrSystemControllerState
                     num_oid: '.1.3.6.1.4.1.13858.2.3.4.{{ $index }}'
                     descr: Controller Status
@@ -62,7 +62,7 @@ modules:
                         - { descr: Menu, value: 4, generic: 1 }
                         - { descr: IrActive, value: 5, generic: 1 }
                 -
-                    oid: ELTEK-BC2000-DC-POWER-MIB::vpwrSystemParameterGroup
+                    table: ELTEK-BC2000-DC-POWER-MIB::vpwrSystemParameterGroup
                     value: ELTEK-BC2000-DC-POWER-MIB::vpwrSystemTempCompensationState
                     num_oid: '.1.3.6.1.4.1.13858.2.3.6.{{ $index }}'
                     descr: Temperature Compensation
@@ -71,7 +71,7 @@ modules:
                         - { descr: Inactive, value: 0, generic: 0 }
                         - { descr: Active, value: 1, generic: 1 }
                 -
-                    oid: ELTEK-BC2000-DC-POWER-MIB::vpwrSystemIdentTable
+                    table: ELTEK-BC2000-DC-POWER-MIB::vpwrSystemIdentTable
                     value: ELTEK-BC2000-DC-POWER-MIB::vpwrModuleOperStatus
                     num_oid: '.1.3.6.1.4.1.13858.2.1.6.1.5.{{ $index }}'
                     group: 'Shelf {{ ELTEK-BC2000-DC-POWER-MIB::vpwrBayIndex }}'

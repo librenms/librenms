@@ -13,14 +13,14 @@ modules:
     processors:
         data:
             -
-                oid: RAY3-MIB::useCpu
+                table: RAY3-MIB::useCpu
                 num_oid: '.1.3.6.1.4.1.33555.4.1.5.1.{{ $index }}'
 
     sensors:
         voltage:
             data:
                 -
-                    oid: RAY3-MIB::voltageUnit
+                    table: RAY3-MIB::voltageUnit
                     num_oid: '.1.3.6.1.4.1.33555.4.1.4.3.{{ $index }}'
                     descr: Voltage
                     divisor: 10
@@ -28,7 +28,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: RAY3-MIB::temperatureRadio
+                    table: RAY3-MIB::temperatureRadio
                     num_oid: '.1.3.6.1.4.1.33555.4.1.4.2.{{ $index }}'
                     descr: Temperature
                     divisor: 100
@@ -36,7 +36,7 @@ modules:
         ber:
             data:
                 -
-                    oid: RAY3-MIB::ber
+                    table: RAY3-MIB::ber
                     num_oid: '.1.3.6.1.4.1.33555.4.3.2.11.{{ $index }}'
                     descr: BER
                     low_warn_limit: 0
@@ -45,7 +45,7 @@ modules:
         state:
             data:
                 -
-                    oid: RAY3-MIB::systemStatus
+                    table: RAY3-MIB::systemStatus
                     value: RAY3-MIB::systemStatus
                     num_oid: '.1.3.6.1.4.1.33555.4.1.3.1.{{ $index }}'
                     descr: System Status
@@ -57,7 +57,7 @@ modules:
                         - { value: 3, descr: Alarm, generic: 3 }
 
                 -
-                    oid: RAY3-MIB::lineStatusII
+                    table: RAY3-MIB::lineStatusII
                     value: RAY3-MIB::lineStatusII
                     num_oid: '.1.3.6.1.4.1.33555.4.1.3.8.{{ $index }}'
                     descr: Radio Link Status
@@ -72,7 +72,7 @@ modules:
                         - { value: 6, descr: Analyzer, generic: 2 }
 
                 -
-                    oid: RAY3-MIB::eth1Link
+                    table: RAY3-MIB::eth1Link
                     value: RAY3-MIB::eth1Link
                     num_oid: '.1.3.6.1.4.1.33555.4.1.3.9.{{ $index }}'
                     descr: Ethernet 1 Link
@@ -83,7 +83,7 @@ modules:
                         - { value: 2, descr: Down, generic: 3 }
 
                 -
-                    oid: RAY3-MIB::eth2Link
+                    table: RAY3-MIB::eth2Link
                     value: RAY3-MIB::eth2Link
                     num_oid: '.1.3.6.1.4.1.33555.4.1.3.10.{{ $index }}'
                     descr: Ethernet 2 Link
@@ -98,7 +98,7 @@ modules:
                     # Labels follow live DisplayStrings (txModulation/rxModulation),
                     # not the qpskS-shifted ModulationList enum in the shipped MIB
                     # (verified: index 7 => "512QAM", index 9 => "2048QAM").
-                    oid: RAY3-MIB::txModulationIndex
+                    table: RAY3-MIB::txModulationIndex
                     num_oid: '.1.3.6.1.4.1.33555.4.2.1.8.{{ $index }}'
                     descr: Tx Modulation Rate
                     state_name: txModulationIndex-ray3
@@ -118,7 +118,7 @@ modules:
 
                 -
                     # RAY3-MIB::rxModulationIndex is ifRadio.7 (not .8)
-                    oid: RAY3-MIB::rxModulationIndex
+                    table: RAY3-MIB::rxModulationIndex
                     num_oid: '.1.3.6.1.4.1.33555.4.2.1.7.{{ $index }}'
                     descr: Rx Modulation Rate
                     state_name: rxModulationIndex-ray3

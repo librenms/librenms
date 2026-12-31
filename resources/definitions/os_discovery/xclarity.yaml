@@ -7,7 +7,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: LENOVO-XCC-MIB::temperature
+                    table: LENOVO-XCC-MIB::temperature
                     value: LENOVO-XCC-MIB::tempReading
                     num_oid: '.1.3.6.1.4.1.19046.11.1.1.1.2.1.3.{{ $index }}'
                     index: 'tempReading.{{ $index }}'
@@ -19,7 +19,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: LENOVO-XCC-MIB::voltage
+                    table: LENOVO-XCC-MIB::voltage
                     value: LENOVO-XCC-MIB::voltReading
                     num_oid: '.1.3.6.1.4.1.19046.11.1.1.2.2.1.3.{{ $index }}'
                     index: 'voltReading.{{ $index }}'
@@ -31,7 +31,7 @@ modules:
         state:
             data:
                 -
-                    oid: LENOVO-XCC-MIB::systemHealthStat
+                    table: LENOVO-XCC-MIB::systemHealthStat
                     value: LENOVO-XCC-MIB::systemHealthStat
                     num_oid: '.1.3.6.1.4.1.19046.11.1.1.4.1.{{ $index }}'
                     state_name: systemHealthStat
@@ -45,7 +45,7 @@ modules:
                     low_limit: 3
                     descr: 'Overall System Status'
                 -
-                    oid: LENOVO-XCC-MIB::currentSysPowerStatus
+                    table: LENOVO-XCC-MIB::currentSysPowerStatus
                     value: LENOVO-XCC-MIB::currentSysPowerStatus
                     num_oid: '.1.3.6.1.4.1.19046.11.1.5.1.1.{{ $index }}'
                     state_name: currentSysPowerStatus
@@ -56,7 +56,7 @@ modules:
                         - { descr: 'power on', value: 255, generic: 0 }
                     descr: 'Power status'
                 -
-                    oid: LENOVO-XCC-MIB::fans
+                    table: LENOVO-XCC-MIB::fans
                     value: LENOVO-XCC-MIB::fanHealthStatus
                     num_oid: '.1.3.6.1.4.1.19046.11.1.1.3.2.1.10.{{ $index }}'
                     state_name: fanHealthStatus
@@ -71,7 +71,7 @@ modules:
         percent:
             data:
                 -
-                    oid: LENOVO-XCC-MIB::fans
+                    table: LENOVO-XCC-MIB::fans
                     value: LENOVO-XCC-MIB::fanSpeed
                     num_oid: '.1.3.6.1.4.1.19046.11.1.1.3.2.1.3.{{ $index }}'
                     index: 'fanSpeed.{{ $index }}'
@@ -84,26 +84,26 @@ modules:
         power:
             data:
                 -
-                    oid: LENOVO-XCC-MIB::fuelGaugeInformation
+                    table: LENOVO-XCC-MIB::fuelGaugeInformation
                     value: LENOVO-XCC-MIB::fuelGaugeTotalPowerInUse
                     num_oid: '.1.3.6.1.4.1.19046.11.1.1.10.1.10.{{ $index }}'
                     index: 'fuelGaugeTotalPowerInUse.{{ $index }}'
                     descr: 'Total in use'
                     high_limit: LENOVO-XCC-MIB::fuelGaugeTotalPowerAvailable
                 -
-                    oid: LENOVO-XCC-MIB::fuelGaugeInformation
+                    table: LENOVO-XCC-MIB::fuelGaugeInformation
                     value: LENOVO-XCC-MIB::fuelGaugePowerConsumptionCpu
                     num_oid: '.1.3.6.1.4.1.19046.11.1.1.10.1.11.{{ $index }}'
                     index: 'fuelGaugePowerConsumptionCpu.{{ $index }}'
                     descr: 'CPU'
                 -
-                    oid: LENOVO-XCC-MIB::fuelGaugeInformation
+                    table: LENOVO-XCC-MIB::fuelGaugeInformation
                     value: LENOVO-XCC-MIB::fuelGaugePowerConsumptionMemory
                     num_oid: '.1.3.6.1.4.1.19046.11.1.1.10.1.12.{{ $index }}'
                     index: 'fuelGaugePowerConsumptionMemory.{{ $index }}'
                     descr: 'Memory'
                 -
-                    oid: LENOVO-XCC-MIB::fuelGaugeInformation
+                    table: LENOVO-XCC-MIB::fuelGaugeInformation
                     value: LENOVO-XCC-MIB::fuelGaugePowerConsumptionOther
                     num_oid: '.1.3.6.1.4.1.19046.11.1.1.10.1.13.{{ $index }}'
                     index: 'fuelGaugePowerConsumptionOther.{{ $index }}'

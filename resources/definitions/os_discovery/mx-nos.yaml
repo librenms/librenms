@@ -9,7 +9,7 @@ modules:
     processors:
         data:
             -
-                oid: MOXA-SYSTEM-UTILIZATION-MIB::usStatCPUUtilization
+                table: MOXA-SYSTEM-UTILIZATION-MIB::usStatCPUUtilization
                 num_oid: '.1.3.6.1.4.1.8691.602.1.3.2.1.{{ $index }}'
     mempools:
         data:
@@ -27,13 +27,13 @@ modules:
         power:
             data:
                 -
-                    oid: MOXA-SYSTEM-UTILIZATION-MIB::usStatPowerConsumption
+                    table: MOXA-SYSTEM-UTILIZATION-MIB::usStatPowerConsumption
                     value: MOXA-SYSTEM-UTILIZATION-MIB::usStatPowerConsumption
                     num_oid: '.1.3.6.1.4.1.8691.602.1.3.2.4.{{ $index }}'
                     descr: 'System Power Consumption'
                     index: 'usStatPowerConsumption.{{ $index }}'
                 -
-                    oid: MOXA-POE-BT-MIB::poeBtStatConsumedPower
+                    table: MOXA-POE-BT-MIB::poeBtStatConsumedPower
                     value: MOXA-POE-BT-MIB::poeBtStatConsumedPower
                     num_oid: '.1.3.6.1.4.1.8691.608.2.2.1.4.{{ $index }}'
                     descr: 'Total POE Power Consumption'
@@ -41,7 +41,7 @@ modules:
                     high_limit: MOXA-POE-BT-MIB::poeBtStatBudgetLimit
                     warn_limit: MOXA-POE-BT-MIB::poeBtStatAllocatedPower
                 -
-                    oid: MOXA-POE-BT-MIB::poeBtStatPortTable
+                    table: MOXA-POE-BT-MIB::poeBtStatPortTable
                     value: MOXA-POE-BT-MIB::poeBtStatConsumption
                     num_oid: '.1.3.6.1.4.1.8691.602.2.2.1.6.1.6.{{ $index }}'
                     descr: 'Port-{{ $index }} POE Consumption'
@@ -54,7 +54,7 @@ modules:
         state:
             data:
                 -
-                    oid: MOXA-DEVICE-IO-MIB::deviceioStatSystemPowerTable
+                    table: MOXA-DEVICE-IO-MIB::deviceioStatSystemPowerTable
                     value: MOXA-DEVICE-IO-MIB::deviceioStatSystemPowerStatus
                     num_oid: '.1.3.6.1.4.1.8691.602.8.6.2.1.1.2.{{ $index }}'
                     descr: 'PWR {{ $index }} Status'
@@ -64,7 +64,7 @@ modules:
                         - { descr: 'off', value: 0, generic: 1 }
                         - { descr: 'on',  value: 1, generic: 0 }
                 -
-                    oid: MOXA-DEVICE-IO-MIB::deviceioStatDiTable
+                    table: MOXA-DEVICE-IO-MIB::deviceioStatDiTable
                     value: MOXA-DEVICE-IO-MIB::deviceioStatDiStatus
                     num_oid: '.1.3.6.1.4.1.8691.602.8.6.2.3.1.2.{{ $index }}'
                     descr: 'DI {{ $index }} Status'
@@ -74,7 +74,7 @@ modules:
                         - { descr: 'open',  value: 0, generic: 0 }
                         - { descr: 'short', value: 1, generic: 0 }
                 -
-                    oid: MOXA-DEVICE-IO-MIB::deviceioStatRelayTable
+                    table: MOXA-DEVICE-IO-MIB::deviceioStatRelayTable
                     value: MOXA-DEVICE-IO-MIB::deviceioStatRelayStatus
                     num_oid: '.1.3.6.1.4.1.8691.602.8.6.2.4.1.2.{{ $index }}'
                     descr: 'Relay {{ $index }} Status'
@@ -84,7 +84,7 @@ modules:
                         - { descr: 'open',  value: 0, generic: 0 }
                         - { descr: 'short', value: 1, generic: 0 }
                 -
-                    oid: MOXA-POE-BT-MIB::poeBtStatPortTable
+                    table: MOXA-POE-BT-MIB::poeBtStatPortTable
                     value: MOXA-POE-BT-MIB::poeBtStatPowerOutput
                     num_oid: '.1.3.6.1.4.1.8691.608.2.2.1.6.1.2.{{ $index }}'
                     descr: 'Port-{{ $index }} POE Power Output'
@@ -100,7 +100,7 @@ modules:
                       op: '=='
                       value: 2
                 -
-                    oid: MOXA-POE-BT-MIB::poeBtStatPortTable
+                    table: MOXA-POE-BT-MIB::poeBtStatPortTable
                     value: MOXA-POE-BT-MIB::poeBtStatDeviceType
                     num_oid: '.1.3.6.1.4.1.8691.608.2.2.1.6.1.7.{{ $index }}'
                     descr: 'Port-{{ $index }} POE PD Type'
@@ -124,7 +124,7 @@ modules:
                       op: '=='
                       value: 2
                 -
-                    oid: MOXA-POE-BT-MIB::poeBtStatPortTable
+                    table: MOXA-POE-BT-MIB::poeBtStatPortTable
                     value: MOXA-POE-BT-MIB::poeBtStatConfigSuggestion
                     num_oid: '.1.3.6.1.4.1.8691.608.2.2.1.6.1.8.{{ $index }}'
                     descr: 'Port-{{ $index }} POE Config Suggestion'
@@ -146,7 +146,7 @@ modules:
                       op: '=='
                       value: 0
                 -
-                    oid: MOXA-TURBOCHAIN-MIB::turboChainConfigEnable
+                    table: MOXA-TURBOCHAIN-MIB::turboChainConfigEnable
                     value: MOXA-TURBOCHAIN-MIB::turboChainConfigEnable
                     num_oid: '.1.3.6.1.4.1.8691.603.3.5.1.1.{{ $index }}'
                     descr: 'Turbo Chain Enabled'
@@ -157,7 +157,7 @@ modules:
                         - { descr: 'Enabled',  value: 1, generic: 0 }
                         - { descr: 'Disabled', value: 2, generic: 0 }
                 -
-                    oid: MOXA-TURBOCHAIN-MIB::turboChainConfigRole
+                    table: MOXA-TURBOCHAIN-MIB::turboChainConfigRole
                     value: MOXA-TURBOCHAIN-MIB::turboChainConfigRole
                     num_oid: '.1.3.6.1.4.1.8691.603.3.5.1.2.{{ $index }}'
                     descr: 'Turbo Chain Role'
@@ -174,7 +174,7 @@ modules:
                       op: '='
                       value: 2
                 -
-                    oid: MOXA-TURBOCHAIN-MIB::turboChainStatPrimaryInterfaceStatus
+                    table: MOXA-TURBOCHAIN-MIB::turboChainStatPrimaryInterfaceStatus
                     value: MOXA-TURBOCHAIN-MIB::turboChainStatPrimaryInterfaceStatus
                     num_oid: '.1.3.6.1.4.1.8691.603.3.5.2.1.{{ $index }}'
                     descr: 'Turbo Chain Primary Interface Status'
@@ -194,7 +194,7 @@ modules:
                       op: '=='
                       value: 2
                 -
-                    oid: MOXA-TURBOCHAIN-MIB::turboChainStatSecondaryInterfaceStatus
+                    table: MOXA-TURBOCHAIN-MIB::turboChainStatSecondaryInterfaceStatus
                     value: MOXA-TURBOCHAIN-MIB::turboChainStatSecondaryInterfaceStatus
                     num_oid: '.1.3.6.1.4.1.8691.603.3.5.2.1.{{ $index }}'
                     descr: 'Turbo Chain Secondary Interface Status'
@@ -214,7 +214,7 @@ modules:
                       op: '=='
                       value: 2
                 -
-                    oid: MOXA-TURBORINGV2-MIB::trv2ConfigEnable
+                    table: MOXA-TURBORINGV2-MIB::trv2ConfigEnable
                     value: MOXA-TURBORINGV2-MIB::trv2ConfigEnable
                     num_oid: '.1.3.6.1.4.1.8691.603.3.4.1.1.{{ $index }}'
                     descr: 'Turbo Ring Enabled'
@@ -225,7 +225,7 @@ modules:
                         - { descr: 'Enabled',  value: 1, generic: 0 }
                         - { descr: 'Disabled', value: 2, generic: 0 }
                 -
-                    oid: MOXA-TURBORINGV2-MIB::trv2StatRingTable
+                    table: MOXA-TURBORINGV2-MIB::trv2StatRingTable
                     value: MOXA-TURBORINGV2-MIB::trv2StatRingTableEntryMasterStatus
                     num_oid: '.1.3.6.1.4.1.8691.603.3.4.2.1.1.2.{{ $index }}'
                     descr: 'Turbo Ring {{ $index }} Master Status'
@@ -241,7 +241,7 @@ modules:
                       op: '=='
                       value: 2
                 -
-                    oid: MOXA-TURBORINGV2-MIB::trv2StatRingTable
+                    table: MOXA-TURBORINGV2-MIB::trv2StatRingTable
                     value: MOXA-TURBORINGV2-MIB::trv2StatRingTableEntryFirstRingPort
                     num_oid: '.1.3.6.1.4.1.8691.603.3.4.2.1.1.4.{{ $index }}'
                     descr: 'Turbo Ring {{ $index }} First Port'
@@ -261,7 +261,7 @@ modules:
                       op: '=='
                       value: 2
                 -
-                    oid: MOXA-TURBORINGV2-MIB::trv2StatRingTable
+                    table: MOXA-TURBORINGV2-MIB::trv2StatRingTable
                     value: MOXA-TURBORINGV2-MIB::trv2StatRingTableEntrySecondRingPort
                     num_oid: '.1.3.6.1.4.1.8691.603.3.4.2.1.1.4.{{ $index }}'
                     descr: 'Turbo Ring {{ $index }} Second Port'
@@ -281,7 +281,7 @@ modules:
                       op: '=='
                       value: 2
                 -
-                    oid: MOXA-TURBORINGV2-MIB::trv2StatRingTable
+                    table: MOXA-TURBORINGV2-MIB::trv2StatRingTable
                     value: MOXA-TURBORINGV2-MIB::trv2StatRingTableEntryBrokenStatus
                     num_oid: '.1.3.6.1.4.1.8691.603.3.4.2.1.1.6.{{ $index }}'
                     descr: 'Turbo Ring {{ $index }} State'
@@ -298,7 +298,7 @@ modules:
                       op: '=='
                       value: 2
                 -
-                    oid: MOXA-DUALHOMING-MIB::dualhomingConfigEnable
+                    table: MOXA-DUALHOMING-MIB::dualhomingConfigEnable
                     value: MOXA-DUALHOMING-MIB::dualhomingConfigEnable
                     num_oid: '.1.3.6.1.4.1.8691.603.3.7.1.1.{{ $index }}'
                     descr: 'Dual Homing Enabled'
@@ -309,7 +309,7 @@ modules:
                         - { descr: 'Enabled',  value: 1, generic: 0 }
                         - { descr: 'Disabled', value: 2, generic: 0 }
                 -
-                    oid: MOXA-DUALHOMING-MIB::dualhomingProtocolStatePrimary
+                    table: MOXA-DUALHOMING-MIB::dualhomingProtocolStatePrimary
                     value: MOXA-DUALHOMING-MIB::dualhomingProtocolStatePrimary
                     num_oid: '.1.3.6.1.4.1.8691.603.3.7.2.1.1.{{ $index }}'
                     descr: 'Dual Homing Primary Port'
@@ -327,7 +327,7 @@ modules:
                       op: '=='
                       value: 2
                 -
-                    oid: MOXA-DUALHOMING-MIB::dualhomingProtocolStateSecondary
+                    table: MOXA-DUALHOMING-MIB::dualhomingProtocolStateSecondary
                     value: MOXA-DUALHOMING-MIB::dualhomingProtocolStateSecondary
                     num_oid: '.1.3.6.1.4.1.8691.603.3.7.2.2.2.{{ $index }}'
                     descr: 'Dual Homing Secondary Port'
@@ -348,7 +348,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: MOXA-POE-BT-MIB::poeBtStatPortTable
+                    table: MOXA-POE-BT-MIB::poeBtStatPortTable
                     value: MOXA-POE-BT-MIB::poeBtStatVoltage
                     num_oid: '.1.3.6.1.4.1.8691.608.2.2.1.6.1.5.{{ $index }}'
                     descr: 'Port-{{ $index }} POE Voltage'
@@ -360,7 +360,7 @@ modules:
                       op: '=='
                       value: 2
                 -
-                    oid: MOXA-FIBER-CHECK-MIB::fiberCheckStatPortTable
+                    table: MOXA-FIBER-CHECK-MIB::fiberCheckStatPortTable
                     value: MOXA-FIBER-CHECK-MIB::fiberCheckStatVoltage
                     num_oid: '.1.3.6.1.4.1.8691.603.5.3.2.1.1.1.7.{{ $index }}'
                     descr: 'Port-{{ $index }} {{ MOXA-FIBER-CHECK-MIB::fiberCheckStatModelName }} Voltage'
@@ -374,7 +374,7 @@ modules:
         current:
             data:
                 -
-                    oid: MOXA-POE-BT-MIB::poeBtStatPortTable
+                    table: MOXA-POE-BT-MIB::poeBtStatPortTable
                     value: MOXA-POE-BT-MIB::poeBtStatCurrent
                     num_oid: '.1.3.6.1.4.1.8691.608.2.2.1.6.1.4.{{ $index }}'
                     descr: 'Port-{{ $index }} POE Current'
@@ -389,7 +389,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: MOXA-FIBER-CHECK-MIB::fiberCheckStatPortTable
+                    table: MOXA-FIBER-CHECK-MIB::fiberCheckStatPortTable
                     value: MOXA-FIBER-CHECK-MIB::fiberCheckStatTemperatureC
                     num_oid: '.1.3.6.1.4.1.8691.603.5.3.2.1.1.1.5.{{ $index }}'
                     descr: 'Port-{{ $index }} {{ MOXA-FIBER-CHECK-MIB::fiberCheckStatModelName }} Temperature'
@@ -403,7 +403,7 @@ modules:
         dbm:
             data:
                 -
-                    oid: MOXA-FIBER-CHECK-MIB::fiberCheckStatPortTable
+                    table: MOXA-FIBER-CHECK-MIB::fiberCheckStatPortTable
                     value: MOXA-FIBER-CHECK-MIB::fiberCheckStatTxPower
                     num_oid: '.1.3.6.1.4.1.8691.603.5.3.2.1.1.1.8.{{ $index }}'
                     descr: 'Port-{{ $index }} {{ MOXA-FIBER-CHECK-MIB::fiberCheckStatModelName }} TX Power'
@@ -414,7 +414,7 @@ modules:
                       op: '=='
                       value: 1
                 -
-                    oid: MOXA-FIBER-CHECK-MIB::fiberCheckStatPortTable
+                    table: MOXA-FIBER-CHECK-MIB::fiberCheckStatPortTable
                     value: MOXA-FIBER-CHECK-MIB::fiberCheckStatRxPower
                     num_oid: '.1.3.6.1.4.1.8691.603.5.3.2.1.1.1.9.{{ $index }}'
                     descr: 'Port-{{ $index }} {{ MOXA-FIBER-CHECK-MIB::fiberCheckStatModelName }} RX Power'

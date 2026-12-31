@@ -9,7 +9,7 @@ modules:
     state:
       data:
         -
-          oid: FLUIDFS-MIB::nASAppliance
+          table: FLUIDFS-MIB::nASAppliance
           value: FLUIDFS-MIB::nASApplianceStatusEnumType
           num_oid: '.1.3.6.1.4.1.674.11000.2000.200.1.16.1.8{{ $noindex }}'
           descr: 'System Status'
@@ -23,7 +23,7 @@ modules:
             - { value: 3, generic: 3, descr: NotAvailable }
             - { value: 4, generic: 3, descr: Irrelevant }
         -
-          oid: FLUIDFS-MIB::storageSubsystem
+          table: FLUIDFS-MIB::storageSubsystem
           value: FLUIDFS-MIB::storageSubsystemLunsAccessibilityEnumType
           num_oid: '.1.3.6.1.4.1.674.11000.2000.200.1.32.1.3.{{ $index }}'
           descr: 'Subsystem Access'
@@ -35,7 +35,7 @@ modules:
             - { value: 1, generic: 1, descr: NotOptimal }
             - { value: 2, generic: 0, descr: Optimal }
         -
-          oid: FLUIDFS-MIB::systemServiceMode
+          table: FLUIDFS-MIB::systemServiceMode
           value: FLUIDFS-MIB::systemServiceModeStateEnumType
           num_oid: '.1.3.6.1.4.1.674.11000.2000.200.1.36.2{{ $noindex }}'
           descr: 'Service Mode'
@@ -47,7 +47,7 @@ modules:
             - { value: 1, generic: 0, descr: WriteThrough }
             - { value: 2, generic: 1, descr: NoService }
         -
-          oid: FLUIDFS-MIB::nASAppliance
+          table: FLUIDFS-MIB::nASAppliance
           value: FLUIDFS-MIB::nASApplianceWriteThroughModeEnumType
           num_oid: '.1.3.6.1.4.1.674.11000.2000.200.1.16.1.11.{{ $index }}'
           descr: 'Write Mode'
@@ -59,7 +59,7 @@ modules:
             - { value: 1, generic: 0, descr: Journaling }
             - { value: 2, generic: 1, descr: InTransition }
         -
-          oid: FLUIDFS-MIB::activeDirectoryStatus
+          table: FLUIDFS-MIB::activeDirectoryStatus
           value: FLUIDFS-MIB::activeDirectoryStatusConfiguredEnumType
           num_oid: '.1.3.6.1.4.1.674.11000.2000.200.1.1.1.4.{{ $index }}'
           descr: 'Configured'
@@ -70,7 +70,7 @@ modules:
             - { value: 0, generic: 0, descr: 'False' }
             - { value: 1, generic: 0, descr: 'True' }
         -
-          oid: FLUIDFS-MIB::activeDirectoryStatus
+          table: FLUIDFS-MIB::activeDirectoryStatus
           value: FLUIDFS-MIB::activeDirectoryStatusStatusEnumType
           num_oid: '.1.3.6.1.4.1.674.11000.2000.200.1.1.1.5.{{ $index }}'
           descr: 'Join State'
@@ -84,7 +84,7 @@ modules:
             - { value: 3, generic: 2, descr: Problematic }
             - { value: 4, generic: 0, descr: Optimal }
         -
-          oid: FLUIDFS-MIB::nASVolume
+          table: FLUIDFS-MIB::nASVolume
           value: FLUIDFS-MIB::nASVolumeReplicationStatusEnumType
           num_oid: '.1.3.6.1.4.1.674.11000.2000.200.1.41.1.10.{{ $index }}'
           descr: FLUIDFS-MIB::nASVolumeVolumeName
@@ -99,7 +99,7 @@ modules:
             - { value: 4, generic: 0, descr: Promoted }
             - { value: 5, generic: 3, descr: NotAvailable }
         -
-          oid: FLUIDFS-MIB::nASVolume
+          table: FLUIDFS-MIB::nASVolume
           value: FLUIDFS-MIB::nASVolumeSecurityStyleEnumType
           num_oid: '.1.3.6.1.4.1.674.11000.2000.200.1.41.1.5.{{ $index }}'
           descr: FLUIDFS-MIB::nASVolumeVolumeName
@@ -111,7 +111,7 @@ modules:
             - { value: 1, generic: 0, descr: Unix }
             - { value: 2, generic: 0, descr: NTFS }
         -
-          oid: FLUIDFS-MIB::externalServerState
+          table: FLUIDFS-MIB::externalServerState
           value: FLUIDFS-MIB::externalServerStateTypeEnumType
           num_oid: '.1.3.6.1.4.1.674.11000.2000.200.1.12.1.5.{{ $index }}'
           descr: FLUIDFS-MIB::externalServerStateHost
@@ -130,7 +130,7 @@ modules:
             - { value: 8, generic: 0, descr: 'VM' }
             - { value: 9, generic: 0, descr: 'Auditing Server' }
         -
-          oid: FLUIDFS-MIB::externalServerState
+          table: FLUIDFS-MIB::externalServerState
           value: FLUIDFS-MIB::externalServerStateStateEnumType
           num_oid: '.1.3.6.1.4.1.674.11000.2000.200.1.12.1.6.{{ $index }}'
           descr: FLUIDFS-MIB::externalServerStateHost
@@ -145,63 +145,63 @@ modules:
     count:
       data:
         -
-          oid: FLUIDFS-MIB::nASVolume
+          table: FLUIDFS-MIB::nASVolume
           value: FLUIDFS-MIB::nASVolumeNumberOfSnapshots
           num_oid: '.1.3.6.1.4.1.674.11000.2000.200.1.41.1.9.{{ $index }}'
           descr: FLUIDFS-MIB::nASVolumeVolumeName
           index: 'numberOfVolSnapshots.{{ $index }}'
           group: 'Volume Snapshots'
         -
-          oid: FLUIDFS-MIB::nASPool
+          table: FLUIDFS-MIB::nASPool
           value: FLUIDFS-MIB::nASPoolNumberOfVirtualVolumes
           num_oid: '.1.3.6.1.4.1.674.11000.2000.200.1.38.9{{ $noindex }}'
           descr: 'Virtual Volumes'
           index: 'numberOfVirtualVolumes.0'
           group: 'NAS Pool'
         -
-          oid: FLUIDFS-MIB::nASPool
+          table: FLUIDFS-MIB::nASPool
           value: FLUIDFS-MIB::nASPoolNumberOfClonedVolumes
           num_oid: '.1.3.6.1.4.1.674.11000.2000.200.1.38.16{{ $noindex }}'
           descr: 'Cloned Volumes'
           index: 'numberOfClonedVolumes.0'
           group: 'NAS Pool'
         -
-          oid: FLUIDFS-MIB::nASPool
+          table: FLUIDFS-MIB::nASPool
           value: FLUIDFS-MIB::nASPoolNumberOfSnapshots
           num_oid: '.1.3.6.1.4.1.674.11000.2000.200.1.38.15{{ $noindex }}'
           descr: 'Snapshots'
           index: 'numberOfPoolSnapshots.0'
           group: 'NAS Pool'
         -
-          oid: FLUIDFS-MIB::nASPool
+          table: FLUIDFS-MIB::nASPool
           value: FLUIDFS-MIB::nASPoolNumberOfVirtualVolumesWithSnapshots
           num_oid: '.1.3.6.1.4.1.674.11000.2000.200.1.38.10{{ $noindex }}'
           descr: 'Virtual Volumes With Snapshots'
           index: 'numberOfVirtVolSnapshots.0'
           group: 'NAS Pool'
         -
-          oid: FLUIDFS-MIB::nASPool
+          table: FLUIDFS-MIB::nASPool
           value: FLUIDFS-MIB::nASPoolNumberOfVirtualVolumesWithReplication
           num_oid: '.1.3.6.1.4.1.674.11000.2000.200.1.38.11{{ $noindex }}'
           descr: 'Virtual Volumes With Replication'
           index: 'numberOfVirtVolRepl.0'
           group: 'NAS Pool'
         -
-          oid: FLUIDFS-MIB::nASPool
+          table: FLUIDFS-MIB::nASPool
           value: FLUIDFS-MIB::nASPoolNumberOfVirtualVolumesWithDataReduction
           num_oid: '.1.3.6.1.4.1.674.11000.2000.200.1.38.12{{ $noindex }}'
           descr: 'Virtual Volumes With Data Reduction'
           index: 'numberOfVirtVolDataRedu.0'
           group: 'NAS Pool'
         -
-          oid: FLUIDFS-MIB::nASPool
+          table: FLUIDFS-MIB::nASPool
           value: FLUIDFS-MIB::nASPoolNumberOfCifsShares
           num_oid: '.1.3.6.1.4.1.674.11000.2000.200.1.38.14{{ $noindex }}'
           descr: 'CIFS Shares'
           index: 'numberOfCifsShares.0'
           group: 'NAS Pool'
         -
-          oid: FLUIDFS-MIB::nASPool
+          table: FLUIDFS-MIB::nASPool
           value: FLUIDFS-MIB::nASPoolNumberOfNfsExports
           num_oid: '.1.3.6.1.4.1.674.11000.2000.200.1.38.13{{ $noindex }}'
           descr: 'NFS Exports'
@@ -211,7 +211,7 @@ modules:
   storage:
       data:
         -
-          oid: FLUIDFS-MIB::nASVolumeEntry
+          table: FLUIDFS-MIB::nASVolumeEntry
           descr: FLUIDFS-MIB::nASVolumeVolumeName
           size: FLUIDFS-MIB::nASVolumeSizeMB
           used: FLUIDFS-MIB::nASVolumeUsedSpaceMB

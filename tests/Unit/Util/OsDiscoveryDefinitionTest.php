@@ -44,14 +44,14 @@ final class OsDiscoveryDefinitionTest extends TestCase
                     additional_oids:
                         oids: BASE-MIB::cpuDesc
                     data:
-                        - { oid: BASE-MIB::cpu, num_oid: '.1.3.6.1.4.1.1.1.{{ $index }}' }
+                        - { table: BASE-MIB::cpu, num_oid: '.1.3.6.1.4.1.1.1.{{ $index }}' }
                 sensors:
                     additional_oids:
                         data:
                             - { oid: BASE-MIB::entityTable }
                     temperature:
                         data:
-                            - { oid: BASE-MIB::temp, num_oid: '.1.3.6.1.4.1.1.2.{{ $index }}', descr: Base Temp }
+                            - { table: BASE-MIB::temp, num_oid: '.1.3.6.1.4.1.1.2.{{ $index }}', descr: Base Temp }
             YAML);
 
         $this->writeYaml('shared/vendor/extra.yaml', <<<'YAML'
@@ -62,7 +62,7 @@ final class OsDiscoveryDefinitionTest extends TestCase
                 sensors:
                     temperature:
                         data:
-                            - { oid: EXTRA-MIB::temp, num_oid: '.1.3.6.1.4.1.2.2.{{ $index }}', descr: Extra Temp }
+                            - { table: EXTRA-MIB::temp, num_oid: '.1.3.6.1.4.1.2.2.{{ $index }}', descr: Extra Temp }
             YAML);
 
         $this->writeYaml('example-os.yaml', <<<'YAML'
@@ -79,8 +79,8 @@ final class OsDiscoveryDefinitionTest extends TestCase
                             - BASE-MIB::cpuDesc
                             - OS-MIB::cpuName
                     data:
-                        - { oid: BASE-MIB::cpu, num_oid: '.1.3.6.1.4.1.1.1.{{ $index }}' }
-                        - { oid: OS-MIB::cpu, num_oid: '.1.3.6.1.4.1.3.1.{{ $index }}' }
+                        - { table: BASE-MIB::cpu, num_oid: '.1.3.6.1.4.1.1.1.{{ $index }}' }
+                        - { table: OS-MIB::cpu, num_oid: '.1.3.6.1.4.1.3.1.{{ $index }}' }
                 sensors:
                     additional_oids:
                         data:
@@ -88,10 +88,10 @@ final class OsDiscoveryDefinitionTest extends TestCase
                             - { oid: OS-MIB::extraTable }
                     temperature:
                         data:
-                            - { oid: OS-MIB::temp, num_oid: '.1.3.6.1.4.1.3.2.{{ $index }}', descr: OS Temp }
+                            - { table: OS-MIB::temp, num_oid: '.1.3.6.1.4.1.3.2.{{ $index }}', descr: OS Temp }
                     fanspeed:
                         data:
-                            - { oid: OS-MIB::fan, num_oid: '.1.3.6.1.4.1.3.3.{{ $index }}', descr: OS Fan }
+                            - { table: OS-MIB::fan, num_oid: '.1.3.6.1.4.1.3.3.{{ $index }}', descr: OS Fan }
             YAML);
 
         $definition = OsDiscoveryDefinition::load('example-os', $this->directory);
@@ -110,7 +110,7 @@ final class OsDiscoveryDefinitionTest extends TestCase
         );
         $this->assertSame(
             ['BASE-MIB::cpu', 'OS-MIB::cpu'],
-            array_column($definition['modules']['processors']['data'], 'oid')
+            array_column($definition['modules']['processors']['data'], 'table')
         );
         $this->assertSame(
             ['BASE-MIB::entityTable', 'OS-MIB::extraTable'],
@@ -118,11 +118,11 @@ final class OsDiscoveryDefinitionTest extends TestCase
         );
         $this->assertSame(
             ['BASE-MIB::temp', 'EXTRA-MIB::temp', 'OS-MIB::temp'],
-            array_column($definition['modules']['sensors']['temperature']['data'], 'oid')
+            array_column($definition['modules']['sensors']['temperature']['data'], 'table')
         );
         $this->assertSame(
             ['OS-MIB::fan'],
-            array_column($definition['modules']['sensors']['fanspeed']['data'], 'oid')
+            array_column($definition['modules']['sensors']['fanspeed']['data'], 'table')
         );
         $this->assertSame(
             ['base', 'vendor/extra'],
@@ -137,7 +137,7 @@ final class OsDiscoveryDefinitionTest extends TestCase
                 sensors:
                     power:
                         data:
-                            - { oid: POWER-ETHERNET-MIB::pethMainPseConsumptionPower, num_oid: '.1.3.6.1.2.1.105.1.3.1.1.4.{{ $index }}', descr: 'PoE Power' }
+                            - { table: POWER-ETHERNET-MIB::pethMainPseConsumptionPower, num_oid: '.1.3.6.1.2.1.105.1.3.1.1.4.{{ $index }}', descr: 'PoE Power' }
             YAML);
 
         $this->writeYaml('include-only.yaml', <<<'YAML'
@@ -150,7 +150,7 @@ final class OsDiscoveryDefinitionTest extends TestCase
         $this->assertArrayNotHasKey('include', $definition);
         $this->assertSame(
             ['POWER-ETHERNET-MIB::pethMainPseConsumptionPower'],
-            array_column($definition['modules']['sensors']['power']['data'], 'oid')
+            array_column($definition['modules']['sensors']['power']['data'], 'table')
         );
     }
 
@@ -164,15 +164,15 @@ final class OsDiscoveryDefinitionTest extends TestCase
                             divisor: 10
                             skip_values: 0
                         data:
-                            - { oid: FRAG-MIB::tempA, num_oid: '.1.3.6.1.4.1.1.1.{{ $index }}', descr: 'Frag Temp A' }
-                            - { oid: FRAG-MIB::tempB, num_oid: '.1.3.6.1.4.1.1.2.{{ $index }}', descr: 'Frag Temp B', divisor: 1, skip_values: [99] }
+                            - { table: FRAG-MIB::tempA, num_oid: '.1.3.6.1.4.1.1.1.{{ $index }}', descr: 'Frag Temp A' }
+                            - { table: FRAG-MIB::tempB, num_oid: '.1.3.6.1.4.1.1.2.{{ $index }}', descr: 'Frag Temp B', divisor: 1, skip_values: [99] }
                     state:
                         options:
                             divisor: 10
                             skip_value_lt: 0
                         data:
                             -
-                                oid: FRAG-MIB::psuState
+                                table: FRAG-MIB::psuState
                                 num_oid: '.1.3.6.1.4.1.1.3.{{ $index }}'
                                 descr: 'Frag PSU'
                                 states:
@@ -189,7 +189,7 @@ final class OsDiscoveryDefinitionTest extends TestCase
                             divisor: 100
                             skip_value_lt: -50
                         data:
-                            - { oid: LOCAL-MIB::temp, num_oid: '.1.3.6.1.4.1.2.1.{{ $index }}', descr: 'Local Temp' }
+                            - { table: LOCAL-MIB::temp, num_oid: '.1.3.6.1.4.1.2.1.{{ $index }}', descr: 'Local Temp' }
             YAML);
 
         $definition = OsDiscoveryDefinition::load('local-options', $this->directory);
@@ -286,7 +286,7 @@ final class OsDiscoveryDefinitionTest extends TestCase
                             divisor: 10
                         data:
                             -
-                                oid: FRAG-MIB::tempTable
+                                table: FRAG-MIB::tempTable
                                 value: FRAG-MIB::tempValue
                                 num_oid: '.1.3.6.1.4.1.1.1.{{ $index }}'
                                 descr: 'Temp {{ $index }}'

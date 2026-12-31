@@ -8,37 +8,37 @@ modules:
                 divisor: 10
             data:
                 -
-                    oid: GEIST-V4-MIB::internalTable
+                    table: GEIST-V4-MIB::internalTable
                     value: GEIST-V4-MIB::internalTemp
                     num_oid: '.1.3.6.1.4.1.21239.5.1.2.1.5.{{ $index }}'
                     descr: GEIST-V4-MIB::internalName
                 -
-                    oid: GEIST-V4-MIB::tempSensorTable
+                    table: GEIST-V4-MIB::tempSensorTable
                     value: GEIST-V4-MIB::tempSensorTemp
                     num_oid: '.1.3.6.1.4.1.21239.5.1.4.1.5.{{ $index }}'
                     descr: GEIST-V4-MIB::tempSensorName
                 -
-                    oid: GEIST-V4-MIB::airFlowSensorTable
+                    table: GEIST-V4-MIB::airFlowSensorTable
                     value: GEIST-V4-MIB::airFlowSensorTemp
                     num_oid: '.1.3.6.1.4.1.21239.5.1.5.1.5.{{ $index }}'
                     descr: GEIST-V4-MIB::airFlowSensorName
                 -
-                    oid: GEIST-V4-MIB::dewPointSensorTable
+                    table: GEIST-V4-MIB::dewPointSensorTable
                     value: GEIST-V4-MIB::dewPointSensorTemp
                     num_oid: '.1.3.6.1.4.1.21239.5.1.6.1.5.{{ $index }}'
                     descr: GEIST-V4-MIB::dewPointSensorName
                 -
-                    oid: GEIST-V4-MIB::t3hdSensorTable
+                    table: GEIST-V4-MIB::t3hdSensorTable
                     value: GEIST-V4-MIB::t3hdSensorIntTemp
                     num_oid: '.1.3.6.1.4.1.21239.5.1.8.1.6.{{ $index }}'
                     descr: GEIST-V4-MIB::t3hdSensorIntName
                 -
-                    oid: GEIST-V4-MIB::thdSensorTable
+                    table: GEIST-V4-MIB::thdSensorTable
                     value: GEIST-V4-MIB::thdSensorTemp
                     num_oid: '.1.3.6.1.4.1.21239.5.1.9.1.5.{{ $index }}'
                     descr: GEIST-V4-MIB::thdSensorName
                 -
-                    oid: GEIST-V4-MIB::thdSensorTable
+                    table: GEIST-V4-MIB::thdSensorTable
                     value: GEIST-V4-MIB::thdSensorTempC
                     divisor: 1
                     num_oid: '.1.3.6.1.4.1.21239.2.32.1.5.{{ $index }}'
@@ -49,7 +49,7 @@ modules:
                             op: '!='
                             value: 1
                 -
-                    oid: GEIST-MIB-V3::t3hdSensorTable
+                    table: GEIST-MIB-V3::t3hdSensorTable
                     value: GEIST-MIB-V3::t3hdSensorIntTempC
                     divisor: 1
                     num_oid: '.1.3.6.1.4.1.21239.2.31.1.6.{{ $index }}'
@@ -60,7 +60,7 @@ modules:
                             op: '!='
                             value: 1
                 -
-                    oid: GEIST-MIB-V3::climateRelayTable
+                    table: GEIST-MIB-V3::climateRelayTable
                     value: GEIST-MIB-V3::climateRelayTempC
                     divisor: 1
                     num_oid: '.1.3.6.1.4.1.21239.2.26.1.5.{{ $index }}'
@@ -71,7 +71,7 @@ modules:
                             op: '!='
                             value: 1
                 -
-                    oid: GEIST-MIB-V3::dewPointSensorTable
+                    table: GEIST-MIB-V3::dewPointSensorTable
                     value: GEIST-MIB-V3::dewPointSensorTempC
                     divisor: 1
                     num_oid: '.1.3.6.1.4.1.21239.2.17.1.5.{{ $index }}'
@@ -82,7 +82,7 @@ modules:
                             op: '!='
                             value: 1
                 -
-                    oid: GEIST-MIB-V3::vsfcTable
+                    table: GEIST-MIB-V3::vsfcTable
                     value: GEIST-MIB-V3::vsfcIntTempC
                     divisor: 1
                     num_oid: '.1.3.6.1.4.1.21239.2.13.1.8.{{ $index }}'
@@ -93,7 +93,7 @@ modules:
                             op: '!='
                             value: 1
                 -
-                    oid: GEIST-MIB-V3::airFlowSensorTable
+                    table: GEIST-MIB-V3::airFlowSensorTable
                     value: GEIST-MIB-V3::airFlowSensorTempC
                     divisor: 1
                     num_oid: '.1.3.6.1.4.1.21239.2.5.1.5.{{ $index }}'
@@ -104,7 +104,7 @@ modules:
                             op: '!='
                             value: 1
                 -
-                    oid: GEIST-MIB-V3::tempSensorTable
+                    table: GEIST-MIB-V3::tempSensorTable
                     value: GEIST-MIB-V3::tempSensorTempC
                     divisor: 1
                     num_oid: '.1.3.6.1.4.1.21239.2.4.1.5.{{ $index }}'
@@ -115,7 +115,7 @@ modules:
                             op: '!='
                             value: 1
                 -
-                    oid: GEIST-MIB-V3::climateTable
+                    table: GEIST-MIB-V3::climateTable
                     value: GEIST-MIB-V3::climateTempC
                     divisor: 1
                     num_oid: '.1.3.6.1.4.1.21239.2.2.1.5.{{ $index }}'
@@ -126,7 +126,7 @@ modules:
                             op: '!='
                             value: 1
                 -
-                    oid: GEIST-MIB-V3::dstsTable
+                    table: GEIST-MIB-V3::dstsTable
                     value: GEIST-MIB-V3::dstsSourceATempC
                     divisor: 1
                     num_oid: '.1.3.6.1.4.1.21239.2.19.1.13.{{ $index }}'
@@ -137,7 +137,7 @@ modules:
                             op: '!='
                             value: 1
                 -
-                    oid: GEIST-MIB-V3::dstsTable
+                    table: GEIST-MIB-V3::dstsTable
                     value: GEIST-MIB-V3::dstsSourceBTempC
                     divisor: 1
                     num_oid: '.1.3.6.1.4.1.21239.2.19.1.14.{{ $index }}'
@@ -150,7 +150,7 @@ modules:
         current:
             data:
                 -
-                    oid: GEIST-V4-MIB::rpmSensorTable
+                    table: GEIST-V4-MIB::rpmSensorTable
                     value: GEIST-V4-MIB::rpmSensorCurrent
                     num_oid: '.1.3.6.1.4.1.21239.5.1.10.1.10.{{ $index }}'
                     descr: GEIST-V4-MIB::rpmSensorName
@@ -158,12 +158,12 @@ modules:
         voltage:
             data:
                 -
-                    oid: GEIST-V4-MIB::rpmSensorTable
+                    table: GEIST-V4-MIB::rpmSensorTable
                     value: GEIST-V4-MIB::rpmSensorVoltage
                     num_oid: '.1.3.6.1.4.1.21239.5.1.10.1.6.{{ $index }}'
                     descr: GEIST-V4-MIB::rpmSensorName
                 -
-                    oid: GEIST-MIB-V3::pos60VdcSensorTable
+                    table: GEIST-MIB-V3::pos60VdcSensorTable
                     value: GEIST-MIB-V3::pos60VdcSensorVoltage
                     num_oid: '.1.3.6.1.4.1.21239.2.33.1.5.{{ $index }}'
                     descr: GEIST-MIB-V3::pos60VdcSensorName
@@ -173,7 +173,7 @@ modules:
                             op: '!='
                             value: 1
                 -
-                    oid: GEIST-MIB-V3::ctrl3ChIECTable
+                    table: GEIST-MIB-V3::ctrl3ChIECTable
                     value: GEIST-MIB-V3::ctrl3ChIECVoltsA
                     num_oid: '.1.3.6.1.4.1.21239.2.25.1.6.{{ $index }}'
                     descr: GEIST-MIB-V3::ctrl3ChIECName
@@ -183,7 +183,7 @@ modules:
                             op: '!='
                             value: 1
                 -
-                    oid: GEIST-MIB-V3::ctrl3ChIECTable
+                    table: GEIST-MIB-V3::ctrl3ChIECTable
                     value: GEIST-MIB-V3::ctrl3ChIECVoltsB
                     num_oid: '.1.3.6.1.4.1.21239.2.25.1.14.{{ $index }}'
                     descr: GEIST-MIB-V3::ctrl3ChIECName
@@ -193,7 +193,7 @@ modules:
                             op: '!='
                             value: 1
                 -
-                    oid: GEIST-MIB-V3::ctrl3ChIECTable
+                    table: GEIST-MIB-V3::ctrl3ChIECTable
                     value: GEIST-MIB-V3::ctrl3ChIECVoltsC
                     num_oid: '.1.3.6.1.4.1.21239.2.25.1.22.{{ $index }}'
                     descr: GEIST-MIB-V3::ctrl3ChIECName
@@ -203,7 +203,7 @@ modules:
                             op: '!='
                             value: 1
                 -
-                    oid: GEIST-MIB-V3::pos30VdcSensorTable
+                    table: GEIST-MIB-V3::pos30VdcSensorTable
                     value: GEIST-MIB-V3::pos30VdcSensorVoltage
                     num_oid: '.1.3.6.1.4.1.21239.2.23.1.5.{{ $index }}'
                     descr: GEIST-MIB-V3::pos30VdcSensorName
@@ -213,7 +213,7 @@ modules:
                             op: '!='
                             value: 1
                 -
-                    oid: GEIST-MIB-V3::neg48VdcSensorTable
+                    table: GEIST-MIB-V3::neg48VdcSensorTable
                     value: GEIST-MIB-V3::neg48VdcSensorVoltage
                     num_oid: '.1.3.6.1.4.1.21239.2.22.1.5.{{ $index }}'
                     descr: GEIST-MIB-V3::neg48VdcSensorName
@@ -223,7 +223,7 @@ modules:
                             op: '!='
                             value: 1
                 -
-                    oid: GEIST-MIB-V3::dstsTable
+                    table: GEIST-MIB-V3::dstsTable
                     value: GEIST-MIB-V3::dstsVoltsA
                     num_oid: '.1.3.6.1.4.1.21239.2.19.1.5.{{ $index }}'
                     descr: GEIST-MIB-V3::dstsName
@@ -233,7 +233,7 @@ modules:
                             op: '!='
                             value: 1
                 -
-                    oid: GEIST-MIB-V3::dstsTable
+                    table: GEIST-MIB-V3::dstsTable
                     value: GEIST-MIB-V3::dstsVoltsB
                     num_oid: '.1.3.6.1.4.1.21239.2.19.1.7.{{ $index }}'
                     descr: GEIST-MIB-V3::dstsName
@@ -243,7 +243,7 @@ modules:
                             op: '!='
                             value: 1
                 -
-                    oid: GEIST-MIB-V3::ctrl3ChTable
+                    table: GEIST-MIB-V3::ctrl3ChTable
                     value: GEIST-MIB-V3::ctrl3ChVoltsA
                     num_oid: '.1.3.6.1.4.1.21239.2.14.1.5.{{ $index }}'
                     descr: GEIST-MIB-V3::ctrl3ChName
@@ -253,7 +253,7 @@ modules:
                             op: '!='
                             value: 1
                 -
-                    oid: GEIST-MIB-V3::ctrl3ChTable
+                    table: GEIST-MIB-V3::ctrl3ChTable
                     value: GEIST-MIB-V3::ctrl3ChVoltsB
                     num_oid: '.1.3.6.1.4.1.21239.2.14.1.12.{{ $index }}'
                     descr: GEIST-MIB-V3::ctrl3ChName
@@ -263,7 +263,7 @@ modules:
                             op: '!='
                             value: 1
                 -
-                    oid: GEIST-MIB-V3::ctrl3ChTable
+                    table: GEIST-MIB-V3::ctrl3ChTable
                     value: GEIST-MIB-V3::ctrl3ChVoltsC
                     num_oid: '.1.3.6.1.4.1.21239.2.14.1.19.{{ $index }}'
                     descr: GEIST-MIB-V3::ctrl3ChName
@@ -273,7 +273,7 @@ modules:
                             op: '!='
                             value: 1
                 -
-                    oid: GEIST-MIB-V3::pow3ChTable
+                    table: GEIST-MIB-V3::pow3ChTable
                     value: GEIST-MIB-V3::pow3ChVoltsA
                     num_oid: '.1.3.6.1.4.1.21239.2.11.1.6.{{ $index }}'
                     descr: GEIST-MIB-V3::pow3ChName
@@ -283,7 +283,7 @@ modules:
                             op: '!='
                             value: 1
                 -
-                    oid: GEIST-MIB-V3::pow3ChTable
+                    table: GEIST-MIB-V3::pow3ChTable
                     value: GEIST-MIB-V3::pow3ChVoltsB
                     num_oid: '.1.3.6.1.4.1.21239.2.11.1.15.{{ $index }}'
                     descr: GEIST-MIB-V3::pow3ChName
@@ -293,7 +293,7 @@ modules:
                             op: '!='
                             value: 1
                 -
-                    oid: GEIST-MIB-V3::pow3ChTable
+                    table: GEIST-MIB-V3::pow3ChTable
                     value: GEIST-MIB-V3::pow3ChVoltsC
                     num_oid: '.1.3.6.1.4.1.21239.2.11.1.24.{{ $index }}'
                     descr: GEIST-MIB-V3::pow3ChName
@@ -303,7 +303,7 @@ modules:
                             op: '!='
                             value: 1
                 -
-                    oid: GEIST-MIB-V3::powMonTable
+                    table: GEIST-MIB-V3::powMonTable
                     value: GEIST-MIB-V3::powMonVolts
                     num_oid: '.1.3.6.1.4.1.21239.2.3.1.6.{{ $index }}'
                     descr: GEIST-MIB-V3::powMonName
@@ -313,7 +313,7 @@ modules:
                             op: '!='
                             value: 1
                 -
-                    oid: GEIST-MIB-V3::climateTable
+                    table: GEIST-MIB-V3::climateTable
                     value: GEIST-MIB-V3::climateVolts
                     divisor: 1
                     num_oid: '.1.3.6.1.4.1.21239.2.2.1.14.{{ $index }}'
@@ -326,22 +326,22 @@ modules:
         humidity:
             data:
                 -
-                    oid: GEIST-V4-MIB::thdSensorTable
+                    table: GEIST-V4-MIB::thdSensorTable
                     value: GEIST-V4-MIB::thdSensorHumidity
                     num_oid: '.1.3.6.1.4.1.21239.5.1.9.1.6.{{ $index }}'
                     descr: GEIST-V4-MIB::thdSensorName
                 -
-                    oid: GEIST-V4-MIB::t3hdSensorTable
+                    table: GEIST-V4-MIB::t3hdSensorTable
                     value: GEIST-V4-MIB::t3hdSensorIntHumidity
                     num_oid: '.1.3.6.1.4.1.21239.5.1.8.1.7.{{ $index }}'
                     descr: GEIST-V4-MIB::t3hdSensorIntName
                 -
-                    oid: GEIST-V4-MIB::internalTable
+                    table: GEIST-V4-MIB::internalTable
                     value: GEIST-V4-MIB::internalHumidity
                     num_oid: '.1.3.6.1.4.1.21239.5.1.2.1.6.{{ $index }}'
                     descr: GEIST-V4-MIB::internalName
                 -
-                    oid: GEIST-MIB-V3::thdSensorTable
+                    table: GEIST-MIB-V3::thdSensorTable
                     value: GEIST-MIB-V3::thdSensorHumidity
                     num_oid: '.1.3.6.1.4.1.21239.2.32.1.7.{{ $index }}'
                     descr: GEIST-MIB-V3::thdSensorName
@@ -351,7 +351,7 @@ modules:
                             op: '!='
                             value: 1
                 -
-                    oid: GEIST-MIB-V3::t3hdSensorTable
+                    table: GEIST-MIB-V3::t3hdSensorTable
                     value: GEIST-MIB-V3::t3hdSensorIntHumidity
                     divisor: 1
                     num_oid: '.1.3.6.1.4.1.21239.2.31.1.8.{{ $index }}'
@@ -362,7 +362,7 @@ modules:
                             op: '!='
                             value: 1
                 -
-                    oid: GEIST-MIB-V3::dewPointSensorTable
+                    table: GEIST-MIB-V3::dewPointSensorTable
                     value: GEIST-MIB-V3::dewPointSensorHumidity
                     divisor: 1
                     num_oid: '.1.3.6.1.4.1.21239.2.17.1.7.{{ $index }}'
@@ -373,7 +373,7 @@ modules:
                             op: '!='
                             value: 1
                 -
-                    oid: GEIST-MIB-V3::airFlowSensorTable
+                    table: GEIST-MIB-V3::airFlowSensorTable
                     value: GEIST-MIB-V3::airFlowSensorHumidity
                     divisor: 1
                     num_oid: '.1.3.6.1.4.1.21239.2.5.1.8.{{ $index }}'
@@ -384,7 +384,7 @@ modules:
                             op: '!='
                             value: 1
                 -
-                    oid: GEIST-MIB-V3::climateTable
+                    table: GEIST-MIB-V3::climateTable
                     value: GEIST-MIB-V3::climateHumidity
                     divisor: 1
                     num_oid: '.1.3.6.1.4.1.21239.2.2.1.7.{{ $index }}'
@@ -397,12 +397,12 @@ modules:
         airflow:
             data:
                 -
-                    oid: GEIST-V4-MIB::airFlowSensorTable
+                    table: GEIST-V4-MIB::airFlowSensorTable
                     value: GEIST-V4-MIB::airFlowSensorFlow
                     num_oid: '.1.3.6.1.4.1.21239.5.1.5.1.6.{{ $index }}'
                     descr: GEIST-V4-MIB::airFlowSensorName
                 -
-                    oid: GEIST-MIB-V3::climateTable
+                    table: GEIST-MIB-V3::climateTable
                     value: GEIST-MIB-V3::climateAirflow
                     divisor: 1
                     num_oid: '.1.3.6.1.4.1.21239.2.2.1.9.{{ $index }}'
@@ -415,7 +415,7 @@ modules:
         fanspeed:
             data:
                 -
-                    oid: GEIST-MIB-V3::vsfcTable
+                    table: GEIST-MIB-V3::vsfcTable
                     value: GEIST-MIB-V3::vsfcFanSpeed
                     divisor: 1
                     num_oid: '.1.3.6.1.4.1.21239.2.13.1.7.{{ $index }}'

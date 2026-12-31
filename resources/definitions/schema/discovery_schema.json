@@ -35,7 +35,7 @@
                                             "string"
                                         ]
                                     },
-                                    "oid": {"$ref": "oid_types.json#/$defs/oid"},
+                                    "table": {"$ref": "oid_types.json#/$defs/oid"},
                                     "percent_used": {
                                         "type": "string"
                                     },
@@ -148,7 +148,7 @@
                             "items": {
                                 "type": "object",
                                 "properties": {
-                                    "oid": {"$ref": "oid_types.json#/$defs/oid"},
+                                    "table": {"$ref": "oid_types.json#/$defs/oid"},
                                     "num_oid": {"$ref": "#/$defs/num_oid"},
                                     "index": {
                                         "type": [
@@ -187,7 +187,7 @@
                                 },
                                 "additionalProperties": false,
                                 "required": [
-                                    "oid",
+                                    "table",
                                     "num_oid"
                                 ]
                             }
@@ -209,7 +209,7 @@
                                     "items": {
                                         "type": "object",
                                         "properties": {
-                                            "oid": {"$ref": "oid_types.json#/$defs/oid"},
+                                            "table": {"$ref": "oid_types.json#/$defs/oid"},
                                             "value": {
                                                 "type": "string"
                                             },
@@ -372,7 +372,7 @@
                                             "string"
                                         ]
                                     },
-                                    "oid": {"$ref": "oid_types.json#/$defs/oid"},
+                                    "table": {"$ref": "oid_types.json#/$defs/oid"},
                                     "percent_used": {
                                         "type": "string"
                                     },
@@ -445,7 +445,7 @@
         "sensor_oid_rules": {
             "oneOf": [
                 {
-                    "required": ["oid", "num_oid"],
+                    "required": ["table", "num_oid"],
                     "properties": {
                         "num_oid": {"$ref": "#/$defs/num_oid"}
                     }
@@ -453,14 +453,14 @@
                 {
                     "required": ["value", "num_oid"],
                     "properties": {
-                        "oid": {"type": "null"},
+                        "table": {"type": "null"},
                         "value": {"$ref": "oid_types.json#/$defs/scalar_mib_oid"}
                     }
                 },
                 {
                     "required": ["value"],
                     "properties": {
-                        "oid": {"type": "null"},
+                        "table": {"type": "null"},
                         "value": {"$ref": "oid_types.json#/$defs/numeric_oid"}
                     }
                 }
@@ -526,7 +526,7 @@
                     "items": {
                         "type": "object",
                         "properties": {
-                            "oid": {"$ref": "oid_types.json#/$defs/oid"},
+                            "table": {"$ref": "oid_types.json#/$defs/oid"},
                             "num_oid": {"$ref": "#/$defs/scalar_num_oid"},
                             "index": {
                                 "type": ["integer", "string"]

@@ -6,7 +6,7 @@ modules:
     processors:
           data:
               -
-                  oid: RADLAN-rndMng::rlCpuUtilDuringLast5Minutes
+                  table: RADLAN-rndMng::rlCpuUtilDuringLast5Minutes
                   num_oid: '.1.3.6.1.4.1.89.1.9.{{ $index }}'
                   index: 0
                   type: eltex-cpu
@@ -33,7 +33,7 @@ modules:
         state:
             data:
                 -
-                    oid: RADLAN-HWENVIROMENT::rlEnvMonFanStatusTable
+                    table: RADLAN-HWENVIROMENT::rlEnvMonFanStatusTable
                     value: RADLAN-HWENVIROMENT::rlEnvMonFanState
                     num_oid: '.1.3.6.1.4.1.89.83.1.1.1.3.{{ $index }}'
                     descr: RADLAN-HWENVIROMENT::rlEnvMonFanStatusDescr
@@ -44,7 +44,7 @@ modules:
                         - { value: 5, generic: 3, descr: 'Not Present' }
                         - { value: 6, generic: 2, descr: 'Not Operational' }
                 -
-                    oid: RADLAN-PHY-MIB::rlPhyTestGetTable
+                    table: RADLAN-PHY-MIB::rlPhyTestGetTable
                     value: RADLAN-PHY-MIB::rlPhyTestGetResult
                     num_oid: '.1.3.6.1.4.1.89.90.1.2.1.3.{{ $index }}'
                     state_name: rlPhyTestGetTable
@@ -64,13 +64,13 @@ modules:
         temperature:
             data:
                 -
-                    oid: RADLAN-Physicaldescription-MIB::rlPhdUnitEnvParamEntry
+                    table: RADLAN-Physicaldescription-MIB::rlPhdUnitEnvParamEntry
                     value: RADLAN-Physicaldescription-MIB::rlPhdUnitEnvParamTempSensorValue
                     num_oid: '.1.3.6.1.4.1.89.53.15.1.9.{{ $index }}'
                     descr: 'Chassis #{{ $index }} Temp'
                     index: 'mesChassisTemp.{{ $index }}'
                 -
-                    oid: RADLAN-PHY-MIB::rlPhyTestGetTable
+                    table: RADLAN-PHY-MIB::rlPhyTestGetTable
                     value: RADLAN-PHY-MIB::rlPhyTestGetResult
                     num_oid: '.1.3.6.1.4.1.89.90.1.2.1.3.{{ $index }}'
                     sensor_type: rlPhyTestTableTransceiverTemp
@@ -91,7 +91,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: RADLAN-PHY-MIB::rlPhyTestGetTable
+                    table: RADLAN-PHY-MIB::rlPhyTestGetTable
                     value: RADLAN-PHY-MIB::rlPhyTestGetResult
                     num_oid: '.1.3.6.1.4.1.89.90.1.2.1.3.{{ $index }}'
                     sensor_type: rlPhyTestTableTransceiverSupply
@@ -113,7 +113,7 @@ modules:
         current:
             data:
                 -
-                    oid: RADLAN-PHY-MIB::rlPhyTestGetTable
+                    table: RADLAN-PHY-MIB::rlPhyTestGetTable
                     value: RADLAN-PHY-MIB::rlPhyTestGetResult
                     num_oid: '.1.3.6.1.4.1.89.90.1.2.1.3.{{ $index }}'
                     sensor_type: rlPhyTestTableTxBias
@@ -135,7 +135,7 @@ modules:
         dbm:
             data:
                 -
-                    oid: RADLAN-PHY-MIB::rlPhyTestGetTable
+                    table: RADLAN-PHY-MIB::rlPhyTestGetTable
                     value: RADLAN-PHY-MIB::rlPhyTestGetResult
                     num_oid: '.1.3.6.1.4.1.89.90.1.2.1.3.{{ $index }}'
                     sensor_type: rlPhyTestTableTxOutput
@@ -155,7 +155,7 @@ modules:
                             op: not_ends
                             value: '.8' # rlPhyTestTableTxOutput
                 -
-                    oid: RADLAN-PHY-MIB::rlPhyTestGetTable
+                    table: RADLAN-PHY-MIB::rlPhyTestGetTable
                     value: RADLAN-PHY-MIB::rlPhyTestGetResult
                     num_oid: '.1.3.6.1.4.1.89.90.1.2.1.3.{{ $index }}'
                     sensor_type: rlPhyTestTableRxOpticalPower

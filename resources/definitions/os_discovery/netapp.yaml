@@ -7,7 +7,7 @@ modules:
     storage:
         data:
             -
-                oid: NETAPP-MIB::dfTable
+                table: NETAPP-MIB::dfTable
                 type: NETAPP-MIB::dfType
                 descr: NETAPP-MIB::dfFileSys
                 units: 1024

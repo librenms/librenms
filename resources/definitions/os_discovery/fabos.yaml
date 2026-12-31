@@ -14,7 +14,7 @@ modules:
     processors:
         data:
             -
-                oid: SW-MIB::swCpuUsage
+                table: SW-MIB::swCpuUsage
                 num_oid: '.1.3.6.1.4.1.1588.2.1.1.1.26.1.{{ $index }}'
                 index: 1
     sensors:
@@ -26,7 +26,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: SW-MIB::swSensorTable
+                    table: SW-MIB::swSensorTable
                     value: SW-MIB::swSensorValue
                     num_oid: '.1.3.6.1.4.1.1588.2.1.1.1.1.22.1.4.{{ $index }}'
                     descr: SW-MIB::swSensorInfo
@@ -41,7 +41,7 @@ modules:
                             value: 1
 
                 -
-                    oid: FA-EXT-MIB::swSfpTemperature
+                    table: FA-EXT-MIB::swSfpTemperature
                     value: FA-EXT-MIB::swSfpTemperature
                     num_oid: ".1.3.6.1.4.1.1588.2.1.1.1.28.1.1.1.{{ $index }}"
                     descr: "{{ SW-MIB::swFCPortName:16 }} Temp"
@@ -52,7 +52,7 @@ modules:
         fanspeed:
             data:
                 -
-                    oid: SW-MIB::swSensorTable
+                    table: SW-MIB::swSensorTable
                     value: SW-MIB::swSensorValue
                     num_oid: '.1.3.6.1.4.1.1588.2.1.1.1.1.22.1.4.{{ $index }}'
                     descr: SW-MIB::swSensorInfo
@@ -68,7 +68,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: FA-EXT-MIB::swSfpVoltage
+                    table: FA-EXT-MIB::swSfpVoltage
                     value: FA-EXT-MIB::swSfpVoltage
                     num_oid: ".1.3.6.1.4.1.1588.2.1.1.1.28.1.1.2.{{ $index }}"
                     descr: "{{ SW-MIB::swFCPortName:16 }} Voltage"
@@ -79,7 +79,7 @@ modules:
         current:
             data:
                 -
-                    oid: FA-EXT-MIB::swSfpCurrent
+                    table: FA-EXT-MIB::swSfpCurrent
                     value: FA-EXT-MIB::swSfpCurrent
                     num_oid: ".1.3.6.1.4.1.1588.2.1.1.1.28.1.1.3.{{ $index }}"
                     descr: "{{ SW-MIB::swFCPortName:16 }} Bias"
@@ -90,7 +90,7 @@ modules:
         count:
             data:
                 -
-                    oid: FA-EXT-MIB::swSfpPoweronHrs
+                    table: FA-EXT-MIB::swSfpPoweronHrs
                     value: FA-EXT-MIB::swSfpPoweronHrs
                     num_oid: ".1.3.6.1.4.1.1588.2.1.1.1.28.1.1.6.{{ $index }}"
                     descr: "{{ SW-MIB::swFCPortName:16 }} Power-on Hours"
@@ -101,7 +101,7 @@ modules:
         dbm:
             data:
                 -
-                    oid: FA-EXT-MIB::swSfpRxPower
+                    table: FA-EXT-MIB::swSfpRxPower
                     value: FA-EXT-MIB::swSfpRxPower
                     num_oid: ".1.3.6.1.4.1.1588.2.1.1.1.28.1.1.4.{{ $index }}"
                     descr: "{{ SW-MIB::swFCPortName:16 }} RX"
@@ -111,7 +111,7 @@ modules:
                     low_warn_limit: -5
                     warn_limit: 1
                 -
-                    oid: FA-EXT-MIB::swSfpTxPower
+                    table: FA-EXT-MIB::swSfpTxPower
                     value: FA-EXT-MIB::swSfpTxPower
                     num_oid: ".1.3.6.1.4.1.1588.2.1.1.1.28.1.1.5.{{ $index }}"
                     descr: "{{ SW-MIB::swFCPortName:16 }} TX"
@@ -123,7 +123,7 @@ modules:
         state:
             data:
                 -
-                    oid: FCMGMT-MIB::connUnitTable
+                    table: FCMGMT-MIB::connUnitTable
                     value: FCMGMT-MIB::connUnitStatus
                     num_oid: '.1.3.6.1.3.94.1.6.1.6.{{ $index }}'
                     descr: '{{ FCMGMT-MIB::connUnitName }} Status'
@@ -136,7 +136,7 @@ modules:
                         - { value: 4, generic: 1, descr: Warning }
                         - { value: 5, generic: 2, descr: Failed }
                 -
-                    oid: SW-MIB::swOperStatus
+                    table: SW-MIB::swOperStatus
                     value: SW-MIB::swOperStatus
                     num_oid: '.1.3.6.1.4.1.1588.2.1.1.1.1.7.{{ $index }}'
                     descr: 'Operational Status'
@@ -148,7 +148,7 @@ modules:
                         - { value: 3, generic: 1, descr: Testing }
                         - { value: 4, generic: 2, descr: Faulty }
                 -
-                    oid: SW-MIB::swDiagResult
+                    table: SW-MIB::swDiagResult
                     value: SW-MIB::swDiagResult
                     num_oid: '.1.3.6.1.4.1.1588.2.1.1.1.1.20.{{ $index }}'
                     descr: 'POST Diagnostics'
@@ -159,7 +159,7 @@ modules:
                         - { value: 2, generic: 2, descr: Faulty }
                         - { value: 3, generic: 2, descr: 'Embedded Port Fault' }
                 -
-                    oid: SW-MIB::swSensorTable
+                    table: SW-MIB::swSensorTable
                     value: SW-MIB::swSensorStatus
                     num_oid: '.1.3.6.1.4.1.1588.2.1.1.1.1.22.1.3.{{ $index }}'
                     descr: SW-MIB::swSensorInfo

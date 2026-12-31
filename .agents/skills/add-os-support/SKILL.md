@@ -77,7 +77,7 @@ modules:
     processors:
         data:
             -
-                oid: ACME-SYSTEM-MIB::acmeCpuTable
+                table: ACME-SYSTEM-MIB::acmeCpuTable
                 value: ACME-SYSTEM-MIB::acmeCpuUtilization
                 num_oid: '.1.3.6.1.4.1.99999.2.1.1.2.{{ $index }}'
                 descr: 'CPU {{ $index }}'
@@ -89,7 +89,7 @@ modules:
     processors:
         data:
             -
-                oid: ACME-SYSTEM-MIB::acmeCpuUtil
+                table: ACME-SYSTEM-MIB::acmeCpuUtil
                 num_oid: '.1.3.6.1.4.1.99999.2.1.{{ $index }}'
                 descr: 'Processor'
 ```
@@ -128,7 +128,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: ACME-SYSTEM-MIB::acmeTempTable
+                    table: ACME-SYSTEM-MIB::acmeTempTable
                     value: ACME-SYSTEM-MIB::acmeTempValue
                     num_oid: '.1.3.6.1.4.1.99999.3.1.1.2.{{ $index }}'
                     descr: '{{ ACME-SYSTEM-MIB::acmeTempDescr }}'
@@ -138,12 +138,12 @@ modules:
 
 - Walk the whole table. Do not pick fixed rows, other models can have more or other rows.
 - When one table holds several kinds of sensors, add one item for each class and filter on the type column with `skip_values`.
-- Use the same table in `oid:` of every item that reads it. LibreNMS then walks it once.
+- Use the same table in `table:` of every item that reads it. LibreNMS then walks it once.
 - A table needs a MIB. If the MIB is not in `mibs/`, find it and add it.
 - When models have the same table in different MIBs, add one item for each MIB.
 
 #### Scalar Sensors
-Omit `oid` and set `value` to the scalar OID (with its instance suffix, or a numeric OID where `num_oid` may be omitted). Scalar sensors are fetched in batched `get` requests instead of being walked.
+Omit `table` and set `value` to the scalar OID (with its instance suffix, or a numeric OID where `num_oid` may be omitted). Scalar sensors are fetched in batched `get` requests instead of being walked.
 ```yaml
 modules:
     sensors:
@@ -189,7 +189,7 @@ modules:
         state:
             data:
                 -
-                    oid: ACME-SYSTEM-MIB::acmePsuTable
+                    table: ACME-SYSTEM-MIB::acmePsuTable
                     value: ACME-SYSTEM-MIB::acmePsuStatus
                     num_oid: '.1.3.6.1.4.1.99999.4.1.1.2.{{ $index }}'
                     descr: 'PSU {{ $index }}'

@@ -7,7 +7,7 @@ modules:
         state:
             data:
                 -
-                    oid: CAMBIUM-PTP650-MIB::tDDSynchronizationStatus
+                    table: CAMBIUM-PTP650-MIB::tDDSynchronizationStatus
                     num_oid: '.1.3.6.1.4.1.17713.7.13.11.{{ $index }}'
                     index: 0
                     descr: Sync Status

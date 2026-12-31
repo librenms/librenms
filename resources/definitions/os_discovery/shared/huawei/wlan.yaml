@@ -3,7 +3,7 @@ modules:
         state:
             data:
                 -
-                    oid: HUAWEI-WLAN-CONFIGURATION-MIB::hwWlanClusterSynConfig
+                    table: HUAWEI-WLAN-CONFIGURATION-MIB::hwWlanClusterSynConfig
                     value: HUAWEI-WLAN-CONFIGURATION-MIB::hwWlanClusterSynConfigScheduleEnable
                     num_oid: '.1.3.6.1.4.1.2011.6.139.11.1.83.5.4.{{ $index }}'
                     descr: 'Configuration Sync'
@@ -13,7 +13,7 @@ modules:
                         - { descr: disable, value: 1, generic: 3 }
                         - { descr: enable, value: 2, generic: 0 }
                 -
-                    oid: HUAWEI-WLAN-CONFIGURATION-MIB::hwWlanClusterACListInfoTable
+                    table: HUAWEI-WLAN-CONFIGURATION-MIB::hwWlanClusterACListInfoTable
                     value: HUAWEI-WLAN-CONFIGURATION-MIB::hwWlanClusterACStatus
                     num_oid: '.1.3.6.1.4.1.2011.6.139.11.1.83.6.1.7.{{ $index }}'
                     descr: 'Current Redundancy Status'
@@ -28,7 +28,7 @@ modules:
                         - { descr: devmismatch, value: 6, generic: 2 }
                         - { descr: initial, value: 7, generic: 3 }
                 -
-                    oid: HUAWEI-WLAN-CONFIGURATION-MIB::hwWlanClusterACListInfoTable
+                    table: HUAWEI-WLAN-CONFIGURATION-MIB::hwWlanClusterACListInfoTable
                     value: HUAWEI-WLAN-CONFIGURATION-MIB::hwWlanClusterACRole
                     num_oid: '.1.3.6.1.4.1.2011.6.139.11.1.83.6.1.4.{{ $index }}'
                     descr: 'Peer Redundancy Role'

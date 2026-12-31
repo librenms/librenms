@@ -15,21 +15,21 @@ modules:
         dbm:
             data:
                 -
-                    oid: IPS-3110-MIB::swhSFPPortStateTable
+                    table: IPS-3110-MIB::swhSFPPortStateTable
                     value: IPS-3110-MIB::swhSFPPortStateTXPower
                     num_oid: '.1.3.6.1.4.1.9304.100.3110.5.34.2.1.1.11.{{ $index }}'
                     descr: '{{ IPS-3110-MIB::swhSFPPortStatePortName }} SFP Tx Power'
                     index: 'ddmTx-{{ $index }}'
                     group: '{{ IPS-3110-MIB::swhSFPPortStatePortName }}'
                 -
-                    oid: IPS-3110-MIB::swhSFPPortStateTable
+                    table: IPS-3110-MIB::swhSFPPortStateTable
                     value: IPS-3110-MIB::swhSFPPortStateRXPower
                     num_oid: '.1.3.6.1.4.1.9304.100.3110.5.34.2.1.1.13.{{ $index }}'
                     descr: '{{ IPS-3110-MIB::swhSFPPortStatePortName }} SFP Rx Power'
                     index: 'ddmRx-{{ $index }}'
                     group: '{{ IPS-3110-MIB::swhSFPPortStatePortName }}'
                 -
-                    oid: ESW-5112-MIB::swhSFPPortStateTable
+                    table: ESW-5112-MIB::swhSFPPortStateTable
                     value: ESW-5112-MIB::swhSFPPortStateTXPower
                     num_oid: '.1.3.6.1.4.1.9304.100.51122.5.34.2.1.1.11.{{ $index }}'
                     descr: '{{ ESW-5112-MIB::swhSFPPortStatePortName }} SFP Tx Power'
@@ -41,7 +41,7 @@ modules:
                             op: '='
                             value: '-----'
                 -
-                    oid: ESW-5112-MIB::swhSFPPortStateTable
+                    table: ESW-5112-MIB::swhSFPPortStateTable
                     value: ESW-5112-MIB::swhSFPPortStateRXPower
                     num_oid: '.1.3.6.1.4.1.9304.100.51122.5.34.2.1.1.13.{{ $index }}'
                     descr: '{{ ESW-5112-MIB::swhSFPPortStatePortName }} SFP Rx Power'
@@ -53,7 +53,7 @@ modules:
                             op: '='
                             value: '-----'
                 -
-                    oid: HES-5106-MIB::swhSFPPortStateTable
+                    table: HES-5106-MIB::swhSFPPortStateTable
                     value: HES-5106-MIB::swhSFPPortStateTXPower
                     num_oid: '.1.3.6.1.4.1.9304.100.5106.5.34.2.1.1.11.{{ $index }}'
                     descr: '{{ HES-5106-MIB::swhSFPPortStatePortName }} SFP Tx Power'
@@ -65,7 +65,7 @@ modules:
                             op: '='
                             value: '-----'
                 -
-                    oid: HES-5106-MIB::swhSFPPortStateTable
+                    table: HES-5106-MIB::swhSFPPortStateTable
                     value: HES-5106-MIB::swhSFPPortStateRXPower
                     num_oid: '.1.3.6.1.4.1.9304.100.5106.5.34.2.1.1.13.{{ $index }}'
                     descr: '{{ HES-5106-MIB::swhSFPPortStatePortName }} SFP Rx Power'
@@ -79,7 +79,7 @@ modules:
         current:
             data:
                 -
-                    oid: ESW-5112-MIB::swhSFPPortStateTable
+                    table: ESW-5112-MIB::swhSFPPortStateTable
                     value: ESW-5112-MIB::swhSFPPortStateTXBias
                     num_oid: '.1.3.6.1.4.1.9304.100.51122.5.34.2.1.1.9.{{ $index }}'
                     descr: '{{ ESW-5112-MIB::swhSFPPortStatePortName }} SFP Tx Bias'
@@ -92,7 +92,7 @@ modules:
                             value: '-----'
                     divisor: 1000
                 -
-                    oid: HES-5106-MIB::swhSFPPortStateTable
+                    table: HES-5106-MIB::swhSFPPortStateTable
                     value: HES-5106-MIB::swhSFPPortStateTXBias
                     num_oid: '.1.3.6.1.4.1.9304.100.5106.5.34.2.1.1.9.{{ $index }}'
                     descr: '{{ HES-5106-MIB::swhSFPPortStatePortName }} SFP Tx Bias'
@@ -107,14 +107,14 @@ modules:
         voltage:
             data:
                 -
-                    oid: IPS-3110-MIB::swhSFPPortStateTable
+                    table: IPS-3110-MIB::swhSFPPortStateTable
                     value: IPS-3110-MIB::swhSFPPortStateVoltage
                     num_oid: '.1.3.6.1.4.1.9304.100.3110.5.34.2.1.1.7.{{ $index }}'
                     descr: '{{ IPS-3110-MIB::swhSFPPortStatePortName }} SFP Voltage'
                     index: 'ddmVolt-{{ $index }}'
                     group: '{{ IPS-3110-MIB::swhSFPPortStatePortName }}'
                 -
-                    oid: ESW-5112-MIB::swhSFPPortStateTable
+                    table: ESW-5112-MIB::swhSFPPortStateTable
                     value: ESW-5112-MIB::swhSFPPortStateVoltage
                     num_oid: '.1.3.6.1.4.1.9304.100.51122.5.34.2.1.1.7.{{ $index }}'
                     descr: '{{ ESW-5112-MIB::swhSFPPortStatePortName }} SFP Voltage'
@@ -126,7 +126,7 @@ modules:
                             op: '='
                             value: '-----'
                 -
-                    oid: HES-5106-MIB::swhSFPPortStateTable
+                    table: HES-5106-MIB::swhSFPPortStateTable
                     value: HES-5106-MIB::swhSFPPortStateVoltage
                     num_oid: '.1.3.6.1.4.1.9304.100.5106.5.34.2.1.1.7.{{ $index }}'
                     descr: '{{ HES-5106-MIB::swhSFPPortStatePortName }} SFP Voltage'
@@ -138,7 +138,7 @@ modules:
                             op: '='
                             value: '-----'
                 -
-                    oid: ESW-5112-MIB::swhSystemVoltageStateTable
+                    table: ESW-5112-MIB::swhSystemVoltageStateTable
                     value: ESW-5112-MIB::swhSystemVoltageStatePresentVoltage
                     num_oid: '.1.3.6.1.4.1.9304.100.51122.5.55.1.1.3.{{ $index }}'
                     descr: '{{ ESW-5112-MIB::swhSystemVoltageStateComponent }}'
@@ -154,14 +154,14 @@ modules:
         temperature:
             data:
                 -
-                    oid: IPS-3110-MIB::swhSFPPortStateTable
+                    table: IPS-3110-MIB::swhSFPPortStateTable
                     value: IPS-3110-MIB::swhSFPPortStateTemperature
                     num_oid: '.1.3.6.1.4.1.9304.100.3110.5.34.2.1.1.5.{{ $index }}'
                     descr: '{{ IPS-3110-MIB::swhSFPPortStatePortName }} SFP Temperature'
                     index: 'ddmTemp-{{ $index }}'
                     group: '{{ IPS-3110-MIB::swhSFPPortStatePortName }}'
                 -
-                    oid: ESW-5112-MIB::swhSFPPortStateTable
+                    table: ESW-5112-MIB::swhSFPPortStateTable
                     value: ESW-5112-MIB::swhSFPPortStateTemperature
                     num_oid: '.1.3.6.1.4.1.9304.100.51122.5.34.2.1.1.5.{{ $index }}'
                     descr: '{{ ESW-5112-MIB::swhSFPPortStatePortName }} SFP Temperature'
@@ -173,13 +173,13 @@ modules:
                             op: '='
                             value: '-----'
                 -
-                    oid: ESW-5112-MIB::swhCPUTemperature
+                    table: ESW-5112-MIB::swhCPUTemperature
                     num_oid: '.1.3.6.1.4.1.9304.100.51122.1.2.20.{{ $index }}'
                     descr: 'CPU Temperature'
                     index: 'ESW-5112-MIB::swhCPUTemperature.{{ $index }}'
                     divisor: 10
                 -
-                    oid: HES-5106-MIB::swhSFPPortStateTable
+                    table: HES-5106-MIB::swhSFPPortStateTable
                     value: HES-5106-MIB::swhSFPPortStateTemperature
                     num_oid: '.1.3.6.1.4.1.9304.100.5106.5.34.2.1.1.5.{{ $index }}'
                     descr: '{{ HES-5106-MIB::swhSFPPortStatePortName }} SFP Temperature'
@@ -191,7 +191,7 @@ modules:
                             op: '='
                             value: '-----'
                 -
-                    oid: HES-5106-MIB::swhCPUTemperature
+                    table: HES-5106-MIB::swhCPUTemperature
                     num_oid: '.1.3.6.1.4.1.9304.100.5106.1.2.20.{{ $index }}'
                     descr: 'CPU Temperature'
                     index: 'HES-5106-MIB::swhCPUTemperature.{{ $index }}'
@@ -199,7 +199,7 @@ modules:
         state:
             data:
                 -
-                    oid: ESW-5112-MIB::swhPowerSupplyAState
+                    table: ESW-5112-MIB::swhPowerSupplyAState
                     num_oid: '.1.3.6.1.4.1.9304.100.51122.1.2.26.{{ $index }}'
                     descr: 'Power Supply A'
                     index: 'ESW-5112-MIB::swhPowerSupplyAState.{{ $index }}'
@@ -210,7 +210,7 @@ modules:
                         - { value: 2, generic: 2, descr: 'ng' }
                         - { value: 3, generic: 2, descr: 'ac-cut' }
                 -
-                    oid: ESW-5112-MIB::swhPowerSupplyBState
+                    table: ESW-5112-MIB::swhPowerSupplyBState
                     num_oid: '.1.3.6.1.4.1.9304.100.51122.1.2.30.{{ $index }}'
                     descr: 'Power Supply B'
                     index: 'ESW-5112-MIB::swhPowerSupplyBState.{{ $index }}'
@@ -225,7 +225,7 @@ modules:
                         - { value: 1, generic: 0, descr: 'active' }
                         - { value: 2, generic: 2, descr: 'ng' }
                 -
-                    oid: HES-5106-MIB::swhPowerSupplyAState
+                    table: HES-5106-MIB::swhPowerSupplyAState
                     num_oid: '.1.3.6.1.4.1.9304.100.5106.1.2.26.{{ $index }}'
                     descr: 'Power Supply A'
                     index: 'HES-5106-MIB::swhPowerSupplyAState.{{ $index }}'
@@ -241,7 +241,7 @@ modules:
                         - { value: 2, generic: 2, descr: 'ng' }
                         - { value: 3, generic: 2, descr: 'ac-cut' }
                 -
-                    oid: HES-5106-MIB::swhPowerSupplyBState
+                    table: HES-5106-MIB::swhPowerSupplyBState
                     num_oid: '.1.3.6.1.4.1.9304.100.5106.1.2.30.{{ $index }}'
                     descr: 'Power Supply B'
                     index: 'HES-5106-MIB::swhPowerSupplyBState.{{ $index }}'
@@ -258,17 +258,17 @@ modules:
         power:
             data:
                 -
-                    oid: IPS-3110-MIB::swhPOETotalPower
+                    table: IPS-3110-MIB::swhPOETotalPower
                     num_oid: '.1.3.6.1.4.1.9304.100.3110.5.48.1.{{ $index }}'
                     descr: 'Total PoE Power Consumption'
     processors:
         data:
             -
-                oid: ESW-5112-MIB::swhCPUStatisticsCPULoading
+                table: ESW-5112-MIB::swhCPUStatisticsCPULoading
                 num_oid: '.1.3.6.1.4.1.9304.100.51122.5.45.1.2.{{ $index }}'
                 descr: 'CPU'
             -
-                oid: HES-5106-MIB::swhCPUStatisticsCPUUsage
+                table: HES-5106-MIB::swhCPUStatisticsCPUUsage
                 num_oid: '.1.3.6.1.4.1.9304.100.5106.5.45.1.2.{{ $index }}'
                 descr: 'CPU'
     mempools:

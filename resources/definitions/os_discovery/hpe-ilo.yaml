@@ -16,7 +16,7 @@ modules:
     storage:
         data:
             -
-                oid: CPQHOST-MIB::cpqHoFileSysTable
+                table: CPQHOST-MIB::cpqHoFileSysTable
                 descr: CPQHOST-MIB::cpqHoFileSysDesc
                 size: CPQHOST-MIB::cpqHoFileSysSpaceTotal
                 used: CPQHOST-MIB::cpqHoFileSysSpaceUsed
@@ -32,7 +32,7 @@ modules:
         power:
             data:
                 -
-                    oid: CPQHLTH-MIB::cpqHeFltTolPowerSupplyTable
+                    table: CPQHLTH-MIB::cpqHeFltTolPowerSupplyTable
                     value: CPQHLTH-MIB::cpqHeFltTolPowerSupplyCapacityUsed
                     num_oid: '.1.3.6.1.4.1.232.6.2.9.3.1.7.{{ $index }}'
                     index: 'cpqHeFltTolPowerSupplyBay.{{ $index }}'
@@ -41,7 +41,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: CPQHLTH-MIB::cpqHeTemperatureTable
+                    table: CPQHLTH-MIB::cpqHeTemperatureTable
                     value: CPQHLTH-MIB::cpqHeTemperatureCelsius
                     num_oid: '.1.3.6.1.4.1.232.6.2.6.8.1.4.{{ $index }}'
                     snmp_flags: '-OtQUSab'
@@ -49,7 +49,7 @@ modules:
                     descr: CPQHLTH-MIB::cpqHeTemperatureLocale
                     high_limit: '90' #cpqHeTemperatureThreshold
                 -
-                    oid: CPQIDA-MIB::cpqDaPhyDrvTable
+                    table: CPQIDA-MIB::cpqDaPhyDrvTable
                     value: CPQIDA-MIB::cpqDaPhyDrvCurrentTemperature
                     num_oid: '.1.3.6.1.4.1.232.3.2.5.1.1.70.{{ $index }}'
                     index: 'cpqDaPhyDrvCurrentTemperature.{{ $index }}'
@@ -57,7 +57,7 @@ modules:
         state:
             data:
                 -
-                    oid: CPQIDA-MIB::cpqDaPhyDrvTable
+                    table: CPQIDA-MIB::cpqDaPhyDrvTable
                     value: CPQIDA-MIB::cpqDaPhyDrvCondition
                     num_oid: '.1.3.6.1.4.1.232.3.2.5.1.1.37.{{ $index }}'
                     descr: 'Disk #{{ CPQIDA-MIB::cpqDaPhyDrvLocationString }}'
@@ -69,7 +69,7 @@ modules:
                         - { descr: degraded, value: 3, generic: 2 }
                         - { descr: failed, value: 4, generic: 2 }
                 -
-                    oid: CPQHLTH-MIB::cpqHeFltTolPowerSupplyTable
+                    table: CPQHLTH-MIB::cpqHeFltTolPowerSupplyTable
                     value: CPQHLTH-MIB::cpqHeFltTolPowerSupplyCondition
                     num_oid: '.1.3.6.1.4.1.232.6.2.9.3.1.4.{{ $index }}'
                     descr: 'PowerSupply #{{ CPQHLTH-MIB::cpqHeFltTolPowerSupplyBay }}'
@@ -81,7 +81,7 @@ modules:
                         - { descr: degraded, value: 3, generic: 1 }
                         - { descr: failed, value: 4, generic: 1 }
                 -
-                    oid: CPQHLTH-MIB::cpqHeFltTolFanTable
+                    table: CPQHLTH-MIB::cpqHeFltTolFanTable
                     value: CPQHLTH-MIB::cpqHeFltTolFanCondition
                     num_oid: '.1.3.6.1.4.1.232.6.2.6.7.1.9.{{ $index }}'
                     descr: 'Fan #{{ CPQHLTH-MIB::cpqHeFltTolFanIndex }}'
@@ -93,7 +93,7 @@ modules:
                         - { descr: degraded, value: 3, generic: 1 }
                         - { descr: failed, value: 4, generic: 1 }
                 -
-                    oid: CPQSTDEQ-MIB::cpqSeCpuTable
+                    table: CPQSTDEQ-MIB::cpqSeCpuTable
                     value: CPQSTDEQ-MIB::cpqSeCpuStatus
                     num_oid: '.1.3.6.1.4.1.232.1.2.2.1.1.6.{{ $index }}'
                     descr: 'Processor #{{ CPQSTDEQ-MIB::cpqSeCpuSocketNumber }}'
@@ -105,7 +105,7 @@ modules:
                         - { descr: degraded, value: 3, generic: 1 }
                         - { descr: failed, value: 4, generic: 1 }
                 -
-                    oid: CPQHLTH-MIB::cpqHeResMem2ModuleTable
+                    table: CPQHLTH-MIB::cpqHeResMem2ModuleTable
                     value: CPQHLTH-MIB::cpqHeResMem2ModuleCondition
                     num_oid:  '.1.3.6.1.4.1.232.6.2.14.13.1.20.{{ $index }}'
                     descr: CPQHLTH-MIB::cpqHeResMem2ModuleHwLocation
@@ -117,7 +117,7 @@ modules:
                         - { descr: degraded, value: 3, generic: 1 }
                         - { descr: degradedModuleIndexUnknown, value: 4, generic: 1 }
                 -
-                    oid: CPQHLTH-MIB::cpqHeSysBatteryTable
+                    table: CPQHLTH-MIB::cpqHeSysBatteryTable
                     value: CPQHLTH-MIB::cpqHeSysBatteryCondition
                     num_oid: '.1.3.6.1.4.1.232.6.2.17.2.1.4.{{ $index }}'
                     descr: 'Battery Condition ({{ CPQHLTH-MIB::cpqHeSysBatteryCapacityMaximum }}W {{ CPQHLTH-MIB::cpqHeSysBatteryModel }})'
@@ -129,7 +129,7 @@ modules:
                         - { descr: degraded, value: 3, generic: 2 }
                         - { descr: failed, value: 4, generic: 2 }
                 -
-                    oid: CPQHLTH-MIB::cpqHeSysBatteryTable
+                    table: CPQHLTH-MIB::cpqHeSysBatteryTable
                     value: CPQHLTH-MIB::cpqHeSysBatteryStatus
                     num_oid: '.1.3.6.1.4.1.232.6.2.17.2.1.5.{{ $index }}'
                     descr: 'Battery Status ({{ CPQHLTH-MIB::cpqHeSysBatteryCapacityMaximum }}W {{ CPQHLTH-MIB::cpqHeSysBatteryModel }})'
@@ -152,7 +152,7 @@ modules:
                         - { descr: shutdownBackupTimeExceeded, value: 14, generic: 2 }
                         - { descr: predictiveFailure, value: 15, generic: 2 }
                 -
-                    oid: CPQIDA-MIB::cpqDaCntlrTable
+                    table: CPQIDA-MIB::cpqDaCntlrTable
                     value: CPQIDA-MIB::cpqDaCntlrCondition
                     num_oid:  '.1.3.6.1.4.1.232.3.2.2.1.1.6.{{ $index }}'
                     descr: 'Array Controller Slot#{{ CPQIDA-MIB::cpqDaCntlrSlot }}'
@@ -164,7 +164,7 @@ modules:
                         - { descr: degraded, value: 3, generic: 1 }
                         - { descr: failed, value: 4, generic: 1 }
                 -
-                    oid: CPQIDA-MIB::cpqDaAccelTable
+                    table: CPQIDA-MIB::cpqDaAccelTable
                     value: CPQIDA-MIB::cpqDaAccelBattery
                     num_oid:  '.1.3.6.1.4.1.232.3.2.2.2.1.6.{{ $index }}'
                     descr: 'Cache Module Board {{ CPQIDA-MIB::cpqDaAccelCntlrIndex }} Battery'
@@ -179,7 +179,7 @@ modules:
                         - { descr: notPresent, value: 6, generic: 3 }
                         - { descr: capacitorFailed, value: 7, generic: 1 }
                 -
-                    oid: CPQIDA-MIB::cpqDaLogDrvTable
+                    table: CPQIDA-MIB::cpqDaLogDrvTable
                     value: CPQIDA-MIB::cpqDaLogDrvCondition
                     num_oid:  '.1.3.6.1.4.1.232.3.2.3.1.1.11.{{ $index }}'
                     descr: 'Logical Drive #{{ CPQIDA-MIB::cpqDaLogDrvIndex }}'
@@ -191,7 +191,7 @@ modules:
                         - { descr: degraded, value: 3, generic: 1 }
                         - { descr: failed, value: 4, generic: 1 }
                 -
-                    oid: CPQIDA-MIB::cpqDaLogDrvTable
+                    table: CPQIDA-MIB::cpqDaLogDrvTable
                     value: CPQIDA-MIB::cpqDaLogDrvStatus
                     num_oid:  '.1.3.6.1.4.1.232.3.2.3.1.1.4.{{ $index }}'
                     descr: 'Logical Drive Status #{{ CPQIDA-MIB::cpqDaLogDrvIndex }}'

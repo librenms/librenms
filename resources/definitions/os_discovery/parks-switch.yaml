@@ -7,7 +7,7 @@ modules:
     processors:
         data:
             -
-                oid:  PARKS-PK700::cpuUsage
+                table:  PARKS-PK700::cpuUsage
                 num_oid: '.1.3.6.1.4.1.50224.3.1.1.17.{{ $index }}'
                 descr: Processor
     sensors:
@@ -20,11 +20,11 @@ modules:
         temperature:
             data:
                 -
-                    oid: PARKS-PK700::mainChipTemperature
+                    table: PARKS-PK700::mainChipTemperature
                     num_oid: '.1.3.6.1.4.1.50224.3.1.1.23.{{ $index }}'  # OID do sensor de temperatura
                     descr: "Chip temperature"
                 -
-                    oid:  PARKS-PK700::moduleTemperature
+                    table:  PARKS-PK700::moduleTemperature
                     num_oid: '.1.3.6.1.4.1.50224.3.2.4.1.8.{{ $index }}'  # OID do sensor de temperatura
                     descr: 'SFP Temperature {{ PARKS-PK700::modulePortName }}'
                     divisor: 100
@@ -33,7 +33,7 @@ modules:
         dbm:
             data:
                 -
-                    oid: PARKS-PK700::moduleRxPower
+                    table: PARKS-PK700::moduleRxPower
                     num_oid: '.1.3.6.1.4.1.50224.3.2.4.1.12.{{ $index }}'
                     descr: 'Rx Port {{ PARKS-PK700::modulePortName }}'
                     divisor: 100
@@ -48,7 +48,7 @@ modules:
                             op: '='
                             value: 1
                 -
-                    oid: PARKS-PK700::moduleTxPower
+                    table: PARKS-PK700::moduleTxPower
                     num_oid: '.1.3.6.1.4.1.50224.3.2.4.1.11.{{ $index }}'
                     descr: 'Tx Port {{ PARKS-PK700::modulePortName }}'
                     divisor: 100

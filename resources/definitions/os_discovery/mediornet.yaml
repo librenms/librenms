@@ -9,7 +9,7 @@ modules:
     processors:
         data:
             -
-                oid: RIEDEL-MEDIORNET-MIB::cpuLoad
+                table: RIEDEL-MEDIORNET-MIB::cpuLoad
                 num_oid: '.1.3.6.1.4.1.23056.2.12.{{ $index }}'
                 precision: 10
                 descr: 'CPU'
@@ -17,12 +17,12 @@ modules:
         temperature:
             data:
                 -
-                    oid: RIEDEL-MEDIORNET-MIB::temperature
+                    table: RIEDEL-MEDIORNET-MIB::temperature
                     num_oid: '.1.3.6.1.4.1.23056.2.11.{{ $index }}'
                     descr: 'System Temperature'
                     index: 'temperature.{{ $index }}'
                 -
-                    oid: RIEDEL-MEDIORNET-MIB::slotTable
+                    table: RIEDEL-MEDIORNET-MIB::slotTable
                     value: RIEDEL-MEDIORNET-MIB::cardTemperature
                     num_oid: '.1.3.6.1.4.1.23056.2.20.1.5.{{ $index }}'
                     descr: 'Slot {{ RIEDEL-MEDIORNET-MIB::slot }} {{ RIEDEL-MEDIORNET-MIB::cardName }}'
@@ -51,14 +51,14 @@ modules:
         fanspeed:
             data:
                 -
-                    oid: RIEDEL-MEDIORNET-MIB::fanSpeed
+                    table: RIEDEL-MEDIORNET-MIB::fanSpeed
                     num_oid: '.1.3.6.1.4.1.23056.2.10.{{ $index }}'
                     descr: 'System Fans'
                     index: 'fanSpeed.{{ $index }}'
         state:
             data:
                 -
-                    oid: RIEDEL-MEDIORNET-MIB::psu1
+                    table: RIEDEL-MEDIORNET-MIB::psu1
                     num_oid: '.1.3.6.1.4.1.23056.2.13.{{ $index }}'
                     descr: 'Power Supply 1'
                     index: 'psu1.{{ $index }}'
@@ -68,7 +68,7 @@ modules:
                         - { value: 1, descr: 'operating', generic: 0 }
                         - { value: 2, descr: 'notOperating', generic: 2 }
                 -
-                    oid: RIEDEL-MEDIORNET-MIB::psu2
+                    table: RIEDEL-MEDIORNET-MIB::psu2
                     num_oid: '.1.3.6.1.4.1.23056.2.14.{{ $index }}'
                     descr: 'Power Supply 2'
                     index: 'psu2.{{ $index }}'
@@ -78,7 +78,7 @@ modules:
                         - { value: 1, descr: 'operating', generic: 0 }
                         - { value: 2, descr: 'notOperating', generic: 2 }
                 -
-                    oid: RIEDEL-MEDIORNET-MIB::slotTable
+                    table: RIEDEL-MEDIORNET-MIB::slotTable
                     value: RIEDEL-MEDIORNET-MIB::cardStatus
                     num_oid: '.1.3.6.1.4.1.23056.2.20.1.4.{{ $index }}'
                     descr: 'Slot {{ RIEDEL-MEDIORNET-MIB::slot }} {{ RIEDEL-MEDIORNET-MIB::cardName }}'
@@ -96,7 +96,7 @@ modules:
                         - { value: 3, descr: 'updateRequired', generic: 1 }
                         - { value: 4, descr: 'failed', generic: 2 }
                 -
-                    oid: RIEDEL-MEDIORNET-MIB::linkTable
+                    table: RIEDEL-MEDIORNET-MIB::linkTable
                     value: RIEDEL-MEDIORNET-MIB::linkStatus
                     num_oid: '.1.3.6.1.4.1.23056.2.30.1.4.{{ $index }}'
                     descr: 'Fiber Link {{ RIEDEL-MEDIORNET-MIB::linkSlot }}/{{ RIEDEL-MEDIORNET-MIB::link }}'
@@ -113,7 +113,7 @@ modules:
                         - { value: 1, descr: 'sfpPresentLinkDown', generic: 2 }
                         - { value: 2, descr: 'sfpPresentLinkUp', generic: 0 }
                 -
-                    oid: RIEDEL-MEDIORNET-MIB::syncState
+                    table: RIEDEL-MEDIORNET-MIB::syncState
                     num_oid: '.1.3.6.1.4.1.23056.2.17.{{ $index }}'
                     descr: 'Sync State'
                     index: 'syncState.{{ $index }}'

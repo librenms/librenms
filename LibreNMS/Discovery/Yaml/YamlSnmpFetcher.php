@@ -49,7 +49,7 @@ class YamlSnmpFetcher
      *
      * @param  iterable<array<string, mixed>>  $sections
      * @param  string[]  $knownOids  OIDs other parts of the YAML walk (may be referenced without a MIB name)
-     * @param  string[]  $oidFieldKeys  item keys that hold OIDs when the item has no `oid` (e.g. `value`, `used`, `total`)
+     * @param  string[]  $oidFieldKeys  item keys that hold OIDs when the item has no `table` (e.g. `value`, `used`, `total`)
      * @param  YamlSnmpData|null  $data  previously fetched data to reuse and extend without re-querying
      *
      * @throws SnmpConnectionException when throwOnConnectionError is true and the device did not answer
@@ -114,8 +114,9 @@ class YamlSnmpFetcher
      */
     private function collectItemOids(YamlSnmpData $data, array &$scalars, array $item, array $oidFieldKeys): void
     {
-        if (isset($item['oid'])) {
-            foreach (Arr::wrap($item['oid']) as $oid) {
+        $table = $item['table'] ?? $item['oid'] ?? null;
+        if ($table !== null) {
+            foreach (Arr::wrap($table) as $oid) {
                 $oid = (string) $oid;
                 if (Oid::of($oid)->isNumeric()) {
                     $scalars[$oid] ??= $item;
@@ -154,7 +155,7 @@ class YamlSnmpFetcher
         $referencedScalars = [];
 
         foreach ($items as $item) {
-            $sources = Arr::wrap($item['oid'] ?? $item['value'] ?? []);
+            $sources = Arr::wrap($item['table'] ?? $item['oid'] ?? $item['value'] ?? []);
 
             // without rows there is nothing to reference
             if ($sources !== [] && array_all($sources, fn (string $oid): bool => ! $data->hasData($oid))) {
@@ -289,7 +290,7 @@ class YamlSnmpFetcher
         $references = [];
 
         foreach ($item as $key => $value) {
-            if (in_array($key, ['oid', 'num_oid', 'states', 'snmp_flags'], true)) {
+            if (in_array($key, ['table', 'oid', 'num_oid', 'states', 'snmp_flags'], true)) {
                 continue;
             }
 

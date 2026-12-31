@@ -92,7 +92,7 @@ trait YamlSensorDiscovery
         foreach ($this->getDiscovery()['modules'] ?? [] as $module) {
             foreach ((array) $module as $key => $section) {
                 foreach (($key === 'data' ? $section : ($section['data'] ?? [])) as $item) {
-                    array_push($oids, ...Arr::wrap(is_array($item) ? $item['oid'] ?? [] : []));
+                    array_push($oids, ...Arr::wrap(is_array($item) ? ($item['table'] ?? $item['oid'] ?? []) : []));
                 }
             }
         }

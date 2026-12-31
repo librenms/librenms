@@ -13,7 +13,7 @@ modules:
         count:
             data:
                 -
-                    oid: NORTEL-OPTICAL-PM-MIB::nnOpticalPmRecentTable
+                    table: NORTEL-OPTICAL-PM-MIB::nnOpticalPmRecentTable
                     value: NORTEL-OPTICAL-PM-MIB::nnOpticalPmCurr15MinValue
                     num_oid: .1.3.6.1.4.1.562.68.10.1.1.1.1.1.6.{{ $index }}
                     descr: NORTEL-OPTICAL-PM-MIB::nnOpticalPmRecentMonTypeDescr
@@ -31,7 +31,7 @@ modules:
         dbm:
             data:
                 -
-                    oid: NORTEL-OPTICAL-PM-MIB::nnOpticalPmRecentTable
+                    table: NORTEL-OPTICAL-PM-MIB::nnOpticalPmRecentTable
                     value: NORTEL-OPTICAL-PM-MIB::nnOpticalPmCurr15MinValue
                     num_oid: .1.3.6.1.4.1.562.68.10.1.1.1.1.1.6.{{ $index }}
                     descr: NORTEL-OPTICAL-PM-MIB::nnOpticalPmRecentMonTypeDescr
@@ -49,7 +49,7 @@ modules:
         percent:
             data:
                 -
-                    oid: NORTEL-OPTICAL-PM-MIB::nnOpticalPmRecentTable
+                    table: NORTEL-OPTICAL-PM-MIB::nnOpticalPmRecentTable
                     value: NORTEL-OPTICAL-PM-MIB::nnOpticalPmCurr15MinValue
                     num_oid: .1.3.6.1.4.1.562.68.10.1.1.1.1.1.6.{{ $index }}
                     descr: NORTEL-OPTICAL-PM-MIB::nnOpticalPmRecentMonTypeDescr
@@ -67,7 +67,7 @@ modules:
         ber:
             data:
                 -
-                    oid: NORTEL-OPTICAL-PM-MIB::nnOpticalPmRecentTable
+                    table: NORTEL-OPTICAL-PM-MIB::nnOpticalPmRecentTable
                     value: NORTEL-OPTICAL-PM-MIB::nnOpticalPmCurr15MinValue
                     num_oid: .1.3.6.1.4.1.562.68.10.1.1.1.1.1.6.{{ $index }}
                     descr: NORTEL-OPTICAL-PM-MIB::nnOpticalPmRecentMonTypeDescr
@@ -85,7 +85,7 @@ modules:
         runtime:
             data:
                 -
-                    oid: NORTEL-OPTICAL-PM-MIB::nnOpticalPmRecentTable
+                    table: NORTEL-OPTICAL-PM-MIB::nnOpticalPmRecentTable
                     value: NORTEL-OPTICAL-PM-MIB::nnOpticalPmCurr15MinValue
                     num_oid: .1.3.6.1.4.1.562.68.10.1.1.1.1.1.6.{{ $index }}
                     descr: NORTEL-OPTICAL-PM-MIB::nnOpticalPmRecentMonTypeDescr
@@ -102,7 +102,7 @@ modules:
                     group: NORTEL-OPTICAL-PM-MIB::nnOpticalPmRecentIfIndexDescr
         temperature:
             data:
-                -   oid: CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrTable
+                -   table: CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrTable
                     value: CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrTemperature
                     num_oid: '.1.3.6.1.4.1.1271.2.1.9.1.1.1.1.3.{{ $index }}'
                     descr: 'Port {{ IF-MIB::ifName }} Transceiver'
@@ -117,7 +117,7 @@ modules:
                             value: [ 4 ]
         voltage:
             data:
-                -   oid: CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrTable
+                -   table: CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrTable
                     value: CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrVcc
                     num_oid: '.1.3.6.1.4.1.1271.2.1.9.1.1.1.1.4.{{ $index }}'
                     descr: 'Port {{ IF-MIB::ifName }} Transceiver Vcc'
@@ -135,7 +135,7 @@ modules:
         current:
             data:
                 -
-                    oid: CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrTable
+                    table: CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrTable
                     value: CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrBias
                     num_oid: '.1.3.6.1.4.1.1271.2.1.9.1.1.1.1.5.{{ $index }}'
                     descr: 'Port {{ IF-MIB::ifName }} Transceiver Bias Current'
@@ -154,7 +154,7 @@ modules:
         power:
             data:
                 -
-                    oid: CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrTable
+                    table: CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrTable
                     value: CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrRxPower
                     num_oid: '.1.3.6.1.4.1.1271.2.1.9.1.1.1.1.6.{{ $index }}'
                     descr: 'Port {{ IF-MIB::ifName }} Transceiver Rx Power'
@@ -171,7 +171,7 @@ modules:
                             op: 'in_array'
                             value: [1,4]
                 -
-                    oid: CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrTable
+                    table: CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrTable
                     value: CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrTxOutputPower
                     num_oid: '.1.3.6.1.4.1.1271.2.1.9.1.1.1.1.35.{{ $index }}'
                     descr: 'Port {{ IF-MIB::ifName }} Transceiver Tx Power'
@@ -194,7 +194,7 @@ modules:
         state:
             data:
                 -
-                    oid: CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrTable
+                    table: CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrTable
                     value: CIENA-CES-PORT-XCVR-MIB::cienaCesPortXcvrFecMode
                     num_oid: '.1.3.6.1.4.1.1271.2.1.9.1.1.1.1.36.{{ $index }}'
                     descr: 'Port {{ IF-MIB::ifName }} Transceiver FEC Mode'

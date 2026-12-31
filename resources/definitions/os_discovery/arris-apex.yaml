@@ -7,7 +7,7 @@ modules:
         fanspeed:
             data:
                 -
-                    oid: APEX-MIB::apexPsStatusTable
+                    table: APEX-MIB::apexPsStatusTable
                     value: APEX-MIB::apexPsStatusFanSpeed
                     num_oid: '.1.3.6.1.4.1.1166.1.31.4.2.2.1.5.{{ $index }}'
                     descr: 'Power Supply {{ $index }}'
@@ -15,7 +15,7 @@ modules:
         current:
             data:
                 -
-                    oid: APEX-MIB::apexPsStatusTable
+                    table: APEX-MIB::apexPsStatusTable
                     value: APEX-MIB::apexPsStatusOutputCurrent
                     num_oid: '.1.3.6.1.4.1.1166.1.31.4.2.2.1.4.{{ $index }}'
                     descr: 'Power Supply Output {{ $index }}'
@@ -24,7 +24,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: APEX-MIB::apexPsStatusTable
+                    table: APEX-MIB::apexPsStatusTable
                     value: APEX-MIB::apexPsStatusOutputVoltage
                     num_oid: '.1.3.6.1.4.1.1166.1.31.4.2.2.1.3.{{ $index }}'
                     descr: 'Power Supply Output {{ $index }}'
@@ -33,25 +33,25 @@ modules:
         temperature:
             data:
                 -
-                    oid: APEX-MIB::apexMainBoardTempFrontIntake
+                    table: APEX-MIB::apexMainBoardTempFrontIntake
                     value: APEX-MIB::apexMainBoardTempFrontIntake
                     num_oid: '.1.3.6.1.4.1.1166.1.31.3.2.2.1.{{ $index }}'
                     descr: 'Main Board Front Intake'
                     index: 1
                 -
-                    oid: APEX-MIB::apexMainBoardTempMuxFpga
+                    table: APEX-MIB::apexMainBoardTempMuxFpga
                     value: APEX-MIB::apexMainBoardTempMuxFpga
                     num_oid: '.1.3.6.1.4.1.1166.1.31.3.2.2.2.{{ $index }}'
                     descr: 'Main Board Mux FPGA'
                     index: 2
                 -
-                    oid: APEX-MIB::apexMainBoardTempAcpModule
+                    table: APEX-MIB::apexMainBoardTempAcpModule
                     value: APEX-MIB::apexMainBoardTempAcpModule
                     num_oid: '.1.3.6.1.4.1.1166.1.31.3.2.2.3.{{ $index }}'
                     descr: 'Main Board ACP Module'
                     index: 3
                 -
-                    oid: APEX-MIB::apexMainBoardTempHostProcessor
+                    table: APEX-MIB::apexMainBoardTempHostProcessor
                     value: APEX-MIB::apexMainBoardTempHostProcessor
                     num_oid: '.1.3.6.1.4.1.1166.1.31.3.2.2.4.{{ $index }}'
                     descr: 'Main Board Host Processor'
@@ -59,14 +59,14 @@ modules:
         load:
             data:
                 -
-                    oid: APEX-MIB::apexGbeFrameBufferStatsTable
+                    table: APEX-MIB::apexGbeFrameBufferStatsTable
                     value: APEX-MIB::apexGbeFrameBufferCurrPercentFull
                     num_oid: '.1.3.6.1.4.1.1166.1.31.7.2.7.2.1.4.{{ $index }}'
                     descr: 'Gigabit Frame Buffer Fullness {{ $index }}'
                     index: 'apexGbeFrameBufferCurrPercentFull.{{ $index }}'
                     group: 'Input'
                 -
-                    oid: APEX-MIB::apexOutputTsUtilizationTable
+                    table: APEX-MIB::apexOutputTsUtilizationTable
                     value: APEX-MIB::apexOutputTsUtilizCurPercent
                     num_oid: '.1.3.6.1.4.1.1166.1.31.14.2.2.2.1.6.{{ $index }}'
                     descr: 'QAM Port Utilization #{{ $index }}'
@@ -76,7 +76,7 @@ modules:
         state:
             data:
                 -
-                    oid: APEX-MIB::apexAlarmHardwareFault
+                    table: APEX-MIB::apexAlarmHardwareFault
                     value: APEX-MIB::apexAlarmHardwareFault
                     num_oid: '.1.3.6.1.4.1.1166.1.31.100.8000.{{ $index }}'
                     descr: Hardware Fault
@@ -90,7 +90,7 @@ modules:
                         - { value:  5, generic: 2, descr: 'Major' }
                         - { value:  6, generic: 2, descr: 'Critical' }
                 -
-                    oid: APEX-MIB::apexAlarmInvalidInitData
+                    table: APEX-MIB::apexAlarmInvalidInitData
                     value: APEX-MIB::apexAlarmInvalidInitData
                     num_oid: '.1.3.6.1.4.1.1166.1.31.100.8001.{{ $index }}'
                     descr: Invalid Init Data
@@ -104,7 +104,7 @@ modules:
                         - { value:  5, generic: 2, descr: 'Major' }
                         - { value:  6, generic: 2, descr: 'Critical' }
                 -
-                    oid: APEX-MIB::apexAlarmTemperatureFault
+                    table: APEX-MIB::apexAlarmTemperatureFault
                     value: APEX-MIB::apexAlarmTemperatureFault
                     num_oid: '.1.3.6.1.4.1.1166.1.31.100.8002.{{ $index }}'
                     descr: Temperature Fault
@@ -118,7 +118,7 @@ modules:
                         - { value:  5, generic: 2, descr: 'Major' }
                         - { value:  6, generic: 2, descr: 'Critical' }
                 -
-                    oid: APEX-MIB::apexAlarmFanFault
+                    table: APEX-MIB::apexAlarmFanFault
                     value: APEX-MIB::apexAlarmFanFault
                     num_oid: '.1.3.6.1.4.1.1166.1.31.100.8003.{{ $index }}'
                     descr: Fan Fault
@@ -132,7 +132,7 @@ modules:
                         - { value:  5, generic: 2, descr: 'Major' }
                         - { value:  6, generic: 2, descr: 'Critical' }
                 -
-                    oid: APEX-MIB::apexAlarmPowerFault
+                    table: APEX-MIB::apexAlarmPowerFault
                     value: APEX-MIB::apexAlarmPowerFault
                     num_oid: '.1.3.6.1.4.1.1166.1.31.100.8004.{{ $index }}'
                     descr: Power Fault
@@ -146,7 +146,7 @@ modules:
                         - { value:  5, generic: 2, descr: 'Major' }
                         - { value:  6, generic: 2, descr: 'Critical' }
                 -
-                    oid: APEX-MIB::apexAlarmGbeLossOfPhysicalInput
+                    table: APEX-MIB::apexAlarmGbeLossOfPhysicalInput
                     value: APEX-MIB::apexAlarmGbeLossOfPhysicalInput
                     num_oid: '.1.3.6.1.4.1.1166.1.31.100.8020.{{ $index }}'
                     descr: Gigabit Ethernet Physical Input
@@ -160,7 +160,7 @@ modules:
                         - { value:  5, generic: 2, descr: 'Major' }
                         - { value:  6, generic: 2, descr: 'Critical' }
                 -
-                    oid: APEX-MIB::apexAlarmGbeBufferFullness
+                    table: APEX-MIB::apexAlarmGbeBufferFullness
                     value: APEX-MIB::apexAlarmGbeBufferFullness
                     num_oid: '.1.3.6.1.4.1.1166.1.31.100.8021.{{ $index }}'
                     descr: Gigabit Ethernet Buffer Fullness
@@ -174,7 +174,7 @@ modules:
                         - { value:  5, generic: 2, descr: 'Major' }
                         - { value:  6, generic: 2, descr: 'Critical' }
                 -
-                    oid: APEX-MIB::apexAlarmServiceInError
+                    table: APEX-MIB::apexAlarmServiceInError
                     value: APEX-MIB::apexAlarmServiceInError
                     num_oid: '.1.3.6.1.4.1.1166.1.31.100.8026.{{ $index }}'
                     descr: Service In Error
@@ -188,7 +188,7 @@ modules:
                         - { value:  5, generic: 2, descr: 'Major' }
                         - { value:  6, generic: 2, descr: 'Critical' }
                 -
-                    oid: APEX-MIB::apexAlarmGbeLossOfInputStream
+                    table: APEX-MIB::apexAlarmGbeLossOfInputStream
                     value: APEX-MIB::apexAlarmGbeLossOfInputStream
                     num_oid: '.1.3.6.1.4.1.1166.1.31.100.8027.{{ $index }}'
                     descr: Loss of Input Stream
@@ -202,7 +202,7 @@ modules:
                         - { value:  5, generic: 2, descr: 'Major' }
                         - { value:  6, generic: 2, descr: 'Critical' }
                 -
-                    oid: APEX-MIB::apexAlarmOutputOverflow
+                    table: APEX-MIB::apexAlarmOutputOverflow
                     value: APEX-MIB::apexAlarmOutputOverflow
                     num_oid: '.1.3.6.1.4.1.1166.1.31.100.8041.{{ $index }}'
                     descr: Transport Stream Output Overflow
@@ -216,7 +216,7 @@ modules:
                         - { value:  5, generic: 2, descr: 'Major' }
                         - { value:  6, generic: 2, descr: 'Critical' }
                 -
-                    oid: APEX-MIB::apexAlarmQamModuleFault
+                    table: APEX-MIB::apexAlarmQamModuleFault
                     value: APEX-MIB::apexAlarmQamModuleFault
                     num_oid: '.1.3.6.1.4.1.1166.1.31.100.8042.{{ $index }}'
                     descr: QAM Module Fault
@@ -230,7 +230,7 @@ modules:
                         - { value:  5, generic: 2, descr: 'Major' }
                         - { value:  6, generic: 2, descr: 'Critical' }
                 -
-                    oid: APEX-MIB::apexAlarmQamRfPortFault
+                    table: APEX-MIB::apexAlarmQamRfPortFault
                     value: APEX-MIB::apexAlarmQamRfPortFault
                     num_oid: '.1.3.6.1.4.1.1166.1.31.100.8043.{{ $index }}'
                     descr: QAM RF Port Fault
@@ -244,7 +244,7 @@ modules:
                         - { value:  5, generic: 2, descr: 'Major' }
                         - { value:  6, generic: 2, descr: 'Critical' }
                 -
-                    oid: APEX-MIB::apexAlarmQamChannelFault
+                    table: APEX-MIB::apexAlarmQamChannelFault
                     value: APEX-MIB::apexAlarmQamChannelFault
                     num_oid: '.1.3.6.1.4.1.1166.1.31.100.8044.{{ $index }}'
                     descr: QAM Channel Fault
@@ -258,7 +258,7 @@ modules:
                         - { value:  5, generic: 2, descr: 'Major' }
                         - { value:  6, generic: 2, descr: 'Critical' }
                 -
-                    oid: APEX-MIB::apexAlarmRdsCommFault
+                    table: APEX-MIB::apexAlarmRdsCommFault
                     value: APEX-MIB::apexAlarmRdsCommFault
                     num_oid: '.1.3.6.1.4.1.1166.1.31.100.8060.{{ $index }}'
                     descr: RDS Communication Fault
@@ -272,7 +272,7 @@ modules:
                         - { value:  5, generic: 2, descr: 'Major' }
                         - { value:  6, generic: 2, descr: 'Critical' }
                 -
-                    oid: APEX-MIB::apexAlarmRemCommFault
+                    table: APEX-MIB::apexAlarmRemCommFault
                     value: APEX-MIB::apexAlarmRemCommFault
                     num_oid: '.1.3.6.1.4.1.1166.1.31.100.8070.{{ $index }}'
                     descr: REM Communication Fault
@@ -286,7 +286,7 @@ modules:
                         - { value:  5, generic: 2, descr: 'Major' }
                         - { value:  6, generic: 2, descr: 'Critical' }
                 -
-                    oid: APEX-MIB::apexAlarmRemFault
+                    table: APEX-MIB::apexAlarmRemFault
                     value: APEX-MIB::apexAlarmRemFault
                     num_oid: '.1.3.6.1.4.1.1166.1.31.100.8071.{{ $index }}'
                     descr: REM Fault

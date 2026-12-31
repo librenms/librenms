@@ -27,8 +27,8 @@ final class SensorYamlDiscoveryTest extends TestCase
     public function testSensorTypeReplacesTheOsName(): void
     {
         $sensors = $this->discover(SensorType::Current, [
-            ['oid' => 'TEST-MIB::current', 'value' => 'TEST-MIB::current', 'num_oid' => '.1.2.{{ $index }}', 'descr' => 'Legacy', 'sensor_type' => 'legacy'],
-            ['oid' => 'TEST-MIB::current', 'value' => 'TEST-MIB::current', 'num_oid' => '.1.3.{{ $index }}', 'index' => 'b{{ $index }}', 'descr' => 'Yaml'],
+            ['table' => 'TEST-MIB::current', 'value' => 'TEST-MIB::current', 'num_oid' => '.1.2.{{ $index }}', 'descr' => 'Legacy', 'sensor_type' => 'legacy'],
+            ['table' => 'TEST-MIB::current', 'value' => 'TEST-MIB::current', 'num_oid' => '.1.3.{{ $index }}', 'index' => 'b{{ $index }}', 'descr' => 'Yaml'],
         ], new YamlSnmpData(['TEST-MIB::current' => [1 => ['TEST-MIB::current' => 5]]]));
 
         $this->assertSame(['Legacy' => 'legacy', 'Yaml' => 'test-os'], $sensors->pluck('sensor_type', 'sensor_descr')->all());
@@ -50,7 +50,7 @@ final class SensorYamlDiscoveryTest extends TestCase
 
         $sensors = new SensorYamlDiscoveryDefinition(SensorType::Temperature, ['skip_limit_values' => -100002])->discover([
             'data' => [[
-                'oid' => 'TEST-MIB::tempTable',
+                'table' => 'TEST-MIB::tempTable',
                 'value' => 'TEST-MIB::tempValue',
                 'num_oid' => '.1.2.{{ $index }}',
                 'descr' => 'Temp',
@@ -282,7 +282,7 @@ final class SensorYamlDiscoveryTest extends TestCase
             'fanspeed' => [
                 'data' => [
                     [
-                        'oid' => 'ACME-MIB::fanTable',
+                        'table' => 'ACME-MIB::fanTable',
                         'value' => 'ACME-MIB::fanRpm',
                         'num_oid' => '.1.3.6.1.4.1.99999.5.1.1.2.{{ $index }}',
                         'descr' => 'Fan {{ $index }}',
@@ -529,7 +529,7 @@ final class SensorYamlDiscoveryTest extends TestCase
             'temperature' => [
                 'data' => [
                     [
-                        'oid' => 'ACME-MIB::limitTable',
+                        'table' => 'ACME-MIB::limitTable',
                         'value' => 'ACME-MIB::limitValue',
                         'num_oid' => '.1.3.6.1.4.1.99999.1.1.2.{{ $index }}',
                         'index' => 'table.{{ $index }}',
@@ -567,7 +567,7 @@ final class SensorYamlDiscoveryTest extends TestCase
             'temperature' => [
                 'data' => [
                     [
-                        'oid' => 'ACME-MIB::sharedTemp.0',
+                        'table' => 'ACME-MIB::sharedTemp.0',
                         'value' => 'ACME-MIB::sharedTemp',
                         'num_oid' => '.1.3.6.1.4.1.99999.1.{{ $index }}',
                         'index' => 'walked',
@@ -625,7 +625,7 @@ final class SensorYamlDiscoveryTest extends TestCase
             'load' => [
                 'data' => [
                     [
-                        'oid' => 'ACME-MIB::load',
+                        'table' => 'ACME-MIB::load',
                         'num_oid' => '.1.3.6.1.4.1.318.1.1.1.4.2.3.{{ $index }}',
                         'index' => '.1.3.6.1.4.1.318.1.1.1.4.2.3.0',
                         'descr' => 'UPS Load',
@@ -638,6 +638,66 @@ final class SensorYamlDiscoveryTest extends TestCase
         $sensors = $this->discover(SensorType::Load, $sections['load']['data'], $fetched);
 
         $this->assertSame(['.1.3.6.1.4.1.318.1.1.1.4.2.3.0' => 50], $sensors->pluck('sensor_current', 'sensor_index')->all());
+    }
+
+    public function testLegacyOidKeyContinuesToWorkForExternalYaml(): void
+    {
+        $walkCalls = [];
+        $backend = $this->fakeSnmpBackend();
+        $backend->shouldNotReceive('get');
+        $backend->shouldReceive('walk')->twice()->andReturnUsing(function (string $target, string $oid) use (&$walkCalls): SnmpResponse {
+            $walkCalls[] = $oid;
+
+            return match ($oid) {
+                'ACME-MIB::tempTable' => new SnmpResponse([
+                    'ACME-MIB::tempName.1' => 'CPU',
+                    'ACME-MIB::tempValue.1' => '45',
+                ]),
+                'ACME-MIB::psuStatus' => new SnmpResponse([
+                    'ACME-MIB::psuStatus.1' => '1',
+                ]),
+                default => new SnmpResponse([]),
+            };
+        });
+
+        $sections = [
+            'temperature' => [
+                'data' => [
+                    [
+                        'oid' => 'ACME-MIB::tempTable',
+                        'value' => 'ACME-MIB::tempValue',
+                        'num_oid' => '.1.3.6.1.4.1.99999.1.1.2.{{ $index }}',
+                        'descr' => '{{ ACME-MIB::tempName }} Temp',
+                    ],
+                ],
+            ],
+            'state' => [
+                'data' => [
+                    [
+                        'oid' => 'ACME-MIB::psuStatus',
+                        'num_oid' => '.1.3.6.1.4.1.99999.2.1.{{ $index }}',
+                        'descr' => 'PSU {{ $index }}',
+                        'states' => [
+                            ['value' => 1, 'descr' => 'ok', 'generic' => 0],
+                        ],
+                    ],
+                ],
+            ],
+        ];
+
+        $fetched = new YamlSnmpFetcher()->fetch($sections);
+
+        $this->assertSame(['ACME-MIB::tempTable', 'ACME-MIB::psuStatus'], $walkCalls);
+
+        $temps = $this->discover(SensorType::Temperature, $sections['temperature']['data'], $fetched);
+        $this->assertCount(1, $temps);
+        $this->assertSame('CPU Temp', $temps->first()->sensor_descr);
+        $this->assertSame(45, $temps->first()->sensor_current);
+
+        $states = $this->discover(SensorType::State, $sections['state']['data'], $fetched);
+        $this->assertCount(1, $states);
+        $this->assertSame('ACME-MIB::psuStatus', $states->first()->sensor_type);
+        $this->assertSame(1, $states->first()->sensor_current);
     }
 
     /**

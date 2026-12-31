@@ -10,7 +10,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: VS-DEVICE-MIB::tempTable
+                    table: VS-DEVICE-MIB::tempTable
                     value: VS-DEVICE-MIB::tempCurrentValue
                     num_oid: '.1.3.6.1.4.1.26122.3.2.2.1.4.{{ $index }}'
                     descr: '{{VS-DEVICE-MIB::tempSensorName}} {{ $index }}'
@@ -18,7 +18,7 @@ modules:
         fanspeed:
             data:
                 -
-                    oid: VS-DEVICE-MIB::fanTable
+                    table: VS-DEVICE-MIB::fanTable
                     value: VS-DEVICE-MIB::fanValue
                     num_oid: '.1.3.6.1.4.1.26122.3.3.2.1.3.{{ $index }}'
                     descr: '{{VS-DEVICE-MIB::fanString}} {{ $index }}'
@@ -26,7 +26,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: VS-DEVICE-MIB::voltageTable
+                    table: VS-DEVICE-MIB::voltageTable
                     value: VS-DEVICE-MIB::voltageValue
                     num_oid: '.1.3.6.1.4.1.26122.3.4.2.1.3.{{ $index }}'
                     descr: '{{VS-DEVICE-MIB::voltageString}} {{ $index }}'
@@ -34,7 +34,7 @@ modules:
         state:
             data:
                 -
-                    oid: VS-DEVICE-MIB::infoDisablement
+                    table: VS-DEVICE-MIB::infoDisablement
                     value: VS-DEVICE-MIB::infoDisablement
                     num_oid: '.1.3.6.1.4.1.26122.3.1.7.{{ $index }}'
                     descr: 'Device Status'
@@ -43,7 +43,7 @@ modules:
                         - { descr: 'Offline', value: 1, generic: 3 }
                         - { descr: 'Online' , value: 2, generic: 0 }
                 -
-                    oid: VS-DEVICE-MIB::powerTable
+                    table: VS-DEVICE-MIB::powerTable
                     value: VS-DEVICE-MIB::powerType
                     num_oid: '.1.3.6.1.4.1.26122.3.5.1.1.2.{{ $index }}'
                     descr: 'Power Type'
@@ -56,7 +56,7 @@ modules:
                         - { descr: 'DCPower'  , value: 3, generic: 0 }
                         - { descr: 'POEPower' , value: 4, generic: 0 }
                 -
-                    oid: VS-DEVICE-MIB::powerTable
+                    table: VS-DEVICE-MIB::powerTable
                     value: VS-DEVICE-MIB::powerMonitoring
                     num_oid: '.1.3.6.1.4.1.26122.3.5.1.1.4.{{ $index }}'
                     descr: 'Power Monitoring'
@@ -68,7 +68,7 @@ modules:
                         - { descr: 'NotMonitored', value: 2, generic: 0 }
                         - { descr: 'Monitored'   , value: 3, generic: 0 }
                 -
-                    oid: VS-DEVICE-MIB::powerTable
+                    table: VS-DEVICE-MIB::powerTable
                     value: VS-DEVICE-MIB::powerStatus
                     num_oid: '.1.3.6.1.4.1.26122.3.5.1.1.5.{{ $index }}'
                     descr: 'Power Status'
@@ -80,7 +80,7 @@ modules:
                         - { descr: 'NotConnected', value: 2, generic: 0 }
                         - { descr: 'Connected'   , value: 3, generic: 0 }
                 -
-                    oid: VS-DEVICE-MIB::ethMonitoringTable
+                    table: VS-DEVICE-MIB::ethMonitoringTable
                     value: VS-DEVICE-MIB::ethMonitoringState
                     num_oid: '.1.3.6.1.4.1.26122.3.11.1.1.3.{{ $index }}'
                     descr: '{{ VS-DEVICE-MIB::ethMonitoringString }}'
@@ -92,7 +92,7 @@ modules:
                         - { descr: 'NotMonitored', value: 2, generic: 0 }
                         - { descr: 'Monitored',    value: 3, generic: 0 }
                 -
-                    oid: VS-DEVICE-MIB::lineInTable
+                    table: VS-DEVICE-MIB::lineInTable
                     value: VS-DEVICE-MIB::lineInStatus
                     num_oid: '.1.3.6.1.4.1.26122.3.6.1.1.5.{{ $index }}'
                     descr: 'LineIn Status'
@@ -108,7 +108,7 @@ modules:
                         - { descr: 'microphoneDisconnected', value: 6, generic: 1 }
                         - { descr: 'microphoneShorted',      value: 7, generic: 2 }
                 -
-                    oid: VS-DEVICE-MIB::lineInTable
+                    table: VS-DEVICE-MIB::lineInTable
                     value: VS-DEVICE-MIB::lineInMonitoringState
                     num_oid: '.1.3.6.1.4.1.26122.3.6.1.1.2.{{ $index }}'
                     descr: 'Monitoring State'
@@ -124,7 +124,7 @@ modules:
                         - { descr: 'microphoneDisconnected', value: 6, generic: 1 }
                         - { descr: 'microphoneShorted',      value: 7, generic: 2 }                        
                 -
-                    oid: VS-DEVICE-MIB::ampChannelTable
+                    table: VS-DEVICE-MIB::ampChannelTable
                     value: VS-DEVICE-MIB::ampChannelStatus
                     num_oid: '.1.3.6.1.4.1.26122.3.7.3.1.3.{{ $index }}'
                     descr: 'Amp Status'
@@ -139,7 +139,7 @@ modules:
                         - { descr: 'channelShutdown',            value: 5, generic: 0 }
                         - { descr: 'channelGracefulDegradation', value: 6, generic: 1 }
                 -
-                    oid: VS-DEVICE-MIB::ampChannelTable
+                    table: VS-DEVICE-MIB::ampChannelTable
                     value: VS-DEVICE-MIB::ampChannelMonitorStatus
                     num_oid: '.1.3.6.1.4.1.26122.3.7.3.1.4.{{ $index }}'
                     descr: 'Monitor Status'
@@ -163,7 +163,7 @@ modules:
                         - { descr: 'channelMonitoringSuspended',        value: 14, generic: 1 }
                         - { descr: 'channelLineFault',                  value: 15, generic: 3 }
                 -
-                    oid: VS-DEVICE-MIB::controlInputTable
+                    table: VS-DEVICE-MIB::controlInputTable
                     value: VS-DEVICE-MIB::controlInputStatus
                     num_oid: '.1.3.6.1.4.1.26122.3.9.2.1.3.{{ $index }}'
                     descr: 'Input Status'
@@ -177,7 +177,7 @@ modules:
                         - { descr: 'failShorted',   value: 4, generic: 0 }
                         - { descr: 'failOpen',      value: 5, generic: 0 }
                 -
-                    oid: VS-DEVICE-MIB::controlInputTable
+                    table: VS-DEVICE-MIB::controlInputTable
                     value: VS-DEVICE-MIB::controlInputMonitored
                     num_oid: '.1.3.6.1.4.1.26122.3.9.2.1.4.{{ $index }}'
                     descr: 'Input Monitored'
@@ -188,7 +188,7 @@ modules:
                         - { descr: 'notMonitored' ,  value: 1, generic: 3 }
                         - { descr: 'monitored'    ,  value: 2, generic: 0 }
                 -
-                    oid: VS-DEVICE-MIB::controlOutputTable
+                    table: VS-DEVICE-MIB::controlOutputTable
                     value: VS-DEVICE-MIB::controlOutputStatus
                     num_oid: '.1.3.6.1.4.1.26122.3.10.2.1.3.{{ $index }}'
                     descr: 'Output {{ $index }}'
@@ -202,7 +202,7 @@ modules:
                         - { descr: 'failNotActive',  value: 4, generic: 0 }
                         - { descr: 'failActive'   ,  value: 5, generic: 0 }
                 -
-                    oid: VS-DEVICE-MIB::relayTable
+                    table: VS-DEVICE-MIB::relayTable
                     value: VS-DEVICE-MIB::relayState
                     num_oid: '.1.3.6.1.4.1.26122.3.12.1.1.5.{{ $index }}'
                     descr: 'State'
@@ -214,7 +214,7 @@ modules:
                         - { descr: 'notActive' ,  value: 2, generic: 0 }
                         - { descr: 'active'    ,  value: 3, generic: 0 }
                 -
-                    oid: VS-DEVICE-MIB::relayTable
+                    table: VS-DEVICE-MIB::relayTable
                     value: VS-DEVICE-MIB::relayIdleMode
                     num_oid: '.1.3.6.1.4.1.26122.3.12.1.1.3.{{ $index }}'
                     descr: 'Idle Mode'
@@ -226,7 +226,7 @@ modules:
                         - { descr: 'normallyClosed' ,  value: 2, generic: 0 }
                         - { descr: 'normallyOpen'   ,  value: 3, generic: 0 }
                 -
-                    oid: VS-DEVICE-MIB::letChannel1Table
+                    table: VS-DEVICE-MIB::letChannel1Table
                     value: VS-DEVICE-MIB::letChannel1OperativeStatus
                     num_oid: '.1.3.6.1.4.1.26122.3.8.1.2.1.3.{{ $index }}'
                     descr: 'LetChannel 1 Status {{ $index }}'
@@ -238,7 +238,7 @@ modules:
                         - { descr: 'failed'     ,  value: 3, generic: 2 }
                         - { descr: 'ok'         ,  value: 4, generic: 0 }
                 -
-                    oid: VS-DEVICE-MIB::letChannel2Table
+                    table: VS-DEVICE-MIB::letChannel2Table
                     value: VS-DEVICE-MIB::letChannel2OperativeStatus
                     num_oid: '.1.3.6.1.4.1.26122.3.8.2.2.1.3.{{ $index }}'
                     descr: 'LetChannel 2 Status {{ $index }}'

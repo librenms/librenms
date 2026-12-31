@@ -3,7 +3,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: STE-MIB::sensTable
+                    table: STE-MIB::sensTable
                     value: STE-MIB::sensValue
                     num_oid: '.1.3.6.1.4.1.21796.4.1.3.1.5.{{ $index }}'
                     divisor: 10
@@ -17,7 +17,7 @@ modules:
         humidity:
             data:
                 -
-                    oid: STE-MIB::sensTable
+                    table: STE-MIB::sensTable
                     value: STE-MIB::sensValue
                     num_oid: '.1.3.6.1.4.1.21796.4.1.3.1.5.{{ $index }}'
                     divisor: 10
@@ -31,7 +31,7 @@ modules:
         state:
             data:
                 -
-                    oid: STE-MIB::inpTable
+                    table: STE-MIB::inpTable
                     value: STE-MIB::inpValue
                     num_oid: '.1.3.6.1.4.1.21796.4.1.1.1.2.{{ $index }}'
                     descr: STE-MIB::inpName
@@ -41,7 +41,7 @@ modules:
                         - { descr: open, value: 0, generic: 0 }
                         - { descr: closed, value: 1, generic: 2 }
                 -
-                    oid: STE-MIB::inpTable
+                    table: STE-MIB::inpTable
                     value: STE-MIB::inpAlarmState
                     num_oid: '.1.3.6.1.4.1.21796.4.1.1.1.4.{{ $index }}'
                     descr: 'alarm : {{ STE-MIB::inpName }}'
@@ -51,7 +51,7 @@ modules:
                         - { descr: normal, value: 0, generic: 0 }
                         - { descr: alarm, value: 1, generic: 2 }
                 -
-                    oid: STE-MIB::sensTable
+                    table: STE-MIB::sensTable
                     value: STE-MIB::sensState
                     num_oid: '.1.3.6.1.4.1.21796.4.1.3.1.3.{{ $index }}'
                     descr: STE-MIB::sensName

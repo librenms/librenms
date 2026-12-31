@@ -52,7 +52,7 @@ class Avtech extends OS
         foreach ($yaml as $section) {
             foreach ($section['data'] ?? [] as $item) {
                 if (preg_match(self::PRODUCT_OID, (string) ($item['num_oid'] ?? $item['value'] ?? ''), $matches) && $this->isProduct((int) $matches[1])) {
-                    $oid = (string) ($item['oid'] ?? $item['value'] ?? '');
+                    $oid = (string) ($item['table'] ?? $item['oid'] ?? $item['value'] ?? '');
                     if (str_contains($oid, '::')) {
                         $mibs[] = explode('::', $oid)[0];
                     }

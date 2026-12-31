@@ -13,7 +13,7 @@ modules:
         count:
             data:
                 -
-                    oid: CIENA-WS-PLATFORM-ALARM-MIB::alarmStatisticsTable
+                    table: CIENA-WS-PLATFORM-ALARM-MIB::alarmStatisticsTable
                     value: CIENA-WS-PLATFORM-ALARM-MIB::alarmStatisticsCount
                     num_oid: '.1.3.6.1.4.1.1271.3.5.4.6.1.4.{{ $index }}'
                     descr: '{{ CIENA-WS-PLATFORM-ALARM-MIB::alarmStatisticsType }}'
@@ -23,7 +23,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: CIENA-WS-XCVR-MIB::cwsXcvrTemperatureTable
+                    table: CIENA-WS-XCVR-MIB::cwsXcvrTemperatureTable
                     value: CIENA-WS-XCVR-MIB::cwsXcvrTemperatureActual
                     num_oid: '.1.3.6.1.4.1.1271.3.4.15.13.1.2.{{ $index }}'
                     descr: 'Module {{ $subindex0 }} - {{ CIENA-WS-XCVR-MIB::cwsXcvrCienaIdDescription }}'
@@ -39,7 +39,7 @@ modules:
         dbm:
             data:
                 -
-                    oid: CIENA-WS-PLATFORM-PM-MIB::pmOpticalPowerCurrent24HrStatsTable
+                    table: CIENA-WS-PLATFORM-PM-MIB::pmOpticalPowerCurrent24HrStatsTable
                     value: CIENA-WS-PLATFORM-PM-MIB::pmOpticalPower24HrMonValue
                     num_oid: '.1.3.6.1.4.1.1271.3.5.22.25.1.5.{{ $index }}'
                     descr: '24 hrs - {{ CIENA-WS-PLATFORM-PM-MIB::pmOpticalPower24HrIfIndexDescr }} Lane {{ $subindex1 }} {{ CIENA-WS-PLATFORM-PM-MIB::pmOpticalPower24HrMonTypeDescr }}'
@@ -54,7 +54,7 @@ modules:
         state:
             data:
                 -
-                    oid: CIENA-WS-PLATFORM-ALARM-MIB::definedAlarmTable
+                    table: CIENA-WS-PLATFORM-ALARM-MIB::definedAlarmTable
                     value: CIENA-WS-PLATFORM-ALARM-MIB::definedAlarmActive
                     num_oid: '.1.3.6.1.4.1.1271.3.5.4.5.1.4.{{ $index }}'
                     descr: '{{ CIENA-WS-PLATFORM-ALARM-MIB::definedAlarmDescription }} (Critical)'
@@ -69,7 +69,7 @@ modules:
                         - { value: 2, generic: 0, descr: ok }
                     group: 'Alarms - {{ CIENA-WS-PLATFORM-ALARM-MIB::definedAlarmInstance }}'
                 -
-                    oid: CIENA-WS-PLATFORM-ALARM-MIB::definedAlarmTable
+                    table: CIENA-WS-PLATFORM-ALARM-MIB::definedAlarmTable
                     value: CIENA-WS-PLATFORM-ALARM-MIB::definedAlarmActive
                     num_oid: '.1.3.6.1.4.1.1271.3.5.4.5.1.4.{{ $index }}'
                     descr: '{{ CIENA-WS-PLATFORM-ALARM-MIB::definedAlarmDescription }} (Major)'
@@ -84,7 +84,7 @@ modules:
                         - { value: 2, generic: 0, descr: ok }
                     group: 'Alarms - {{ CIENA-WS-PLATFORM-ALARM-MIB::definedAlarmInstance }}'
                 -
-                    oid: CIENA-WS-PLATFORM-ALARM-MIB::definedAlarmActive
+                    table: CIENA-WS-PLATFORM-ALARM-MIB::definedAlarmActive
                     value: CIENA-WS-PLATFORM-ALARM-MIB::definedAlarmActive
                     num_oid: '.1.3.6.1.4.1.1271.3.5.4.5.1.4.{{ $index }}'
                     descr: '{{ CIENA-WS-PLATFORM-ALARM-MIB::definedAlarmDescription }} (Minor)'
@@ -99,7 +99,7 @@ modules:
                         - { value: 2, generic: 0, descr: ok }
                     group: 'Alarms - {{ CIENA-WS-PLATFORM-ALARM-MIB::definedAlarmInstance }}'
                 -
-                    oid: CIENA-WS-PLATFORM-ALARM-MIB::definedAlarmTable
+                    table: CIENA-WS-PLATFORM-ALARM-MIB::definedAlarmTable
                     value: CIENA-WS-PLATFORM-ALARM-MIB::definedAlarmActive
                     num_oid: '.1.3.6.1.4.1.1271.3.5.4.5.1.4.{{ $index }}'
                     descr: '{{ CIENA-WS-PLATFORM-ALARM-MIB::definedAlarmDescription }} (Severity {{ CIENA-WS-PLATFORM-ALARM-MIB::definedAlarmSeverity }})'

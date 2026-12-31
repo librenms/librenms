@@ -9,7 +9,7 @@ modules:
   sensors:
     current:
         data:
-            -   oid: IPI-CMM-IPMI-MIB::cmmIpmiDeviceSensorTable
+            -   table: IPI-CMM-IPMI-MIB::cmmIpmiDeviceSensorTable
                 value: IPI-CMM-IPMI-MIB::cmmIpmiDeviceSensorValue
                 divisor: 1000
                 descr: IPI-CMM-IPMI-MIB::cmmIpmiDeviceSensorName
@@ -24,7 +24,7 @@ modules:
                     -   oid: IPI-CMM-IPMI-MIB::cmmIpmiDeviceSensorName
                         op: 'ends'
                         value: '_IIN'
-            -   oid: IPI-CMM-IPMI-MIB::cmmIpmiDeviceSensorTable
+            -   table: IPI-CMM-IPMI-MIB::cmmIpmiDeviceSensorTable
                 value: IPI-CMM-IPMI-MIB::cmmIpmiDeviceSensorValue
                 divisor: 1000
                 descr: IPI-CMM-IPMI-MIB::cmmIpmiDeviceSensorName
@@ -40,7 +40,7 @@ modules:
     fanspeed:
         data:
             -
-                oid: IPI-CMM-IPMI-MIB::cmmIpmiDeviceSensorTable
+                table: IPI-CMM-IPMI-MIB::cmmIpmiDeviceSensorTable
                 value: IPI-CMM-IPMI-MIB::cmmIpmiDeviceSensorValue
                 divisor: 1000
                 descr: IPI-CMM-IPMI-MIB::cmmIpmiDeviceSensorName
@@ -55,7 +55,7 @@ modules:
                         op: '!='
                         value: 'RPM'
             -
-                oid: IPI-CMM-CHASSIS-MIB::cmmFanTable
+                table: IPI-CMM-CHASSIS-MIB::cmmFanTable
                 value: IPI-CMM-CHASSIS-MIB::cmmFanRpm
                 descr: 'Fan Tray {{ $subindex1 }} Fan {{ $subindex2 }}'
                 num_oid: '.1.3.6.1.4.1.36673.100.1.2.9.1.2.{{ $index }}'
@@ -66,7 +66,7 @@ modules:
                     - -100002
     power:
         data:
-            -   oid: IPI-CMM-IPMI-MIB::cmmIpmiDeviceSensorTable
+            -   table: IPI-CMM-IPMI-MIB::cmmIpmiDeviceSensorTable
                 value: IPI-CMM-IPMI-MIB::cmmIpmiDeviceSensorValue
                 divisor: 1000
                 descr: IPI-CMM-IPMI-MIB::cmmIpmiDeviceSensorName
@@ -78,7 +78,7 @@ modules:
                         op: '!='
                         value: 'Watts'
             -
-                oid: IPI-CMM-CHASSIS-MIB::cmmSysPowerSupplyTable
+                table: IPI-CMM-CHASSIS-MIB::cmmSysPowerSupplyTable
                 value: IPI-CMM-CHASSIS-MIB::cmmSysPSConsumption
                 divisor: 100
                 descr: 'PSU {{ $subindex1 }} Output'
@@ -90,7 +90,7 @@ modules:
     temperature:
       data:
           -
-              oid: IPI-CMM-IPMI-MIB::cmmIpmiDeviceSensorTable
+              table: IPI-CMM-IPMI-MIB::cmmIpmiDeviceSensorTable
               value: IPI-CMM-IPMI-MIB::cmmIpmiDeviceSensorValue
               divisor: 1000
               descr: IPI-CMM-IPMI-MIB::cmmIpmiDeviceSensorName
@@ -104,7 +104,7 @@ modules:
                       op: '!='
                       value: 'degrees C'
           -
-              oid: IPI-CMM-CHASSIS-MIB::cmmSysTemperatureTable
+              table: IPI-CMM-CHASSIS-MIB::cmmSysTemperatureTable
               value: IPI-CMM-CHASSIS-MIB::cmmSysTemperatureValue
               divisor: 100
               descr: IPI-CMM-CHASSIS-MIB::cmmSysTemperatureSensorName
@@ -119,7 +119,7 @@ modules:
                   - -100001
     voltage:
         data:
-            -   oid: IPI-CMM-IPMI-MIB::cmmIpmiDeviceSensorTable
+            -   table: IPI-CMM-IPMI-MIB::cmmIpmiDeviceSensorTable
                 value: IPI-CMM-IPMI-MIB::cmmIpmiDeviceSensorValue
                 divisor: 1000
                 descr: IPI-CMM-IPMI-MIB::cmmIpmiDeviceSensorName
@@ -135,7 +135,7 @@ modules:
     state:
         data:
             -
-                oid: IPI-CMM-CHASSIS-MIB::cmmFanTable
+                table: IPI-CMM-CHASSIS-MIB::cmmFanTable
                 value: IPI-CMM-CHASSIS-MIB::cmmFanStatus
                 descr: 'Fan Tray {{ $subindex1 }} Fan {{ $subindex2 }}'
                 num_oid: '.1.3.6.1.4.1.36673.100.1.2.9.1.5.{{ $index }}'
@@ -148,7 +148,7 @@ modules:
                     - { value: 3, generic: 2, descr: faulty }
                     - { value: 4, generic: 2, descr: stalled }
             -
-                oid: IPI-CMM-CHASSIS-MIB::cmmSysPowerSupplyTable
+                table: IPI-CMM-CHASSIS-MIB::cmmSysPowerSupplyTable
                 value: IPI-CMM-CHASSIS-MIB::cmmSysPowerSupplyOperStatus
                 descr: 'PSU {{ $subindex1 }}'
                 num_oid: '.1.3.6.1.4.1.36673.100.1.2.6.1.2.{{ $index }}'
@@ -160,7 +160,7 @@ modules:
                     - { value: 2, generic: 0, descr: running }
                     - { value: 3, generic: 2, descr: faulty }
             -
-                oid: IPI-CMM-CHASSIS-MIB::cmmSysComponentStatusTable
+                table: IPI-CMM-CHASSIS-MIB::cmmSysComponentStatusTable
                 value: IPI-CMM-CHASSIS-MIB::cmmSysPsu1Status
                 descr: 'PSU 1 Overall'
                 index: 'cmmSysPsu1Status.{{ $index }}'
@@ -172,7 +172,7 @@ modules:
                     - { value: 3, generic: 2, descr: major-fault }
                     - { value: 4, generic: 3, descr: unknown }
             -
-                oid: IPI-CMM-CHASSIS-MIB::cmmSysComponentStatusTable
+                table: IPI-CMM-CHASSIS-MIB::cmmSysComponentStatusTable
                 value: IPI-CMM-CHASSIS-MIB::cmmSysPsu2Status
                 descr: 'PSU 2 Overall'
                 index: 'cmmSysPsu2Status.{{ $index }}'
@@ -180,7 +180,7 @@ modules:
                 state_name: cmmSysComponentStatus
                 states: *cmmSysComponentStatus
             -
-                oid: IPI-CMM-CHASSIS-MIB::cmmSysComponentStatusTable
+                table: IPI-CMM-CHASSIS-MIB::cmmSysComponentStatusTable
                 value: IPI-CMM-CHASSIS-MIB::cmmSysFanStatus
                 descr: 'Fans Overall'
                 index: 'cmmSysFanStatus.{{ $index }}'
@@ -188,7 +188,7 @@ modules:
                 state_name: cmmSysComponentStatus
                 states: *cmmSysComponentStatus
             -
-                oid: IPI-CMM-CHASSIS-MIB::cmmSysComponentStatusTable
+                table: IPI-CMM-CHASSIS-MIB::cmmSysComponentStatusTable
                 value: IPI-CMM-CHASSIS-MIB::cmmSysTemperatureStatus
                 descr: 'Temperature Overall'
                 index: 'cmmSysTemperatureStatus.{{ $index }}'

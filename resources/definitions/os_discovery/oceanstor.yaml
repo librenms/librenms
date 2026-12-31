@@ -9,7 +9,7 @@ modules:
                 - HUAWEI-STORAGE-HARDWARE-MIB::hwInfoControllerCPU
         data:
             -
-                oid: HUAWEI-STORAGE-HARDWARE-MIB::hwInfoControllerCPUUsage
+                table: HUAWEI-STORAGE-HARDWARE-MIB::hwInfoControllerCPUUsage
                 num_oid: '.1.3.6.1.4.1.34774.4.1.23.5.2.1.8.{{ $index }}'
                 descr: '{{ HUAWEI-STORAGE-HARDWARE-MIB::hwInfoControllerLocation }} {{ HUAWEI-STORAGE-HARDWARE-MIB::hwInfoControllerCPU }}'
                 skip_values: 4294967295
@@ -50,7 +50,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: HUAWEI-STORAGE-HARDWARE-MIB::hwInfoEnclosureTemperature
+                    table: HUAWEI-STORAGE-HARDWARE-MIB::hwInfoEnclosureTemperature
                     num_oid: '.1.3.6.1.4.1.34774.4.1.23.5.6.1.8.{{ $index }}'
                     descr: '{{ HUAWEI-STORAGE-HARDWARE-MIB::hwInfoEnclosureName }}'
                     index: 'enclosure.{{ $index }}'
@@ -58,7 +58,7 @@ modules:
                     skip_value_lt: 1
                     skip_value_gt: 254
                 -
-                    oid: HUAWEI-STORAGE-HARDWARE-MIB::hwInfoDiskTemperature
+                    table: HUAWEI-STORAGE-HARDWARE-MIB::hwInfoDiskTemperature
                     num_oid: '.1.3.6.1.4.1.34774.4.1.23.5.1.1.11.{{ $index }}'
                     descr: '{{ HUAWEI-STORAGE-HARDWARE-MIB::hwInfoDiskLocation }} {{ HUAWEI-STORAGE-HARDWARE-MIB::hwInfoDiskManufacturer }} {{ HUAWEI-STORAGE-HARDWARE-MIB::hwInfoDiskModel }}'
                     index: '{{ $index }}'
@@ -66,7 +66,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: HUAWEI-STORAGE-HARDWARE-MIB::hwInfoControllerVoltage
+                    table: HUAWEI-STORAGE-HARDWARE-MIB::hwInfoControllerVoltage
                     num_oid: '.1.3.6.1.4.1.34774.4.1.23.5.2.1.10.{{ $index }}'
                     descr: 'Controller {{ HUAWEI-STORAGE-HARDWARE-MIB::hwInfoControllerLocation }}'
                     index: 'controller.{{ $index }}'
@@ -74,7 +74,7 @@ modules:
                     group: 'Controllers'
                     skip_values: 4294967295
                 -
-                    oid: HUAWEI-STORAGE-HARDWARE-MIB::hwInfoBBUCurrentVoltage
+                    table: HUAWEI-STORAGE-HARDWARE-MIB::hwInfoBBUCurrentVoltage
                     num_oid: '.1.3.6.1.4.1.34774.4.1.23.5.5.1.6.{{ $index }}'
                     descr: 'BBU {{ HUAWEI-STORAGE-HARDWARE-MIB::hwInfoBBULocation }}'
                     index: 'bbu.{{ $index }}'
@@ -84,14 +84,14 @@ modules:
         percent:
             data:
                 -
-                    oid: HUAWEI-STORAGE-HARDWARE-MIB::hwInfoDiskHealthMark
+                    table: HUAWEI-STORAGE-HARDWARE-MIB::hwInfoDiskHealthMark
                     num_oid: '.1.3.6.1.4.1.34774.4.1.23.5.1.1.25.{{ $index }}'
                     descr: '{{ HUAWEI-STORAGE-HARDWARE-MIB::hwInfoDiskLocation }} {{ HUAWEI-STORAGE-HARDWARE-MIB::hwInfoDiskManufacturer }} {{ HUAWEI-STORAGE-HARDWARE-MIB::hwInfoDiskModel }}'
                     index: '{{ $index }}'
                     group: 'Disk Life Cycle'
                     skip_values: 255
                 -
-                    oid: ISM-PERFORMANCE-MIB::hwPerfNodeAvgCacheUsage
+                    table: ISM-PERFORMANCE-MIB::hwPerfNodeAvgCacheUsage
                     num_oid: '.1.3.6.1.4.1.34774.4.1.21.3.1.3.{{ $index }}'
                     descr: 'Node {{ $index }} cache usage'
                     index: 'node-cache.{{ $index }}'
@@ -100,39 +100,39 @@ modules:
         count:
             data:
                 -
-                    oid: HUAWEI-STORAGE-SPACE-MIB::hwInfoStoragePoolDataReductionRatio
+                    table: HUAWEI-STORAGE-SPACE-MIB::hwInfoStoragePoolDataReductionRatio
                     num_oid: '.1.3.6.1.4.1.34774.4.1.23.4.2.1.24.{{ $index }}'
                     descr: '{{ HUAWEI-STORAGE-SPACE-MIB::hwInfoStoragePoolName }} data reduction ratio (x:1)'
                     index: 'pool-reduction.{{ $index }}'
                     group: 'Data Reduction'
                 -
-                    oid: HUAWEI-STORAGE-SPACE-MIB::hwInfoStoragePoolDeduplicationRatio
+                    table: HUAWEI-STORAGE-SPACE-MIB::hwInfoStoragePoolDeduplicationRatio
                     num_oid: '.1.3.6.1.4.1.34774.4.1.23.4.2.1.25.{{ $index }}'
                     descr: '{{ HUAWEI-STORAGE-SPACE-MIB::hwInfoStoragePoolName }} deduplication ratio (x:1)'
                     index: 'pool-dedup.{{ $index }}'
                     group: 'Data Reduction'
                 -
-                    oid: HUAWEI-STORAGE-SPACE-MIB::hwInfoStoragePoolCompressionRatio
+                    table: HUAWEI-STORAGE-SPACE-MIB::hwInfoStoragePoolCompressionRatio
                     num_oid: '.1.3.6.1.4.1.34774.4.1.23.4.2.1.26.{{ $index }}'
                     descr: '{{ HUAWEI-STORAGE-SPACE-MIB::hwInfoStoragePoolName }} compression ratio (x:1)'
                     index: 'pool-compression.{{ $index }}'
                     group: 'Data Reduction'
                 -
-                    oid: ISM-PERFORMANCE-MIB::hwPerfNodeTotalIOPS
+                    table: ISM-PERFORMANCE-MIB::hwPerfNodeTotalIOPS
                     num_oid: '.1.3.6.1.4.1.34774.4.1.21.3.1.5.{{ $index }}'
                     descr: 'Node {{ $index }} IOPS (total)'
                     index: 'node-iops.{{ $index }}'
                     group: 'Performance'
                     skip_values: 4294967295
                 -
-                    oid: ISM-PERFORMANCE-MIB::hwPerfNodeReadIOPS
+                    table: ISM-PERFORMANCE-MIB::hwPerfNodeReadIOPS
                     num_oid: '.1.3.6.1.4.1.34774.4.1.21.3.1.6.{{ $index }}'
                     descr: 'Node {{ $index }} IOPS (read)'
                     index: 'node-riops.{{ $index }}'
                     group: 'Performance'
                     skip_values: 4294967295
                 -
-                    oid: ISM-PERFORMANCE-MIB::hwPerfNodeWriteIOPS
+                    table: ISM-PERFORMANCE-MIB::hwPerfNodeWriteIOPS
                     num_oid: '.1.3.6.1.4.1.34774.4.1.21.3.1.7.{{ $index }}'
                     descr: 'Node {{ $index }} IOPS (write)'
                     index: 'node-wiops.{{ $index }}'
@@ -141,7 +141,7 @@ modules:
         bitrate:
             data:
                 -
-                    oid: ISM-PERFORMANCE-MIB::hwPerfNodeReadTraffic
+                    table: ISM-PERFORMANCE-MIB::hwPerfNodeReadTraffic
                     num_oid: '.1.3.6.1.4.1.34774.4.1.21.3.1.9.{{ $index }}'
                     descr: 'Node {{ $index }} read bandwidth'
                     index: 'node-rbw.{{ $index }}'
@@ -149,7 +149,7 @@ modules:
                     group: 'Performance'
                     skip_values: 4294967295
                 -
-                    oid: ISM-PERFORMANCE-MIB::hwPerfNodeWriteTraffic
+                    table: ISM-PERFORMANCE-MIB::hwPerfNodeWriteTraffic
                     num_oid: '.1.3.6.1.4.1.34774.4.1.21.3.1.10.{{ $index }}'
                     descr: 'Node {{ $index }} write bandwidth'
                     index: 'node-wbw.{{ $index }}'
@@ -159,7 +159,7 @@ modules:
         state:
             data:
                 -
-                    oid: HUAWEI-STORAGE-HARDWARE-MIB::hwInfoControllerHealthStatus
+                    table: HUAWEI-STORAGE-HARDWARE-MIB::hwInfoControllerHealthStatus
                     num_oid: '.1.3.6.1.4.1.34774.4.1.23.5.2.1.2.{{ $index }}'
                     descr: '{{ HUAWEI-STORAGE-HARDWARE-MIB::hwInfoControllerLocation }}'
                     group: 'Controllers'
@@ -184,77 +184,77 @@ modules:
                         - { value: 17, generic: 1, descr: 'No redundant link' }
                         - { value: 18, generic: 2, descr: 'Offline' }
                 -
-                    oid: HUAWEI-STORAGE-HARDWARE-MIB::hwInfoEnclosureHealthStatus
+                    table: HUAWEI-STORAGE-HARDWARE-MIB::hwInfoEnclosureHealthStatus
                     num_oid: '.1.3.6.1.4.1.34774.4.1.23.5.6.1.4.{{ $index }}'
                     descr: '{{ HUAWEI-STORAGE-HARDWARE-MIB::hwInfoEnclosureName }}'
                     group: 'Enclosures'
                     state_name: hwInfoEnclosureHealthStatus
                     states: *healthStates
                 -
-                    oid: HUAWEI-STORAGE-HARDWARE-MIB::hwInfoPowerHealthStatus
+                    table: HUAWEI-STORAGE-HARDWARE-MIB::hwInfoPowerHealthStatus
                     num_oid: '.1.3.6.1.4.1.34774.4.1.23.5.3.1.3.{{ $index }}'
                     descr: 'PSU {{ HUAWEI-STORAGE-HARDWARE-MIB::hwInfoPowerLocation }}'
                     group: 'Power Supplies'
                     state_name: hwInfoPowerHealthStatus
                     states: *healthStates
                 -
-                    oid: HUAWEI-STORAGE-HARDWARE-MIB::hwInfoFanHealthStatus
+                    table: HUAWEI-STORAGE-HARDWARE-MIB::hwInfoFanHealthStatus
                     num_oid: '.1.3.6.1.4.1.34774.4.1.23.5.4.1.3.{{ $index }}'
                     descr: 'Fan {{ HUAWEI-STORAGE-HARDWARE-MIB::hwInfoFanLocation }}'
                     group: 'Fans'
                     state_name: hwInfoFanHealthStatus
                     states: *healthStates
                 -
-                    oid: HUAWEI-STORAGE-HARDWARE-MIB::hwInfoBBUHealthStatus
+                    table: HUAWEI-STORAGE-HARDWARE-MIB::hwInfoBBUHealthStatus
                     num_oid: '.1.3.6.1.4.1.34774.4.1.23.5.5.1.3.{{ $index }}'
                     descr: 'BBU {{ HUAWEI-STORAGE-HARDWARE-MIB::hwInfoBBULocation }}'
                     group: 'BBUs'
                     state_name: hwInfoBBUHealthStatus
                     states: *healthStates
                 -
-                    oid: HUAWEI-STORAGE-HARDWARE-MIB::hwInfoInterfaceModuleHealthStatus
+                    table: HUAWEI-STORAGE-HARDWARE-MIB::hwInfoInterfaceModuleHealthStatus
                     num_oid: '.1.3.6.1.4.1.34774.4.1.23.5.13.1.3.{{ $index }}'
                     descr: '{{ HUAWEI-STORAGE-HARDWARE-MIB::hwInfoInterfaceModuleLocation }} {{ HUAWEI-STORAGE-HARDWARE-MIB::hwInfoInterfaceModuleModel }}'
                     group: 'Interface Modules'
                     state_name: hwInfoInterfaceModuleHealthStatus
                     states: *healthStates
                 -
-                    oid: HUAWEI-STORAGE-HARDWARE-MIB::hwInfoExpBoardHealthStatus
+                    table: HUAWEI-STORAGE-HARDWARE-MIB::hwInfoExpBoardHealthStatus
                     num_oid: '.1.3.6.1.4.1.34774.4.1.23.5.14.1.3.{{ $index }}'
                     descr: '{{ HUAWEI-STORAGE-HARDWARE-MIB::hwInfoExpBoardLocation }}'
                     group: 'Expansion Boards'
                     state_name: hwInfoExpBoardHealthStatus
                     states: *healthStates
                 -
-                    oid: HUAWEI-STORAGE-HARDWARE-MIB::hwInfoPortEthHealthStatus
+                    table: HUAWEI-STORAGE-HARDWARE-MIB::hwInfoPortEthHealthStatus
                     num_oid: '.1.3.6.1.4.1.34774.4.1.23.5.8.1.3.{{ $index }}'
                     descr: 'ETH {{ HUAWEI-STORAGE-HARDWARE-MIB::hwInfoPortEthLocation }}'
                     group: 'Ethernet Ports'
                     state_name: hwInfoPortEthHealthStatus
                     states: *healthStates
                 -
-                    oid: HUAWEI-STORAGE-SPACE-MIB::hwInfoDiskDomainHealthStatus
+                    table: HUAWEI-STORAGE-SPACE-MIB::hwInfoDiskDomainHealthStatus
                     num_oid: '.1.3.6.1.4.1.34774.4.1.23.4.1.1.3.{{ $index }}'
                     descr: '{{ HUAWEI-STORAGE-SPACE-MIB::hwInfoDiskDomainName }}'
                     group: 'Disk Domains'
                     state_name: hwInfoDiskDomainHealthStatus
                     states: *healthStates
                 -
-                    oid: HUAWEI-STORAGE-SPACE-MIB::hwInfoStoragePoolHealthStatus
+                    table: HUAWEI-STORAGE-SPACE-MIB::hwInfoStoragePoolHealthStatus
                     num_oid: '.1.3.6.1.4.1.34774.4.1.23.4.2.1.5.{{ $index }}'
                     descr: '{{ HUAWEI-STORAGE-SPACE-MIB::hwInfoStoragePoolName }}'
                     group: 'Storage Pools'
                     state_name: hwInfoStoragePoolHealthStatus
                     states: *healthStates
                 -
-                    oid: HUAWEI-STORAGE-SPACE-MIB::hwInfoLunHealthStatus
+                    table: HUAWEI-STORAGE-SPACE-MIB::hwInfoLunHealthStatus
                     num_oid: '.1.3.6.1.4.1.34774.4.1.23.4.8.1.9.{{ $index }}'
                     descr: '{{ HUAWEI-STORAGE-SPACE-MIB::hwInfoLunName }}'
                     group: 'LUNs'
                     state_name: hwInfoLunHealthStatus
                     states: *healthStates
                 -
-                    oid: HUAWEI-STORAGE-HARDWARE-MIB::hwInfoDiskHealthStatus
+                    table: HUAWEI-STORAGE-HARDWARE-MIB::hwInfoDiskHealthStatus
                     num_oid: '.1.3.6.1.4.1.34774.4.1.23.5.1.1.2.{{ $index }}'
                     descr: '{{ HUAWEI-STORAGE-HARDWARE-MIB::hwInfoDiskLocation }} {{ HUAWEI-STORAGE-HARDWARE-MIB::hwInfoDiskManufacturer }} {{ HUAWEI-STORAGE-HARDWARE-MIB::hwInfoDiskModel }}'
                     index: '{{ $index }}'

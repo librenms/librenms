@@ -11,7 +11,7 @@ modules:
                 skip_value_gt: 32767
             data:
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-38
                     num_oid: '.1.3.6.1.4.1.49622.6.38.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-38
@@ -22,7 +22,7 @@ modules:
                             op: 'not_contains'
                             value: 'amps'
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-44
                     num_oid: '.1.3.6.1.4.1.49622.6.44.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-44
@@ -33,7 +33,7 @@ modules:
                             op: 'not_contains'
                             value: 'amps'
                 -
-                    oid: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
+                    table: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
                     value: ASROCKRACK-BERGAMOD8-MIB::Reading-52
                     num_oid: '.1.3.6.1.4.1.49622.6.52.5.{{ $index }}'
                     descr: ASROCKRACK-BERGAMOD8-MIB::Name-52
@@ -44,7 +44,7 @@ modules:
                             op: 'not_contains'
                             value: 'amps'
                 -
-                    oid: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
+                    table: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
                     value: ASROCKRACK-BERGAMOD8-MIB::Reading-57
                     num_oid: '.1.3.6.1.4.1.49622.6.57.5.{{ $index }}'
                     descr: ASROCKRACK-BERGAMOD8-MIB::Name-57
@@ -59,7 +59,7 @@ modules:
                 skip_value_gt: 32767
             data:
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-16
                     num_oid: '.1.3.6.1.4.1.49622.6.16.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-16
@@ -70,7 +70,7 @@ modules:
                             op: 'not_contains'
                             value: 'rpm'
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-17
                     num_oid: '.1.3.6.1.4.1.49622.6.17.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-17
@@ -81,7 +81,7 @@ modules:
                             op: 'not_contains'
                             value: 'rpm'
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-18
                     num_oid: '.1.3.6.1.4.1.49622.6.18.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-18
@@ -92,7 +92,7 @@ modules:
                             op: 'not_contains'
                             value: 'rpm'
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-19
                     num_oid: '.1.3.6.1.4.1.49622.6.19.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-19
@@ -103,7 +103,7 @@ modules:
                             op: 'not_contains'
                             value: 'rpm'
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-20
                     num_oid: '.1.3.6.1.4.1.49622.6.20.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-20
@@ -114,7 +114,7 @@ modules:
                             op: 'not_contains'
                             value: 'rpm'
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-21
                     num_oid: '.1.3.6.1.4.1.49622.6.21.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-21
@@ -125,7 +125,7 @@ modules:
                             op: 'not_contains'
                             value: 'rpm'
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-22
                     num_oid: '.1.3.6.1.4.1.49622.6.22.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-22
@@ -136,7 +136,7 @@ modules:
                             op: 'not_contains'
                             value: 'rpm'
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-23
                     num_oid: '.1.3.6.1.4.1.49622.6.23.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-23
@@ -147,7 +147,7 @@ modules:
                             op: 'not_contains'
                             value: 'rpm'
                 -
-                    oid: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
+                    table: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
                     value: ASROCKRACK-BERGAMOD8-MIB::Reading-24
                     num_oid: '.1.3.6.1.4.1.49622.6.24.5.{{ $index }}'
                     descr: ASROCKRACK-BERGAMOD8-MIB::Name-24
@@ -158,7 +158,7 @@ modules:
                             op: 'not_contains'
                             value: 'rpm'
                 -
-                    oid: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
+                    table: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
                     value: ASROCKRACK-BERGAMOD8-MIB::Reading-25
                     num_oid: '.1.3.6.1.4.1.49622.6.25.5.{{ $index }}'
                     descr: ASROCKRACK-BERGAMOD8-MIB::Name-25
@@ -169,7 +169,7 @@ modules:
                             op: 'not_contains'
                             value: 'rpm'
                 -
-                    oid: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
+                    table: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
                     value: ASROCKRACK-BERGAMOD8-MIB::Reading-26
                     num_oid: '.1.3.6.1.4.1.49622.6.26.5.{{ $index }}'
                     descr: ASROCKRACK-BERGAMOD8-MIB::Name-26
@@ -180,7 +180,7 @@ modules:
                             op: 'not_contains'
                             value: 'rpm'
                 -
-                    oid: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
+                    table: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
                     value: ASROCKRACK-BERGAMOD8-MIB::Reading-27
                     num_oid: '.1.3.6.1.4.1.49622.6.27.5.{{ $index }}'
                     descr: ASROCKRACK-BERGAMOD8-MIB::Name-27
@@ -191,7 +191,7 @@ modules:
                             op: 'not_contains'
                             value: 'rpm'
                 -
-                    oid: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
+                    table: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
                     value: ASROCKRACK-BERGAMOD8-MIB::Reading-28
                     num_oid: '.1.3.6.1.4.1.49622.6.28.5.{{ $index }}'
                     descr: ASROCKRACK-BERGAMOD8-MIB::Name-28
@@ -202,7 +202,7 @@ modules:
                             op: 'not_contains'
                             value: 'rpm'
                 -
-                    oid: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
+                    table: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
                     value: ASROCKRACK-BERGAMOD8-MIB::Reading-29
                     num_oid: '.1.3.6.1.4.1.49622.6.29.5.{{ $index }}'
                     descr: ASROCKRACK-BERGAMOD8-MIB::Name-29
@@ -213,7 +213,7 @@ modules:
                             op: 'not_contains'
                             value: 'rpm'
                 -
-                    oid: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
+                    table: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
                     value: ASROCKRACK-BERGAMOD8-MIB::Reading-30
                     num_oid: '.1.3.6.1.4.1.49622.6.30.5.{{ $index }}'
                     descr: ASROCKRACK-BERGAMOD8-MIB::Name-30
@@ -224,7 +224,7 @@ modules:
                             op: 'not_contains'
                             value: 'rpm'
                 -
-                    oid: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
+                    table: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
                     value: ASROCKRACK-BERGAMOD8-MIB::Reading-31
                     num_oid: '.1.3.6.1.4.1.49622.6.31.5.{{ $index }}'
                     descr: ASROCKRACK-BERGAMOD8-MIB::Name-31
@@ -235,7 +235,7 @@ modules:
                             op: 'not_contains'
                             value: 'rpm'
                 -
-                    oid: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
+                    table: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
                     value: ASROCKRACK-BERGAMOD8-MIB::Reading-32
                     num_oid: '.1.3.6.1.4.1.49622.6.32.5.{{ $index }}'
                     descr: ASROCKRACK-BERGAMOD8-MIB::Name-32
@@ -246,7 +246,7 @@ modules:
                             op: 'not_contains'
                             value: 'rpm'
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-42
                     num_oid: '.1.3.6.1.4.1.49622.6.42.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-42
@@ -257,7 +257,7 @@ modules:
                             op: 'not_contains'
                             value: 'rpm'
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-48
                     num_oid: '.1.3.6.1.4.1.49622.6.48.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-48
@@ -272,7 +272,7 @@ modules:
                 skip_value_gt: 32767
             data:
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-39
                     num_oid: '.1.3.6.1.4.1.49622.6.39.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-39
@@ -283,7 +283,7 @@ modules:
                             op: 'not_contains'
                             value: 'watts'
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-40
                     num_oid: '.1.3.6.1.4.1.49622.6.40.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-40
@@ -294,7 +294,7 @@ modules:
                             op: 'not_contains'
                             value: 'watts'
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-45
                     num_oid: '.1.3.6.1.4.1.49622.6.45.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-45
@@ -305,7 +305,7 @@ modules:
                             op: 'not_contains'
                             value: 'watts'
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-46
                     num_oid: '.1.3.6.1.4.1.49622.6.46.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-46
@@ -316,7 +316,7 @@ modules:
                             op: 'not_contains'
                             value: 'watts'
                 -
-                    oid: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
+                    table: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
                     value: ASROCKRACK-BERGAMOD8-MIB::Reading-53
                     num_oid: '.1.3.6.1.4.1.49622.6.53.5.{{ $index }}'
                     descr: ASROCKRACK-BERGAMOD8-MIB::Name-53
@@ -327,7 +327,7 @@ modules:
                             op: 'not_contains'
                             value: 'watts'
                 -
-                    oid: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
+                    table: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
                     value: ASROCKRACK-BERGAMOD8-MIB::Reading-54
                     num_oid: '.1.3.6.1.4.1.49622.6.54.5.{{ $index }}'
                     descr: ASROCKRACK-BERGAMOD8-MIB::Name-54
@@ -338,7 +338,7 @@ modules:
                             op: 'not_contains'
                             value: 'watts'
                 -
-                    oid: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
+                    table: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
                     value: ASROCKRACK-BERGAMOD8-MIB::Reading-58
                     num_oid: '.1.3.6.1.4.1.49622.6.58.5.{{ $index }}'
                     descr: ASROCKRACK-BERGAMOD8-MIB::Name-58
@@ -349,7 +349,7 @@ modules:
                             op: 'not_contains'
                             value: 'watts'
                 -
-                    oid: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
+                    table: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
                     value: ASROCKRACK-BERGAMOD8-MIB::Reading-59
                     num_oid: '.1.3.6.1.4.1.49622.6.59.5.{{ $index }}'
                     descr: ASROCKRACK-BERGAMOD8-MIB::Name-59
@@ -360,7 +360,7 @@ modules:
                             op: 'not_contains'
                             value: 'watts'
                 -
-                    oid: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
+                    table: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
                     value: ASROCKRACK-BERGAMOD8-MIB::Reading-75
                     num_oid: '.1.3.6.1.4.1.49622.6.75.5.{{ $index }}'
                     descr: ASROCKRACK-BERGAMOD8-MIB::Name-75
@@ -371,7 +371,7 @@ modules:
                             op: 'not_contains'
                             value: 'watts'
                 -
-                    oid: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
+                    table: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
                     value: ASROCKRACK-BERGAMOD8-MIB::Reading-76
                     num_oid: '.1.3.6.1.4.1.49622.6.76.5.{{ $index }}'
                     descr: ASROCKRACK-BERGAMOD8-MIB::Name-76
@@ -382,7 +382,7 @@ modules:
                             op: 'not_contains'
                             value: 'watts'
                 -
-                    oid: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
+                    table: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
                     value: ASROCKRACK-BERGAMOD8-MIB::Reading-77
                     num_oid: '.1.3.6.1.4.1.49622.6.77.5.{{ $index }}'
                     descr: ASROCKRACK-BERGAMOD8-MIB::Name-77
@@ -393,7 +393,7 @@ modules:
                             op: 'not_contains'
                             value: 'watts'
                 -
-                    oid: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
+                    table: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
                     value: ASROCKRACK-BERGAMOD8-MIB::Reading-78
                     num_oid: '.1.3.6.1.4.1.49622.6.78.5.{{ $index }}'
                     descr: ASROCKRACK-BERGAMOD8-MIB::Name-78
@@ -404,7 +404,7 @@ modules:
                             op: 'not_contains'
                             value: 'watts'
                 -
-                    oid: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
+                    table: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
                     value: ASROCKRACK-BERGAMOD8-MIB::Reading-79
                     num_oid: '.1.3.6.1.4.1.49622.6.79.5.{{ $index }}'
                     descr: ASROCKRACK-BERGAMOD8-MIB::Name-79
@@ -415,7 +415,7 @@ modules:
                             op: 'not_contains'
                             value: 'watts'
                 -
-                    oid: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
+                    table: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
                     value: ASROCKRACK-BERGAMOD8-MIB::Reading-80
                     num_oid: '.1.3.6.1.4.1.49622.6.80.5.{{ $index }}'
                     descr: ASROCKRACK-BERGAMOD8-MIB::Name-80
@@ -426,7 +426,7 @@ modules:
                             op: 'not_contains'
                             value: 'watts'
                 -
-                    oid: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
+                    table: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
                     value: ASROCKRACK-BERGAMOD8-MIB::Reading-81
                     num_oid: '.1.3.6.1.4.1.49622.6.81.5.{{ $index }}'
                     descr: ASROCKRACK-BERGAMOD8-MIB::Name-81
@@ -437,7 +437,7 @@ modules:
                             op: 'not_contains'
                             value: 'watts'
                 -
-                    oid: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
+                    table: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
                     value: ASROCKRACK-BERGAMOD8-MIB::Reading-82
                     num_oid: '.1.3.6.1.4.1.49622.6.82.5.{{ $index }}'
                     descr: ASROCKRACK-BERGAMOD8-MIB::Name-82
@@ -448,7 +448,7 @@ modules:
                             op: 'not_contains'
                             value: 'watts'
                 -
-                    oid: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
+                    table: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
                     value: ASROCKRACK-BERGAMOD8-MIB::Reading-83
                     num_oid: '.1.3.6.1.4.1.49622.6.83.5.{{ $index }}'
                     descr: ASROCKRACK-BERGAMOD8-MIB::Name-83
@@ -463,7 +463,7 @@ modules:
                 skip_value_gt: 32767
             data:
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-24
                     num_oid: '.1.3.6.1.4.1.49622.6.24.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-24
@@ -474,7 +474,7 @@ modules:
                             op: 'not_contains'
                             value: 'deg_c'
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-25
                     num_oid: '.1.3.6.1.4.1.49622.6.25.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-25
@@ -485,7 +485,7 @@ modules:
                             op: 'not_contains'
                             value: 'deg_c'
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-26
                     num_oid: '.1.3.6.1.4.1.49622.6.26.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-26
@@ -496,7 +496,7 @@ modules:
                             op: 'not_contains'
                             value: 'deg_c'
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-27
                     num_oid: '.1.3.6.1.4.1.49622.6.27.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-27
@@ -507,7 +507,7 @@ modules:
                             op: 'not_contains'
                             value: 'deg_c'
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-28
                     num_oid: '.1.3.6.1.4.1.49622.6.28.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-28
@@ -518,7 +518,7 @@ modules:
                             op: 'not_contains'
                             value: 'deg_c'
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-29
                     num_oid: '.1.3.6.1.4.1.49622.6.29.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-29
@@ -529,7 +529,7 @@ modules:
                             op: 'not_contains'
                             value: 'deg_c'
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-30
                     num_oid: '.1.3.6.1.4.1.49622.6.30.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-30
@@ -540,7 +540,7 @@ modules:
                             op: 'not_contains'
                             value: 'deg_c'
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-32
                     num_oid: '.1.3.6.1.4.1.49622.6.32.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-32
@@ -551,7 +551,7 @@ modules:
                             op: 'not_contains'
                             value: 'deg_c'
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-33
                     num_oid: '.1.3.6.1.4.1.49622.6.33.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-33
@@ -562,7 +562,7 @@ modules:
                             op: 'not_contains'
                             value: 'deg_c'
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-34
                     num_oid: '.1.3.6.1.4.1.49622.6.34.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-34
@@ -573,7 +573,7 @@ modules:
                             op: 'not_contains'
                             value: 'deg_c'
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-35
                     num_oid: '.1.3.6.1.4.1.49622.6.35.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-35
@@ -584,7 +584,7 @@ modules:
                             op: 'not_contains'
                             value: 'deg_c'
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-36
                     num_oid: '.1.3.6.1.4.1.49622.6.36.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-36
@@ -595,7 +595,7 @@ modules:
                             op: 'not_contains'
                             value: 'deg_c'
                 -
-                    oid: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
+                    table: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
                     value: ASROCKRACK-BERGAMOD8-MIB::Reading-37
                     num_oid: '.1.3.6.1.4.1.49622.6.37.5.{{ $index }}'
                     descr: ASROCKRACK-BERGAMOD8-MIB::Name-37
@@ -606,7 +606,7 @@ modules:
                             op: 'not_contains'
                             value: 'deg_c'
                 -
-                    oid: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
+                    table: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
                     value: ASROCKRACK-BERGAMOD8-MIB::Reading-38
                     num_oid: '.1.3.6.1.4.1.49622.6.38.5.{{ $index }}'
                     descr: ASROCKRACK-BERGAMOD8-MIB::Name-38
@@ -617,7 +617,7 @@ modules:
                             op: 'not_contains'
                             value: 'deg_c'
                 -
-                    oid: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
+                    table: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
                     value: ASROCKRACK-BERGAMOD8-MIB::Reading-39
                     num_oid: '.1.3.6.1.4.1.49622.6.39.5.{{ $index }}'
                     descr: ASROCKRACK-BERGAMOD8-MIB::Name-39
@@ -628,7 +628,7 @@ modules:
                             op: 'not_contains'
                             value: 'deg_c'
                 -
-                    oid: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
+                    table: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
                     value: ASROCKRACK-BERGAMOD8-MIB::Reading-40
                     num_oid: '.1.3.6.1.4.1.49622.6.40.5.{{ $index }}'
                     descr: ASROCKRACK-BERGAMOD8-MIB::Name-40
@@ -639,7 +639,7 @@ modules:
                             op: 'not_contains'
                             value: 'deg_c'
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-41
                     num_oid: '.1.3.6.1.4.1.49622.6.41.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-41
@@ -650,7 +650,7 @@ modules:
                             op: 'not_contains'
                             value: 'deg_c'
                 -
-                    oid: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
+                    table: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
                     value: ASROCKRACK-BERGAMOD8-MIB::Reading-42
                     num_oid: '.1.3.6.1.4.1.49622.6.42.5.{{ $index }}'
                     descr: ASROCKRACK-BERGAMOD8-MIB::Name-42
@@ -661,7 +661,7 @@ modules:
                             op: 'not_contains'
                             value: 'deg_c'
                 -
-                    oid: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
+                    table: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
                     value: ASROCKRACK-BERGAMOD8-MIB::Reading-43
                     num_oid: '.1.3.6.1.4.1.49622.6.43.5.{{ $index }}'
                     descr: ASROCKRACK-BERGAMOD8-MIB::Name-43
@@ -672,7 +672,7 @@ modules:
                             op: 'not_contains'
                             value: 'deg_c'
                 -
-                    oid: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
+                    table: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
                     value: ASROCKRACK-BERGAMOD8-MIB::Reading-44
                     num_oid: '.1.3.6.1.4.1.49622.6.44.5.{{ $index }}'
                     descr: ASROCKRACK-BERGAMOD8-MIB::Name-44
@@ -683,7 +683,7 @@ modules:
                             op: 'not_contains'
                             value: 'deg_c'
                 -
-                    oid: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
+                    table: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
                     value: ASROCKRACK-BERGAMOD8-MIB::Reading-45
                     num_oid: '.1.3.6.1.4.1.49622.6.45.5.{{ $index }}'
                     descr: ASROCKRACK-BERGAMOD8-MIB::Name-45
@@ -694,7 +694,7 @@ modules:
                             op: 'not_contains'
                             value: 'deg_c'
                 -
-                    oid: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
+                    table: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
                     value: ASROCKRACK-BERGAMOD8-MIB::Reading-46
                     num_oid: '.1.3.6.1.4.1.49622.6.46.5.{{ $index }}'
                     descr: ASROCKRACK-BERGAMOD8-MIB::Name-46
@@ -705,7 +705,7 @@ modules:
                             op: 'not_contains'
                             value: 'deg_c'
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-47
                     num_oid: '.1.3.6.1.4.1.49622.6.47.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-47
@@ -716,7 +716,7 @@ modules:
                             op: 'not_contains'
                             value: 'deg_c'
                 -
-                    oid: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
+                    table: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
                     value: ASROCKRACK-BERGAMOD8-MIB::Reading-48
                     num_oid: '.1.3.6.1.4.1.49622.6.48.5.{{ $index }}'
                     descr: ASROCKRACK-BERGAMOD8-MIB::Name-48
@@ -727,7 +727,7 @@ modules:
                             op: 'not_contains'
                             value: 'deg_c'
                 -
-                    oid: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
+                    table: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
                     value: ASROCKRACK-BERGAMOD8-MIB::Reading-49
                     num_oid: '.1.3.6.1.4.1.49622.6.49.5.{{ $index }}'
                     descr: ASROCKRACK-BERGAMOD8-MIB::Name-49
@@ -738,7 +738,7 @@ modules:
                             op: 'not_contains'
                             value: 'deg_c'
                 -
-                    oid: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
+                    table: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
                     value: ASROCKRACK-BERGAMOD8-MIB::Reading-50
                     num_oid: '.1.3.6.1.4.1.49622.6.50.5.{{ $index }}'
                     descr: ASROCKRACK-BERGAMOD8-MIB::Name-50
@@ -749,7 +749,7 @@ modules:
                             op: 'not_contains'
                             value: 'deg_c'
                 -
-                    oid: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
+                    table: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
                     value: ASROCKRACK-BERGAMOD8-MIB::Reading-55
                     num_oid: '.1.3.6.1.4.1.49622.6.55.5.{{ $index }}'
                     descr: ASROCKRACK-BERGAMOD8-MIB::Name-55
@@ -760,7 +760,7 @@ modules:
                             op: 'not_contains'
                             value: 'deg_c'
                 -
-                    oid: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
+                    table: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
                     value: ASROCKRACK-BERGAMOD8-MIB::Reading-60
                     num_oid: '.1.3.6.1.4.1.49622.6.60.5.{{ $index }}'
                     descr: ASROCKRACK-BERGAMOD8-MIB::Name-60
@@ -775,7 +775,7 @@ modules:
                 skip_value_gt: 32767
             data:
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-1
                     num_oid: '.1.3.6.1.4.1.49622.6.1.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-1
@@ -786,7 +786,7 @@ modules:
                             op: 'not_contains'
                             value: 'volts'
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-2
                     num_oid: '.1.3.6.1.4.1.49622.6.2.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-2
@@ -797,7 +797,7 @@ modules:
                             op: 'not_contains'
                             value: 'volts'
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-3
                     num_oid: '.1.3.6.1.4.1.49622.6.3.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-3
@@ -808,7 +808,7 @@ modules:
                             op: 'not_contains'
                             value: 'volts'
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-4
                     num_oid: '.1.3.6.1.4.1.49622.6.4.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-4
@@ -819,7 +819,7 @@ modules:
                             op: 'not_contains'
                             value: 'volts'
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-5
                     num_oid: '.1.3.6.1.4.1.49622.6.5.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-5
@@ -830,7 +830,7 @@ modules:
                             op: 'not_contains'
                             value: 'volts'
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-6
                     num_oid: '.1.3.6.1.4.1.49622.6.6.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-6
@@ -841,7 +841,7 @@ modules:
                             op: 'not_contains'
                             value: 'volts'
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-7
                     num_oid: '.1.3.6.1.4.1.49622.6.7.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-7
@@ -852,7 +852,7 @@ modules:
                             op: 'not_contains'
                             value: 'volts'
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-8
                     num_oid: '.1.3.6.1.4.1.49622.6.8.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-8
@@ -863,7 +863,7 @@ modules:
                             op: 'not_contains'
                             value: 'volts'
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-9
                     num_oid: '.1.3.6.1.4.1.49622.6.9.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-9
@@ -874,7 +874,7 @@ modules:
                             op: 'not_contains'
                             value: 'volts'
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-10
                     num_oid: '.1.3.6.1.4.1.49622.6.10.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-10
@@ -885,7 +885,7 @@ modules:
                             op: 'not_contains'
                             value: 'volts'
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-11
                     num_oid: '.1.3.6.1.4.1.49622.6.11.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-11
@@ -896,7 +896,7 @@ modules:
                             op: 'not_contains'
                             value: 'volts'
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-12
                     num_oid: '.1.3.6.1.4.1.49622.6.12.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-12
@@ -907,7 +907,7 @@ modules:
                             op: 'not_contains'
                             value: 'volts'
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-13
                     num_oid: '.1.3.6.1.4.1.49622.6.13.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-13
@@ -918,7 +918,7 @@ modules:
                             op: 'not_contains'
                             value: 'volts'
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-14
                     num_oid: '.1.3.6.1.4.1.49622.6.14.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-14
@@ -929,7 +929,7 @@ modules:
                             op: 'not_contains'
                             value: 'volts'
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-15
                     num_oid: '.1.3.6.1.4.1.49622.6.15.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-15
@@ -940,7 +940,7 @@ modules:
                             op: 'not_contains'
                             value: 'volts'
                 -
-                    oid: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
+                    table: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
                     value: ASROCKRACK-BERGAMOD8-MIB::Reading-16
                     num_oid: '.1.3.6.1.4.1.49622.6.16.5.{{ $index }}'
                     descr: ASROCKRACK-BERGAMOD8-MIB::Name-16
@@ -951,7 +951,7 @@ modules:
                             op: 'not_contains'
                             value: 'volts'
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-37
                     num_oid: '.1.3.6.1.4.1.49622.6.37.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-37
@@ -962,7 +962,7 @@ modules:
                             op: 'not_contains'
                             value: 'volts'
                 -
-                    oid: ASROCKRACK-AM5D4ID-MIB::SensorInfo
+                    table: ASROCKRACK-AM5D4ID-MIB::SensorInfo
                     value: ASROCKRACK-AM5D4ID-MIB::Reading-43
                     num_oid: '.1.3.6.1.4.1.49622.6.43.5.{{ $index }}'
                     descr: ASROCKRACK-AM5D4ID-MIB::Name-43
@@ -973,7 +973,7 @@ modules:
                             op: 'not_contains'
                             value: 'volts'
                 -
-                    oid: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
+                    table: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
                     value: ASROCKRACK-BERGAMOD8-MIB::Reading-51
                     num_oid: '.1.3.6.1.4.1.49622.6.51.5.{{ $index }}'
                     descr: ASROCKRACK-BERGAMOD8-MIB::Name-51
@@ -984,7 +984,7 @@ modules:
                             op: 'not_contains'
                             value: 'volts'
                 -
-                    oid: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
+                    table: ASROCKRACK-BERGAMOD8-MIB::SensorInfo
                     value: ASROCKRACK-BERGAMOD8-MIB::Reading-56
                     num_oid: '.1.3.6.1.4.1.49622.6.56.5.{{ $index }}'
                     descr: ASROCKRACK-BERGAMOD8-MIB::Name-56

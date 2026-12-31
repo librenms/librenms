@@ -351,7 +351,7 @@ class Edgecos extends OS implements MempoolsDiscovery, ProcessorDiscovery, Trans
         foreach ($yaml as $class => $section) {
             $yaml[$class]['data'] = array_values(array_filter(
                 $section['data'] ?? [],
-                fn (array $item): bool => Str::before($item['oid'], '::') === $mib,
+                fn (array $item): bool => Str::before((string) ($item['table'] ?? $item['oid'] ?? $item['value'] ?? ''), '::') === $mib,
             ));
         }
 
