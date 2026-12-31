@@ -39,7 +39,7 @@ foreach ($members as $member) {
             $colour = $colours[$count] ?? $colours[0];
 
             $rrd_options[] = 'DEF:DS' . $count . '=' . $rrd_filename . ':bytesin:AVERAGE';
-            $rrd_options[] = 'LINE1.25:DS' . $count . '#' . $colour . ':' . str_pad(substr(str_replace(':', '\:', (string) $label), 0, 40), 40);
+            $rrd_options[] = 'LINE1.25:DS' . $count . '#' . $colour . ':' . str_pad(substr(str_replace(':', '\:', $label), 0, 40), 40);
             $rrd_options[] = 'GPRINT:DS' . $count . ':LAST:%6.2lf%s';
             $rrd_options[] = 'GPRINT:DS' . $count . ':AVERAGE:%6.2lf%s';
             $rrd_options[] = 'GPRINT:DS' . $count . ":MAX:%6.2lf%s\l";

@@ -112,6 +112,9 @@ class F5Source extends TableLoadBalancerSource
         return self::ITEM_GRAPHS[$section->value] ?? [];
     }
 
+    /**
+     * @return LoadBalancerType[]
+     */
     protected function types(): array
     {
         return [
