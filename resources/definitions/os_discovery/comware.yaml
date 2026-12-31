@@ -1,6 +1,8 @@
 modules:
     os:
-        sysDescr_regex: '/Version (?<version>[0-9.]+).*(Release|ESS) (?<features>[R0-9P]+).*[\n ](HPE |HPE FF |HP |H3C )(?<hardware>.*)[\r ][\n ]/'
+        sysDescr_regex:
+            - '/Version (?<version>[0-9.]+).*(Release|ESS) (?<features>[R0-9P]+).*[\n ](HPE |HPE FF |HP |H3C )(?<hardware>.*)[\r ][\n ]/'
+            - '/^(HPE |HP |H3C )(?!Comware )(?<hardware>.+?) Software Version (?<version>[0-9.]+),? (Release|ESS) (?<features>[R0-9P]+)/'
     processors:
         additional_oids:
             oids:
