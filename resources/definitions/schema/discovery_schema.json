@@ -600,6 +600,9 @@
                             "skip_limits_calc": {
                                 "type": "boolean"
                             },
+                            "skip_limit_values": {
+                                "$ref": "#/$defs/skip_limit_values"
+                            },
                             "sensor_type": {
                                 "$comment": "Only to keep the type of sensors moved from legacy php discovery",
                                 "type": "string"
@@ -692,6 +695,19 @@
                 }
             ]
         },
+        "skip_limit_values": {
+            "anyOf": [
+                {
+                    "type": "number"
+                },
+                {
+                    "type": "array",
+                    "items": {
+                        "type": "number"
+                    }
+                }
+            ]
+        },
         "options": {
             "type": "object",
             "properties": {
@@ -700,6 +716,9 @@
                 },
                 "skip_values": {
                     "$ref": "#/$defs/skip_values"
+                },
+                "skip_limit_values": {
+                    "$ref": "#/$defs/skip_limit_values"
                 },
                 "skip_value_gt": {
                     "type": "integer"

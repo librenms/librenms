@@ -34,6 +34,47 @@ final class SensorYamlDiscoveryTest extends TestCase
         $this->assertSame(['Legacy' => 'legacy', 'Yaml' => 'test-os'], $sensors->pluck('sensor_type', 'sensor_descr')->all());
     }
 
+    public function testSkipLimitValuesSkipsRawLimitsBeforeScaling(): void
+    {
+        $walked = new YamlSnmpData([
+            'TEST-MIB::tempTable' => [
+                1 => [
+                    'TEST-MIB::tempValue' => 35000,
+                    'TEST-MIB::tempLow' => -100001,
+                    'TEST-MIB::tempLowWarn' => -100002,
+                    'TEST-MIB::tempWarn' => 65000,
+                    'TEST-MIB::tempHigh' => 80000,
+                ],
+            ],
+        ]);
+
+        $sensors = new SensorYamlDiscoveryDefinition(SensorType::Temperature, ['skip_limit_values' => -100002])->discover([
+            'data' => [[
+                'oid' => 'TEST-MIB::tempTable',
+                'value' => 'TEST-MIB::tempValue',
+                'num_oid' => '.1.2.{{ $index }}',
+                'descr' => 'Temp',
+                'divisor' => 1000,
+                'low_limit' => 'TEST-MIB::tempLow',
+                'low_warn_limit' => 'TEST-MIB::tempLowWarn',
+                'warn_limit' => 'TEST-MIB::tempWarn',
+                'high_limit' => 'TEST-MIB::tempHigh',
+                'skip_limit_values' => [-100001],
+            ]],
+        ], [
+            'poller_type' => 'snmp',
+            'sensor_class' => SensorType::Temperature->value,
+            'sensor_type' => 'test-os',
+        ], $walked);
+
+        $sensor = $sensors->sole();
+        $this->assertSame(35, $sensor->sensor_current);
+        $this->assertNull($sensor->sensor_limit_low);
+        $this->assertNull($sensor->sensor_limit_low_warn);
+        $this->assertSame(65, $sensor->sensor_limit_warn);
+        $this->assertSame(80, $sensor->sensor_limit);
+    }
+
     public function testApcUpsPhaseSensorsOfAThreePhaseUps(): void
     {
         $walked = [
