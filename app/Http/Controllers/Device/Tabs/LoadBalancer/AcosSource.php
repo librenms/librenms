@@ -3,7 +3,7 @@
 /**
  * AcosSource.php
  *
- * Reads the A10 ACOS SLB components (see includes/discovery/loadbalancers/a10-acos-slb.inc.php)
+ * Reads the A10 ACOS SLB components (see LibreNMS\OS\Acos)
  * as load balancer sections. ACOS calls pools "Service Groups".
  *
  * This program is free software: you can redistribute it and/or modify

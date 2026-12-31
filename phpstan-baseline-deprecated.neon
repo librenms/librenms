@@ -1136,42 +1136,6 @@ parameters:
 
 		-
 			message: '''
-				#^Call to deprecated function snmp_get\(\)\:
-				Please use SnmpQuery instead$#
-			'''
-			identifier: function.deprecated
-			count: 1
-			path: includes/discovery/loadbalancers/f5-gtm.inc.php
-
-		-
-			message: '''
-				#^Call to deprecated function snmpwalk_array_num\(\)\:
-				Please use SnmpQuery instead$#
-			'''
-			identifier: function.deprecated
-			count: 3
-			path: includes/discovery/loadbalancers/f5-gtm.inc.php
-
-		-
-			message: '''
-				#^Call to deprecated function snmpwalk_array_num\(\)\:
-				Please use SnmpQuery instead$#
-			'''
-			identifier: function.deprecated
-			count: 7
-			path: includes/discovery/loadbalancers/f5-ltm.inc.php
-
-		-
-			message: '''
-				#^Call to deprecated function snmpwalk_group\(\)\:
-				Please use SnmpQuery instead$#
-			'''
-			identifier: function.deprecated
-			count: 1
-			path: includes/discovery/loadbalancers/f5-ltm.inc.php
-
-		-
-			message: '''
 				#^Call to deprecated function dbFetchCell\(\)\:
 				Please use Eloquent instead; https\://laravel\.com/docs/eloquent$#
 			'''
@@ -2222,42 +2186,6 @@ parameters:
 			identifier: function.deprecated
 			count: 1
 			path: includes/polling/hr-mib.inc.php
-
-		-
-			message: '''
-				#^Call to deprecated function snmpwalk_array_num\(\)\:
-				Please use SnmpQuery instead$#
-			'''
-			identifier: function.deprecated
-			count: 7
-			path: includes/polling/loadbalancers/f5-gtm.inc.php
-
-		-
-			message: '''
-				#^Call to deprecated function snmpwalk_array_num\(\)\:
-				Please use SnmpQuery instead$#
-			'''
-			identifier: function.deprecated
-			count: 7
-			path: includes/polling/loadbalancers/f5-ltm-currconns.inc.php
-
-		-
-			message: '''
-				#^Call to deprecated function snmpwalk_array_num\(\)\:
-				Please use SnmpQuery instead$#
-			'''
-			identifier: function.deprecated
-			count: 23
-			path: includes/polling/loadbalancers/f5-ltm.inc.php
-
-		-
-			message: '''
-				#^Call to deprecated function snmpwalk_group\(\)\:
-				Please use SnmpQuery instead$#
-			'''
-			identifier: function.deprecated
-			count: 1
-			path: includes/polling/loadbalancers/f5-ltm.inc.php
 
 		-
 			message: '''

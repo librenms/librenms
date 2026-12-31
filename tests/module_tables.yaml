@@ -7,8 +7,6 @@ applications:
             - { custom: 'INNER JOIN (SELECT app_id, app_type FROM applications WHERE `device_id`=?) I USING (app_id)', select: ['app_type'] }
         custom_where: ''
         order_by: metric
-loadbalancers:
-    component: true
 cisco-pw:
     pseudowires:
         excluded_fields: [pseudowire_id, device_id, port_id, peer_device_id]
