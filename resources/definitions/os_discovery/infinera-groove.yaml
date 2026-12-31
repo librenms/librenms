@@ -31,6 +31,12 @@ modules:
                     num_oid: '.1.3.6.1.4.1.42229.1.2.3.1.1.1.4.{{ $index }}'
                     index: 'shelfOutletTemperature.{{ $index }}'
                     skip_values: -99
+                -
+                    oid: CORIANT-GROOVE-MIB::cardTable
+                    value: CORIANT-GROOVE-MIB::cardTemperature
+                    num_oid: '.1.3.6.1.4.1.42229.1.2.3.3.1.1.9.{{ $index }}'
+                    descr: 'slot-{{ $subindex0 }}/{{ $subindex1 }} {{ CORIANT-GROOVE-MIB::cardEquipmentName }}'
+                    skip_values: -99
 
         chromatic_dispersion:
             data:
