@@ -230,7 +230,7 @@ return [
                 'step_device_display' => '移除 :setting。device_display_default（全域設定 > Web UI > 裝置設定）已經取代它：',
                 'mail' => '從舊的電子郵件警報切換到 Mail 警報傳輸。每個傳輸的聯絡類型決定它寄送給誰。',
                 'mail_transports' => '在「警報 > 警報傳輸」中，確保每個聯絡類型都有一個 Mail 傳輸：',
-                'mail_operations' => '在「警報 > 作業」中，將那些傳輸加入你的警報規則所使用的作業。',
+                'mail_operations' => '在「警報 > 警報操作」中，將那些傳輸加入你的警報規則所使用的警報操作。',
                 'mail_remove' => '移除舊設定：',
                 'mail_unused' => '移除舊的電子郵件警報設定。它們沒有寄送任何電子郵件：',
                 'remove_config_php' => '從 config.php 移除 :setting',
