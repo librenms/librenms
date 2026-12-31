@@ -40,7 +40,7 @@ final readonly class RrdFileManager
     {
     }
 
-    public static function exists(RrdPath $rrdpath): bool
+    public static function fileExists(RrdPath $rrdpath): bool
     {
         return is_file($rrdpath->fullPath());
     }
@@ -121,7 +121,7 @@ final readonly class RrdFileManager
         return false;
     }
 
-    public static function purge(?string $hostname, string $prefix): void
+    public static function purgeFiles(?string $hostname, string $prefix): void
     {
         if (empty($hostname)) {
             Log::error("Could not purge rrd $prefix, empty hostname");
@@ -136,9 +136,7 @@ final readonly class RrdFileManager
 
     public static function initStorage(Device $device): void
     {
-        if (LibrenmsConfig::get('rrd.enable', true)) {
-            self::checkDirExists(RrdPath::make($device->hostname));
-        }
+        self::checkDirExists(RrdPath::make($device->hostname));
     }
 
     public static function renameDevice(Device $device, string $oldName, string $newName): bool

@@ -47,7 +47,7 @@ final class RrdNameTest extends TestCase
 
             $this->assertTrue(Rrd::checkRrdExists($path));
             $this->assertSame(['example/port-1-errors.rrd', 'example/port-1.rrd'], Rrd::getRrdFiles('example', 'port-1'));
-            RrdFileManager::purge('example', 'port-1');
+            RrdFileManager::purgeFiles('example', 'port-1');
             $this->assertFileDoesNotExist($path->fullPath());
             $this->assertFileDoesNotExist("$rrd_dir/example/port-1-errors.rrd");
             $this->assertFileExists("$rrd_dir/example/port-2.rrd");

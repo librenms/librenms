@@ -359,7 +359,7 @@ class Rrd extends BaseDatastore
     public function checkRrdExists(RrdPath $rrdpath): bool
     {
         if (! $this->backend()->remote()) {
-            return RrdFileManager::exists($rrdpath);
+            return RrdFileManager::fileExists($rrdpath);
         }
 
         $stat = Measurement::start('other');

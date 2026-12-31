@@ -122,7 +122,7 @@ class Port extends DeviceRelatedModel implements Keyable
             DB::table('ports_perms')->where('port_id', $port->port_id)->delete();
             DB::table('ports_stack')->where('low_port_id', $port->port_id)->orWhere('high_port_id', $port->port_id)->delete();
 
-            RrdFileManager::purge($port->device?->hostname, \Rrd::portName($port->port_id)); // purge all port rrd files
+            RrdFileManager::purgeFiles($port->device?->hostname, \Rrd::portName($port->port_id)); // purge all port rrd files
         });
     }
 
