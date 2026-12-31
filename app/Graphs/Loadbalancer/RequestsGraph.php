@@ -26,6 +26,7 @@ class RequestsGraph extends LoadbalancerGraph
                 $metric,
                 'requests',
                 __('graph.loadbalancer.requests'),
+                '/s',
                 style: new SeriesStyle(SeriesRole::Value),
             );
         }
@@ -34,13 +35,15 @@ class RequestsGraph extends LoadbalancerGraph
             $metric,
             'resolved',
             __('graph.loadbalancer.resolved'),
+            '/s',
             style: new SeriesStyle(SeriesRole::In, fill: true),
         );
         $series['dropped'] = new DataSeries(
             $metric,
             'dropped',
             __('graph.loadbalancer.dropped'),
-            style: new SeriesStyle(SeriesRole::Discard),
+            '/s',
+            style: new SeriesStyle(SeriesRole::Error),
         );
 
         return $series;

@@ -15,11 +15,11 @@ class LoadbalancerResolvedGraph extends LoadbalancerGraph
      */
     public function getSeries(): array
     {
-        return $this->multiMetricSeries($this->loadbalancers(), 'resolved');
+        return $this->multiMetricSeries($this->loadbalancers(), 'resolved', '/s');
     }
 
     protected function options(): GraphOptions
     {
-        return new GraphOptions(scaleMin: 0, legendTitle: __('graph.loadbalancer.resolved'), palette: 'manycolours');
+        return new GraphOptions(scaleMin: 0, legendTitle: __('graph.loadbalancer.resolved'));
     }
 }

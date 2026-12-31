@@ -19,12 +19,13 @@ class LoadbalancerDroppedGraph extends LoadbalancerGraph
         return $this->multiMetricSeries(
             $this->loadbalancers(),
             'dropped',
-            totalRole: SeriesRole::Discard,
+            '/s',
+            totalRole: SeriesRole::Error,
         );
     }
 
     protected function options(): GraphOptions
     {
-        return new GraphOptions(scaleMin: 0, legendTitle: __('graph.loadbalancer.dropped'), palette: 'manycolours');
+        return new GraphOptions(scaleMin: 0, legendTitle: __('graph.loadbalancer.dropped'));
     }
 }

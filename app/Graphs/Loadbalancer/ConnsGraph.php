@@ -23,7 +23,7 @@ class ConnsGraph extends LoadbalancerGraph
         if ($lb->type === LoadBalancerType::Pool) {
             $members = $this->poolMembers($lb);
             if ($members->isNotEmpty()) {
-                return $this->multiMetricSeries($members, 'totconns');
+                return $this->multiMetricSeries($members, 'totconns', '/s');
             }
         }
 
@@ -32,6 +32,7 @@ class ConnsGraph extends LoadbalancerGraph
                 $lb->metricIdentity('loadbalancer'),
                 'totconns',
                 __('graph.loadbalancer.connections'),
+                '/s',
                 style: new SeriesStyle(SeriesRole::In, fill: true, maxFill: true),
             ),
         ];
@@ -39,6 +40,6 @@ class ConnsGraph extends LoadbalancerGraph
 
     protected function options(): GraphOptions
     {
-        return new GraphOptions(scaleMin: 0, legendTitle: __('graph.loadbalancer.connections'), palette: 'manycolours');
+        return new GraphOptions(scaleMin: 0, legendTitle: __('graph.loadbalancer.connections'));
     }
 }

@@ -68,7 +68,7 @@ trait BuildsLoadbalancerSeries
                     $label,
                     'bps',
                     8,
-                    $collapse ? new SeriesStyle(hidden: true) : new SeriesStyle(stacked: true),
+                    $collapse ? new SeriesStyle(hidden: true) : new SeriesStyle(SeriesRole::In, stacked: true),
                 );
             }
         }
@@ -147,7 +147,7 @@ trait BuildsLoadbalancerSeries
                     'pktsin',
                     $label,
                     'pps',
-                    style: $collapse ? new SeriesStyle(hidden: true) : new SeriesStyle(stacked: true),
+                    style: $collapse ? new SeriesStyle(hidden: true) : new SeriesStyle(SeriesRole::PacketsIn, stacked: true),
                 );
             }
         }

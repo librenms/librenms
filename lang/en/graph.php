@@ -289,6 +289,7 @@ return [
         'subtitle' => ' :: :type :: :name',
         'connections' => 'Connections',
         'current_connections' => 'Current Connections',
+        'current_conns' => 'Current Conns',
         'requests' => 'Requests',
         'resolved' => 'Resolved',
         'dropped' => 'Dropped',

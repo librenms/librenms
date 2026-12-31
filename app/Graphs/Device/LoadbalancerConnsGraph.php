@@ -15,11 +15,11 @@ class LoadbalancerConnsGraph extends LoadbalancerGraph
      */
     public function getSeries(): array
     {
-        return $this->multiMetricSeries($this->loadbalancers(), 'totconns');
+        return $this->multiMetricSeries($this->loadbalancers(), 'totconns', '/s');
     }
 
     protected function options(): GraphOptions
     {
-        return new GraphOptions(scaleMin: 0, legendTitle: __('graph.loadbalancer.connections'), palette: 'manycolours');
+        return new GraphOptions(scaleMin: 0, legendTitle: __('graph.loadbalancer.connections'));
     }
 }

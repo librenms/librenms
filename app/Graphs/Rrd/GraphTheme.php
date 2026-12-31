@@ -118,8 +118,8 @@ class GraphTheme
         $shades = match ($role) {
             SeriesRole::In => ['lines' => [$this->pick('608720', 'A0D050')], 'areas' => $this->configPalette('greens'), 'fill' => '90B040', 'maxFill' => $this->pick('D7FFC7', '3A4D24')],
             SeriesRole::Out => ['lines' => [$this->pick('606090', 'A0A0E0')], 'areas' => $this->configPalette('purples'), 'fill' => '8080C0', 'maxFill' => $this->pick('E0E0FF', '35355A')],
-            SeriesRole::PacketsIn => ['lines' => [$this->pick('330033', 'CC88CC')], 'fill' => 'AA66AA', 'maxFill' => $this->pick('CC88CC', '4D2E4D')],
-            SeriesRole::PacketsOut => ['lines' => ['FF6600'], 'fill' => 'FFDD88', 'maxFill' => $this->pick('FFEFAA', '5C4A22')],
+            SeriesRole::PacketsIn => ['lines' => [$this->pick('330033', 'CC88CC')], 'areas' => $this->configPalette('purples'), 'fill' => 'AA66AA', 'maxFill' => $this->pick('CC88CC', '4D2E4D')],
+            SeriesRole::PacketsOut => ['lines' => ['FF6600'], 'areas' => $this->configPalette('oranges'), 'fill' => 'FFDD88', 'maxFill' => $this->pick('FFEFAA', '5C4A22')],
             SeriesRole::Error => ['lines' => ['FF3300', 'FF6633']],
             SeriesRole::Discard => ['lines' => ['805080', 'C0A060']],
             SeriesRole::Value => ['lines' => [$this->pick('272B30', 'F2F2F2')]],

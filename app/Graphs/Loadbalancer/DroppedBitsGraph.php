@@ -25,7 +25,7 @@ class DroppedBitsGraph extends LoadbalancerGraph
                 __('graph.loadbalancer.dropped'),
                 'bps',
                 8,
-                new SeriesStyle(SeriesRole::Discard, fill: true, maxFill: true),
+                new SeriesStyle(SeriesRole::Error, fill: true, maxFill: true),
             ),
         ];
     }

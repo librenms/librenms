@@ -20,6 +20,6 @@ class LoadbalancerCurrconnsGraph extends LoadbalancerGraph
 
     protected function options(): GraphOptions
     {
-        return new GraphOptions(scaleMin: 0, legendTitle: __('graph.loadbalancer.current_connections'), palette: 'manycolours');
+        return new GraphOptions(scaleMin: 0, legendTitle: __('graph.loadbalancer.current_conns'));
     }
 }

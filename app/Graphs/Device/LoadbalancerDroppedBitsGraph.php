@@ -21,12 +21,12 @@ class LoadbalancerDroppedBitsGraph extends LoadbalancerGraph
             'bytesdropped',
             'bps',
             8,
-            SeriesRole::Discard,
+            SeriesRole::Error,
         );
     }
 
     protected function options(): GraphOptions
     {
-        return new GraphOptions(scaleMin: 0, legendTitle: 'bps', palette: 'manycolours');
+        return new GraphOptions(scaleMin: 0, legendTitle: 'bps');
     }
 }
