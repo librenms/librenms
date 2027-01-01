@@ -214,6 +214,7 @@ final readonly class RrdLocalFilesystem
         $hostname = trim($hostname, '[]');
         self::validatePathInput($hostname);
 
+        // Reject empty hostnames and hostnames containing path separators.
         if ($hostname === '' || str_contains($hostname, '/') || str_contains($hostname, '\\')) {
             throw new InvalidArgumentException('Invalid RRD hostname');
         }
@@ -225,12 +226,15 @@ final readonly class RrdLocalFilesystem
     private static function validatePathInput(string $input): void
     {
         $path = str_replace('\\', '/', $input);
+
+        // Reject null bytes, absolute paths, and Windows drive letters.
         if (str_contains($input, "\0")
             || str_starts_with($path, '/')
             || preg_match('~^[a-zA-Z]:/~', $path)) {
             throw new InvalidArgumentException('Invalid RRD path component');
         }
 
+        // Reject path traversal components like '.' and '..'.
         foreach (explode('/', $path) as $component) {
             if ($component === '.' || $component === '..') {
                 throw new InvalidArgumentException('Invalid RRD path component');
