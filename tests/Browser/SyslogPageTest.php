@@ -12,6 +12,7 @@ use Illuminate\Support\Carbon;
 use Laravel\Dusk\Browser;
 use LibreNMS\Tests\DuskTestCase;
 use PHPUnit\Framework\Attributes\Group;
+use PHPUnit\Framework\Attributes\TestWith;
 
 #[Group('browser')]
 final class SyslogPageTest extends DuskTestCase
@@ -141,6 +142,55 @@ final class SyslogPageTest extends DuskTestCase
                 ->assertQueryStringHas('from', '-1d');
 
             $this->assertSame('-1d', UserPref::getPref($user->fresh(), 'syslog_from'));
+        });
+    }
+
+    public function testDatesEnteredAfterAPresetAreTheLastToOpen(): void
+    {
+        $user = $this->browserUser('admin');
+
+        $this->browse(function (Browser $browser) use ($user): void {
+            $browser->driver->manage()->deleteAllCookies();
+            $browser->loginAs($user)
+                ->visitRoute('syslog')
+                ->waitFor('#syslog tbody .no-results');
+
+            $browser->script(<<<'JS'
+                window.opened = [];
+                navigation.addEventListener('navigate', (event) => {
+                    event.preventDefault();
+                    window.opened.push(new URL(event.destination.url).searchParams.get('from'));
+                });
+                $(document).ajaxComplete((event, xhr, options) => {
+                    if (String(options.data).includes('pref=syslog_from')) {
+                        setTimeout(() => window.saved = true, 500);
+                    }
+                });
+                const picker = document.querySelector('.syslog-range [x-data]').dateRangePicker;
+                picker.set('24h', 'now');
+                picker.set('2026-01-01', '');
+                JS);
+            $browser->waitUntil('window.saved');
+
+            $opened = $browser->script('return window.opened')[0];
+            $this->assertCount(1, $opened);
+            $this->assertMatchesRegularExpression('/^\d+$/', $opened[0]);
+        });
+    }
+
+    #[TestWith(['from=1798156800&to=-1d'])]
+    #[TestWith(['from=-1d&to=1798243200'])]
+    public function testDatesAreRemovedFromTheAddress(string $query): void
+    {
+        $user = $this->browserUser('admin');
+
+        $this->browse(function (Browser $browser) use ($user, $query): void {
+            $browser->driver->manage()->deleteAllCookies();
+            $browser->loginAs($user)
+                ->visit(route('syslog') . '?' . $query)
+                ->waitFor('#syslog tbody .no-results')
+                ->assertQueryStringMissing('from')
+                ->assertQueryStringMissing('to');
         });
     }
 

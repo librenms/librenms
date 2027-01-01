@@ -54,13 +54,15 @@
 
             return lastSaves[pref] = $.when(lastSaves[pref]).then(save, save);
         };
-        // a slow save must not keep the page from opening
+        let lastSelection = 0;
+        // a slow save must not keep the page from opening, or replace a range selected after it
         const saveThenOpen = function (pref, value, open) {
+            const selection = ++lastSelection;
             savePreference(pref, value);
             Promise.race([
                 Promise.allSettled(Object.values(lastSaves)),
                 new Promise((resolve) => setTimeout(resolve, 5000)),
-            ]).then(open);
+            ]).then(() => selection === lastSelection && open());
         };
 
         $("#syslog").on('initialize.rs.jquery.bootgrid', function () {
@@ -120,7 +122,7 @@
 
         // dates entered by hand are gone after a refresh
         const pageUrl = new URL(window.location.href);
-        if (/^\d+$/.test(pageUrl.searchParams.get('from') || pageUrl.searchParams.get('to'))) {
+        if (['from', 'to'].some((name) => /^\d+$/.test(pageUrl.searchParams.get(name)))) {
             pageUrl.searchParams.delete('from');
             pageUrl.searchParams.delete('to');
             window.history.replaceState(window.history.state, '', pageUrl);
@@ -139,7 +141,12 @@
 
             // only the preset buttons are remembered, clear forgets them
             const enteredByHand = !relativeStartSeconds && (from || to);
-            enteredByHand ? open() : saveThenOpen('syslog_from', from || 'default', open);
+            if (enteredByHand) {
+                lastSelection++;
+                open();
+            } else {
+                saveThenOpen('syslog_from', from || 'default', open);
+            }
         }));
 @endif
     })();
