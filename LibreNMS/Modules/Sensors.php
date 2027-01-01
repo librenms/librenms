@@ -269,7 +269,7 @@ class Sensors implements Module, RemovesMethodData, SupportsSubmodules
         }
 
         if ($sensor->isDirty()) {
-            $sensor->save();
+            $sensor->saveQuietly(); // SensorObserver would consume a limit reset waiting for discovery
         }
     }
 
