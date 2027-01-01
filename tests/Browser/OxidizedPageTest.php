@@ -75,6 +75,35 @@ final class OxidizedPageTest extends DuskTestCase
         });
     }
 
+    /**
+     * @throws \Throwable
+     */
+    public function testFailedPageSizeSaveShowsAnErrorAndCanBeRetried(): void
+    {
+        $user = $this->browserUser('admin');
+
+        $this->browse(function (Browser $browser) use ($user): void {
+            $browser->loginAs($user)->visitRoute('oxidized');
+            $this->waitForPageSize($browser, 50);
+
+            $browser->script(<<<'JS'
+                const failSave = axios.interceptors.request.use(() => {
+                    axios.interceptors.request.eject(failSave);
+
+                    throw new Error('save failed');
+                });
+                document.querySelector('#oxidized-nodes-header [data-action="500"]').click();
+                JS);
+            $browser->waitFor('.toast-error')->assertSeeIn('.toast-error', 'Request failed');
+
+            foreach ([-1, 500] as $perPage) {
+                $browser->script("document.querySelector('#oxidized-nodes-header [data-action=\"$perPage\"]').click()");
+                $this->waitForPageSize($browser, $perPage);
+            }
+            $browser->waitUsing(5, 100, fn (): bool => UserPref::getPref($user->fresh(), 'oxidized_nodes_per_page') === 500);
+        });
+    }
+
     private function waitForPageSize(Browser $browser, int $perPage): void
     {
         $browser->waitUntil("window.jQuery?.('#oxidized-nodes').data('.rs.jquery.bootgrid')?.rowCount === $perPage && document.querySelector('#oxidized-nodes tbody .no-results') !== null");

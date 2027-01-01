@@ -133,14 +133,18 @@
         $(this).data('.rs.jquery.bootgrid').rowCount = oxidizedPerPage;
     }).on('loaded.rs.jquery.bootgrid', function () {
         const perPage = $(this).bootgrid('getRowCount');
-        if (perPage === -1 || perPage === oxidizedPerPage) {
+        if (perPage === oxidizedPerPage) {
             return;
         }
 
         oxidizedPerPage = perPage;
+        if (perPage === -1) {
+            return;
+        }
+
         // one at a time, so the last choice is the one that stays
         oxidizedLastSave = oxidizedLastSave
-            .then(() => axios.post(@js(route('preferences.store')), {pref: 'oxidized_nodes_per_page', value: perPage}, {timeout: 5000}))
+            .then(() => oxidizedRequest(@js(route('preferences.store')), {pref: 'oxidized_nodes_per_page', value: perPage}))
             .catch(() => {});
     }).bootgrid({
         rowCount: [50, 100, 250, 500, -1],
