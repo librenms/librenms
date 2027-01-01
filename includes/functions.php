@@ -146,3 +146,29 @@ function lock_and_purge_query($table, $sql, $msg): int
 
     return -1;
 }
+
+/**
+ * Read a value from a file or environment variable.
+ *
+ * @param string $filePath The path to the file containing the value.
+ * @param string $envName The name of the environment variable.
+ * @param string $defaultValue The default value to use if neither the file nor the environment variable is set.
+ */
+function read_from_file_or_env(string $filePath, string $envName, string $defaultValue = ''): string
+{
+    if (strlen($filePath) > 0) {
+        // If file was requested, it must exist and be readable, do not fall back to env.
+        if (! file_exists($filePath)) {
+            Log::warning("File $filePath does not exist.");
+            return '';
+        }
+        if (! is_readable($filePath)) {
+            Log::warning("File $filePath is not readable.");
+            return '';
+        }
+
+        return (string) file_get_contents($filePath);
+    }
+
+    return (string) env($envName, $defaultValue);
+}
