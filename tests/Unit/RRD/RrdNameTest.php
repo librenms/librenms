@@ -79,6 +79,45 @@ final class RrdNameTest extends TestCase
         }
     }
 
+    public function testFilesystemAllowsDotPrefixWithoutPurgingOtherFiles(): void
+    {
+        $rrd_dir = sys_get_temp_dir() . '/librenms-rrd-test-' . uniqid();
+        LibrenmsConfig::set('rrd_dir', $rrd_dir);
+
+        try {
+            mkdir("$rrd_dir/example", 0775, true);
+            touch("$rrd_dir/example/.hidden.rrd");
+            touch("$rrd_dir/example/port-1.rrd");
+
+            $files = RrdLocalFilesystem::getRrdFiles('example', '.');
+            $this->assertSame(['example/.hidden.rrd'], array_map(fn (RrdPath $path): string => $path->relativePath(), $files));
+
+            RrdLocalFilesystem::purgeFiles('example', '.');
+            $this->assertFileDoesNotExist("$rrd_dir/example/.hidden.rrd");
+            $this->assertFileExists("$rrd_dir/example/port-1.rrd");
+        } finally {
+            File::deleteDirectory($rrd_dir);
+        }
+    }
+
+    public function testFilesystemAllowsCurrentDirectoryPrefix(): void
+    {
+        $rrd_dir = sys_get_temp_dir() . '/librenms-rrd-test-' . uniqid();
+        LibrenmsConfig::set('rrd_dir', $rrd_dir);
+
+        try {
+            mkdir("$rrd_dir/example", 0775, true);
+            touch("$rrd_dir/example/._file.rrd");
+            touch("$rrd_dir/example/port-1.rrd");
+
+            RrdLocalFilesystem::purgeFiles('example', './file');
+            $this->assertFileDoesNotExist("$rrd_dir/example/._file.rrd");
+            $this->assertFileExists("$rrd_dir/example/port-1.rrd");
+        } finally {
+            File::deleteDirectory($rrd_dir);
+        }
+    }
+
     public function testRemoteBackendListsAndChecksFilesWhileRecordingStatistics(): void
     {
         $path = RrdPath::make('remotehost', 'port-1.rrd');

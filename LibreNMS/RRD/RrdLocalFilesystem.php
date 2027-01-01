@@ -207,21 +207,21 @@ final readonly class RrdLocalFilesystem
     }
 
     /**
-     * Require a non-empty hostname without path separators after removing IPv6 brackets.
+     * Require a hostname that identifies a directory below the RRD root.
      */
     private static function validateHostname(string $hostname): void
     {
         $hostname = trim($hostname, '[]');
         self::validatePathInput($hostname);
 
-        // Reject empty hostnames and hostnames containing path separators.
-        if ($hostname === '' || str_contains($hostname, '/') || str_contains($hostname, '\\')) {
+        // Reject empty, current directory, and any path containing directory separators.
+        if ($hostname === '' || $hostname === '.' || str_contains($hostname, '/') || str_contains($hostname, '\\')) {
             throw new InvalidArgumentException('Invalid RRD hostname');
         }
     }
 
     /**
-     * Reject absolute paths, traversal and null bytes; an empty prefix is allowed.
+     * Reject absolute paths, parent traversal and null bytes; an empty prefix is allowed.
      */
     private static function validatePathInput(string $input): void
     {
@@ -234,9 +234,9 @@ final readonly class RrdLocalFilesystem
             throw new InvalidArgumentException('Invalid RRD path component');
         }
 
-        // Reject path traversal components like '.' and '..'.
+        // Reject parent directory traversal.
         foreach (explode('/', $path) as $component) {
-            if ($component === '.' || $component === '..') {
+            if ($component === '..') {
                 throw new InvalidArgumentException('Invalid RRD path component');
             }
         }
