@@ -80,7 +80,7 @@ final class RrdNameTest extends TestCase
         $this->assertDirectoryDoesNotExist($rrd_dir);
     }
 
-    public function testFilesystemRenamesAndDeletesDeviceDirectory(): void
+    public function testFilesystemRenamesAndPurgesDeviceDirectory(): void
     {
         $rrd_dir = sys_get_temp_dir() . '/librenms-rrd-test-' . uniqid();
         LibrenmsConfig::set('rrd_dir', $rrd_dir);
@@ -93,7 +93,7 @@ final class RrdNameTest extends TestCase
             $this->assertFileExists("$rrd_dir/newhost/port-1.rrd");
             $this->assertDirectoryDoesNotExist("$rrd_dir/oldhost");
 
-            RrdLocalFilesystem::deleteDevice('newhost');
+            RrdLocalFilesystem::purgeDirectory('newhost');
             $this->assertDirectoryDoesNotExist("$rrd_dir/newhost");
         } finally {
             File::deleteDirectory($rrd_dir);

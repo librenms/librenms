@@ -97,7 +97,7 @@ class DeviceObserver
     {
         if (! empty($device->hostname)) {
             try {
-                RrdLocalFilesystem::deleteDevice($device->hostname);
+                RrdLocalFilesystem::purgeDirectory($device->hostname);
             } catch (\Exception $e) {
                 Log::error("Could not delete RRD files for: $device->hostname", [$e]);
             }

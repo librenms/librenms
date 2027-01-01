@@ -171,7 +171,7 @@ final readonly class RrdLocalFilesystem
     /**
      * Delete the RRD directory and all files for a device.
      */
-    public static function deleteDevice(string $hostname): void
+    public static function purgeDirectory(string $hostname): void
     {
         $host_dir = RrdPath::make($hostname)->fullPath();
         if (! File::deleteDirectory($host_dir) && File::exists($host_dir)) {
