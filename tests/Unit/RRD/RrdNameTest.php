@@ -182,6 +182,7 @@ final class RrdNameTest extends TestCase
             'rename file destination' => RrdLocalFilesystem::renameFile($device, 'old', '/file'),
             'rename device source' => RrdLocalFilesystem::renameDevice($this->renamedDevice('..', 'new')),
             'rename device destination' => RrdLocalFilesystem::renameDevice($this->renamedDevice('old', '..')),
+            default => $this->fail("Unknown operation: $operation"),
         };
     }
 
@@ -267,7 +268,7 @@ final class RrdNameTest extends TestCase
         $device->syncOriginal();
 
         $this->expectException(HostRenameException::class);
-        $this->expectExceptionMessage('Cannot rename RRD directory without a hostname change');
+        $this->expectExceptionMessageIsOrContains('Cannot rename RRD directory without a hostname change');
 
         RrdLocalFilesystem::renameDevice($device);
     }
@@ -277,7 +278,7 @@ final class RrdNameTest extends TestCase
         $device = new Device(['hostname' => 'newhost']);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid RRD hostname');
+        $this->expectExceptionMessageIsOrContains('Invalid RRD hostname');
 
         RrdLocalFilesystem::renameDevice($device);
     }
@@ -286,10 +287,10 @@ final class RrdNameTest extends TestCase
     {
         $device = new Device(['hostname' => 'oldhost']);
         $device->syncOriginal();
-        $device->hostname = null;
+        $device->fill(['hostname' => null]);
 
         $this->expectException(InvalidArgumentException::class);
-        $this->expectExceptionMessage('Invalid RRD hostname');
+        $this->expectExceptionMessageIsOrContains('Invalid RRD hostname');
 
         RrdLocalFilesystem::renameDevice($device);
     }
@@ -300,7 +301,7 @@ final class RrdNameTest extends TestCase
         LibrenmsConfig::set('rrd_dir', $rrd_dir);
         $device = new Device(['hostname' => 123]);
         $device->syncOriginal();
-        $device->hostname = 456;
+        $device->fill(['hostname' => 456]);
 
         try {
             mkdir("$rrd_dir/123", 0775, true);
