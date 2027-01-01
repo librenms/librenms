@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\Enum\Severity;
 use LibreNMS\Exceptions\HostRenameException;
-use LibreNMS\RRD\RrdFileManager;
+use LibreNMS\RRD\RrdLocalFilesystem;
 
 class DeviceObserver
 {
@@ -78,7 +78,7 @@ class DeviceObserver
                 throw new HostRenameException("Renaming of $old_name failed because there is already a device with the hostname $new_name");
             }
 
-            if (RrdFileManager::renameDevice($device, $old_name, $new_name)) {
+            if (RrdLocalFilesystem::renameDevice($device, $old_name, $new_name)) {
                 $device->ip = null;
                 $source = auth()->user()?->username ?: 'console';
                 Eventlog::log("Hostname changed -> $new_name ($source)", $device, 'system', Severity::Notice);
@@ -97,7 +97,7 @@ class DeviceObserver
     {
         if (! empty($device->hostname)) {
             try {
-                RrdFileManager::deleteDevice($device->hostname);
+                RrdLocalFilesystem::deleteDevice($device->hostname);
             } catch (\Exception $e) {
                 Log::error("Could not delete RRD files for: $device->hostname", [$e]);
             }

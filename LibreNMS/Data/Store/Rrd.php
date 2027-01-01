@@ -38,7 +38,7 @@ use LibreNMS\Exceptions\RrdNotFoundException;
 use LibreNMS\Exceptions\RrdStoreException;
 use LibreNMS\Exceptions\RrdUnknownException;
 use LibreNMS\RRD\Backend\RrdBackendInterface;
-use LibreNMS\RRD\RrdFileManager;
+use LibreNMS\RRD\RrdLocalFilesystem;
 use LibreNMS\RRD\RrdPath;
 use LibreNMS\Util\Rewrite;
 use Log;
@@ -88,7 +88,7 @@ class Rrd extends BaseDatastore
         $rrd_name = $meta['rrd_name'] ?? $measurement;
         $metric = $meta['metric'] ?? null;
         if ($metric instanceof MetricIdentity) {
-            RrdFileManager::checkDirExists(RrdPath::make($metric->group())); // not always a device, those are created when polling starts
+            RrdLocalFilesystem::checkDirExists(RrdPath::make($metric->group())); // not always a device, those are created when polling starts
             $rrd = $this->metricName($metric);
         } else {
             $rrd = RrdPath::make($device_model->hostname, self::filenameString($rrd_name) . '.rrd');
@@ -114,7 +114,7 @@ class Rrd extends BaseDatastore
 
         try {
             if (! empty($meta['rrd_oldname'])) {
-                RrdFileManager::renameFile($device_model, $meta['rrd_oldname'], $rrd_name);
+                RrdLocalFilesystem::renameFile($device_model, $meta['rrd_oldname'], $rrd_name);
             }
 
             try {
@@ -304,7 +304,7 @@ class Rrd extends BaseDatastore
                 $this->recordStatistic($stat->end());
             }
         } else {
-            $paths = RrdFileManager::getRrdFiles($hostname, $prefix);
+            $paths = RrdLocalFilesystem::getRrdFiles($hostname, $prefix);
         }
 
         $files = array_map(fn (RrdPath $path): string => $path->relativePath(), $paths);
@@ -359,7 +359,7 @@ class Rrd extends BaseDatastore
     public function checkRrdExists(RrdPath $rrdpath): bool
     {
         if (! $this->backend()->remote()) {
-            return RrdFileManager::fileExists($rrdpath);
+            return RrdLocalFilesystem::fileExists($rrdpath);
         }
 
         $stat = Measurement::start('other');

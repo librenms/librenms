@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use LibreNMS\Enum\IfOperStatus;
 use LibreNMS\Interfaces\Models\Keyable;
-use LibreNMS\RRD\RrdFileManager;
+use LibreNMS\RRD\RrdLocalFilesystem;
 use LibreNMS\Util\Number;
 use LibreNMS\Util\Rewrite;
 
@@ -122,7 +122,7 @@ class Port extends DeviceRelatedModel implements Keyable
             DB::table('ports_perms')->where('port_id', $port->port_id)->delete();
             DB::table('ports_stack')->where('low_port_id', $port->port_id)->orWhere('high_port_id', $port->port_id)->delete();
 
-            RrdFileManager::purgeFiles($port->device?->hostname, \Rrd::portName($port->port_id)); // purge all port rrd files
+            RrdLocalFilesystem::purgeFiles($port->device?->hostname, \Rrd::portName($port->port_id)); // purge all port rrd files
         });
     }
 

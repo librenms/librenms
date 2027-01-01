@@ -1,7 +1,7 @@
 <?php
 
 /**
- * RrdFileManager.php
+ * RrdLocalFilesystem.php
  *
  * Manages RRD files on the local LibreNMS server.
  *
@@ -39,7 +39,7 @@ use LibreNMS\Exceptions\HostRenameException;
 use LibreNMS\RRD\Backend\RrdBackendInterface;
 use Log;
 
-final readonly class RrdFileManager
+final readonly class RrdLocalFilesystem
 {
     private function __construct()
     {
