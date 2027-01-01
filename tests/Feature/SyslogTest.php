@@ -127,6 +127,14 @@ final class SyslogTest extends DBTestCase
             '1.1.1.1||local7||info||info||be||2016-04-27 021:12:28||Mar 8 20:14:08.762: %FACILITY-SUBFACILITY-SEVERITY-MNEMONIC: Message-text||000956',
             ['program' => '%FACILITY-SUBFACILITY-SEVERITY-MNEMONIC', 'msg' => 'Message-text']
         );
+        $this->checkSyslog(
+            '1.1.1.1||local7||info||info||be||2026-07-09 11:58:25||Jul 9 11:58:24.145 CEST: %SYS-5-CONFIG_I: Configured from console by vty0||',
+            ['program' => '%SYS-5-CONFIG_I', 'msg' => 'Configured from console by vty0']
+        );
+        $this->checkSyslog(
+            '1.1.1.1||local7||info||info||be||2026-07-09 11:58:25||Jul  9 2026 11:58:24.145 UTC: %SYS-5-CONFIG_I: Configured from console by vty0||',
+            ['program' => '%SYS-5-CONFIG_I', 'msg' => 'Configured from console by vty0']
+        );
 
         // ---- CatOS ----
         $this->checkSyslog(
