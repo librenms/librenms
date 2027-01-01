@@ -7,6 +7,7 @@ use App\Http\Resources\Api\V1\DeviceResource;
 use App\Http\Resources\Api\V1\FdbEntryResource;
 use App\Http\Resources\Api\V1\IsisAdjacencyResource;
 use App\Http\Resources\Api\V1\LocationResource;
+use App\Http\Resources\Api\V1\MaintenanceScheduleResource;
 use App\Http\Resources\Api\V1\PortResource;
 use Illuminate\Support\Facades\Route;
 
@@ -40,4 +41,6 @@ Route::middleware(['auth:sanctum', 'can:api.access'])->group(function (): void {
     Route::prefix('routing')->group(function (): void {
         Route::jsonApiResource('isis-adjacencies', V1\IsisAdjacencyController::class, IsisAdjacencyResource::class);
     });
+
+    Route::jsonApiResource('maintenance-schedules', V1\MaintenanceScheduleController::class, MaintenanceScheduleResource::class);
 });
