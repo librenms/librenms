@@ -5,6 +5,7 @@ declare(strict_types=1);
 return [
     'affects_availability' => 'Affects availability',
     'methods' => [
+        'eyepower' => 'EyePower PDU',
         'snmp' => 'SNMP',
         'icmp' => 'ICMP',
         'ipmi' => 'IPMI',
@@ -13,6 +14,10 @@ return [
         'unknown' => 'Unknown',
     ],
     'method_settings' => [
+        'eyepower' => [
+            'port' => 'Port',
+            'timeout' => 'Timeout',
+        ],
         'icmp' => [
             'ip_version' => 'IP Version',
         ],
