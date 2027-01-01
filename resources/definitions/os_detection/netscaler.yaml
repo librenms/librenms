@@ -7,7 +7,9 @@ over:
     - { graph: device_processor, text: 'CPU Usage' }
 mib_dir: citrix
 poller_modules:
-    netscaler-vsvr: false
+    loadbalancers: true
+discovery_modules:
+    loadbalancers: true
 discovery:
     -
         sysObjectID:

@@ -1,9 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * NetscalerSource.php
  *
- * Citrix NetScaler virtual servers
+ * Citrix NetScaler virtual servers from the loadbalancers table
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -26,93 +28,39 @@
 
 namespace App\Http\Controllers\Device\Tabs\LoadBalancer;
 
-use App\Http\Controllers\Device\Tabs\LoadBalancer\Data\LoadBalancerItem;
-use App\Models\Device;
-use App\Models\NetscalerVserver;
-use Illuminate\Support\Collection;
-use LibreNMS\Enum\Severity;
-use LibreNMS\Util\Number;
+use App\Models\Loadbalancer;
+use LibreNMS\Enum\LoadBalancerType;
 
-class NetscalerSource implements LoadBalancerSource
+class NetscalerSource extends TableLoadBalancerSource
 {
-    /** @var array<string, int>|null */
-    private ?array $counts = null;
-
-    public function __construct(private readonly Device $device)
-    {
-    }
-
-    public function counts(): array
-    {
-        return $this->counts ??= array_filter([LoadBalancerSection::VirtualServers->value => $this->device->netscalerVservers()->count()]);
-    }
-
     public function columns(LoadBalancerSection $section): array
     {
-        return $section === LoadBalancerSection::VirtualServers ? [
-            'type' => __('Type'),
-            'traffic_in' => __('Traffic In'),
-            'traffic_out' => __('Traffic Out'),
-        ] : [];
+        return $section === LoadBalancerSection::VirtualServers
+            ? ['type' => __('Type')]
+            : [];
     }
 
-    public function items(LoadBalancerSection $section): Collection
+    /**
+     * @return list<LoadBalancerType>
+     */
+    protected function types(): array
+    {
+        return [
+            LoadBalancerType::VirtualServer,
+        ];
+    }
+
+    protected function sectionFields(LoadBalancerSection $section, Loadbalancer $record): array
     {
         if ($section !== LoadBalancerSection::VirtualServers) {
-            return new Collection;
+            return [];
         }
 
-        return $this->device->netscalerVservers()
-            ->orderBy('vsvr_name')
-            ->get()
-            ->keyBy('vsvr_id')
-            ->toBase()
-            ->map(fn (NetscalerVserver $vsvr): LoadBalancerItem => new LoadBalancerItem(
-                id: $vsvr->vsvr_id,
-                name: (string) $vsvr->vsvr_name,
-                severity: match ($vsvr->vsvr_state) {
-                    'up' => Severity::Ok,
-                    'down' => Severity::Error,
-                    'busy', 'outOfService', 'transitionToOutOfService', 'transitionToOutOfServiceDown' => Severity::Warning,
-                    default => Severity::Unknown,
-                },
-                status: (string) $vsvr->vsvr_state,
-                address: $vsvr->vsvr_ip . ':' . $vsvr->vsvr_port,
-                columns: [
-                    'type' => (string) $vsvr->vsvr_type,
-                    'traffic_in' => Number::formatSi($vsvr->vsvr_bps_in * 8, 2, 0, 'bps'),
-                    'traffic_out' => Number::formatSi($vsvr->vsvr_bps_out * 8, 2, 0, 'bps'),
-                ],
-                sortValues: [
-                    'traffic_in' => $vsvr->vsvr_bps_in,
-                    'traffic_out' => $vsvr->vsvr_bps_out,
-                ],
-                details: [
-                    __('Clients') => (string) $vsvr->vsvr_clients,
-                    __('Server Connections') => (string) $vsvr->vsvr_server,
-                    __('Requests') => $vsvr->vsvr_req_rate . '/s',
-                ],
-            ));
-    }
+        $protocol = $record->extra('protocol');
 
-    public function members(LoadBalancerSection $section, LoadBalancerItem $item): Collection
-    {
-        return new Collection;
-    }
-
-    public function sectionGraphs(LoadBalancerSection $section): array
-    {
-        return [];
-    }
-
-    public function itemGraphs(LoadBalancerSection $section): array
-    {
-        return $section === LoadBalancerSection::VirtualServers ? [
-            'netscalervsvr_bits' => 'Bits',
-            'netscalervsvr_pkts' => 'Packets',
-            'netscalervsvr_conns' => 'Connections',
-            'netscalervsvr_reqs' => 'Requests',
-            'netscalervsvr_hitmiss' => 'Hit/Miss',
-        ] : [];
+        return [
+            'address' => $this->formatAddress($record->address, $record->port),
+            'columns' => $protocol !== null && $protocol !== '' ? ['type' => (string) $protocol] : [],
+        ];
     }
 }

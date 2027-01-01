@@ -21,7 +21,6 @@ poller_modules:
     ipmi: false
     ipSystemStats: false
     junose-atm-vp: false
-    netscaler-vsvr: false
     ntp: false
     ospf: false
     stp: false

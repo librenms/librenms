@@ -212,9 +212,6 @@
                 "nac": {
                     "type": "boolean"
                 },
-                "netscaler-vsvr": {
-                    "type": "boolean"
-                },
                 "netstats": {
                     "type": "boolean"
                 },

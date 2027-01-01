@@ -684,6 +684,101 @@ final class LoadbalancersTest extends DBTestCase
         $this->assertSame(3, Eventlog::where('device_id', $device->device_id)->where('type', 'loadbalancer')->count());
     }
 
+    public function testNetscalerDiscoveryAndPollingHandleFullNamesIpv6StatusesAndMetrics(): void
+    {
+        $os = $this->os('netscaler');
+        $device = $os->getDevice();
+        $module = new Loadbalancers;
+
+        $this->fakeSnmp([
+            'vsvrFullName' => [
+                'NS-ROOT-MIB::vsvrFullName.3.118.115.49' => 'long-partner-api.example.com-ssl',
+                'NS-ROOT-MIB::vsvrFullName.3.118.115.50' => 'ipv6-vs',
+                'NS-ROOT-MIB::vsvrFullName.3.118.115.51' => 'non-addressable-vs',
+            ],
+            'vsvrIpAddress' => [
+                'NS-ROOT-MIB::vsvrIpAddress.3.118.115.49' => '198.51.100.10',
+                'NS-ROOT-MIB::vsvrIp6Address.3.118.115.49' => '00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00',
+                'NS-ROOT-MIB::vsvrPort.3.118.115.49' => '443',
+                'NS-ROOT-MIB::vsvrType.3.118.115.49' => '14',
+                'NS-ROOT-MIB::vsvrState.3.118.115.49' => '7',
+                'NS-ROOT-MIB::vsvrIpAddress.3.118.115.50' => '0.0.0.0',
+                'NS-ROOT-MIB::vsvrIp6Address.3.118.115.50' => '20 01 0D B8 00 00 00 00 00 00 00 00 00 00 00 01',
+                'NS-ROOT-MIB::vsvrPort.3.118.115.50' => '0',
+                'NS-ROOT-MIB::vsvrType.3.118.115.50' => '0',
+                'NS-ROOT-MIB::vsvrState.3.118.115.50' => '4',
+                'NS-ROOT-MIB::vsvrIpAddress.3.118.115.51' => '0.0.0.0',
+                'NS-ROOT-MIB::vsvrIp6Address.3.118.115.51' => '00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00',
+                'NS-ROOT-MIB::vsvrPort.3.118.115.51' => '0',
+                'NS-ROOT-MIB::vsvrType.3.118.115.51' => '2',
+                'NS-ROOT-MIB::vsvrState.3.118.115.51' => '1',
+            ],
+        ]);
+
+        $this->assertTrue($module->shouldDiscover($os));
+        $module->discover($os);
+        $this->assertTrue($module->shouldPoll($os));
+
+        $vservers = $device->loadbalancers()->where('type', LoadBalancerType::VirtualServer)->get()->keyBy('name');
+        $this->assertCount(3, $vservers);
+
+        $ssl = $vservers['long-partner-api.example.com-ssl'];
+        $this->assertSame('198.51.100.10', $ssl->address);
+        $this->assertSame(443, $ssl->port);
+        $this->assertSame(LoadBalancerStatus::Ok, $ssl->status);
+        $this->assertNull($ssl->status_message);
+        $this->assertSame('ssl', $ssl->extra('protocol'));
+
+        $ipv6 = $vservers['ipv6-vs'];
+        $this->assertSame('2001:db8::1', $ipv6->address);
+        $this->assertNull($ipv6->port);
+        $this->assertSame(LoadBalancerStatus::Disabled, $ipv6->status);
+        $this->assertSame('Out of Service', $ipv6->status_message);
+        $this->assertSame('http', $ipv6->extra('protocol'));
+
+        $nonAddr = $vservers['non-addressable-vs'];
+        $this->assertNull($nonAddr->address);
+        $this->assertSame(LoadBalancerStatus::Error, $nonAddr->status);
+        $this->assertSame('Down', $nonAddr->status_message);
+
+        $this->fakeSnmp([
+            'vsvrState' => [
+                'NS-ROOT-MIB::vsvrState.3.118.115.49' => '3',
+                'NS-ROOT-MIB::vsvrCurClntConnections.3.118.115.49' => '25',
+                'NS-ROOT-MIB::vsvrTotalClients.3.118.115.49' => '110',
+                'NS-ROOT-MIB::vsvrTotalPktsRecvd.3.118.115.49' => '300',
+                'NS-ROOT-MIB::vsvrTotalPktsSent.3.118.115.49' => '450',
+                'NS-ROOT-MIB::vsvrTotalRequestBytes.3.118.115.49' => '50000',
+                'NS-ROOT-MIB::vsvrTotalResponseBytes.3.118.115.49' => '200000',
+            ],
+        ]);
+
+        $writes = [];
+        $module->poll($os, $this->collectWrites($writes));
+
+        $ssl->refresh();
+        $this->assertSame(LoadBalancerStatus::Warning, $ssl->status);
+        $this->assertSame('Busy', $ssl->status_message);
+        $this->assertSame('ssl', $ssl->extra('protocol'));
+
+        $this->assertCount(1, $writes);
+        $this->assertSame('loadbalancer', $writes[0]['measurement']);
+        $this->assertSame([
+            'pktsin' => '300',
+            'pktsout' => '450',
+            'bytesin' => '50000',
+            'bytesout' => '200000',
+            'totconns' => '110',
+            'curconns' => '25',
+        ], $writes[0]['fields']);
+
+        $event = Eventlog::where('device_id', $device->device_id)
+            ->where('type', 'loadbalancer')
+            ->sole();
+        $this->assertSame("Virtual Server 'long-partner-api.example.com-ssl' is now: Busy", $event->message);
+        $this->assertSame(Severity::Warning, $event->severity);
+    }
+
     private function os(string $osName): OS
     {
         $backend = Mockery::mock(SnmpBackendInterface::class);

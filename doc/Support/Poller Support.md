@@ -73,7 +73,6 @@ the web interface at Device -> Edit -> Modules.
     lnms config:set poller_modules.cisco-cbqos false
     lnms config:set poller_modules.cisco-otv false
     lnms config:set poller_modules.cisco-vpdn false
-    lnms config:set poller_modules.netscaler-vsvr false
     lnms config:set poller_modules.aruba-controller false
     lnms config:set poller_modules.entity-physical true
     lnms config:set poller_modules.entity-state false
@@ -170,8 +169,6 @@ ports that the configuration options ignore.
 `mac-accounting`: MAC address account support.
 
 `vpn-tunnels`: status and traffic of discovered VPN tunnels.
-
-`netscaler-vsvr`: Netscaler support.
 
 `aruba-controller`: Aruba wireless controller support.
 
