@@ -98,6 +98,22 @@ final class PollingMethodProbeTest extends TestCase
         $this->assertNull($result->errorMessage());
     }
 
+    public function testSnmpProbeUsesTheConfiguredContext(): void
+    {
+        $device = new Device(['hostname' => 'snmp.test.local']);
+        $config = SnmpConfig::make(['context' => 'MFP'] + (new SnmpPollingMethod)->defaults(), new SnmpCommunitySecretData(community: 'custom-community'));
+
+        $backend = Mockery::mock(SnmpBackendInterface::class);
+        $backend->shouldReceive('get')
+            ->with('snmp.test.local', ['SNMPv2-MIB::sysObjectID.0'], $config, Mockery::on(fn (SnmpQueryOptions $options): bool => $options->context === 'MFP'))
+            ->once()
+            ->andReturn(new RawSnmpResponse('SNMPv2-MIB::sysObjectID.0 = OID: SNMPv2-SMI::enterprises.1129.2.3.45.1', '', 0));
+
+        $result = new SnmpPollingMethod($backend)->probe($device, $config);
+
+        $this->assertTrue($result->isSuccess());
+    }
+
     public function testSnmpProbeFailureHasErrorMessage(): void
     {
         $backend = Mockery::mock(SnmpBackendInterface::class);
