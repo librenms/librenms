@@ -381,13 +381,35 @@ readonly class AlertRules
             }
         }
 
+        $details = ['rule' => $rows, 'contacts' => AlertUtil::getContacts($rows)];
+
+        // Keep the pending operation timer when a fault-set change creates a new log row.
+        if ($rule->alert_operation_id !== null) {
+            foreach (AlertLog::query()
+                ->where('rule_id', $rule->id)
+                ->where('device_id', $this->device->device_id)
+                ->orderByDesc('id')
+                ->cursor() as $log) {
+                $logDetails = is_array($log->details) ? $log->details : [];
+                if (! empty($logDetails['op_sent'])) {
+                    break;
+                }
+
+                $operationDetails = array_intersect_key($logDetails, array_flip(['op_anchor', 'op_seg', 'op_missed']));
+                if ($operationDetails !== []) {
+                    $details = array_merge($details, $operationDetails);
+                    break;
+                }
+            }
+        }
+
         AlertLog::create([
             'rule_id' => $rule->id,
             'device_id' => $this->device->device_id,
             'fault_id' => null,
             'state' => $state,
             'time_logged' => Carbon::now(),
-            'details' => ['rule' => $rows, 'contacts' => AlertUtil::getContacts($rows)],
+            'details' => $details,
         ]);
     }
 }

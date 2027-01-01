@@ -1377,6 +1377,52 @@ final class AlertOperationRunAlertsTest extends TestCase
         $this->assertCount(0, $captured, 'The start delay still applies when no step was missed during the window');
     }
 
+    public function testInitialOperationDelaySurvivesFaultSetChanges(): void
+    {
+        $context = $this->makeActiveAlert([
+            ['type' => 'api', 'start' => 1200, 'dur' => 3600],
+        ], seedAlert: false);
+        $context['rule']->update([
+            'query' => 'SELECT * FROM processors WHERE device_id = ? AND processor_usage >= 90',
+        ]);
+
+        Processor::factory()->for($context['device'])->create([
+            'processor_index' => '1',
+            'processor_type' => 'hr',
+            'processor_usage' => 95,
+        ]);
+        $recover = Processor::factory()->for($context['device'])->create([
+            'processor_index' => '2',
+            'processor_type' => 'hr',
+            'processor_usage' => 96,
+        ]);
+
+        $alertRules = new AlertRules($context['device']);
+        $alertRules->run();
+
+        $this->assertCount(0, $this->runAlertsCapturing(), 'The initial delay has not elapsed');
+
+        $anchor = time() - 1300;
+        $log = AlertLog::query()->where('rule_id', $context['rule']->id)->orderByDesc('id')->firstOrFail();
+        $details = $log->details;
+        $details['op_anchor'] = $anchor;
+        $log->details = $details;
+        $log->save();
+
+        $recover->processor_usage = 10;
+        $recover->save();
+        $alertRules->run();
+
+        $better = AlertLog::query()->where('rule_id', $context['rule']->id)->orderByDesc('id')->firstOrFail();
+        $this->assertNull($better->fault_id);
+        $this->assertDatabaseHas('alert_log', ['id' => $better->id, 'state' => AlertState::BETTER]);
+        $this->assertSame($anchor, $better->details['op_anchor'] ?? null, 'The pending initial notification anchor must survive a BETTER transition');
+
+        $captured = $this->runAlertsCapturing();
+        $this->assertCount(1, $captured, 'The initial notification becomes due at the original anchor, not a reset one');
+        $this->assertSame(['api'], array_map(static fn (array $t): mixed => $t['transport_type'], $captured[0]));
+    }
+
     public function testGroupedRuleSendsRecoveryWhenFaultRecoversBeforeDispatcherReachesAlert(): void
     {
         $context = $this->makeActiveAlert([
