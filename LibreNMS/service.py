@@ -397,19 +397,6 @@ class ServiceConfig(DBConfig):
         logger.error("Could not parse group string, defaulting to 0")
         return [0]
 
-    @staticmethod
-    def read_secret_file(path):
-        """
-        Read a secret from a file, stripping whitespace and newlines.
-        Returns None if the file does not exist or cannot be read.
-        """
-        try:
-            with open(path, "r") as f:
-                return f.read()
-        except OSError:
-            logger.warning(f"Could not read secret file {path}")
-            return None
-
 
 class Service:
     config = ServiceConfig()
