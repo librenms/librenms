@@ -405,7 +405,7 @@ class ServiceConfig(DBConfig):
         """
         try:
             with open(path, "r") as f:
-                return f.read().strip()
+                return f.read()
         except OSError:
             logger.warning(f"Could not read secret file {path}")
             return None
