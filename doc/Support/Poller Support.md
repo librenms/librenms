@@ -70,8 +70,6 @@ the web interface at Device -> Edit -> Modules.
     lnms config:set poller_modules.slas false
     lnms config:set poller_modules.mac-accounting true
     lnms config:set poller_modules.vpn-tunnels true
-    lnms config:set poller_modules.cisco-ace-loadbalancer false
-    lnms config:set poller_modules.cisco-ace-serverfarms false
     lnms config:set poller_modules.cisco-cbqos false
     lnms config:set poller_modules.cisco-otv false
     lnms config:set poller_modules.cisco-vpdn false
@@ -172,10 +170,6 @@ ports that the configuration options ignore.
 `mac-accounting`: MAC address account support.
 
 `vpn-tunnels`: status and traffic of discovered VPN tunnels.
-
-`cisco-ace-loadbalancer`: Cisco ACE support.
-
-`cisco-ace-serverfarms`: Cisco ACE support.
 
 `netscaler-vsvr`: Netscaler support.
 

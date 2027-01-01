@@ -1313,12 +1313,6 @@ return [
             'vpn-tunnels' => [
                 'description' => 'VPN გვირაბები',
             ],
-            'cisco-ace-loadbalancer' => [
-                'description' => 'Cisco ACE დატვირთვის განმანაწილებელი',
-            ],
-            'cisco-ace-serverfarms' => [
-                'description' => 'Cisco ACE-ის სერვერული ფერმები',
-            ],
             'cisco-otv' => [
                 'description' => 'Cisco OTV',
             ],

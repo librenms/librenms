@@ -1780,12 +1780,6 @@ return [
             'mac-accounting' => [
                 'description' => 'Cisco MAC Accounting',
             ],
-            'cisco-ace-loadbalancer' => [
-                'description' => 'Cisco ACE Loadbalancer',
-            ],
-            'cisco-ace-serverfarms' => [
-                'description' => 'Cisco ACE Serverfarms',
-            ],
             'cisco-otv' => [
                 'description' => 'Cisco OTV',
             ],

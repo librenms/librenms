@@ -1,9 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 /**
  * CiscoAceSource.php
  *
- * Cisco ACE virtual servers (class maps) and server farms
+ * Cisco ACE load balancer objects from the loadbalancers table
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -26,89 +28,105 @@
 
 namespace App\Http\Controllers\Device\Tabs\LoadBalancer;
 
-use App\Http\Controllers\Device\Tabs\LoadBalancer\Data\LoadBalancerItem;
-use App\Models\Device;
-use App\Models\LoadbalancerRserver;
-use App\Models\LoadbalancerVserver;
-use Illuminate\Support\Collection;
-use LibreNMS\Enum\Severity;
+use App\Models\Loadbalancer;
+use LibreNMS\Enum\LoadBalancerType;
 
-class CiscoAceSource implements LoadBalancerSource
+class CiscoAceSource extends TableLoadBalancerSource
 {
-    /** @var array<string, int>|null */
-    private ?array $counts = null;
+    private const array CONNECTION_SECTION_GRAPHS = [
+        'device_loadbalancer_currconns' => 'Current Connections',
+        'device_loadbalancer_conns' => 'Connections',
+    ];
 
-    public function __construct(private readonly Device $device)
-    {
-    }
-
-    public function counts(): array
-    {
-        return $this->counts ??= array_filter([
-            LoadBalancerSection::VirtualServers->value => $this->device->vServers()->count(),
-            LoadBalancerSection::Pools->value => $this->device->rServers()->count(),
-        ]);
-    }
+    private const array CONNECTION_ITEM_GRAPHS = [
+        'loadbalancer_currconns' => 'Current Connections',
+        'loadbalancer_conns' => 'Connections',
+    ];
 
     public function columns(LoadBalancerSection $section): array
     {
-        return [];
-    }
-
-    public function items(LoadBalancerSection $section): Collection
-    {
         return match ($section) {
-            LoadBalancerSection::VirtualServers => $this->device->vServers()
-                ->orderBy('classmap')
-                ->get()
-                ->keyBy('classmap_id')
-                ->toBase()
-                ->map(fn (LoadbalancerVserver $vserver): LoadBalancerItem => new LoadBalancerItem(
-                    id: $vserver->classmap_id,
-                    name: (string) $vserver->classmap,
-                    severity: $vserver->serverstate == 'inService' ? Severity::Ok : Severity::Error,
-                    status: (string) $vserver->serverstate,
-                )),
-            // one row for each server farm, with the state of its real servers
-            LoadBalancerSection::Pools => $this->device->rServers()
-                ->orderBy('farm_id')
-                ->get()
-                ->keyBy('rserver_id')
-                ->toBase()
-                ->map(fn (LoadbalancerRserver $farm): LoadBalancerItem => new LoadBalancerItem(
-                    id: $farm->rserver_id,
-                    name: (string) $farm->farm_id,
-                    severity: $farm->StateDescr == 'Server is now operational' ? Severity::Ok : Severity::Error,
-                    status: (string) $farm->StateDescr,
-                )),
-            default => new Collection,
+            LoadBalancerSection::VirtualServers => ['policy_map' => __('Policy Map')],
+            LoadBalancerSection::Pools => ['predictor' => __('Predictor')],
+            LoadBalancerSection::PoolMembers,
+            LoadBalancerSection::RealServers => ['weight' => __('Weight')],
+            default => [],
         };
-    }
-
-    public function members(LoadBalancerSection $section, LoadBalancerItem $item): Collection
-    {
-        return new Collection;
     }
 
     public function sectionGraphs(LoadBalancerSection $section): array
     {
-        return [];
+        return match ($section) {
+            LoadBalancerSection::VirtualServers => parent::sectionGraphs($section),
+            LoadBalancerSection::RealServers => self::CONNECTION_SECTION_GRAPHS,
+            default => [],
+        };
     }
 
     public function itemGraphs(LoadBalancerSection $section): array
     {
         return match ($section) {
+            LoadBalancerSection::VirtualServers => parent::itemGraphs($section),
+            LoadBalancerSection::Pools,
+            LoadBalancerSection::PoolMembers,
+            LoadBalancerSection::RealServers => self::CONNECTION_ITEM_GRAPHS,
+            default => [],
+        };
+    }
+
+    /**
+     * @return list<LoadBalancerType>
+     */
+    protected function types(): array
+    {
+        return [
+            LoadBalancerType::VirtualServer,
+            LoadBalancerType::Pool,
+            LoadBalancerType::PoolMember,
+            LoadBalancerType::RealServer,
+        ];
+    }
+
+    protected function sectionFields(LoadBalancerSection $section, Loadbalancer $record): array
+    {
+        return match ($section) {
             LoadBalancerSection::VirtualServers => [
-                'vserver_bits' => 'Bits',
-                'vserver_pkts' => 'Packets',
-                'vserver_conns' => 'Connections',
+                'address' => $this->formatAddress($record->address, $record->port),
+                'columns' => $this->optionalFields(['policy_map' => $record->extra('policy_map')]),
             ],
             LoadBalancerSection::Pools => [
-                'rserver_curr' => 'Current Connections',
-                'rserver_failed' => 'Failed Connections',
-                'rserver_total' => 'Total Connections',
+                'columns' => $this->optionalFields(['predictor' => $record->extra('predictor')]),
+                'details' => $this->optionalFields([__('Description') => $record->extra('description')]),
+            ],
+            LoadBalancerSection::PoolMembers => [
+                'address' => $this->formatAddress($record->address, $record->port),
+                'pool' => $record->pool,
+                'poolId' => $this->poolIds()[$record->pool ?? ''] ?? null,
+                'columns' => $this->optionalFields(['weight' => $record->extra('weight')]),
+                'details' => $this->optionalFields([__('Description') => $record->extra('description')]),
+            ],
+            LoadBalancerSection::RealServers => [
+                'address' => $record->address,
+                'columns' => $this->optionalFields(['weight' => $record->extra('weight')]),
+                'details' => $this->optionalFields([__('Description') => $record->extra('description')]),
             ],
             default => [],
         };
+    }
+
+    /**
+     * @param  array<string, mixed>  $values
+     * @return array<string, string>
+     */
+    private function optionalFields(array $values): array
+    {
+        $fields = [];
+        foreach ($values as $key => $value) {
+            if ($value !== null && $value !== '') {
+                $fields[$key] = (string) $value;
+            }
+        }
+
+        return $fields;
     }
 }

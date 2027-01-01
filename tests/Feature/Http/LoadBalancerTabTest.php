@@ -6,8 +6,6 @@ namespace LibreNMS\Tests\Feature\Http;
 
 use App\Models\Device;
 use App\Models\Loadbalancer;
-use App\Models\LoadbalancerRserver;
-use App\Models\LoadbalancerVserver;
 use App\Models\NetscalerVserver;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
@@ -277,20 +275,20 @@ final class LoadBalancerTabTest extends TestCase
     public function testUnknownSectionAndItemFallBack(): void
     {
         $device = Device::factory()->create(['os' => 'acsw']);
-        LoadbalancerVserver::unguarded(fn () => LoadbalancerVserver::create(['device_id' => $device->device_id, 'classmap_id' => 7, 'classmap' => 'vip-1', 'serverstate' => 'inService']));
+        $vs = $this->createLoadbalancer($device, LoadBalancerType::VirtualServer, 'vip-1');
 
         $this->actingAs($this->admin())
-            ->get(route('device.loadbalancer', ['device' => $device, 'type' => 'certificates', 'id' => 999]))
+            ->get(route('device.loadbalancer', ['device' => $device, 'type' => 'certificates', 'id' => 999999]))
             ->assertOk()
             ->assertSee('vip-1')
-            ->assertSee('graph=vserver_bits', false);
+            ->assertSee('graph=loadbalancer_bits', false);
 
         $this->actingAs($this->admin())
-            ->get(route('device.loadbalancer', ['device' => $device, 'type' => 'virtual-servers', 'id' => 7]))
+            ->get(route('device.loadbalancer', ['device' => $device, 'type' => 'virtual-servers', 'id' => $vs->id]))
             ->assertOk()
             ->assertSee('vip-1')
-            ->assertSee('type=vserver_bits', false)
-            ->assertDontSee('graph=vserver_bits', false);
+            ->assertSee('type=loadbalancer_bits', false)
+            ->assertDontSee('graph=loadbalancer_bits', false);
     }
 
     public function testUserWithoutAccessIsForbidden(): void
@@ -306,8 +304,8 @@ final class LoadBalancerTabTest extends TestCase
     public function testOptionsComeFromTheQueryString(): void
     {
         $device = Device::factory()->create(['os' => 'acsw']);
-        LoadbalancerVserver::unguarded(fn () => LoadbalancerVserver::create(['device_id' => $device->device_id, 'classmap_id' => 7, 'classmap' => 'vip-1', 'serverstate' => 'inService']));
-        LoadbalancerRserver::unguarded(fn () => LoadbalancerRserver::create(['device_id' => $device->device_id, 'farm_id' => 'farm-1', 'StateDescr' => 'Server is now operational']));
+        $this->createLoadbalancer($device, LoadBalancerType::VirtualServer, 'vip-1');
+        $this->createLoadbalancer($device, LoadBalancerType::Pool, 'farm-1');
 
         // legacy /key=value path segments redirect to the query string
         $this->actingAs($this->admin())
@@ -326,28 +324,70 @@ final class LoadBalancerTabTest extends TestCase
             ->assertSessionHasErrors(['id', 'order']);
     }
 
-    public function testCiscoAceVirtualServersAndPools(): void
+    public function testCiscoAceSectionsAndGraphs(): void
     {
         $device = Device::factory()->create(['os' => 'acsw']);
-        LoadbalancerVserver::unguarded(fn () => LoadbalancerVserver::create(['device_id' => $device->device_id, 'classmap_id' => 7, 'classmap' => 'vip <a>', 'serverstate' => 'inService']));
-        LoadbalancerRserver::unguarded(fn () => LoadbalancerRserver::create(['device_id' => $device->device_id, 'farm_id' => 'farm-1', 'StateDescr' => 'Server is down']));
+        $vs = $this->createLoadbalancer($device, LoadBalancerType::VirtualServer, 'vip <a>', [
+            'address' => '10.0.0.10',
+            'port' => 443,
+            'extra' => ['policy_map' => 'policy-prod'],
+        ]);
+        $pool = $this->createLoadbalancer($device, LoadBalancerType::Pool, 'farm-1', [
+            'status' => LoadBalancerStatus::Error,
+            'status_message' => 'Server Farm is Inactive',
+            'extra' => ['predictor' => 'Least Connections', 'description' => 'Web tier'],
+        ]);
+        $this->createLoadbalancer($device, LoadBalancerType::PoolMember, 'web1', [
+            'address' => '10.1.0.1',
+            'port' => 8080,
+            'pool' => 'farm-1',
+            'status' => LoadBalancerStatus::Error,
+            'status_message' => 'Health probe failed',
+            'extra' => ['weight' => 8],
+        ]);
+        $this->createLoadbalancer($device, LoadBalancerType::RealServer, 'web1', [
+            'address' => '10.1.0.1',
+            'extra' => ['weight' => 10, 'description' => 'Primary node'],
+        ]);
 
         $this->actingAs($this->admin())
-            ->get(route('device.loadbalancer', ['device' => $device, 'graph' => 'vserver_conns']))
+            ->get(route('device.loadbalancer', ['device' => $device, 'graph' => 'loadbalancer_conns']))
             ->assertOk()
-            ->assertSeeInOrder(['Virtual Servers (1)', 'Pools (1)'])
+            ->assertSeeInOrder(['Virtual Servers (1)', 'Pools (1)', 'Pool Members (1)', 'Real Servers (1)'])
             ->assertSee('vip &lt;a&gt;', false)
-            ->assertSee('type=vserver_conns', false)
-            ->assertSee('id=7', false);
+            ->assertSee('10.0.0.10:443')
+            ->assertSee('policy-prod')
+            ->assertSee('type=loadbalancer_conns', false)
+            ->assertSee('type=device_loadbalancer_bits', false)
+            ->assertSee('id=' . $vs->id, false);
 
         $response = $this->actingAs($this->admin())
             ->get(route('device.loadbalancer', ['device' => $device, 'type' => 'pools']))
             ->assertOk()
             ->assertSee('farm-1')
-            ->assertSee('graph=rserver_curr', false)
-            ->assertDontSee('type=rserver_', false);
+            ->assertSee('Least Connections')
+            ->assertSee('graph=loadbalancer_currconns', false)
+            ->assertDontSee('graph=loadbalancer_bits', false);
 
-        $this->assertLabel('label-danger', 'Server is down', (string) $response->getContent());
+        $this->assertLabel('label-danger', 'Server Farm is Inactive', (string) $response->getContent());
+
+        $this->actingAs($this->admin())
+            ->get(route('device.loadbalancer', ['device' => $device, 'type' => 'pools', 'id' => $pool->id]))
+            ->assertOk()
+            ->assertSee('Web tier')
+            ->assertSee('Pool Members (1)')
+            ->assertSee('web1')
+            ->assertSee('10.1.0.1:8080')
+            ->assertSee('type=loadbalancer_currconns', false)
+            ->assertDontSee('type=loadbalancer_bits', false);
+
+        $this->actingAs($this->admin())
+            ->get(route('device.loadbalancer', ['device' => $device, 'type' => 'real-servers']))
+            ->assertOk()
+            ->assertSee('web1')
+            ->assertSee('10.1.0.1')
+            ->assertSee('type=device_loadbalancer_currconns', false)
+            ->assertDontSee('type=device_loadbalancer_bits', false);
     }
 
     public function testAcosSectionsListSlbObjects(): void

@@ -200,7 +200,6 @@ class DeviceObserver
         $device->processors()->delete();
         $device->pseudowires()->delete();
         $device->routes()->delete();
-        $device->rServers()->delete();
         $device->sensors()->delete();  // delete sensor state indexes first?
         $device->services()->delete();
         \DB::table('service_templates_device')->where('device_id', $device->device_id)->delete();
@@ -212,7 +211,6 @@ class DeviceObserver
         $device->vminfo()->delete();
         $device->vpnTunnels()->forceDelete();
         $device->vrfs()->delete();
-        $device->vServers()->delete();
         $device->wirelessSensors()->delete();
 
         $device->ports()

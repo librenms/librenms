@@ -137,12 +137,6 @@
                 "bgp-peers": {
                     "type": "boolean"
                 },
-                "cisco-ace-loadbalancer": {
-                    "type": "boolean"
-                },
-                "cisco-ace-serverfarms": {
-                    "type": "boolean"
-                },
                 "cisco-cef": {
                     "type": "boolean"
                 },
