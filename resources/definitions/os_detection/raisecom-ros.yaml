@@ -7,7 +7,7 @@ oids:
   unordered:
     # Tell LibreNMS to call snmpwalk with the -Cc flag for these entries
     - ifEntry
-    - ifXEntry
+    - IF-MIB::ifXEntry
     - ifDescr
     - ifAdminStatus
     - ifOperStatus
