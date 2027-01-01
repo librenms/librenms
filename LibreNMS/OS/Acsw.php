@@ -616,8 +616,8 @@ class Acsw extends Cisco implements LoadBalancerDiscovery, LoadBalancerPolling
 
         return [
             'entity' => $entity,
-            'farm' => pack('C*', ...array_map('intval', array_slice($parts, 2, $farmLen))),
-            'rserver' => pack('C*', ...array_map('intval', array_slice($parts, $rserverLenOffset + 1, $rserverLen))),
+            'farm' => pack('C*', ...array_map(intval(...), array_slice($parts, 2, $farmLen))),
+            'rserver' => pack('C*', ...array_map(intval(...), array_slice($parts, $rserverLenOffset + 1, $rserverLen))),
             'port' => (int) $parts[$portOffset],
         ];
     }
