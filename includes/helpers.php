@@ -65,23 +65,24 @@ if (! function_exists('toast')) {
     }
 }
 
-if (! function_exists('read_from_file_or_env')) {
+if (! function_exists('maybe_read_from_file')) {
     /**
-     * Read a value from a file or environment variable.
+     * Reads a value from a file when $filePath is specified, or returns $defaultValue.
      *
      * @param string $filePath The path to the file containing the value.
-     * @param string $envName The name of the environment variable.
-     * @param string $defaultValue The default value to use if neither the file nor the environment variable is set.
+     * @param string $defaultValue The value to use when a $filePath was not specified, the file doesn't exist or it is not readable.
+     * @return string The value read from the file if it could be read or the default value.
      */
-    function read_from_file_or_env(string $filePath, string $envName, string $defaultValue = ''): string
+    function maybe_read_from_file(string $filePath, string $defaultValue): string
     {
         if ($filePath !== '') {
-            // If file was requested, it must exist and be readable, do not fall back to env.
+            // If file was requested, it must exist and be readable, do not fall back to default.
             if (! file_exists($filePath)) {
                 // Do not use Log::* because this function is used during bootstrap and Log may not be available yet.
                 error_log("File $filePath does not exist.\n", 4);
                 return '';
             }
+
             if (! is_readable($filePath)) {
                 error_log("File $filePath is not readable.\n", 4);
                 return '';
@@ -90,6 +91,6 @@ if (! function_exists('read_from_file_or_env')) {
             return (string) file_get_contents($filePath);
         }
 
-        return (string) env($envName, $defaultValue);
+        return $defaultValue;
     }
 }

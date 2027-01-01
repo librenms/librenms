@@ -279,9 +279,7 @@ class ServiceConfig(DBConfig):
         self.db_pass = (
             ServiceConfig.read_secret_file(file)
             if file is not None
-            else os.getenv(
-                "DB_PASSWORD", config.get("db_pass", ServiceConfig.db_pass)
-            )
+            else os.getenv("DB_PASSWORD", config.get("db_pass", ServiceConfig.db_pass))
         )
         self.db_port = int(
             os.getenv("DB_PORT", config.get("db_port", ServiceConfig.db_port))
