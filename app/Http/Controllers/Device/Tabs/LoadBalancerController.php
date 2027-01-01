@@ -399,7 +399,11 @@ class LoadBalancerController extends Controller implements DeviceTab
             return null;
         }
 
-        return $port !== null ? "$address:$port" : $address;
+        if ($port === null) {
+            return $address;
+        }
+
+        return str_contains($address, ':') ? "[$address]:$port" : "$address:$port";
     }
 
     /**
