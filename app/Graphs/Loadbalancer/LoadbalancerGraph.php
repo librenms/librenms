@@ -82,7 +82,7 @@ abstract class LoadbalancerGraph extends AbstractSeriesGraph
      */
     protected function poolMembers(Loadbalancer $pool): Collection
     {
-        if ($this->members !== null) {
+        if ($this->members instanceof Collection) {
             return $this->members;
         }
 
