@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\ApiClients\Oxidized;
 use App\Models\Device;
+use App\Models\UserPref;
 use Carbon\Exceptions\InvalidFormatException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
@@ -22,6 +23,7 @@ class OxidizedController extends Controller
             ->keyBy('hostname');
 
         return view('oxidized', [
+            'perPage' => UserPref::getPref($request->user(), 'oxidized_nodes_per_page') ?? 50,
             'reachable' => $nodeData !== null && $oxidized->lastError() === null,
             'nodes' => $nodes
                 ->filter(fn (array $node) => $devices->has($node['name'] ?? ''))
