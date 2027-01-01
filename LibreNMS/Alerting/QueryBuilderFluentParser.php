@@ -112,6 +112,9 @@ class QueryBuilderFluentParser extends QueryBuilderParser
                 }
                 Log::error('Could not parse in values, use comma or space delimiters');
                 break;
+            case 'ip_in_prefix':
+            case 'ip_not_in_prefix':
+                return $query->whereRaw($this->ipInPrefix($field, $value, $op == 'ip_not_in_prefix', $query->getGrammar()->wrap($field)), [], $condition);
             default:
                 Log::error('Unhandled QueryBuilderFluentParser operation: ' . $op);
         }
