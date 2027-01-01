@@ -7,9 +7,9 @@ namespace LibreNMS\Tests\Feature\Validations;
 use App\Facades\LibrenmsConfig;
 use App\Models\Notification;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
-use Illuminate\Support\Facades\File;
 use LibreNMS\Authentication\LegacyAuth;
 use LibreNMS\Tests\DBTestCase;
+use LibreNMS\Util\DynamicConfig;
 use LibreNMS\Validations\Configuration\CheckAuthLevels;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -17,19 +17,8 @@ final class AuthLevelsTest extends DBTestCase
 {
     use DatabaseTransactions;
 
-    private string $tempDir;
-
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $this->tempDir = sys_get_temp_dir() . '/librenms_auth_levels_' . bin2hex(random_bytes(4));
-        mkdir($this->tempDir);
-    }
-
     protected function tearDown(): void
     {
-        File::deleteDirectory($this->tempDir);
         LibrenmsConfig::invalidateCache();
         LegacyAuth::reset();
 
@@ -101,8 +90,7 @@ final class AuthLevelsTest extends DBTestCase
 
     public function testNewSettingInConfigPhpIsFixedByHand(): void
     {
-        file_put_contents("$this->tempDir/config.php", "<?php\n\$config['radius']['default_roles'] = [];\n");
-        LibrenmsConfig::set('install_dir', $this->tempDir);
+        $this->setInConfigPhp('radius.default_roles');
         LibrenmsConfig::set('auth_mechanism', 'radius');
         LibrenmsConfig::set('radius.default_level', 10);
 
@@ -142,8 +130,7 @@ final class AuthLevelsTest extends DBTestCase
 
     public function testConfigPhpIsFixedByHand(): void
     {
-        file_put_contents("$this->tempDir/config.php", "<?php\n\$config['auth_ad_groups']['Bob\'s team']['level'] = 10;\n");
-        LibrenmsConfig::set('install_dir', $this->tempDir);
+        $this->setInConfigPhp('auth_ad_groups');
         LibrenmsConfig::set('auth_mechanism', 'active_directory');
         LibrenmsConfig::set('auth_ad_groups', ["Bob's team" => ['level' => 10]]);
 
@@ -192,6 +179,13 @@ final class AuthLevelsTest extends DBTestCase
         new CheckAuthLevels()->fix();
         CheckAuthLevels::notify();
         $this->assertSame(0, $notifications->count());
+    }
+
+    private function setInConfigPhp(string $setting): void
+    {
+        $definitions = new DynamicConfig;
+        $definitions->get($setting)->overridden = true;
+        $this->app->instance(DynamicConfig::class, $definitions);
     }
 
     /**

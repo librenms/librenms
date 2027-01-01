@@ -199,7 +199,7 @@ class SSOAuthorizer extends MysqlAuthorizer
     private function rolesFromAttribute(): array
     {
         $roles = explode(LibrenmsConfig::get('sso.group_delimiter') ?: ';', $this->authSSOGetAttr(LibrenmsConfig::get('sso.roles_attr')) ?? '');
-        $roles = array_values(array_filter(array_map(trim(...), $roles), fn (string $role): bool => $role !== ''));
+        $roles = array_filter(array_map(trim(...), $roles), fn (string $role): bool => $role !== '');
 
         if ($roles === []) {
             throw new AuthenticationException("role assignment by attribute requested, but httpd is not setting the 'sso.roles_attr' attribute");
@@ -224,10 +224,10 @@ class SSOAuthorizer extends MysqlAuthorizer
 
         $roles = LibrenmsConfig::get('sso.static_roles')
             ?? Arr::wrap(LegacyAuthLevel::tryFrom((int) LibrenmsConfig::get('sso.static_level'))?->getName());
-        $group_role_map = LibrenmsConfig::get('sso.group_role_map');
+        $map = LibrenmsConfig::get('sso.group_role_map');
 
         foreach ($this->getGroups() as $group) {
-            $roles = array_merge($roles, $group_role_map[$group]['roles'] ?? []);
+            array_push($roles, ...$map[$group]['roles'] ?? []);
         }
 
         return array_values(array_unique($roles));
@@ -263,20 +263,9 @@ class SSOAuthorizer extends MysqlAuthorizer
     {
         // Parse a delimited group list
         $groups = explode(LibrenmsConfig::get('sso.group_delimiter', ';'), $this->authSSOGetAttr(LibrenmsConfig::get('sso.group_attr')) ?? '');
-
-        $valid_groups = [];
+        $filter = LibrenmsConfig::get('sso.group_filter');
 
         // Only consider groups that match the filter expression - this is an optimisation for sites with thousands of groups
-        if (LibrenmsConfig::get('sso.group_filter')) {
-            foreach ($groups as $group) {
-                if (preg_match(LibrenmsConfig::get('sso.group_filter'), $group)) {
-                    $valid_groups[] = $group;
-                }
-            }
-
-            $groups = $valid_groups;
-        }
-
-        return $groups;
+        return $filter ? array_filter($groups, fn (string $group): bool => (bool) preg_match($filter, $group)) : $groups;
     }
 }

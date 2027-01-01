@@ -3,14 +3,12 @@
 namespace LibreNMS\Validations\Configuration;
 
 use App\Facades\LibrenmsConfig;
-use Illuminate\Support\Arr;
 use LibreNMS\Enum\LegacyAuthLevel;
 use LibreNMS\Interfaces\Validation;
 use LibreNMS\Interfaces\ValidationFixer;
 use LibreNMS\Util\DynamicConfig;
 use LibreNMS\Util\Notifications;
 use LibreNMS\ValidationResult;
-use Throwable;
 
 /**
  * Find auth settings with a level (1, 5, 10) that still sets the role of users
@@ -19,8 +17,7 @@ use Throwable;
  */
 class CheckAuthLevels implements Validation, ValidationFixer
 {
-    /** @var array<string, mixed>|null settings from config.php */
-    private ?array $configPhp = null;
+    private ?DynamicConfig $definitions = null;
 
     /**
      * @inheritDoc
@@ -34,18 +31,17 @@ class CheckAuthLevels implements Validation, ValidationFixer
         }
 
         $levels = $this->levels();
-        $database = array_filter($levels, fn (array $level): bool => ! $this->inConfigPhp($level['old'], $level['new']));
-        $configPhp = array_filter($levels, fn (array $level): bool => $this->inConfigPhp($level['old'], $level['new']));
+        [$configPhp, $database] = collect($levels)->partition(fn (array $level): bool => $this->inConfigPhp($level['old'], $level['new']));
         $settings = array_column($levels, 'old');
         $fixes = [];
 
-        foreach ($this->newSettings($database) as $setting => $value) {
+        foreach ($this->newSettings($database->all()) as $setting => $value) {
             // groups with an unknown level have no roles, which does not pass the checks
-            $options = app(DynamicConfig::class)->get($setting)->checkValue($value) ? '' : '--ignore-checks ';
+            $options = $this->definitions()->get($setting)->checkValue($value) ? '' : '--ignore-checks ';
             $fixes[] = "lnms config:set $options$setting " . escapeshellarg((string) json_encode($value, JSON_UNESCAPED_SLASHES));
         }
 
-        if ($configPhp !== []) {
+        if ($configPhp->isNotEmpty()) {
             $fixes[] = $this->trans('fix_config_php');
             foreach ($configPhp as $level) {
                 $fixes[] = '  ' . $this->configPhpLine($level);
@@ -60,7 +56,7 @@ class CheckAuthLevels implements Validation, ValidationFixer
         return ValidationResult::warn($this->trans('warn'))
             ->setFix($fixes)
             ->setList($this->trans('list'), array_values(array_unique($settings)))
-            ->setFixer(self::class, $database !== [] && $configPhp === []);
+            ->setFixer(self::class, $database->isNotEmpty() && $configPhp->isEmpty());
     }
 
     /**
@@ -183,7 +179,8 @@ class CheckAuthLevels implements Validation, ValidationFixer
 
     private function usesSsoLevelMap(): bool
     {
-        return LibrenmsConfig::get('sso.group_strategy') === 'map'
+        return LibrenmsConfig::get('auth_mechanism') === 'sso'
+            && LibrenmsConfig::get('sso.group_strategy') === 'map'
             && LibrenmsConfig::get('sso.group_role_map') === null
             && is_array(LibrenmsConfig::get('sso.group_level_map'))
             && LibrenmsConfig::get('sso.group_level_map') !== [];
@@ -197,7 +194,7 @@ class CheckAuthLevels implements Validation, ValidationFixer
      */
     private function unknownSsoLevels(): array
     {
-        if (LibrenmsConfig::get('auth_mechanism') !== 'sso' || ! $this->usesSsoLevelMap()) {
+        if (! $this->usesSsoLevelMap()) {
             return [];
         }
 
@@ -275,21 +272,14 @@ class CheckAuthLevels implements Validation, ValidationFixer
         return '$config' . implode('', array_map(fn (string $part): string => '[' . var_export($part, true) . ']', $path)) . " = ['{$level['role']}'];";
     }
 
-    private function inConfigPhp(string ...$settings): bool
+    private function inConfigPhp(string $old, string $new): bool
     {
-        if ($this->configPhp === null) {
-            $config = [];
-            $file = LibrenmsConfig::get('install_dir', base_path()) . '/config.php';
-            if (is_file($file)) {
-                try {
-                    @include $file;
-                } catch (Throwable) {
-                }
-            }
-            $this->configPhp = $config;
-        }
+        return $this->definitions()->get($old)->overridden || $this->definitions()->get($new)->overridden;
+    }
 
-        return Arr::hasAny($this->configPhp, $settings);
+    private function definitions(): DynamicConfig
+    {
+        return $this->definitions ??= app(DynamicConfig::class);
     }
 
     private function trans(string $key): string
