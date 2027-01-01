@@ -222,8 +222,12 @@ class ServiceConfig(DBConfig):
             "REDIS_USERNAME", config.get("redis_user", ServiceConfig.redis_user)
         )
         file = os.getenv("REDIS_PASSWORD_FILE", None)
-        self.redis_pass = ServiceConfig.read_secret_file(file) if file is not None else os.getenv(
-            "REDIS_PASSWORD", config.get("redis_pass", ServiceConfig.redis_pass)
+        self.redis_pass = (
+            ServiceConfig.read_secret_file(file)
+            if file is not None
+            else os.getenv(
+                "REDIS_PASSWORD", config.get("redis_pass", ServiceConfig.redis_pass)
+            )
         )
         self.redis_port = int(
             os.getenv("REDIS_PORT", config.get("redis_port", ServiceConfig.redis_port))
@@ -242,9 +246,13 @@ class ServiceConfig(DBConfig):
             config.get("redis_sentinel_user", ServiceConfig.redis_sentinel_user),
         )
         file = os.getenv("REDIS_SENTINEL_PASSWORD_FILE", None)
-        self.redis_sentinel_pass = ServiceConfig.read_secret_file(file) if file is not None else os.getenv(
-            "REDIS_SENTINEL_PASSWORD",
-            config.get("redis_sentinel_pass", ServiceConfig.redis_sentinel_pass),
+        self.redis_sentinel_pass = (
+            ServiceConfig.read_secret_file(file)
+            if file is not None
+            else os.getenv(
+                "REDIS_SENTINEL_PASSWORD",
+                config.get("redis_sentinel_pass", ServiceConfig.redis_sentinel_pass),
+            )
         )
         self.redis_sentinel_service = os.getenv(
             "REDIS_SENTINEL_SERVICE",
@@ -268,8 +276,12 @@ class ServiceConfig(DBConfig):
             "DB_DATABASE", config.get("db_name", ServiceConfig.db_name)
         )
         file = os.getenv("DB_PASSWORD_FILE", None)
-        self.db_pass = ServiceConfig.read_secret_file(file) if file is not None else os.getenv(
-            "DB_PASSWORD", config.get("db_pass", ServiceConfig.db_pass)
+        self.db_pass = (
+            ServiceConfig.read_secret_file(file)
+            if file is not None
+            else os.getenv(
+                "DB_PASSWORD", config.get("db_pass", ServiceConfig.db_pass)
+            )
         )
         self.db_port = int(
             os.getenv("DB_PORT", config.get("db_port", ServiceConfig.db_port))

@@ -75,7 +75,7 @@ if (! function_exists('read_from_file_or_env')) {
      */
     function read_from_file_or_env(string $filePath, string $envName, string $defaultValue = ''): string
     {
-        if (strlen($filePath) > 0) {
+        if ($filePath !== '') {
             // If file was requested, it must exist and be readable, do not fall back to env.
             if (! file_exists($filePath)) {
                 // Do not use Log::* because this function is used during bootstrap and Log may not be available yet.
