@@ -30,13 +30,6 @@ REDIS_CACHE_LOCK_CONNECTION=sentinel_default
 SESSION_DRIVER=redis
 SESSION_CONNECTION=sentinel_session
 ```
-
-The three `sentinel_*` connections are defined in `config/database.php`:
-
-- `sentinel_default` - DB 0, used by queue and cache lock, and any caller that
-  references the `default`-equivalent Sentinel backend.
-- `sentinel_session` - DB 1, used by session storage.
-- `sentinel_cache` - DB 2, used by the application cache.
         
 ### Redis Sentinel Authentication
 
