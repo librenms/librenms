@@ -55,6 +55,8 @@ class QueryBuilderParser implements \JsonSerializable
         'not_regex' => 'NOT REGEXP',
         'in' => 'IN',
         'not_in' => 'NOT IN',
+        'in_cidr' => 'IN CIDR',
+        'not_in_cidr' => 'NOT IN CIDR',
     ];
 
     protected static array $values = [

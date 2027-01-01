@@ -76,6 +76,7 @@ use Illuminate\Validation\ValidationException;
 use LibreNMS\Alert\AlertData;
 use LibreNMS\Alert\AlertRules;
 use LibreNMS\Alert\AlertUtil;
+use LibreNMS\Alerting\QueryBuilderFluentParser;
 use LibreNMS\Alerting\QueryBuilderParser;
 use LibreNMS\Billing;
 use LibreNMS\Enum\AlertState;
@@ -2878,8 +2879,15 @@ function add_device_group(Request $request): JsonResponse
     }
 
     if (! empty($data['rules'])) {
+        $ruleData = json_decode((string) $data['rules'], true);
+
+        $invalid = QueryBuilderFluentParser::findInvalidCidrRule($ruleData);
+        if ($invalid !== null) {
+            return api_error(422, $invalid);
+        }
+
         // Only use the rules if they are able to be parsed by the QueryBuilder
-        $query = QueryBuilderParser::fromJson($data['rules'])->toSql();
+        $query = QueryBuilderParser::fromJson($ruleData)->toSql();
         if (empty($query)) {
             return api_error(500, "We couldn't parse your rule");
         }
@@ -2931,8 +2939,15 @@ function update_device_group(Request $request): JsonResponse
     }
 
     if (! empty($data['rules'])) {
+        $ruleData = json_decode((string) $data['rules'], true);
+
+        $invalid = QueryBuilderFluentParser::findInvalidCidrRule($ruleData);
+        if ($invalid !== null) {
+            return api_error(422, $invalid);
+        }
+
         // Only use the rules if they are able to be parsed by the QueryBuilder
-        $query = QueryBuilderParser::fromJson($data['rules'])->toSql();
+        $query = QueryBuilderParser::fromJson($ruleData)->toSql();
         if (empty($query)) {
             return api_error(500, "We couldn't parse your rule");
         }
