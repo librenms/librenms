@@ -410,6 +410,7 @@ class ServiceConfig(DBConfig):
             logger.warning(f"Could not read secret file {path}")
             return None
 
+
 class Service:
     config = ServiceConfig()
     _fp = False

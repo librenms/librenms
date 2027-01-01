@@ -70,8 +70,8 @@ if (! function_exists('maybe_read_from_file')) {
      * Reads a value from a file when $filePath is specified, or returns $defaultValue.
      *
      * @param string $filePath The path to the file containing the value.
-     * @param string $defaultValue The value to use when a $filePath was not specified, the file doesn't exist or it is not readable.
-     * @return string The value read from the file if it could be read or the default value.
+     * @param string $defaultValue The value to use when $filePath was not specified, the file doesn't exist or it's not readable.
+     * @return string The value read from the file or the default value.
      */
     function maybe_read_from_file(string $filePath, string $defaultValue): string
     {
@@ -80,11 +80,13 @@ if (! function_exists('maybe_read_from_file')) {
             if (! file_exists($filePath)) {
                 // Do not use Log::* because this function is used during bootstrap and Log may not be available yet.
                 error_log("File $filePath does not exist.\n", 4);
+
                 return '';
             }
 
             if (! is_readable($filePath)) {
                 error_log("File $filePath is not readable.\n", 4);
+
                 return '';
             }
 
