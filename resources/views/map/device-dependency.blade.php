@@ -6,11 +6,9 @@
 <div class="container-fluid">
 
 <div class="row">
-<div class="col-md-12">
-@if($group_name)
-&nbsp;<big><b>{{ $group_name }}</b></big>
-@endif
-<div class="pull-right">
+<div class="col-md-12 tw:flex tw:flex-wrap tw:items-center tw:justify-between tw:gap-3">
+<x-filter name="device-dependency" :fields="$filterFields" :initial="$filter" />
+<div>
     <input type="checkbox" class="custom-control-input" id="hideisolated" onChange="updateHighlight(this)" checked>
     <label class="custom-control-label" for="hideisolated">{{ __('Hide Independent Devices') }}</label>
     &nbsp;&nbsp;
@@ -58,6 +56,7 @@
     var network;
     var Countdown;
     var node_highlight_style = @json($highlight_style);
+    var device_filter = @js($filter);
 
     var highlightSavedId = null;
     function updateHighlight(hlcb) {
@@ -109,6 +108,7 @@
     }
 
     var refreshHighlight = null;
+    var device_request = null;
     function refreshMap() {
         var highlight = $("#highlight_node").val();
         refreshHighlight = parseInt(highlight);
@@ -119,13 +119,9 @@
             showpath = -1;
         }
         var hide_isolated = $("#hideisolated").is(':checked') ? 1 : 0;
-@if($group_id)
-        var group = {{ $group_id }};
-@else
-        var group = null;
-@endif
 
-        $.post( '{{ route('maps.getdevices') }}', {disabled: 0, disabled_alerts: null, link_type: "depends", group: group, highlight_node: highlight, showpath: showpath, hide_isolated: hide_isolated})
+        device_request?.abort();
+        device_request = $.post( '{{ route('maps.getdevices') }}', {disabled: 0, disabled_alerts: null, link_type: "depends", filter: device_filter, highlight_node: highlight, showpath: showpath, hide_isolated: hide_isolated})
             .done(function( data ) {
                 let device_count = Object.keys(data).length;
                 if (device_count === 0) {
@@ -244,11 +240,16 @@
                         }
                     });
                 }
-
-                $("#alert").text("");
-                $("#alert-row").hide();
             });
     }
+
+    $(window).on('filter:apply', function (event) {
+        const { name, filters, initial } = event.originalEvent.detail;
+        if (! initial && name === 'device-dependency') {
+            device_filter = filters;
+            refreshMap();
+        }
+    });
 
     // initial load pause countdown in case load is long
     $(document).ready(function () {

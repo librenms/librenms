@@ -274,7 +274,10 @@ class MapDataController extends Controller
 
     protected static function deviceList(Request $request)
     {
+        $request->validate(Device::filterValidationRules());
+
         $group_id = $request->group;
+        $filters = $request->array('filter');
         $devices = $request->devices;
         $valid_loc = $request->location_valid;
         $disabled = $request->disabled;
@@ -287,6 +290,10 @@ class MapDataController extends Controller
 
         if ($group_id) {
             $deviceQuery->inDeviceGroup($group_id);
+        }
+
+        if ($filters) {
+            $deviceQuery->applyFilters($filters);
         }
 
         if ($devices) {
@@ -330,32 +337,20 @@ class MapDataController extends Controller
             });
         }
 
-        if (! $group_id) {
-            if ($linkType == 'depends') {
-                return $deviceQuery->with([
-                    'parents' => function ($q) use ($request): void {
-                        $q->hasAccess($request->user());
-                    },
-                    'children' => function ($q) use ($request): void {
-                        $q->hasAccess($request->user());
-                    }, ])
-                ->get();
-            }
-
-            return $deviceQuery->get();
-        }
-
         if ($linkType == 'depends') {
-            return $deviceQuery->with([
-                'parents' => function ($q) use ($request, $group_id): void {
-                    $q->hasAccess($request->user())
-                        ->inDeviceGroup($group_id);
-                },
-                'children' => function ($q) use ($request, $group_id): void {
-                    $q->hasAccess($request->user())
-                        ->inDeviceGroup($group_id);
-                }, ])
-            ->get();
+            $related = function ($q) use ($request, $group_id, $filters): void {
+                $q->hasAccess($request->user());
+
+                if ($group_id) {
+                    $q->inDeviceGroup($group_id);
+                }
+
+                if ($filters) {
+                    $q->applyFilters($filters);
+                }
+            };
+
+            return $deviceQuery->with(['parents' => $related, 'children' => $related])->get();
         }
 
         return $deviceQuery->get();
@@ -593,7 +588,7 @@ class MapDataController extends Controller
                 }
             }
 
-            if ($request->showpath > 0 && $request->highlight_node > 0) {
+            if ($request->showpath > 0 && isset($device_list[$request->highlight_node])) {
                 // Highlight all parents if required
                 $processed_parents = [];
                 $this_parents = $device_list[$request->highlight_node]['parents'];
@@ -601,6 +596,9 @@ class MapDataController extends Controller
                 while ($this_parents->count() > 0) {
                     $next_parents = collect();
                     foreach ($this_parents as $parent_id) {
+                        if (! array_key_exists($parent_id, $device_list)) {
+                            continue;
+                        }
                         if (array_key_exists($parent_id, $processed_parents)) {
                             continue;
                         }
@@ -611,7 +609,7 @@ class MapDataController extends Controller
                     }
                     $this_parents = $next_parents;
                 }
-            } elseif ($request->showpath < 0 && $request->highlight_node > 0) {
+            } elseif ($request->showpath < 0 && isset($device_list[$request->highlight_node])) {
                 // Highlight all children if required
                 $processed_children = [];
                 $this_children = $device_list[$request->highlight_node]['children'];

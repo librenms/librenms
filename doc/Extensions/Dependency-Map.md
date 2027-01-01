@@ -1,7 +1,9 @@
 # Dependency Map
 
 LibreNMS shows a dynamic network map from the configured device
-dependencies. These menu options open the maps:
+dependencies. Open it from Overview -> Maps -> Device Dependency.
 
- - Overview -> Maps -> Device Dependency
- - Overview -> Maps -> Device Groups Dependencies
+Use the filter bar to limit the map to a location, a device group or a
+search term. Parents and children outside the filtered devices are not
+shown. Filter options -> Save Preferences keeps the filters for your next
+visit.
