@@ -31,10 +31,10 @@ class BillData extends BillRelatedModel
     }
 
     /**
-     * Rows between two unix timestamps, inclusive.
+     * Rows after the start unix timestamp, up to and including the end.
      */
     protected function scopeBetweenUnixTimes(Builder $query, int|string|null $from, int|string|null $to): Builder
     {
-        return $query->whereRaw('`timestamp` >= FROM_UNIXTIME(?) AND `timestamp` <= FROM_UNIXTIME(?)', [$from, $to]);
+        return $query->whereRaw('`timestamp` > FROM_UNIXTIME(?) AND `timestamp` <= FROM_UNIXTIME(?)', [$from, $to]);
     }
 }

@@ -189,18 +189,38 @@ class Billing
     }
 
     /**
+     * Get bill data grouped into the five-minute buckets used for billing calculations.
+     *
+     * @return \Illuminate\Support\Collection<int, \stdClass>
+     */
+    private static function getFiveMinuteBuckets($bill_id, $datefrom, $dateto, bool $unixTimestamps = false): \Illuminate\Support\Collection
+    {
+        $query = BillData::query()
+            ->selectRaw('SUM(delta) / SUM(period) * 8 as rate_agg, SUM(in_delta) / SUM(period) * 8 as rate_in, SUM(out_delta) / SUM(period) * 8 as rate_out')
+            ->selectRaw('SUM(delta) AS delta, SUM(in_delta) AS in_delta, SUM(out_delta) AS out_delta, SUM(period) AS period')
+            ->selectRaw('FLOOR(UNIX_TIMESTAMP(`timestamp`) / 300) * 300 AS bucket_start')
+            ->where('bill_id', $bill_id);
+
+        if ($unixTimestamps) {
+            $query->betweenUnixTimes($datefrom, $dateto);
+        } else {
+            $query->inBillingPeriod($datefrom, $dateto);
+        }
+
+        return $query
+            ->groupBy('bucket_start')
+            ->havingRaw('SUM(period) > 0')
+            ->orderBy('bucket_start')
+            ->toBase()
+            ->get();
+    }
+
+    /**
      * @return array{rate_agg: float, rate_in: float, rate_out: float}
      */
     private static function getPercentileRates($bill_id, $datefrom, $dateto, int $percentile = 95): array
     {
-        $buckets = BillData::query()
-            ->selectRaw('SUM(delta) / SUM(period) * 8 as rate_agg, SUM(in_delta) / SUM(period) * 8 as rate_in, SUM(out_delta) / SUM(period) * 8 as rate_out')
-            ->selectRaw('FROM_UNIXTIME(FLOOR(UNIX_TIMESTAMP(`timestamp`) / 300) * 300) AS bucket_start')
-            ->where('bill_id', $bill_id)
-            ->inBillingPeriod($datefrom, $dateto)
-            ->groupBy('bucket_start')
-            ->toBase()
-            ->get();
+        $buckets = self::getFiveMinuteBuckets($bill_id, $datefrom, $dateto);
 
         // Select the nearest-rank percentile and convert its one-based rank to a zero-based index.
         $measurement = max(0, (int) ceil($buckets->count() * $percentile / 100) - 1);
@@ -324,17 +344,10 @@ class Billing
 
         $bill = Bill::findOrFail($bill_id);
 
-        $billdata = BillData::query()
-            ->select('*')
-            ->selectRaw('UNIX_TIMESTAMP(`timestamp`) AS formatted_date')
-            ->where('bill_id', $bill_id)
-            ->betweenUnixTimes($from, $to)
-            ->orderBy('timestamp')
-            ->toBase()
-            ->get();
+        $billdata = self::getFiveMinuteBuckets($bill_id, $from, $to, true);
 
         foreach ($billdata as $row) {
-            $timestamp = $row->formatted_date;
+            $timestamp = $row->bucket_start;
             if (! $first) {
                 $first = $timestamp;
             }
