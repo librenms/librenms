@@ -78,7 +78,7 @@ class DeviceObserver
                 throw new HostRenameException("Renaming of $old_name failed because there is already a device with the hostname $new_name");
             }
 
-            RrdLocalFilesystem::renameDevice($device, $old_name, $new_name);
+            RrdLocalFilesystem::renameDevice($device);
             $device->ip = null;
             $source = auth()->user()?->username ?: 'console';
             Eventlog::log("Hostname changed -> $new_name ($source)", $device, 'system', Severity::Notice);

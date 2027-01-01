@@ -99,7 +99,7 @@ final class RrdNameTest extends TestCase
         $rrd_dir = sys_get_temp_dir() . '/librenms-rrd-test-' . uniqid();
         LibrenmsConfig::set('rrd_dir', $rrd_dir);
 
-        RrdLocalFilesystem::renameDevice(new Device(['hostname' => 'newhost']), 'oldhost', 'newhost');
+        RrdLocalFilesystem::renameDevice($this->renamedDevice('oldhost', 'newhost'));
         $this->assertDirectoryDoesNotExist($rrd_dir);
     }
 
@@ -112,7 +112,7 @@ final class RrdNameTest extends TestCase
             mkdir("$rrd_dir/oldhost", 0775, true);
             touch("$rrd_dir/oldhost/port-1.rrd");
 
-            RrdLocalFilesystem::renameDevice(new Device(['hostname' => 'newhost']), 'oldhost', 'newhost');
+            RrdLocalFilesystem::renameDevice($this->renamedDevice('oldhost', 'newhost'));
             $this->assertFileExists("$rrd_dir/newhost/port-1.rrd");
             $this->assertDirectoryDoesNotExist("$rrd_dir/oldhost");
 
@@ -180,8 +180,8 @@ final class RrdNameTest extends TestCase
             'windows absolute path' => RrdLocalFilesystem::purgeFiles('example', 'C:\\file'),
             'rename file source' => RrdLocalFilesystem::renameFile($device, '../file', 'new'),
             'rename file destination' => RrdLocalFilesystem::renameFile($device, 'old', '/file'),
-            'rename device source' => RrdLocalFilesystem::renameDevice($device, '..', 'new'),
-            'rename device destination' => RrdLocalFilesystem::renameDevice($device, 'old', '..'),
+            'rename device source' => RrdLocalFilesystem::renameDevice($this->renamedDevice('..', 'new')),
+            'rename device destination' => RrdLocalFilesystem::renameDevice($this->renamedDevice('old', '..')),
         };
     }
 
@@ -208,14 +208,14 @@ final class RrdNameTest extends TestCase
         $eventlog = Mockery::mock(Eventlog::class);
         $eventlog->shouldReceive('_log')->once();
         $this->app->instance(Eventlog::class, $eventlog);
-        $device = new Device(['hostname' => 'newhost']);
+        $device = $this->renamedDevice('oldhost', 'newhost');
 
         try {
             mkdir("$rrd_dir/oldhost", 0775, true);
             mkdir("$rrd_dir/newhost");
 
             try {
-                RrdLocalFilesystem::renameDevice($device, 'oldhost', 'newhost');
+                RrdLocalFilesystem::renameDevice($device);
                 $this->fail('An existing destination must prevent the rename');
             } catch (HostRenameException) {
                 $this->assertSame('oldhost', $device->hostname);
@@ -231,7 +231,7 @@ final class RrdNameTest extends TestCase
     {
         $rrd_dir = sys_get_temp_dir() . '/librenms-rrd-test-' . uniqid();
         LibrenmsConfig::set('rrd_dir', $rrd_dir);
-        $device = new Device(['hostname' => 'newhost']);
+        $device = $this->renamedDevice('oldhost', 'newhost');
         $eventlog = Mockery::mock(Eventlog::class);
         $eventlog->shouldReceive('_log')->once()->with(
             'Renaming of oldhost failed because the RRD directory rename failed',
@@ -248,7 +248,7 @@ final class RrdNameTest extends TestCase
             touch("$rrd_dir/newhost");
 
             try {
-                RrdLocalFilesystem::renameDevice($device, 'oldhost', 'newhost');
+                RrdLocalFilesystem::renameDevice($device);
                 $this->fail('A failed directory rename must throw');
             } catch (HostRenameException $e) {
                 $this->assertSame('Renaming of oldhost failed', $e->getMessage());
@@ -259,6 +259,69 @@ final class RrdNameTest extends TestCase
         } finally {
             File::deleteDirectory($rrd_dir);
         }
+    }
+
+    public function testFilesystemRejectsRenameWithoutHostnameChange(): void
+    {
+        $device = new Device(['hostname' => 'oldhost']);
+        $device->syncOriginal();
+
+        $this->expectException(HostRenameException::class);
+        $this->expectExceptionMessage('Cannot rename RRD directory without a hostname change');
+
+        RrdLocalFilesystem::renameDevice($device);
+    }
+
+    public function testFilesystemRejectsRenameWithoutOriginalHostname(): void
+    {
+        $device = new Device(['hostname' => 'newhost']);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Invalid RRD hostname');
+
+        RrdLocalFilesystem::renameDevice($device);
+    }
+
+    public function testFilesystemRejectsRenameWithoutNewHostname(): void
+    {
+        $device = new Device(['hostname' => 'oldhost']);
+        $device->syncOriginal();
+        $device->hostname = null;
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Invalid RRD hostname');
+
+        RrdLocalFilesystem::renameDevice($device);
+    }
+
+    public function testFilesystemRenamesDirectoryUsingNumericHostnames(): void
+    {
+        $rrd_dir = sys_get_temp_dir() . '/librenms-rrd-test-' . uniqid();
+        LibrenmsConfig::set('rrd_dir', $rrd_dir);
+        $device = new Device(['hostname' => 123]);
+        $device->syncOriginal();
+        $device->hostname = 456;
+
+        try {
+            mkdir("$rrd_dir/123", 0775, true);
+            touch("$rrd_dir/123/port-1.rrd");
+
+            RrdLocalFilesystem::renameDevice($device);
+
+            $this->assertFileExists("$rrd_dir/456/port-1.rrd");
+            $this->assertDirectoryDoesNotExist("$rrd_dir/123");
+        } finally {
+            File::deleteDirectory($rrd_dir);
+        }
+    }
+
+    private function renamedDevice(string $oldName, string $newName): Device
+    {
+        $device = new Device(['hostname' => $oldName]);
+        $device->syncOriginal();
+        $device->hostname = $newName;
+
+        return $device;
     }
 
     public function testRenameFile(): void

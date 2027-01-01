@@ -163,10 +163,17 @@ final readonly class RrdLocalFilesystem
     }
 
     /**
-     * Rename an RRD device directory.
+     * Rename an RRD device directory using the device's changed and original hostnames.
      */
-    public static function renameDevice(Device $device, string $oldName, string $newName): void
+    public static function renameDevice(Device $device): void
     {
+        if (! $device->isDirty('hostname')) {
+            throw new HostRenameException('Cannot rename RRD directory without a hostname change');
+        }
+
+        $oldName = (string) $device->getOriginal('hostname');
+        $newName = (string) $device->hostname;
+
         self::validateHostname($oldName);
         self::validateHostname($newName);
         $new_rrd_dir = RrdPath::make($newName)->fullPath();
