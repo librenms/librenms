@@ -12,13 +12,13 @@ modules:
         temperature:
             data:
                 -
-                    oid: SNR-ERD-4::rsshtpTemp
+                    table: SNR-ERD-4::rsshtpTemp
                     num_oid: '.1.3.6.1.4.1.40418.2.6.1.30.1.1.3.{{ $index }}'
                     descr: '{{ SNR-ERD-4::rsshtpName }} {{ $index }}'
         state:
             data:
                 -
-                    oid: SNR-ERD-4::diTable
+                    table: SNR-ERD-4::diTable
                     value: SNR-ERD-4::diState
                     num_oid: '.1.3.6.1.4.1.40418.2.6.2.1.1.3.{{ $index }}'
                     descr: "{{ SNR-ERD-4::diName }} {{ SNR-ERD-4::diAlarmName }}"
@@ -30,7 +30,7 @@ modules:
                         - { descr: Empty, value: 1, generic: 1 }
                         - { descr: Off, value: 2, generic: 2 }
                 -
-                    oid: SNR-ERD-4::doTable
+                    table: SNR-ERD-4::doTable
                     value: SNR-ERD-4::doState
                     num_oid: '.1.3.6.1.4.1.40418.2.6.2.2.1.3.{{ $index }}'
                     descr: "{{ SNR-ERD-4::doName }} {{ SNR-ERD-4::doDeviceName }}"
@@ -44,12 +44,12 @@ modules:
         humidity:
             data:
                 -
-                    oid: SNR-ERD-4::rsshtpHum
+                    table: SNR-ERD-4::rsshtpHum
                     num_oid: '.1.3.6.1.4.1.40418.2.6.1.30.1.1.4.{{ $index }}'
                     descr: '{{ SNR-ERD-4::rsshtpName }} {{ $index }}'
         pressure:
             data:
                 -
-                    oid: SNR-ERD-4::rsshtpPssr
+                    table: SNR-ERD-4::rsshtpPssr
                     num_oid: '.1.3.6.1.4.1.40418.2.6.1.30.1.1.6.{{ $index }}'
                     descr: '{{ SNR-ERD-4::rsshtpName }} {{ $index }}'

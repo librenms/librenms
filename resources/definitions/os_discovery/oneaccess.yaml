@@ -21,14 +21,14 @@ modules:
                 - ONEACCESS-SYS-MIB::oacSysIMSysMainCPU
         data:
             -
-                oid: ONEACCESS-SYS-MIB::oacSysCpuUsedValue
+                table: ONEACCESS-SYS-MIB::oacSysCpuUsedValue
                 num_oid: '.1.3.6.1.4.1.13191.10.3.3.1.2.3.1.3.{{ $index }}'
                 descr: '{{ ONEACCESS-SYS-MIB::oacSysIMSysMainCPU }}'
     sensors:
         state:
             data:
                 -
-                    oid: ONEACCESS-SYS-MIB::oacSysCpuUsedCoreType
+                    table: ONEACCESS-SYS-MIB::oacSysCpuUsedCoreType
                     value: ONEACCESS-SYS-MIB::oacSysCpuUsedCoreType
                     num_oid: '.1.3.6.1.4.1.13191.10.3.3.1.2.3.1.2.{{ $index }}'
                     descr: 'Core Type #{{ $index }}'
@@ -40,7 +40,7 @@ modules:
                         - { descr: application, value: 2, generic: 0 }
                         - { descr: mixed, value: 3, generic: 0 }
                 -
-                    oid: ONEACCESS-CELLULAR-MIB::oacCellRadioAccessTechnology
+                    table: ONEACCESS-CELLULAR-MIB::oacCellRadioAccessTechnology
                     value: ONEACCESS-CELLULAR-MIB::oacCellRadioAccessTechnology
                     num_oid: '.1.3.6.1.4.1.13191.10.3.9.2.1.46.{{ $index }}'
                     descr: 'Technology'
@@ -55,43 +55,43 @@ modules:
         count:
             data:
                 -
-                    oid: ONEACCESS-SHDSL-MIB::oacSHDSLSpanStatusCurrCRCanomalies
+                    table: ONEACCESS-SHDSL-MIB::oacSHDSLSpanStatusCurrCRCanomalies
                     num_oid: '.1.3.6.1.4.1.13191.10.3.3.3.1.2.1.5.{{ $index }}'
                     index: 'oacSHDSLSpanStatusCurrCRCanomalies.{{ $index }}'
                     descr: 'CRC Errors Line #{{ $index }}'
                     group: SDSL
                 -
-                    oid: ONEACCESS-SHDSL-MIB::oacSHDSLSpanStatusCurrHECErrors
+                    table: ONEACCESS-SHDSL-MIB::oacSHDSLSpanStatusCurrHECErrors
                     num_oid: '.1.3.6.1.4.1.13191.10.3.3.3.1.2.1.6.{{ $index }}'
                     index: 'oacSHDSLSpanStatusCurrHECErrors.{{ $index }}'
                     descr: 'HEC Errors Line #{{ $index }}'
                     group: SDSL
                 -
-                    oid: ONEACCESS-SHDSL-MIB::oacSHDSLSpanStatusCurrES
+                    table: ONEACCESS-SHDSL-MIB::oacSHDSLSpanStatusCurrES
                     num_oid: '.1.3.6.1.4.1.13191.10.3.3.3.1.2.1.10.{{ $index }}'
                     index: 'oacSHDSLSpanStatusCurrES.{{ $index }}'
                     descr: 'ES Errors Line #{{ $index }}'
                     group: SDSL
                 -
-                    oid: ONEACCESS-SHDSL-MIB::oacSHDSLSpanStatusCurrSES
+                    table: ONEACCESS-SHDSL-MIB::oacSHDSLSpanStatusCurrSES
                     num_oid: '.1.3.6.1.4.1.13191.10.3.3.3.1.2.1.11.{{ $index }}'
                     index: 'oacSHDSLSpanStatusCurrSES.{{ $index }}'
                     descr: 'SES Line #{{ $index }}'
                     group: SDSL
                 -
-                    oid: ONEACCESS-SHDSL-MIB::oacSHDSLSpanStatusUpDown
+                    table: ONEACCESS-SHDSL-MIB::oacSHDSLSpanStatusUpDown
                     num_oid: '.1.3.6.1.4.1.13191.10.3.3.3.1.2.1.1.{{ $index }}'
                     index: 'oacSHDSLSpanStatusUpDown.{{ $index }}'
                     descr: 'Up/Down Line #{{ $index }}'
                     group: SDSL
                 -
-                    oid: ONEACCESS-CELLULAR-MIB::oacCellCellID
+                    table: ONEACCESS-CELLULAR-MIB::oacCellCellID
                     num_oid: '.1.3.6.1.4.1.13191.10.3.9.2.1.71.{{ $index }}'
                     index: 'oacCellCellID.{{ $index }}'
                     descr: 'CellID'
                     group: UMTS/LTE
                 -
-                    oid: ONEACCESS-CELLULAR-MIB::oacCellPLMN
+                    table: ONEACCESS-CELLULAR-MIB::oacCellPLMN
                     num_oid: '.1.3.6.1.4.1.13191.10.3.9.2.1.73.{{ $index }}'
                     index: 'oacCellPLMN.{{ $index }}'
                     descr: 'PLMN'
@@ -100,7 +100,7 @@ modules:
         dbm:
             data:
                 -
-                    oid: ONEACCESS-CELLULAR-MIB::oacCellSignalStrength
+                    table: ONEACCESS-CELLULAR-MIB::oacCellSignalStrength
                     num_oid: '.1.3.6.1.4.1.13191.10.3.9.2.1.41.{{ $index }}'
                     index: 'oacCellSignalStrength.{{ $index }}'
                     descr: 'Signal strength'
@@ -111,7 +111,7 @@ modules:
                             op: '='
                             value: ''
                 -
-                    oid: ONEACCESS-CELLULAR-MIB::oacCellRSRP
+                    table: ONEACCESS-CELLULAR-MIB::oacCellRSRP
                     num_oid: '.1.3.6.1.4.1.13191.10.3.9.2.1.44.{{ $index }}'
                     index: 'oacCellRSRP.{{ $index }}'
                     descr: 'RSRP'
@@ -124,7 +124,7 @@ modules:
         quality_factor:
             data:
                 -
-                    oid: ONEACCESS-CELLULAR-MIB::oacCellRSRQ
+                    table: ONEACCESS-CELLULAR-MIB::oacCellRSRQ
                     num_oid: '.1.3.6.1.4.1.13191.10.3.9.2.1.43.{{ $index }}'
                     index: 'oacCellRSRQ.{{ $index }}'
                     descr: 'RSRQ'
@@ -137,7 +137,7 @@ modules:
         snr:
             data:
                 -
-                    oid: ONEACCESS-CELLULAR-MIB::oacCellSNR
+                    table: ONEACCESS-CELLULAR-MIB::oacCellSNR
                     num_oid: '.1.3.6.1.4.1.13191.10.3.9.2.1.45.{{ $index }}'
                     index: 'oacCellSNR.{{ $index }}'
                     descr: 'SNR'
@@ -150,7 +150,7 @@ modules:
         runtime:
             data:
                 -
-                    oid: ONEACCESS-SHDSL-MIB::oacSHDSLSpanStatusCurrShowtimeStart
+                    table: ONEACCESS-SHDSL-MIB::oacSHDSLSpanStatusCurrShowtimeStart
                     num_oid: '.1.3.6.1.4.1.13191.10.3.3.3.1.2.1.3.{{ $index }}'
                     index: 'oacSHDSLSpanStatusCurrShowtimeStart.{{ $index }}'
                     descr: 'Showtime Start #{{ $index }}'

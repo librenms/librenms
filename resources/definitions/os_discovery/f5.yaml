@@ -24,7 +24,7 @@ modules:
         state:
             data:
                 -
-                    oid: F5-BIGIP-SYSTEM-MIB::sysCmFailoverStatusId
+                    table: F5-BIGIP-SYSTEM-MIB::sysCmFailoverStatusId
                     num_oid: '.1.3.6.1.4.1.3375.2.1.14.3.1.{{ $index }}'
                     state_name: sysCmFailoverStatusId
                     index: 'sysCmFailoverStatusId.{{ $index }}'
@@ -37,7 +37,7 @@ modules:
                         - { value: 3, descr: 'Standby', generic: 0 }
                         - { value: 4, descr: 'Active', generic: 0 }
                 -
-                    oid: F5-BIGIP-SYSTEM-MIB::sysCmSyncStatusId
+                    table: F5-BIGIP-SYSTEM-MIB::sysCmSyncStatusId
                     state_name: sysCmSyncStatusId
                     num_oid: '.1.3.6.1.4.1.3375.2.1.14.1.1.{{ $index }}'
                     index: 'sysCmSyncStatusId.{{ $index }}'
@@ -55,7 +55,7 @@ modules:
                         - { value: 8, descr: 'incompatibleVersion', generic: 2 }
                         - { value: 9, descr: 'partialSync', generic: 2 }
                 -
-                    oid: F5-BIGIP-SYSTEM-MIB::sysCmFailoverStatusColor
+                    table: F5-BIGIP-SYSTEM-MIB::sysCmFailoverStatusColor
                     state_name: sysCmFailoverStatusColor
                     num_oid: '.1.3.6.1.4.1.3375.2.1.14.3.3.{{ $index }}'
                     index: 'sysCmFailoverStatusColor.{{ $index }}'
@@ -69,7 +69,7 @@ modules:
                         - { value: 4, descr: 'Gray: intentionally not functioning', generic: 0 }
                         - { value: 5, descr: 'Black: not connected to any peers', generic: 2 }
                 -
-                    oid: F5-BIGIP-SYSTEM-MIB::sysChassisPowerSupplyStatus
+                    table: F5-BIGIP-SYSTEM-MIB::sysChassisPowerSupplyStatus
                     state_name: sysChassisPowerSupplyStatus
                     num_oid: '.1.3.6.1.4.1.3375.2.1.3.2.2.2.1.2.{{ $index }}'
                     index: 'sysChassisPowerSupplyStatus.{{ $index }}'
@@ -80,7 +80,7 @@ modules:
                         - { value: 1, descr: 'Good', generic: 0 }
                         - { value: 2, descr: 'NotPresent', generic: 3 }
                 -
-                    oid: F5-BIGIP-SYSTEM-MIB::sysChassisFanStatus
+                    table: F5-BIGIP-SYSTEM-MIB::sysChassisFanStatus
                     state_name: sysChassisFanStatus
                     num_oid: '.1.3.6.1.4.1.3375.2.1.3.2.1.2.1.2.{{ $index }}'
                     index: 'sysChassisFanStatus.{{ $index }}'
@@ -93,25 +93,25 @@ modules:
         count:
             data:
                 -
-                    oid: F5-BIGIP-SYSTEM-MIB::sysStatClientCurConns
+                    table: F5-BIGIP-SYSTEM-MIB::sysStatClientCurConns
                     num_oid: '.1.3.6.1.4.1.3375.2.1.1.2.1.8.{{ $index }}'
                     index: 'sysStatClientCurConns.{{ $index }}'
                     descr: 'Current connections from client-side'
                     group: Connections
                 -
-                    oid: F5-BIGIP-SYSTEM-MIB::sysStatServerCurConns
+                    table: F5-BIGIP-SYSTEM-MIB::sysStatServerCurConns
                     num_oid: '.1.3.6.1.4.1.3375.2.1.1.2.1.15.{{ $index }}'
                     index: 'sysStatServerCurConns.{{ $index }}'
                     descr: 'Current connections from server-side'
                     group: Connections
                 -
-                    oid: F5-BIGIP-SYSTEM-MIB::sysStatClientCurConns1m
+                    table: F5-BIGIP-SYSTEM-MIB::sysStatClientCurConns1m
                     num_oid: '.1.3.6.1.4.1.3375.2.1.1.2.1.79.{{ $index }}'
                     index: 'sysStatClientCurConns1m.{{ $index }}'
                     descr: 'Average current connections from client-side'
                     group: Connections
                 -
-                    oid: F5-BIGIP-SYSTEM-MIB::sysStatServerCurConns1m
+                    table: F5-BIGIP-SYSTEM-MIB::sysStatServerCurConns1m
                     num_oid: '.1.3.6.1.4.1.3375.2.1.1.2.1.86.{{ $index }}'
                     index: 'sysStatServerCurConns1m.{{ $index }}'
                     descr: 'Average Current connections from server-side'
@@ -119,19 +119,19 @@ modules:
         fanspeed:
             data:
                 -
-                    oid: F5-BIGIP-SYSTEM-MIB::sysChassisFanTable
+                    table: F5-BIGIP-SYSTEM-MIB::sysChassisFanTable
                     value: F5-BIGIP-SYSTEM-MIB::sysChassisFanSpeed
                     num_oid: '.1.3.6.1.4.1.3375.2.1.3.2.1.2.1.3.{{ $index }}'
                     descr: 'Fan Speed {{ $index }}'
         temperature:
             data:
                 -
-                    oid: F5-BIGIP-SYSTEM-MIB::sysChassisTempTable
+                    table: F5-BIGIP-SYSTEM-MIB::sysChassisTempTable
                     value: F5-BIGIP-SYSTEM-MIB::sysChassisTempTemperature
                     num_oid: '.1.3.6.1.4.1.3375.2.1.3.2.3.2.1.2.{{ $index }}'
                     descr: 'sysChassisTempTemperature.{{ $index }}'
                 -
-                    oid: F5-BIGIP-SYSTEM-MIB::sysCpuSensorTable
+                    table: F5-BIGIP-SYSTEM-MIB::sysCpuSensorTable
                     value: F5-BIGIP-SYSTEM-MIB::sysCpuSensorTemperature
                     num_oid: '.1.3.6.1.4.1.3375.2.1.3.6.2.1.2.{{ $index }}'
                     descr: 'Cpu Temperature slot{{ $index }}'

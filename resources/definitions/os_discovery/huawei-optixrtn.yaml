@@ -14,7 +14,7 @@ modules:
         state:
             data:
                 -
-                    oid: OPTIX-BOARD-MANAGE-MIB::optixPhyBoardTable
+                    table: OPTIX-BOARD-MANAGE-MIB::optixPhyBoardTable
                     num_oid: '.1.3.6.1.4.1.2011.2.25.4.30.14.1.2.1.3.{{ $index }}'
                     value: OPTIX-BOARD-MANAGE-MIB::optixPhyBoardState
                     descr: '"{{ OPTIX-BOARD-MANAGE-MIB::optixPhyBoardType:0 }}" working status'
@@ -25,7 +25,7 @@ modules:
                         - { descr: Work, value: 1, generic: 0 }
                         - { descr: NotWork, value: 0, generic: 2 }
                 -
-                    oid: OPTIX-BOARD-MANAGE-MIB::optixLogBoardTable
+                    table: OPTIX-BOARD-MANAGE-MIB::optixLogBoardTable
                     num_oid: '.1.3.6.1.4.1.2011.2.25.4.30.14.1.1.1.6.{{ $index }}'
                     value: OPTIX-BOARD-MANAGE-MIB::optixLogBoardBusdetect
                     descr: '"{{ OPTIX-BOARD-MANAGE-MIB::optixPhyBoardType:0 }}" status'
@@ -36,7 +36,7 @@ modules:
                         - { descr: Enable, value: 1, generic: 0 }
                         - { descr: Disable, value: 0, generic: 2 }
                 -
-                    oid: OPTIX-BOARD-MANAGE-MIB::optixPhyBoardEntry
+                    table: OPTIX-BOARD-MANAGE-MIB::optixPhyBoardEntry
                     num_oid: '.1.3.6.1.4.1.2011.2.25.4.30.14.1.2.1.8.{{ $index }}'
                     value: OPTIX-BOARD-MANAGE-MIB::optixPhyBDOnlineFlag
                     descr: '"{{ OPTIX-BOARD-MANAGE-MIB::optixPhyBoardType:0 }}" Board Online Flag'
@@ -48,7 +48,7 @@ modules:
                         - { descr: online, value: 1, generic: 0 }
                         - { descr: not match, value: 2, generic: 1 }
                 -
-                    oid: OPTIX-MISC-MIB::optixFanSpeed
+                    table: OPTIX-MISC-MIB::optixFanSpeed
                     num_oid: '.1.3.6.1.4.1.2011.2.25.4.30.39.1.1.{{ $index }}'
                     descr: 'NE Fan State'
                     index: 'optixFanSpeed.{{ $index }}'
@@ -64,7 +64,7 @@ modules:
                         - { descr: autoHigh, value: 7, generic: 0 }
                         - { descr: auto, value: 9, generic: 0 }
                 -
-                    oid: OPTIX-MISC-MIB::optixFanMinDispersion
+                    table: OPTIX-MISC-MIB::optixFanMinDispersion
                     num_oid: '.1.3.6.1.4.1.2011.2.25.4.30.39.1.2.{{ $index }}'
                     descr: 'NE Fan Min Temp Difference'
                     index: 'optixFanMinDispersion.{{ $index }}'
@@ -78,7 +78,7 @@ modules:
         dbm:
             data:
                 -
-                    oid: OPTIX-RTN-ODU-MGR-MIB::optixRtnOduPowerTable
+                    table: OPTIX-RTN-ODU-MGR-MIB::optixRtnOduPowerTable
                     value: OPTIX-RTN-ODU-MGR-MIB::optixRtnOduActualRxPower
                     num_oid: '.1.3.6.1.4.1.2011.2.25.4.40.4.10.30.1.9.{{ $index }}'
                     descr: '"{{ OPTIX-BOARD-MANAGE-MIB::optixPhyBoardType:0 }}" Rx Power'
@@ -86,7 +86,7 @@ modules:
                     index: 'optixRtnOduActualRxPower.{{ $index }}'
                     group: 'Board "{{ OPTIX-BOARD-MANAGE-MIB::optixPhyBoardType:0 }}"'
                 -
-                    oid: OPTIX-RTN-ODU-MGR-MIB::optixRtnOduPowerTable
+                    table: OPTIX-RTN-ODU-MGR-MIB::optixRtnOduPowerTable
                     value: OPTIX-RTN-ODU-MGR-MIB::optixRtnOduActualTxPower
                     num_oid: '.1.3.6.1.4.1.2011.2.25.4.40.4.10.30.1.8.{{ $index }}'
                     descr: '"{{ OPTIX-BOARD-MANAGE-MIB::optixPhyBoardType:0 }}" Tx Power'
@@ -96,7 +96,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: OPTIX-BOARD-MANAGE-MIB::optixLogBoardTable
+                    table: OPTIX-BOARD-MANAGE-MIB::optixLogBoardTable
                     value: OPTIX-BOARD-MANAGE-MIB::optixLogBoardCurTemp
                     num_oid: '.1.3.6.1.4.1.2011.2.25.4.30.14.1.1.1.5.{{ $index }}'
                     descr: '"{{ OPTIX-BOARD-MANAGE-MIB::optixPhyBoardType:0 }}" current Temp (C)'
@@ -107,7 +107,7 @@ modules:
         frequency:
             data:
                 -
-                    oid: OPTIX-RTN-ODU-MGR-MIB::optixRtnOduActualTxFreq
+                    table: OPTIX-RTN-ODU-MGR-MIB::optixRtnOduActualTxFreq
                     value: OPTIX-RTN-ODU-MGR-MIB::optixRtnOduActualTxFreq
                     num_oid: '.1.3.6.1.4.1.2011.2.25.4.40.4.10.20.1.3.{{ $index }}'
                     descr: '"{{ OPTIX-BOARD-MANAGE-MIB::optixPhyBoardType:0 }}" Tx Freq RF Unit (kHz)'
@@ -117,7 +117,7 @@ modules:
                     low_limit: OPTIX-RTN-ODU-MGR-MIB::optixRtnOduMinTxFreq
                     high_limit: OPTIX-RTN-ODU-MGR-MIB::optixRtnOduMaxTxFreq
                 -
-                    oid: OPTIX-RTN-ODU-MGR-MIB::optixRtnOduActualRxFreq
+                    table: OPTIX-RTN-ODU-MGR-MIB::optixRtnOduActualRxFreq
                     value: OPTIX-RTN-ODU-MGR-MIB::optixRtnOduActualRxFreq
                     num_oid: '.1.3.6.1.4.1.2011.2.25.4.40.4.10.20.1.4.{{ $index }}'
                     descr: '"{{ OPTIX-BOARD-MANAGE-MIB::optixPhyBoardType:0 }}" Rx Freq RF Unit (kHz)'

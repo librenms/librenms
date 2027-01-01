@@ -7,7 +7,7 @@ modules:
         state:
             data:
                 -
-                    oid: RADLAN-HWENVIROMENT::rlEnvMonFanStatusTable
+                    table: RADLAN-HWENVIROMENT::rlEnvMonFanStatusTable
                     value: RADLAN-HWENVIROMENT::rlEnvMonFanState
                     num_oid: '.1.3.6.1.4.1.89.83.1.1.1.3.{{ $index }}'
                     descr: 'Fan State Sensor'
@@ -26,7 +26,7 @@ modules:
                             op: '='
                             value: 5
                 -
-                    oid: RADLAN-HWENVIROMENT::rlEnvMonSupplyStatusTable
+                    table: RADLAN-HWENVIROMENT::rlEnvMonSupplyStatusTable
                     value: RADLAN-HWENVIROMENT::rlEnvMonSupplyState
                     num_oid: '.1.3.6.1.4.1.89.83.1.2.1.3.{{ $index }}'
                     descr: 'PowerSupply State Sensor'
@@ -48,7 +48,7 @@ modules:
             data:
                 -
                     # the MIB has the temperature in the next column, OmniStack LS returns it in the column of fan 6
-                    oid: RADLAN-Physicaldescription-MIB::rlPhdUnitEnvParamFan6Status.1
+                    table: RADLAN-Physicaldescription-MIB::rlPhdUnitEnvParamFan6Status.1
                     value: RADLAN-Physicaldescription-MIB::rlPhdUnitEnvParamFan6Status
                     num_oid: '.1.3.6.1.4.1.89.53.15.1.9.{{ $index }}'
                     descr: 'Chassis Temperature'
@@ -57,11 +57,11 @@ modules:
     processors:
         data:
             -
-                oid: RADLAN-rndMng::rlCpuUtilDuringLastMinute
+                table: RADLAN-rndMng::rlCpuUtilDuringLastMinute
                 num_oid: '.1.3.6.1.4.1.89.1.8.{{ $index }}'
                 index: 0
             -
-                oid: ALCATEL-IND1-HEALTH-MIB::healthDeviceCpuLatest.0
+                table: ALCATEL-IND1-HEALTH-MIB::healthDeviceCpuLatest.0
                 num_oid: '.1.3.6.1.4.1.6486.800.1.2.1.16.1.1.1.13.{{ $index }}'
                 descr: 'Device CPU'
                 index: 0

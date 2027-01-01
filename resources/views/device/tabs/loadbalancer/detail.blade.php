@@ -15,7 +15,7 @@
                                 <th class="tw:w-1/3">{{ __('Pool') }}</th>
                                 <td>
                                     @if($item->poolId)
-                                        <a href="{{ $link(\App\Http\Controllers\Device\Tabs\LoadBalancer\LoadBalancerSection::Pools, ['id' => $item->poolId]) }}">{{ $item->pool }}</a>
+                                        <a href="{{ $link(\LibreNMS\Enum\LoadBalancerType::Pool, ['id' => $item->poolId]) }}">{{ $item->pool }}</a>
                                     @else
                                         {{ $item->pool }}
                                     @endif

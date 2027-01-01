@@ -9,7 +9,6 @@ return [
         'auth' => '验证',
         'external' => '外部整合',
         'global' => '全域',
-        'os' => '操作系统',
         'discovery' => '探索',
         'poller' => '轮询器',
         'system' => '系统',
@@ -30,7 +29,6 @@ return [
             'route' => ['name' => '路由探索模块'],
         ],
         'external' => [
-            'binaries' => ['name' => '执行文件位置'],
             'location' => ['name' => '位置信息设定'],
             'graylog' => ['name' => 'Graylog 整合'],
             'oxidized' => ['name' => 'Oxidized 整合'],
@@ -109,12 +107,6 @@ return [
             'syscontact' => [
                 'description' => '发送警报给 sysContact',
                 'help' => '发送警报邮件给 SNMP 中的 sysContact',
-            ],
-            'transports' => [
-                'mail' => [
-                    'description' => '启用邮件警报',
-                    'help' => '启用以邮件传输警报',
-                ],
             ],
             'tolerance_window' => [
                 'description' => 'cron 容错范围',
@@ -197,10 +189,6 @@ return [
         'auth_ldap_binduser' => [
             'description' => '系结使用者',
             'help' => '当没有用户登录时（如警报、API等），用于查询LDAP服务器',
-        ],
-        'auth_ad_binddn' => [
-            'description' => '系结 DN (覆写系结使用者名称)',
-            'help' => '绑定用户的完整DN',
         ],
         'auth_ad_bindpassword' => [
             'description' => '系结密码',
@@ -312,10 +300,6 @@ return [
                 'sso' => '单一签入 SSO',
             ],
         ],
-        'auth_remember' => [
-            'description' => '记住我的期限',
-            'help' => '当用户登录时勾选“记住我”复选框后，保持用户登录状态的天数。',
-        ],
         'authlog_purge' => [
             'description' => '验证记录项目大于',
             'help' => '由daily.sh脚本执行的清理任务',
@@ -364,9 +348,6 @@ return [
             'description' => '使用 HTML 格式',
             'help' => '寄送 HTML 格式的邮件',
         ],
-        'email_sendmail_path' => [
-            'description' => '若启用此选项，sendmail 所在的位置',
-        ],
         'email_smtp_auth' => [
             'description' => '启用 / 停用 SMTP 验证',
         ],
@@ -404,12 +385,6 @@ return [
         'favicon' => [
             'description' => 'Favicon',
             'help' => '取代预设 Favicon.',
-        ],
-        'fping' => [
-            'description' => 'fping 路径',
-        ],
-        'fping6' => [
-            'description' => 'fping6 路径',
         ],
         'fping_options' => [
             'count' => [
@@ -484,18 +459,12 @@ return [
             'description' => 'HTTP(S) 代理',
             'help' => '如果环境变量http_proxy或https_proxy不可用，可将此设置作为回退。',
         ],
-        'ipmitool' => [
-            'description' => 'ipmtool 路径',
-        ],
         'login_message' => [
             'description' => '登入讯息',
             'help' => '显示于登入页面',
         ],
         'mono_font' => [
             'description' => 'Monospaced 字型',
-        ],
-        'mtr' => [
-            'description' => 'mtr 路径',
         ],
         'mydomain' => [
             'description' => '主要网域',
@@ -556,12 +525,6 @@ return [
             ],
             'enabled' => [
                 'description' => '启用 Oxidized 支援',
-            ],
-            'features' => [
-                'versioning' => [
-                    'description' => '启用组态版本存取',
-                    'help' => '启用Oxidized配置版本控制（需要git后端支持）',
-                ],
             ],
             'group_support' => [
                 'description' => '启用向 Oxidized 返回分组的功能',
@@ -630,13 +593,6 @@ return [
             'description' => '启用 rrdcached (socket)',
             'help' => '通过设置 rrdcached 套接字的位置来启用 rrdcached。可以是 unix 套接字或网络套接字（unix:/run/rrdcached.sock 或 localhost:42217）',
         ],
-        'rrdtool' => [
-            'description' => 'rrdtool 路径',
-        ],
-        'rrdtool_tune' => [
-            'description' => '调整所有 rrd 连接端口档案使用最大值',
-            'help' => '自动调整 rrd 连接端口档案的最大值',
-        ],
         'shorthost_target_length' => [
             'description' => '缩短后的主机名最大长度',
             'help' => '缩短主机名至最大长度，但始终保留完整的子域名部分',
@@ -655,14 +611,6 @@ return [
                 'description' => '传输 (优先级)',
                 'help' => '选择启用的传输方式，并按您希望尝试的顺序排列它们。',
             ],
-            'version' => [
-                'description' => '版本 (优先级)',
-                'help' => '选择启用的版本，并按您希望尝试的顺序排列它们。',
-            ],
-            'community' => [
-                'description' => '社群 (优先级)',
-                'help' => '输入 v1 和 v2c 的团体字符串，并按您希望尝试的顺序排列它们',
-            ],
             'max_repeaters' => [
                 'description' => '重复撷取最多次数',
                 'help' => '设置用于 SNMP 批量请求的中继器',
@@ -671,40 +619,6 @@ return [
                 'description' => '连接端口',
                 'help' => '设置用于 SNMP 的 TCP/UDP 端口',
             ],
-            'v3' => [
-                'description' => 'SNMP v3 验证 (优先级)',
-                'help' => '设置 v3 认证变量，并按您希望尝试的顺序排列它们',
-                'auth' => '验证',
-                'crypto' => '加密',
-                'fields' => [
-                    'authalgo' => '算法',
-                    'authlevel' => '邓级',
-                    'authname' => '使用者名称',
-                    'authpass' => '密码',
-                    'cryptoalgo' => '算法',
-                    'cryptopass' => '算法密码',
-                ],
-                'level' => [
-                    'noAuthNoPriv' => '无认证，无隐私保护',
-                    'authNoPriv' => '认证，无隐私保护',
-                    'authPriv' => '认证与隐私',
-                ],
-            ],
-        ],
-        'snmpbulkwalk' => [
-            'description' => 'snmpbulkwalk 路径',
-        ],
-        'snmpget' => [
-            'description' => 'snmpget 路径',
-        ],
-        'snmpgetnext' => [
-            'description' => 'snmpgetnext 路径',
-        ],
-        'snmptranslate' => [
-            'description' => 'snmptranslate 路径',
-        ],
-        'snmpwalk' => [
-            'description' => 'snmpwalk 路径',
         ],
         'syslog_filter' => [
             'description' => '过滤包含在内的 syslog 消息',
@@ -716,9 +630,6 @@ return [
         'title_image' => [
             'description' => '标题图片',
             'help' => '覆盖默认的标题图像。',
-        ],
-        'traceroute' => [
-            'description' => 'traceroute 路径',
         ],
         'unix-agent' => [
             'connection-timeout' => [
@@ -741,9 +652,6 @@ return [
                 'master' => '每日',
                 'release' => '每月',
             ],
-        ],
-        'virsh' => [
-            'description' => 'virsh 路径',
         ],
         'webui' => [
             'availability_map_box_size' => [
@@ -773,10 +681,6 @@ return [
             'global_search_result_limit' => [
                 'description' => '设定搜寻结果笔数上限',
                 'help' => '全域搜寻结果限制',
-            ],
-            'graph_stacked' => [
-                'description' => '使用堆栈图表',
-                'help' => '显示堆叠图而不是倒置图',
             ],
             'graph_type' => [
                 'description' => '设定图表类型',

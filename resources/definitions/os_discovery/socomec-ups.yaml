@@ -8,7 +8,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: SOCOMECUPS-MIB::upsBattery
+                    table: SOCOMECUPS-MIB::upsBattery
                     value: SOCOMECUPS-MIB::upsBatteryVoltage
                     num_oid: '.1.3.6.1.4.1.4555.1.1.7.1.2.5.{{ $index }}'
                     descr: 'Battery #{{ $index }} Voltage'
@@ -19,14 +19,14 @@ modules:
                     warn_limit: 55
                     high_limit: 60
                 -
-                    oid: SOCOMECUPS-MIB::upsBypass
+                    table: SOCOMECUPS-MIB::upsBypass
                     value: SOCOMECUPS-MIB::upsBypassVoltage
                     num_oid: '.1.3.6.1.4.1.4555.1.1.7.1.5.3.1.2.{{ $index }}'
                     descr: 'Bypass #{{ $index }} Voltage'
                     index: 'upsBypassVoltage.{{ $index }}'
                     divisor: 10
                 -
-                    oid: SOCOMECUPS-MIB::upsInput
+                    table: SOCOMECUPS-MIB::upsInput
                     value: SOCOMECUPS-MIB::upsInputVoltage
                     num_oid: '.1.3.6.1.4.1.4555.1.1.7.1.3.3.1.2.{{ $index }}'
                     descr: 'Input #{{ $index }} Voltage'
@@ -37,7 +37,7 @@ modules:
                     warn_limit: 235
                     high_limit: 240
                 -
-                    oid: SOCOMECUPS-MIB::upsOutput
+                    table: SOCOMECUPS-MIB::upsOutput
                     value: SOCOMECUPS-MIB::upsOutputVoltage
                     num_oid: '.1.3.6.1.4.1.4555.1.1.7.1.4.4.1.2.{{ $index }}'
                     descr: 'Output #{{ $index }} Voltage'
@@ -46,7 +46,7 @@ modules:
         current:
             data:
                 -
-                    oid: SOCOMECUPS-MIB::upsBattery
+                    table: SOCOMECUPS-MIB::upsBattery
                     value: SOCOMECUPS-MIB::upsBatteryCurrent
                     num_oid: '.1.3.6.1.4.1.4555.1.1.7.1.2.8.{{ $index }}'
                     descr: 'Battery #{{ $index }} Current'
@@ -58,7 +58,7 @@ modules:
                             op: '>'
                             value: 32767
                 -
-                    oid: SOCOMECUPS-MIB::upsBypass
+                    table: SOCOMECUPS-MIB::upsBypass
                     value: SOCOMECUPS-MIB::upsBypassCurrent
                     num_oid: '.1.3.6.1.4.1.4555.1.1.7.1.5.3.1.3.{{ $index }}'
                     descr: 'Bypass #{{ $index }} Current'
@@ -70,7 +70,7 @@ modules:
                             op: '>'
                             value: 32767
                 -
-                    oid: SOCOMECUPS-MIB::upsInput
+                    table: SOCOMECUPS-MIB::upsInput
                     value: SOCOMECUPS-MIB::upsInputCurrent
                     num_oid: '.1.3.6.1.4.1.4555.1.1.7.1.3.3.1.3.{{ $index }}'
                     descr: 'Input #{{ $index }} Current'
@@ -82,7 +82,7 @@ modules:
                             op: '>'
                             value: 32767
                 -
-                    oid: SOCOMECUPS-MIB::upsOutput
+                    table: SOCOMECUPS-MIB::upsOutput
                     value: SOCOMECUPS-MIB::upsOutputCurrent
                     num_oid: '.1.3.6.1.4.1.4555.1.1.7.1.4.4.1.3.{{ $index }}'
                     descr: 'Output #{{ $index }} Current'
@@ -96,7 +96,7 @@ modules:
         load:
             data:
                 -
-                    oid: SOCOMECUPS-MIB::upsOutput
+                    table: SOCOMECUPS-MIB::upsOutput
                     value: SOCOMECUPS-MIB::upsOutputPercentLoad
                     num_oid: '.1.3.6.1.4.1.4555.1.1.7.1.4.4.1.4.{{ $index }}'
                     descr: 'Output #{{ $index }} Load'
@@ -104,21 +104,21 @@ modules:
         frequency:
             data:
                 -
-                    oid: SOCOMECUPS-MIB::upsBypass
+                    table: SOCOMECUPS-MIB::upsBypass
                     value: SOCOMECUPS-MIB::upsBypassFrequency
                     num_oid: '.1.3.6.1.4.1.4555.1.1.7.1.5.1.{{ $index }}'
                     descr: 'Bypass #{{ $index }} Frequency'
                     index: 'upsBypassFrequency.{{ $index }}'
                     divisor: 10
                 -
-                    oid: SOCOMECUPS-MIB::upsInput
+                    table: SOCOMECUPS-MIB::upsInput
                     value: SOCOMECUPS-MIB::upsInputFrequency
                     num_oid: '.1.3.6.1.4.1.4555.1.1.7.1.3.2.{{ $index }}'
                     descr: 'Input #{{ $index }} Frequency'
                     index: 'upsInputFrequency.{{ $index }}'
                     divisor: 10
                 -
-                    oid: SOCOMECUPS-MIB::upsOutput
+                    table: SOCOMECUPS-MIB::upsOutput
                     value: SOCOMECUPS-MIB::upsOutputFrequency
                     num_oid: '.1.3.6.1.4.1.4555.1.1.7.1.4.2.{{ $index }}'
                     descr: 'Output #{{ $index }} Frequency'
@@ -127,7 +127,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: SOCOMECUPS-MIB::upsBattery
+                    table: SOCOMECUPS-MIB::upsBattery
                     value: SOCOMECUPS-MIB::upsBatteryTemperature
                     num_oid: '.1.3.6.1.4.1.4555.1.1.7.1.2.6.{{ $index }}'
                     descr: 'Battery #{{ $index }} Temperature'
@@ -139,7 +139,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SOCOMECUPS-MIB::upsBattery
+                    table: SOCOMECUPS-MIB::upsBattery
                     value: SOCOMECUPS-MIB::upsAmbientTemperature
                     num_oid: '.1.3.6.1.4.1.4555.1.1.7.1.2.7.{{ $index }}'
                     descr: 'Ambient #{{ $index }} Temperature'
@@ -153,13 +153,13 @@ modules:
         runtime:
             data:
                 -
-                    oid: SOCOMECUPS-MIB::upsBattery
+                    table: SOCOMECUPS-MIB::upsBattery
                     value: SOCOMECUPS-MIB::upsEstimatedMinutesRemaining
                     num_oid: '.1.3.6.1.4.1.4555.1.1.7.1.2.3.{{ $index }}'
                     descr: 'Battery #{{ $index }} Minutes remaining'
                     index: 'upsEstimatedMinutesRemaining.{{ $index }}'
                 -
-                    oid: SOCOMECUPS-MIB::upsBattery
+                    table: SOCOMECUPS-MIB::upsBattery
                     value: SOCOMECUPS-MIB::upsSecondsOnBattery
                     num_oid: '.1.3.6.1.4.1.4555.1.1.7.1.2.2.{{ $index }}'
                     descr: 'Battery #{{ $index }} Runtime seconds'
@@ -167,7 +167,7 @@ modules:
         charge:
             data:
                 -
-                    oid: SOCOMECUPS-MIB::upsBattery
+                    table: SOCOMECUPS-MIB::upsBattery
                     value: SOCOMECUPS-MIB::upsEstimatedChargeRemaining
                     num_oid: '.1.3.6.1.4.1.4555.1.1.7.1.2.4.{{ $index }}'
                     descr: 'Battery #{{ $index }} Charge remaining'
@@ -175,7 +175,7 @@ modules:
         state:
             data:
                 -
-                    oid: SOCOMECUPS-MIB::upsBattery
+                    table: SOCOMECUPS-MIB::upsBattery
                     value: SOCOMECUPS-MIB::upsBatteryStatus
                     num_oid: '.1.3.6.1.4.1.4555.1.1.7.1.2.1.{{ $index }}'
                     descr: 'Battery #{{ $index }} Status'
@@ -192,7 +192,7 @@ modules:
                         - { value: 8, generic: 2, descr: 'Failure' }
                         - { value: 9, generic: 2, descr: 'Disconnected' }
                 -
-                    oid: SOCOMECUPS-MIB::upsOutput
+                    table: SOCOMECUPS-MIB::upsOutput
                     value: SOCOMECUPS-MIB::upsOutputSource
                     num_oid: '.1.3.6.1.4.1.4555.1.1.7.1.2.1.{{ $index }}'
                     descr: 'Output #{{ $index }} Source'
@@ -209,7 +209,7 @@ modules:
                         - { value: 8, generic: 2, descr: 'UPS Off' }
                         - { value: 9, generic: 1, descr: 'line Interactive' }
                 -
-                    oid: SOCOMECUPS-MIB::upsAlarm
+                    table: SOCOMECUPS-MIB::upsAlarm
                     value: SOCOMECUPS-MIB::upsAlarmOverload
                     num_oid: '.1.3.6.1.4.1.4555.1.1.7.1.6.3.2.{{ $index }}'
                     descr: 'Output #{{ $index }} Overload'
@@ -220,7 +220,7 @@ modules:
                         - { value: 0, generic: 0, descr: 'OK' }
                         - { value: 1, generic: 2, descr: 'Alarm' }
                 -
-                    oid: SOCOMECUPS-MIB::upsAlarm
+                    table: SOCOMECUPS-MIB::upsAlarm
                     value: SOCOMECUPS-MIB::upsAlarmTemperature
                     num_oid: '.1.3.6.1.4.1.4555.1.1.7.1.6.3.3.{{ $index }}'
                     descr: 'Temperature #{{ $index }} Out of tolerance'
@@ -231,7 +231,7 @@ modules:
                         - { value: 0, generic: 0, descr: 'OK' }
                         - { value: 1, generic: 2, descr: 'Alarm' }
                 -
-                    oid: SOCOMECUPS-MIB::upsAlarm
+                    table: SOCOMECUPS-MIB::upsAlarm
                     value: SOCOMECUPS-MIB::upsAlarmRectifierAlarm
                     num_oid: '.1.3.6.1.4.1.4555.1.1.7.1.6.3.21.{{ $index }}'
                     descr: 'Rectifier #{{ $index }} Preventive alarm'
@@ -242,7 +242,7 @@ modules:
                         - { value: 0, generic: 0, descr: 'OK' }
                         - { value: 1, generic: 2, descr: 'Alarm' }
                 -
-                    oid: SOCOMECUPS-MIB::upsAlarm
+                    table: SOCOMECUPS-MIB::upsAlarm
                     value: SOCOMECUPS-MIB::upsAlarmFansFailure
                     num_oid: '.1.3.6.1.4.1.4555.1.1.7.1.6.3.32.{{ $index }}'
                     descr: 'Fan #{{ $index }} Alarm'
@@ -253,7 +253,7 @@ modules:
                         - { value: 0, generic: 0, descr: 'OK' }
                         - { value: 1, generic: 2, descr: 'Alarm' }
                 -
-                    oid: SOCOMECUPS-MIB::upsAlarm
+                    table: SOCOMECUPS-MIB::upsAlarm
                     value: SOCOMECUPS-MIB::upsAlarmGeneralFault
                     num_oid: '.1.3.6.1.4.1.4555.1.1.7.1.6.3.11.{{ $index }}'
                     descr: 'General Alarm'

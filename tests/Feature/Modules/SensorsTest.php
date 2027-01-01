@@ -548,6 +548,65 @@ EOT;
         $this->assertSame("$hostname/sensor-dbm-cisco-entity-sensor-$rrdKey.rrd", $rrdPath->relativePath());
     }
 
+    public function testLegacyDiscoveryIncludeDiscoversSensors(): void
+    {
+        $root = base_path('includes/discovery/sensors');
+        $preCacheDir = "$root/pre-cache";
+        $tempDir = "$root/temperature";
+        $preCacheFile = "$preCacheDir/linux.inc.php";
+        $tempFile = "$tempDir/linux.inc.php";
+        if (file_exists($preCacheFile) || file_exists($tempFile)) {
+            $this->markTestSkipped('legacy discovery include already exists');
+        }
+
+        $os = $this->makeOs([PollingMethodType::Snmp]);
+        $this->fakeSnmp(fn (): ?RawSnmpResponse => null);
+
+        $warnings = [];
+        Event::listen(MessageLogged::class, function (MessageLogged $log) use (&$warnings): void {
+            if ($log->level === 'warning') {
+                $warnings[] = $log->message;
+            }
+        });
+
+        // remove only the directories the test creates
+        $created = [];
+        if (! is_dir($root)) {
+            $created[] = $root;
+        } else {
+            if (! is_dir($preCacheDir)) {
+                $created[] = $preCacheDir;
+            }
+            if (! is_dir($tempDir)) {
+                $created[] = $tempDir;
+            }
+        }
+        File::ensureDirectoryExists($preCacheDir);
+        File::ensureDirectoryExists($tempDir);
+        file_put_contents($preCacheFile, '<?php $pre_cache["legacy_temp"] = 42;');
+        file_put_contents($tempFile, '<?php discover_sensor(null, "temperature", $device, ".1.3.6.1.4.1.2021.13.16.2.1.3.99", "legacy-1", "linux", "Legacy Temp", 1, 1, null, null, null, null, $pre_cache["legacy_temp"]);');
+
+        try {
+            (new Sensors)->discover($os);
+        } finally {
+            @unlink($preCacheFile);
+            @unlink($tempFile);
+            foreach ($created as $dir) {
+                File::deleteDirectory($dir);
+            }
+        }
+
+        $sensor = Sensor::where('device_id', $os->getDeviceId())
+            ->where('sensor_index', 'legacy-1')
+            ->first();
+        $this->assertNotNull($sensor);
+        $this->assertSame('Legacy Temp', $sensor->sensor_descr);
+        $this->assertEquals(42, $sensor->sensor_current);
+        $this->assertSame('legacy', $sensor->sensor_source);
+        $this->assertNotEmpty(array_filter($warnings, fn (string $msg): bool => str_contains($msg, $preCacheFile)));
+        $this->assertNotEmpty(array_filter($warnings, fn (string $msg): bool => str_contains($msg, $tempFile)));
+    }
+
     public function testLegacyPollingIncludeAdjustsTheValues(): void
     {
         $dir = base_path('includes/polling/sensors/temperature');

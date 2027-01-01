@@ -26,7 +26,6 @@
 
 namespace App\Http\Controllers\Device\Debug;
 
-use App\Facades\LibrenmsConfig;
 use App\Http\Controllers\Controller;
 use App\Http\Controllers\Traits\StreamsOutputToBrowser;
 use App\Models\AlertRule;
@@ -34,7 +33,6 @@ use App\Models\Device;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
-use LibreNMS\Alert\AlertUtil;
 use LibreNMS\Alerting\QueryBuilderParser;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -93,30 +91,6 @@ class DebugAlertsController extends Controller
                 }
                 echo 'Alert query: ' . ($rule->query ?: $sql) . PHP_EOL;
                 echo 'Rule match: ' . $response . PHP_EOL . PHP_EOL;
-            }
-
-            if (LibrenmsConfig::get('alert.transports.mail') === true) {
-                $contacts = AlertUtil::getContacts($results);
-                if (count($contacts) > 0) {
-                    echo 'Found ' . count($contacts) . ' contacts to send alerts to.' . PHP_EOL;
-                }
-                foreach ($contacts as $email => $name) {
-                    echo $name . '<' . $email . '>' . PHP_EOL;
-                }
-                echo PHP_EOL;
-            }
-
-            $transports = '';
-            $x = 0;
-            foreach (LibrenmsConfig::get('alert.transports') as $name => $v) {
-                if (LibrenmsConfig::get("alert.transports.$name") === true) {
-                    $transports .= 'Transport: ' . $name . PHP_EOL;
-                    $x++;
-                }
-            }
-            if (! empty($transports)) {
-                echo 'Found ' . $x . ' transports to send alerts to.' . PHP_EOL;
-                echo $transports;
             }
         });
     }

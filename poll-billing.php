@@ -32,12 +32,6 @@ if (isset($argv[1]) && is_numeric($argv[1])) {
 Debug::set(isset($options['d']));
 Datastore::init();
 
-$scheduler = LibrenmsConfig::get('schedule_type.billing');
-if (! isset($options['f']) && $scheduler != 'legacy' && $scheduler != 'cron') {
-    Log::debug('Billing is not enabled for cron scheduling. Add the -f command argument if you want to force this command to run.');
-    exit(0);
-}
-
 $poller_start = microtime(true);
 Log::info("Starting Bill Polling Session ... \n");
 

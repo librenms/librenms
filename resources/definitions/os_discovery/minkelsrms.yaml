@@ -5,7 +5,7 @@ modules:
     temperature:
       data:
         -
-          oid: SPAGENT-MIB::sensorProbeTempTable
+          table: SPAGENT-MIB::sensorProbeTempTable
           value: SPAGENT-MIB::sensorProbeTempDegree
           num_oid: '.1.3.6.1.4.1.3854.1.2.2.1.16.1.3.{{ $index }}'
           sensor_type: akcp
@@ -24,7 +24,7 @@ modules:
               op: regex
               value: '/^0$/'
         -
-          oid: SPAGENT-MIB::sensorProbeTempTable
+          table: SPAGENT-MIB::sensorProbeTempTable
           value: SPAGENT-MIB::sensorProbeTempDegree
           num_oid: '.1.3.6.1.4.1.3854.1.2.2.1.16.1.3.{{ $index }}'
           sensor_type: akcp
@@ -46,7 +46,7 @@ modules:
     humidity:
       data:
         -
-          oid: SPAGENT-MIB::sensorProbeHumidityTable
+          table: SPAGENT-MIB::sensorProbeHumidityTable
           value: SPAGENT-MIB::sensorProbeHumidityPercent
           num_oid: '.1.3.6.1.4.1.3854.1.2.2.1.17.1.3.{{ $index }}'
           sensor_type: akcp

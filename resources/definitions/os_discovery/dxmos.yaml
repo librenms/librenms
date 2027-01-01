@@ -6,7 +6,7 @@ modules:
         chromatic_dispersion:
             data:
                 -
-                    oid: XKL-MIB::xklWaveMediaSidePMTable
+                    table: XKL-MIB::xklWaveMediaSidePMTable
                     value: XKL-MIB::xklWaveMediaSidePMRxCDCurrent
                     num_oid: '.1.3.6.1.4.1.21150.1.1.35.1.13.{{ $index }}'
                     descr: '{{ XKL-MIB::xklWaveMediaSidePMWaveDescr }} Chromatic Dispersion'
@@ -19,7 +19,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: XKL-MIB::xklTransportTable
+                    table: XKL-MIB::xklTransportTable
                     value: XKL-MIB::xklTransportTemp
                     num_oid: '.1.3.6.1.4.1.21150.1.1.3.1.10.{{ $index }}'
                     descr: '{{ XKL-MIB::xklTransportDescr }} Temperature'
@@ -35,7 +35,7 @@ modules:
                         op: '='
                         value: '2'
                 -
-                    oid: XKL-MIB::xklSensorTable
+                    table: XKL-MIB::xklSensorTable
                     value: XKL-MIB::xklSensorTemp
                     num_oid: '.1.3.6.1.4.1.21150.1.1.13.1.3.{{ $index }}'
                     descr: '{{ XKL-MIB::xklSensorDescription }} Temperature'
@@ -51,7 +51,7 @@ modules:
                         op: '='
                         value: '3'
                 -
-                    oid: XKL-MIB::xklEDFATable
+                    table: XKL-MIB::xklEDFATable
                     value: XKL-MIB::xklEDFACaseTemp
                     num_oid: '.1.3.6.1.4.1.21150.1.1.17.1.26.{{ $index }}'
                     descr: '{{ XKL-MIB::xklEDFAName }} Case Temperature'
@@ -59,7 +59,7 @@ modules:
                     group: 'EDFA Amplifiers'
                     divisor: 10
                 -
-                    oid: XKL-MIB::xklEDFATable
+                    table: XKL-MIB::xklEDFATable
                     value: XKL-MIB::xklEDFAPumpLaserTemp
                     num_oid: '.1.3.6.1.4.1.21150.1.1.17.1.28.{{ $index }}'
                     descr: '{{ XKL-MIB::xklEDFAName }} Pump Laser Temperature'
@@ -69,7 +69,7 @@ modules:
         dbm:
             data:
                 -
-                    oid: XKL-MIB::xklTransportTable
+                    table: XKL-MIB::xklTransportTable
                     value: XKL-MIB::xklTransportTransmitPower
                     num_oid: '.1.3.6.1.4.1.21150.1.1.3.1.11.{{ $index }}'
                     descr: '{{ XKL-MIB::xklTransportDescr }} TX Power'
@@ -86,7 +86,7 @@ modules:
                         op: '='
                         value: '2'
                 -
-                    oid: XKL-MIB::xklTransportTable
+                    table: XKL-MIB::xklTransportTable
                     value: XKL-MIB::xklTransportReceivePower
                     num_oid: '.1.3.6.1.4.1.21150.1.1.3.1.12.{{ $index }}'
                     descr: '{{ XKL-MIB::xklTransportDescr }} RX Power'
@@ -103,7 +103,7 @@ modules:
                         op: '='
                         value: '2'
                 -
-                    oid: XKL-MIB::xklTransceiverModuleTable
+                    table: XKL-MIB::xklTransceiverModuleTable
                     value: XKL-MIB::xklTransceiverModuleOSNR
                     num_oid: '.1.3.6.1.4.1.21150.1.1.23.1.7.{{ $index }}'
                     descr: '{{ XKL-MIB::xklTransceiverModuleDescr }} Optical RX SNR'
@@ -120,7 +120,7 @@ modules:
                         op: '='
                         value: '0'
                 -
-                    oid: XKL-MIB::xklTransceiverModuleTable
+                    table: XKL-MIB::xklTransceiverModuleTable
                     value: XKL-MIB::xklTransceiverModuleESNR
                     num_oid: '.1.3.6.1.4.1.21150.1.1.23.1.28.{{ $index }}'
                     descr: '{{ XKL-MIB::xklTransceiverModuleDescr }} Electrical RX SNR'
@@ -137,7 +137,7 @@ modules:
                         op: '='
                         value: '0'
                 -
-                    oid: XKL-MIB::xklEDFATable
+                    table: XKL-MIB::xklEDFATable
                     value: XKL-MIB::xklEDFAPumpLaserPower
                     num_oid: '.1.3.6.1.4.1.21150.1.1.17.1.30.{{ $index }}'
                     descr: '{{ XKL-MIB::xklEDFAName }} Pump Power'
@@ -145,7 +145,7 @@ modules:
                     group: 'EDFA Amplifiers'
                     divisor: 10
                 -
-                    oid: XKL-MIB::xklEDFATable
+                    table: XKL-MIB::xklEDFATable
                     value: XKL-MIB::xklEDFAInputOpticalPower
                     num_oid: '.1.3.6.1.4.1.21150.1.1.17.1.24.{{ $index }}'
                     descr: '{{ XKL-MIB::xklEDFAName }} Input Power'
@@ -153,7 +153,7 @@ modules:
                     group: 'EDFA Amplifiers'
                     divisor: 10
                 -
-                    oid: XKL-MIB::xklEDFATable
+                    table: XKL-MIB::xklEDFATable
                     value: XKL-MIB::xklEDFAOutputOpticalPower
                     num_oid: '.1.3.6.1.4.1.21150.1.1.17.1.25.{{ $index }}'
                     descr: '{{ XKL-MIB::xklEDFAName }} Output Power'
@@ -163,7 +163,7 @@ modules:
         fanspeed:
             data:
                 -
-                    oid: XKL-MIB::xklFanUnitTable
+                    table: XKL-MIB::xklFanUnitTable
                     value: XKL-MIB::xklFanUnitSpeedActual
                     num_oid: '.1.3.6.1.4.1.21150.1.1.7.1.5.{{ $index }}'
                     descr: 'Fan {{ $index }} Speed'
@@ -176,7 +176,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: XKL-MIB::xklTransportTable
+                    table: XKL-MIB::xklTransportTable
                     value: XKL-MIB::xklTransportVoltage
                     num_oid: '.1.3.6.1.4.1.21150.1.1.3.1.43.{{ $index }}'
                     descr: '{{ XKL-MIB::xklTransportDescr }} voltage'
@@ -193,7 +193,7 @@ modules:
                         op: '='
                         value: '2'
                 -
-                    oid: XKL-MIB::xklPowerTable
+                    table: XKL-MIB::xklPowerTable
                     value: XKL-MIB::xklPowerVoltage
                     num_oid: '.1.3.6.1.4.1.21150.1.1.9.1.4.{{ $index }}'
                     descr: '{{ XKL-MIB::xklPowerDescr }} Voltage'
@@ -203,7 +203,7 @@ modules:
         current:
             data:
                 -
-                    oid: XKL-MIB::xklPowerTable
+                    table: XKL-MIB::xklPowerTable
                     value: XKL-MIB::xklPowerCurrent
                     num_oid: '.1.3.6.1.4.1.21150.1.1.9.1.5.{{ $index }}'
                     descr: '{{ XKL-MIB::xklPowerDescr }} Current'
@@ -216,7 +216,7 @@ modules:
                         op: '='
                         value: '2'
                 -
-                    oid: XKL-MIB::xklTransportTable
+                    table: XKL-MIB::xklTransportTable
                     value: XKL-MIB::xklTransportLaserBias
                     num_oid: '.1.3.6.1.4.1.21150.1.1.3.1.15.{{ $index }}'
                     descr: '{{ XKL-MIB::xklTransportDescr }} BIAS'
@@ -229,7 +229,7 @@ modules:
                         op: '='
                         value: '2'
                 -
-                    oid: XKL-MIB::xklEDFATable
+                    table: XKL-MIB::xklEDFATable
                     value: XKL-MIB::xklEDFAPumpLaserCurrent
                     num_oid: '.1.3.6.1.4.1.21150.1.1.17.1.29.{{ $index }}'
                     descr: '{{ XKL-MIB::xklEDFAName }} Pump Current'
@@ -239,7 +239,7 @@ modules:
         state:
             data:
                 -
-                    oid: XKL-MIB::xklFanControllerTable
+                    table: XKL-MIB::xklFanControllerTable
                     value: XKL-MIB::xklFanControllerStatus
                     num_oid: '.1.3.6.1.4.1.21150.1.1.5.1.2.{{ $index }}'
                     descr: 'Fan Controller {{ $index }} Status'
@@ -262,7 +262,7 @@ modules:
                         op: '='
                         value: '8'
                 -
-                    oid: XKL-MIB::xklFanControllerTable
+                    table: XKL-MIB::xklFanControllerTable
                     value: XKL-MIB::xklFanUnitStatus
                     num_oid: '.1.3.6.1.4.1.21150.1.1.7.1.3.{{ $index }}'
                     descr: 'Fan {{ $index }} Status'
@@ -284,7 +284,7 @@ modules:
                         op: '='
                         value: '8'
                 -
-                    oid: XKL-MIB::xklPowerTable
+                    table: XKL-MIB::xklPowerTable
                     value: XKL-MIB::xklPowerStatus
                     num_oid: '.1.3.6.1.4.1.21150.1.1.9.1.2.{{ $index }}'
                     descr: '{{ XKL-MIB::xklPowerDescr }} State'
@@ -302,7 +302,7 @@ modules:
                         - { value: 8, generic: 1, descr: fanSlow }
                         - { value: 9, generic: 2, descr: alert }
                 -
-                    oid: XKL-MIB::xklEDFATable
+                    table: XKL-MIB::xklEDFATable
                     value: XKL-MIB::xklEDFAMode
                     num_oid: '.1.3.6.1.4.1.21150.1.1.17.1.22.{{ $index }}'
                     descr: '{{ XKL-MIB::xklEDFAName }} Amplifier Mode'
@@ -314,7 +314,7 @@ modules:
                         - { value: 0, generic: 0, descr: booster }
                         - { value: 1, generic: 0, descr: preamp }
                 -
-                    oid: XKL-MIB::xklEDFATable
+                    table: XKL-MIB::xklEDFATable
                     value: XKL-MIB::xklEDFAPumpLaserStatus
                     num_oid: '.1.3.6.1.4.1.21150.1.1.17.1.27.{{ $index }}'
                     descr: '{{ XKL-MIB::xklEDFAName }} Laser Pump Status'
@@ -325,7 +325,7 @@ modules:
                         - { value: 0, generic: 2, descr: disabled }
                         - { value: 1, generic: 0, descr: enabled }
                 -
-                    oid: XKL-MIB::xklEDFATable
+                    table: XKL-MIB::xklEDFATable
                     value: XKL-MIB::xklEDFAAmplificationState
                     num_oid: '.1.3.6.1.4.1.21150.1.1.17.1.31.{{ $index }}'
                     descr: '{{ XKL-MIB::xklEDFAName }} Amplifier State '
@@ -342,7 +342,7 @@ modules:
                         - { value: 6, generic: 1, descr: reset }
                         - { value: 7, generic: 3, descr: unknown }
                 -
-                    oid: XKL-MIB::xklEDFATable
+                    table: XKL-MIB::xklEDFATable
                     value: XKL-MIB::xklEDFACommonAlarm
                     num_oid: '.1.3.6.1.4.1.21150.1.1.17.1.8.{{ $index }}'
                     descr: '{{ XKL-MIB::xklEDFAName }} Common Alarm'
@@ -354,7 +354,7 @@ modules:
                         - { value: 2, generic: 2, descr: yes }
                         - { value: 3, generic: 0, descr: no }
                 -
-                    oid: XKL-MIB::xklEDFATable
+                    table: XKL-MIB::xklEDFATable
                     value: XKL-MIB::xklEDFALossOfInputAlarm
                     num_oid: '.1.3.6.1.4.1.21150.1.1.17.1.10.{{ $index }}'
                     descr: '{{ XKL-MIB::xklEDFAName }} Loss of Input Alarm'
@@ -363,7 +363,7 @@ modules:
                         - { value: 2, generic: 2, descr: yes }
                         - { value: 3, generic: 0, descr: no }
                 -
-                    oid: XKL-MIB::xklEDFATable
+                    table: XKL-MIB::xklEDFATable
                     value: XKL-MIB::xklEDFALossOfOutputAlarm
                     num_oid: '.1.3.6.1.4.1.21150.1.1.17.1.11.{{ $index }}'
                     descr: '{{ XKL-MIB::xklEDFAName }} Loss of Output Alarm'

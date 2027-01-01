@@ -19,7 +19,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: ALPINE-TDCM-EDFA-MIB::alpineTdcmEdfaSystem
+                    table: ALPINE-TDCM-EDFA-MIB::alpineTdcmEdfaSystem
                     value: ALPINE-TDCM-EDFA-MIB::alpineTEBISlotTemperature
                     num_oid: '.1.3.6.1.4.1.52326.2.1.1.1.8.{{ $index }}'
                     descr: 'Slot {{ $index }}'
@@ -31,7 +31,7 @@ modules:
                     high_limit : ALPINE-TDCM-EDFA-MIB::alpineTeatTempHighAlarmThld
 
                 -
-                    oid: ALPINE-GEN-CARD-EDFA-MIB::alpineGenCardEdfa
+                    table: ALPINE-GEN-CARD-EDFA-MIB::alpineGenCardEdfa
                     value: ALPINE-GEN-CARD-EDFA-MIB::gceTemperature
                     num_oid: '.1.3.6.1.4.1.52326.1.1.1.1.8.{{ $index }}'
                     descr: 'Slot {{ $index }}'
@@ -42,7 +42,7 @@ modules:
         state:
             data:
                 -
-                    oid: ALPINE-TDCM-EDFA-MIB::alpineTdcmEdfaSystem
+                    table: ALPINE-TDCM-EDFA-MIB::alpineTdcmEdfaSystem
                     value: ALPINE-TDCM-EDFA-MIB::alpineTEBISlotPower1Status
                     num_oid: '.1.3.6.1.4.1.52326.2.1.1.1.9.{{ $index }}'
                     descr: 'Slot {{ $index }} : Power 1'
@@ -56,7 +56,7 @@ modules:
 
 
                 -
-                    oid: ALPINE-TDCM-EDFA-MIB::alpineTdcmEdfaSystem
+                    table: ALPINE-TDCM-EDFA-MIB::alpineTdcmEdfaSystem
                     value: ALPINE-TDCM-EDFA-MIB::alpineTEBISlotPower2Status
                     num_oid: '.1.3.6.1.4.1.52326.2.1.1.1.11.{{ $index }}'
                     descr: 'Slot {{ $index }} : Power 2'
@@ -69,7 +69,7 @@ modules:
                         - { value: 1, generic: 2, descr: alarm }
 
                 -
-                    oid: ALPINE-TDCM-EDFA-MIB::alpineTdcmEdfaSystem
+                    table: ALPINE-TDCM-EDFA-MIB::alpineTdcmEdfaSystem
                     value: ALPINE-TDCM-EDFA-MIB::alpineTEPowerCardPowerInStatus
                     num_oid: '.1.3.6.1.4.1.52326.2.1.4.1.8.{{ $index }}'
                     descr: 'Slot {{ $index }} : PSU Input'
@@ -82,7 +82,7 @@ modules:
                         - { value: 1, generic: 2, descr: 'Off' }
 
                 -
-                    oid: ALPINE-TDCM-EDFA-MIB::alpineTdcmEdfaSystem
+                    table: ALPINE-TDCM-EDFA-MIB::alpineTdcmEdfaSystem
                     value: ALPINE-TDCM-EDFA-MIB::alpineTEPowerCardPowerOutStatus
                     num_oid: '.1.3.6.1.4.1.52326.2.1.4.1.10.{{ $index }}'
                     descr: 'Slot {{ $index }} : PSU Output'
@@ -96,7 +96,7 @@ modules:
                         - { value: 2, generic: 2, descr: lowAlarm }
 
                 -
-                    oid: ALPINE-GEN-CARD-EDFA-MIB::alpineGenCardEdfa
+                    table: ALPINE-GEN-CARD-EDFA-MIB::alpineGenCardEdfa
                     value: ALPINE-GEN-CARD-EDFA-MIB::geaiLossInputAlarm
                     num_oid: '.1.3.6.1.4.1.52326.1.1.2.2.1.7.{{ $index }}'
                     descr: 'Slot {{ $index }} : Alarm Input Loss'
@@ -109,7 +109,7 @@ modules:
                         - { value: 1, generic: 2, descr: lossAlarm }
 
                 -
-                    oid: ALPINE-GEN-CARD-EDFA-MIB::alpineGenCardEdfa
+                    table: ALPINE-GEN-CARD-EDFA-MIB::alpineGenCardEdfa
                     value: ALPINE-GEN-CARD-EDFA-MIB::geaiLossOutputAlarm
                     num_oid: '.1.3.6.1.4.1.52326.1.1.2.2.1.8.{{ $index }}'
                     descr: 'Slot {{ $index }} : Alarm Output Loss'
@@ -122,7 +122,7 @@ modules:
                         - { value: 1, generic: 2, descr: lossAlarm }
 
                 -
-                    oid: ALPINE-TDCM-EDFA-MIB::alpineTdcmEdfaSystem
+                    table: ALPINE-TDCM-EDFA-MIB::alpineTdcmEdfaSystem
                     value: ALPINE-TDCM-EDFA-MIB::alpineTESlotStatus
                     num_oid: '.1.3.6.1.4.1.52326.2.1.2.1.2.{{ $index }}'
                     descr: 'Slot {{ $index }} : Status'
@@ -135,7 +135,7 @@ modules:
                         - { value: 1, generic: 0, descr: inserted }
                 
                 -
-                    oid: ALPINE-TDCM-EDFA-MIB::alpineTdcmEdfaSystem
+                    table: ALPINE-TDCM-EDFA-MIB::alpineTdcmEdfaSystem
                     value: ALPINE-TDCM-EDFA-MIB::alpineTEFanCardFan1Status
                     num_oid: '.1.3.6.1.4.1.52326.2.1.5.1.10.{{ $index }}'
                     descr: 'Slot {{ $index }} : Fan 1'
@@ -148,7 +148,7 @@ modules:
                         - { value: 1, generic: 2, descr: anormal }
 
                 -
-                    oid: ALPINE-TDCM-EDFA-MIB::alpineTdcmEdfaSystem
+                    table: ALPINE-TDCM-EDFA-MIB::alpineTdcmEdfaSystem
                     value: ALPINE-TDCM-EDFA-MIB::alpineTEFanCardFan2Status
                     num_oid: '.1.3.6.1.4.1.52326.2.1.5.1.12.{{ $index }}'
                     descr: 'Slot {{ $index }} : Fan 2'
@@ -161,7 +161,7 @@ modules:
                         - { value: 1, generic: 2, descr: anormal }
 
                 -
-                    oid: ALPINE-TDCM-EDFA-MIB::alpineTdcmEdfaSystem
+                    table: ALPINE-TDCM-EDFA-MIB::alpineTdcmEdfaSystem
                     value: ALPINE-TDCM-EDFA-MIB::alpineTEFanCardFan3Status
                     num_oid: '.1.3.6.1.4.1.52326.2.1.5.1.14.{{ $index }}'
                     descr: 'Slot {{ $index }} : Fan 3'
@@ -174,7 +174,7 @@ modules:
                         - { value: 1, generic: 2, descr: anormal }
 
                 -
-                    oid: ALPINE-GEN-CARD-TDCM-MIB::alpineGenCardTdcm
+                    table: ALPINE-GEN-CARD-TDCM-MIB::alpineGenCardTdcm
                     value: ALPINE-GEN-CARD-TDCM-MIB::gctiWorkMode
                     num_oid: '.1.3.6.1.4.1.52326.1.2.1.1.2.{{ $index }}'
                     descr: 'Slot {{ $index }} : Work mode'
@@ -187,7 +187,7 @@ modules:
                         - { value: 2, generic: 0, descr: auto }
 
                 -
-                    oid: ALPINE-GEN-CARD-TDCM-MIB::alpineGenCardTdcm
+                    table: ALPINE-GEN-CARD-TDCM-MIB::alpineGenCardTdcm
                     value: ALPINE-GEN-CARD-TDCM-MIB::gctiSaveConfig
                     num_oid: '.1.3.6.1.4.1.52326.1.2.1.1.6.{{ $index }}'
                     descr: 'Slot {{ $index }} : Save config'
@@ -201,7 +201,7 @@ modules:
                         - { value: 2, generic: 1, descr: saving }
 
                 -
-                    oid: ALPINE-GEN-CARD-EDFA-MIB::alpineGenCardEdfa
+                    table: ALPINE-GEN-CARD-EDFA-MIB::alpineGenCardEdfa
                     value: ALPINE-GEN-CARD-EDFA-MIB::gceMode
                     num_oid: '.1.3.6.1.4.1.52326.1.1.1.1.3.{{ $index }}'
                     descr: 'Slot {{ $index }} : Work mode'
@@ -214,7 +214,7 @@ modules:
                         - { value: 2, generic: 0, descr: APC }
 
                 -
-                    oid: ALPINE-GEN-CARD-EDFA-MIB::alpineGenCardEdfa
+                    table: ALPINE-GEN-CARD-EDFA-MIB::alpineGenCardEdfa
                     value: ALPINE-GEN-CARD-EDFA-MIB::gceSaveConfig
                     num_oid: '.1.3.6.1.4.1.52326.1.1.1.1.9.{{ $index }}'
                     descr: 'Slot {{ $index }} : Save config'
@@ -228,7 +228,7 @@ modules:
                         - { value: 2, generic: 1, descr: saving }
 
                 -
-                    oid: ALPINE-GEN-CARD-EDFA-MIB::alpineGenCardEdfa
+                    table: ALPINE-GEN-CARD-EDFA-MIB::alpineGenCardEdfa
                     value: ALPINE-GEN-CARD-EDFA-MIB::geaiCommonAlarm
                     num_oid: '.1.3.6.1.4.1.52326.1.1.2.2.1.3.{{ $index }}'
                     descr: 'Slot {{ $index }} : Common alarm'
@@ -241,7 +241,7 @@ modules:
                         - { value: 1, generic: 2, descr: alarm }
 
                 -
-                    oid: ALPINE-GEN-CARD-EDFA-MIB::alpineGenCardEdfa
+                    table: ALPINE-GEN-CARD-EDFA-MIB::alpineGenCardEdfa
                     value: ALPINE-GEN-CARD-EDFA-MIB::geaiPumpTemperatureAlarm
                     num_oid: '.1.3.6.1.4.1.52326.1.1.2.2.1.5.{{ $index }}'
                     descr: 'Slot {{ $index }} : Temperature alarm'
@@ -254,7 +254,7 @@ modules:
                         - { value: 1, generic: 2, descr: alarm }
 
                 -
-                    oid: ALPINE-GEN-CARD-EDFA-MIB::alpineGenCardEdfa
+                    table: ALPINE-GEN-CARD-EDFA-MIB::alpineGenCardEdfa
                     value: ALPINE-GEN-CARD-EDFA-MIB::geaiPumpBiasAlarm
                     num_oid: '.1.3.6.1.4.1.52326.1.1.2.2.1.6.{{ $index }}'
                     descr: 'Slot {{ $index }} : Bias alarm'
@@ -270,7 +270,7 @@ modules:
         fanspeed:
             data:
                 -
-                    oid: ALPINE-TDCM-EDFA-MIB::alpineTdcmEdfaSystem
+                    table: ALPINE-TDCM-EDFA-MIB::alpineTdcmEdfaSystem
                     value: ALPINE-TDCM-EDFA-MIB::alpineTEFanCardFan1Speed
                     num_oid: '.1.3.6.1.4.1.52326.2.1.5.1.9.{{ $index }}'
                     descr: 'Slot {{ $index }} : Fan 1'
@@ -278,7 +278,7 @@ modules:
                     entPhysicalIndex: '{{ $index }}'
 
                 -
-                    oid: ALPINE-TDCM-EDFA-MIB::alpineTdcmEdfaSystem
+                    table: ALPINE-TDCM-EDFA-MIB::alpineTdcmEdfaSystem
                     value: ALPINE-TDCM-EDFA-MIB::alpineTEFanCardFan2Speed
                     num_oid: '.1.3.6.1.4.1.52326.2.1.5.1.11.{{ $index }}'
                     descr: 'Slot {{ $index }} : Fan 2'
@@ -286,7 +286,7 @@ modules:
                     entPhysicalIndex: '{{ $index }}'
 
                 -
-                    oid: ALPINE-TDCM-EDFA-MIB::alpineTdcmEdfaSystem
+                    table: ALPINE-TDCM-EDFA-MIB::alpineTdcmEdfaSystem
                     value: ALPINE-TDCM-EDFA-MIB::alpineTEFanCardFan3Speed
                     num_oid: '.1.3.6.1.4.1.52326.2.1.5.1.13.{{ $index }}'
                     descr: 'Slot {{ $index }} : Fan 3'
@@ -296,7 +296,7 @@ modules:
         dbm:
             data:
                 -
-                    oid: ALPINE-GEN-CARD-EDFA-MIB::alpineGenCardEdfa
+                    table: ALPINE-GEN-CARD-EDFA-MIB::alpineGenCardEdfa
                     value: ALPINE-GEN-CARD-EDFA-MIB::gceInputPower
                     num_oid: '.1.3.6.1.4.1.52326.1.1.1.1.10.{{ $index }}'
                     descr: 'Slot {{ $index }} : Power Input'
@@ -306,7 +306,7 @@ modules:
                     group: 'Input'
 
                 -
-                    oid: ALPINE-GEN-CARD-EDFA-MIB::alpineGenCardEdfa
+                    table: ALPINE-GEN-CARD-EDFA-MIB::alpineGenCardEdfa
                     value: ALPINE-GEN-CARD-EDFA-MIB::gceOutputPower
                     num_oid: '.1.3.6.1.4.1.52326.1.1.1.1.6.{{ $index }}'
                     descr: 'Slot {{ $index }} : Power Output'
@@ -316,7 +316,7 @@ modules:
                     group: 'Output'
 
                 -
-                    oid: ALPINE-GEN-CARD-EDFA-MIB::alpineGenCardEdfa
+                    table: ALPINE-GEN-CARD-EDFA-MIB::alpineGenCardEdfa
                     value: ALPINE-GEN-CARD-EDFA-MIB::gceOutputPowerTarget
                     num_oid: '.1.3.6.1.4.1.52326.1.1.1.1.4.{{ $index }}'
                     descr: 'Slot {{ $index }} : Power Output Target'
@@ -327,7 +327,7 @@ modules:
         quality_factor:
             data:
                 -
-                    oid: ALPINE-GEN-CARD-EDFA-MIB::alpineGenCardEdfa
+                    table: ALPINE-GEN-CARD-EDFA-MIB::alpineGenCardEdfa
                     value: ALPINE-GEN-CARD-EDFA-MIB::gceGain
                     num_oid: '.1.3.6.1.4.1.52326.1.1.1.1.7.{{ $index }}'
                     descr: 'Slot {{ $index }} : Gain'
@@ -335,7 +335,7 @@ modules:
                     entPhysicalIndex: '{{ $index }}'
 
                 -
-                    oid: ALPINE-GEN-CARD-EDFA-MIB::alpineGenCardEdfa
+                    table: ALPINE-GEN-CARD-EDFA-MIB::alpineGenCardEdfa
                     value: ALPINE-GEN-CARD-EDFA-MIB::gceGainTarget
                     num_oid: '.1.3.6.1.4.1.52326.1.1.1.1.5.{{ $index }}'
                     descr: 'Slot {{ $index }} : Gain Target'
@@ -345,7 +345,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: ALPINE-TDCM-EDFA-MIB::alpineTdcmEdfaSystem
+                    table: ALPINE-TDCM-EDFA-MIB::alpineTdcmEdfaSystem
                     value: ALPINE-TDCM-EDFA-MIB::alpineTEBISlotPower1Val
                     num_oid: '.1.3.6.1.4.1.52326.2.1.1.1.10.{{ $index }}'
                     descr: 'Slot {{ $index }} : Power 1'
@@ -353,7 +353,7 @@ modules:
                     entPhysicalIndex: '{{ $index }}'
                     group: 'Power'
                 -
-                    oid: ALPINE-TDCM-EDFA-MIB::alpineTdcmEdfaSystem
+                    table: ALPINE-TDCM-EDFA-MIB::alpineTdcmEdfaSystem
                     value: ALPINE-TDCM-EDFA-MIB::alpineTEBISlotPower2Val
                     num_oid: '.1.3.6.1.4.1.52326.2.1.1.1.12.{{ $index }}'
                     descr: 'Slot {{ $index }} : Power 2'
@@ -362,7 +362,7 @@ modules:
                     group: 'Power'
 
                 -
-                    oid: ALPINE-TDCM-EDFA-MIB::alpineTdcmEdfaSystem
+                    table: ALPINE-TDCM-EDFA-MIB::alpineTdcmEdfaSystem
                     value: ALPINE-TDCM-EDFA-MIB::alpineTEPowerCardPowerOutVal
                     num_oid: '.1.3.6.1.4.1.52326.2.1.4.1.9.{{ $index }}'
                     descr: 'Slot {{ $index }} : PSU Ouput'
@@ -371,7 +371,7 @@ modules:
                     group: 'Power'
 
                 -
-                    oid: ALPINE-TDCM-EDFA-MIB::alpineTdcmEdfaSystem
+                    table: ALPINE-TDCM-EDFA-MIB::alpineTdcmEdfaSystem
                     value: ALPINE-TDCM-EDFA-MIB::alpineTEFanCardPower1Val
                     num_oid: '.1.3.6.1.4.1.52326.2.1.5.1.8.{{ $index }}'
                     descr: 'Slot {{ $index }} : Fan'
@@ -382,7 +382,7 @@ modules:
         count:
             data:
                 -
-                    oid: ALPINE-TDCM-EDFA-MIB::alpineTdcmEdfaSystem
+                    table: ALPINE-TDCM-EDFA-MIB::alpineTdcmEdfaSystem
                     value: ALPINE-TDCM-EDFA-MIB::alpineTEFanCardFansTotalCnt
                     num_oid: '.1.3.6.1.4.1.52326.2.1.5.1.2.{{ $index }}'
                     descr: 'Slot {{ $index }} : Fans'
@@ -390,7 +390,7 @@ modules:
                     entPhysicalIndex: '{{ $index }}'
                     group: 'Fan'
                 -
-                    oid: ALPINE-TDCM-EDFA-MIB::alpineTdcmEdfaSystem
+                    table: ALPINE-TDCM-EDFA-MIB::alpineTdcmEdfaSystem
                     value: ALPINE-TDCM-EDFA-MIB::alpineTEBISlotPowerTotalCnt
                     num_oid: '.1.3.6.1.4.1.52326.2.1.1.1.13.{{ $index }}'
                     descr: 'Slot {{ $index }} : Powers'
@@ -401,7 +401,7 @@ modules:
         chromatic_dispersion:
             data:
                 -
-                    oid: ALPINE-GEN-CARD-TDCM-MIB::alpineGenCardTdcm
+                    table: ALPINE-GEN-CARD-TDCM-MIB::alpineGenCardTdcm
                     value: ALPINE-GEN-CARD-TDCM-MIB::gctiDefaultDispersion
                     num_oid: '.1.3.6.1.4.1.52326.1.2.1.1.3.{{ $index }}'
                     descr: 'Slot {{ $index }} : Default'
@@ -409,7 +409,7 @@ modules:
                     entPhysicalIndex: '{{ $index }}'
 
                 -
-                    oid: ALPINE-GEN-CARD-TDCM-MIB::alpineGenCardTdcm
+                    table: ALPINE-GEN-CARD-TDCM-MIB::alpineGenCardTdcm
                     value: ALPINE-GEN-CARD-TDCM-MIB::gctiCurrentDispersion
                     num_oid: '.1.3.6.1.4.1.52326.1.2.1.1.4.{{ $index }}'
                     descr: 'Slot {{ $index }} : Current'

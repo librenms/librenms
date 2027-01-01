@@ -3,7 +3,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: AATS-MIB::aatsDot1
+                    table: AATS-MIB::aatsDot1
                     value: AATS-MIB::cpuTemp
                     num_oid: '.1.3.6.1.4.1.37069.1.1.4.{{ $index }}'
                     descr: 'System CPU'
@@ -13,21 +13,21 @@ modules:
                 skip_value_lt: 0
             data:
                 -
-                    oid: AATS-MIB::aatsDot1
+                    table: AATS-MIB::aatsDot1
                     value: AATS-MIB::status
                     group: Positioner
                     num_oid: '.1.3.6.1.4.1.37069.1.1.1.{{ $index }}'
                     descr: 'Link distance (km)'
                     index: 'status.{{ $index }}'
                 -
-                    oid: AATS-MIB::aatsDot1
+                    table: AATS-MIB::aatsDot1
                     value: AATS-MIB::currentHeading360ScaleFloat
                     group: 'Currently used GPS / Heading'
                     num_oid: '.1.3.6.1.4.1.37069.1.4.7.2.5.{{ $index }}'
                     descr: 'GPS Heading'
                     index: 'currentHeading360ScaleFloat.{{ $index }}'
                 -
-                    oid: AATS-MIB::aatsDot1
+                    table: AATS-MIB::aatsDot1
                     value: AATS-MIB::currentHeading360ScaleInt
                     group: 'Currently used GPS / Heading'
                     divisor: 100
@@ -35,35 +35,35 @@ modules:
                     descr: 'GPS Heading / 100'
                     index: 'currentHeading360ScaleInt.{{ $index }}'
                 -
-                    oid: AATS-MIB::aatsDot1
+                    table: AATS-MIB::aatsDot1
                     value: AATS-MIB::azimuth360ScaleFloat
                     group: Positioner
                     num_oid: '.1.3.6.1.4.1.37069.1.3.1.3.5.{{ $index }}'
                     descr: 'Azimuth'
                     index: 'azimuth360ScaleFloat.{{ $index }}'
                 -
-                    oid: AATS-MIB::aatsDot1
+                    table: AATS-MIB::aatsDot1
                     value: AATS-MIB::antennaHeading360ScaleFloat
                     group: Positioner
                     num_oid: '.1.3.6.1.4.1.37069.1.3.1.5.5.{{ $index }}'
                     descr: 'Antenna heading'
                     index: 'antennaHeading360ScaleFloat.{{ $index }}'
                 -
-                    oid: AATS-MIB::aatsDot1
+                    table: AATS-MIB::aatsDot1
                     value: AATS-MIB::currentGPSAltitudeFloat
                     group: 'Currently used GPS / Heading'
                     num_oid: '.1.3.6.1.4.1.37069.1.4.6.3.{{ $index }}'
                     descr: 'GPS height (m)'
                     index: 'currentGPSAltitudeFloat.{{ $index }}'
                 -
-                    oid: AATS-MIB::aatsDot1
+                    table: AATS-MIB::aatsDot1
                     value: AATS-MIB::currentPitchFloat
                     group: 'Currently used GPS / Heading'
                     num_oid: '.1.3.6.1.4.1.37069.1.4.8.1.3.{{ $index }}'
                     descr: 'Pitch'
                     index: 'currentPitchFloat.{{ $index }}'
                 -
-                    oid: AATS-MIB::aatsDot1
+                    table: AATS-MIB::aatsDot1
                     value: AATS-MIB::currentRollFloat
                     group: 'Currently used GPS / Heading'
                     num_oid: '.1.3.6.1.4.1.37069.1.4.8.2.3.{{ $index }}'
@@ -72,7 +72,7 @@ modules:
         state:
             data:
                 -
-                    oid: AATS-MIB::aatsDot1
+                    table: AATS-MIB::aatsDot1
                     value: AATS-MIB::linkStatusInt
                     group: Radio
                     num_oid: '.1.3.6.1.4.1.37069.1.2.3.2.{{ $index }}'
@@ -84,7 +84,7 @@ modules:
                         - { value:  1, generic: 1, descr: Marginal }
                         - { value:  2, generic: 0, descr: Connected }
                 -
-                    oid: AATS-MIB::aatsDot1
+                    table: AATS-MIB::aatsDot1
                     value: AATS-MIB::currentGPSStatusInt
                     group: 'Currently used GPS / Heading'
                     num_oid: '.1.3.6.1.4.1.37069.1.4.2.2.{{ $index }}'
@@ -95,7 +95,7 @@ modules:
                         - { value:  0, generic: 2, descr: Invalid }
                         - { value:  1, generic: 0, descr: Valid }
                 -
-                    oid: AATS-MIB::aatsDot1
+                    table: AATS-MIB::aatsDot1
                     value: AATS-MIB::localGPSStatusInt
                     group: 'Local GPS'
                     num_oid: '.1.3.6.1.4.1.37069.1.5.2.2.{{ $index }}'
@@ -106,7 +106,7 @@ modules:
                         - { value:  0, generic: 2, descr: Invalid }
                         - { value:  1, generic: 0, descr: Valid }
                 -
-                    oid: AATS-MIB::aatsDot1
+                    table: AATS-MIB::aatsDot1
                     value: AATS-MIB::networkGPSStatusInt
                     group: 'Network GPS'
                     num_oid: '.1.3.6.1.4.1.37069.1.6.2.2.{{ $index }}'
@@ -117,7 +117,7 @@ modules:
                         - { value:  0, generic: 2, descr: Invalid }
                         - { value:  1, generic: 0, descr: Valid }
                 -
-                    oid: AATS-MIB::aatsDot1
+                    table: AATS-MIB::aatsDot1
                     value: AATS-MIB::positionerConnected
                     group: Positioner
                     num_oid: '.1.3.6.1.4.1.37069.1.3.1.1.{{ $index }}'
@@ -128,7 +128,7 @@ modules:
                         - { value:  0, generic: 2, descr: Disconnected }
                         - { value:  1, generic: 0, descr: Connected }
                 -
-                    oid: AATS-MIB::aatsDot1
+                    table: AATS-MIB::aatsDot1
                     value: AATS-MIB::positionerMoving
                     group: Positioner
                     num_oid: '.1.3.6.1.4.1.37069.1.3.1.2.{{ $index }}'
@@ -139,7 +139,7 @@ modules:
                         - { value:  0, generic: 0, descr: Stopped }
                         - { value:  1, generic: 0, descr: Moving }
                 -
-                    oid: AATS-MIB::aatsDot1
+                    table: AATS-MIB::aatsDot1
                     value: AATS-MIB::currentHeadingStatusInt
                     group: 'Currently used GPS / Heading'
                     num_oid: '.1.3.6.1.4.1.37069.1.4.7.1.2.{{ $index }}'

@@ -85,8 +85,8 @@ Use this workflow to add sensors, processors, mempools, or support for a new har
 
 ### OIDs & Sensors
 - **Textual OIDs**: Use textual OIDs (for example, `ENTITY-MIB::entPhysicalName`). The sensors module supports a numeric OID only in `value:` of a scalar sensor.
-- **Tables**: `oid:` is the table (for example, `ENTITY-SENSOR-MIB::entPhySensorTable`, not `*Entry`), and `value:` is the column (`ENTITY-SENSOR-MIB::entPhySensorValue`). Prefer walking a table over many scalars.
-- **Scalars**: For a scalar sensor, omit `oid:` and put the OID with its `.0` instance in `value:`. For a processor, put the OID in `oid:` without `.0` and omit `value:`.
+- **Tables**: `table:` is the table (for example, `ENTITY-SENSOR-MIB::entPhySensorTable`, not `*Entry`), and `value:` is the column (`ENTITY-SENSOR-MIB::entPhySensorValue`). Prefer walking a table over many scalars.
+- **Scalars**: For a scalar sensor, omit `table:` and put the OID with its `.0` instance in `value:`. For a processor, put the OID in `table:` without `.0` and omit `value:`.
 - **`num_oid:`**: Ends in `.{{ $index }}` (or `{{ $noindex }}`). For a scalar sensor, it is the full OID with `.0`.
 - **Avoid `options:`**: Define settings explicitly on each sensor entry in `data:`.
 - **Sensor Indexing**: Omit `index:` unless auto-generated indexes collide; scalars all have index `0`, so several scalars in one class need distinct indexes. Alternative definitions of the same sensor (selected with `skip_values`) keep identical indexes.

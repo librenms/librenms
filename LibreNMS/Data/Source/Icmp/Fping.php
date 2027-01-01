@@ -43,10 +43,7 @@ class Fping
     private readonly int $retries;
     private readonly int $tos;
     private readonly string $fping_bin;
-    /** @var string[] */
-    private readonly array $fping4_cmd;
-    /** @var string[] */
-    private readonly array $fping6_cmd;
+    private readonly string $fping6_bin;
 
     public function __construct(Binaries $binaries)
     {
@@ -57,10 +54,7 @@ class Fping
         $this->tos = (int) LibrenmsConfig::get('fping_options.tos', 0);
 
         $this->fping_bin = $binaries->path('fping');
-        $fping6_bin = $binaries->find('fping6') ?? false;
-
-        $this->fping4_cmd = $fping6_bin === false ? [$this->fping_bin, '-4'] : [$this->fping_bin];
-        $this->fping6_cmd = $fping6_bin === false ? [$this->fping_bin, '-6'] : [$fping6_bin];
+        $this->fping6_bin = $binaries->find('fping6') ?? $this->fping_bin;
     }
 
     /**
@@ -154,8 +148,8 @@ class Fping
     private function fpingCommand(?AddressFamily $af = null): array
     {
         return match ($af) {
-            AddressFamily::IPv4 => $this->fping4_cmd,
-            AddressFamily::IPv6 => $this->fping6_cmd,
+            AddressFamily::IPv4 => [$this->fping_bin, '-4'],
+            AddressFamily::IPv6 => [$this->fping6_bin, '-6'],
             default => [$this->fping_bin],
         };
     }

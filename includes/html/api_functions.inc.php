@@ -71,6 +71,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use LibreNMS\Alert\AlertData;
 use LibreNMS\Alert\AlertRules;
@@ -209,8 +210,8 @@ function get_graph_by_port_hostname(Request $request, $ifname = null, $type = 'p
     // This will return a graph for a given port by the ifName
     $hostname = $request->route('hostname');
     $device_id = DeviceCache::get($hostname)->device_id;
+    $port_name = $ifname ?: $request->route('ifname');
     $vars = [
-        'port' => $ifname ?: $request->route('ifname'),
         'type' => $request->route('type', $type),
     ];
 
@@ -218,7 +219,7 @@ function get_graph_by_port_hostname(Request $request, $ifname = null, $type = 'p
     $vars['id'] = Port::where([
         'device_id' => $device_id,
         'deleted' => 0,
-        $port_field => $vars['port'],
+        $port_field => $port_name,
     ])->value('port_id');
 
     return check_port_permission($vars['id'], $device_id, fn (): JsonResponse|\Illuminate\Contracts\Routing\ResponseFactory|\Illuminate\Http\Response => api_get_graph($request, $vars));
@@ -2253,13 +2254,13 @@ function list_bills(Request $request): JsonResponse
         $sql .= '`bill_ref` = ?';
         $param[] = $bill_ref;
     } elseif (is_numeric($bill_id)) {
-        $sql .= '`bill_id` = ?';
+        $sql .= '`bills`.`bill_id` = ?';
         $param[] = $bill_id;
     } else {
         $sql = '1';
     }
     if (Gate::denies('viewAll', App\Models\Bill::class)) {
-        $sql .= ' AND `bill_id` IN (SELECT `bill_id` FROM `bill_perms` WHERE `user_id` = ?)';
+        $sql .= ' AND `bills`.`bill_id` IN (SELECT `bill_id` FROM `bill_perms` WHERE `user_id` = ?)';
         $param[] = Auth::id();
     }
 
@@ -2289,24 +2290,24 @@ function list_bills(Request $request): JsonResponse
         $overuse = '';
 
         if (strtolower((string) $bill['bill_type']) === 'cdr') {
-            $allowed = Number::formatSi($bill['bill_cdr'], 2, 0, '') . 'bps';
+            $allowed = Number::formatSi($bill['bill_allowed'], 2, 0, '') . 'bps';
             $used = Number::formatSi($rate_data['rate_95th'], 2, 0, '') . 'bps';
-            if ($bill['bill_cdr'] > 0) {
-                $percent = Number::calculatePercent($rate_data['rate_95th'], $bill['bill_cdr']);
+            if ($bill['bill_allowed'] > 0) {
+                $percent = Number::calculatePercent($rate_data['rate_95th'], $bill['bill_allowed']);
             } else {
                 $percent = '-';
             }
-            $overuse = $rate_data['rate_95th'] - $bill['bill_cdr'];
+            $overuse = $rate_data['rate_95th'] - $bill['bill_allowed'];
             $overuse = (($overuse <= 0) ? '-' : Number::formatSi($overuse, 2, 0, ''));
         } elseif (strtolower((string) $bill['bill_type']) === 'quota') {
-            $allowed = Billing::formatBytes($bill['bill_quota']);
+            $allowed = Billing::formatBytes($bill['bill_allowed']);
             $used = Billing::formatBytes($rate_data['total_data']);
-            if ($bill['bill_quota'] > 0) {
-                $percent = Number::calculatePercent($rate_data['total_data'], $bill['bill_quota']);
+            if ($bill['bill_allowed'] > 0) {
+                $percent = Number::calculatePercent($rate_data['total_data'], $bill['bill_allowed']);
             } else {
                 $percent = '-';
             }
-            $overuse = $rate_data['total_data'] - $bill['bill_quota'];
+            $overuse = $rate_data['total_data'] - $bill['bill_allowed'];
             $overuse = (($overuse <= 0) ? '-' : Billing::formatBytes($overuse));
         }
         $bill['allowed'] = $allowed;
@@ -2627,6 +2628,10 @@ function create_edit_bill(Request $request)
     return api_success($bill_id, 'bill_id');
 }
 
+/**
+ * Treat location and location_id as one field for duplicate detection.
+ * Legacy text fields also accept numbers and booleans.
+ */
 function update_device(Request $request): JsonResponse
 {
     $hostname = $request->route('hostname');
@@ -2640,42 +2645,69 @@ function update_device(Request $request): JsonResponse
         return api_error(403, 'Insufficient permissions to update this device');
     }
 
-    $data = json_decode($request->getContent(), true);
-    if (empty($data['field'])) {
-        return api_error(400, 'Device field to patch has not been supplied');
+    $data = json_decode($request->getContent());
+    if (! $data instanceof stdClass) {
+        return api_error(400, 'Invalid JSON device update');
+    }
+    $data = (array) $data;
+    $multiple = is_array($data['field'] ?? null);
+    if (! $multiple) {
+        $data = array_map(fn (mixed $value): array => [$value], $data);
     }
 
-    // a single field, or an array of fields with an array of data
-    if (is_array($data['field'])) {
-        $values = $data['data'] ?? null;
-        if (! is_array($values) || count($data['field']) !== count($values)) {
-            return api_error(500, 'Device fields failed to be updated as the number of fields (' . count($data['field']) . ') does not match the supplied data (' . count((array) $values) . ')');
+    $validation = $data;
+    $validation['field'] = array_map(fn (mixed $field): mixed => $field === 'location' ? 'location_id' : $field, $data['field'] ?? []);
+    $writable = array_diff($device->getFillable(), ['device_id', 'hostname']);
+    $validator = Validator::make($validation, [
+        'field' => 'required|array|list',
+        'field.*' => [
+            'bail', 'required', 'string', 'distinct:strict', 'not_in:display',
+            Rule::in([...$writable, ...UpdateLegacySnmpFields::FIELDS]),
+        ],
+        'data' => ['bail', 'present', 'array', 'list', 'size:' . count($validation['field'])],
+    ], [
+        'field.*.not_in' => 'The display field is read-only. Use display_template instead.',
+    ]);
+    if ($validator->fails()) {
+        return api_error(400, $validator->errors()->first());
+    }
+
+    $scalar = function (string $attribute, mixed $value, Closure $fail): void {
+        if (! is_scalar($value)) {
+            $fail('The :attribute must be a scalar value.');
         }
-
-        $update = array_combine($data['field'], $values);
-        $updatedMessage = 'Device fields have been updated';
-        $failedMessage = 'Device fields failed to be updated';
-    } else {
-        $update = [$data['field'] => $data['data'] ?? null];
-        $updatedMessage = "Device {$data['field']} field has been updated";
-        $failedMessage = "Device {$data['field']} field failed to be updated";
+    };
+    $update = array_combine($data['field'], $data['data']);
+    $validator = Validator::make($update, [
+        ...array_fill_keys(array_keys($update), ['nullable', $scalar]),
+        'location_id' => [Rule::requiredIf(isset($update['location_id'])), 'nullable', 'integer'],
+        'poller_group' => 'sometimes|required|integer',
+        'uptime' => [Rule::requiredIf(isset($update['uptime'])), 'nullable', 'integer'],
+        'ip' => [Rule::requiredIf(isset($update['ip'])), 'nullable', 'ip'],
+        'type' => [$scalar],
+        'status' => [$scalar],
+        'status_reason' => [$scalar],
+        'disabled' => [$scalar],
+        'ignore' => [$scalar],
+        'ignore_status' => [$scalar],
+        'disable_notify' => [$scalar],
+    ]);
+    if ($validator->fails()) {
+        return api_error(400, $validator->errors()->first());
     }
 
-    if (array_intersect(array_keys($update), ['device_id', 'hostname'])) {
-        return api_error(500, 'Device field is not allowed to be updated');
-    }
-
-    if (array_key_exists('location', $update)) {
-        $update['location_id'] = Location::firstOrCreate(['location' => $update['location']])->id;
-        unset($update['location']);
-    }
-
+    $device = $device->withoutRelations();
     try {
-        // legacy SNMP fields are saved to the SNMP polling method and secret
-        $saved = DB::transaction(function () use ($request, $device, $update): bool {
-            app(UpdateLegacySnmpFields::class)->execute($device, $update, $request->user());
+        DB::transaction(function () use ($request, $device, $update): void {
+            if (array_key_exists('location', $update)) {
+                $update['location_id'] = $update['location'] === null
+                    ? null : Location::firstOrCreate(['location' => $update['location']])->id;
+                unset($update['location']);
+            }
 
-            return $device->fill(Arr::except($update, UpdateLegacySnmpFields::FIELDS))->save();
+            app(UpdateLegacySnmpFields::class)->execute($device, $update, $request->user());
+            $device->fill(Arr::except($update, UpdateLegacySnmpFields::FIELDS));
+            throw_unless($device->save(), RuntimeException::class, 'Device fields failed to be updated');
         });
     } catch (ValidationException $e) {
         return api_error(422, $e->validator->messages());
@@ -2683,7 +2715,9 @@ function update_device(Request $request): JsonResponse
         return api_error(403, 'Insufficient permissions to update SNMP credentials');
     }
 
-    return $saved ? api_success_noresult(200, $updatedMessage) : api_error(500, $failedMessage);
+    DeviceCache::flush();
+
+    return api_success_noresult(200, $multiple ? 'Device fields have been updated' : "Device {$data['field'][0]} field has been updated");
 }
 
 function rename_device(Request $request): JsonResponse

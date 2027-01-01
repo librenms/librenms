@@ -14,7 +14,7 @@ modules:
         state:
             data:
                 -
-                    oid: SNIA-SML-MIB::scsiProtocolControllerTable
+                    table: SNIA-SML-MIB::scsiProtocolControllerTable
                     value: SNIA-SML-MIB::scsiProtocolController-OperationalStatus
                     num_oid: '.1.3.6.1.4.1.14851.3.1.12.2.1.4.{{ $index }}'
                     descr: SNIA-SML-MIB::scsiProtocolController-Description
@@ -40,7 +40,7 @@ modules:
                         - { value: 18, generic: 1, descr: powerMode,  }
                         - { value: 19, generic: 1, descr: dMTFReserved,  }
                 -
-                    oid: IBM-AUTOMATION-QUERY-MIB::frameconfigTable
+                    table: IBM-AUTOMATION-QUERY-MIB::frameconfigTable
                     value: IBM-AUTOMATION-QUERY-MIB::chassis-PS1Status
                     num_oid: '.1.3.6.1.4.1.2.6.257.1.3.2.1.3.{{ $index }}'
                     index: 'chassis-PS1Status.{{ $index }}'
@@ -51,7 +51,7 @@ modules:
                         - { value: 1, generic: 1, descr: notinstalled }
                         - { value: 2, generic: 0, descr: installed }
                 -
-                    oid: IBM-AUTOMATION-QUERY-MIB::frameconfigTable
+                    table: IBM-AUTOMATION-QUERY-MIB::frameconfigTable
                     value: IBM-AUTOMATION-QUERY-MIB::chassis-PS2Status
                     num_oid: '.1.3.6.1.4.1.2.6.257.1.3.2.1.4.{{ $index }}'
                     index: 'chassis-PS2Status.{{ $index }}'

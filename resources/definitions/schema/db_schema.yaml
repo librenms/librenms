@@ -1080,24 +1080,24 @@ links:
     links_local_port_id_index: { Name: links_local_port_id_index, Columns: [local_port_id], Unique: false, Type: BTREE }
     links_remote_port_id_index: { Name: links_remote_port_id_index, Columns: [remote_port_id], Unique: false, Type: BTREE }
     local_device_id: { Name: local_device_id, Columns: [local_device_id, remote_device_id], Unique: false, Type: BTREE }
-loadbalancer_rservers:
-  Columns:
-    - { Field: rserver_id, Type: 'int unsigned', 'Null': false, Extra: auto_increment }
-    - { Field: farm_id, Type: varchar(128), 'Null': false, Extra: '' }
-    - { Field: device_id, Type: 'int unsigned', 'Null': false, Extra: '' }
-    - { Field: StateDescr, Type: varchar(64), 'Null': false, Extra: '' }
-  Indexes:
-    PRIMARY: { Name: PRIMARY, Columns: [rserver_id], Unique: true, Type: BTREE }
-loadbalancer_vservers:
+loadbalancers:
   Columns:
     - { Field: id, Type: 'bigint unsigned', 'Null': false, Extra: auto_increment }
-    - { Field: classmap_id, Type: 'int unsigned', 'Null': false, Extra: '' }
-    - { Field: classmap, Type: varchar(128), 'Null': false, Extra: '' }
-    - { Field: serverstate, Type: varchar(64), 'Null': false, Extra: '' }
     - { Field: device_id, Type: 'int unsigned', 'Null': false, Extra: '' }
+    - { Field: type, Type: varchar(32), 'Null': false, Extra: '' }
+    - { Field: lb_index, Type: text, 'Null': false, Extra: '' }
+    - { Field: name, Type: text, 'Null': false, Extra: '' }
+    - { Field: status, Type: varchar(32), 'Null': false, Extra: '', Default: unknown }
+    - { Field: status_message, Type: text, 'Null': true, Extra: '' }
+    - { Field: address, Type: varchar(64), 'Null': true, Extra: '' }
+    - { Field: port, Type: 'int unsigned', 'Null': true, Extra: '' }
+    - { Field: pool, Type: text, 'Null': true, Extra: '' }
+    - { Field: extra, Type: text, 'Null': true, Extra: '' }
   Indexes:
     PRIMARY: { Name: PRIMARY, Columns: [id], Unique: true, Type: BTREE }
-    loadbalancer_vservers_device_id_index: { Name: loadbalancer_vservers_device_id_index, Columns: [device_id], Unique: false, Type: BTREE }
+    loadbalancers_device_id_type_index: { Name: loadbalancers_device_id_type_index, Columns: [device_id, type], Unique: false, Type: BTREE }
+  Constraints:
+    loadbalancers_device_id_foreign: { name: loadbalancers_device_id_foreign, foreign_key: device_id, table: devices, key: device_id, extra: 'ON DELETE CASCADE' }
 locations:
   Columns:
     - { Field: id, Type: 'int unsigned', 'Null': false, Extra: auto_increment }
@@ -1410,22 +1410,6 @@ munin_plugins_ds:
     - { Field: ds_line, Type: varchar(64), 'Null': false, Extra: '' }
   Indexes:
     munin_plugins_ds_mplug_id_ds_name_unique: { Name: munin_plugins_ds_mplug_id_ds_name_unique, Columns: [mplug_id, ds_name], Unique: true, Type: BTREE }
-netscaler_vservers:
-  Columns:
-    - { Field: vsvr_id, Type: 'int unsigned', 'Null': false, Extra: auto_increment }
-    - { Field: device_id, Type: 'int unsigned', 'Null': false, Extra: '' }
-    - { Field: vsvr_name, Type: varchar(128), 'Null': false, Extra: '' }
-    - { Field: vsvr_ip, Type: varchar(128), 'Null': false, Extra: '' }
-    - { Field: vsvr_port, Type: int, 'Null': false, Extra: '' }
-    - { Field: vsvr_type, Type: varchar(64), 'Null': false, Extra: '' }
-    - { Field: vsvr_state, Type: varchar(32), 'Null': false, Extra: '' }
-    - { Field: vsvr_clients, Type: int, 'Null': false, Extra: '' }
-    - { Field: vsvr_server, Type: int, 'Null': false, Extra: '' }
-    - { Field: vsvr_req_rate, Type: int, 'Null': false, Extra: '' }
-    - { Field: vsvr_bps_in, Type: int, 'Null': false, Extra: '' }
-    - { Field: vsvr_bps_out, Type: int, 'Null': false, Extra: '' }
-  Indexes:
-    PRIMARY: { Name: PRIMARY, Columns: [vsvr_id], Unique: true, Type: BTREE }
 notifications:
   Columns:
     - { Field: notifications_id, Type: 'int unsigned', 'Null': false, Extra: auto_increment }
@@ -2614,7 +2598,7 @@ users:
     - { Field: updated_at, Type: timestamp, 'Null': false, Extra: '', Default: CURRENT_TIMESTAMP }
     - { Field: remember_token, Type: varchar(100), 'Null': true, Extra: '' }
     - { Field: enabled, Type: tinyint, 'Null': false, Extra: '', Default: '1' }
-    - { Field: phone, Type: varchar(15), 'Null': true, Extra: '' }
+    - { Field: phone, Type: varchar(20), 'Null': true, Extra: '' }
   Indexes:
     PRIMARY: { Name: PRIMARY, Columns: [user_id], Unique: true, Type: BTREE }
     users_auth_type_username_unique: { Name: users_auth_type_username_unique, Columns: [auth_type, username], Unique: true, Type: BTREE }

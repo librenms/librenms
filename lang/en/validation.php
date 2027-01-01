@@ -122,6 +122,13 @@ return [
             ],
         ],
         'configuration' => [
+            'CheckAuthLevels' => [
+                'warn' => 'User roles are set with legacy level numbers. They still work, but please switch to roles. Users keep the same access.',
+                'warn_unknown_level' => 'User roles are set with legacy level numbers, but some are not 1, 5 or 10 and can not be switched to roles. Change or remove them, then validate again.',
+                'list' => 'Settings',
+                'fix_config_php' => 'Add these lines to the end of config.php:',
+                'fix_attribute' => 'Set sso.roles_attr to an attribute that contains role names (such as admin) instead of a level number. Your identity provider needs to send it.',
+            ],
             'CheckDeprecatedOsDefinitions' => [
                 'fail' => 'Local OS definition YAML files use removed port settings that are no longer read.',
                 'list' => 'Files',
@@ -134,18 +141,13 @@ return [
                 'list' => 'Entries',
                 'fix' => 'Replace :script with :command',
             ],
-            'CheckDeprecatedTransports' => [
-                'warn' => 'Alert transports for services that no longer exist are configured. Support for these transports will be removed in the next release.',
-                'list' => 'Transports',
-                'fix' => 'Replace these transports in Alerts > Alert Transports, then delete them:',
-            ],
             'CheckLegacyTransports' => [
                 'warn' => 'Local alert transports use the legacy deliverAlert() array interface. Support for it will be removed in a future release.',
                 'list' => 'Transports',
                 'fix' => 'Implement LibreNMS\Interfaces\Alert\AlertTransport and replace deliverAlert(array $alert_data) with deliver(AlertData $alert_data). See https://docs.librenms.org/Alerting/Creating-Transport/',
             ],
             'CheckDeprecatedSettings' => [
-                'warn' => 'Deprecated settings are in use. They will stop working in the next release.',
+                'warn' => 'Deprecated settings are configured and no longer have any effect.',
                 'list' => 'Settings',
                 'step_rename' => 'Rename :old to :new:',
                 'step_device_display' => 'Remove :setting. device_display_default (Global Settings > Web UI > Device Settings) has already replaced it:',
@@ -162,6 +164,10 @@ return [
                 'step' => 'Remove :old. :new has already replaced it:',
                 'remove_config_php' => 'Remove :setting from config.php',
             ],
+        ],
+        'scheduler' => [
+            'legacy_timer' => 'Scheduler is using the old librenms-scheduler.timer. Migrate to librenms-scheduler.service so long-running tasks do not block the scheduler or get killed early.',
+            'not_running' => 'Scheduler is not running',
         ],
         'smokeping' => [
             'smokepingdir_absolutepath_rrdcached' => 'Smokeping data directory must sit within the librenms rrd_dir where using rrdcached.  See https://docs.librenms.org/Extensions/Smokeping/#share-rrdcached-with-librenms for instructions on how to fix.',

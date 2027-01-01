@@ -361,12 +361,11 @@ authentication methods that create users.
 
 ## Proxy support
 
-Alerting and the callback function support an HTTP proxy. Use one of
-these settings:
+Alerting and the callback function support an HTTP proxy. Use this
+setting:
 
 !!! setting "system/proxy"
     ```bash
-    lnms config:set callback_proxy proxy.domain.com
     lnms config:set http_proxy proxy.domain.com
     ```
 

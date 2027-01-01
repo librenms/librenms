@@ -12,9 +12,7 @@ return [
         'authorization' => 'Authorization',
         'external' => 'External',
         'global' => 'Global',
-        'os' => 'OS',
         'discovery' => 'Discovery',
-        'graphing' => 'Graphing',
         'poller' => 'Poller',
         'system' => 'System',
         'webui' => 'Web UI',
@@ -42,10 +40,8 @@ return [
             'route' => ['name' => 'Routes Discovery Module'],
             'discovery_modules' => ['name' => 'Discovery Modules'],
             'storage' => ['name' => 'Storage Module'],
-            'networks' => ['name' => 'Networks'],
         ],
         'external' => [
-            'binaries' => ['name' => 'Binary Locations'],
             'location' => ['name' => 'Location Settings'],
             'graylog' => ['name' => 'Graylog Integration'],
             'oxidized' => ['name' => 'Oxidized Integration'],
@@ -102,22 +98,6 @@ return [
                 'description' => 'Severity',
                 'help' => 'Severity for an Alert',
             ],
-            'max_alerts' => [
-                'description' => 'Max Alerts',
-                'help' => 'Count of Alerts to be sent',
-            ],
-            'delay' => [
-                'description' => 'Delay',
-                'help' => 'Delay before an Alert will be sent',
-            ],
-            'interval' => [
-                'description' => 'Interval',
-                'help' => 'Interval to be checked for this Alert',
-            ],
-            'mute_alerts' => [
-                'description' => 'Mute Alerts',
-                'help' => 'Should Alert only be seen in WebUI',
-            ],
             'invert_rule_match' => [
                 'description' => 'Invert Rule Match',
                 'help' => "Alert only if rule doesn't match",
@@ -171,12 +151,6 @@ return [
             'syscontact' => [
                 'description' => 'Issue alerts to sysContact',
                 'help' => 'Send alert to email in SNMP sysContact',
-            ],
-            'transports' => [
-                'mail' => [
-                    'description' => 'Enable email alerting',
-                    'help' => 'Mail alerting transport',
-                ],
             ],
             'tolerance_window' => [
                 'description' => 'Tolerance window for cron',
@@ -318,10 +292,6 @@ return [
             'description' => 'Bind username',
             'help' => 'Used to query the LDAP server when no user is logged in (alerts, API, etc)',
         ],
-        'auth_ad_binddn' => [
-            'description' => 'Bind DN (overrides bind username)',
-            'help' => 'Full DN of bind user',
-        ],
         'auth_ad_bindpassword' => [
             'description' => 'Bind password',
             'help' => 'Password for bind user',
@@ -436,10 +406,6 @@ return [
                 'sso' => 'Single Sign On',
             ],
         ],
-        'auth_remember' => [
-            'description' => 'Remember me duration',
-            'help' => 'Number of days to keep a user logged in when checking the remember me checkbox at log in.',
-        ],
         'authlog_purge' => [
             'description' => 'Auth log entries older than',
             'help' => 'Cleanup done by daily.sh',
@@ -491,9 +457,6 @@ return [
             ],
             'cisco-pw' => [
                 'description' => 'Cisco PW',
-            ],
-            'cisco-vrf-lite' => [
-                'description' => 'Cisco VRF Lite',
             ],
             'discovery-arp' => [
                 'description' => 'Discovery ARP',
@@ -571,9 +534,6 @@ return [
             'stp' => [
                 'description' => 'STP',
             ],
-            'toner' => [
-                'description' => 'Toner',
-            ],
             'ucd-diskio' => [
                 'description' => 'UCD DiskIO',
             ],
@@ -627,9 +587,6 @@ return [
             'description' => 'Use HTML emails',
             'help' => 'Send HTML emails',
         ],
-        'email_sendmail_path' => [
-            'description' => 'Path to sendmail binary',
-        ],
         'email_smtp_auth' => [
             'description' => 'SMTP authentication',
             'help' => 'Enable this if your SMTP server requires authentication',
@@ -669,12 +626,6 @@ return [
         'favicon' => [
             'description' => 'Favicon',
             'help' => 'Overrides the default favicon.',
-        ],
-        'fping' => [
-            'description' => 'Path to fping',
-        ],
-        'fping6' => [
-            'description' => 'Path to fping6',
         ],
         'fping_options' => [
             'count' => [
@@ -807,18 +758,6 @@ return [
             'description' => 'Mountpoints to be ignored',
             'help' => "Don't monitor Disc Usage of this Mountpoints",
         ],
-        'ignore_mount_network' => [
-            'description' => 'Ignore Network Mountpoints',
-            'help' => "Don't monitor Disc Usage of Network Mountpoints",
-        ],
-        'ignore_mount_optical' => [
-            'description' => 'Ignore Optical Drives',
-            'help' => "Don't monitor Disc Usage of optical Drives",
-        ],
-        'ignore_mount_removable' => [
-            'description' => 'Ignore Removable Drives',
-            'help' => "Don't monitor Disc Usage of removable Devices",
-        ],
         'ignore_mount_regexp' => [
             'description' => 'Mountpoints matching Regex to be ignored',
             'help' => "Don't monitor Disc Usage of Mountpoints which are matching at least one of this Regular Expressions",
@@ -882,9 +821,6 @@ return [
                 'help' => 'To enable or disable verbose output to CLI',
             ],
         ],
-        'ipmitool' => [
-            'description' => 'Path to ipmtool',
-        ],
         'login_message' => [
             'description' => 'Logon Message',
             'help' => 'Displayed on the login page',
@@ -897,9 +833,6 @@ return [
         ],
         'mono_font' => [
             'description' => 'Monospaced Font',
-        ],
-        'mtr' => [
-            'description' => 'Path to mtr',
         ],
         'mydomain' => [
             'description' => 'Primary Domain',
@@ -983,12 +916,6 @@ return [
             'enabled' => [
                 'description' => 'Enable Oxidized support',
             ],
-            'features' => [
-                'versioning' => [
-                    'description' => 'Enable config versioning access',
-                    'help' => 'Enable Oxidized config versioning (requires git backend)',
-                ],
-            ],
             'group_support' => [
                 'description' => 'Enable the return of groups to Oxidized',
             ],
@@ -1031,22 +958,12 @@ return [
                 ],
             ],
         ],
-        'bad_iftype' => [
-            'description' => 'Bad Interfaces',
-            'help' => 'Network Interface Types which should be ignored',
-        ],
-        'ping' => [
-            'description' => 'Path to ping',
-        ],
         'poller_modules' => [
             'unix-agent' => [
                 'description' => 'Unix Agent',
             ],
             'os' => [
                 'description' => 'OS',
-            ],
-            'ipmi' => [
-                'description' => 'IPMI',
             ],
             'sensors' => [
                 'description' => 'Sensors',
@@ -1081,9 +998,6 @@ return [
             'junose-atm-vp' => [
                 'description' => 'JunOS ATM VP',
             ],
-            'toner' => [
-                'description' => 'Toner',
-            ],
             'ucd-diskio' => [
                 'description' => 'UCD DiskIO',
             ],
@@ -1117,12 +1031,6 @@ return [
             'vpn-tunnels' => [
                 'description' => 'VPN Tunnels',
             ],
-            'cisco-ace-loadbalancer' => [
-                'description' => 'Cisco ACE Loadbalancer',
-            ],
-            'cisco-ace-serverfarms' => [
-                'description' => 'Cisco ACE Serverfarms',
-            ],
             'cisco-otv' => [
                 'description' => 'Cisco OTV',
             ],
@@ -1134,9 +1042,6 @@ return [
             ],
             'nac' => [
                 'description' => 'NAC',
-            ],
-            'netscaler-vsvr' => [
-                'description' => 'Netscaler VSVR',
             ],
             'aruba-controller' => [
                 'description' => 'Aruba Controller',
@@ -1214,10 +1119,6 @@ return [
             'description' => 'Max number of routes allowed for discovery',
             'help' => 'No route will be discovered if the size of the routing table is bigger than this number',
         ],
-        'default_port_group' => [
-            'description' => 'Default Port Group',
-            'help' => 'New discovered Ports will be assigned to this port Group.',
-        ],
         'nets' => [
             'description' => 'Autodiscovery Networks',
             'help' => 'Networks from which devices will be discovered automatically.',
@@ -1256,13 +1157,6 @@ return [
         'rrdcached' => [
             'description' => 'Enable rrdcached (socket)',
             'help' => 'Enables rrdcached by setting the location of the rrdcached socket. Can be unix or network socket (unix:/run/rrdcached.sock or localhost:42217)',
-        ],
-        'rrdtool' => [
-            'description' => 'Path to rrdtool',
-        ],
-        'rrdtool_tune' => [
-            'description' => 'Tune all rrd port files to use max values',
-            'help' => 'Auto tune maximum value for rrd port files',
         ],
         'rrdtool_version' => [
             'description' => 'Sets the version of rrdtool on your server',
@@ -1328,10 +1222,6 @@ return [
             'description' => 'Watchdog Enabled',
             'help' => 'Watchdog monitors the log file and restarts the service if it has not been updated. Sets the default value for all nodes.',
         ],
-        'service_watchdog_log' => [
-            'description' => 'Log File to Watch',
-            'help' => 'Default is the LibreNMS log file. Sets the default value for all nodes.',
-        ],
         'shorthost_target_length' => [
             'description' => 'Shortened hostname maximum length',
             'help' => 'Shrinks hostname to maximum length, but always complete subdomain parts',
@@ -1349,14 +1239,6 @@ return [
             'transports' => [
                 'description' => 'Transport (priority)',
                 'help' => 'Select enabled transports and order them as you want them to be tried.',
-            ],
-            'version' => [
-                'description' => 'Version (priority)',
-                'help' => 'Select enabled versions and order them as you want them to be tried.',
-            ],
-            'community' => [
-                'description' => 'Communities (priority)',
-                'help' => 'Enter community strings for v1 and v2c and order them as you want them to be tried',
             ],
             'max_repeaters' => [
                 'description' => 'Max Repeaters',
@@ -1380,37 +1262,6 @@ return [
                 'description' => 'Retries',
                 'help' => 'how many times to retry the query',
             ],
-            'v3' => [
-                'description' => 'SNMP v3 Authentication (priority)',
-                'help' => 'Set up v3 authentication variables and order them as you want them to be tried',
-                'auth' => 'Auth',
-                'crypto' => 'Crypto',
-                'fields' => [
-                    'authalgo' => 'Algorithm',
-                    'authlevel' => 'Level',
-                    'authname' => 'Username',
-                    'authpass' => 'Password',
-                    'cryptoalgo' => 'Algorithm',
-                    'cryptopass' => 'Password',
-                ],
-                'level' => [
-                    'noAuthNoPriv' => 'No Authentication, No Privacy',
-                    'authNoPriv' => 'Authentication, No Privacy',
-                    'authPriv' => 'Authentication and Privacy',
-                ],
-            ],
-        ],
-        'snmpbulkwalk' => [
-            'description' => 'Path to snmpbulkwalk',
-        ],
-        'snmpget' => [
-            'description' => 'Path to snmpget',
-        ],
-        'snmpgetnext' => [
-            'description' => 'Path to snmpgetnext',
-        ],
-        'snmptranslate' => [
-            'description' => 'Path to snmptranslate',
         ],
         'snmptraps' => [
             'eventlog' => [
@@ -1422,9 +1273,6 @@ return [
                 'help' => 'Add all OIDs received with the trap in the eventlog',
             ],
         ],
-        'snmpwalk' => [
-            'description' => 'Path to snmpwalk',
-        ],
         'syslog_filter' => [
             'description' => 'Filter syslog messages containing',
         ],
@@ -1435,9 +1283,6 @@ return [
         'title_image' => [
             'description' => 'Title Image',
             'help' => 'Overrides the default Title Image.',
-        ],
-        'traceroute' => [
-            'description' => 'Path to traceroute',
         ],
         'twofactor' => [
             'description' => 'Two-Factor',
@@ -1473,9 +1318,6 @@ return [
             'description' => 'Show Device as warning if Uptime below (seconds)',
             'help' => 'Shows Device as warning if Uptime is below this value. Default 24h',
         ],
-        'virsh' => [
-            'description' => 'Path to virsh',
-        ],
         'webui' => [
             'availability_map_box_size' => [
                 'description' => 'Availability box width',
@@ -1504,10 +1346,6 @@ return [
             'global_search_result_limit' => [
                 'description' => 'Set the max search result limit',
                 'help' => 'Global search results limit',
-            ],
-            'graph_stacked' => [
-                'description' => 'Use stacked graphs',
-                'help' => 'Display stacked graphs instead of inverted graphs',
             ],
             'graph_type' => [
                 'description' => 'Set the graph type',

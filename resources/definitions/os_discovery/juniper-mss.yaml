@@ -10,13 +10,13 @@ modules:
     processors:
         data:
             -
-                oid: TRAPEZE-NETWORKS-SYSTEM-MIB::trpzSysCpuInstantLoad
+                table: TRAPEZE-NETWORKS-SYSTEM-MIB::trpzSysCpuInstantLoad
                 num_oid: '.1.3.6.1.4.1.14525.4.8.1.1.11.1.{{ $index }}'
     sensors:
         state:
             data:
                 -
-                    oid: TRAPEZE-NETWORKS-SYSTEM-MIB::trpzSysPowerSupplyTable
+                    table: TRAPEZE-NETWORKS-SYSTEM-MIB::trpzSysPowerSupplyTable
                     value: TRAPEZE-NETWORKS-SYSTEM-MIB::trpzSysPowerSupplyStatus
                     num_oid: '.1.3.6.1.4.1.14525.4.8.1.1.13.1.2.1.2.{{ $index }}'
                     descr: '{{ TRAPEZE-NETWORKS-SYSTEM-MIB::trpzSysPowerSupplyDescr }}'

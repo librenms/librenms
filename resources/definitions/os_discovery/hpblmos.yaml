@@ -6,7 +6,7 @@ modules:
         power:
             data:
                 -
-                    oid: CPQRACK-MIB::cpqRackPowerSupplyTable
+                    table: CPQRACK-MIB::cpqRackPowerSupplyTable
                     value: CPQRACK-MIB::cpqRackPowerSupplyCurPwrOutput
                     num_oid: '.1.3.6.1.4.1.232.22.2.5.1.1.1.10.{{ $index }}'
                     descr: 'PSU {{ $index }} output'
@@ -20,7 +20,7 @@ modules:
         state:
             data:
                 -
-                    oid: CPQRACK-MIB::cpqRackCommonEnclosureFanTable
+                    table: CPQRACK-MIB::cpqRackCommonEnclosureFanTable
                     value: CPQRACK-MIB::cpqRackCommonEnclosureFanCondition
                     num_oid: '.1.3.6.1.4.1.232.22.2.3.1.3.1.11.{{ $index }}'
                     descr: 'Fan {{ $index }}'
@@ -37,7 +37,7 @@ modules:
                             op: '='
                             value: 2
                 -
-                    oid: CPQRACK-MIB::cpqRackPowerSupplyTable
+                    table: CPQRACK-MIB::cpqRackPowerSupplyTable
                     value: CPQRACK-MIB::cpqRackPowerSupplyCondition
                     num_oid: '.1.3.6.1.4.1.232.22.2.5.1.1.1.17.{{ $index }}'
                     descr: 'PSU {{ $index }}'
@@ -56,7 +56,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: CPQRACK-MIB::cpqRackCommonEnclosureTempTable
+                    table: CPQRACK-MIB::cpqRackCommonEnclosureTempTable
                     value: CPQRACK-MIB::cpqRackCommonEnclosureTempCurrent
                     num_oid: '.1.3.6.1.4.1.232.22.2.3.1.2.1.6.{{ $index }}'
                     descr: '{{ CPQRACK-MIB::cpqRackCommonEnclosureTempLocation }}'

@@ -204,13 +204,13 @@ class Cisco extends OS implements
 
         /** @var Collection<Mempool> $mempools */
         $mempools = new Collection();
-        $cemp = snmpwalk_cache_multi_oid($this->getDeviceArray(), 'cempMemPoolTable', [], 'CISCO-ENHANCED-MEMPOOL-MIB');
+        $cemp = SnmpQuery::walk('CISCO-ENHANCED-MEMPOOL-MIB::cempMemPoolTable')->valuesByIndex();
         $entPhysicalName = SnmpQuery::cache()->walk('ENTITY-MIB::entPhysicalName')->pluck();
 
-        foreach (Arr::wrap($cemp) as $index => $entry) {
-            if (is_numeric($entry['cempMemPoolUsed']) && $entry['cempMemPoolValid'] == 'true') {
+        foreach ($cemp as $index => $entry) {
+            if (is_numeric($entry['CISCO-ENHANCED-MEMPOOL-MIB::cempMemPoolUsed'] ?? null) && ($entry['CISCO-ENHANCED-MEMPOOL-MIB::cempMemPoolValid'] ?? null) == 1) {
                 [$entPhysicalIndex] = explode('.', (string) $index);
-                $descr = ucwords((isset($entPhysicalName[$entPhysicalIndex]) ? "{$entPhysicalName[$entPhysicalIndex]} - " : '') . $entry['cempMemPoolName']);
+                $descr = ucwords((isset($entPhysicalName[$entPhysicalIndex]) ? "{$entPhysicalName[$entPhysicalIndex]} - " : '') . ($entry['CISCO-ENHANCED-MEMPOOL-MIB::cempMemPoolName'] ?? ''));
                 $descr = trim(str_replace(['Cisco ', 'Network Processing Engine'], '', $descr), ' -');
 
                 $mempools->push(new Mempool([
@@ -220,12 +220,12 @@ class Cisco extends OS implements
                     'mempool_class' => 'system',
                     'mempool_precision' => 1,
                     'mempool_descr' => $descr,
-                    'mempool_used_oid' => isset($entry['cempMemPoolHCUsed']) ? ".1.3.6.1.4.1.9.9.221.1.1.1.1.18.$index" : ".1.3.6.1.4.1.9.9.221.1.1.1.1.7.$index",
-                    'mempool_free_oid' => isset($entry['cempMemPoolHCFree']) ? ".1.3.6.1.4.1.9.9.221.1.1.1.1.20.$index" : ".1.3.6.1.4.1.9.9.221.1.1.1.1.8.$index",
+                    'mempool_used_oid' => isset($entry['CISCO-ENHANCED-MEMPOOL-MIB::cempMemPoolHCUsed']) ? ".1.3.6.1.4.1.9.9.221.1.1.1.1.18.$index" : ".1.3.6.1.4.1.9.9.221.1.1.1.1.7.$index",
+                    'mempool_free_oid' => isset($entry['CISCO-ENHANCED-MEMPOOL-MIB::cempMemPoolHCFree']) ? ".1.3.6.1.4.1.9.9.221.1.1.1.1.20.$index" : ".1.3.6.1.4.1.9.9.221.1.1.1.1.8.$index",
                     'mempool_perc_warn' => 90,
-                    'mempool_largestfree' => $entry['cempMemPoolHCLargestFree'] ?? $entry['cempMemPoolLargestFree'] ?? null,
-                    'mempool_lowestfree' => $entry['cempMemPoolHCLowestFree'] ?? $entry['cempMemPoolLowestFree'] ?? null,
-                ])->fillUsage($entry['cempMemPoolHCUsed'] ?? $entry['cempMemPoolUsed'], null, $entry['cempMemPoolHCFree'] ?? $entry['cempMemPoolFree']));
+                    'mempool_largestfree' => $entry['CISCO-ENHANCED-MEMPOOL-MIB::cempMemPoolHCLargestFree'] ?? $entry['CISCO-ENHANCED-MEMPOOL-MIB::cempMemPoolLargestFree'] ?? null,
+                    'mempool_lowestfree' => $entry['CISCO-ENHANCED-MEMPOOL-MIB::cempMemPoolHCLowestFree'] ?? $entry['CISCO-ENHANCED-MEMPOOL-MIB::cempMemPoolLowestFree'] ?? null,
+                ])->fillUsage($entry['CISCO-ENHANCED-MEMPOOL-MIB::cempMemPoolHCUsed'] ?? $entry['CISCO-ENHANCED-MEMPOOL-MIB::cempMemPoolUsed'], null, $entry['CISCO-ENHANCED-MEMPOOL-MIB::cempMemPoolHCFree'] ?? $entry['CISCO-ENHANCED-MEMPOOL-MIB::cempMemPoolFree']));
             }
         }
 

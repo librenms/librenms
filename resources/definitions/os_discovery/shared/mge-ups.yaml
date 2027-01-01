@@ -10,7 +10,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: MG-SNMP-UPS-MIB::upsmgBattery
+                    table: MG-SNMP-UPS-MIB::upsmgBattery
                     value: MG-SNMP-UPS-MIB::upsmgBatteryTemperature
                     num_oid: '.1.3.6.1.4.1.705.1.5.7.{{ $index }}'
                     descr: 'Battery'
@@ -18,7 +18,7 @@ modules:
         delay:
             data:
                 -
-                    oid: MG-SNMP-UPS-MIB::upsmgBattery
+                    table: MG-SNMP-UPS-MIB::upsmgBattery
                     value: MG-SNMP-UPS-MIB::upsmgBatteryRemainingTime
                     num_oid: '.1.3.6.1.4.1.705.1.5.1.{{ $index }}'
                     descr: 'Remaining time'
@@ -26,7 +26,7 @@ modules:
         state:
             data:
                 -
-                    oid: MG-SNMP-UPS-MIB::upsmgOutputOnBattery
+                    table: MG-SNMP-UPS-MIB::upsmgOutputOnBattery
                     value: MG-SNMP-UPS-MIB::upsmgOutputOnBattery
                     num_oid: '.1.3.6.1.4.1.705.1.7.3.{{ $index }}'
                     descr: 'Input Status'
@@ -36,7 +36,7 @@ modules:
                         - { descr: On Battery, value: 1, generic: 2 }
                         - { descr: On Input Power, value: 2, generic: 0 }
                 -
-                    oid: MG-SNMP-UPS-MIB::upsmgOutputOnByPass
+                    table: MG-SNMP-UPS-MIB::upsmgOutputOnByPass
                     value: MG-SNMP-UPS-MIB::upsmgOutputOnByPass
                     num_oid: '.1.3.6.1.4.1.705.1.7.4.{{ $index }}'
                     descr: 'Bypass Status'
@@ -46,7 +46,7 @@ modules:
                         - { descr: On ByPass, value: 1, generic: 2 }
                         - { descr: Not Active, value: 2, generic: 0 }
                 -
-                    oid: MG-SNMP-UPS-MIB::upsmgOutputUtilityOff
+                    table: MG-SNMP-UPS-MIB::upsmgOutputUtilityOff
                     value: MG-SNMP-UPS-MIB::upsmgOutputUtilityOff
                     num_oid: '.1.3.6.1.4.1.705.1.7.7.{{ $index }}'
                     descr: 'Utility Status'
@@ -56,7 +56,7 @@ modules:
                         - { descr: No Voltage, value: 1, generic: 2 }
                         - { descr: Output OK, value: 2, generic: 0 }
                 -
-                    oid: MG-SNMP-UPS-MIB::upsmgOutputInverterOff
+                    table: MG-SNMP-UPS-MIB::upsmgOutputInverterOff
                     value: MG-SNMP-UPS-MIB::upsmgOutputInverterOff
                     num_oid: '.1.3.6.1.4.1.705.1.7.9.{{ $index }}'
                     descr: 'UPS Inverter Status'
@@ -66,7 +66,7 @@ modules:
                         - { descr: Inverter Off, value: 1, generic: 2 }
                         - { descr: OK, value: 2, generic: 0 }
                 -
-                    oid: MG-SNMP-UPS-MIB::upsmgOutputOverLoad
+                    table: MG-SNMP-UPS-MIB::upsmgOutputOverLoad
                     value: MG-SNMP-UPS-MIB::upsmgOutputOverLoad
                     num_oid: '.1.3.6.1.4.1.705.1.7.10.{{ $index }}'
                     descr: 'Output OverLoad'
@@ -76,7 +76,7 @@ modules:
                         - { descr: Yes, value: 1, generic: 2 }
                         - { descr: No, value: 2, generic: 0 }
                 -
-                    oid: MG-SNMP-UPS-MIB::upsmgOutputOverTemp
+                    table: MG-SNMP-UPS-MIB::upsmgOutputOverTemp
                     value: MG-SNMP-UPS-MIB::upsmgOutputOverTemp
                     num_oid: '.1.3.6.1.4.1.705.1.7.11.{{ $index }}'
                     descr: 'Over Temperature'
@@ -86,7 +86,7 @@ modules:
                         - { descr: Over Temperature, value: 1, generic: 2 }
                         - { descr: OK, value: 2, generic: 0 }
                 -
-                    oid: MG-SNMP-UPS-MIB::upsmgBattery
+                    table: MG-SNMP-UPS-MIB::upsmgBattery
                     value: MG-SNMP-UPS-MIB::upsmgBatteryFaultBattery
                     num_oid: '.1.3.6.1.4.1.705.1.5.9.{{ $index }}'
                     descr: 'Battery Fault'
@@ -96,7 +96,7 @@ modules:
                         - { descr: Fault, value: 1, generic: 2 }
                         - { descr: OK, value: 2, generic: 0 }
                 -
-                    oid: MG-SNMP-UPS-MIB::upsmgBattery
+                    table: MG-SNMP-UPS-MIB::upsmgBattery
                     value: MG-SNMP-UPS-MIB::upsmgBatteryReplacement
                     num_oid: '.1.3.6.1.4.1.705.1.5.11.{{ $index }}'
                     descr: 'Battery Replacement Status'
@@ -106,7 +106,7 @@ modules:
                         - { descr: To be replaced, value: 1, generic: 2 }
                         - { descr: OK, value: 2, generic: 0 }
                 -
-                    oid: MG-SNMP-UPS-MIB::upsmgBattery
+                    table: MG-SNMP-UPS-MIB::upsmgBattery
                     value: MG-SNMP-UPS-MIB::upsmgBatteryLowBattery
                     num_oid: '.1.3.6.1.4.1.705.1.5.14.{{ $index }}'
                     descr: 'Battery Charge Status'
@@ -116,7 +116,7 @@ modules:
                         - { descr: Low Battery, value: 1, generic: 2 }
                         - { descr: OK, value: 2, generic: 0 }
                 -
-                    oid: MG-SNMP-UPS-MIB::upsmgBattery
+                    table: MG-SNMP-UPS-MIB::upsmgBattery
                     value: MG-SNMP-UPS-MIB::upsmgBatteryChargerFault
                     num_oid: '.1.3.6.1.4.1.705.1.5.15.{{ $index }}'
                     descr: 'Battery Charger Status'
@@ -126,7 +126,7 @@ modules:
                         - { descr: Fault, value: 1, generic: 2 }
                         - { descr: OK, value: 2, generic: 0 }
                 -
-                    oid: MG-SNMP-UPS-MIB::upsmgBattery
+                    table: MG-SNMP-UPS-MIB::upsmgBattery
                     value: MG-SNMP-UPS-MIB::upsmgBatteryLowCondition
                     num_oid: '.1.3.6.1.4.1.705.1.5.16.{{ $index }}'
                     descr: 'Battery Condition'
@@ -136,7 +136,7 @@ modules:
                         - { descr: Low Condition, value: 1, generic: 2 }
                         - { descr: OK, value: 2, generic: 0 }
                 -
-                    oid: MG-SNMP-UPS-MIB::upsmgInputBadStatus
+                    table: MG-SNMP-UPS-MIB::upsmgInputBadStatus
                     value: MG-SNMP-UPS-MIB::upsmgInputBadStatus
                     num_oid: '.1.3.6.1.4.1.705.1.6.3.{{ $index }}'
                     descr: 'Input Status'
@@ -146,7 +146,7 @@ modules:
                         - { descr: Bad Status, value: 1, generic: 2 }
                         - { descr: OK, value: 2, generic: 0 }
                 -
-                    oid: MG-SNMP-UPS-MIB::upsmgInputLineFailCause
+                    table: MG-SNMP-UPS-MIB::upsmgInputLineFailCause
                     value: MG-SNMP-UPS-MIB::upsmgInputLineFailCause
                     num_oid: '.1.3.6.1.4.1.705.1.6.4.{{ $index }}'
                     descr: 'Input Line Fail Cause'

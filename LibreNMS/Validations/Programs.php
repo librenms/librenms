@@ -27,17 +27,15 @@
 namespace LibreNMS\Validations;
 
 use App\Facades\LibrenmsConfig;
-use App\Models\Config;
 use Illuminate\Support\Str;
-use LibreNMS\DB\Eloquent;
 use LibreNMS\Util\Binaries;
 use LibreNMS\Util\Version;
 use LibreNMS\Validator;
 
 class Programs extends BaseValidation
 {
-    /** older versions have no -4/-6 options, IPv6 needs the separate fping6 binary */
-    public const FPING_MIN_VERSION = '4.0';
+    /** older versions do not reliably support explicit -4/-6 flags across all builds */
+    public const FPING_MIN_VERSION = '4.3';
     /** binaries needed to poll devices */
     private const array REQUIRED_BINARIES = ['fping', 'rrdtool', 'snmpwalk', 'snmpget', 'snmpgetnext', 'snmpbulkwalk'];
 
@@ -64,7 +62,6 @@ class Programs extends BaseValidation
         }
 
         $this->checkMtuPing($validator);
-        $this->checkLegacySettings($validator);
     }
 
     /**
@@ -80,51 +77,6 @@ class Programs extends BaseValidation
         }
     }
 
-    /**
-     * Binary paths set in the LibreNMS config are still used, but support for them will be removed
-     */
-    public function checkLegacySettings(Validator $validator): void
-    {
-        $binaries = resolve(Binaries::class);
-
-        foreach (Binaries::LEGACY_SETTINGS as $bin => $name) {
-            if ($binaries->configured($bin) !== null) {
-                continue; // set in .env, the setting is not used
-            }
-
-            $setting = $binaries->legacySetting($bin);
-            if ($setting === null) {
-                continue;
-            }
-
-            $found = $binaries->search($bin);
-            if ($found !== null && realpath($found) === realpath($setting)) {
-                continue; // found without the setting
-            }
-
-            // config.php is loaded after the database and overrides it
-            $stored = Eloquent::isConnected() ? Config::query()->where('config_name', $name)->first()?->config_value : null;
-            $remove = $stored === $setting
-                ? "remove the setting with: lnms config:set $name"
-                : "remove \$config['$name'] from config.php";
-
-            if (array_key_exists($bin, (array) config('librenms.binaries'))) {
-                $fix = "To keep using $setting, add " . self::envVariable($bin) . "=$setting to .env, then $remove.";
-            } else {
-                $fix = $found === null ? "Install $bin in a standard location, then $remove." : '';
-            }
-
-            if ($found !== null) {
-                $fix .= " To use $found, $remove.";
-            }
-
-            $validator->fail(
-                "$name is set to $setting in the LibreNMS config. Support for this setting will be removed, then " . ($found === null ? "$bin will not be found." : "$found will be used."),
-                trim($fix)
-            );
-        }
-    }
-
     public function checkFpingVersion(Validator $validator, string $version): void
     {
         if ($version === '') {
@@ -132,8 +84,8 @@ class Programs extends BaseValidation
         }
 
         if (version_compare($version, self::FPING_MIN_VERSION, '<')) {
-            $validator->warn(
-                "fping $version is older than " . self::FPING_MIN_VERSION . ' and does not support -4/-6. A future version of LibreNMS will require fping ' . self::FPING_MIN_VERSION . ' or newer.',
+            $validator->fail(
+                "fping $version is older than " . self::FPING_MIN_VERSION . '. LibreNMS requires fping ' . self::FPING_MIN_VERSION . ' or newer.',
                 'Update fping to version ' . self::FPING_MIN_VERSION . ' or newer.'
             );
         }

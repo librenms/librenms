@@ -9,20 +9,36 @@
             "type": "string"
         },
         "over": {
-            "type": "array",
-            "items": {
-                "type": "object",
-                "properties": {
-                    "graph": {
-                        "type": "string"
+            "oneOf": [
+                {"$ref": "#/$defs/over_graphs"},
+                {
+                    "type": "object",
+                    "properties": {
+                        "default": {"$ref": "#/$defs/over_graphs"},
+                        "audiovisual": {"$ref": "#/$defs/over_graphs"},
+                        "collaboration": {"$ref": "#/$defs/over_graphs"},
+                        "environment": {"$ref": "#/$defs/over_graphs"},
+                        "firewall": {"$ref": "#/$defs/over_graphs"},
+                        "iot": {"$ref": "#/$defs/over_graphs"},
+                        "loadbalancer": {"$ref": "#/$defs/over_graphs"},
+                        "management": {"$ref": "#/$defs/over_graphs"},
+                        "network": {"$ref": "#/$defs/over_graphs"},
+                        "optical": {"$ref": "#/$defs/over_graphs"},
+                        "power": {"$ref": "#/$defs/over_graphs"},
+                        "printer": {"$ref": "#/$defs/over_graphs"},
+                        "security": {"$ref": "#/$defs/over_graphs"},
+                        "server": {"$ref": "#/$defs/over_graphs"},
+                        "storage": {"$ref": "#/$defs/over_graphs"},
+                        "surveillance": {"$ref": "#/$defs/over_graphs"},
+                        "timing": {"$ref": "#/$defs/over_graphs"},
+                        "voice": {"$ref": "#/$defs/over_graphs"},
+                        "wireless": {"$ref": "#/$defs/over_graphs"},
+                        "workstation": {"$ref": "#/$defs/over_graphs"}
                     },
-                    "text": {
-                        "type": "string"
-                    }
-                },
-                "required": ["graph", "text"],
-                "additionalProperties": false
-            }
+                    "minProperties": 1,
+                    "additionalProperties": false
+                }
+            ]
         },
         "type": {
             "type": "string",
@@ -121,12 +137,6 @@
                 "bgp-peers": {
                     "type": "boolean"
                 },
-                "cisco-ace-loadbalancer": {
-                    "type": "boolean"
-                },
-                "cisco-ace-serverfarms": {
-                    "type": "boolean"
-                },
                 "cisco-cef": {
                     "type": "boolean"
                 },
@@ -200,9 +210,6 @@
                     "type": "boolean"
                 },
                 "nac": {
-                    "type": "boolean"
-                },
-                "netscaler-vsvr": {
                     "type": "boolean"
                 },
                 "netstats": {
@@ -741,6 +748,22 @@
                 "oid",
                 "value"
             ]
+        },
+        "over_graphs": {
+            "type": "array",
+            "items": {
+                "type": "object",
+                "properties": {
+                    "graph": {
+                        "type": "string"
+                    },
+                    "text": {
+                        "type": "string"
+                    }
+                },
+                "required": ["graph", "text"],
+                "additionalProperties": false
+            }
         },
         "comparison": {
             "type": "string",

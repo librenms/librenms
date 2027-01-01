@@ -13,9 +13,7 @@ return [
         'authorization' => 'Authorization',
         'external' => 'External',
         'global' => 'Global',
-        'os' => 'OS',
         'discovery' => 'Discovery',
-        'graphing' => 'Graphing',
         'poller' => 'Poller',
         'system' => 'System',
         'webui' => 'Web UI',
@@ -114,7 +112,6 @@ return [
             'general' => ['name' => 'General Web UI Settings'],
             'front-page' => ['name' => 'Front Page Settings'],
             'menu' => ['name' => 'Menu Settings'],
-            'scheduled-maintenance' => ['name' => 'Scheduled Maintenance'],
             'alert-map' => ['name' => 'Alert Map Settings'],
         ],
     ],
@@ -228,12 +225,6 @@ return [
             'syscontact' => [
                 'description' => 'Issue alerts to sysContact (deprecated)',
                 'help' => 'Does not affect Mail alert transports. Use a Mail alert transport with Contact Type "Device sysContact" instead.',
-            ],
-            'transports' => [
-                'mail' => [
-                    'description' => 'Enable email alerting (deprecated)',
-                    'help' => 'Does not affect Mail alert transports. Sends an extra email to the deprecated contacts in General Alert Settings. Use Mail alert transports and choose the recipients with Contact Type instead.',
-                ],
             ],
             'tolerance_window' => [
                 'description' => 'Tolerance window for cron',
@@ -452,10 +443,6 @@ return [
             'description' => 'Bind username',
             'help' => 'Used to query the LDAP server when no user is logged in (alerts, API, etc)',
         ],
-        'auth_ad_binddn' => [
-            'description' => 'Bind DN (overrides bind username)',
-            'help' => 'Full DN of bind user',
-        ],
         'auth_ad_bindpassword' => [
             'description' => 'Bind password',
             'help' => 'Password for bind user',
@@ -589,10 +576,6 @@ return [
         'auth_fallback_local' => [
             'description' => 'Allow local users to log in if the configured authentication does not know them',
             'help' => 'Users created in LibreNMS (auth type mysql) can log in with their LibreNMS password when the configured authentication (LDAP, Active Directory, RADIUS, ...) does not know them or cannot be reached.',
-        ],
-        'auth_remember' => [
-            'description' => 'Remember me duration',
-            'help' => 'Number of days to keep a user logged in when the user selects the remember me checkbox.',
         ],
         'authlog_purge' => [
             'description' => 'Auth log entries older than',
@@ -1020,18 +1003,6 @@ return [
             'description' => 'Down Devices Limit',
             'help' => 'Number of devices to show in the down box on the front page',
         ],
-        'front_page_settings' => [
-            'top' => [
-                'devices' => [
-                    'description' => 'Top Devices',
-                    'help' => 'Number of top devices to show on the front page',
-                ],
-                'ports' => [
-                    'description' => 'Top Ports',
-                    'help' => 'Number of top ports to show on the front page',
-                ],
-            ],
-        ],
         'fping_options' => [
             'count' => [
                 'description' => 'fping count',
@@ -1214,29 +1185,9 @@ return [
             'description' => 'ICMP Check',
             'help' => 'Add the ICMP polling method to new devices. Devices are pinged to check if they are up or down. Existing devices are not changed, edit ICMP on the Polling page of each device. If you disable this, polling can fail to complete in time.',
         ],
-        'ignore_bsd_os_drives' => [
-            'description' => 'FreeBSD Drives to be ignored',
-            'help' => 'Hide storage on FreeBSD devices whose description matches at least one of these regular expressions',
-        ],
-        'ignore_junos_os_drives' => [
-            'description' => 'JunOS Drives to be ignored',
-            'help' => 'Hide storage on JunOS devices whose description matches at least one of these regular expressions',
-        ],
         'ignore_mount' => [
             'description' => 'Mountpoints to be ignored',
             'help' => 'Do not monitor disk usage of these mountpoints',
-        ],
-        'ignore_mount_network' => [
-            'description' => 'Ignore Network Mountpoints',
-            'help' => 'Do not monitor disk usage of network mountpoints',
-        ],
-        'ignore_mount_optical' => [
-            'description' => 'Ignore Optical Drives',
-            'help' => 'Do not monitor disk usage of optical drives',
-        ],
-        'ignore_mount_removable' => [
-            'description' => 'Ignore Removable Drives',
-            'help' => 'Do not monitor disk usage of removable devices',
         ],
         'ignore_mount_regexp' => [
             'description' => 'Mountpoints matching Regex to be ignored',
@@ -1559,9 +1510,6 @@ return [
         'mono_font' => [
             'description' => 'Monospaced Font',
         ],
-        'mtr' => [
-            'description' => 'Path to mtr',
-        ],
         'mtu_options' => [
             'bytes' => [
                 'description' => 'MTU test packet size',
@@ -1688,12 +1636,6 @@ return [
             'enabled' => [
                 'description' => 'Enable Oxidized support',
             ],
-            'features' => [
-                'versioning' => [
-                    'description' => 'Enable config versioning access',
-                    'help' => 'Enable Oxidized config versioning (requires git backend)',
-                ],
-            ],
             'group_support' => [
                 'description' => 'Enable the return of groups to Oxidized',
             ],
@@ -1751,9 +1693,6 @@ return [
                     'description' => 'Enable user access via dynamic Device Groups',
                 ],
             ],
-        ],
-        'ping' => [
-            'description' => 'Path to ping',
         ],
         'poller_modules' => [
             'unix-agent' => [
@@ -1841,12 +1780,6 @@ return [
             'mac-accounting' => [
                 'description' => 'Cisco MAC Accounting',
             ],
-            'cisco-ace-loadbalancer' => [
-                'description' => 'Cisco ACE Loadbalancer',
-            ],
-            'cisco-ace-serverfarms' => [
-                'description' => 'Cisco ACE Serverfarms',
-            ],
             'cisco-otv' => [
                 'description' => 'Cisco OTV',
             ],
@@ -1858,9 +1791,6 @@ return [
             ],
             'nac' => [
                 'description' => 'NAC',
-            ],
-            'netscaler-vsvr' => [
-                'description' => 'Netscaler VSVR',
             ],
             'aruba-controller' => [
                 'description' => 'Aruba Controller',
@@ -2161,10 +2091,6 @@ return [
                 'description' => 'Send Usage Reports',
                 'help' => 'Reports usage and versions to LibreNMS. To delete anonymous stats, visit the about page. You can view stats at https://stats.librenms.org',
             ],
-            'dump_errors' => [
-                'description' => 'Dump debug errors (Will break your install)',
-                'help' => 'Dumps errors that are normally hidden, so that a developer can find and fix the problems.',
-            ],
             'throttle' => [
                 'description' => 'Exception Log Limit',
                 'help' => 'Maximum number of times the same exception type is logged per minute. Without this limit, an error in common code can flood the log. Set to 0 to disable the limit.',
@@ -2210,7 +2136,7 @@ return [
         'schedule_type' => [
             'alerting' => [
                 'description' => 'Alerting',
-                'help' => 'Alerting task schedule method. Legacy uses cron if the crontab entry exists. Legacy uses the dispatcher service if the legacy config option service_billing_enabled is true.',
+                'help' => 'Alerting task schedule method. Legacy uses cron if the crontab entry exists. Legacy uses the dispatcher service if the legacy config option service_billing_enabled is true. Cron jobs always run, so remove their crontab entries if you select another method.',
                 'options' => [
                     'legacy' => 'Legacy (Unrestricted)',
                     'cron' => 'Cron (alerts.php)',
@@ -2219,7 +2145,7 @@ return [
             ],
             'billing' => [
                 'description' => 'Billing',
-                'help' => 'Billing task schedule method. Legacy uses cron if the crontab entry exists. Legacy uses the dispatcher service if the legacy config option service_billing_enabled is true.',
+                'help' => 'Billing task schedule method. Legacy uses cron if the crontab entry exists. Legacy uses the dispatcher service if the legacy config option service_billing_enabled is true. Cron jobs always run, so remove their crontab entries if you select another method.',
                 'options' => [
                     'legacy' => 'Legacy (Unrestricted)',
                     'cron' => 'Cron (poll-billing.php and billing-calculate.php)',
@@ -2228,7 +2154,7 @@ return [
             ],
             'discovery' => [
                 'description' => 'Discovery',
-                'help' => 'Discovery task schedule method. Legacy uses cron if the crontab entry exists. Legacy uses the dispatcher service if the legacy config option service_discovery_enabled is true.',
+                'help' => 'Discovery task schedule method. Legacy uses cron if the crontab entry exists. Legacy uses the dispatcher service if the legacy config option service_discovery_enabled is true. Cron jobs always run, so remove their crontab entries if you select another method.',
                 'options' => [
                     'legacy' => 'Legacy (Unrestricted)',
                     'cron' => 'Cron (lnms device:discover)',
@@ -2238,7 +2164,7 @@ return [
             ],
             'ping' => [
                 'description' => 'Fast Ping',
-                'help' => 'Fast ping task schedule method. Legacy uses cron if the crontab entry exists. Legacy uses the dispatcher service if the legacy config option service_ping_enabled is true.',
+                'help' => 'Fast ping task schedule method. Legacy uses cron if the crontab entry exists. Legacy uses the dispatcher service if the legacy config option service_ping_enabled is true. Cron jobs always run, so remove their crontab entries if you select another method.',
                 'options' => [
                     'legacy' => 'Legacy (Unrestricted)',
                     'disabled' => 'Disabled (pings only during polling)',
@@ -2248,7 +2174,7 @@ return [
             ],
             'poller' => [
                 'description' => 'Poller',
-                'help' => 'Poller task schedule method. Legacy uses cron if the crontab entry exists. Legacy uses the dispatcher service if the legacy config option service_poller_enabled is true.',
+                'help' => 'Poller task schedule method. Legacy uses cron if the crontab entry exists. Legacy uses the dispatcher service if the legacy config option service_poller_enabled is true. Cron jobs always run, so remove their crontab entries if you select another method.',
                 'options' => [
                     'legacy' => 'Legacy (Unrestricted)',
                     'cron' => 'Cron (poller.php)',
@@ -2258,7 +2184,7 @@ return [
             ],
             'services' => [
                 'description' => 'Services',
-                'help' => 'Services task schedule method. Legacy uses cron if the crontab entry exists. Legacy uses the dispatcher service if the legacy config option service_services_enabled is true.',
+                'help' => 'Services task schedule method. Legacy uses cron if the crontab entry exists. Legacy uses the dispatcher service if the legacy config option service_services_enabled is true. Cron jobs always run, so remove their crontab entries if you select another method.',
                 'options' => [
                     'legacy' => 'Legacy (Unrestricted)',
                     'cron' => 'Cron (check-services.php)',
@@ -2335,10 +2261,6 @@ return [
         'service_watchdog_enabled' => [
             'description' => 'Watchdog Enabled',
             'help' => 'The watchdog monitors the log file and restarts the service if the log file does not update. Sets the default value for all nodes.',
-        ],
-        'service_watchdog_log' => [
-            'description' => 'Log File to Watch',
-            'help' => 'The default is the LibreNMS log file. Sets the default value for all nodes.',
         ],
         'service_health_file' => [
             'description' => 'Service Health File',
@@ -2469,7 +2391,11 @@ return [
             ],
             'group_level_map' => [
                 'description' => 'Group Level Map',
-                'help' => 'Group to role mapping.',
+                'help' => 'Legacy group to level mapping. Use Group Role Map instead.',
+            ],
+            'group_role_map' => [
+                'description' => 'Group Role Map',
+                'help' => 'Group to role mapping, if using the map group strategy. Users get the roles of all their groups. Replaces Group Level Map.',
             ],
             'group_strategy' => [
                 'description' => 'Group Strategy',
@@ -2477,7 +2403,7 @@ return [
             ],
             'level_attr' => [
                 'description' => 'Level Attribute',
-                'help' => 'The attribute to use if using the attribute group strategy.',
+                'help' => 'Legacy attribute that contains a level number. Use Roles Attribute instead.',
             ],
             'mode' => [
                 'description' => 'Mode',
@@ -2487,9 +2413,17 @@ return [
                 'description' => 'Realname Attribute',
                 'help' => 'The attribute containing the realname of the user.',
             ],
+            'roles_attr' => [
+                'description' => 'Roles Attribute',
+                'help' => 'The attribute that contains role names, separated by the group delimiter, if using the attribute group strategy. Replaces Level Attribute.',
+            ],
             'static_level' => [
                 'description' => 'Static Level',
-                'help' => 'If static is in use, the role level value for everyone with access.',
+                'help' => 'Legacy level number for everyone with access. Use Static Roles instead.',
+            ],
+            'static_roles' => [
+                'description' => 'Static Roles',
+                'help' => 'Roles for everyone with access, if using the static group strategy or Group Role Map. Replaces Static Level.',
             ],
             'trusted_proxies' => [
                 'description' => 'Trusted Proxies',
@@ -2583,10 +2517,6 @@ return [
             'help' => 'Enables the mouseover graphs in the web interface',
         ],
         'webui' => [
-            'scheduled_maintenance_default_behavior' => [
-                'description' => 'Default Behaviour',
-                'help' => 'The default option for the Behavior field when you manage scheduled maintenance.',
-            ],
             'alert_map_compact' => [
                 'description' => 'Alert map compact view',
                 'help' => 'Alert map view with small indicators',

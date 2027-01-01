@@ -13,7 +13,3 @@ discovery:
           oid: .1.3.6.1.4.1.54849.1.1.4.0
           op: '!='
           value: false
-poller_modules:
-    loadbalancers: true
-discovery_modules:
-    loadbalancers: true

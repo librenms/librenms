@@ -148,6 +148,8 @@ return [
         'modules' => '模組：:modules',
         'default_modules' => '設定的預設值',
         'verify_private_data' => '分享這些檔案前，請確認其中不含私人資料。',
+        '0' => '範例：\n  lnms dev:collect-snmprec 123 -M wrt54g\n\n',
+        '1' => '使用 -v 顯示擷取的 OID，-vv 顯示 LibreNMS 除錯輸出，-vvv 顯示完整的詳細除錯與 SNMP 輸出。',
     ],
     'dev:generate-test-data' => [
         'description' => '從 snmpsim 錄製檔產生 JSON 測試資料',
@@ -197,6 +199,8 @@ return [
         'waiting_for_snmpsim' => '正在等待 snmpsim 初始化…',
         'snmpsim_failed' => '無法啟動 snmpsim。請確認已安裝且可正常運作，並確認 snmprec 檔案有效。
 :error',
+        '0' => '範例：\n  lnms dev:generate-test-data routeros\n  lnms dev:generate-test-data all\n  lnms dev:generate-test-data ios_ --modules=ports,sensors\n\n',
+        '1' => '使用 -v 顯示探索與輪詢器輸出，-vv 顯示 LibreNMS 除錯輸出，-vvv 顯示完整的詳細除錯與 SNMP 輸出。',
     ],
     'dev:simulate' => [
         'description' => '使用測試資料模擬裝置',
@@ -659,5 +663,11 @@ return [
         ],
         'success' => '已成功新增使用者：:username',
         'wrong-auth' => '警告！由於未使用 MySQL 驗證，您將無法以此使用者登入',
+    ],
+    'maintenance:nvd-cve-scan' => [
+        'description' => '將裝置與 NIST NVD 比對，掃描影響其軟體版本的已知 CVE',
+        'disabled' => 'NVD CVE 掃描已停用。將 :setting 設為 true 以啟用。',
+        'no_devices' => '沒有要掃描的裝置。',
+        'done' => 'NVD CVE 掃描完成：已掃描 :scanned 台裝置，其中 :vulnerable 台有已知 CVE。',
     ],
 ];

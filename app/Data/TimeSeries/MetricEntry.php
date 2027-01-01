@@ -7,7 +7,7 @@ namespace App\Data\TimeSeries;
 readonly class MetricEntry
 {
     /**
-     * @param  array<string, float|int>  $fields
+     * @param  array<string, scalar|null>  $fields
      */
     public function __construct(
         public MetricIdentity $identity,

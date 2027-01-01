@@ -209,6 +209,8 @@ context that answered, unless it is disabled under Device -> Edit -> Routing.
 
 `services`: support for *nix services.
 
+`loadbalancers`: load balancer discovery for A10 ACOS, Cisco ACE, Citrix NetScaler, and F5 BIG-IP devices.
+
 ## Running
 
 These are examples of discovery in your install directory.

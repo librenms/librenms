@@ -9,7 +9,6 @@
  * @copyright  (C) 2006 - 2012 Adam Armstrong
  */
 
-use App\Facades\LibrenmsConfig;
 use Illuminate\Database\QueryException;
 use LibreNMS\Billing;
 use LibreNMS\Util\Debug;
@@ -25,15 +24,6 @@ if (isset($options['r'])) {
 }
 
 Debug::set(isset($options['d']));
-
-$scheduler = LibrenmsConfig::get('schedule_type.billing');
-if (! isset($options['f']) && $scheduler != 'legacy' && $scheduler != 'cron') {
-    if (Debug::isEnabled()) {
-        echo "Billing is not enabled for cron scheduling.  Add the -f command ar
-gument if you want to force this command to run.\n";
-    }
-    exit(0);
-}
 
 foreach (dbFetchRows('SELECT * FROM `bills` ORDER BY `bill_id`') as $bill) {
     echo str_pad($bill['bill_id'] . ' ' . $bill['bill_name'], 30) . " \n";
@@ -90,7 +80,7 @@ foreach (dbFetchRows('SELECT * FROM `bills` ORDER BY `bill_id`') as $bill) {
                     $percent = Number::calculatePercent($rate_data['total_data'], $bill['bill_quota']);
                 }
 
-                echo \Carbon\Carbon::parse($datefrom)->toDateTimeString() . ' to ' . \Carbon\Carbon::parse($dateto)->toDateTimeString() . ' ' . str_pad($type, 8) . ' ' . str_pad($allowed_text, 10) . ' ' . str_pad($used_text, 10) . ' ' . $percent . '%';
+                echo Carbon\Carbon::parse($datefrom)->toDateTimeString() . ' to ' . Carbon\Carbon::parse($dateto)->toDateTimeString() . ' ' . str_pad($type, 8) . ' ' . str_pad($allowed_text, 10) . ' ' . str_pad($used_text, 10) . ' ' . $percent . '%';
 
                 if ($i == '0') {
                     $update = [

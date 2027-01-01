@@ -37,9 +37,8 @@ readonly class LoadBalancerItem
      * @param  string|null  $address  ip:port the item listens on or forwards to
      * @param  string|null  $pool  name of the pool the item uses or belongs to
      * @param  int|null  $poolId  id of that pool in the pools section, when it is known
-     * @param  array<string, string>  $columns  vendor specific values shown in lists and details, by column key (see LoadBalancerSource::columns())
-     * @param  array<string, string>  $details  vendor specific values only shown in details, by title
-     * @param  array<string, int|float>  $sortValues  values to sort columns by when their text does not sort, by column key
+     * @param  array<string, string>  $columns  extra values shown in lists and details, by column key
+     * @param  array<string, string>  $details  extra values only shown in details, by title
      */
     public function __construct(
         public int $id,
@@ -51,7 +50,6 @@ readonly class LoadBalancerItem
         public ?int $poolId = null,
         public array $columns = [],
         public array $details = [],
-        public array $sortValues = [],
     ) {
     }
 }

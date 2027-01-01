@@ -268,4 +268,52 @@ final class UserControllerTest extends TestCase
             'device_id' => $device->device_id,
         ]);
     }
+
+    public function testAdminCanSavePhoneWithTwentyCharacters(): void
+    {
+        $admin = User::factory()->create(['enabled' => 1]);
+        $admin->assignRole('admin');
+        $admin->givePermissionTo('user.update');
+
+        $targetUser = User::factory()->create(['enabled' => 1]);
+        $phone = '+1 555 123 456 789 0';
+        $this->assertSame(20, strlen($phone));
+
+        $this->actingAs($admin)->put(route('users.update', $targetUser), [
+            'phone' => $phone,
+        ])->assertRedirect();
+
+        $this->assertSame($phone, $targetUser->fresh()->phone);
+    }
+
+    public function testAdminCannotSavePhoneLongerThanTwentyCharacters(): void
+    {
+        $admin = User::factory()->create(['enabled' => 1]);
+        $admin->assignRole('admin');
+        $admin->givePermissionTo('user.update');
+
+        $targetUser = User::factory()->create(['enabled' => 1, 'phone' => '12345']);
+        $phone = '+1 555 123 456 789 01';
+        $this->assertSame(21, strlen($phone));
+
+        $this->actingAs($admin)->put(route('users.update', $targetUser), [
+            'phone' => $phone,
+        ])->assertSessionHasErrors('phone');
+
+        $this->assertSame('12345', $targetUser->fresh()->phone);
+    }
+
+    public function testUserCanSaveTheirOwnPhoneWithTwentyCharacters(): void
+    {
+        $user = User::factory()->create(['enabled' => 1]);
+        $user->assignRole('user');
+        $phone = '+1 555 123 456 789 0';
+        $this->assertSame(20, strlen($phone));
+
+        $this->actingAs($user)->put(route('users.update', $user), [
+            'phone' => $phone,
+        ])->assertRedirect();
+
+        $this->assertSame($phone, $user->fresh()->phone);
+    }
 }

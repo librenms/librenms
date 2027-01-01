@@ -27,8 +27,10 @@
 namespace App\Http\Controllers\Install;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Cache;
 use LibreNMS\DB\Eloquent;
 use LibreNMS\Interfaces\InstallerStep;
+use Spatie\Permission\PermissionRegistrar;
 
 class InstallationController extends Controller
 {
@@ -133,9 +135,12 @@ class InstallationController extends Controller
                 $db['password'] ?? null,
                 $db['database'] ?? 'librenms',
                 $db['port'] ?? 3306,
-                $db['socket'] ?? null
+                $db['unix_socket'] ?? null
             );
-            config('database.default', $this->connection);
+
+            // the cache store may already be resolved with the previous database connection
+            Cache::forgetDriver();
+            app(PermissionRegistrar::class)->initializeCache();
         }
     }
 

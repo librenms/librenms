@@ -163,8 +163,9 @@ class YamlSnmpData
      */
     public function rowFor(array $item, int|string $index): array
     {
-        if (isset($item['oid']) && is_string($item['oid'])) {
-            return $this->tables[$item['oid']][$index] ?? [];
+        $table = $item['table'] ?? $item['oid'] ?? null;
+        if (is_string($table)) {
+            return $this->tables[$table][$index] ?? [];
         }
 
         return [];
@@ -174,14 +175,15 @@ class YamlSnmpData
      * Build the indexed rows to iterate for a YAML discovery item.
      *
      * @param  array<string, mixed>  $item
-     * @param  string[]  $oidFieldKeys  OID field keys for items without an explicit oid (e.g. mempools/storage)
+     * @param  string[]  $oidFieldKeys  OID field keys for items without an explicit table (e.g. mempools/storage)
      * @return array<int|string, array<string, mixed>>
      */
     public function rowsFor(array $item, array $oidFieldKeys = []): array
     {
-        // table or numeric oid item
-        if (isset($item['oid'])) {
-            $oid = (string) $item['oid'];
+        // table or legacy numeric oid item
+        $table = $item['table'] ?? $item['oid'] ?? null;
+        if ($table !== null) {
+            $oid = (string) $table;
             if (! Oid::of($oid)->isNumeric()) {
                 return $this->tables[$oid] ?? [];
             }
@@ -191,7 +193,7 @@ class YamlSnmpData
             return $value !== null ? ['0' => [$oid => $value]] : [];
         }
 
-        // single-value item (scalar sensor, or walked column without oid)
+        // single-value item (scalar sensor, or walked column without table)
         if (isset($item['value']) && is_string($item['value'])) {
             $oid = $item['value'];
             if (! str_contains($oid, '.')) {
@@ -204,7 +206,7 @@ class YamlSnmpData
             return $value !== null ? [$index => [$oid => $value]] : [];
         }
 
-        // multi-OID item without oid (mempools, storage)
+        // multi-OID item without table (mempools, storage)
         $rows = [];
         $scalarValues = [];
 
@@ -243,8 +245,9 @@ class YamlSnmpData
      */
     public function valueFor(array $item, int|string $index): mixed
     {
-        if (isset($item['oid'])) {
-            $oid = (string) $item['oid'];
+        $table = $item['table'] ?? $item['oid'] ?? null;
+        if ($table !== null) {
+            $oid = (string) $table;
             if (isset($this->tables[$oid][$index])) {
                 return $this->tables[$oid][$index][$item['value'] ?? $oid] ?? '';
             }
@@ -276,8 +279,9 @@ class YamlSnmpData
         }
 
         // same-table column lookup
-        if (isset($item['oid']) && is_string($item['oid']) && isset($this->tables[$item['oid']][$index][$name])) {
-            return $this->found($this->tables[$item['oid']][$index][$name], "{$item['oid']}[$index]", $name);
+        $table = $item['table'] ?? $item['oid'] ?? null;
+        if (is_string($table) && isset($this->tables[$table][$index][$name])) {
+            return $this->found($this->tables[$table][$index][$name], "{$table}[$index]", $name);
         }
 
         // parse sub_index notation (name:pos or name:start-end)

@@ -10,7 +10,7 @@ modules:
                 skip_value_lt: 0
             data:
                 -
-                    oid: EPPC-MIB::upsEBatteryEstimatedMinutesRemaining
+                    table: EPPC-MIB::upsEBatteryEstimatedMinutesRemaining
                     num_oid: '.1.3.6.1.4.1.935.10.1.1.3.3.{{ $index }}'
                     index: 'upsEBatteryEstimatedMinutesRemaining.{{ $index }}'
                     descr: Battery time remaining
@@ -20,53 +20,53 @@ modules:
                 skip_value_lt: 0
             data:
                 -
-                    oid: EPPC-MIB::upsEPositiveBatteryVoltage
+                    table: EPPC-MIB::upsEPositiveBatteryVoltage
                     num_oid: '.1.3.6.1.4.1.935.10.1.1.3.5.{{ $index }}'
                     index: 'upsEPositiveBatteryVoltage.{{ $index }}'
                     descr: Postitive Battery Voltage
                 -
-                    oid: EPPC-MIB::upsENegativeBatteryVoltage
+                    table: EPPC-MIB::upsENegativeBatteryVoltage
                     num_oid: '.1.3.6.1.4.1.935.10.1.1.3.6.{{ $index }}'
                     index: 'upsENegativeBatteryVoltage.{{ $index }}'
                     descr: Negative Battery Voltage
                 -
-                    oid: EPPC-MIB::upsESystemInputTable
+                    table: EPPC-MIB::upsESystemInputTable
                     num_oid: '.1.3.6.1.4.1.935.10.1.1.2.16.1.3.{{ $index }}'
                     value: EPPC-MIB::upsESystemInputVoltage
                     index: 'upsESystemInputVoltage.{{ $index }}'
                     descr: Input
                 -
-                    oid: EPPC-MIB::upsESystemOutputTable
+                    table: EPPC-MIB::upsESystemOutputTable
                     num_oid: '.1.3.6.1.4.1.935.10.1.1.2.18.1.3.{{ $index }}'
                     value: EPPC-MIB::upsESystemOutputVoltage
                     index: 'upsESystemOutputVoltage.{{ $index }}'
                     descr: Output
                 -
-                    oid: EPPC-MIB::upsESystemBypassTable
+                    table: EPPC-MIB::upsESystemBypassTable
                     num_oid: '.1.3.6.1.4.1.935.10.1.1.2.20.1.3.{{ $index }}'
                     value: EPPC-MIB::upsESystemBypassVoltage
                     index: 'upsESystemBypassVoltage.{{ $index }}'
                     descr: System Bypass
                 -
-                    oid: EPPC-MIB::upsEChargerModulesTable
+                    table: EPPC-MIB::upsEChargerModulesTable
                     num_oid: '.1.3.6.1.4.1.935.10.1.1.3.12.1.3.{{ $index }}'
                     value: EPPC-MIB::positiveChargeVotlage
                     index: 'positiveChargeVotlage.{{ $index }}'
                     descr: Positive Charge
                 -
-                    oid: EPPC-MIB::upsEChargerModulesTable
+                    table: EPPC-MIB::upsEChargerModulesTable
                     num_oid: '.1.3.6.1.4.1.935.10.1.1.3.12.1.4.{{ $index }}'
                     value: EPPC-MIB::negativeChargeVotlage
                     index: 'negativeChargeVotlage.{{ $index }}'
                     descr: Negative Charge
                 -
-                    oid: EPPC-MIB::upsEModulesTable
+                    table: EPPC-MIB::upsEModulesTable
                     num_oid: '.1.3.6.1.4.1.935.10.1.1.4.2.1.3.{{ $index }}'
                     value: EPPC-MIB::upsEModulePositiveBusVolt
                     index: 'upsEModulePositiveBusVolt.{{ $index }}'
                     descr: Module Positive Charge
                 -
-                    oid: EPPC-MIB::upsEModulesTable
+                    table: EPPC-MIB::upsEModulesTable
                     num_oid: '.1.3.6.1.4.1.935.10.1.1.4.2.1.4.{{ $index }}'
                     value: EPPC-MIB::upsEModuleNegativeBusVolt
                     index: 'upsEModuleNegativeBusVolt.{{ $index }}'
@@ -76,19 +76,19 @@ modules:
                 divisor: 10
             data:
                 -
-                    oid: EPPC-MIB::upsESystemInputTable
+                    table: EPPC-MIB::upsESystemInputTable
                     num_oid: '.1.3.6.1.4.1.935.10.1.1.2.16.1.2.{{ $index }}'
                     value: EPPC-MIB::upsESystemInputFrequency
                     index: 'upsESystemInputFrequency.{{ $index }}'
                     descr: System Input
                 -
-                    oid: EPPC-MIB::upsESystemOutputTable
+                    table: EPPC-MIB::upsESystemOutputTable
                     num_oid: '.1.3.6.1.4.1.935.10.1.1.2.18.1.2.{{ $index }}'
                     value: EPPC-MIB::upsESystemOutputFrequency
                     index: 'upsESystemOutputFrequency.{{ $index }}'
                     descr: System Output
                 -
-                    oid: EPPC-MIB::upsESystemBypassTable
+                    table: EPPC-MIB::upsESystemBypassTable
                     num_oid: '.1.3.6.1.4.1.935.10.1.1.2.20.1.2.{{ $index }}'
                     value: EPPC-MIB::upsESystemBypassFrequency
                     index: 'upsESystemBypassFrequency.{{ $index }}'
@@ -96,7 +96,7 @@ modules:
         charge:
             data:
                 -
-                    oid: EPPC-MIB::upsEBatteryEstimatedChargeRemaining
+                    table: EPPC-MIB::upsEBatteryEstimatedChargeRemaining
                     num_oid: '.1.3.6.1.4.1.935.10.1.1.3.4.{{ $index }}'
                     index: 'upsEBatteryEstimatedChargeRemaining.{{ $index }}'
                     descr: Battery charge remaining
@@ -106,29 +106,29 @@ modules:
                 skip_value_lt: 0
             data:
                 -
-                    oid: EPPC-MIB::upsESystemTemperature
+                    table: EPPC-MIB::upsESystemTemperature
                     num_oid: '.1.3.6.1.4.1.935.10.1.1.2.2.{{ $index }}'
                     index: 'upsESystemTemperature.{{ $index }}'
                     descr: Ambient Temperature
                 -
-                    oid: EPPC-MIB::upsEBatteryTemperature
+                    table: EPPC-MIB::upsEBatteryTemperature
                     num_oid: '.1.3.6.1.4.1.935.10.1.1.3.8.{{ $index }}'
                     index: 'upsEBatteryTemperature.{{ $index }}'
                     descr: Battery
                 -
-                    oid: EPPC-MIB::upsEChargerModulesTable
+                    table: EPPC-MIB::upsEChargerModulesTable
                     num_oid: '.1.3.6.1.4.1.935.10.1.1.3.12.1.8.{{ $index }}'
                     value: EPPC-MIB::chargerModulesTemperature
                     index: 'chargerModulesTemperature.{{ $index }}'
                     descr: Charger Module
                 -
-                    oid: EPPC-MIB::upsEModulesTable
+                    table: EPPC-MIB::upsEModulesTable
                     num_oid: '.1.3.6.1.4.1.935.10.1.1.4.2.1.5.{{ $index }}'
                     value: EPPC-MIB::upsEModuleTemperature
                     index: 'upsEModuleTemperature.{{ $index }}'
                     descr: Module
                 -
-                    oid: EPPC-MIB::upsEEnvironmentTemperature
+                    table: EPPC-MIB::upsEEnvironmentTemperature
                     num_oid: '.1.3.6.1.4.1.935.10.1.1.6.1.{{ $index }}'
                     value: EPPC-MIB::upsEEnvironmentCurrentTemperature
                     index: 'upsEEnvironmentCurrentTemperature.{{ $index }}'
@@ -141,31 +141,31 @@ modules:
                 divisor: 10
             data:
                 -
-                    oid: EPPC-MIB::upsESystemInputTable
+                    table: EPPC-MIB::upsESystemInputTable
                     num_oid: '.1.3.6.1.4.1.935.10.1.1.2.16.1.4.{{ $index }}'
                     value: EPPC-MIB::upsESystemInputCurrent
                     index: 'upsESystemInputCurrent.{{ $index }}'
                     descr: System Input Current
                 -
-                    oid: EPPC-MIB::upsESystemOutputTable
+                    table: EPPC-MIB::upsESystemOutputTable
                     num_oid: '.1.3.6.1.4.1.935.10.1.1.2.18.1.4.{{ $index }}'
                     value: EPPC-MIB::upsESystemOutputCurrent
                     index: 'upsESystemOutputCurrent.{{ $index }}'
                     descr: System Output Current
                 -
-                    oid: EPPC-MIB::upsESystemBypassTable
+                    table: EPPC-MIB::upsESystemBypassTable
                     num_oid: '.1.3.6.1.4.1.935.10.1.1.2.20.1.4.{{ $index }}'
                     value: EPPC-MIB::upsESystemBypassCurrent
                     index: 'upsESystemBypassCurrent.{{ $index }}'
                     descr: System Bypass
                 -
-                    oid: EPPC-MIB::upsEChargerModulesTable
+                    table: EPPC-MIB::upsEChargerModulesTable
                     num_oid: '.1.3.6.1.4.1.935.10.1.1.3.12.1.5.{{ $index }}'
                     value: EPPC-MIB::positiveChargeCurrent
                     index: 'positiveChargeCurrent.{{ $index }}'
                     descr: Postitive Charge
                 -
-                    oid: EPPC-MIB::upsEChargerModulesTable
+                    table: EPPC-MIB::upsEChargerModulesTable
                     num_oid: '.1.3.6.1.4.1.935.10.1.1.3.12.1.6.{{ $index }}'
                     value: EPPC-MIB::negativeChargeCurrent
                     index: 'negativeChargeCurrent.{{ $index }}'
@@ -175,7 +175,7 @@ modules:
                 skip_value_lt: 0
             data:
                 -
-                    oid: EPPC-MIB::upsEEnvironmentHumidity
+                    table: EPPC-MIB::upsEEnvironmentHumidity
                     num_oid: '.1.3.6.1.4.1.935.10.1.1.6.2.1.{{ $index }}'
                     value: EPPC-MIB::upsEEnvironmentCurrentHumidity
                     index: 'upsEEnvironmentCurrentHumidity.{{ $index }}'
@@ -185,19 +185,19 @@ modules:
                 skip_value_lt: 0
             data:
                 -
-                    oid: EPPC-MIB::upsESystemInputTable
+                    table: EPPC-MIB::upsESystemInputTable
                     num_oid: '.1.3.6.1.4.1.935.10.1.1.2.16.1.5.{{ $index }}'
                     value: EPPC-MIB::upsESystemInputWatts
                     index: 'upsESystemInputWatts.{{ $index }}'
                     descr: System Input Watts
                 -
-                    oid: EPPC-MIB::upsESystemOutputTable
+                    table: EPPC-MIB::upsESystemOutputTable
                     num_oid: '.1.3.6.1.4.1.935.10.1.1.2.18.1.5.{{ $index }}'
                     value: EPPC-MIB::upsESystemOutputWatts
                     index: 'upsESystemOutputWatts.{{ $index }}'
                     descr: System Output Watts
                 -
-                    oid: EPPC-MIB::upsESystemBypassTable
+                    table: EPPC-MIB::upsESystemBypassTable
                     num_oid: '.1.3.6.1.4.1.935.10.1.1.2.20.1.5.{{ $index }}'
                     value: EPPC-MIB::upsESystemBypassWatts
                     index: 'upsESystemBypassWatts.{{ $index }}'
@@ -206,7 +206,7 @@ modules:
         load:
             data:
                 -
-                    oid: EPPC-MIB::upsESystemOutputTable
+                    table: EPPC-MIB::upsESystemOutputTable
                     num_oid: '.1.3.6.1.4.1.935.10.1.1.2.18.1.7.{{ $index }}'
                     value: EPPC-MIB::upsESystemOutputLoad
                     index: 'upsESystemOutputLoad.{{ $index }}'
@@ -214,7 +214,7 @@ modules:
         state:
             data:
                 -
-                    oid: EPPC-MIB::upsESystemStatus
+                    table: EPPC-MIB::upsESystemStatus
                     num_oid: '.1.3.6.1.4.1.935.10.1.1.2.1.{{ $index }}'
                     descr: System Status
                     state_name: upsESystemStatus
@@ -233,7 +233,7 @@ modules:
                         - { value: 12, generic: 0, descr: 'on-reducer' }
                         - { value: 13, generic: 3, descr: 'other' }
                 -
-                    oid: EPPC-MIB::upsEBatteryStatus
+                    table: EPPC-MIB::upsEBatteryStatus
                     num_oid: '.1.3.6.1.4.1.935.10.1.1.3.1.{{ $index }}'
                     index: 'upsEBatteryStatus.{{ $index }}'
                     descr: Battery Status

@@ -152,7 +152,7 @@
                 fixed: false,
                 fixer: name,
                 runFixer() {
-                    event.target.disabled = true;
+                    this.running = true;
                     fetch('{{ route('validate.fix') }}', {
                         method: 'POST',
                         body: JSON.stringify({fixer: this.fixer}),
@@ -161,13 +161,9 @@
                             'Accept': 'application/json',
                             "X-CSRF-Token": document.querySelector('input[name=_token]').value
                         },
-                    }).then(response => {
-                        if (response.ok) {
-                            this.fixed = true;
-                        } else {
-                            this.running = false;
-                        }
-                    }).catch(response => this.running = false);
+                    }).then(response => response.ok ? response.json() : {result: false})
+                        .then(data => this.fixed = data.result)
+                        .finally(() => this.running = false);
                 }
             }
         }

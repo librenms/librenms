@@ -12,70 +12,70 @@ modules:
                 skip_values: 2147483647
             data:
                 -
-                    oid: EMAP-MIB::hwRectsRatedVoltage
+                    table: EMAP-MIB::hwRectsRatedVoltage
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.3.1.5.{{ $index }}'
                     divisor: 10
                     descr: Rectifier Rated Voltage
                     index: "ratedRectifier-{{ $index }}"
                     group: Rectifier
                 -
-                    oid: EMAP-MIB::hwModifyRectsOutputVoltage
+                    table: EMAP-MIB::hwModifyRectsOutputVoltage
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.3.1.6.{{ $index }}'
                     divisor: 10
                     descr: Rectifier Adjusted Voltage
                     index: "adjustedRectifier-{{ $index }}"
                     group: Rectifier
                 -
-                    oid: EMAP-MIB::hwApOrAblVoltage
+                    table: EMAP-MIB::hwApOrAblVoltage
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.5.2.1.1.4.{{ $index }}'
                     descr:  "AC Input (A-Phase)"
                     index: "acInput-{{ $index }}"
                     group: AC
                     divisor: 10
                 -
-                    oid: EMAP-MIB::hwDcsTotalVoltage
+                    table: EMAP-MIB::hwDcsTotalVoltage
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.6.1.3.{{ $index }}'
                     descr:  "DC Total Voltage"
                     index: "dcTotal-{{ $index }}"
                     group: DC
                     divisor: 10
                 -
-                    oid: EMAP-MIB::hwDcOutputVoltage
+                    table: EMAP-MIB::hwDcOutputVoltage
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.6.2.1.1.4.{{ $index }}'
                     descr:  "DC Output Voltage"
                     index: "dcOutput-{{ $index }}"
                     group: DC
                     divisor: 10
                 -
-                    oid: EMAP-MIB::hwSetLvdVoltage
+                    table: EMAP-MIB::hwSetLvdVoltage
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.7.2.1.1.5.{{ $index }}'
                     descr: EMAP-MIB::hwLvdUnitEquipName
                     index: "lvd-{{ $index }}"
                     group: LVD
                     divisor: 10
                 -
-                    oid: EMAP-MIB::hwBpOrBclVoltage
+                    table: EMAP-MIB::hwBpOrBclVoltage
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.5.2.1.1.5.{{ $index }}'
                     descr: 'AC Input (B-Phase)'
                     index: 'hwBpOrBclVoltage.{{ $index }}'
                     group: AC
                     divisor: 10
                 -
-                    oid: EMAP-MIB::hwCpOrCalVoltage
+                    table: EMAP-MIB::hwCpOrCalVoltage
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.5.2.1.1.6.{{ $index }}'
                     descr: 'AC Input (C-Phase)'
                     index: 'hwCpOrCalVoltage.{{ $index }}'
                     group: AC
                     divisor: 10
                 -
-                    oid: EMAP-MIB::hwRectOutputVoltage
+                    table: EMAP-MIB::hwRectOutputVoltage
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.3.2.2.1.3.{{ $index }}'
                     descr: '{{ EMAP-MIB::hwRectEquipName }} Output Voltage'
                     index: 'hwRectOutputVoltage.{{ $index }}'
                     group: Rectifier
                     divisor: 10
                 -
-                    oid: EMAP-MIB::hwRectACVoltage
+                    table: EMAP-MIB::hwRectACVoltage
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.3.2.2.1.6.{{ $index }}'
                     descr: '{{ EMAP-MIB::hwRectEquipName }} AC Input Voltage'
                     index: 'hwRectACVoltage.{{ $index }}'
@@ -86,63 +86,63 @@ modules:
                 skip_values: 2147483647
             data:
                 -
-                    oid: EMAP-MIB::hwBattsTotalCurrent
+                    table: EMAP-MIB::hwBattsTotalCurrent
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.4.2.1.{{ $index }}'
                     descr: Battery Current
                     index: "battery-{{ $index }}"
                     group: Battery
                     divisor: 10
                 -
-                    oid: EMAP-MIB::hwRectsTotalCurrent
+                    table: EMAP-MIB::hwRectsTotalCurrent
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.3.1.3.{{ $index }}'
                     descr: Rectifier Current
                     index: "rectifier-{{ $index }}"
                     group: Rectifier
                     divisor: 10
                 -
-                    oid: EMAP-MIB::hwDcsTotalCurrent
+                    table: EMAP-MIB::hwDcsTotalCurrent
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.6.1.4.{{ $index }}'
                     descr: DC Total Current
                     index: "dcTotal-{{ $index }}"
                     group: DC
                     divisor: 10
                 -
-                    oid: EMAP-MIB::hwDcOutputCurrent
+                    table: EMAP-MIB::hwDcOutputCurrent
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.6.2.1.1.5.{{ $index }}'
                     descr: DC Output Current
                     index: "dcOutput-{{ $index }}"
                     group: DC
                     divisor: 10
                 -
-                    oid: EMAP-MIB::hwBattStringCurrent
+                    table: EMAP-MIB::hwBattStringCurrent
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.4.4.2.1.2.{{ $index }}'
                     descr: '{{ EMAP-MIB::hwBattStringEquipName }} Current'
                     index: 'hwBattStringCurrent.{{ $index }}'
                     group: Battery
                     divisor: 10
                 -
-                    oid: EMAP-MIB::hwRectOutputCurrent
+                    table: EMAP-MIB::hwRectOutputCurrent
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.3.2.2.1.2.{{ $index }}'
                     descr: '{{ EMAP-MIB::hwRectEquipName }} Output Current'
                     index: 'hwRectOutputCurrent.{{ $index }}'
                     group: Rectifier
                     divisor: 10
                 -
-                    oid: EMAP-MIB::hwAphaseCurrent
+                    table: EMAP-MIB::hwAphaseCurrent
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.5.2.1.1.7.{{ $index }}'
                     descr: 'AC Input (A-Phase)'
                     index: 'hwAphaseCurrent.{{ $index }}'
                     group: AC
                     divisor: 10
                 -
-                    oid: EMAP-MIB::hwBphaseCurrent
+                    table: EMAP-MIB::hwBphaseCurrent
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.5.2.1.1.8.{{ $index }}'
                     descr: 'AC Input (B-Phase)'
                     index: 'hwBphaseCurrent.{{ $index }}'
                     group: AC
                     divisor: 10
                 -
-                    oid: EMAP-MIB::hwCphaseCurrent
+                    table: EMAP-MIB::hwCphaseCurrent
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.5.2.1.1.9.{{ $index }}'
                     descr: 'AC Input (C-Phase)'
                     index: 'hwCphaseCurrent.{{ $index }}'
@@ -153,20 +153,20 @@ modules:
                 skip_values: 2147483647
             data:
                 -
-                    oid: EMAP-MIB::hwRectifierTemperature
+                    table: EMAP-MIB::hwRectifierTemperature
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.3.2.2.1.8.{{ $index }}'
                     descr: '{{ EMAP-MIB::hwRectEquipName }} Temperature'
                     index: 'hwRectifierTemperature.{{ $index }}'
                     group: Rectifier
                     divisor: 10
                 -
-                    oid: EMAP-MIB::hwBattsTemprature1
+                    table: EMAP-MIB::hwBattsTemprature1
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.4.2.5.{{ $index }}'
                     descr: 'Battery Temperature'
                     index: 'hwBattsTemprature1.{{ $index }}'
                     group: Battery
                 -
-                    oid: EMAP-MIB::hwBattStringTemprature
+                    table: EMAP-MIB::hwBattStringTemprature
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.4.4.2.1.6.{{ $index }}'
                     descr: '{{ EMAP-MIB::hwBattStringEquipName }} Temperature'
                     index: 'hwBattStringTemprature.{{ $index }}'
@@ -174,7 +174,7 @@ modules:
                     divisor: 10
                     skip_values: [2147483647, -99999]
                 -
-                    oid: EMAP-MIB::hwEnvTemperature
+                    table: EMAP-MIB::hwEnvTemperature
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.8.2.1.1.4.{{ $index }}'
                     descr: '{{ EMAP-MIB::hwEnvTempEquipName }}'
                     index: 'hwEnvTemperature.{{ $index }}'
@@ -185,31 +185,31 @@ modules:
                 skip_values: 2147483647
             data:
                 -
-                    oid: EMAP-MIB::hwRectsTotalDCPower
+                    table: EMAP-MIB::hwRectsTotalDCPower
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.3.1.9.{{ $index }}'
                     descr: 'Rectifier Total DC Output Power'
                     index: 'hwRectsTotalDCPower.{{ $index }}'
                     group: Rectifier
                 -
-                    oid: EMAP-MIB::hwRectsTotalACInputPower
+                    table: EMAP-MIB::hwRectsTotalACInputPower
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.3.1.11.{{ $index }}'
                     descr: 'Rectifier Total AC Input Power'
                     index: 'hwRectsTotalACInputPower.{{ $index }}'
                     group: Rectifier
                 -
-                    oid: EMAP-MIB::hwRectDCOutputPower
+                    table: EMAP-MIB::hwRectDCOutputPower
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.3.2.2.1.5.{{ $index }}'
                     descr: '{{ EMAP-MIB::hwRectEquipName }} DC Output Power'
                     index: 'hwRectDCOutputPower.{{ $index }}'
                     group: Rectifier
                 -
-                    oid: EMAP-MIB::hwDcsTotalPower
+                    table: EMAP-MIB::hwDcsTotalPower
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.6.1.5.{{ $index }}'
                     descr: 'DC Total Power'
                     index: 'hwDcsTotalPower.{{ $index }}'
                     group: DC
                 -
-                    oid: EMAP-MIB::hwDcOutputPower
+                    table: EMAP-MIB::hwDcOutputPower
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.6.2.1.1.6.{{ $index }}'
                     descr: 'DC Output Power'
                     index: 'hwDcOutputPower.{{ $index }}'
@@ -219,55 +219,55 @@ modules:
                 skip_values: 2147483647
             data:
                 -
-                    oid: EMAP-MIB::hwBattsTotalQuantity
+                    table: EMAP-MIB::hwBattsTotalQuantity
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.4.1.3.{{ $index }}'
                     descr: "Quantity of Batteries"
                     index: "battery-{{ $index }}"
                     group: Battery
                 -
-                    oid: EMAP-MIB::hwRectsTotalQuantity
+                    table: EMAP-MIB::hwRectsTotalQuantity
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.3.1.4.{{ $index }}'
                     descr: "Quantity of Rectifiers"
                     index: "rectifier-{{ $index }}"
                     group: Rectifier
                 -
-                    oid: EMAP-MIB::hwDcsTotalQuantity
+                    table: EMAP-MIB::hwDcsTotalQuantity
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.6.1.6.{{ $index }}'
                     descr: "Quantity of DCs"
                     index: "dc-{{ $index }}"
                     group: DC
                 -
-                    oid: EMAP-MIB::hwAcsInputQuantity
+                    table: EMAP-MIB::hwAcsInputQuantity
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.5.1.4.{{ $index }}'
                     descr: "Quantity of ACs"
                     index: "ac-{{ $index }}"
                     group: AC
                 -
-                    oid: EMAP-MIB::hwEnvTempSensorsTotalQuantity
+                    table: EMAP-MIB::hwEnvTempSensorsTotalQuantity
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.8.1.6.{{ $index }}'
                     descr: 'Quantity of Temperature Sensors'
                     index: 'hwEnvTempSensorsTotalQuantity.{{ $index }}'
                     group: Environment
                 -
-                    oid: EMAP-MIB::hwBattsRemainCapacity
+                    table: EMAP-MIB::hwBattsRemainCapacity
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.4.2.9.{{ $index }}'
                     descr: 'Total Battery Remaining Capacity (Ah)'
                     index: 'hwBattsRemainCapacity.{{ $index }}'
                     group: Battery
                 -
-                    oid: EMAP-MIB::hwBattsRatedCapacity
+                    table: EMAP-MIB::hwBattsRatedCapacity
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.4.2.8.{{ $index }}'
                     descr: 'Total Battery Rated Capacity (Ah)'
                     index: 'hwBattsRatedCapacity.{{ $index }}'
                     group: Battery
                 -
-                    oid: EMAP-MIB::hwSetBattStdCapacity
+                    table: EMAP-MIB::hwSetBattStdCapacity
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.4.4.1.1.8.{{ $index }}'
                     descr: '{{ EMAP-MIB::hwBattStringEquipName }} Rated Capacity (Ah)'
                     index: 'hwSetBattStdCapacity.{{ $index }}'
                     group: Battery
                 -
-                    oid: EMAP-MIB::hwBattStringRemainCapacity
+                    table: EMAP-MIB::hwBattStringRemainCapacity
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.4.4.2.1.4.{{ $index }}'
                     descr: '{{ EMAP-MIB::hwBattStringEquipName }} Remaining Capacity (Ah)'
                     index: 'hwBattStringRemainCapacity.{{ $index }}'
@@ -277,13 +277,13 @@ modules:
                 skip_values: 2147483647
             data:
                 -
-                    oid: EMAP-MIB::hwBattStringRemainCapacityPercent
+                    table: EMAP-MIB::hwBattStringRemainCapacityPercent
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.4.4.2.1.3.{{ $index }}'
                     descr: 'Remaining battery capacity'
                     index: 'hwBattStringRemainCapacityPercent.{{ $index }}'
                     divisor: 10
                 -
-                    oid: EMAP-MIB::hwTotalRemainingCapacityPercent
+                    table: EMAP-MIB::hwTotalRemainingCapacityPercent
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.4.2.10.{{ $index }}'
                     descr: 'Remaining total battery capacity'
                     index: 'hwTotalRemainingCapacityPercent.{{ $index }}'
@@ -291,7 +291,7 @@ modules:
         state:
             data:
                 -
-                    oid: EMAP-MIB::hwSiteDGWorkStatus
+                    table: EMAP-MIB::hwSiteDGWorkStatus
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.1.1.9.{{ $index }}'
                     group: Site Summary
                     descr: "Site DG Work Status"
@@ -301,7 +301,7 @@ modules:
                         - { value: 2, generic: 0, descr: 'working' }
                         - { value: 255, generic: 3, descr: 'unknown' }
                 -
-                    oid: EMAP-MIB::hwMonitorOperStatus
+                    table: EMAP-MIB::hwMonitorOperStatus
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.2.2.1.1.99.{{ $index }}'
                     descr: "Monitor Status"
                     group: Site Summary
@@ -314,7 +314,7 @@ modules:
                         - { value: 254, generic: 1, descr: 'alarmResume' }
                         - { value: 255, generic: 3, descr: 'unknown' }
                 -
-                    oid: EMAP-MIB::hwSetMonEquipCtrlState
+                    table: EMAP-MIB::hwSetMonEquipCtrlState
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.2.2.1.1.11.{{ $index }}'
                     descr: "Monitor Control Status"
                     group: Site Summary
@@ -324,7 +324,7 @@ modules:
                         - { value: 2, generic: 0, descr: 'autoMode' }
                         - { value: 255, generic: 3, descr: 'unknown' }
                 -
-                    oid: EMAP-MIB::hwSetRectsRedundEnable
+                    table: EMAP-MIB::hwSetRectsRedundEnable
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.3.1.7.{{ $index }}'
                     descr: "Sleep Function"
                     group: Rectifier
@@ -334,7 +334,7 @@ modules:
                         - { value: 2, generic: 0, descr: 'enable' }
                         - { value: 3, generic: 3, descr: 'funcNotSuppport' }
                 -
-                    oid: EMAP-MIB::hwCtrlRectsAllOnOff
+                    table: EMAP-MIB::hwCtrlRectsAllOnOff
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.3.1.8.{{ $index }}'
                     descr: "Recirifier Module Status"
                     group: Rectifier
@@ -344,7 +344,7 @@ modules:
                         - { value: 2, generic: 1, descr: 'off' }
                         - { value: 255, generic: 3, descr: 'nullOper' }
                 -
-                    oid: EMAP-MIB::hwBattsChargeStatus
+                    table: EMAP-MIB::hwBattsChargeStatus
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.4.2.3.{{ $index }}'
                     descr: "Battery Charge Status"
                     group: Battery
@@ -357,7 +357,7 @@ modules:
                         - { value: 7, generic: 2, descr: 'offline' }
                         - { value: 255, generic: 3, descr: 'unknown' }
                 -
-                    oid: EMAP-MIB::hwBattsCurrLimitStatus
+                    table: EMAP-MIB::hwBattsCurrLimitStatus
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.4.2.4.{{ $index }}'
                     descr: "Battery Limiting Status"
                     group: Battery
@@ -367,7 +367,7 @@ modules:
                         - { value: 2, generic: 0, descr: 'limit' }
                         - { value: 255, generic: 3, descr: 'unknown' }
                 -
-                    oid: EMAP-MIB::hwSiteRunningStatus
+                    table: EMAP-MIB::hwSiteRunningStatus
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.1.1.10.{{ $index }}'
                     descr: 'Site Status'
                     group: Site Summary
@@ -376,7 +376,7 @@ modules:
                         - { value: 1, generic: 0, descr: 'normal' }
                         - { value: 2, generic: 2, descr: 'alarm' }
                 -
-                    oid: EMAP-MIB::hwRectOperStatus
+                    table: EMAP-MIB::hwRectOperStatus
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.3.2.2.1.99.{{ $index }}'
                     descr: '{{ EMAP-MIB::hwRectEquipName }} Status'
                     group: Rectifier
@@ -394,7 +394,7 @@ modules:
                         - { value: 254, generic: 1, descr: 'alarmResume' }
                         - { value: 255, generic: 3, descr: 'unknown' }
                 -
-                    oid: EMAP-MIB::hwAcInputOperStatus
+                    table: EMAP-MIB::hwAcInputOperStatus
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.5.2.1.1.99.{{ $index }}'
                     descr: 'AC Input Status'
                     group: AC
@@ -410,7 +410,7 @@ modules:
                         - { value: 254, generic: 1, descr: 'alarmResume' }
                         - { value: 255, generic: 3, descr: 'unknown' }
                 -
-                    oid: EMAP-MIB::hwDcOutputOperStatus
+                    table: EMAP-MIB::hwDcOutputOperStatus
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.6.2.1.1.99.{{ $index }}'
                     descr: 'DC Output Status'
                     group: DC
@@ -424,7 +424,7 @@ modules:
                         - { value: 254, generic: 1, descr: 'alarmResume' }
                         - { value: 255, generic: 3, descr: 'unknown' }
                 -
-                    oid: EMAP-MIB::hwLvdBranchOperStatus
+                    table: EMAP-MIB::hwLvdBranchOperStatus
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.7.2.1.1.99.{{ $index }}'
                     descr: '{{ EMAP-MIB::hwLvdUnitEquipName }} Status'
                     group: LVD
@@ -443,7 +443,7 @@ modules:
                         - { value: 254, generic: 1, descr: 'alarmResume' }
                         - { value: 255, generic: 3, descr: 'unknown' }
                 -
-                    oid: EMAP-MIB::hwEnvTempSensorOperStatus
+                    table: EMAP-MIB::hwEnvTempSensorOperStatus
                     num_oid: '.1.3.6.1.4.1.2011.6.164.1.8.2.1.1.99.{{ $index }}'
                     descr: '{{ EMAP-MIB::hwEnvTempEquipName }} Status'
                     group: Environment
