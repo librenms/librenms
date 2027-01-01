@@ -6,6 +6,7 @@ namespace LibreNMS\Tests\Unit;
 
 use App\Models\Sensor;
 use LibreNMS\Device\YamlDiscovery;
+use LibreNMS\Discovery\Yaml\YamlSnmpData;
 use LibreNMS\Enum\Severity;
 use LibreNMS\Tests\TestCase;
 use Symfony\Component\Yaml\Yaml;
@@ -24,12 +25,12 @@ final class ZynosHardwareThresholdTest extends TestCase
         foreach ($cases as [$class, $prefix, $thresholdOid, $current, $maximum, $minimum, $threshold, $fault]) {
             $definition = $definitions[$class]['data'][0];
             $prefix = "ZYXEL-HW-MONITOR-MIB::zyHwMonitor$prefix";
-            $cache = [$definition['oid'] => ['1' => [
+            $cache = new YamlSnmpData([$definition['table'] => ['1' => [
                 $prefix . 'CurrentValue' => $current,
                 $prefix . 'MaxValue' => $maximum,
                 $prefix . 'MinValue' => $minimum,
                 $prefix . $thresholdOid => $threshold,
-            ]]];
+            ]]]);
             $divisor = $definition['divisor'] ?? 1;
             $sensor = new Sensor(['sensor_class' => $class, 'sensor_current' => $current / $divisor]);
 

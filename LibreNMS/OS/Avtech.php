@@ -30,6 +30,7 @@ use App\Models\Sensor;
 use Illuminate\Support\Collection;
 use LibreNMS\Data\Source\Snmp\SnmpQueryOptions;
 use LibreNMS\Discovery\DiscoversSensors;
+use LibreNMS\Discovery\Yaml\YamlSnmpData;
 use LibreNMS\Enum\SensorType;
 use LibreNMS\Enum\SnmpQuickPrint;
 use LibreNMS\Enum\SnmpStringOutput;
@@ -43,49 +44,51 @@ class Avtech extends OS
 
     /**
      * @param  array<string, array{data?: list<array<string, mixed>>}>  $yaml
-     * @return array<string, array<int|string, mixed>>
      */
-    protected function walkSensorYaml(array $yaml): array
+    protected function walkSensorYaml(array $yaml): YamlSnmpData
     {
         // only load the mibs of the device's product
         $mibs = [];
         foreach ($yaml as $section) {
             foreach ($section['data'] ?? [] as $item) {
-                if (preg_match(self::PRODUCT_OID, $item['num_oid'] ?? '', $matches) && $this->isProduct((int) $matches[1])) {
-                    $mibs[] = explode('::', (string) $item['oid'])[0];
+                if (preg_match(self::PRODUCT_OID, (string) ($item['num_oid'] ?? $item['value'] ?? ''), $matches) && $this->isProduct((int) $matches[1])) {
+                    $oid = (string) ($item['table'] ?? $item['oid'] ?? $item['value'] ?? '');
+                    if (str_contains($oid, '::')) {
+                        $mibs[] = explode('::', $oid)[0];
+                    }
                 }
             }
         }
 
         if ($mibs === []) {
-            return [];
+            return new YamlSnmpData;
         }
 
         // some agents (RoomAlert 32S) return nothing when a walk starts at a scalar, so walk all products at once
-        $rows = SnmpQuery::cache()
-            ->options(new SnmpQueryOptions(
-                mibs: array_values(array_unique($mibs)),
-                numericIndexes: true,
-                numericEnums: true,
-                numericTimeticks: true,
-                printUnits: false,
-                applyDisplayHints: false,
-                stringFormat: SnmpStringOutput::Ascii,
-                quickPrint: SnmpQuickPrint::Equals,
-                allowUnderscores: true,
-            ))
+        $rows = SnmpQuery::options(new SnmpQueryOptions(
+            mibs: array_values(array_unique($mibs)),
+            numericIndexes: true,
+            numericEnums: true,
+            numericTimeticks: true,
+            printUnits: false,
+            applyDisplayHints: false,
+            stringFormat: SnmpStringOutput::Ascii,
+            quickPrint: SnmpQuickPrint::Equals,
+            allowUnderscores: true,
+        ))
             ->walk('.1.3.6.1.4.1.20916.1')
             ->throwIfConnectionError()
             ->valuesByIndex();
 
-        $walked = [];
+        $data = new YamlSnmpData;
         foreach ($rows as $index => $row) {
             foreach ($row as $oid => $value) {
-                $walked[$oid][$index] = [$oid => $value];
+                $data->addTableRow($oid, $index, [$oid => $value]);
+                $data->setScalar("$oid.$index", (string) $value);
             }
         }
 
-        return $walked;
+        return $data;
     }
 
     private function isProduct(int $product): bool

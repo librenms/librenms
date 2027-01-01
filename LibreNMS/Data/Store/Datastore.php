@@ -139,6 +139,7 @@ class Datastore implements WriteInterface, DataStorageInterface
             // stored under the names it always had
             $measurement = $legacy->measurement;
             $tags = $legacy->tagsOf($metric);
+            $fields = $legacy->fieldsOf($fields);
             unset($meta['metric']);
 
             if ($rrdName = $legacy->rrdNameOf($metric)) {

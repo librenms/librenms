@@ -3,7 +3,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: BOSS-SNMP-AGENT-MIB::retAirTempValue
+                    table: BOSS-SNMP-AGENT-MIB::retAirTempValue
                     num_oid: '.1.3.6.1.4.1.476.1.42.4.3.32.540.{{ $index }}'
                     index: '540.{{ $index }}'
                     descr: Return Temperature
@@ -11,7 +11,7 @@ modules:
                     low_limit: BOSS-SNMP-AGENT-MIB::cfgretLowTThrsr
                     skip_values: -32768
                 -
-                    oid: BOSS-SNMP-AGENT-MIB::supAirTempValue
+                    table: BOSS-SNMP-AGENT-MIB::supAirTempValue
                     num_oid: '.1.3.6.1.4.1.476.1.42.4.3.32.548.{{ $index }}'
                     index: '548.{{ $index }}'
                     descr: Supply Temperature
@@ -19,7 +19,7 @@ modules:
                     low_limit: BOSS-SNMP-AGENT-MIB::cfgsupLowTThrsr
                     skip_values: -32768
                 -
-                    oid: BOSS-SNMP-AGENT-MIB::twRetTr
+                    table: BOSS-SNMP-AGENT-MIB::twRetTr
                     num_oid: '.1.3.6.1.4.1.476.1.42.4.3.32.556.{{ $index }}'
                     index: '556.{{ $index }}'
                     descr: System Return Temperature
@@ -27,7 +27,7 @@ modules:
                     low_limit: BOSS-SNMP-AGENT-MIB::cfgretLowTThrsr
                     skip_values: -32768
                 -
-                    oid: BOSS-SNMP-AGENT-MIB::twSupTr
+                    table: BOSS-SNMP-AGENT-MIB::twSupTr
                     num_oid: '.1.3.6.1.4.1.476.1.42.4.3.32.557.{{ $index }}'
                     index: '557.{{ $index }}'
                     descr: System Supply Temperature
@@ -37,7 +37,7 @@ modules:
         humidity:
             data:
                 -
-                    oid: BOSS-SNMP-AGENT-MIB::retAirHumValue
+                    table: BOSS-SNMP-AGENT-MIB::retAirHumValue
                     num_oid: '.1.3.6.1.4.1.476.1.42.4.3.32.536.{{ $index }}'
                     index: '536.{{ $index }}'
                     descr: Return Humidity
@@ -45,7 +45,7 @@ modules:
                     low_limit: BOSS-SNMP-AGENT-MIB::cfgretLowHumThrsRelr
                     skip_values: -32768
                 -
-                    oid: BOSS-SNMP-AGENT-MIB::twRetHr
+                    table: BOSS-SNMP-AGENT-MIB::twRetHr
                     num_oid: '.1.3.6.1.4.1.476.1.42.4.3.32.555.{{ $index }}'
                     index: '555.{{ $index }}'
                     descr: System Return Humidity
@@ -55,7 +55,7 @@ modules:
         pressure:
             data:
                 -
-                    oid: BOSS-SNMP-AGENT-MIB::lPCirc1Value
+                    table: BOSS-SNMP-AGENT-MIB::lPCirc1Value
                     num_oid: '.1.3.6.1.4.1.476.1.42.4.3.32.506.{{ $index }}'
                     index: '506.{{ $index }}'
                     descr: Suction Pressure Circuit 1
@@ -64,19 +64,19 @@ modules:
         percent:
             data:
                 -
-                    oid: BOSS-SNMP-AGENT-MIB::fanReqMask
+                    table: BOSS-SNMP-AGENT-MIB::fanReqMask
                     num_oid: '.1.3.6.1.4.1.476.1.42.4.3.32.362.{{ $index }}'
                     index: '362.{{ $index }}'
                     descr: Fan Request
                 -
-                    oid: BOSS-SNMP-AGENT-MIB::coolingReqMask
+                    table: BOSS-SNMP-AGENT-MIB::coolingReqMask
                     num_oid: '.1.3.6.1.4.1.476.1.42.4.3.32.392.{{ $index }}'
                     index: '392.{{ $index }}'
                     descr: Cooling Request
         state:
             data:
                 -
-                    oid: BOSS-SNMP-AGENT-MIB::glbAl
+                    table: BOSS-SNMP-AGENT-MIB::glbAl
                     num_oid: '.1.3.6.1.4.1.476.1.42.4.3.32.561.{{ $index }}'
                     index: '561.{{ $index }}'
                     descr: Unit Alarm
@@ -85,7 +85,7 @@ modules:
                         - { value: 1, generic: 2, descr: alarm }
                         - { value: 2, generic: 0, descr: normal }
                 -
-                    oid: BOSS-SNMP-AGENT-MIB::glbWa
+                    table: BOSS-SNMP-AGENT-MIB::glbWa
                     num_oid: '.1.3.6.1.4.1.476.1.42.4.3.32.562.{{ $index }}'
                     index: '562.{{ $index }}'
                     descr: Unit Warning

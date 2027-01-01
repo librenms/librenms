@@ -3,6 +3,7 @@
 use App\Console\Commands\MaintenanceCachePeeringdb;
 use App\Console\Commands\MaintenanceCleanupNetworks;
 use App\Console\Commands\MaintenanceCleanupSyslog;
+use App\Console\Commands\MaintenanceCleanupVpnTunnels;
 use App\Console\Commands\MaintenanceDiscoverSslCertificates;
 use App\Console\Commands\MaintenanceFetchOuis;
 use App\Console\Commands\MaintenanceFetchRSS;
@@ -39,7 +40,18 @@ Artisan::command('update', function (): void {
 // mark schedule working
 Schedule::call(function (): void {
     Cache::put('scheduler_working', now()->timestamp, now()->addMinutes(6));
-})->name('schedule operational check')->everyFiveMinutes();
+
+    // old oneshot unit ran under systemd with output to null; systemd-cron sets JOURNAL_STREAM and the new unit sets LIBRENMS_SCHEDULER
+    $legacy_timer = getenv('INVOCATION_ID') !== false
+        && getenv('JOURNAL_STREAM') === false
+        && getenv('LIBRENMS_SCHEDULER') === false;
+
+    if ($legacy_timer) {
+        Cache::put('scheduler_legacy_timer', true, now()->addMinutes(6));
+    } else {
+        Cache::forget('scheduler_legacy_timer');
+    }
+})->name('schedule operational check')->everyMinute();
 
 // only register when in use: any sub-minute event keeps schedule:run looping for the whole minute
 if (WorkerNode::inUse()) {
@@ -89,6 +101,12 @@ Schedule::command(MaintenanceCleanupSyslog::class)
     ->withoutOverlapping()
     ->appendOutputTo($maintenance_log_file)
     ->onFailure(fn () => Eventlog::log('The scheduled command maintenance:cleanup-syslog failed to run. Check the maintenance.log for details.', null, 'maintenance', Severity::Error));
+
+Schedule::command(MaintenanceCleanupVpnTunnels::class)
+    ->dailyAt(Time::pseudoRandomBetween('02:00', '02:59'))
+    ->onOneServer()
+    ->appendOutputTo($maintenance_log_file)
+    ->onFailure(fn () => Eventlog::log('The scheduled command maintenance:cleanup-vpn-tunnels failed to run. Check the maintenance.log for details.', null, 'maintenance', Severity::Error));
 
 Schedule::command(MaintenanceDiscoverSslCertificates::class)
     ->dailyAt(Time::pseudoRandomBetween('04:00', '04:59'))

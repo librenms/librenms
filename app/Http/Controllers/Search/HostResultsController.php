@@ -171,7 +171,7 @@ class HostResultsController extends Controller
         $sort = $request->sort();
         $direction = $request->direction();
         $results = $query->build($sort, $direction)
-            ->paginate((int) ($request->validated('per_page') ?? 25))
+            ->paginate((int) ($request->validated('per_page') ?? HostSearchRequest::DEFAULT_PER_PAGE))
             ->withPath(route('search'))
             ->appends($request->except('page'));
 

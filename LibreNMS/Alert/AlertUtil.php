@@ -693,8 +693,8 @@ class AlertUtil
             return [];
         }
 
-        if (LibrenmsConfig::get('alert.default_only') === true || LibrenmsConfig::get('alerts.email.default_only') === true) {
-            $email = LibrenmsConfig::get('alert.default_mail', LibrenmsConfig::get('alerts.email.default'));
+        if (LibrenmsConfig::get('alert.default_only') === true) {
+            $email = LibrenmsConfig::get('alert.default_mail');
 
             return $email ? [$email => ''] : [];
         }

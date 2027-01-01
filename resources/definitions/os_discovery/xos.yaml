@@ -12,7 +12,7 @@ modules:
     processors:
         data:
             -
-                oid: EXTREME-SOFTWARE-MONITOR-MIB::extremeCpuMonitorTotalUtilization
+                table: EXTREME-SOFTWARE-MONITOR-MIB::extremeCpuMonitorTotalUtilization
                 num_oid: '.1.3.6.1.4.1.1916.1.32.1.2.{{ $index }}'
                 index: 0
                 type: extreme-cpu
@@ -20,7 +20,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: EXTREME-SYSTEM-MIB::extremeCurrentTemperature
+                    table: EXTREME-SYSTEM-MIB::extremeCurrentTemperature
                     num_oid: '.1.3.6.1.4.1.1916.1.1.1.8.{{ $index }}'
                     descr: 'Chassis Temperature'
                     index: 1
@@ -31,7 +31,7 @@ modules:
         power:
             data:
                 -
-                    oid: EXTREME-SYSTEM-MIB::extremeSystemPowerUsageValue
+                    table: EXTREME-SYSTEM-MIB::extremeSystemPowerUsageValue
                     num_oid: '.1.3.6.1.4.1.1916.1.1.1.40.1.{{ $index }}'
                     descr: 'Power Usage'
                     index: 1
@@ -39,7 +39,7 @@ modules:
         fanspeed:
             data:
                 -
-                    oid: EXTREME-SYSTEM-MIB::extremeFanStatusTable
+                    table: EXTREME-SYSTEM-MIB::extremeFanStatusTable
                     value: EXTREME-SYSTEM-MIB::extremeFanSpeed
                     num_oid: '.1.3.6.1.4.1.1916.1.1.1.9.1.4.{{ $index }}'
                     descr: 'Fan Speed {{ EXTREME-SYSTEM-MIB::extremeFanNumber }}'
@@ -48,7 +48,7 @@ modules:
         state:
             data:
                 -
-                    oid: EXTREME-SYSTEM-MIB::extremePowerSupplyTable
+                    table: EXTREME-SYSTEM-MIB::extremePowerSupplyTable
                     value: EXTREME-SYSTEM-MIB::extremePowerSupplyStatus
                     num_oid: '.1.3.6.1.4.1.1916.1.1.1.27.1.2.{{ $index }}'
                     descr: 'PSU {{ $index }}'
@@ -60,7 +60,7 @@ modules:
                         - { value: 3, generic: 2, descr: presentNotOK }
                         - { value: 4, generic: 1, descr: presentPowerOff }
                 -
-                    oid: EXTREME-SYSTEM-MIB::extremeFanStatusTable
+                    table: EXTREME-SYSTEM-MIB::extremeFanStatusTable
                     value: EXTREME-SYSTEM-MIB::extremeFanOperational
                     num_oid: '.1.3.6.1.4.1.1916.1.1.1.9.1.2.{{ $index }}'
                     descr: 'Fan {{ EXTREME-SYSTEM-MIB::extremeFanNumber }}'

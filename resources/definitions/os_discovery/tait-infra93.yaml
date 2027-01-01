@@ -7,7 +7,7 @@ modules:
         state:
             data:
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::infoGroup
+                    table: TAIT-INFRA93SERIES-MIB::infoGroup
                     value: TAIT-INFRA93SERIES-MIB::infoTransmitterStatus
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.1.1.1.1.{{ $index }}'
                     descr: 'Transmitter Status'
@@ -23,7 +23,7 @@ modules:
                         - { descr: calibrating, value: 5, generic: 3 }
                         - { descr: fault, value: 6, generic: 2 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::health
+                    table: TAIT-INFRA93SERIES-MIB::health
                     value: TAIT-INFRA93SERIES-MIB::healthRunMode
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.1.1.2.2.{{ $index }}'
                     descr: 'DMR BS Health Status'
@@ -35,7 +35,7 @@ modules:
                         - { descr: online, value: 1, generic: 0 }
                         - { descr: unknown, value: 2, generic: 1 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::health
+                    table: TAIT-INFRA93SERIES-MIB::health
                     value: TAIT-INFRA93SERIES-MIB::healthNetworkConnLogChan1State
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.1.1.2.3.{{ $index }}'
                     descr: 'State of Logical Ch 1'
@@ -51,7 +51,7 @@ modules:
                         - { descr: poll, value: 5, generic: 3 }
                         - { descr: invalid, value: 255, generic: 2 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::health
+                    table: TAIT-INFRA93SERIES-MIB::health
                     value: TAIT-INFRA93SERIES-MIB::healthNetworkConnLogChan2State
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.1.1.2.4.{{ $index }}'
                     descr: 'State of Logical Ch 2'
@@ -67,7 +67,7 @@ modules:
                         - { descr: poll, value: 5, generic: 3 }
                         - { descr: invalid, value: 255, generic: 2 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::pmuState
+                    table: TAIT-INFRA93SERIES-MIB::pmuState
                     value: TAIT-INFRA93SERIES-MIB::pmuStateMainsInState
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.2.4.2.1.{{ $index }}'
                     descr: 'PMU AC power input state'
@@ -79,7 +79,7 @@ modules:
                         - { descr: good, value: 1, generic: 0 }
                         - { descr: not fitted, value: 2, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::pmuState
+                    table: TAIT-INFRA93SERIES-MIB::pmuState
                     value: TAIT-INFRA93SERIES-MIB::pmuStateOutStatus
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.2.4.2.6.{{ $index }}'
                     descr: 'PMU power supply to the PA state'
@@ -91,7 +91,7 @@ modules:
                         - { descr: good, value: 1, generic: 0 }
                         - { descr: not fitted, value: 2, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::pmuState
+                    table: TAIT-INFRA93SERIES-MIB::pmuState
                     value: TAIT-INFRA93SERIES-MIB::pmuStateAuxOutState
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.2.4.2.7.{{ $index }}'
                     descr: 'Auxiliary power output state'
@@ -103,7 +103,7 @@ modules:
                         - { descr: good, value: 1, generic: 0 }
                         - { descr: not fitted, value: 2, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::pmuState
+                    table: TAIT-INFRA93SERIES-MIB::pmuState
                     value: TAIT-INFRA93SERIES-MIB::pmuStateBatteryInState
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.2.4.2.2.{{ $index }}'
                     descr: 'PMU DC power input state'
@@ -120,7 +120,7 @@ modules:
                             op: '='
                             value: '2'
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::pmuState
+                    table: TAIT-INFRA93SERIES-MIB::pmuState
                     value: TAIT-INFRA93SERIES-MIB::pmuStateBusConnect
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.2.4.2.9.{{ $index }}'
                     descr: 'DC supply to the PMU state'
@@ -131,7 +131,7 @@ modules:
                         - { descr: connected, value: 1, generic: 0 }
                         - { descr: not connected, value: 2, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::linkInfo
+                    table: TAIT-INFRA93SERIES-MIB::linkInfo
                     value: TAIT-INFRA93SERIES-MIB::linkInfoCtrlProtocolStatus
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.4.1.1.1.{{ $index }}'
                     descr: 'Status of the BS'
@@ -150,7 +150,7 @@ modules:
                         - { descr: test-mode, value: 8, generic: 3 }
                         - { descr: dmr-tier2-aligned, value: 9, generic: 0 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::alarmSummary
+                    table: TAIT-INFRA93SERIES-MIB::alarmSummary
                     value: TAIT-INFRA93SERIES-MIB::alarmSummaryBaseStation
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.1.1.{{ $index }}'
                     descr: 'BS Summary Alarm'
@@ -163,7 +163,7 @@ modules:
                         - { descr: raised, value: 2, generic: 1 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::alarmSummary
+                    table: TAIT-INFRA93SERIES-MIB::alarmSummary
                     value: TAIT-INFRA93SERIES-MIB::alarmSummaryReciter
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.1.2.{{ $index }}'
                     descr: 'Reciter Summary Alarm'
@@ -176,7 +176,7 @@ modules:
                         - { descr: raised, value: 2, generic: 1 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::alarmSummary
+                    table: TAIT-INFRA93SERIES-MIB::alarmSummary
                     value: TAIT-INFRA93SERIES-MIB::alarmSummaryPowerAmplifier
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.1.3.{{ $index }}'
                     descr: 'Power Amplifier (PA) Summary Alarm'
@@ -189,7 +189,7 @@ modules:
                         - { descr: raised, value: 2, generic: 1 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::alarmSummary
+                    table: TAIT-INFRA93SERIES-MIB::alarmSummary
                     value: TAIT-INFRA93SERIES-MIB::alarmSummaryPowerManagementUnit
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.1.4.{{ $index }}'
                     descr: 'Power Management Unit (PMU) Summary Alarm'
@@ -202,7 +202,7 @@ modules:
                         - { descr: raised, value: 2, generic: 1 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::alarmSummary
+                    table: TAIT-INFRA93SERIES-MIB::alarmSummary
                     value: TAIT-INFRA93SERIES-MIB::alarmSummaryCustomAlarms
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.1.5.{{ $index }}'
                     descr: 'Custom Summary Alarm'
@@ -215,7 +215,7 @@ modules:
                         - { descr: raised, value: 2, generic: 1 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::alarmSummary
+                    table: TAIT-INFRA93SERIES-MIB::alarmSummary
                     value: TAIT-INFRA93SERIES-MIB::alarmSummaryFrontPanel
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.1.6.{{ $index }}'
                     descr: 'Front Pannel Summary Alarm'
@@ -228,7 +228,7 @@ modules:
                         - { descr: raised, value: 2, generic: 1 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::alarmSummary
+                    table: TAIT-INFRA93SERIES-MIB::alarmSummary
                     value: TAIT-INFRA93SERIES-MIB::alarmSummarySystem
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.1.7.{{ $index }}'
                     descr: 'System Summary Alarm'
@@ -241,7 +241,7 @@ modules:
                         - { descr: raised, value: 2, generic: 1 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::alarmSummary
+                    table: TAIT-INFRA93SERIES-MIB::alarmSummary
                     value: TAIT-INFRA93SERIES-MIB::alarmSummaryMinor
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.1.8.{{ $index }}'
                     descr: 'Minor Summary Alarm'
@@ -254,7 +254,7 @@ modules:
                         - { descr: raised, value: 2, generic: 1 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::alarmSummary
+                    table: TAIT-INFRA93SERIES-MIB::alarmSummary
                     value: TAIT-INFRA93SERIES-MIB::alarmSummaryMajor
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.1.9.{{ $index }}'
                     descr: 'Major Summary Alarm'
@@ -267,7 +267,7 @@ modules:
                         - { descr: raised, value: 2, generic: 2 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::reciterAlarms
+                    table: TAIT-INFRA93SERIES-MIB::reciterAlarms
                     value: TAIT-INFRA93SERIES-MIB::rctAlarmRxSynthOutOfLock
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.3.2.{{ $index }}'
                     descr: 'Receiver synthesizer alarm'
@@ -280,7 +280,7 @@ modules:
                         - { descr: raised, value: 2, generic: 2 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::reciterAlarms
+                    table: TAIT-INFRA93SERIES-MIB::reciterAlarms
                     value: TAIT-INFRA93SERIES-MIB::rctAlarmInvalidChannelSelected
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.3.3.{{ $index }}'
                     descr: 'Channel invalid alarm'
@@ -293,7 +293,7 @@ modules:
                         - { descr: raised, value: 2, generic: 2 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::reciterAlarms
+                    table: TAIT-INFRA93SERIES-MIB::reciterAlarms
                     value: TAIT-INFRA93SERIES-MIB::rctAlarmOverTemperature
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.3.10.{{ $index }}'
                     descr: 'Temperature high alarm'
@@ -306,7 +306,7 @@ modules:
                         - { descr: raised, value: 2, generic: 1 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::reciterAlarms
+                    table: TAIT-INFRA93SERIES-MIB::reciterAlarms
                     value: TAIT-INFRA93SERIES-MIB::rctAlarmTxCalibrationInvalid
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.3.13.{{ $index }}'
                     descr: 'Transmitter calibration invalid alarm'
@@ -319,7 +319,7 @@ modules:
                         - { descr: raised, value: 2, generic: 2 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::reciterAlarms
+                    table: TAIT-INFRA93SERIES-MIB::reciterAlarms
                     value: TAIT-INFRA93SERIES-MIB::rctAlarmRxCalibrationInvalid
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.3.14.{{ $index }}'
                     descr: 'Reciter receiver calibration invalid alarm'
@@ -332,7 +332,7 @@ modules:
                         - { descr: raised, value: 2, generic: 2 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::reciterAlarms
+                    table: TAIT-INFRA93SERIES-MIB::reciterAlarms
                     value: TAIT-INFRA93SERIES-MIB::rctAlarmInvalidConfiguration
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.3.15.{{ $index }}'
                     descr: 'Reciter hardware configuration invalid alarm'
@@ -345,7 +345,7 @@ modules:
                         - { descr: raised, value: 2, generic: 2 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::reciterAlarms
+                    table: TAIT-INFRA93SERIES-MIB::reciterAlarms
                     value: TAIT-INFRA93SERIES-MIB::rctAlarm25MHzSynthOutOfLock
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.3.16.{{ $index }}'
                     descr: 'Synthesizer 25 MHz out of lock alarm'
@@ -358,7 +358,7 @@ modules:
                         - { descr: raised, value: 2, generic: 2 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::reciterAlarms
+                    table: TAIT-INFRA93SERIES-MIB::reciterAlarms
                     value: TAIT-INFRA93SERIES-MIB::rctAlarm6144MHzSynthOutOfLock
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.3.17.{{ $index }}'
                     descr: 'Synthesizer 61.44 MHz out of lock alarm'
@@ -371,7 +371,7 @@ modules:
                         - { descr: raised, value: 2, generic: 2 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::reciterAlarms
+                    table: TAIT-INFRA93SERIES-MIB::reciterAlarms
                     value: TAIT-INFRA93SERIES-MIB::rctAlarmTxFSynthOutOfLock
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.3.18.{{ $index }}'
                     descr: 'TxF synthesizer unable to lock to freq conf'
@@ -384,7 +384,7 @@ modules:
                         - { descr: raised, value: 2, generic: 2 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::reciterAlarms
+                    table: TAIT-INFRA93SERIES-MIB::reciterAlarms
                     value: TAIT-INFRA93SERIES-MIB::rctAlarmSimulcastSynch
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.3.19.{{ $index }}'
                     descr: 'Synch to common time ref for simulcast'
@@ -397,7 +397,7 @@ modules:
                         - { descr: raised, value: 2, generic: 1 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::reciterAlarms
+                    table: TAIT-INFRA93SERIES-MIB::reciterAlarms
                     value: TAIT-INFRA93SERIES-MIB::rctAlarmReceiverSynch
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.3.20.{{ $index }}'
                     descr: 'Receiver unsynchronized alarm'
@@ -410,7 +410,7 @@ modules:
                         - { descr: raised, value: 2, generic: 1 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::reciterAlarms
+                    table: TAIT-INFRA93SERIES-MIB::reciterAlarms
                     value: TAIT-INFRA93SERIES-MIB::rctAlarmTxRSynthOutOfLock
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.3.21.{{ $index }}'
                     descr: 'TxR synthesizer unable to lock on to the freq'
@@ -423,7 +423,7 @@ modules:
                         - { descr: raised, value: 2, generic: 2 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::paAlarms
+                    table: TAIT-INFRA93SERIES-MIB::paAlarms
                     value: TAIT-INFRA93SERIES-MIB::paAlarmNoPADetected
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.4.1.{{ $index }}'
                     descr: 'PA not detected by Reciter'
@@ -436,7 +436,7 @@ modules:
                         - { descr: raised, value: 2, generic: 2 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::paAlarms
+                    table: TAIT-INFRA93SERIES-MIB::paAlarms
                     value: TAIT-INFRA93SERIES-MIB::paAlarmInvalidFirmware
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.4.2.{{ $index }}'
                     descr: 'PA firmware invalid alarm'
@@ -449,7 +449,7 @@ modules:
                         - { descr: raised, value: 2, generic: 2 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::paAlarms
+                    table: TAIT-INFRA93SERIES-MIB::paAlarms
                     value: TAIT-INFRA93SERIES-MIB::paAlarmInvalidCalibration
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.4.3.{{ $index }}'
                     descr: 'Invalid PA calibration alarm'
@@ -462,7 +462,7 @@ modules:
                         - { descr: raised, value: 2, generic: 2 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::paAlarms
+                    table: TAIT-INFRA93SERIES-MIB::paAlarms
                     value: TAIT-INFRA93SERIES-MIB::paAlarmForwardPowerLow
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.4.5.{{ $index }}'
                     descr: 'PA Forward power low alarm'
@@ -475,7 +475,7 @@ modules:
                         - { descr: raised, value: 2, generic: 1 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::paAlarms
+                    table: TAIT-INFRA93SERIES-MIB::paAlarms
                     value: TAIT-INFRA93SERIES-MIB::paAlarmPowerFoldback
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.4.7.{{ $index }}'
                     descr: 'PA Power foldback alarm'
@@ -488,7 +488,7 @@ modules:
                         - { descr: raised, value: 2, generic: 1 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::paAlarms
+                    table: TAIT-INFRA93SERIES-MIB::paAlarms
                     value: TAIT-INFRA93SERIES-MIB::paAlarmReversePowerHigh
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.4.8.{{ $index }}'
                     descr: 'PA Reverse power high alarm'
@@ -501,7 +501,7 @@ modules:
                         - { descr: raised, value: 2, generic: 1 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::paAlarms
+                    table: TAIT-INFRA93SERIES-MIB::paAlarms
                     value: TAIT-INFRA93SERIES-MIB::paAlarmShutdownImminent
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.4.9.{{ $index }}'
                     descr: 'PA Shutdown alarm'
@@ -514,7 +514,7 @@ modules:
                         - { descr: raised, value: 2, generic: 2 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::paAlarms
+                    table: TAIT-INFRA93SERIES-MIB::paAlarms
                     value: TAIT-INFRA93SERIES-MIB::paAlarmVSWRFault
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.4.10.{{ $index }}'
                     descr: 'PA VSWR alarm'
@@ -527,7 +527,7 @@ modules:
                         - { descr: raised, value: 2, generic: 1 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::paAlarms
+                    table: TAIT-INFRA93SERIES-MIB::paAlarms
                     value: TAIT-INFRA93SERIES-MIB::paAlarmDriverCurrentHigh
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.4.11.{{ $index }}'
                     descr: 'PA Driver current high alarm'
@@ -540,7 +540,7 @@ modules:
                         - { descr: raised, value: 2, generic: 1 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::paAlarms
+                    table: TAIT-INFRA93SERIES-MIB::paAlarms
                     value: TAIT-INFRA93SERIES-MIB::paAlarmFinal1CurrentHigh
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.4.12.{{ $index }}'
                     descr: 'PA Final 1 current high alarm'
@@ -553,7 +553,7 @@ modules:
                         - { descr: raised, value: 2, generic: 1 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::paAlarms
+                    table: TAIT-INFRA93SERIES-MIB::paAlarms
                     value: TAIT-INFRA93SERIES-MIB::paAlarmFinal2CurrentHigh
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.4.13.{{ $index }}'
                     descr: 'PA Final 2 current high alarm'
@@ -566,7 +566,7 @@ modules:
                         - { descr: raised, value: 2, generic: 1 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::paAlarms
+                    table: TAIT-INFRA93SERIES-MIB::paAlarms
                     value: TAIT-INFRA93SERIES-MIB::paAlarmCurrentImbalance
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.4.14.{{ $index }}'
                     descr: 'PA Current imbalance alarm'
@@ -579,7 +579,7 @@ modules:
                         - { descr: raised, value: 2, generic: 1 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::paAlarms
+                    table: TAIT-INFRA93SERIES-MIB::paAlarms
                     value: TAIT-INFRA93SERIES-MIB::paAlarmSupplyVoltageLow
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.4.15.{{ $index }}'
                     descr: 'PA Supply voltage low alarm'
@@ -592,7 +592,7 @@ modules:
                         - { descr: raised, value: 2, generic: 1 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::paAlarms
+                    table: TAIT-INFRA93SERIES-MIB::paAlarms
                     value: TAIT-INFRA93SERIES-MIB::paAlarmSupplyVoltageHigh
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.4.16.{{ $index }}'
                     descr: 'PA Supply voltage low alarm'
@@ -605,7 +605,7 @@ modules:
                         - { descr: raised, value: 2, generic: 2 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::paAlarms
+                    table: TAIT-INFRA93SERIES-MIB::paAlarms
                     value: TAIT-INFRA93SERIES-MIB::paAlarmDriverTemperatureHigh
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.4.17.{{ $index }}'
                     descr: 'PA Driver temp high alarm'
@@ -618,7 +618,7 @@ modules:
                         - { descr: raised, value: 2, generic: 1 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::paAlarms
+                    table: TAIT-INFRA93SERIES-MIB::paAlarms
                     value: TAIT-INFRA93SERIES-MIB::paAlarmFinal1TemperatureHigh
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.4.18.{{ $index }}'
                     descr: 'PA Final1 Temp high alarm'
@@ -631,7 +631,7 @@ modules:
                         - { descr: raised, value: 2, generic: 1 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::paAlarms
+                    table: TAIT-INFRA93SERIES-MIB::paAlarms
                     value: TAIT-INFRA93SERIES-MIB::paAlarmFinal2TemperatureHigh
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.4.19.{{ $index }}'
                     descr: 'PA Final2 Temp high alarm'
@@ -644,7 +644,7 @@ modules:
                         - { descr: raised, value: 2, generic: 1 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::pmuAlarms
+                    table: TAIT-INFRA93SERIES-MIB::pmuAlarms
                     value: TAIT-INFRA93SERIES-MIB::pmuAlarmNoPMUDetected
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.5.1.{{ $index }}'
                     descr: 'PMU not detected alarm'
@@ -657,7 +657,7 @@ modules:
                         - { descr: raised, value: 2, generic: 2 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::pmuAlarms
+                    table: TAIT-INFRA93SERIES-MIB::pmuAlarms
                     value: TAIT-INFRA93SERIES-MIB::pmuAlarmInvalidFirmware
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.5.2.{{ $index }}'
                     descr: 'PMU firmware invalid alarm'
@@ -670,7 +670,7 @@ modules:
                         - { descr: raised, value: 2, generic: 2 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::pmuAlarms
+                    table: TAIT-INFRA93SERIES-MIB::pmuAlarms
                     value: TAIT-INFRA93SERIES-MIB::pmuAlarmMainsFailure
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.5.4.{{ $index }}'
                     descr: 'PMU Mains supply alarm'
@@ -683,7 +683,7 @@ modules:
                         - { descr: raised, value: 2, generic: 2 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::pmuAlarms
+                    table: TAIT-INFRA93SERIES-MIB::pmuAlarms
                     value: TAIT-INFRA93SERIES-MIB::pmuAlarmMainsFailure
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.5.4.{{ $index }}'
                     descr: 'PMU Mains supply alarm'
@@ -696,7 +696,7 @@ modules:
                         - { descr: raised, value: 2, generic: 2 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::pmuAlarms
+                    table: TAIT-INFRA93SERIES-MIB::pmuAlarms
                     value: TAIT-INFRA93SERIES-MIB::pmuAlarmSelfTestFailure
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.5.5.{{ $index }}'
                     descr: 'PMU Mains supply alarm'
@@ -709,7 +709,7 @@ modules:
                         - { descr: raised, value: 2, generic: 2 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::pmuAlarms
+                    table: TAIT-INFRA93SERIES-MIB::pmuAlarms
                     value: TAIT-INFRA93SERIES-MIB::pmuAlarmShutdownImminent
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.5.6.{{ $index }}'
                     descr: 'PMU shutdown imminent alarm'
@@ -722,7 +722,7 @@ modules:
                         - { descr: raised, value: 2, generic: 2 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::pmuAlarms
+                    table: TAIT-INFRA93SERIES-MIB::pmuAlarms
                     value: TAIT-INFRA93SERIES-MIB::pmuAlarmTemperatureHigh
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.5.7.{{ $index }}'
                     descr: 'PMU high temp alarm'
@@ -735,7 +735,7 @@ modules:
                         - { descr: raised, value: 2, generic: 1 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::pmuAlarms
+                    table: TAIT-INFRA93SERIES-MIB::pmuAlarms
                     value: TAIT-INFRA93SERIES-MIB::pmuAlarmBatteryProtect
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.5.8.{{ $index }}'
                     descr: 'PMU battery protect alarm'
@@ -748,7 +748,7 @@ modules:
                         - { descr: raised, value: 2, generic: 2 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::pmuAlarms
+                    table: TAIT-INFRA93SERIES-MIB::pmuAlarms
                     value: TAIT-INFRA93SERIES-MIB::pmuAlarmBatteryVoltageLow
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.5.9.{{ $index }}'
                     descr: 'PMU Low Battery voltage alarm'
@@ -761,7 +761,7 @@ modules:
                         - { descr: raised, value: 2, generic: 2 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::pmuAlarms
+                    table: TAIT-INFRA93SERIES-MIB::pmuAlarms
                     value: TAIT-INFRA93SERIES-MIB::pmuAlarmBatteryVoltageHigh
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.5.10.{{ $index }}'
                     descr: 'PMU High Battery voltage alarm'
@@ -774,7 +774,7 @@ modules:
                         - { descr: raised, value: 2, generic: 2 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::pmuAlarms
+                    table: TAIT-INFRA93SERIES-MIB::pmuAlarms
                     value: TAIT-INFRA93SERIES-MIB::pmuAlarmCurrentOutHigh
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.5.11.{{ $index }}'
                     descr: 'PMU high current alarm'
@@ -787,7 +787,7 @@ modules:
                         - { descr: raised, value: 2, generic: 2 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::pmuAlarms
+                    table: TAIT-INFRA93SERIES-MIB::pmuAlarms
                     value: TAIT-INFRA93SERIES-MIB::pmuAlarmVoltageOutLow
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.5.12.{{ $index }}'
                     descr: 'PMU Output voltage low alarm'
@@ -800,7 +800,7 @@ modules:
                         - { descr: raised, value: 2, generic: 2 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::pmuAlarms
+                    table: TAIT-INFRA93SERIES-MIB::pmuAlarms
                     value: TAIT-INFRA93SERIES-MIB::pmuAlarmVoltageOutHigh
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.5.13.{{ $index }}'
                     descr: 'PMU Output high voltage alarm'
@@ -813,7 +813,7 @@ modules:
                         - { descr: raised, value: 2, generic: 2 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::systemAlarms
+                    table: TAIT-INFRA93SERIES-MIB::systemAlarms
                     value: TAIT-INFRA93SERIES-MIB::systemAlarmAmbientTempLow
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.8.1.{{ $index }}'
                     descr: 'Ambient temperature low alarm'
@@ -826,7 +826,7 @@ modules:
                         - { descr: raised, value: 2, generic: 1 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::systemAlarms
+                    table: TAIT-INFRA93SERIES-MIB::systemAlarms
                     value: TAIT-INFRA93SERIES-MIB::systemAlarmAmbientTempHigh
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.8.2.{{ $index }}'
                     descr: 'Ambient temperature high alarm'
@@ -839,7 +839,7 @@ modules:
                         - { descr: raised, value: 2, generic: 1 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::systemAlarms
+                    table: TAIT-INFRA93SERIES-MIB::systemAlarms
                     value: TAIT-INFRA93SERIES-MIB::systemAlarmExternalRefAbsent
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.8.3.{{ $index }}'
                     descr: 'External freq ref absent alarm'
@@ -852,7 +852,7 @@ modules:
                         - { descr: raised, value: 2, generic: 2 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::systemAlarms
+                    table: TAIT-INFRA93SERIES-MIB::systemAlarms
                     value: TAIT-INFRA93SERIES-MIB::systemAlarmQoSJitter
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.8.4.{{ $index }}'
                     descr: 'QoS jitter alarm'
@@ -865,7 +865,7 @@ modules:
                         - { descr: raised, value: 2, generic: 1 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::systemAlarms
+                    table: TAIT-INFRA93SERIES-MIB::systemAlarms
                     value: TAIT-INFRA93SERIES-MIB::systemAlarmQoSLostPackets
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.8.5.{{ $index }}'
                     descr: 'QoS lost packets alarm'
@@ -878,7 +878,7 @@ modules:
                         - { descr: raised, value: 2, generic: 2 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::systemAlarms
+                    table: TAIT-INFRA93SERIES-MIB::systemAlarms
                     value: TAIT-INFRA93SERIES-MIB::systemAlarmFallbackControlled
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.8.6.{{ $index }}'
                     descr: 'BS controlled by Embedded Node fallback mode'
@@ -891,7 +891,7 @@ modules:
                         - { descr: raised, value: 2, generic: 1 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::systemAlarms
+                    table: TAIT-INFRA93SERIES-MIB::systemAlarms
                     value: TAIT-INFRA93SERIES-MIB::systemAlarmDuplicateNodePriority
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.8.7.{{ $index }}'
                     descr: 'BS Duplicate node priority'
@@ -904,7 +904,7 @@ modules:
                         - { descr: raised, value: 2, generic: 1 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::systemAlarms
+                    table: TAIT-INFRA93SERIES-MIB::systemAlarms
                     value: TAIT-INFRA93SERIES-MIB::systemAlarmNTPSynchronisation
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.8.8.{{ $index }}'
                     descr: 'BS NTP unsynchronized'
@@ -917,7 +917,7 @@ modules:
                         - { descr: raised, value: 2, generic: 1 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::systemAlarms
+                    table: TAIT-INFRA93SERIES-MIB::systemAlarms
                     value: TAIT-INFRA93SERIES-MIB::systemAlarm1PPSAbsent
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.8.9.{{ $index }}'
                     descr: 'PPS Absent'
@@ -930,7 +930,7 @@ modules:
                         - { descr: raised, value: 2, generic: 2 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::systemAlarms
+                    table: TAIT-INFRA93SERIES-MIB::systemAlarms
                     value: TAIT-INFRA93SERIES-MIB::systemAlarmQoSTransmitBuffer
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.8.10.{{ $index }}'
                     descr: 'QoS Transmit Buffer alarm'
@@ -943,7 +943,7 @@ modules:
                         - { descr: raised, value: 2, generic: 1 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::systemAlarms
+                    table: TAIT-INFRA93SERIES-MIB::systemAlarms
                     value: TAIT-INFRA93SERIES-MIB::systemAlarmCartesianLoopUnstable
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.8.11.{{ $index }}'
                     descr: 'PA cartesiaon loop alarm'
@@ -956,7 +956,7 @@ modules:
                         - { descr: raised, value: 2, generic: 2 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::systemAlarms
+                    table: TAIT-INFRA93SERIES-MIB::systemAlarms
                     value: TAIT-INFRA93SERIES-MIB::systemAlarmTxRCableAbsent
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.8.12.{{ $index }}'
                     descr: 'PA feedback cable to reciter TxR alarm'
@@ -969,7 +969,7 @@ modules:
                         - { descr: raised, value: 2, generic: 2 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::fpAlarms
+                    table: TAIT-INFRA93SERIES-MIB::fpAlarms
                     value: TAIT-INFRA93SERIES-MIB::fpAlarmFan1
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.7.1.{{ $index }}'
                     descr: 'Fan1 alarm'
@@ -982,7 +982,7 @@ modules:
                         - { descr: raised, value: 2, generic: 2 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::fpAlarms
+                    table: TAIT-INFRA93SERIES-MIB::fpAlarms
                     value: TAIT-INFRA93SERIES-MIB::fpAlarmFan2
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.7.2.{{ $index }}'
                     descr: 'Fan2 alarm'
@@ -995,7 +995,7 @@ modules:
                         - { descr: raised, value: 2, generic: 2 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::fpAlarms
+                    table: TAIT-INFRA93SERIES-MIB::fpAlarms
                     value: TAIT-INFRA93SERIES-MIB::fpAlarmFan3
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.7.3.{{ $index }}'
                     descr: 'Fan3 alarm'
@@ -1008,7 +1008,7 @@ modules:
                         - { descr: raised, value: 2, generic: 2 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::fpAlarms
+                    table: TAIT-INFRA93SERIES-MIB::fpAlarms
                     value: TAIT-INFRA93SERIES-MIB::fpAlarmNoFPDetected
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.7.4.{{ $index }}'
                     descr: 'No FrontPanel Detected alarm'
@@ -1021,7 +1021,7 @@ modules:
                         - { descr: raised, value: 2, generic: 2 }
                         - { descr: disabled, value: 3, generic: 3 }
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::fpAlarms
+                    table: TAIT-INFRA93SERIES-MIB::fpAlarms
                     value: TAIT-INFRA93SERIES-MIB::fpAlarmInvalidFirmware
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.3.7.5.{{ $index }}'
                     descr: 'FP Invalid Firmware'
@@ -1036,14 +1036,14 @@ modules:
         frequency:
             data:
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::rctSelectedChannel
+                    table: TAIT-INFRA93SERIES-MIB::rctSelectedChannel
                     value: TAIT-INFRA93SERIES-MIB::rctSelectedChannelTxFreq
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.2.2.2.6.{{ $index }}'
                     descr: 'Transmit Frequency (Hz)'
                     index: 'rctSelectedChannelTxFreq.{{ $index }}'
                     group: Transmitter
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::rctSelectedChannel
+                    table: TAIT-INFRA93SERIES-MIB::rctSelectedChannel
                     value: TAIT-INFRA93SERIES-MIB::rctSelectedChannelRxFreq
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.2.2.2.7.{{ $index }}'
                     descr: 'Receive Frequency (Hz)'
@@ -1052,7 +1052,7 @@ modules:
         dbm:
             data:
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::rctRfReceiver
+                    table: TAIT-INFRA93SERIES-MIB::rctRfReceiver
                     value: TAIT-INFRA93SERIES-MIB::rctRfReceiverRSSI
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.2.2.4.1.{{ $index }}'
                     descr: 'RSSI (dBm)'
@@ -1060,7 +1060,7 @@ modules:
                     divisor: 100
                     group: Receiver
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::rctRfReceiver
+                    table: TAIT-INFRA93SERIES-MIB::rctRfReceiver
                     value: TAIT-INFRA93SERIES-MIB::rctRfReceiverLC1RSSI
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.2.2.4.2.{{ $index }}'
                     descr: 'RSSI logical ch 1 (dBm)'
@@ -1068,7 +1068,7 @@ modules:
                     divisor: 100
                     group: Receiver
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::rctRfReceiver
+                    table: TAIT-INFRA93SERIES-MIB::rctRfReceiver
                     value: TAIT-INFRA93SERIES-MIB::rctRfReceiverLC2RSSI
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.2.2.4.3.{{ $index }}'
                     descr: 'RSSI logical ch 2 (dBm)'
@@ -1078,7 +1078,7 @@ modules:
         power:
             data:
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::paTxOutput
+                    table: TAIT-INFRA93SERIES-MIB::paTxOutput
                     value: TAIT-INFRA93SERIES-MIB::paTxOutputForwardPower
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.2.3.2.1.{{ $index }}'
                     descr: 'PA output (W)'
@@ -1088,7 +1088,7 @@ modules:
         count:
             data:
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::paTxOutput
+                    table: TAIT-INFRA93SERIES-MIB::paTxOutput
                     value: TAIT-INFRA93SERIES-MIB::paTxOutputVSWR
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.2.3.2.2.{{ $index }}'
                     descr: 'PA Tx Voltage Standing Wave Ratio (VSWR)'
@@ -1098,7 +1098,7 @@ modules:
         current:
             data:
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::pmuState
+                    table: TAIT-INFRA93SERIES-MIB::pmuState
                     value: TAIT-INFRA93SERIES-MIB::pmuStateOutCurrent
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.2.4.2.4.{{ $index }}'
                     descr: 'Output current that  PMU is supplying to the subrack'
@@ -1108,7 +1108,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::pmuState
+                    table: TAIT-INFRA93SERIES-MIB::pmuState
                     value: TAIT-INFRA93SERIES-MIB::pmuStateOutVoltage
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.2.4.2.5.{{ $index }}'
                     descr: 'Current voltage of the PMU output(s) to subrack (nominal 28V)'
@@ -1116,7 +1116,7 @@ modules:
                     divisor: 100
                     group: PMUState
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::pmuState
+                    table: TAIT-INFRA93SERIES-MIB::pmuState
                     value: TAIT-INFRA93SERIES-MIB::pmuStateBatteryInVoltage
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.2.4.2.3.{{ $index }}'
                     descr: 'Voltage of the DC (battery) PS to the PMU'
@@ -1125,7 +1125,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: TAIT-INFRA93SERIES-MIB::rctTemperature
+                    table: TAIT-INFRA93SERIES-MIB::rctTemperature
                     value: TAIT-INFRA93SERIES-MIB::rctTemperatureBoard
                     num_oid: '.1.3.6.1.4.1.3570.2.2.2.1.2.2.6.1.{{ $index }}'
                     descr: 'Reciter Temperature (C)'

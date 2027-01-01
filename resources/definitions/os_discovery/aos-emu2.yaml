@@ -15,7 +15,7 @@ modules:
         humidity:
             data:
                 -
-                    oid: PowerNet-MIB::emsProbeStatusTable
+                    table: PowerNet-MIB::emsProbeStatusTable
                     value: PowerNet-MIB::emsProbeStatusProbeHumidity
                     num_oid: '.1.3.6.1.4.1.318.1.1.10.3.13.1.1.6.{{ $index }}'
                     descr: '{{ PowerNet-MIB::emsProbeStatusProbeName }}'
@@ -27,7 +27,7 @@ modules:
         state:
             data:
                 -
-                    oid: PowerNet-MIB::emsInputContactStatusTable
+                    table: PowerNet-MIB::emsInputContactStatusTable
                     value: PowerNet-MIB::emsInputContactStatusInputContactState
                     num_oid: '.1.3.6.1.4.1.318.1.1.10.3.14.1.1.3.{{ $index }}'
                     descr: '{{ PowerNet-MIB::emsInputContactStatusInputContactName }}'
@@ -42,7 +42,7 @@ modules:
                             op: '!='
                             value: 1
                 -
-                    oid: PowerNet-MIB::emsInputContactStatusTable
+                    table: PowerNet-MIB::emsInputContactStatusTable
                     value: PowerNet-MIB::emsInputContactStatusInputContactState
                     num_oid: '.1.3.6.1.4.1.318.1.1.10.3.14.1.1.3.{{ $index }}'
                     descr: '{{ PowerNet-MIB::emsInputContactStatusInputContactName }}'
@@ -57,7 +57,7 @@ modules:
                             op: '!='
                             value: 2
                 -
-                    oid: PowerNet-MIB::emsOutputRelayStatusTable
+                    table: PowerNet-MIB::emsOutputRelayStatusTable
                     value: PowerNet-MIB::emsOutputRelayStatusOutputRelayState
                     num_oid: '.1.3.6.1.4.1.318.1.1.10.3.15.1.1.3.{{ $index }}'
                     descr: '{{ PowerNet-MIB::emsOutputRelayStatusOutputRelayName }}'
@@ -72,7 +72,7 @@ modules:
                             op: '!='
                             value: 1
                 -
-                    oid: PowerNet-MIB::emsOutputRelayStatusTable
+                    table: PowerNet-MIB::emsOutputRelayStatusTable
                     value: PowerNet-MIB::emsOutputRelayStatusOutputRelayState
                     num_oid: '.1.3.6.1.4.1.318.1.1.10.3.15.1.1.3.{{ $index }}'
                     descr: '{{ PowerNet-MIB::emsOutputRelayStatusOutputRelayName }}'
@@ -87,7 +87,7 @@ modules:
                             op: '!='
                             value: 2
                 -
-                    oid: PowerNet-MIB::emsOutletStatusTable
+                    table: PowerNet-MIB::emsOutletStatusTable
                     value: PowerNet-MIB::emsOutletStatusOutletState
                     num_oid: '.1.3.6.1.4.1.318.1.1.10.3.16.1.1.3.{{ $index }}'
                     descr: '{{ PowerNet-MIB::emsOutletStatusOutletName }}'
@@ -102,7 +102,7 @@ modules:
                             op: '!='
                             value: 1
                 -
-                    oid: PowerNet-MIB::emsOutletStatusTable
+                    table: PowerNet-MIB::emsOutletStatusTable
                     value: PowerNet-MIB::emsOutletStatusOutletState
                     num_oid: '.1.3.6.1.4.1.318.1.1.10.3.16.1.1.3.{{ $index }}'
                     descr: '{{ PowerNet-MIB::emsOutletStatusOutletName }}'
@@ -119,7 +119,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: PowerNet-MIB::emsProbeStatusTable
+                    table: PowerNet-MIB::emsProbeStatusTable
                     value: PowerNet-MIB::emsProbeStatusProbeTemperature
                     num_oid: '.1.3.6.1.4.1.318.1.1.10.3.13.1.1.3.{{ $index }}'
                     descr: '{{ PowerNet-MIB::emsProbeStatusProbeName }}'
@@ -134,7 +134,7 @@ modules:
                             op: '='
                             value: 2
                 -
-                    oid: PowerNet-MIB::emsProbeStatusTable
+                    table: PowerNet-MIB::emsProbeStatusTable
                     value: PowerNet-MIB::emsProbeStatusProbeTemperature
                     num_oid: '.1.3.6.1.4.1.318.1.1.10.3.13.1.1.3.{{ $index }}'
                     descr: '{{ PowerNet-MIB::emsProbeStatusProbeName }}'

@@ -274,7 +274,7 @@
                     "sensor_index": "jnxPMCurTemperature.726",
                     "sensor_type": "junos",
                     "sensor_source": "yaml",
-                    "sensor_descr": "et-3/0/0 Temperature",
+                    "sensor_descr": "et-3/0/0 Laser Temperature",
                     "group": "transceiver",
                     "category": null,
                     "sensor_divisor": 1,

@@ -32,9 +32,6 @@
 # Number in days of how long to keep old rrd files. 0 disables this feature
 #$config['rrd_purge'] = 0;
 
-# Uncomment to submit callback stats via proxy
-#$config['callback_proxy'] = "hostname:port";
-
 # Set default port association mode for new devices (default: ifIndex)
 #$config['default_port_association_mode'] = 'ifIndex';
 

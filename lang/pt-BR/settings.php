@@ -12,9 +12,7 @@ return [
         'authorization' => 'Autorização',
         'external' => 'Externo',
         'global' => 'Global',
-        'os' => 'Sistema Operacional',
         'discovery' => 'Descoberta',
-        'graphing' => 'Gráficos',
         'poller' => 'Coletor de Dados',
         'system' => 'Sistema',
         'webui' => 'Interface Web',
@@ -45,10 +43,8 @@ return [
             'discovery_modules' => ['name' => 'Módulos de Descoberta'],
             'ports' => ['name' => 'Módulo de Portas'],
             'storage' => ['name' => 'Módulo de Armazenamento'],
-            'networks' => ['name' => 'Redes'],
         ],
         'external' => [
-            'binaries' => ['name' => 'Localização dos Binários'],
             'location' => ['name' => 'Configurações de Localização'],
             'graylog' => ['name' => 'Integração com Graylog'],
             'oxidized' => ['name' => 'Integração com Oxidized'],
@@ -114,22 +110,6 @@ return [
                 'description' => 'Gravidade',
                 'help' => 'Nível de severidade para um alerta',
             ],
-            'max_alerts' => [
-                'description' => 'Máximo de Alertas',
-                'help' => 'Quantidade de alertas a serem enviados',
-            ],
-            'delay' => [
-                'description' => 'Atraso',
-                'help' => 'Atraso antes de um alerta ser enviado',
-            ],
-            'interval' => [
-                'description' => 'Intervalo',
-                'help' => 'Intervalo a ser verificado para este alerta',
-            ],
-            'mute_alerts' => [
-                'description' => 'Silenciar Alertas',
-                'help' => 'O alerta deve ser visto apenas na interface web',
-            ],
             'invert_rule_match' => [
                 'description' => 'Inverter Correspondência de Regra',
                 'help' => 'Alertar apenas se a regra não corresponder',
@@ -191,12 +171,6 @@ return [
             'syscontact' => [
                 'description' => 'Emitir alertas para sysContact (obsoleto)',
                 'help' => 'Obsoleto, use o transporte de alerta por e-mail em vez disso.',
-            ],
-            'transports' => [
-                'mail' => [
-                    'description' => 'Ativar Alertas por E-mail',
-                    'help' => 'Transporte de alertas por e-mail',
-                ],
             ],
             'tolerance_window' => [
                 'description' => 'Janela de tolerância para o cron',
@@ -354,10 +328,6 @@ return [
             'description' => 'Nome de Usuário de Bind',
             'help' => 'Usado para consultar o servidor LDAP quando nenhum usuário está logado (alertas, API, etc)',
         ],
-        'auth_ad_binddn' => [
-            'description' => 'Bind DN (substitui o nome de usuário de bind)',
-            'help' => 'DN completo do usuário de bind',
-        ],
         'auth_ad_bindpassword' => [
             'description' => 'Senha de Bind',
             'help' => 'Senha para o usuário de bind',
@@ -487,10 +457,6 @@ return [
                 'ldap-authorization' => 'LDAP Autenticado Externamente',
                 'sso' => 'Single Sign On',
             ],
-        ],
-        'auth_remember' => [
-            'description' => 'Duração do Lembrar-me',
-            'help' => 'Número de dias para manter um usuário logado ao marcar a caixa de seleção Lembrar-me no login',
         ],
         'authlog_purge' => [
             'description' => 'Entradas de log de autenticação mais antigas que',
@@ -632,9 +598,6 @@ return [
             'cisco-pw' => [
                 'description' => 'Cisco PW',
             ],
-            'cisco-vrf-lite' => [
-                'description' => 'Cisco VRF Lite',
-            ],
             'discovery-arp' => [
                 'description' => 'Descoberta ARP',
             ],
@@ -774,9 +737,6 @@ return [
             'description' => 'Usar e-mails em HTML',
             'help' => 'Enviar e-mails em HTML',
         ],
-        'email_sendmail_path' => [
-            'description' => 'Caminho para o binário sendmail',
-        ],
         'email_smtp_auth' => [
             'description' => 'Autenticação SMTP',
             'help' => 'Habilitar isso se o seu servidor SMTP exigir autenticação',
@@ -816,12 +776,6 @@ return [
         'favicon' => [
             'description' => 'Favicon',
             'help' => 'Substitui o favicon padrão.',
-        ],
-        'fping' => [
-            'description' => 'Caminho para fping',
-        ],
-        'fping6' => [
-            'description' => 'Caminho para fping6',
         ],
         'fping_options' => [
             'count' => [
@@ -981,18 +935,6 @@ return [
         'ignore_mount' => [
             'description' => 'Pontos de Montagem a serem ignorados',
             'help' => 'Não monitorar o uso de disco desses Pontos de Montagem',
-        ],
-        'ignore_mount_network' => [
-            'description' => 'Ignorar Pontos de Montagem de Rede',
-            'help' => 'Não monitorar o uso de disco de Pontos de Montagem de Rede',
-        ],
-        'ignore_mount_optical' => [
-            'description' => 'Ignorar Drives Ópticos',
-            'help' => 'Não monitorar o uso de disco de drives ópticos',
-        ],
-        'ignore_mount_removable' => [
-            'description' => 'Ignorar Drives Removíveis',
-            'help' => 'Não monitorar o uso de disco de dispositivos removíveis',
         ],
         'ignore_mount_regexp' => [
             'description' => 'Pontos de montagem correspondentes à regex a serem ignorados',
@@ -1239,9 +1181,6 @@ return [
                 ],
             ],
         ],
-        'ipmitool' => [
-            'description' => 'Caminho para ipmtool',
-        ],
         'login_message' => [
             'description' => 'Mensagem de Login',
             'help' => 'Exibido na página de login',
@@ -1254,9 +1193,6 @@ return [
         ],
         'mono_font' => [
             'description' => 'Fonte Monoespaçada',
-        ],
-        'mtr' => [
-            'description' => 'Caminho para mtr',
         ],
         'mydomain' => [
             'description' => 'Domínio Primário',
@@ -1356,12 +1292,6 @@ return [
             'enabled' => [
                 'description' => 'Habilitar suporte ao Oxidized',
             ],
-            'features' => [
-                'versioning' => [
-                    'description' => 'Habilitar acesso a versionamento de configurações',
-                    'help' => 'Habilitar versionamento de configurações do Oxidized (requer backend git)',
-                ],
-            ],
             'group_support' => [
                 'description' => 'Habilitar o retorno de grupos para o Oxidized',
             ],
@@ -1404,34 +1334,12 @@ return [
                 ],
             ],
         ],
-        'bad_if' => [
-            'description' => 'Nomes de Interface Inadequados',
-            'help' => 'IF-MIB da interface de rede:!:ifName que deve ser ignorado',
-        ],
-        'bad_if_regexp' => [
-            'description' => 'Regex de Nome de Interface Inadequado',
-            'help' => 'IF-MIB da interface de rede:!:ifName que deve ser ignorado usando expressões regulares',
-        ],
-        'bad_ifoperstatus' => [
-            'description' => 'Status Operacional de Interface Inadequada',
-            'help' => 'IF-MIB da interface de rede:!:ifOperStatus que deve ser ignorado',
-        ],
-        'bad_iftype' => [
-            'description' => 'Tipos de Interface Inadequadas',
-            'help' => 'IF-MIB da interface de rede:!:ifType que deve ser ignorado',
-        ],
-        'ping' => [
-            'description' => 'Caminho para ping',
-        ],
         'poller_modules' => [
             'unix-agent' => [
                 'description' => 'Agente Unix',
             ],
             'os' => [
                 'description' => 'Sistema Operacional',
-            ],
-            'ipmi' => [
-                'description' => 'IPMI',
             ],
             'qos' => [
                 'description' => 'QoS',
@@ -1499,8 +1407,8 @@ return [
             'mac-accounting' => [
                 'description' => 'MAC Accounting',
             ],
-            'cipsec-tunnels' => [
-                'description' => 'Túneis Cipsec',
+            'vpn-tunnels' => [
+                'description' => 'Túneis VPN',
             ],
             'cisco-ace-loadbalancer' => [
                 'description' => 'Balanceador de Carga Cisco ACE',
@@ -1605,10 +1513,6 @@ return [
             'description' => 'Número máximo de rotas permitidas para descoberta',
             'help' => 'Nenhuma rota será descoberta se o tamanho da tabela de roteamento for maior que este número',
         ],
-        'default_port_group' => [
-            'description' => 'Grupo de Porta Padrão',
-            'help' => 'Novas portas descobertas serão atribuídas a este grupo de porta.',
-        ],
         'nets' => [
             'description' => 'Redes de Descoberta Automática',
             'help' => 'Redes a partir das quais dispositivos serão descobertos automaticamente.',
@@ -1633,10 +1537,6 @@ return [
             'usage' => [
                 'description' => 'Enviar Relatórios de Uso',
                 'help' => 'Envia relatório de uso e versão para o LibreNMS. Para excluir estatísticas anônimas, visite a página Sobre. Você pode visualizar estatísticas em https://stats.librenms.org',
-            ],
-            'dump_errors' => [
-                'description' => 'Despejar erros de depuração (Poderá corromper sua instalação)',
-                'help' => 'Despejar erros que normalmente são ocultados para que você, como desenvolvedor, possa encontrar e corrigir possíveis problemas.',
             ],
         ],
         'route_purge' => [
@@ -1666,13 +1566,6 @@ return [
         'rrdcached' => [
             'description' => 'Habilitar rrdcached (socket)',
             'help' => 'Habilita o rrdcached definindo a localização do socket rrdcached. Pode ser socket unix ou de rede (unix:/run/rrdcached.sock ou localhost:42217)',
-        ],
-        'rrdtool' => [
-            'description' => 'Caminho para rrdtool',
-        ],
-        'rrdtool_tune' => [
-            'description' => 'Ajustar todos os arquivos de porta rrd para usar valores máximos',
-            'help' => 'Ajuste automático do valor máximo para arquivos de porta rrd',
         ],
         'rrdtool_version' => [
             'description' => 'Define a versão do rrdtool no seu servidor',
@@ -1795,10 +1688,6 @@ return [
             'description' => 'Watchdog Habilitado',
             'help' => 'O Watchdog monitora o arquivo de log e reinicia o serviço se ele não for atualizado. Valor padrão para todos os nós.',
         ],
-        'service_watchdog_log' => [
-            'description' => 'Arquivo de Log a ser Monitorado',
-            'help' => 'O padrão é o arquivo de log do LibreNMS. Valor padrão para todos os nós.',
-        ],
         'shorthost_target_length' => [
             'description' => 'Comprimento máximo do nome de host encurtado',
             'help' => 'Reduz o nome de host para o comprimento máximo, mas sempre completa as partes do subdomínio',
@@ -1816,14 +1705,6 @@ return [
             'transports' => [
                 'description' => 'Transporte (prioridade)',
                 'help' => 'Selecione os transportes habilitados e ordene-os conforme desejar que sejam tentados.',
-            ],
-            'version' => [
-                'description' => 'Versão (prioridade)',
-                'help' => 'Selecione as versões habilitadas e ordene-as conforme desejar que sejam tentadas.',
-            ],
-            'community' => [
-                'description' => 'Comunidades (prioridade)',
-                'help' => 'Insira as strings de comunidade para v1 e v2c e ordene-as conforme desejar que sejam tentadas',
             ],
             'max_oid' => [
                 'description' => 'Máximo de OIDs',
@@ -1855,37 +1736,6 @@ return [
                 'description' => 'Repetições',
                 'help' => 'quantas vezes tentar novamente a consulta',
             ],
-            'v3' => [
-                'description' => 'Autenticação SNMP v3 (prioridade)',
-                'help' => 'Configure as variáveis de autenticação v3 e ordene-as conforme desejar que sejam tentadas',
-                'auth' => 'Autenticação',
-                'crypto' => 'Criptografia',
-                'fields' => [
-                    'authalgo' => 'Algoritmo',
-                    'authlevel' => 'Nível',
-                    'authname' => 'Nome de Usuário',
-                    'authpass' => 'Senha',
-                    'cryptoalgo' => 'Algoritmo',
-                    'cryptopass' => 'Senha',
-                ],
-                'level' => [
-                    'noAuthNoPriv' => 'Sem Autenticação, Sem Privacidade',
-                    'authNoPriv' => 'Autenticação, Sem Privacidade',
-                    'authPriv' => 'Autenticação e Privacidade',
-                ],
-            ],
-        ],
-        'snmpbulkwalk' => [
-            'description' => 'Caminho para snmpbulkwalk',
-        ],
-        'snmpget' => [
-            'description' => 'Caminho para snmpget',
-        ],
-        'snmpgetnext' => [
-            'description' => 'Caminho para snmpgetnext',
-        ],
-        'snmptranslate' => [
-            'description' => 'Caminho para snmptranslate',
         ],
         'snmptraps' => [
             'eventlog' => [
@@ -1897,9 +1747,6 @@ return [
                 'help' => 'Adicionar todos os OIDs recebidos com o trap no registro de eventos',
             ],
         ],
-        'snmpwalk' => [
-            'description' => 'Caminho para snmpwalk',
-        ],
         'syslog_filter' => [
             'description' => 'Filtrar mensagens syslog contendo',
         ],
@@ -1910,9 +1757,6 @@ return [
         'title_image' => [
             'description' => 'Imagem do Título',
             'help' => 'Substitui a imagem padrão do título.',
-        ],
-        'traceroute' => [
-            'description' => 'Caminho para traceroute',
         ],
         'twofactor' => [
             'description' => 'Autenticação em Dois Fatores',
@@ -1948,9 +1792,6 @@ return [
             'description' => 'Mostrar Dispositivo como aviso se Uptime abaixo de (segundos)',
             'help' => 'Mostra Dispositivo como aviso se o Uptime estiver abaixo desse valor. Padrão 24h',
         ],
-        'virsh' => [
-            'description' => 'Caminho para virsh',
-        ],
         'webui' => [
             'availability_map_box_size' => [
                 'description' => 'Largura da caixa de disponibilidade',
@@ -1979,10 +1820,6 @@ return [
             'global_search_result_limit' => [
                 'description' => 'Definir o limite máximo de resultados de pesquisa',
                 'help' => 'Limite global de resultados de pesquisa',
-            ],
-            'graph_stacked' => [
-                'description' => 'Usar gráficos empilhados',
-                'help' => 'Exibir gráficos empilhados em vez de gráficos invertidos',
             ],
             'graph_type' => [
                 'description' => 'Definir o tipo de gráfico',

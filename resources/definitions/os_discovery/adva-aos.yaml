@@ -15,7 +15,7 @@ modules:
         ber:
             data:
                 -
-                    oid: AOS-CORE-FACILITY-MIB::aosCoreFacCurrFecBitErrorRate
+                    table: AOS-CORE-FACILITY-MIB::aosCoreFacCurrFecBitErrorRate
                     num_oid: '.1.3.6.1.4.1.2544.1.20.1.3.2.4.1.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} FEC Bit Error Rate'
                     index: 'FEC-BER-{{ $index }}'
@@ -26,7 +26,7 @@ modules:
         chromatic_dispersion:
             data:
                 -
-                    oid: AOS-DOMAIN-OTN-PM-MIB::aosDomainOtnPmQualityCdc
+                    table: AOS-DOMAIN-OTN-PM-MIB::aosDomainOtnPmQualityCdc
                     num_oid: '.1.3.6.1.4.1.2544.1.20.1.5.2.5.1.1.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }}'
                     index: 'cdc-{{ $index }}'
@@ -36,7 +36,7 @@ modules:
         dbm:
             data:
                 -
-                    oid: AOS-CORE-FACILITY-MIB::aosCoreFacCurrOpticalPowerRx
+                    table: AOS-CORE-FACILITY-MIB::aosCoreFacCurrOpticalPowerRx
                     num_oid: '.1.3.6.1.4.1.2544.1.20.1.3.2.1.1.1.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} Rx'
                     index: 'tpnd-rx-{{ $index }}'
@@ -45,7 +45,7 @@ modules:
                     entPhysicalIndex: '{{ $index }}'
                     entPhysicalIndex_measured: ports
                 -
-                    oid: AOS-CORE-FACILITY-MIB::aosCoreFacCurrOpticalPowerTx
+                    table: AOS-CORE-FACILITY-MIB::aosCoreFacCurrOpticalPowerTx
                     num_oid: '.1.3.6.1.4.1.2544.1.20.1.3.2.1.1.2.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} Tx'
                     index: 'tpnd-tx-{{ $index }}'
@@ -54,7 +54,7 @@ modules:
                     entPhysicalIndex: '{{ $index }}'
                     entPhysicalIndex_measured: ports
                 -
-                    oid: AOS-DOMAIN-OTN-PM-MIB::aosDomainOtnPmOscOptPowerRx
+                    table: AOS-DOMAIN-OTN-PM-MIB::aosDomainOtnPmOscOptPowerRx
                     num_oid: '.1.3.6.1.4.1.2544.1.20.1.5.2.1.1.1.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} Amp Rx'
                     index: 'otn-tx-{{ $index }}'
@@ -63,7 +63,7 @@ modules:
                     entPhysicalIndex: '{{ $index }}'
                     entPhysicalIndex_measured: ports
                 -
-                    oid: AOS-DOMAIN-OTN-PM-MIB::aosDomainOtnPmSpanLossRx
+                    table: AOS-DOMAIN-OTN-PM-MIB::aosDomainOtnPmSpanLossRx
                     num_oid: '.1.3.6.1.4.1.2544.1.20.1.5.2.3.1.1.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} Span Loss Rx'
                     index: 'otn-spanloss-rx-{{ $index }}'
@@ -72,7 +72,7 @@ modules:
                     entPhysicalIndex: '{{ $index }}'
                     entPhysicalIndex_measured: ports
                 -
-                    oid: AOS-DOMAIN-OTN-PM-MIB::aosDomainOtnPmSpanLossTx
+                    table: AOS-DOMAIN-OTN-PM-MIB::aosDomainOtnPmSpanLossTx
                     num_oid: '.1.3.6.1.4.1.2544.1.20.1.5.2.3.1.2.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} Span Loss Tx'
                     index: 'otn-spanloss-tx-{{ $index }}'
@@ -83,7 +83,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: AOS-DOMAIN-OTN-PM-MIB::aosDomainOtnPmOscLaserTemp
+                    table: AOS-DOMAIN-OTN-PM-MIB::aosDomainOtnPmOscLaserTemp
                     num_oid: '.1.3.6.1.4.1.2544.1.20.1.5.2.2.1.2.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} Laser Temperature'
                     index: 'temp-laser-{{ $index }}'
@@ -94,7 +94,7 @@ modules:
         quality_factor:
             data:
                 -
-                    oid: AOS-DOMAIN-OTN-PM-MIB::aosDomainOtnPmAmpTotalGain
+                    table: AOS-DOMAIN-OTN-PM-MIB::aosDomainOtnPmAmpTotalGain
                     num_oid: '.1.3.6.1.4.1.2544.1.20.1.5.2.4.1.2.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} Gain (dB)'
                     index: 'gainamp-{{ $index }}'
@@ -105,7 +105,7 @@ modules:
         snr:
             data:
                 -
-                    oid: AOS-CORE-FACILITY-MIB::aosCoreFacCurrSnrValue
+                    table: AOS-CORE-FACILITY-MIB::aosCoreFacCurrSnrValue
                     num_oid: '.1.3.6.1.4.1.2544.1.20.1.3.2.7.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} SNR'
                     index: 'SNR-{{ $index }}'
@@ -113,7 +113,7 @@ modules:
                     entPhysicalIndex: '{{ $index }}'
                     entPhysicalIndex_measured: ports
                 -
-                    oid: AOS-DOMAIN-OTN-PM-MIB::aosDomainOtnPmQualitySnr
+                    table: AOS-DOMAIN-OTN-PM-MIB::aosDomainOtnPmQualitySnr
                     num_oid: '.1.3.6.1.4.1.2544.1.20.1.5.2.5.1.3.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} SNR'
                     index: 'SNR-{{ $index }}'
@@ -123,7 +123,7 @@ modules:
         state:
             data:
                 -
-                    oid: AOS-CORE-CONDITION-MIB::aosCoreConditionTable
+                    table: AOS-CORE-CONDITION-MIB::aosCoreConditionTable
                     value:  AOS-CORE-CONDITION-MIB::aosCoreConditionType
                     num_oid: '.1.3.6.1.4.1.2544.1.20.1.2.1.1.1.2.{{ $index }}'
                     descr: AOS-CORE-CONDITION-MIB::aosCoreConditionEntityTranslation

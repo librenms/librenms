@@ -353,7 +353,8 @@ class Timos extends OS implements BgpAddressFamilyDiscovery, MplsDiscovery, Mpls
         }
 
         return ($value['sapBaseStatsIngressPchipOfferedHiPrioOctets'] ?? 0)
-            + ($value['sapBaseStatsIngressPchipOfferedLoPrioOctets'] ?? 0);
+            + ($value['sapBaseStatsIngressPchipOfferedLoPrioOctets'] ?? 0)
+            + ($value['sapBaseStatsIngressPchipOfferedUncoloredOctets'] ?? 0);
     }
 
     /**

@@ -39,13 +39,8 @@ to enable the display of device configs within the device page itself:
     lnms config:set oxidized.url http://127.0.0.1:8888
     ```
 
-LibreNMS supports config versioning if Oxidized does.  This is known
+LibreNMS automatically detects and supports config versioning if Oxidized does. This is known
 to work with the git output module.
-
-!!! setting "external/oxidized"
-    ```bash
-    lnms config:set oxidized.features.versioning true
-    ```
 
 Oxidized has several methods for the login credentials of
 devices, you can specify global username/password within Oxidized,

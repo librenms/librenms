@@ -13,9 +13,7 @@ return [
         'authorization' => '권한 부여',
         'external' => '외부',
         'global' => '전역',
-        'os' => 'OS',
         'discovery' => '탐색',
-        'graphing' => '그래프',
         'poller' => '폴러',
         'system' => '시스템',
         'webui' => 'Web UI',
@@ -61,7 +59,6 @@ return [
             'virtualization' => ['name' => '가상화 모듈'],
         ],
         'external' => [
-            'binaries' => ['name' => '바이너리 위치'],
             'location' => ['name' => '위치 설정'],
             'graylog' => ['name' => 'Graylog 연동'],
             'oxidized' => ['name' => 'Oxidized 연동'],
@@ -113,7 +110,6 @@ return [
             'general' => ['name' => '일반 Web UI 설정'],
             'front-page' => ['name' => '초기 페이지 설정'],
             'menu' => ['name' => '메뉴 설정'],
-            'scheduled-maintenance' => ['name' => '예약된 유지보수'],
             'alert-map' => ['name' => '경보 맵 설정'],
         ],
     ],
@@ -223,12 +219,6 @@ return [
             'syscontact' => [
                 'description' => 'sysContact에 경보 발송 (더 이상 사용되지 않음)',
                 'help' => '더 이상 사용되지 않습니다. 대신 메일 경보 전송 수단을 사용하십시오.',
-            ],
-            'transports' => [
-                'mail' => [
-                    'description' => '이메일 경보 활성화',
-                    'help' => '메일 경보 전송 수단',
-                ],
             ],
             'tolerance_window' => [
                 'description' => 'cron 허용 오차 창',
@@ -441,10 +431,6 @@ return [
             'description' => '바인드 사용자 이름',
             'help' => '로그인한 사용자가 없을 때 LDAP 서버를 쿼리하는 데 사용됩니다 (경보, API 등)',
         ],
-        'auth_ad_binddn' => [
-            'description' => '바인드 DN (바인드 사용자 이름 재정의)',
-            'help' => '바인드 사용자의 전체 DN',
-        ],
         'auth_ad_bindpassword' => [
             'description' => '바인드 비밀번호',
             'help' => '바인드 사용자의 비밀번호',
@@ -574,10 +560,6 @@ return [
                 'ldap-authorization' => '외부 인증 LDAP',
                 'sso' => '싱글 사인온',
             ],
-        ],
-        'auth_remember' => [
-            'description' => '로그인 유지 기간',
-            'help' => '로그인 시 "로그인 유지" 체크박스를 선택할 경우 사용자가 로그인 상태를 유지할 일수',
         ],
         'authlog_purge' => [
             'description' => '이 기간보다 오래된 인증 로그 항목 삭제',
@@ -737,7 +719,6 @@ return [
             'cisco-qfp' => ['description' => 'Cisco QFP'],
             'slas' => ['description' => '서비스 수준 협약 추적'],
             'cisco-pw' => ['description' => 'Cisco PW'],
-            'cisco-vrf-lite' => ['description' => 'Cisco VRF Lite'],
             'discovery-arp' => ['description' => '탐색 ARP'],
             'discovery-protocols' => ['description' => '탐색 프로토콜'],
             'entity-physical' => ['description' => '엔티티 물리'],
@@ -791,9 +772,6 @@ return [
             'description' => 'Memcached 포트',
             'help' => 'Memcached 서버의 포트입니다. 기본값은 11211입니다',
         ],
-        'enable_ports_etherlike' => [
-            'description' => '포트에 이더라이크 그래프 활성화',
-        ],
         'email_auto_tls' => [
             'description' => '자동 TLS 지원',
             'help' => '암호화되지 않은 연결로 대체하기 전에 TLS를 먼저 시도합니다',
@@ -826,9 +804,6 @@ return [
         'email_html' => [
             'description' => 'HTML 이메일 사용',
             'help' => 'HTML 이메일을 발송합니다',
-        ],
-        'email_sendmail_path' => [
-            'description' => 'sendmail 바이너리 경로',
         ],
         'email_smtp_auth' => [
             'description' => 'SMTP 인증',
@@ -901,24 +876,6 @@ return [
         'front_page_down_box_limit' => [
             'description' => '다운 장비 표시 한도',
             'help' => '첫 페이지의 다운 박스에 표시할 장비 수',
-        ],
-        'front_page_settings' => [
-            'top' => [
-                'devices' => [
-                    'description' => '상위 장비',
-                    'help' => '첫 페이지에 표시할 상위 장비 수',
-                ],
-                'ports' => [
-                    'description' => '상위 포트',
-                    'help' => '첫 페이지에 표시할 상위 포트 수',
-                ],
-            ],
-        ],
-        'fping' => [
-            'description' => 'fping 경로',
-        ],
-        'fping6' => [
-            'description' => 'fping6 경로',
         ],
         'fping_options' => [
             'count' => [
@@ -1082,18 +1039,6 @@ return [
         'ignore_mount' => [
             'description' => '무시할 마운트 포인트',
             'help' => '이 마운트 포인트의 디스크 사용량을 모니터링하지 않습니다',
-        ],
-        'ignore_mount_network' => [
-            'description' => '네트워크 마운트 포인트 무시',
-            'help' => '네트워크 마운트 포인트의 디스크 사용량을 모니터링하지 않습니다',
-        ],
-        'ignore_mount_optical' => [
-            'description' => '광학 드라이브 무시',
-            'help' => '광학 드라이브의 디스크 사용량을 모니터링하지 않습니다',
-        ],
-        'ignore_mount_removable' => [
-            'description' => '이동식 드라이브 무시',
-            'help' => '이동식 장치의 디스크 사용량을 모니터링하지 않습니다',
         ],
         'ignore_mount_regexp' => [
             'description' => '정규식으로 일치하는 마운트 포인트 무시',
@@ -1360,9 +1305,6 @@ return [
             'description' => 'L2TP 포트 메뉴 활성화',
             'help' => '웹 인터페이스에서 L2TP 포트 메뉴를 활성화합니다',
         ],
-        'ipmitool' => [
-            'description' => 'ipmitool 경로',
-        ],
         'ipmi' => [
             'type' => [
                 'description' => 'IPMI 유형',
@@ -1405,9 +1347,6 @@ return [
         ],
         'mono_font' => [
             'description' => '고정폭 글꼴',
-        ],
-        'mtr' => [
-            'description' => 'mtr 경로',
         ],
         'mtu_options' => [
             'bytes' => [
@@ -1517,12 +1456,6 @@ return [
             'enabled' => [
                 'description' => 'Oxidized 지원 활성화',
             ],
-            'features' => [
-                'versioning' => [
-                    'description' => '설정 버전 관리 접근 활성화',
-                    'help' => 'Oxidized 설정 버전 관리를 활성화합니다 (git 백엔드 필요)',
-                ],
-            ],
             'group_support' => [
                 'description' => 'Oxidized에 그룹 반환 활성화',
             ],
@@ -1577,37 +1510,9 @@ return [
                 ],
             ],
         ],
-        'bad_if' => [
-            'description' => '잘못된 인터페이스 ifDescr',
-            'help' => '무시해야 할 네트워크 인터페이스 IF-MIB::ifDescr',
-        ],
-        'bad_if_regexp' => [
-            'description' => '잘못된 인터페이스 ifDescr 정규식',
-            'help' => '정규식을 사용하여 무시해야 할 네트워크 인터페이스 IF-MIB::ifDescr',
-        ],
-        'bad_ifalias_regexp' => [
-            'description' => '잘못된 인터페이스 ifAlias 정규식',
-            'help' => '정규식을 사용하여 무시해야 할 네트워크 인터페이스 IF-MIB::ifAlias',
-        ],
-        'bad_ifname_regexp' => [
-            'description' => '잘못된 인터페이스 ifName 정규식',
-            'help' => '정규식을 사용하여 무시해야 할 네트워크 인터페이스 IF-MIB::ifName',
-        ],
-        'bad_ifoperstatus' => [
-            'description' => '잘못된 인터페이스 ifOperStatus',
-            'help' => '무시해야 할 네트워크 인터페이스 IF-MIB::ifOperStatus',
-        ],
-        'bad_iftype' => [
-            'description' => '잘못된 인터페이스 ifType',
-            'help' => '무시해야 할 네트워크 인터페이스 IF-MIB::ifType',
-        ],
-        'ping' => [
-            'description' => 'ping 경로',
-        ],
         'poller_modules' => [
             'unix-agent' => ['description' => 'Unix 에이전트'],
             'os' => ['description' => 'OS'],
-            'ipmi' => ['description' => 'IPMI'],
             'qos' => ['description' => 'QoS'],
             'sensors' => ['description' => '센서'],
             'processors' => ['description' => '프로세서'],
@@ -1632,7 +1537,7 @@ return [
             'cisco-cef' => ['description' => 'Cisco CEF'],
             'slas' => ['description' => '서비스 수준 협약 추적'],
             'mac-accounting' => ['description' => 'Cisco MAC 어카운팅'],
-            'cipsec-tunnels' => ['description' => 'Cipsec 터널'],
+            'vpn-tunnels' => ['description' => 'VPN 터널'],
             'cisco-ace-loadbalancer' => ['description' => 'Cisco ACE 로드밸런서'],
             'cisco-ace-serverfarms' => ['description' => 'Cisco ACE 서버 팜'],
             'cisco-otv' => ['description' => 'Cisco OTV'],
@@ -1654,12 +1559,6 @@ return [
             'xdsl' => ['description' => 'xDSL'],
             'printer-supplies' => ['description' => '프린터 소모품'],
             'port-security' => ['description' => '포트 보안'],
-        ],
-        'polling' => [
-            'selected_ports' => [
-                'description' => '선택적 포트 폴링',
-                'help' => '활성화되고 활성화된 포트만 폴링하는 선택적 포트 폴링을 활성화합니다',
-            ],
         ],
         'ports_fdb_purge' => [
             'description' => '이 기간보다 오래된 포트 FDB 항목 삭제',
@@ -1716,10 +1615,6 @@ return [
         'routes_max_number' => [
             'description' => '탐색을 허용하는 최대 경로 수',
             'help' => '라우팅 테이블이 이 수보다 크면 경로가 탐색되지 않습니다',
-        ],
-        'default_port_group' => [
-            'description' => '기본 포트 그룹',
-            'help' => '새로 탐색된 포트는 이 포트 그룹에 할당됩니다.',
         ],
         'nets' => [
             'description' => '자동 탐색 네트워크',
@@ -1790,14 +1685,6 @@ return [
                 'description' => '사용량 보고서 전송',
                 'help' => 'LibreNMS에 사용량 및 버전을 보고합니다. 익명 통계를 삭제하려면 정보 페이지를 방문하십시오.',
             ],
-            'dump_errors' => [
-                'description' => '디버그 오류 덤프 (설치가 손상될 수 있음)',
-                'help' => '일반적으로 숨겨진 오류를 출력하여 개발자가 문제를 찾고 수정할 수 있게 합니다.',
-            ],
-        ],
-        'rewrite_if' => [
-            'description' => 'ifDescr 다시 쓰기',
-            'help' => 'ifDescr에서 인터페이스 유형 및 번호를 제거합니다. 예: GigabitEthernet0/1은 GigabitEthernet이 됩니다',
         ],
         'route_purge' => [
             'description' => '이 기간보다 오래된 경로 항목 삭제',
@@ -1826,13 +1713,6 @@ return [
         'rrdcached' => [
             'description' => 'rrdcached 활성화 (소켓)',
             'help' => 'rrdcached 소켓 위치를 설정하여 활성화합니다. Unix 또는 네트워크 소켓 가능 (unix:/run/rrdcached.sock 또는 localhost:42217)',
-        ],
-        'rrdtool' => [
-            'description' => 'rrdtool 경로',
-        ],
-        'rrdtool_tune' => [
-            'description' => '모든 RRD 포트 파일을 최대값으로 조정',
-            'help' => 'RRD 포트 파일의 최대값을 자동으로 조정합니다',
         ],
         'rrdtool_version' => [
             'description' => '서버의 rrdtool 버전 설정',
@@ -1965,10 +1845,6 @@ return [
             'description' => '워치독 활성화',
             'help' => '워치독은 로그 파일을 모니터링하고 갱신되지 않으면 서비스를 재시작합니다. 모든 노드의 기본값을 설정합니다.',
         ],
-        'service_watchdog_log' => [
-            'description' => '감시할 로그 파일',
-            'help' => '기본값은 LibreNMS 로그 파일입니다. 모든 노드의 기본값을 설정합니다.',
-        ],
         'service_health_file' => [
             'description' => '서비스 상태 파일',
             'help' => '디스패처 서비스가 실행 중인지 확인하기 위한 상태 파일 경로',
@@ -2004,14 +1880,6 @@ return [
                 'description' => '전송 방식 (우선순위)',
                 'help' => '활성화할 전송 방식을 선택하고 시도 순서대로 정렬합니다.',
             ],
-            'version' => [
-                'description' => '버전 (우선순위)',
-                'help' => '활성화할 버전을 선택하고 시도 순서대로 정렬합니다.',
-            ],
-            'community' => [
-                'description' => '커뮤니티 (우선순위)',
-                'help' => 'v1 및 v2c용 커뮤니티 문자열을 입력하고 시도 순서대로 정렬합니다',
-            ],
             'max_oid' => [
                 'description' => '최대 OID 수',
                 'help' => '쿼리당 최대 OID 수입니다. OS 및 장비 수준에서 재정의할 수 있습니다.',
@@ -2042,37 +1910,6 @@ return [
                 'description' => '재시도 횟수',
                 'help' => '쿼리 재시도 횟수',
             ],
-            'v3' => [
-                'description' => 'SNMP v3 인증 (우선순위)',
-                'help' => 'v3 인증 변수를 설정하고 시도 순서대로 정렬합니다',
-                'auth' => '인증',
-                'crypto' => '암호화',
-                'fields' => [
-                    'authalgo' => '알고리즘',
-                    'authlevel' => '수준',
-                    'authname' => '사용자 이름',
-                    'authpass' => '비밀번호',
-                    'cryptoalgo' => '알고리즘',
-                    'cryptopass' => '비밀번호',
-                ],
-                'level' => [
-                    'noAuthNoPriv' => '인증 없음, 개인 정보 보호 없음',
-                    'authNoPriv' => '인증, 개인 정보 보호 없음',
-                    'authPriv' => '인증 및 개인 정보 보호',
-                ],
-            ],
-        ],
-        'snmpbulkwalk' => [
-            'description' => 'snmpbulkwalk 경로',
-        ],
-        'snmpget' => [
-            'description' => 'snmpget 경로',
-        ],
-        'snmpgetnext' => [
-            'description' => 'snmpgetnext 경로',
-        ],
-        'snmptranslate' => [
-            'description' => 'snmptranslate 경로',
         ],
         'snmptraps' => [
             'eventlog' => [
@@ -2083,9 +1920,6 @@ return [
                 'description' => '상세 로그 활성화',
                 'help' => '트랩과 함께 수신된 모든 OID를 이벤트 로그에 추가합니다',
             ],
-        ],
-        'snmpwalk' => [
-            'description' => 'snmpwalk 경로',
         ],
         'ssl_certificates' => [
             'auto_discover' => [
@@ -2182,9 +2016,6 @@ return [
             'description' => '제목 이미지',
             'help' => '기본 제목 이미지를 재정의합니다. 같은 서버의 SVG는 포함되어 현재 테마에 동적으로 맞게 currentColor를 사용할 수 있습니다.',
         ],
-        'traceroute' => [
-            'description' => 'traceroute 경로',
-        ],
         'twofactor' => [
             'description' => '이중 인증',
             'help' => '사용자가 시간 기반(TOTP) 또는 횟수 기반(HOTP) 일회용 비밀번호(OTP)를 활성화하고 사용할 수 있게 합니다',
@@ -2240,18 +2071,11 @@ return [
             'description' => '업타임이 이 값(초) 미만이면 경고 표시',
             'help' => '업타임이 이 값 미만이면 장비를 경고로 표시합니다. 0은 경고 비활성화를 의미합니다. 기본값 24시간',
         ],
-        'virsh' => [
-            'description' => 'virsh 경로',
-        ],
         'web_mouseover' => [
             'description' => '마우스오버 활성화',
             'help' => '웹 인터페이스에서 마우스오버 그래프를 활성화합니다',
         ],
         'webui' => [
-            'scheduled_maintenance_default_behavior' => [
-                'description' => '기본 동작',
-                'help' => '예약된 유지보수 관리 시 동작 옵션의 기본값입니다.',
-            ],
             'alert_map_compact' => [
                 'description' => '경보 맵 간결 보기',
                 'help' => '작은 표시기로 경보 맵을 표시합니다',
@@ -2299,10 +2123,6 @@ return [
             'global_search_result_limit' => [
                 'description' => '최대 검색 결과 수 설정',
                 'help' => '전역 검색 결과 한도',
-            ],
-            'graph_stacked' => [
-                'description' => '누적 그래프 사용',
-                'help' => '반전 그래프 대신 누적 그래프를 표시합니다',
             ],
             'graph_type' => [
                 'description' => '그래프 유형 설정',

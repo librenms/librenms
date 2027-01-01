@@ -6,7 +6,7 @@ modules:
         count:
             data:
                 -
-                    oid: MBG-SNMP-LTNG-MIB::mbgLtNgRefclockStatusA
+                    table: MBG-SNMP-LTNG-MIB::mbgLtNgRefclockStatusA
                     value: MBG-SNMP-LTNG-MIB::mbgLtNgRefclockStatusA
                     num_oid: '.1.3.6.1.4.1.5597.30.0.1.2.1.6.{{ $index }}'
                     descr: 'Antenna A{{ $index }} Satellites'
@@ -14,7 +14,7 @@ modules:
                     low_limit: 0
                     index: 'mbgLtNgRefclockStatusA.{{ $index }}'
                 -
-                    oid: MBG-SNMP-LTNG-MIB::mbgLtNgRefclockStatusB
+                    table: MBG-SNMP-LTNG-MIB::mbgLtNgRefclockStatusB
                     value: MBG-SNMP-LTNG-MIB::mbgLtNgRefclockStatusB
                     num_oid: '.1.3.6.1.4.1.5597.30.0.1.2.1.8.{{ $index }}'
                     descr: 'Antenna B{{ $index }} Satellites'
@@ -24,7 +24,7 @@ modules:
         state:
             data:
                 -
-                    oid: MBG-SNMP-LTNG-MIB::mbgLtNgRefclockType
+                    table: MBG-SNMP-LTNG-MIB::mbgLtNgRefclockType
                     value: MBG-SNMP-LTNG-MIB::mbgLtNgRefclockType
                     num_oid: '.1.3.6.1.4.1.5597.30.0.1.2.1.2.{{ $index }}'
                     descr: 'Reference Clock Type'
@@ -164,7 +164,7 @@ modules:
                         - { value: 130, descr: vsg181h, generic: 0 }
                         - { value: 131, descr: gps182, generic: 0 }
                 -
-                    oid: MBG-SNMP-LTNG-MIB::mbgLtNgRefclockUsage
+                    table: MBG-SNMP-LTNG-MIB::mbgLtNgRefclockUsage
                     value: MBG-SNMP-LTNG-MIB::mbgLtNgRefclockUsage
                     num_oid: '.1.3.6.1.4.1.5597.30.0.1.2.1.3.{{ $index }}'
                     descr: 'Reference Clock Usage'
@@ -176,7 +176,7 @@ modules:
                         - { value: 2, descr: compare, generic: 1 }
                         - { value: 3, descr: primary, generic: 0 }
                 -
-                    oid: MBG-SNMP-LTNG-MIB::mbgLtNgRefclockState
+                    table: MBG-SNMP-LTNG-MIB::mbgLtNgRefclockState
                     value: MBG-SNMP-LTNG-MIB::mbgLtNgRefclockState
                     num_oid: '.1.3.6.1.4.1.5597.30.0.1.2.1.5.{{ $index }}'
                     descr: 'Reference Clock State'

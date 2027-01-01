@@ -2,7 +2,7 @@ modules:
     processors:
         data:
             -
-                oid: FIREBRICK-CPU-MIB::fbCpuAll.5
+                table: FIREBRICK-CPU-MIB::fbCpuAll.5
                 num_oid: '.1.3.6.1.4.1.24693.100.2.1.1.2.{{ $index }}'
                 index: '5.{{ $index }}'
                 value: "FIREBRICK-CPU-MIB::fbCpuAll"
@@ -19,7 +19,7 @@ modules:
         fanspeed:
             data:
                 -
-                    oid: FIREBRICK-MONITORING::fbMonitoringMib
+                    table: FIREBRICK-MONITORING::fbMonitoringMib
                     value: FIREBRICK-MONITORING::fbMonReadingValue
                     num_oid: '.1.3.6.1.4.1.24693.100.1.1.1.4.{{ $index }}'
                     descr: FIREBRICK-MONITORING::fbMonReadingName
@@ -36,7 +36,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: FIREBRICK-MONITORING::fbMonitoringMib
+                    table: FIREBRICK-MONITORING::fbMonitoringMib
                     value: FIREBRICK-MONITORING::fbMonReadingValue
                     num_oid: '.1.3.6.1.4.1.24693.100.1.1.1.4.{{ $index }}'
                     divisor: 1000
@@ -55,7 +55,7 @@ modules:
                             op: not_in_array
                             value: ['Main PCB front centre', 'Main PCB rear centre', 'Fan Controller', 'RTC', 'PCB']
                 -
-                    oid: FIREBRICK-MONITORING::fbMonitoringMib
+                    table: FIREBRICK-MONITORING::fbMonitoringMib
                     value: FIREBRICK-MONITORING::fbMonReadingValue
                     num_oid: '.1.3.6.1.4.1.24693.100.1.1.1.4.{{ $index }}'
                     divisor: 1000
@@ -74,7 +74,7 @@ modules:
                             op: not_in_array
                             value: ['Fan Controller', 'RTC', 'PCB']
                 -
-                    oid: FIREBRICK-MONITORING::fbMonitoringMib
+                    table: FIREBRICK-MONITORING::fbMonitoringMib
                     value: FIREBRICK-MONITORING::fbMonReadingValue
                     num_oid: '.1.3.6.1.4.1.24693.100.1.1.1.4.{{ $index }}'
                     divisor: 1000
@@ -93,7 +93,7 @@ modules:
                             op: not_in_array
                             value: ['Main PCB front centre', 'Main PCB rear centre', 'Fan Controller', 'RTC', 'PCB']
                 -
-                    oid: FIREBRICK-MONITORING::fbMonitoringMib
+                    table: FIREBRICK-MONITORING::fbMonitoringMib
                     value: FIREBRICK-MONITORING::fbMonReadingValue
                     num_oid: '.1.3.6.1.4.1.24693.100.1.1.1.4.{{ $index }}'
                     divisor: 1000
@@ -112,7 +112,7 @@ modules:
                             op: 'not_in_array'
                             value: ['Main PCB front centre', 'Main PCB rear centre', 'PSU A', 'PSU B', 'CPU NorthWest', 'CPU SouthEast', 'CPU']
                 -
-                    oid: FIREBRICK-MONITORING::fbMonitoringMib
+                    table: FIREBRICK-MONITORING::fbMonitoringMib
                     value: FIREBRICK-MONITORING::fbMonReadingValue
                     num_oid: '.1.3.6.1.4.1.24693.100.1.1.1.4.{{ $index }}'
                     divisor: 1000
@@ -133,7 +133,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: FIREBRICK-MONITORING::fbMonitoringMib
+                    table: FIREBRICK-MONITORING::fbMonitoringMib
                     value: FIREBRICK-MONITORING::fbMonReadingValue
                     num_oid: '.1.3.6.1.4.1.24693.100.1.1.1.4.{{ $index }}'
                     divisor: 1000
@@ -153,7 +153,7 @@ modules:
                             op: '!='
                             value: '1.1V'
                 -
-                    oid: FIREBRICK-MONITORING::fbMonitoringMib
+                    table: FIREBRICK-MONITORING::fbMonitoringMib
                     value: FIREBRICK-MONITORING::fbMonReadingValue
                     num_oid: '.1.3.6.1.4.1.24693.100.1.1.1.4.{{ $index }}'
                     divisor: 1000
@@ -173,7 +173,7 @@ modules:
                             op: '!='
                             value: '1.325V'
                 -
-                    oid: FIREBRICK-MONITORING::fbMonitoringMib
+                    table: FIREBRICK-MONITORING::fbMonitoringMib
                     value: FIREBRICK-MONITORING::fbMonReadingValue
                     num_oid: '.1.3.6.1.4.1.24693.100.1.1.1.4.{{ $index }}'
                     divisor: 1000
@@ -193,7 +193,7 @@ modules:
                             op: '!='
                             value: '1.35V'
                 -
-                    oid: FIREBRICK-MONITORING::fbMonitoringMib
+                    table: FIREBRICK-MONITORING::fbMonitoringMib
                     value: FIREBRICK-MONITORING::fbMonReadingValue
                     num_oid: '.1.3.6.1.4.1.24693.100.1.1.1.4.{{ $index }}'
                     divisor: 1000
@@ -213,7 +213,7 @@ modules:
                             op: '!='
                             value: '3.3V'
                 -
-                    oid: FIREBRICK-MONITORING::fbMonitoringMib
+                    table: FIREBRICK-MONITORING::fbMonitoringMib
                     value: FIREBRICK-MONITORING::fbMonReadingValue
                     num_oid: '.1.3.6.1.4.1.24693.100.1.1.1.4.{{ $index }}'
                     divisor: 1000
@@ -233,7 +233,7 @@ modules:
                             op: '!='
                             value: '3.3V(Fan)'
                 -
-                    oid: FIREBRICK-MONITORING::fbMonitoringMib
+                    table: FIREBRICK-MONITORING::fbMonitoringMib
                     value: FIREBRICK-MONITORING::fbMonReadingValue
                     num_oid: '.1.3.6.1.4.1.24693.100.1.1.1.4.{{ $index }}'
                     divisor: 1000
@@ -253,7 +253,7 @@ modules:
                             op: '!='
                             value: '5.0V'
                 -
-                    oid: FIREBRICK-MONITORING::fbMonitoringMib
+                    table: FIREBRICK-MONITORING::fbMonitoringMib
                     value: FIREBRICK-MONITORING::fbMonReadingValue
                     num_oid: '.1.3.6.1.4.1.24693.100.1.1.1.4.{{ $index }}'
                     divisor: 1000
@@ -273,7 +273,7 @@ modules:
                             op: '!='
                             value: '12V'
                 -
-                    oid: FIREBRICK-MONITORING::fbMonitoringMib
+                    table: FIREBRICK-MONITORING::fbMonitoringMib
                     value: FIREBRICK-MONITORING::fbMonReadingValue
                     num_oid: '.1.3.6.1.4.1.24693.100.1.1.1.4.{{ $index }}'
                     divisor: 1000
@@ -292,7 +292,7 @@ modules:
                             op: '!='
                             value: 'TRNG'
                 -
-                    oid: FIREBRICK-MONITORING::fbMonitoringMib
+                    table: FIREBRICK-MONITORING::fbMonitoringMib
                     value: FIREBRICK-MONITORING::fbMonReadingValue
                     num_oid: '.1.3.6.1.4.1.24693.100.1.1.1.4.{{ $index }}'
                     divisor: 1000
@@ -312,7 +312,7 @@ modules:
                             op: not_in_array
                             value: ['12V-A', '12V-B']
                 -
-                    oid: FIREBRICK-MONITORING::fbMonitoringMib
+                    table: FIREBRICK-MONITORING::fbMonitoringMib
                     value: FIREBRICK-MONITORING::fbMonReadingValue
                     num_oid: '.1.3.6.1.4.1.24693.100.1.1.1.4.{{ $index }}'
                     divisor: 1000
@@ -331,7 +331,7 @@ modules:
                             op: '!='
                             value: 12V-Common
                 -
-                    oid: FIREBRICK-MONITORING::fbMonitoringMib
+                    table: FIREBRICK-MONITORING::fbMonitoringMib
                     value: FIREBRICK-MONITORING::fbMonReadingValue
                     num_oid: '.1.3.6.1.4.1.24693.100.1.1.1.4.{{ $index }}'
                     divisor: 1000
@@ -350,7 +350,7 @@ modules:
                             op: '!='
                             value: '1.8V'
                 -
-                    oid: FIREBRICK-MONITORING::fbMonitoringMib
+                    table: FIREBRICK-MONITORING::fbMonitoringMib
                     value: FIREBRICK-MONITORING::fbMonReadingValue
                     num_oid: '.1.3.6.1.4.1.24693.100.1.1.1.4.{{ $index }}'
                     divisor: 1000
@@ -369,7 +369,7 @@ modules:
                             op: '!='
                             value: '1.2V'
                 -
-                    oid: FIREBRICK-MONITORING::fbMonitoringMib
+                    table: FIREBRICK-MONITORING::fbMonitoringMib
                     value: FIREBRICK-MONITORING::fbMonReadingValue
                     num_oid: '.1.3.6.1.4.1.24693.100.1.1.1.4.{{ $index }}'
                     divisor: 1000
@@ -388,7 +388,7 @@ modules:
                             op: '!='
                             value: '1.1V'
                 -
-                    oid: FIREBRICK-MONITORING::fbMonitoringMib
+                    table: FIREBRICK-MONITORING::fbMonitoringMib
                     value: FIREBRICK-MONITORING::fbMonReadingValue
                     num_oid: '.1.3.6.1.4.1.24693.100.1.1.1.4.{{ $index }}'
                     divisor: 1000
@@ -408,7 +408,7 @@ modules:
                             op: '!='
                             value: '1.2V(Fan)'
                 -
-                    oid: FIREBRICK-MONITORING::fbMonitoringMib
+                    table: FIREBRICK-MONITORING::fbMonitoringMib
                     value: FIREBRICK-MONITORING::fbMonReadingValue
                     num_oid: '.1.3.6.1.4.1.24693.100.1.1.1.4.{{ $index }}'
                     divisor: 1000
@@ -428,7 +428,7 @@ modules:
                             op: '!='
                             value: '12V PSU A'
                 -
-                    oid: FIREBRICK-MONITORING::fbMonitoringMib
+                    table: FIREBRICK-MONITORING::fbMonitoringMib
                     value: FIREBRICK-MONITORING::fbMonReadingValue
                     num_oid: '.1.3.6.1.4.1.24693.100.1.1.1.4.{{ $index }}'
                     divisor: 1000
@@ -448,7 +448,7 @@ modules:
                             op: '!='
                             value: '12V PSU B'
                 -
-                    oid: FIREBRICK-MONITORING::fbMonitoringMib
+                    table: FIREBRICK-MONITORING::fbMonitoringMib
                     value: FIREBRICK-MONITORING::fbMonReadingValue
                     num_oid: '.1.3.6.1.4.1.24693.100.1.1.1.4.{{ $index }}'
                     divisor: 1000
@@ -468,7 +468,7 @@ modules:
                             op: '!='
                             value: '12V internal'
                 -
-                    oid: FIREBRICK-MONITORING::fbMonitoringMib
+                    table: FIREBRICK-MONITORING::fbMonitoringMib
                     value: FIREBRICK-MONITORING::fbMonReadingValue
                     num_oid: '.1.3.6.1.4.1.24693.100.1.1.1.4.{{ $index }}'
                     divisor: 1000
@@ -484,7 +484,7 @@ modules:
                             op: '!='
                             value: 'Vcore'
                 -
-                    oid: FIREBRICK-MONITORING::fbMonitoringMib
+                    table: FIREBRICK-MONITORING::fbMonitoringMib
                     value: FIREBRICK-MONITORING::fbMonReadingValue
                     num_oid: '.1.3.6.1.4.1.24693.100.1.1.1.4.{{ $index }}'
                     divisor: 1000
@@ -504,7 +504,7 @@ modules:
                             op: '!='
                             value: '0.95V'
                 -
-                    oid: FIREBRICK-MONITORING::fbMonitoringMib
+                    table: FIREBRICK-MONITORING::fbMonitoringMib
                     value: FIREBRICK-MONITORING::fbMonReadingValue
                     num_oid: '.1.3.6.1.4.1.24693.100.1.1.1.4.{{ $index }}'
                     divisor: 1000
@@ -524,7 +524,7 @@ modules:
                             op: '!='
                             value: 'DDRVTT'
                 -
-                    oid: FIREBRICK-MONITORING::fbMonitoringMib
+                    table: FIREBRICK-MONITORING::fbMonitoringMib
                     value: FIREBRICK-MONITORING::fbMonReadingValue
                     num_oid: '.1.3.6.1.4.1.24693.100.1.1.1.4.{{ $index }}'
                     divisor: 1000
@@ -544,7 +544,7 @@ modules:
                             op: '!='
                             value: '0.85V'
                 -
-                    oid: FIREBRICK-MONITORING::fbMonitoringMib
+                    table: FIREBRICK-MONITORING::fbMonitoringMib
                     value: FIREBRICK-MONITORING::fbMonReadingValue
                     num_oid: '.1.3.6.1.4.1.24693.100.1.1.1.4.{{ $index }}'
                     divisor: 1000
@@ -564,7 +564,7 @@ modules:
                             op: '!='
                             value: '1.5V'
                 -
-                    oid: FIREBRICK-MONITORING::fbMonitoringMib
+                    table: FIREBRICK-MONITORING::fbMonitoringMib
                     value: FIREBRICK-MONITORING::fbMonReadingValue
                     num_oid: '.1.3.6.1.4.1.24693.100.1.1.1.4.{{ $index }}'
                     divisor: 1000
@@ -584,7 +584,7 @@ modules:
                             op: '!='
                             value: '3.3V system'
                 -
-                    oid: FIREBRICK-MONITORING::fbMonitoringMib
+                    table: FIREBRICK-MONITORING::fbMonitoringMib
                     value: FIREBRICK-MONITORING::fbMonReadingValue
                     num_oid: '.1.3.6.1.4.1.24693.100.1.1.1.4.{{ $index }}'
                     divisor: 1000
@@ -604,7 +604,7 @@ modules:
                             op: '!='
                             value: '3.3V SFP'
                 -
-                    oid: FIREBRICK-MONITORING::fbMonitoringMib
+                    table: FIREBRICK-MONITORING::fbMonitoringMib
                     value: FIREBRICK-MONITORING::fbMonReadingValue
                     num_oid: '.1.3.6.1.4.1.24693.100.1.1.1.4.{{ $index }}'
                     divisor: 1000
@@ -624,7 +624,7 @@ modules:
                             op: '!='
                             value: '3.3V M.2 SSD'
                 -
-                    oid: FIREBRICK-MONITORING::fbMonitoringMib
+                    table: FIREBRICK-MONITORING::fbMonitoringMib
                     value: FIREBRICK-MONITORING::fbMonReadingValue
                     num_oid: '.1.3.6.1.4.1.24693.100.1.1.1.4.{{ $index }}'
                     divisor: 1000
@@ -644,7 +644,7 @@ modules:
                             op: '!='
                             value: '3.3V main CPU'
                 -
-                    oid: FIREBRICK-MONITORING::fbMonitoringMib
+                    table: FIREBRICK-MONITORING::fbMonitoringMib
                     value: FIREBRICK-MONITORING::fbMonReadingValue
                     num_oid: '.1.3.6.1.4.1.24693.100.1.1.1.4.{{ $index }}'
                     divisor: 1000
@@ -664,7 +664,7 @@ modules:
                             op: '!='
                             value: '2.5V'
                 -
-                    oid: FIREBRICK-MONITORING::fbMonitoringMib
+                    table: FIREBRICK-MONITORING::fbMonitoringMib
                     value: FIREBRICK-MONITORING::fbMonReadingValue
                     num_oid: '.1.3.6.1.4.1.24693.100.1.1.1.4.{{ $index }}'
                     divisor: 1000
@@ -684,7 +684,7 @@ modules:
                             op: '!='
                             value: '5V'
                 -
-                    oid: FIREBRICK-MONITORING::fbMonitoringMib
+                    table: FIREBRICK-MONITORING::fbMonitoringMib
                     value: FIREBRICK-MONITORING::fbMonReadingValue
                     num_oid: '.1.3.6.1.4.1.24693.100.1.1.1.4.{{ $index }}'
                     divisor: 1000
@@ -704,7 +704,7 @@ modules:
                             op: '!='
                             value: 'VRTC'
                 -
-                    oid: FIREBRICK-MONITORING::fbMonitoringMib
+                    table: FIREBRICK-MONITORING::fbMonitoringMib
                     value: FIREBRICK-MONITORING::fbMonReadingValue
                     num_oid: '.1.3.6.1.4.1.24693.100.1.1.1.4.{{ $index }}'
                     divisor: 1000
@@ -724,7 +724,7 @@ modules:
         count:
             data:
                 -
-                    oid: FIREBRICK-L2TP-MIB::fbL2tpGeneralTunnels
+                    table: FIREBRICK-L2TP-MIB::fbL2tpGeneralTunnels
                     value: FIREBRICK-L2TP-MIB::fbL2tpFreeTunnels
                     num_oid: '.1.3.6.1.4.1.24693.100.1701.0.1.0{{ $noindex }}'
                     index: 'l2tp.tunnels.0'
@@ -735,7 +735,7 @@ modules:
                     warn_limit: 30000
                     high_limit: 30000
                 -
-                    oid: FIREBRICK-L2TP-MIB::fbL2tpGeneralTunnels
+                    table: FIREBRICK-L2TP-MIB::fbL2tpGeneralTunnels
                     value: FIREBRICK-L2TP-MIB::fbL2tpOpeningTunnels
                     num_oid: '.1.3.6.1.4.1.24693.100.1701.0.1.1{{ $noindex }}'
                     index: 'l2tp.tunnels.1'
@@ -744,7 +744,7 @@ modules:
                     warn_limit: 15
                     high_limit: 20
                 -
-                    oid: FIREBRICK-L2TP-MIB::fbL2tpGeneralTunnels
+                    table: FIREBRICK-L2TP-MIB::fbL2tpGeneralTunnels
                     value: FIREBRICK-L2TP-MIB::fbL2tpLiveIncomingTunnels
                     num_oid: '.1.3.6.1.4.1.24693.100.1701.0.1.2{{ $noindex }}'
                     index: 'l2tp.tunnels.2'
@@ -753,7 +753,7 @@ modules:
                     warn_limit: 15
                     high_limit: 20
                 -
-                    oid: FIREBRICK-L2TP-MIB::fbL2tpGeneralTunnels
+                    table: FIREBRICK-L2TP-MIB::fbL2tpGeneralTunnels
                     value: FIREBRICK-L2TP-MIB::fbL2tpLiveOutgoingTunnels
                     num_oid: '.1.3.6.1.4.1.24693.100.1701.0.1.3{{ $noindex }}'
                     index: 'l2tp.tunnels.3'
@@ -762,7 +762,7 @@ modules:
                     warn_limit: 15
                     high_limit: 20
                 -
-                    oid: FIREBRICK-L2TP-MIB::fbL2tpGeneralTunnels
+                    table: FIREBRICK-L2TP-MIB::fbL2tpGeneralTunnels
                     value: FIREBRICK-L2TP-MIB::fbL2tpClosingTunnels
                     num_oid: '.1.3.6.1.4.1.24693.100.1701.0.1.4{{ $noindex }}'
                     index: 'l2tp.tunnels.4'
@@ -771,7 +771,7 @@ modules:
                     warn_limit: 15
                     high_limit: 20
                 -
-                    oid: FIREBRICK-L2TP-MIB::fbL2tpGeneralTunnels
+                    table: FIREBRICK-L2TP-MIB::fbL2tpGeneralTunnels
                     value: FIREBRICK-L2TP-MIB::fbL2tpFailedTunnels
                     num_oid: '.1.3.6.1.4.1.24693.100.1701.0.1.5{{ $noindex }}'
                     index: 'l2tp.tunnels.5'
@@ -780,7 +780,7 @@ modules:
                     warn_limit: 15
                     high_limit: 20
                 -
-                    oid: FIREBRICK-L2TP-MIB::fbL2tpGeneralTunnels
+                    table: FIREBRICK-L2TP-MIB::fbL2tpGeneralTunnels
                     value: FIREBRICK-L2TP-MIB::fbL2tpClosedTunnels
                     num_oid: '.1.3.6.1.4.1.24693.100.1701.0.1.6{{ $noindex }}'
                     index: 'l2tp.tunnels.6'
@@ -789,7 +789,7 @@ modules:
                     warn_limit: 15
                     high_limit: 20
                 -
-                    oid: FIREBRICK-L2TP-MIB::fbL2tpGeneralSessions
+                    table: FIREBRICK-L2TP-MIB::fbL2tpGeneralSessions
                     value: FIREBRICK-L2TP-MIB::fbL2tpFreeSessions
                     num_oid: '.1.3.6.1.4.1.24693.100.1701.0.2.0{{ $noindex }}'
                     index: 'l2tp.sessions.0'
@@ -798,7 +798,7 @@ modules:
                     low_limit: 10
                     low_warn_limit: 20
                 -
-                    oid: FIREBRICK-L2TP-MIB::fbL2tpGeneralSessions
+                    table: FIREBRICK-L2TP-MIB::fbL2tpGeneralSessions
                     value: FIREBRICK-L2TP-MIB::fbL2tpWaitingSessions
                     num_oid: '.1.3.6.1.4.1.24693.100.1701.0.2.1{{ $noindex }}'
                     index: 'l2tp.sessions.1'
@@ -807,7 +807,7 @@ modules:
                     warn_limit: 15
                     high_limit: 20
                 -
-                    oid: FIREBRICK-L2TP-MIB::fbL2tpGeneralSessions
+                    table: FIREBRICK-L2TP-MIB::fbL2tpGeneralSessions
                     value: FIREBRICK-L2TP-MIB::fbL2tpOpeningSessions
                     num_oid: '.1.3.6.1.4.1.24693.100.1701.0.2.2{{ $noindex }}'
                     index: 'l2tp.sessions.2'
@@ -816,7 +816,7 @@ modules:
                     warn_limit: 15
                     high_limit: 20
                 -
-                    oid: FIREBRICK-L2TP-MIB::fbL2tpGeneralSessions
+                    table: FIREBRICK-L2TP-MIB::fbL2tpGeneralSessions
                     value: FIREBRICK-L2TP-MIB::fbL2tpNegotiatingSessions
                     num_oid: '.1.3.6.1.4.1.24693.100.1701.0.2.3{{ $noindex }}'
                     index: 'l2tp.sessions.3'
@@ -825,7 +825,7 @@ modules:
                     warn_limit: 15
                     high_limit: 20
                 -
-                    oid: FIREBRICK-L2TP-MIB::fbL2tpGeneralSessions
+                    table: FIREBRICK-L2TP-MIB::fbL2tpGeneralSessions
                     value: FIREBRICK-L2TP-MIB::fbL2tpAuthPendingSessions
                     num_oid: '.1.3.6.1.4.1.24693.100.1701.0.2.4{{ $noindex }}'
                     index: 'l2tp.sessions.4'
@@ -834,7 +834,7 @@ modules:
                     warn_limit: 15
                     high_limit: 20
                 -
-                    oid: FIREBRICK-L2TP-MIB::fbL2tpGeneralSessions
+                    table: FIREBRICK-L2TP-MIB::fbL2tpGeneralSessions
                     value: FIREBRICK-L2TP-MIB::fbL2tpStartedSessions
                     num_oid: '.1.3.6.1.4.1.24693.100.1701.0.2.5{{ $noindex }}'
                     index: 'l2tp.sessions.5'
@@ -843,7 +843,7 @@ modules:
                     warn_limit: 15
                     high_limit: 20
                 -
-                    oid: FIREBRICK-L2TP-MIB::fbL2tpGeneralSessions
+                    table: FIREBRICK-L2TP-MIB::fbL2tpGeneralSessions
                     value: FIREBRICK-L2TP-MIB::fbL2tpLiveSessions
                     num_oid: '.1.3.6.1.4.1.24693.100.1701.0.2.6{{ $noindex }}'
                     index: 'l2tp.sessions.6'
@@ -852,7 +852,7 @@ modules:
                     warn_limit: 15
                     high_limit: 20
                 -
-                    oid: FIREBRICK-L2TP-MIB::fbL2tpGeneralSessions
+                    table: FIREBRICK-L2TP-MIB::fbL2tpGeneralSessions
                     value: FIREBRICK-L2TP-MIB::fbL2tpAcctPendingSessions
                     num_oid: '.1.3.6.1.4.1.24693.100.1701.0.2.7{{ $noindex }}'
                     index: 'l2tp.sessions.7'
@@ -861,7 +861,7 @@ modules:
                     warn_limit: 15
                     high_limit: 20
                 -
-                    oid: FIREBRICK-L2TP-MIB::fbL2tpGeneralSessions
+                    table: FIREBRICK-L2TP-MIB::fbL2tpGeneralSessions
                     value: FIREBRICK-L2TP-MIB::fbL2tpClosingSessions
                     num_oid: '.1.3.6.1.4.1.24693.100.1701.0.2.8{{ $noindex }}'
                     index: 'l2tp.sessions.8'
@@ -870,14 +870,14 @@ modules:
                     warn_limit: 15
                     high_limit: 20
                 -
-                    oid: FIREBRICK-L2TP-MIB::fbL2tpGeneralSessions
+                    table: FIREBRICK-L2TP-MIB::fbL2tpGeneralSessions
                     value: FIREBRICK-L2TP-MIB::fbL2tpClosedSessions
                     num_oid: '.1.3.6.1.4.1.24693.100.1701.0.2.9{{ $noindex }}'
                     index: 'l2tp.sessions.9'
                     descr: Closed Sessions
                     group: L2TP Sessions
                 -
-                    oid: FIREBRICK-L2TP-MIB::fbL2tpGeneralSessions
+                    table: FIREBRICK-L2TP-MIB::fbL2tpGeneralSessions
                     value: FIREBRICK-L2TP-MIB::fbL2tpSessionNegotiationSlotsFree
                     num_oid: '.1.3.6.1.4.1.24693.100.1701.0.2.10{{ $noindex }}'
                     index: 'l2tp.sessions.10'
@@ -886,7 +886,7 @@ modules:
                     low_limit: 10
                     low_warn_limit: 20
                 -
-                    oid: FIREBRICK-VOIP-MIB::fbSipActiveLegs
+                    table: FIREBRICK-VOIP-MIB::fbSipActiveLegs
                     num_oid: '.1.3.6.1.4.1.24693.100.5060.1.{{ $index }}'
                     index: '1'
                     descr: Total active call legs
@@ -896,7 +896,7 @@ modules:
                     warn_limit: 800
                     high_limit: 1000
                 -
-                    oid: FIREBRICK-VOIP-MIB::fbSipRadiusRegs
+                    table: FIREBRICK-VOIP-MIB::fbSipRadiusRegs
                     num_oid: '.1.3.6.1.4.1.24693.100.5060.2.{{ $index }}'
                     index: '2'
                     descr: RADIUS-based registrations
@@ -906,7 +906,7 @@ modules:
                     warn_limit: 800
                     high_limit: 1000
                 -
-                    oid: FIREBRICK-VOIP-MIB::fbSipCarrierTable
+                    table: FIREBRICK-VOIP-MIB::fbSipCarrierTable
                     value: FIREBRICK-VOIP-MIB::fbSipCarrierTotalLegs
                     num_oid: '.1.3.6.1.4.1.24693.100.5060.3.1.2.{{ $index }}'
                     index: 'carrierTotal{{ $index }}'
@@ -917,7 +917,7 @@ modules:
                     warn_limit: 800
                     high_limit: 1000
                 -
-                    oid: FIREBRICK-VOIP-MIB::fbSipCarrierTable
+                    table: FIREBRICK-VOIP-MIB::fbSipCarrierTable
                     value: FIREBRICK-VOIP-MIB::fbSipCarrierConnectedLegs
                     num_oid: '.1.3.6.1.4.1.24693.100.5060.3.1.3.{{ $index }}'
                     index: 'carrier{{ $index }}'

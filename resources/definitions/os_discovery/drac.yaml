@@ -14,7 +14,7 @@ modules:
         fanspeed:
             data:
                 -
-                    oid: IDRAC-MIB-SMIv2::coolingDeviceTable
+                    table: IDRAC-MIB-SMIv2::coolingDeviceTable
                     value: IDRAC-MIB-SMIv2::coolingDeviceReading
                     num_oid: '.1.3.6.1.4.1.674.10892.5.4.700.12.1.6.{{ $index }}'
                     descr: IDRAC-MIB-SMIv2::coolingDeviceLocationName
@@ -30,7 +30,7 @@ modules:
         state:
             data:
                 -
-                    oid: IDRAC-MIB-SMIv2::globalSystemStatus
+                    table: IDRAC-MIB-SMIv2::globalSystemStatus
                     value: IDRAC-MIB-SMIv2::globalSystemStatus
                     num_oid: '.1.3.6.1.4.1.674.10892.5.2.1.{{ $index }}'
                     state_name: drsGlobalSystemStatus
@@ -49,7 +49,7 @@ modules:
                         - { value: 5, descr: critical, generic: 2 }
                         - { value: 6, descr: nonRecoverable, generic: 2 }
                 -
-                    oid: DELL-RAC-MIB::drsGlobalSystemStatus
+                    table: DELL-RAC-MIB::drsGlobalSystemStatus
                     value: DELL-RAC-MIB::drsGlobalSystemStatus
                     num_oid: '.1.3.6.1.4.1.674.10892.2.2.1.{{ $index }}'
                     state_name: drsGlobalSystemStatus
@@ -66,7 +66,7 @@ modules:
                             value: [1, 2, 3, 4, 5, 6]
                     states: *drsGlobalStates
                 -
-                    oid: IDRAC-MIB::systemStateIDSDMCardUnitStatusCombined
+                    table: IDRAC-MIB::systemStateIDSDMCardUnitStatusCombined
                     value: IDRAC-MIB::systemStateIDSDMCardUnitStatusCombined
                     num_oid: '.1.3.6.1.4.1.674.10892.5.4.200.10.1.58.{{ $index }}'
                     state_name: systemStateIDSDMCardUnitStatusCombined
@@ -80,7 +80,7 @@ modules:
                         - { value: 5, descr: critical, generic: 2 }
                         - { value: 6, descr: nonRecoverable, generic: 2 }
                 -
-                    oid: IDRAC-MIB::systemStateIDSDMCardDeviceStatusCombined
+                    table: IDRAC-MIB::systemStateIDSDMCardDeviceStatusCombined
                     value: IDRAC-MIB::systemStateIDSDMCardDeviceStatusCombined
                     num_oid: '.1.3.6.1.4.1.674.10892.5.4.200.10.1.60.{{ $index }}'
                     state_name: systemStateIDSDMCardDeviceStatusCombined
@@ -94,7 +94,7 @@ modules:
                         - { value: 5, descr: critical, generic: 2 }
                         - { value: 6, descr: nonRecoverable, generic: 2 }
                 -
-                    oid: IDRAC-MIB::intrusionStatus
+                    table: IDRAC-MIB::intrusionStatus
                     value: IDRAC-MIB::intrusionStatus
                     num_oid: '.1.3.6.1.4.1.674.10892.5.4.300.70.1.5.{{ $index }}'
                     state_name: intrusionStatus
@@ -108,7 +108,7 @@ modules:
                         - { value: 5, descr: critical, generic: 2 }
                         - { value: 6, descr: nonRecoverable, generic: 2 }
                 -
-                    oid: IDRAC-MIB::intrusionReading
+                    table: IDRAC-MIB::intrusionReading
                     value: IDRAC-MIB::intrusionReading
                     num_oid: '.1.3.6.1.4.1.674.10892.5.4.300.70.1.6.{{ $index }}'
                     state_name: intrusionReading
@@ -120,7 +120,7 @@ modules:
                         - { value: 3, descr: chassisBreachedPrior, generic: 1 }
                         - { value: 4, descr: chassisBreachSensorFailure, generic: 1 }
                 -
-                    oid: DELL-RAC-MIB::drsIOMCurrStatus
+                    table: DELL-RAC-MIB::drsIOMCurrStatus
                     value: DELL-RAC-MIB::drsIOMCurrStatus
                     num_oid: '.1.3.6.1.4.1.674.10892.2.3.1.2.{{ $index }}'
                     descr: 'IOM'
@@ -134,7 +134,7 @@ modules:
                         - { value: 5, descr: critical, generic: 2 }
                         - { value: 6, descr: nonRecoverable, generic: 2 }
                 -
-                    oid: DELL-RAC-MIB::drsKVMCurrStatus
+                    table: DELL-RAC-MIB::drsKVMCurrStatus
                     value: DELL-RAC-MIB::drsKVMCurrStatus
                     num_oid: '.1.3.6.1.4.1.674.10892.2.3.1.3.{{ $index }}'
                     descr: 'KVM'
@@ -147,7 +147,7 @@ modules:
                         - { value: 5, descr: critical, generic: 2 }
                         - { value: 6, descr: nonRecoverable, generic: 2 }
                 -
-                    oid: DELL-RAC-MIB::drsRedCurrStatus
+                    table: DELL-RAC-MIB::drsRedCurrStatus
                     value: DELL-RAC-MIB::drsRedCurrStatus
                     num_oid: '.1.3.6.1.4.1.674.10892.2.3.1.4.{{ $index }}'
                     descr: 'Redundancy'
@@ -161,7 +161,7 @@ modules:
                         - { value: 5, descr: critical, generic: 2 }
                         - { value: 6, descr: nonRecoverable, generic: 2 }
                 -
-                    oid: DELL-RAC-MIB::drsPowerCurrStatus
+                    table: DELL-RAC-MIB::drsPowerCurrStatus
                     value: DELL-RAC-MIB::drsPowerCurrStatus
                     num_oid: '.1.3.6.1.4.1.674.10892.2.3.1.5.{{ $index }}'
                     descr: 'Power'
@@ -174,7 +174,7 @@ modules:
                         - { value: 5, descr: critical, generic: 2 }
                         - { value: 6, descr: nonRecoverable, generic: 2 }
                 -
-                    oid: DELL-RAC-MIB::drsFanCurrStatus
+                    table: DELL-RAC-MIB::drsFanCurrStatus
                     value: DELL-RAC-MIB::drsFanCurrStatus
                     num_oid: '.1.3.6.1.4.1.674.10892.2.3.1.6.{{ $index }}'
                     descr: 'FAN'
@@ -188,7 +188,7 @@ modules:
                         - { value: 5, descr: critical, generic: 2 }
                         - { value: 6, descr: nonRecoverable, generic: 2 }
                 -
-                    oid: DELL-RAC-MIB::drsBladeCurrStatus
+                    table: DELL-RAC-MIB::drsBladeCurrStatus
                     value: DELL-RAC-MIB::drsBladeCurrStatus
                     num_oid: '.1.3.6.1.4.1.674.10892.2.3.1.7.{{ $index }}'
                     descr: 'Blade'
@@ -201,7 +201,7 @@ modules:
                         - { value: 5, descr: critical, generic: 2 }
                         - { value: 6, descr: nonRecoverable, generic: 2 }
                 -
-                    oid: DELL-RAC-MIB::drsTempCurrStatus
+                    table: DELL-RAC-MIB::drsTempCurrStatus
                     value: DELL-RAC-MIB::drsTempCurrStatus
                     num_oid: '.1.3.6.1.4.1.674.10892.2.3.1.8.{{ $index }}'
                     descr: 'Temperature'
@@ -214,7 +214,7 @@ modules:
                         - { value: 5, descr: critical, generic: 2 }
                         - { value: 6, descr: nonRecoverable, generic: 2 }
                 -
-                    oid: DELL-RAC-MIB::drsCMCCurrStatus
+                    table: DELL-RAC-MIB::drsCMCCurrStatus
                     value: DELL-RAC-MIB::drsCMCCurrStatus
                     num_oid: '.1.3.6.1.4.1.674.10892.2.3.1.9.{{ $index }}'
                     descr: 'CMC'
@@ -227,7 +227,7 @@ modules:
                         - { value: 5, descr: critical, generic: 2 }
                         - { value: 6, descr: nonRecoverable, generic: 2 }
                 -
-                    oid: DELL-RAC-MIB::physicalDiskTable
+                    table: DELL-RAC-MIB::physicalDiskTable
                     value: DELL-RAC-MIB::physicalDiskState
                     num_oid: '.1.3.6.1.4.1.674.10892.2.6.1.20.130.4.1.4.{{ $index }}'
                     descr: '{{ DELL-RAC-MIB::physicalDiskName }}'
@@ -246,7 +246,7 @@ modules:
                         - { value: 9, descr: removed, generic: 2 }
                         - { value: 10, descr: readonly, generic: 0 }
                 -
-                    oid: IDRAC-MIB-SMIv2::physicalDiskTable
+                    table: IDRAC-MIB-SMIv2::physicalDiskTable
                     value: IDRAC-MIB-SMIv2::physicalDiskState
                     num_oid: '.1.3.6.1.4.1.674.10892.5.5.1.20.130.4.1.4.{{ $index }}'
                     descr: '{{ IDRAC-MIB-SMIv2::physicalDiskName }}'
@@ -265,7 +265,7 @@ modules:
                         - { value: 9, descr: removed, generic: 2 }
                         - { value: 10, descr: readonly, generic: 0 }
                 -
-                    oid: IDRAC-MIB-SMIv2::virtualDiskTable
+                    table: IDRAC-MIB-SMIv2::virtualDiskTable
                     value: IDRAC-MIB-SMIv2::virtualDiskState
                     num_oid: '.1.3.6.1.4.1.674.10892.5.5.1.20.140.1.1.4.{{ $index }}'
                     descr: '{{ IDRAC-MIB-SMIv2::virtualDiskName }}'
@@ -278,7 +278,7 @@ modules:
                         - { value: 3, descr: failed, generic: 2 }
                         - { value: 4, descr: degraded, generic: 1 }
                 -
-                    oid: DELL-RAC-MIB::controllerTable
+                    table: DELL-RAC-MIB::controllerTable
                     value: DELL-RAC-MIB::controllerComponentStatus
                     num_oid: '.1.3.6.1.4.1.674.10892.2.6.1.20.130.1.1.38.{{ $index }}'
                     descr: '{{ DELL-RAC-MIB::controllerName }} {{ DELL-RAC-MIB::controllerDisplayName }}'
@@ -293,7 +293,7 @@ modules:
                         - { value: 5, descr: critical, generic: 2 }
                         - { value: 6, descr: nonrecoverable, generic: 2}
                 -
-                    oid: IDRAC-MIB-SMIv2::controllerTable
+                    table: IDRAC-MIB-SMIv2::controllerTable
                     value: IDRAC-MIB-SMIv2::controllerComponentStatus
                     num_oid: '.1.3.6.1.4.1.674.10892.5.5.1.20.130.1.1.38.{{ $index }}'
                     descr: '{{ IDRAC-MIB-SMIv2::controllerName }} {{ IDRAC-MIB-SMIv2::controllerDisplayName }}'
@@ -308,7 +308,7 @@ modules:
                         - { value: 5, descr: critical, generic: 2 }
                         - { value: 6, descr: nonRecoverable, generic: 2}
                 -
-                    oid: IDRAC-MIB-SMIv2::processorDeviceStatusTable
+                    table: IDRAC-MIB-SMIv2::processorDeviceStatusTable
                     value: IDRAC-MIB-SMIv2::processorDeviceStatusStatus
                     num_oid: '.1.3.6.1.4.1.674.10892.5.4.1100.32.1.5.{{ $index }}'
                     descr: '{{ IDRAC-MIB-SMIv2::processorDeviceStatusLocationName }}'
@@ -322,7 +322,7 @@ modules:
                         - { value: 5, descr: critical, generic: 2 }
                         - { value: 6, descr: nonRecoverable, generic: 2}
                 -
-                    oid: IDRAC-MIB-SMIv2::processorDeviceTable
+                    table: IDRAC-MIB-SMIv2::processorDeviceTable
                     value: IDRAC-MIB-SMIv2::processorDeviceStatus
                     num_oid: '.1.3.6.1.4.1.674.10892.5.4.1100.30.1.5.{{ $index }}'
                     descr: '{{ IDRAC-MIB-SMIv2::processorDeviceBrandName }}'
@@ -336,7 +336,7 @@ modules:
                         - { value: 5, descr: critical, generic: 2 }
                         - { value: 6, descr: nonRecoverable, generic: 2}
                 -
-                    oid: IDRAC-MIB-SMIv2::memoryDeviceTable
+                    table: IDRAC-MIB-SMIv2::memoryDeviceTable
                     value: IDRAC-MIB-SMIv2::memoryDeviceStatus
                     num_oid: '.1.3.6.1.4.1.674.10892.5.4.1100.50.1.5.{{ $index }}'
                     descr: '{{ IDRAC-MIB-SMIv2::memoryDeviceLocationName }}'
@@ -351,7 +351,7 @@ modules:
                         - { value: 5, descr: critical, generic: 2 }
                         - { value: 6, descr: nonRecoverable, generic: 2}
                 -
-                    oid: IDRAC-MIB-SMIv2::powerSupplyTable
+                    table: IDRAC-MIB-SMIv2::powerSupplyTable
                     value: IDRAC-MIB-SMIv2::powerSupplyStatus
                     num_oid: '.1.3.6.1.4.1.674.10892.5.4.600.12.1.5.{{ $index }}'
                     descr: '{{ IDRAC-MIB-SMIv2::powerSupplyLocationName }}'
@@ -365,7 +365,7 @@ modules:
                         - { value: 5, descr: critical, generic: 2 }
                         - { value: 6, descr: nonRecoverable, generic: 2}
                 -
-                    oid: IDRAC-MIB-SMIv2::voltageProbeTable
+                    table: IDRAC-MIB-SMIv2::voltageProbeTable
                     value: IDRAC-MIB-SMIv2::voltageProbeStatus
                     num_oid: '.1.3.6.1.4.1.674.10892.5.4.600.20.1.5.{{ $index }}'
                     descr: '{{ IDRAC-MIB-SMIv2::voltageProbeLocationName }}'
@@ -383,7 +383,7 @@ modules:
                         - { value: 9, descr: nonRecoverableLower, generic: 2 }
                         - { value: 10, descr: failed, generic: 2 }
                 -
-                    oid: IDRAC-MIB-SMIv2::amperageProbeTable
+                    table: IDRAC-MIB-SMIv2::amperageProbeTable
                     value: IDRAC-MIB-SMIv2::amperageProbeStatus
                     num_oid: '.1.3.6.1.4.1.674.10892.5.4.600.30.1.5.{{ $index }}'
                     descr: '{{ IDRAC-MIB-SMIv2::amperageProbeLocationName }}'
@@ -401,7 +401,7 @@ modules:
                         - { value: 9, descr: nonRecoverableLower, generic: 2 }
                         - { value: 10, descr: failed, generic: 2 }
                 -
-                    oid: IDRAC-MIB-SMIv2::systemBatteryTable
+                    table: IDRAC-MIB-SMIv2::systemBatteryTable
                     value: IDRAC-MIB-SMIv2::systemBatteryStatus
                     num_oid: '.1.3.6.1.4.1.674.10892.5.4.600.50.1.5.{{ $index }}'
                     descr: '{{ IDRAC-MIB-SMIv2::systemBatteryLocationName }}'
@@ -419,7 +419,7 @@ modules:
                         - { value: 9, descr: nonRecoverableLower, generic: 2 }
                         - { value: 10, descr: failed, generic: 2 }
                 -
-                    oid: DELL-RAC-MIB::drsCMCServerTable
+                    table: DELL-RAC-MIB::drsCMCServerTable
                     value: DELL-RAC-MIB::drsServerMonitoringCapable
                     num_oid: '.1.3.6.1.4.1.674.10892.2.5.1.1.2.{{ $index }}'
                     descr: 'Slot {{ DELL-RAC-MIB::drsServerSlotNumber }} {{ DELL-RAC-MIB::drsServerModel }}'
@@ -438,25 +438,25 @@ modules:
         temperature:
             data:
                 -
-                    oid: DELL-RAC-MIB::drsChassisFrontPanelAmbientTemperature
+                    table: DELL-RAC-MIB::drsChassisFrontPanelAmbientTemperature
                     value: DELL-RAC-MIB::drsChassisFrontPanelAmbientTemperature
                     num_oid: '.1.3.6.1.4.1.674.10892.2.3.1.10.{{ $index }}'
                     index: 'drsChassisFrontPanelAmbientTemperature.{{ $index }}'
                     descr: 'Chassis Front Panel Temperature'
                 -
-                    oid: DELL-RAC-MIB::drsCMCAmbientTemperature
+                    table: DELL-RAC-MIB::drsCMCAmbientTemperature
                     value: DELL-RAC-MIB::drsCMCAmbientTemperature
                     num_oid: '.1.3.6.1.4.1.674.10892.2.3.1.11.{{ $index }}'
                     index: 'drsCMCAmbientTemperature.{{ $index }}'
                     descr: 'CMC Ambient Temperature'
                 -
-                    oid: DELL-RAC-MIB::drsCMCProcessorTemperature
+                    table: DELL-RAC-MIB::drsCMCProcessorTemperature
                     value: DELL-RAC-MIB::drsCMCProcessorTemperature
                     num_oid: '.1.3.6.1.4.1.674.10892.2.3.1.12.{{ $index }}'
                     index: 'drsCMCProcessorTemperature.{{ $index }}'
                     descr: 'CMC Processor Temperature'
                 -
-                    oid: IDRAC-MIB::temperatureProbeTable
+                    table: IDRAC-MIB::temperatureProbeTable
                     value: IDRAC-MIB::temperatureProbeReading
                     num_oid: '.1.3.6.1.4.1.674.10892.5.4.700.20.1.6.{{ $index }}'
                     index: '{{ $index }}'
@@ -469,12 +469,12 @@ modules:
         voltage:
             data:
                 -
-                    oid: DELL-RAC-MIB::drsCMCPSUTable
+                    table: DELL-RAC-MIB::drsCMCPSUTable
                     value: DELL-RAC-MIB::drsPSUVoltsReading
                     num_oid: '.1.3.6.1.4.1.674.10892.2.4.2.1.5.{{ $index }}'
                     descr: 'Chassis {{ DELL-RAC-MIB::drsPSUChassisIndex }} PS-{{ DELL-RAC-MIB::drsPSUIndex }}'
                 -
-                    oid: IDRAC-MIB::powerSupplyTable
+                    table: IDRAC-MIB::powerSupplyTable
                     value: IDRAC-MIB::powerSupplyCurrentInputVoltage
                     num_oid: '.1.3.6.1.4.1.674.10892.5.4.600.12.1.16.{{ $index }}'
                     index: 'powerSupplyCurrentInputVoltage.{{ $index }}'
@@ -483,17 +483,17 @@ modules:
         current:
             data:
                 -
-                    oid: DELL-RAC-MIB::drsCMCPowerTable
+                    table: DELL-RAC-MIB::drsCMCPowerTable
                     value: DELL-RAC-MIB::drsAmpsReading
                     num_oid: '.1.3.6.1.4.1.674.10892.2.4.1.1.14.{{ $index }}'
                     descr: 'Chassis {{ DELL-RAC-MIB::drsChassisIndex }}'
                 -
-                    oid: DELL-RAC-MIB::drsCMCPSUTable
+                    table: DELL-RAC-MIB::drsCMCPSUTable
                     value: DELL-RAC-MIB::drsPSUAmpsReading
                     num_oid: '.1.3.6.1.4.1.674.10892.2.4.2.1.6.{{ $index }}'
                     descr: 'Chassis {{ DELL-RAC-MIB::drsPSUChassisIndex }} PS-{{ DELL-RAC-MIB::drsPSUIndex }}'
                 -
-                    oid: IDRAC-MIB::amperageProbeTable
+                    table: IDRAC-MIB::amperageProbeTable
                     value: IDRAC-MIB::amperageProbeReading
                     divisor: 10
                     num_oid: '.1.3.6.1.4.1.674.10892.5.4.600.30.1.6.{{ $index }}'
@@ -506,43 +506,43 @@ modules:
         power:
             data:
                 -
-                    oid: DELL-RAC-MIB::drsCMCPowerTable
+                    table: DELL-RAC-MIB::drsCMCPowerTable
                     value: DELL-RAC-MIB::drsWattsReading
                     num_oid: '.1.3.6.1.4.1.674.10892.2.4.1.1.13.{{ $index }}'
                     index: 'drsWattsReading.{{ $index }}'
                     descr: 'Chassis {{ DELL-RAC-MIB::drsChassisIndex }}'
                 -
-                    oid: DELL-RAC-MIB::drsCMCPowerTable
+                    table: DELL-RAC-MIB::drsCMCPowerTable
                     value: DELL-RAC-MIB::drsWattsPeakUsage
                     num_oid: '.1.3.6.1.4.1.674.10892.2.4.1.1.8.{{ $index }}'
                     index: 'drsWattsPeakUsage.{{ $index }}'
                     descr: 'Chassis {{ DELL-RAC-MIB::drsChassisIndex }} Peak Usage'
                 -
-                    oid: DELL-RAC-MIB::drsCMCPowerTable
+                    table: DELL-RAC-MIB::drsCMCPowerTable
                     value: DELL-RAC-MIB::drsPotentialPower
                     num_oid: '.1.3.6.1.4.1.674.10892.2.4.1.1.2.{{ $index }}'
                     index: 'drsPotentialPower.{{ $index }}'
                     descr: 'Chassis {{ DELL-RAC-MIB::drsChassisIndex }} Potential Power'
                 -
-                    oid: DELL-RAC-MIB::drsCMCPowerTable
+                    table: DELL-RAC-MIB::drsCMCPowerTable
                     value: DELL-RAC-MIB::drsIdlePower
                     num_oid: '.1.3.6.1.4.1.674.10892.2.4.1.1.3.{{ $index }}'
                     index: 'drsIdlePower.{{ $index }}'
                     descr: 'Chassis {{ DELL-RAC-MIB::drsChassisIndex }} Idle Power'
                 -
-                    oid: DELL-RAC-MIB::drsCMCPowerTable
+                    table: DELL-RAC-MIB::drsCMCPowerTable
                     value: DELL-RAC-MIB::drsMaxPowerSpecification
                     num_oid: '.1.3.6.1.4.1.674.10892.2.4.1.1.4.{{ $index }}'
                     index: 'drsMaxPowerSpecification.{{ $index }}'
                     descr: 'Chassis {{ DELL-RAC-MIB::drsChassisIndex }} Max Power'
                 -
-                    oid: DELL-RAC-MIB::drsCMCPowerTable
+                    table: DELL-RAC-MIB::drsCMCPowerTable
                     value: DELL-RAC-MIB::drsPowerSurplus
                     num_oid: '.1.3.6.1.4.1.674.10892.2.4.1.1.5.{{ $index }}'
                     index: 'drsPowerSurplus.{{ $index }}'
                     descr: 'Chassis {{ DELL-RAC-MIB::drsChassisIndex }} Surplus Power'
                 -
-                    oid: IDRAC-MIB::amperageProbeTable
+                    table: IDRAC-MIB::amperageProbeTable
                     value: IDRAC-MIB::amperageProbeReading
                     num_oid: '.1.3.6.1.4.1.674.10892.5.4.600.30.1.6.{{ $index }}'
                     descr: '{{ IDRAC-MIB::amperageProbeLocationName }}'
@@ -554,14 +554,14 @@ modules:
         percent:
             data:
                 -
-                    oid: IDRAC-MIB-SMIv2::physicalDiskTable
+                    table: IDRAC-MIB-SMIv2::physicalDiskTable
                     value: IDRAC-MIB-SMIv2::physicalDiskProgress
                     num_oid: '.1.3.6.1.4.1.674.10892.5.5.1.20.130.4.1.51.{{ $index }}'
                     descr: '{{ IDRAC-MIB-SMIv2::physicalDiskName }} Operation Progress'
                     index: 'physicalDiskProgress.{{ $index }}'
                     group: 'Storage'
                 -
-                    oid: IDRAC-MIB-SMIv2::physicalDiskTable
+                    table: IDRAC-MIB-SMIv2::physicalDiskTable
                     value: IDRAC-MIB-SMIv2::physicalDiskRemainingRatedWriteEndurance
                     num_oid: '.1.3.6.1.4.1.674.10892.5.5.1.20.130.4.1.49.{{ $index }}'
                     descr: '{{ IDRAC-MIB-SMIv2::physicalDiskName }} Remaining Rated Write Endurance'

@@ -3,43 +3,43 @@ modules:
         count:
             data:
                 -
-                    oid: DELL-STORAGE-SC-MIB::scDiskFolderTable
+                    table: DELL-STORAGE-SC-MIB::scDiskFolderTable
                     value: DELL-STORAGE-SC-MIB::scDiskFolderCapcty2
                     num_oid: .1.3.6.1.4.1.674.11000.2000.500.1.2.25.1.9.{{ $index }}
                     descr: 'Disk Folder: {{ DELL-STORAGE-SC-MIB::scDiskFolderName }} ({{ DELL-STORAGE-SC-MIB::scDiskFolderCapcty2 }}GB)'
                     index: scDiskFolderCapcty2.{{ $index }}
                 -
-                    oid: DELL-STORAGE-SC-MIB::scServerTable
+                    table: DELL-STORAGE-SC-MIB::scServerTable
                     value: DELL-STORAGE-SC-MIB::scServerPathCount
                     num_oid: .1.3.6.1.4.1.674.11000.2000.500.1.2.27.1.6.{{ $index }}
                     descr: 'Path Count: {{ DELL-STORAGE-SC-MIB::scServerName }}'
                     index: scServerPathCount.{{ $index }}
                 -
-                    oid: DELL-STORAGE-SC-MIB::scObjCntTable
+                    table: DELL-STORAGE-SC-MIB::scObjCntTable
                     value: DELL-STORAGE-SC-MIB::scObjCntDevsInUse
                     num_oid: .1.3.6.1.4.1.674.11000.2000.500.1.2.31.1.3.{{ $index }}
                     descr: 'Usage: Devices'
                     index: scObjCntDevsInUse.{{ $index }}
                 -
-                    oid: DELL-STORAGE-SC-MIB::scObjCntTable
+                    table: DELL-STORAGE-SC-MIB::scObjCntTable
                     value: DELL-STORAGE-SC-MIB::scObjCntReplays
                     num_oid: .1.3.6.1.4.1.674.11000.2000.500.1.2.31.1.4.{{ $index }}
                     descr: 'Usage: Replays'
                     index: scObjCntReplays.{{ $index }}
                 -
-                    oid: DELL-STORAGE-SC-MIB::scObjCntTable
+                    table: DELL-STORAGE-SC-MIB::scObjCntTable
                     value: DELL-STORAGE-SC-MIB::scObjCntDisks
                     num_oid: .1.3.6.1.4.1.674.11000.2000.500.1.2.31.1.5.{{ $index }}
                     descr: 'Usage: Disks'
                     index: scObjCntDisks.{{ $index }}
                 -
-                    oid: DELL-STORAGE-SC-MIB::scObjCntTable
+                    table: DELL-STORAGE-SC-MIB::scObjCntTable
                     value: DELL-STORAGE-SC-MIB::scObjCntServers
                     num_oid: .1.3.6.1.4.1.674.11000.2000.500.1.2.31.1.6.{{ $index }}
                     descr: 'Usage: Servers'
                     index: scObjCntServers.{{ $index }}
                 -
-                    oid: DELL-STORAGE-SC-MIB::scObjCntTable
+                    table: DELL-STORAGE-SC-MIB::scObjCntTable
                     value: DELL-STORAGE-SC-MIB::scObjCntVolumes
                     num_oid: .1.3.6.1.4.1.674.11000.2000.500.1.2.31.1.7.{{ $index }}
                     descr: 'Usage: Volumes'
@@ -47,7 +47,7 @@ modules:
         fanspeed:
             data:
                 -
-                    oid: DELL-STORAGE-SC-MIB::scCtlrFanTable
+                    table: DELL-STORAGE-SC-MIB::scCtlrFanTable
                     value: DELL-STORAGE-SC-MIB::scCtlrFanCurrentRpm
                     num_oid: .1.3.6.1.4.1.674.11000.2000.500.1.2.16.1.5.{{ $index }}
                     descr: '{{ DELL-STORAGE-SC-MIB::scCtlrFanName }}'
@@ -59,7 +59,7 @@ modules:
         state:
             data:
                 -
-                    oid: DELL-STORAGE-SC-MIB::productIDGlobalStatus
+                    table: DELL-STORAGE-SC-MIB::productIDGlobalStatus
                     value: DELL-STORAGE-SC-MIB::productIDGlobalStatus
                     num_oid: '.1.3.6.1.4.1.674.11000.2000.500.1.2.6.{{ $index }}'
                     descr: 'Global Status'
@@ -72,7 +72,7 @@ modules:
                         - { value: 5, descr: critical, generic: 2 }
                         - { value: 6, descr: recoverable, generic: 1 }
                 -
-                    oid: DELL-STORAGE-SC-MIB::scDiskTable
+                    table: DELL-STORAGE-SC-MIB::scDiskTable
                     value: DELL-STORAGE-SC-MIB::scDiskStatus
                     num_oid: .1.3.6.1.4.1.674.11000.2000.500.1.2.14.1.3.{{ $index }}
                     descr: 'Disk: {{ DELL-STORAGE-SC-MIB::scDiskNamePosition }} ({{ DELL-STORAGE-SC-MIB::scDiskSize }}GB)'
@@ -83,7 +83,7 @@ modules:
                         - { value: 2, descr: down, generic: 2 }
                         - { value: 3, descr: degraded, generic: 1 }
                 -
-                    oid: DELL-STORAGE-SC-MIB::scDiskTable
+                    table: DELL-STORAGE-SC-MIB::scDiskTable
                     value: DELL-STORAGE-SC-MIB::scDiskHealthy
                     num_oid: .1.3.6.1.4.1.674.11000.2000.500.1.2.14.1.5.{{ $index }}
                     descr: 'Disk Health: {{ DELL-STORAGE-SC-MIB::scDiskNamePosition }} ({{ DELL-STORAGE-SC-MIB::scDiskSize }}GB)'
@@ -93,7 +93,7 @@ modules:
                         - { value: 1, descr: healthy, generic: 0 }
                         - { value: 2, descr: notHealthy, generic: 1 }
                 -
-                    oid: DELL-STORAGE-SC-MIB::scEnclTable
+                    table: DELL-STORAGE-SC-MIB::scEnclTable
                     value: DELL-STORAGE-SC-MIB::scEnclStatus
                     num_oid: .1.3.6.1.4.1.674.11000.2000.500.1.2.15.1.3.{{ $index }}
                     descr: 'Enclosure: {{ DELL-STORAGE-SC-MIB::scEnclNbr }} ({{ DELL-STORAGE-SC-MIB::scEnclType }}/{{ DELL-STORAGE-SC-MIB::scEnclModel }})'
@@ -104,7 +104,7 @@ modules:
                         - { value: 2, descr: down, generic: 2 }
                         - { value: 3, descr: degraded, generic: 1 }
                 -
-                    oid: DELL-STORAGE-SC-MIB::scCtlrPowerTable
+                    table: DELL-STORAGE-SC-MIB::scCtlrPowerTable
                     value: DELL-STORAGE-SC-MIB::scCtlrPowerStatus
                     num_oid: .1.3.6.1.4.1.674.11000.2000.500.1.2.17.1.3.{{ $index }}
                     descr: '{{ DELL-STORAGE-SC-MIB::scCtlrPowerName }}'
@@ -115,7 +115,7 @@ modules:
                         - { value: 2, descr: down, generic: 2 }
                         - { value: 3, descr: degraded, generic: 1 }
                 -
-                    oid: DELL-STORAGE-SC-MIB::scEnclFanTable
+                    table: DELL-STORAGE-SC-MIB::scEnclFanTable
                     value: DELL-STORAGE-SC-MIB::scEnclFanStatus
                     num_oid: .1.3.6.1.4.1.674.11000.2000.500.1.2.20.1.3.{{ $index }}
                     descr: 'Fan: {{ DELL-STORAGE-SC-MIB::scEnclFanLocation }}'
@@ -126,7 +126,7 @@ modules:
                         - { value: 2, descr: down, generic: 2 }
                         - { value: 3, descr: degraded, generic: 1 }
                 -
-                    oid: DELL-STORAGE-SC-MIB::scEnclPowerTable
+                    table: DELL-STORAGE-SC-MIB::scEnclPowerTable
                     value: DELL-STORAGE-SC-MIB::scEnclPowerStatus
                     num_oid: .1.3.6.1.4.1.674.11000.2000.500.1.2.21.1.3.{{ $index }}
                     descr: 'PSU: {{ DELL-STORAGE-SC-MIB::scEnclPowerPosition }}'
@@ -137,7 +137,7 @@ modules:
                         - { value: 2, descr: down, generic: 2 }
                         - { value: 3, descr: degraded, generic: 1 }
                 -
-                    oid: DELL-STORAGE-SC-MIB::scEnclIoModTable
+                    table: DELL-STORAGE-SC-MIB::scEnclIoModTable
                     value: DELL-STORAGE-SC-MIB::scEnclIoModStatus
                     num_oid: .1.3.6.1.4.1.674.11000.2000.500.1.2.22.1.3.{{ $index }}
                     descr: 'IO Module: {{ DELL-STORAGE-SC-MIB::scEnclIoModPosition }}'
@@ -148,7 +148,7 @@ modules:
                         - { value: 2, descr: down, generic: 2 }
                         - { value: 3, descr: degraded, generic: 1 }
                 -
-                    oid: DELL-STORAGE-SC-MIB::scEnclTempTable
+                    table: DELL-STORAGE-SC-MIB::scEnclTempTable
                     value: DELL-STORAGE-SC-MIB::scEnclTempStatus
                     num_oid: .1.3.6.1.4.1.674.11000.2000.500.1.2.23.1.3.{{ $index }}
                     descr: 'Temp: {{ DELL-STORAGE-SC-MIB::scEnclTempLocation }}'
@@ -159,7 +159,7 @@ modules:
                         - { value: 2, descr: down, generic: 2 }
                         - { value: 3, descr: degraded, generic: 1 }
                 -
-                    oid: DELL-STORAGE-SC-MIB::scEnclAlarmTable
+                    table: DELL-STORAGE-SC-MIB::scEnclAlarmTable
                     value: DELL-STORAGE-SC-MIB::scEnclAlarmStatus
                     num_oid: .1.3.6.1.4.1.674.11000.2000.500.1.2.24.1.3.{{ $index }}
                     descr: 'Alarm: {{ DELL-STORAGE-SC-MIB::scEnclAlarmName }}'
@@ -170,7 +170,7 @@ modules:
                         - { value: 2, descr: down, generic: 2 }
                         - { value: 3, descr: degraded, generic: 1 }
                 -
-                    oid: DELL-STORAGE-SC-MIB::scDiskFolderTable
+                    table: DELL-STORAGE-SC-MIB::scDiskFolderTable
                     value: DELL-STORAGE-SC-MIB::scDiskFolderStatus
                     num_oid: .1.3.6.1.4.1.674.11000.2000.500.1.2.25.1.3.{{ $index }}
                     descr: 'Disk Folder: {{ DELL-STORAGE-SC-MIB::scDiskFolderName }}'
@@ -181,7 +181,7 @@ modules:
                         - { value: 2, descr: down, generic: 2 }
                         - { value: 3, descr: degraded, generic: 1 }
                 -
-                    oid: DELL-STORAGE-SC-MIB::scVolumeTable
+                    table: DELL-STORAGE-SC-MIB::scVolumeTable
                     value: DELL-STORAGE-SC-MIB::scVolumeStatus
                     num_oid: .1.3.6.1.4.1.674.11000.2000.500.1.2.26.1.3.{{ $index }}
                     descr: 'Volume: {{ DELL-STORAGE-SC-MIB::scVolumeName }}'
@@ -192,7 +192,7 @@ modules:
                         - { value: 2, descr: down, generic: 2 }
                         - { value: 3, descr: degraded, generic: 1 }
                 -
-                    oid: DELL-STORAGE-SC-MIB::scServerTable
+                    table: DELL-STORAGE-SC-MIB::scServerTable
                     value: DELL-STORAGE-SC-MIB::scServerStatus
                     num_oid: .1.3.6.1.4.1.674.11000.2000.500.1.2.27.1.3.{{ $index }}
                     descr: 'Server: {{ DELL-STORAGE-SC-MIB::scServerName }}'
@@ -203,7 +203,7 @@ modules:
                         - { value: 2, descr: down, generic: 2 }
                         - { value: 3, descr: degraded, generic: 1 }
                 -
-                    oid: DELL-STORAGE-SC-MIB::scServerTable
+                    table: DELL-STORAGE-SC-MIB::scServerTable
                     value: DELL-STORAGE-SC-MIB::scServerCnctvy
                     num_oid: .1.3.6.1.4.1.674.11000.2000.500.1.2.27.1.5.{{ $index }}
                     descr: 'Connectivity: {{ DELL-STORAGE-SC-MIB::scServerName }}'
@@ -214,7 +214,7 @@ modules:
                         - { value: 2, descr: down, generic: 2 }
                         - { value: 3, descr: partial, generic: 1 }
                 -
-                    oid: DELL-STORAGE-SC-MIB::scCacheTable
+                    table: DELL-STORAGE-SC-MIB::scCacheTable
                     value: DELL-STORAGE-SC-MIB::scCacheStatus
                     num_oid: .1.3.6.1.4.1.674.11000.2000.500.1.2.28.1.3.{{ $index }}
                     descr: 'Battery: {{ DELL-STORAGE-SC-MIB::scCacheName }}'
@@ -228,7 +228,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: DELL-STORAGE-SC-MIB::scCtlrTempTable
+                    table: DELL-STORAGE-SC-MIB::scCtlrTempTable
                     value: DELL-STORAGE-SC-MIB::scCtlrTempCurrentC
                     num_oid: .1.3.6.1.4.1.674.11000.2000.500.1.2.19.1.5.{{ $index }}
                     descr: '{{ DELL-STORAGE-SC-MIB::scCtlrTempName }}'
@@ -238,7 +238,7 @@ modules:
                     warn_limit: DELL-STORAGE-SC-MIB::scCtlrTempWarnUprC
                     high_limit: DELL-STORAGE-SC-MIB::scCtlrTempCritUprC
                 -
-                    oid: DELL-STORAGE-SC-MIB::scEnclTempTable
+                    table: DELL-STORAGE-SC-MIB::scEnclTempTable
                     value: DELL-STORAGE-SC-MIB::scEnclTempCurrentC
                     num_oid: .1.3.6.1.4.1.674.11000.2000.500.1.2.23.1.5.{{ $index }}
                     descr: '{{ DELL-STORAGE-SC-MIB::scEnclTempLocation }}'
@@ -246,7 +246,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: DELL-STORAGE-SC-MIB::scCtlrVoltageTable
+                    table: DELL-STORAGE-SC-MIB::scCtlrVoltageTable
                     value: DELL-STORAGE-SC-MIB::scCtlrVoltageCurrentV
                     num_oid: .1.3.6.1.4.1.674.11000.2000.500.1.2.18.1.{{ $index }}
                     descr: '{{ DELL-STORAGE-SC-MIB::scCtlrVoltageName }}'

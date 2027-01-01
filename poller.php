@@ -30,11 +30,6 @@ $options = getopt('h:rfpdvm:q');
 
 c_echo('%RWarning: poller.php is deprecated!%n Use %9lnms device:poll%n instead.' . PHP_EOL . PHP_EOL);
 
-$scheduler = \App\Facades\LibrenmsConfig::get('schedule_type.poller');
-if ($scheduler != 'legacy' && $scheduler != 'cron') {
-    exit(0); // message above is sufficient
-}
-
 if (empty($options['h'])) {
     echo "-h <device id> | <device hostname wildcard>  Poll single device\n";
     echo "-h odd             Poll odd numbered devices\n";

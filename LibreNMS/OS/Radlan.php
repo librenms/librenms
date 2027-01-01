@@ -27,13 +27,14 @@
 namespace LibreNMS\OS;
 
 use App\Models\Device;
+use SnmpQuery;
 
 class Radlan extends \LibreNMS\OS
 {
     public function discoverOS(Device $device): void
     {
-        $device->hardware = snmp_getnext($this->getDeviceArray(), 'entPhysicalDescr.64', '-OsvQU', 'ENTITY-MIB');
+        $device->hardware = SnmpQuery::next('ENTITY-MIB::entPhysicalDescr.64')->value();
         $device->version = snmp_get($this->getDeviceArray(), 'rndBrgVersion.0', '-OsvQU', 'RADLAN-MIB');
-        $device->serial = snmp_getnext($this->getDeviceArray(), 'entPhysicalSerialNum.64', '-OsvQU', 'ENTITY-MIB') ?: null;
+        $device->serial = SnmpQuery::next('ENTITY-MIB::entPhysicalSerialNum.64')->value() ?: null;
     }
 }
