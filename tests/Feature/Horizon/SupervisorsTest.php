@@ -6,6 +6,7 @@ namespace LibreNMS\Tests\Feature\Horizon;
 
 use App\Facades\LibrenmsConfig;
 use App\Horizon\Supervisors;
+use App\Models\Config;
 use App\Models\PollerCluster;
 use App\Queue\WorkerNode;
 use Illuminate\Console\Events\CommandStarting;
@@ -22,6 +23,13 @@ use Symfony\Component\Console\Output\NullOutput;
 final class SupervisorsTest extends TestCase
 {
     use RefreshDatabase;
+
+    protected function tearDown(): void
+    {
+        LibrenmsConfig::invalidateCache(); // the cached settings are shared with other tests
+
+        parent::tearDown();
+    }
 
     public function testSupervisorsForNodeSettings(): void
     {
@@ -84,6 +92,22 @@ final class SupervisorsTest extends TestCase
         $supervisors->looped($master); // within the heartbeat interval, nothing to do
     }
 
+    public function testChangedGlobalSettingsStopHorizon(): void
+    {
+        $node = PollerCluster::factory()->worker()->create(['poller_groups' => '1', 'poller_workers' => null]);
+        config(['librenms.node_id' => $node->node_id]);
+        $supervisors = new Supervisors;
+        $supervisors->start();
+
+        // saved by another process, for example the web interface
+        Config::create(['config_name' => 'service_poller_workers', 'config_value' => 7]);
+        LibrenmsConfig::invalidateCache();
+        $master = Mockery::mock(MasterSupervisor::class);
+        $master->shouldReceive('terminate')->once();
+
+        $supervisors->looped($master);
+    }
+
     public function testUnchangedSettingsKeepHorizonRunning(): void
     {
         $node = PollerCluster::factory()->worker()->create(['poller_groups' => '1']);
@@ -100,7 +124,7 @@ final class SupervisorsTest extends TestCase
     {
         $this->freezeSecond();
         config(['librenms.node_id' => 'worker-node-test']);
-        LibrenmsConfig::set('distributed_poller_name', 'poller1.example.com');
+        LibrenmsConfig::persist('distributed_poller_name', 'poller1.example.com');
         $supervisors = new Supervisors;
         $supervisors->start();
         $master = Mockery::mock(MasterSupervisor::class);
