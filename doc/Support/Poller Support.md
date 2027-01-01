@@ -180,6 +180,8 @@ ports that the configuration options ignore.
 
 `mtu`: tests that packets of `mtu_options.bytes` reach the device.
 
+`loadbalancers`: status and traffic metrics for discovered load balancer objects.
+
 ## Running
 
 These are examples of the poller in your install directory.

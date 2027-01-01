@@ -44,6 +44,29 @@ final class LoadBalancerTabTest extends TestCase
             ->assertSee($tabLink, false);
     }
 
+    public function testTabWorksForAnyOsWithLoadBalancerRows(): void
+    {
+        $device = Device::factory()->create(['os' => 'generic']);
+        $vs = $this->createLoadbalancer($device, LoadBalancerType::VirtualServer, 'generic-vs', [
+            'address' => '192.0.2.50',
+            'port' => 443,
+        ]);
+
+        $this->actingAs($this->admin())
+            ->get(route('device.notes', ['device' => $device]))
+            ->assertOk()
+            ->assertSee('href="' . route('device.loadbalancer', ['device' => $device]) . '"', false);
+
+        $this->actingAs($this->admin())
+            ->get(route('device.loadbalancer', ['device' => $device]))
+            ->assertOk()
+            ->assertSee('Virtual Servers (1)')
+            ->assertSee('generic-vs')
+            ->assertSee('192.0.2.50:443')
+            ->assertSee('type=virtual-servers&amp;id=' . $vs->id, false)
+            ->assertSee('type=device_loadbalancer_conns', false);
+    }
+
     public function testF5VirtualServersListLinksDefaultPool(): void
     {
         $device = Device::factory()->create(['os' => 'f5']);
@@ -181,13 +204,19 @@ final class LoadBalancerTabTest extends TestCase
             'status_message' => 'Out of Service',
             'extra' => ['protocol' => 'http'],
         ]);
+        $this->createNetscalerVserver($device, 'ipv6-vs', [
+            'address' => '2001:db8::1',
+            'port' => 443,
+            'extra' => ['protocol' => 'ssl'],
+        ]);
 
         $response = $this->actingAs($this->admin())
             ->get(route('device.loadbalancer', ['device' => $device, 'graph' => 'loadbalancer_conns']))
             ->assertOk()
-            ->assertSee('Virtual Servers (1)')
+            ->assertSee('Virtual Servers (2)')
             ->assertSee('web &lt;vs&gt;', false)
             ->assertSee('192.0.2.10:80')
+            ->assertSee('[2001:db8::1]:443')
             ->assertSee('http')
             ->assertSee('type=loadbalancer_conns&legend=yes')
             ->assertSee('type=device_loadbalancer_bits', false)

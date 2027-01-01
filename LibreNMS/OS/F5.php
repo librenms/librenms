@@ -26,16 +26,17 @@
 
 namespace LibreNMS\OS;
 
+use App\Data\TimeSeries\MetricCollector;
 use App\Models\Loadbalancer;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use LibreNMS\Enum\LoadBalancerStatus;
 use LibreNMS\Enum\LoadBalancerType;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
-use LibreNMS\Interfaces\Data\WriteInterface;
 use LibreNMS\Interfaces\Discovery\LoadBalancerDiscovery;
 use LibreNMS\Interfaces\Polling\LoadBalancerPolling;
 use LibreNMS\Interfaces\Polling\OSPolling;
+use LibreNMS\Modules\Loadbalancers;
 use LibreNMS\OS;
 use LibreNMS\Ports\IfMibParser;
 use LibreNMS\RRD\RrdDefinition;
@@ -75,7 +76,7 @@ class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPol
             ->values();
     }
 
-    public function pollLoadBalancers(Collection $loadbalancers, WriteInterface $datastore): void
+    public function pollLoadBalancers(Collection $loadbalancers, MetricCollector $metrics): void
     {
         $byType = $loadbalancers->groupBy(fn (Loadbalancer $lb): string => $lb->type->value);
 
@@ -83,22 +84,22 @@ class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPol
             $this->pollCertificates($byType->get(LoadBalancerType::Certificate->value));
         }
         if ($byType->has(LoadBalancerType::BandwidthController->value)) {
-            $this->pollBandwidthControllers($byType->get(LoadBalancerType::BandwidthController->value), $datastore);
+            $this->pollBandwidthControllers($byType->get(LoadBalancerType::BandwidthController->value), $metrics);
         }
         if ($byType->has(LoadBalancerType::VirtualServer->value)) {
-            $this->pollVirtualServers($byType->get(LoadBalancerType::VirtualServer->value), $datastore);
+            $this->pollVirtualServers($byType->get(LoadBalancerType::VirtualServer->value), $metrics);
         }
         if ($byType->has(LoadBalancerType::Pool->value)) {
-            $this->pollPools($byType->get(LoadBalancerType::Pool->value), $datastore);
+            $this->pollPools($byType->get(LoadBalancerType::Pool->value), $metrics);
         }
         if ($byType->has(LoadBalancerType::PoolMember->value)) {
-            $this->pollPoolMembers($byType->get(LoadBalancerType::PoolMember->value), $datastore);
+            $this->pollPoolMembers($byType->get(LoadBalancerType::PoolMember->value), $metrics);
         }
         if ($byType->has(LoadBalancerType::WideIp->value)) {
-            $this->pollGtmWideIps($byType->get(LoadBalancerType::WideIp->value), $datastore);
+            $this->pollGtmWideIps($byType->get(LoadBalancerType::WideIp->value), $metrics);
         }
         if ($byType->has(LoadBalancerType::GslbPool->value)) {
-            $this->pollGtmPools($byType->get(LoadBalancerType::GslbPool->value), $datastore);
+            $this->pollGtmPools($byType->get(LoadBalancerType::GslbPool->value), $metrics);
         }
     }
 
@@ -212,19 +213,16 @@ class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPol
 
             $expiresAt = (int) $row['F5-BIGIP-SYSTEM-MIB::sysCertificateFileObjectExpirationDate'];
             $daysLeft = $this->certificateDaysLeft($expiresAt);
-            [$status, $message] = $this->certificateStatus($daysLeft);
 
-            $discovered[] = new Loadbalancer([
+            $discovered[] = Loadbalancers::make([
                 'type' => LoadBalancerType::Certificate,
                 'lb_index' => (string) $name,
                 'name' => (string) $name,
-                'status' => $status,
-                'status_message' => $message,
                 'extra' => [
                     'expires_at' => $expiresAt,
                     'days_left' => $daysLeft,
                 ],
-            ]);
+            ], $this->certificateStatus($daysLeft));
         }
 
         return $discovered;
@@ -259,20 +257,17 @@ class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPol
             }
 
             $state = (string) ($row['F5-BIGIP-LOCAL-MIB::ltmVsStatusAvailState'] ?? '');
-            [$status, $message] = $this->availabilityStatus($state, (string) ($row['F5-BIGIP-LOCAL-MIB::ltmVsStatusDetailReason'] ?? ''));
             $pool = (string) ($row['F5-BIGIP-LOCAL-MIB::ltmVirtualServDefaultPool'] ?? '');
             $port = $row['F5-BIGIP-LOCAL-MIB::ltmVirtualServPort'] ?? null;
 
-            $discovered[] = new Loadbalancer([
+            $discovered[] = Loadbalancers::make([
                 'type' => LoadBalancerType::VirtualServer,
                 'lb_index' => (string) $index,
                 'name' => (string) $row['F5-BIGIP-LOCAL-MIB::ltmVirtualServName'],
-                'status' => $status,
-                'status_message' => $message,
                 'address' => $this->parseIp($row['F5-BIGIP-LOCAL-MIB::ltmVirtualServAddr'] ?? null),
                 'port' => $port !== null && $port !== '' ? (int) $port : null,
                 'pool' => $pool !== '' ? $pool : null,
-            ]);
+            ], $this->availabilityStatus($state, (string) ($row['F5-BIGIP-LOCAL-MIB::ltmVsStatusDetailReason'] ?? '')));
         }
 
         return $discovered;
@@ -337,7 +332,6 @@ class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPol
             $minUp = (int) ($row['F5-BIGIP-LOCAL-MIB::ltmPoolMinUpMembers'] ?? 0);
             $currentUp = (int) ($row['F5-BIGIP-LOCAL-MIB::ltmPoolActiveMemberCnt'] ?? 0);
             $minUpAction = (int) ($row['F5-BIGIP-LOCAL-MIB::ltmPoolMinUpMemberAction'] ?? 0);
-            [$status, $message] = $this->poolStatus($currentUp, $minUp, $minUpAction);
 
             $extra = [
                 'monitor' => (string) ($row['F5-BIGIP-LOCAL-MIB::ltmPoolMonitorRule'] ?? ''),
@@ -348,14 +342,12 @@ class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPol
                 'lb_mode' => (int) ($row['F5-BIGIP-LOCAL-MIB::ltmPoolLbMode'] ?? 0),
             ];
 
-            $discovered[] = new Loadbalancer([
+            $discovered[] = Loadbalancers::make([
                 'type' => LoadBalancerType::Pool,
                 'lb_index' => (string) $index,
                 'name' => (string) $row['F5-BIGIP-LOCAL-MIB::ltmPoolName'],
-                'status' => $status,
-                'status_message' => $message,
                 'extra' => $extra,
-            ]);
+            ], $this->poolStatus($currentUp, $minUp, $minUpAction));
         }
 
         $members = SnmpQuery::numericIndex()
@@ -385,15 +377,12 @@ class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPol
                 $nodeName = (string) ($row['F5-BIGIP-LOCAL-MIB::ltmPoolMemberNodeName'] ?? '');
                 $state = (int) ($row['F5-BIGIP-LOCAL-MIB::ltmPoolMbrStatusAvailState'] ?? 0);
                 $available = (int) ($row['F5-BIGIP-LOCAL-MIB::ltmPoolMbrStatusEnabledState'] ?? 0);
-                [$status, $message] = $this->poolMemberStatus($available, $state, (string) ($row['F5-BIGIP-LOCAL-MIB::ltmPoolMbrStatusDetailReason'] ?? ''));
                 $port = $row['F5-BIGIP-LOCAL-MIB::ltmPoolMemberPort'] ?? null;
 
-                $discovered[] = new Loadbalancer([
+                $discovered[] = Loadbalancers::make([
                     'type' => LoadBalancerType::PoolMember,
                     'lb_index' => (string) $index,
                     'name' => $nodeName !== '' ? $nodeName : $poolName,
-                    'status' => $status,
-                    'status_message' => $message,
                     'address' => $this->parseIp($row['F5-BIGIP-LOCAL-MIB::ltmPoolMemberAddr'] ?? null),
                     'port' => $port !== null && $port !== '' ? (int) $port : null,
                     'pool' => $poolName,
@@ -402,7 +391,7 @@ class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPol
                         'weight' => (int) ($row['F5-BIGIP-LOCAL-MIB::ltmPoolMemberWeight'] ?? 0),
                         'priority' => (int) ($row['F5-BIGIP-LOCAL-MIB::ltmPoolMemberPriority'] ?? 0),
                     ],
-                ]);
+                ], $this->poolMemberStatus($available, $state, (string) ($row['F5-BIGIP-LOCAL-MIB::ltmPoolMbrStatusDetailReason'] ?? '')));
             }
         }
 
@@ -437,15 +426,12 @@ class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPol
             }
 
             $state = (string) ($row['F5-BIGIP-GLOBAL-MIB::gtmWideipStatusAvailState'] ?? '');
-            [$status, $message] = $this->availabilityStatus($state, (string) ($row['F5-BIGIP-GLOBAL-MIB::gtmWideipStatusDetailReason'] ?? ''));
 
-            $discovered[] = new Loadbalancer([
+            $discovered[] = Loadbalancers::make([
                 'type' => LoadBalancerType::WideIp,
                 'lb_index' => (string) $index,
                 'name' => (string) $row['F5-BIGIP-GLOBAL-MIB::gtmWideipStatusName'],
-                'status' => $status,
-                'status_message' => $message,
-            ]);
+            ], $this->availabilityStatus($state, (string) ($row['F5-BIGIP-GLOBAL-MIB::gtmWideipStatusDetailReason'] ?? '')));
         }
 
         $gtmPools = SnmpQuery::numericIndex()
@@ -486,10 +472,8 @@ class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPol
 
             $expiresAt = (int) $raw;
             $daysLeft = $this->certificateDaysLeft($expiresAt);
-            [$status, $message] = $this->certificateStatus($daysLeft);
 
-            $item->status = $status;
-            $item->status_message = $message;
+            Loadbalancers::applyStatus($item, $this->certificateStatus($daysLeft));
             $item->extra = [
                 'expires_at' => $expiresAt,
                 'days_left' => $daysLeft,
@@ -499,8 +483,9 @@ class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPol
 
     /**
      * @param  Collection<int, Loadbalancer>  $items
+     * @param  MetricCollector<Loadbalancer>  $metrics
      */
-    private function pollBandwidthControllers(Collection $items, WriteInterface $datastore): void
+    private function pollBandwidthControllers(Collection $items, MetricCollector $metrics): void
     {
         $rows = SnmpQuery::numericIndex()->walk([
             'F5-BIGIP-LOCAL-MIB::ltmBwcPolicyStatPacketsIn',
@@ -509,19 +494,13 @@ class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPol
             'F5-BIGIP-LOCAL-MIB::ltmBwcPolicyStatBytesPassed',
         ])->throwIfConnectionError()->valuesByIndex();
 
-        $rrdDef = RrdDefinition::make()
-            ->addDataset('pktsin', 'COUNTER', 0)
-            ->addDataset('bytesin', 'COUNTER', 0)
-            ->addDataset('bytesdropped', 'COUNTER', 0)
-            ->addDataset('bytespassed', 'COUNTER', 0);
-
         foreach ($items as $item) {
             $row = $rows[$item->lb_index] ?? null;
             if ($row === null) {
                 continue;
             }
 
-            $this->writeMetric($datastore, $item, $rrdDef, [
+            $metrics->record($item, 'loadbalancer', [
                 'pktsin' => $row['F5-BIGIP-LOCAL-MIB::ltmBwcPolicyStatPacketsIn'] ?? null,
                 'bytesin' => $row['F5-BIGIP-LOCAL-MIB::ltmBwcPolicyStatBytesIn'] ?? null,
                 'bytesdropped' => $row['F5-BIGIP-LOCAL-MIB::ltmBwcPolicyStatBytesDropped'] ?? null,
@@ -532,8 +511,9 @@ class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPol
 
     /**
      * @param  Collection<int, Loadbalancer>  $items
+     * @param  MetricCollector<Loadbalancer>  $metrics
      */
-    private function pollVirtualServers(Collection $items, WriteInterface $datastore): void
+    private function pollVirtualServers(Collection $items, MetricCollector $metrics): void
     {
         $rows = SnmpQuery::numericIndex()->walk([
             'F5-BIGIP-LOCAL-MIB::ltmVirtualServStatClientPktsIn',
@@ -546,14 +526,6 @@ class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPol
             'F5-BIGIP-LOCAL-MIB::ltmVsStatusDetailReason',
         ])->throwIfConnectionError()->valuesByIndex();
 
-        $rrdDef = RrdDefinition::make()
-            ->addDataset('pktsin', 'COUNTER', 0)
-            ->addDataset('pktsout', 'COUNTER', 0)
-            ->addDataset('bytesin', 'COUNTER', 0)
-            ->addDataset('bytesout', 'COUNTER', 0)
-            ->addDataset('totconns', 'COUNTER', 0)
-            ->addDataset('curconns', 'GAUGE', 0);
-
         foreach ($items as $item) {
             $row = $rows[$item->lb_index] ?? null;
             if ($row === null) {
@@ -561,15 +533,13 @@ class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPol
             }
 
             if (isset($row['F5-BIGIP-LOCAL-MIB::ltmVsStatusAvailState'])) {
-                [$status, $message] = $this->availabilityStatus(
+                Loadbalancers::applyStatus($item, $this->availabilityStatus(
                     (string) $row['F5-BIGIP-LOCAL-MIB::ltmVsStatusAvailState'],
                     (string) ($row['F5-BIGIP-LOCAL-MIB::ltmVsStatusDetailReason'] ?? ''),
-                );
-                $item->status = $status;
-                $item->status_message = $message;
+                ));
             }
 
-            $this->writeMetric($datastore, $item, $rrdDef, [
+            $metrics->record($item, 'loadbalancer', [
                 'pktsin' => $row['F5-BIGIP-LOCAL-MIB::ltmVirtualServStatClientPktsIn'] ?? null,
                 'pktsout' => $row['F5-BIGIP-LOCAL-MIB::ltmVirtualServStatClientPktsOut'] ?? null,
                 'bytesin' => $row['F5-BIGIP-LOCAL-MIB::ltmVirtualServStatClientBytesIn'] ?? null,
@@ -582,8 +552,9 @@ class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPol
 
     /**
      * @param  Collection<int, Loadbalancer>  $items
+     * @param  MetricCollector<Loadbalancer>  $metrics
      */
-    private function pollPools(Collection $items, WriteInterface $datastore): void
+    private function pollPools(Collection $items, MetricCollector $metrics): void
     {
         $rows = SnmpQuery::numericIndex()->walk([
             'F5-BIGIP-LOCAL-MIB::ltmPoolMinUpMembers',
@@ -591,10 +562,6 @@ class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPol
             'F5-BIGIP-LOCAL-MIB::ltmPoolMinUpMemberAction',
             'F5-BIGIP-LOCAL-MIB::ltmPoolActiveMemberCnt',
         ])->throwIfConnectionError()->valuesByIndex();
-
-        $rrdDef = RrdDefinition::make()
-            ->addDataset('minup', 'GAUGE', 0)
-            ->addDataset('currup', 'GAUGE', 0);
 
         foreach ($items as $item) {
             $row = $rows[$item->lb_index] ?? null;
@@ -622,12 +589,10 @@ class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPol
             $item->extra = $extra;
 
             if ($minUp !== null && $currentUp !== null) {
-                [$status, $message] = $this->poolStatus((int) $currentUp, (int) $minUp, (int) ($minUpAction ?? 0));
-                $item->status = $status;
-                $item->status_message = $message;
+                Loadbalancers::applyStatus($item, $this->poolStatus((int) $currentUp, (int) $minUp, (int) ($minUpAction ?? 0)));
             }
 
-            $this->writeMetric($datastore, $item, $rrdDef, [
+            $metrics->record($item, 'loadbalancer', [
                 'minup' => $minUp,
                 'currup' => $currentUp,
             ]);
@@ -636,8 +601,9 @@ class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPol
 
     /**
      * @param  Collection<int, Loadbalancer>  $items
+     * @param  MetricCollector<Loadbalancer>  $metrics
      */
-    private function pollPoolMembers(Collection $items, WriteInterface $datastore): void
+    private function pollPoolMembers(Collection $items, MetricCollector $metrics): void
     {
         $rows = SnmpQuery::numericIndex()->walk([
             'F5-BIGIP-LOCAL-MIB::ltmPoolMemberStatServerPktsIn',
@@ -651,14 +617,6 @@ class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPol
             'F5-BIGIP-LOCAL-MIB::ltmPoolMbrStatusDetailReason',
         ])->throwIfConnectionError()->valuesByIndex();
 
-        $rrdDef = RrdDefinition::make()
-            ->addDataset('pktsin', 'COUNTER', 0)
-            ->addDataset('pktsout', 'COUNTER', 0)
-            ->addDataset('bytesin', 'COUNTER', 0)
-            ->addDataset('bytesout', 'COUNTER', 0)
-            ->addDataset('totconns', 'COUNTER', 0)
-            ->addDataset('curconns', 'GAUGE', 0);
-
         foreach ($items as $item) {
             $row = $rows[$item->lb_index] ?? null;
             if ($row === null) {
@@ -666,16 +624,14 @@ class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPol
             }
 
             if (isset($row['F5-BIGIP-LOCAL-MIB::ltmPoolMbrStatusAvailState'], $row['F5-BIGIP-LOCAL-MIB::ltmPoolMbrStatusEnabledState'])) {
-                [$status, $message] = $this->poolMemberStatus(
+                Loadbalancers::applyStatus($item, $this->poolMemberStatus(
                     (int) $row['F5-BIGIP-LOCAL-MIB::ltmPoolMbrStatusEnabledState'],
                     (int) $row['F5-BIGIP-LOCAL-MIB::ltmPoolMbrStatusAvailState'],
                     (string) ($row['F5-BIGIP-LOCAL-MIB::ltmPoolMbrStatusDetailReason'] ?? ''),
-                );
-                $item->status = $status;
-                $item->status_message = $message;
+                ));
             }
 
-            $this->writeMetric($datastore, $item, $rrdDef, [
+            $metrics->record($item, 'loadbalancer', [
                 'pktsin' => $row['F5-BIGIP-LOCAL-MIB::ltmPoolMemberStatServerPktsIn'] ?? null,
                 'pktsout' => $row['F5-BIGIP-LOCAL-MIB::ltmPoolMemberStatServerPktsOut'] ?? null,
                 'bytesin' => $row['F5-BIGIP-LOCAL-MIB::ltmPoolMemberStatServerBytesIn'] ?? null,
@@ -688,8 +644,9 @@ class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPol
 
     /**
      * @param  Collection<int, Loadbalancer>  $items
+     * @param  MetricCollector<Loadbalancer>  $metrics
      */
-    private function pollGtmWideIps(Collection $items, WriteInterface $datastore): void
+    private function pollGtmWideIps(Collection $items, MetricCollector $metrics): void
     {
         $rows = SnmpQuery::numericIndex()->walk([
             'F5-BIGIP-GLOBAL-MIB::gtmWideipStatRequests',
@@ -699,11 +656,6 @@ class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPol
             'F5-BIGIP-GLOBAL-MIB::gtmWideipStatusDetailReason',
         ])->throwIfConnectionError()->valuesByIndex();
 
-        $rrdDef = RrdDefinition::make()
-            ->addDataset('requests', 'COUNTER', 0)
-            ->addDataset('resolved', 'COUNTER', 0)
-            ->addDataset('dropped', 'COUNTER', 0);
-
         foreach ($items as $item) {
             $row = $rows[$item->lb_index] ?? null;
             if ($row === null) {
@@ -711,15 +663,13 @@ class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPol
             }
 
             if (isset($row['F5-BIGIP-GLOBAL-MIB::gtmWideipStatusAvailState'])) {
-                [$status, $message] = $this->availabilityStatus(
+                Loadbalancers::applyStatus($item, $this->availabilityStatus(
                     (string) $row['F5-BIGIP-GLOBAL-MIB::gtmWideipStatusAvailState'],
                     (string) ($row['F5-BIGIP-GLOBAL-MIB::gtmWideipStatusDetailReason'] ?? ''),
-                );
-                $item->status = $status;
-                $item->status_message = $message;
+                ));
             }
 
-            $this->writeMetric($datastore, $item, $rrdDef, [
+            $metrics->record($item, 'loadbalancer', [
                 'requests' => $row['F5-BIGIP-GLOBAL-MIB::gtmWideipStatRequests'] ?? null,
                 'resolved' => $row['F5-BIGIP-GLOBAL-MIB::gtmWideipStatResolutions'] ?? null,
                 'dropped' => $row['F5-BIGIP-GLOBAL-MIB::gtmWideipStatDropped'] ?? null,
@@ -729,17 +679,14 @@ class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPol
 
     /**
      * @param  Collection<int, Loadbalancer>  $items
+     * @param  MetricCollector<Loadbalancer>  $metrics
      */
-    private function pollGtmPools(Collection $items, WriteInterface $datastore): void
+    private function pollGtmPools(Collection $items, MetricCollector $metrics): void
     {
         $rows = SnmpQuery::numericIndex()->walk([
             'F5-BIGIP-GLOBAL-MIB::gtmPoolStatPreferred',
             'F5-BIGIP-GLOBAL-MIB::gtmPoolStatDropped',
         ])->throwIfConnectionError()->valuesByIndex();
-
-        $rrdDef = RrdDefinition::make()
-            ->addDataset('resolved', 'COUNTER', 0)
-            ->addDataset('dropped', 'COUNTER', 0);
 
         foreach ($items as $item) {
             $row = $rows[$item->lb_index] ?? null;
@@ -747,28 +694,11 @@ class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPol
                 continue;
             }
 
-            $this->writeMetric($datastore, $item, $rrdDef, [
+            $metrics->record($item, 'loadbalancer', [
                 'resolved' => $row['F5-BIGIP-GLOBAL-MIB::gtmPoolStatPreferred'] ?? null,
                 'dropped' => $row['F5-BIGIP-GLOBAL-MIB::gtmPoolStatDropped'] ?? null,
             ]);
         }
-    }
-
-    /**
-     * @param  array<string, scalar|null>  $fields
-     */
-    private function writeMetric(
-        WriteInterface $datastore,
-        Loadbalancer $item,
-        RrdDefinition $rrdDef,
-        array $fields,
-    ): void {
-        $metric = $item->metricIdentity('loadbalancer');
-
-        $datastore->write($metric->measurement, $fields, $metric->tags, [
-            'metric' => $metric,
-            'rrd_def' => $rrdDef,
-        ]);
     }
 
     private function certificateDaysLeft(int $expirationTimestamp): int

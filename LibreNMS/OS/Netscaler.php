@@ -26,6 +26,7 @@
 
 namespace LibreNMS\OS;
 
+use App\Data\TimeSeries\MetricCollector;
 use App\Models\Loadbalancer;
 use App\Models\Sensor;
 use Illuminate\Support\Collection;
@@ -35,10 +36,10 @@ use LibreNMS\Enum\LoadBalancerStatus;
 use LibreNMS\Enum\LoadBalancerType;
 use LibreNMS\Enum\SensorType;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
-use LibreNMS\Interfaces\Data\WriteInterface;
 use LibreNMS\Interfaces\Discovery\LoadBalancerDiscovery;
 use LibreNMS\Interfaces\Polling\LoadBalancerPolling;
 use LibreNMS\Interfaces\Polling\OSPolling;
+use LibreNMS\Modules\Loadbalancers;
 use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\Util\IP;
 use LibreNMS\Util\Oid;
@@ -137,7 +138,7 @@ class Netscaler extends \LibreNMS\OS implements LoadBalancerDiscovery, LoadBalan
             $row = $rows[$index] ?? [];
             $port = isset($row['NS-ROOT-MIB::vsvrPort']) ? (int) $row['NS-ROOT-MIB::vsvrPort'] : 0;
             $protocol = $this->parseProtocol($row['NS-ROOT-MIB::vsvrType'] ?? null);
-            $attributes = [
+            $discovered->push(Loadbalancers::make([
                 'type' => LoadBalancerType::VirtualServer,
                 'lb_index' => (string) $index,
                 'name' => $name,
@@ -147,20 +148,13 @@ class Netscaler extends \LibreNMS\OS implements LoadBalancerDiscovery, LoadBalan
                 ),
                 'port' => $port > 0 ? $port : null,
                 'extra' => $protocol !== null ? ['protocol' => $protocol] : null,
-            ];
-
-            $status = $this->vserverStatus($row['NS-ROOT-MIB::vsvrState'] ?? null);
-            if ($status !== null) {
-                [$attributes['status'], $attributes['status_message']] = $status;
-            }
-
-            $discovered->push(new Loadbalancer($attributes));
+            ], $this->vserverStatus($row['NS-ROOT-MIB::vsvrState'] ?? null)));
         }
 
         return $discovered;
     }
 
-    public function pollLoadBalancers(Collection $loadbalancers, WriteInterface $datastore): void
+    public function pollLoadBalancers(Collection $loadbalancers, MetricCollector $metrics): void
     {
         $vservers = $loadbalancers->filter(fn (Loadbalancer $lb): bool => $lb->type === LoadBalancerType::VirtualServer);
         if ($vservers->isEmpty()) {
@@ -177,36 +171,21 @@ class Netscaler extends \LibreNMS\OS implements LoadBalancerDiscovery, LoadBalan
             'NS-ROOT-MIB::vsvrTotalResponseBytes',
         ])->throwIfConnectionError()->valuesByIndex();
 
-        $rrdDef = RrdDefinition::make()
-            ->addDataset('pktsin', 'COUNTER', 0)
-            ->addDataset('pktsout', 'COUNTER', 0)
-            ->addDataset('bytesin', 'COUNTER', 0)
-            ->addDataset('bytesout', 'COUNTER', 0)
-            ->addDataset('totconns', 'COUNTER', 0)
-            ->addDataset('curconns', 'GAUGE', 0);
-
         foreach ($vservers as $item) {
             $row = $rows[$item->lb_index] ?? null;
             if ($row === null) {
                 continue;
             }
 
-            $status = $this->vserverStatus($row['NS-ROOT-MIB::vsvrState'] ?? null);
-            if ($status !== null) {
-                [$item->status, $item->status_message] = $status;
-            }
+            Loadbalancers::applyStatus($item, $this->vserverStatus($row['NS-ROOT-MIB::vsvrState'] ?? null));
 
-            $metric = $item->metricIdentity('loadbalancer');
-            $datastore->write($metric->measurement, [
+            $metrics->record($item, 'loadbalancer', [
                 'pktsin' => $row['NS-ROOT-MIB::vsvrTotalPktsRecvd'] ?? null,
                 'pktsout' => $row['NS-ROOT-MIB::vsvrTotalPktsSent'] ?? null,
                 'bytesin' => $row['NS-ROOT-MIB::vsvrTotalRequestBytes'] ?? null,
                 'bytesout' => $row['NS-ROOT-MIB::vsvrTotalResponseBytes'] ?? null,
                 'totconns' => $row['NS-ROOT-MIB::vsvrTotalClients'] ?? null,
                 'curconns' => $row['NS-ROOT-MIB::vsvrCurClntConnections'] ?? null,
-            ], $metric->tags, [
-                'metric' => $metric,
-                'rrd_def' => $rrdDef,
             ]);
         }
     }
