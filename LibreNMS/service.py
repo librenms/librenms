@@ -221,7 +221,8 @@ class ServiceConfig(DBConfig):
         self.redis_user = os.getenv(
             "REDIS_USERNAME", config.get("redis_user", ServiceConfig.redis_user)
         )
-        self.redis_pass = os.getenv(
+        file = os.getenv("REDIS_PASSWORD_FILE", None)
+        self.redis_pass = ServiceConfig.read_secret_file(file) if file is not None else os.getenv(
             "REDIS_PASSWORD", config.get("redis_pass", ServiceConfig.redis_pass)
         )
         self.redis_port = int(
@@ -240,7 +241,8 @@ class ServiceConfig(DBConfig):
             "REDIS_SENTINEL_USERNAME",
             config.get("redis_sentinel_user", ServiceConfig.redis_sentinel_user),
         )
-        self.redis_sentinel_pass = os.getenv(
+        file = os.getenv("REDIS_SENTINEL_PASSWORD_FILE", None)
+        self.redis_sentinel_pass = ServiceConfig.read_secret_file(file) if file is not None else os.getenv(
             "REDIS_SENTINEL_PASSWORD",
             config.get("redis_sentinel_pass", ServiceConfig.redis_sentinel_pass),
         )
@@ -265,7 +267,8 @@ class ServiceConfig(DBConfig):
         self.db_name = os.getenv(
             "DB_DATABASE", config.get("db_name", ServiceConfig.db_name)
         )
-        self.db_pass = os.getenv(
+        file = os.getenv("DB_PASSWORD_FILE", None)
+        self.db_pass = ServiceConfig.read_secret_file(file) if file is not None else os.getenv(
             "DB_PASSWORD", config.get("db_pass", ServiceConfig.db_pass)
         )
         self.db_port = int(
@@ -384,6 +387,18 @@ class ServiceConfig(DBConfig):
         logger.error("Could not parse group string, defaulting to 0")
         return [0]
 
+    @staticmethod
+    def read_secret_file(path):
+        """
+        Read a secret from a file, stripping whitespace and newlines.
+        Returns None if the file does not exist or cannot be read.
+        """
+        try:
+            with open(path, "r") as f:
+                return f.read().strip()
+        except OSError:
+            logger.warning(f"Could not read secret file {path}")
+            return None
 
 class Service:
     config = ServiceConfig()
