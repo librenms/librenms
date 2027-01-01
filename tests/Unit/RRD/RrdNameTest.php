@@ -70,10 +70,10 @@ final class RrdNameTest extends TestCase
             touch("$rrd_dir/example/port-1_extra.rrd");
 
             $files = RrdLocalFilesystem::getRrdFiles('example', '../file');
-            $this->assertSame(['example/.._file.rrd'], array_map(fn (RrdPath $path) => $path->relativePath(), $files));
+            $this->assertSame(['example/.._file.rrd'], array_map(fn (RrdPath $path): string => $path->relativePath(), $files));
 
             $files = RrdLocalFilesystem::getRrdFiles('example', ['port', '1/extra']);
-            $this->assertSame(['example/port-1_extra.rrd'], array_map(fn (RrdPath $path) => $path->relativePath(), $files));
+            $this->assertSame(['example/port-1_extra.rrd'], array_map(fn (RrdPath $path): string => $path->relativePath(), $files));
         } finally {
             File::deleteDirectory($rrd_dir);
         }
