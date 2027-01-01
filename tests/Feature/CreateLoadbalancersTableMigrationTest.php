@@ -96,8 +96,7 @@ final class CreateLoadbalancersTableMigrationTest extends TestCase
 
         $member = Loadbalancer::where('device_id', $device->device_id)->where('type', LoadBalancerType::PoolMember)->sole();
         $this->assertSame($longUid, $member->lb_index);
-        $this->assertSame(255, mb_strlen($member->name));
-        $this->assertTrue(mb_check_encoding($member->name, 'UTF-8'));
+        $this->assertSame($utf8NodeName, $member->name);
         $this->assertSame($errorMsg, $member->status_message);
         $this->assertSame('/Common/pool-web', $member->pool);
         $this->assertSame(443, $member->port);

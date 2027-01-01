@@ -48,12 +48,12 @@ return new class extends Migration
             $table->foreign('device_id')->references('device_id')->on('devices')->cascadeOnDelete();
             $table->string('type', 32);
             $table->text('lb_index');
-            $table->string('name');
+            $table->text('name');
             $table->string('status', 32)->default('unknown');
             $table->text('status_message')->nullable();
             $table->string('address', 64)->nullable();
             $table->unsignedInteger('port')->nullable();
-            $table->string('pool')->nullable();
+            $table->text('pool')->nullable();
             $table->text('extra')->nullable();
 
             $table->index(['device_id', 'type']);
@@ -208,12 +208,12 @@ return new class extends Migration
             'device_id' => $component->device_id,
             'type' => $type,
             'lb_index' => $uid,
-            'name' => mb_substr($name, 0, 255),
+            'name' => $name,
             'status' => $status,
             'status_message' => $error,
             'address' => $address !== null ? mb_substr($address, 0, 64) : null,
             'port' => $port,
-            'pool' => $pool !== null ? mb_substr($pool, 0, 255) : null,
+            'pool' => $pool,
             'extra' => $extra !== [] ? json_encode($extra) : null,
         ];
     }

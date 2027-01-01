@@ -1086,12 +1086,12 @@ loadbalancers:
     - { Field: device_id, Type: 'int unsigned', 'Null': false, Extra: '' }
     - { Field: type, Type: varchar(32), 'Null': false, Extra: '' }
     - { Field: lb_index, Type: text, 'Null': false, Extra: '' }
-    - { Field: name, Type: varchar(255), 'Null': false, Extra: '' }
+    - { Field: name, Type: text, 'Null': false, Extra: '' }
     - { Field: status, Type: varchar(32), 'Null': false, Extra: '', Default: unknown }
     - { Field: status_message, Type: text, 'Null': true, Extra: '' }
     - { Field: address, Type: varchar(64), 'Null': true, Extra: '' }
     - { Field: port, Type: 'int unsigned', 'Null': true, Extra: '' }
-    - { Field: pool, Type: varchar(255), 'Null': true, Extra: '' }
+    - { Field: pool, Type: text, 'Null': true, Extra: '' }
     - { Field: extra, Type: text, 'Null': true, Extra: '' }
   Indexes:
     PRIMARY: { Name: PRIMARY, Columns: [id], Unique: true, Type: BTREE }
