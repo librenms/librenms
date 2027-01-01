@@ -69,12 +69,24 @@ if (! function_exists('maybe_read_from_file')) {
     /**
      * Reads a value from a file when $filePath is specified, or returns $defaultValue.
      *
-     * @param  string  $filePath  The path to the file containing the value.
-     * @param  string  $defaultValue  The value to use when $filePath was not specified.
+     * The expectation is that either $filePath must contain a valid value or $defaultValue,
+     * never both. Therefore, when $filePath is provided, and a file cannot be read
+     * at the specified path, an error is logged and an empty string is returned.
+     *
+     * @param  string|bool|null  $filePath  The path to the file containing the value, or an empty string to use $defaultValue.
+     * @param  string  $defaultValue  The value to use when $filePath was not specified, or an empty string otherwise.
      * @return string The value read from the file or the default value.
      */
-    function maybe_read_from_file(string $filePath, string $defaultValue): string
+    function maybe_read_from_file(string|bool|null $filePath, string $defaultValue): string
     {
+        // When the $filePath argument is supplied with env(), it may return null or boolean
+        // when strict_types=1 is declared. Treat this as a file error.
+        if (is_null($filePath) || true === $filePath || false === $filePath) {
+            error_log("Unexpected non-string value for \$filePath: $filePath.\n", 4);
+
+            return '';
+        }
+
         if ($filePath !== '') {
             // If file was requested, it must exist and be readable, do not fall back to default.
             if (! file_exists($filePath)) {
