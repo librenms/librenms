@@ -224,7 +224,7 @@ class ServiceConfig(DBConfig):
         file = os.getenv("REDIS_PASSWORD_FILE", None)
         self.redis_pass = (
             ServiceConfig.read_secret_file(file)
-            if file is not None
+            if file
             else os.getenv(
                 "REDIS_PASSWORD", config.get("redis_pass", ServiceConfig.redis_pass)
             )
@@ -248,7 +248,7 @@ class ServiceConfig(DBConfig):
         file = os.getenv("REDIS_SENTINEL_PASSWORD_FILE", None)
         self.redis_sentinel_pass = (
             ServiceConfig.read_secret_file(file)
-            if file is not None
+            if file
             else os.getenv(
                 "REDIS_SENTINEL_PASSWORD",
                 config.get("redis_sentinel_pass", ServiceConfig.redis_sentinel_pass),
@@ -278,7 +278,7 @@ class ServiceConfig(DBConfig):
         file = os.getenv("DB_PASSWORD_FILE", None)
         self.db_pass = (
             ServiceConfig.read_secret_file(file)
-            if file is not None
+            if file
             else os.getenv("DB_PASSWORD", config.get("db_pass", ServiceConfig.db_pass))
         )
         self.db_port = int(
