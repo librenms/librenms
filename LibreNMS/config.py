@@ -28,7 +28,6 @@ class DBConfig:
             if file is not None
             else os.getenv("DB_PASSWORD", _config.get("db_pass", DBConfig.db_pass))
         )
-        self.db_pass = os.getenv("DB_PASSWORD", _config.get("db_pass", self.db_pass))
         self.db_port = int(os.getenv("DB_PORT", _config.get("db_port", self.db_port)))
         self.db_socket = os.getenv(
             "DB_SOCKET", _config.get("db_socket", self.db_socket)
