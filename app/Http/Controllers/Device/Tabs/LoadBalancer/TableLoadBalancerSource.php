@@ -103,7 +103,6 @@ abstract class TableLoadBalancerSource implements LoadBalancerSource
 
         $counts = $this->device->loadbalancers()
             ->whereIn('type', array_map(fn (LoadBalancerType $type): string => $type->value, $this->types()))
-            ->where('disabled', false)
             ->groupBy('type')
             ->selectRaw('type, count(*) as total')
             ->pluck('total', 'type');
@@ -112,7 +111,7 @@ abstract class TableLoadBalancerSource implements LoadBalancerSource
         foreach ($this->types() as $type) {
             $total = (int) ($counts[$type->value] ?? 0);
             if ($total > 0) {
-                $result[$type->section()->value] = $total;
+                $result[LoadBalancerSection::fromType($type)->value] = $total;
             }
         }
 
@@ -121,7 +120,7 @@ abstract class TableLoadBalancerSource implements LoadBalancerSource
 
     public function items(LoadBalancerSection $section): Collection
     {
-        $type = LoadBalancerType::fromSection($section);
+        $type = $section->loadBalancerType();
         if (! in_array($type, $this->types(), true)) {
             return new Collection;
         }
@@ -155,7 +154,7 @@ abstract class TableLoadBalancerSource implements LoadBalancerSource
     }
 
     /**
-     * Enabled load balancer records of a type, keyed by id.
+     * Load balancer records of a type, keyed by id.
      *
      * @return Collection<int, Loadbalancer>
      */
@@ -163,7 +162,6 @@ abstract class TableLoadBalancerSource implements LoadBalancerSource
     {
         return $this->device->loadbalancers()
             ->where('type', $type)
-            ->where('disabled', false)
             ->orderBy('name')
             ->get()
             ->keyBy('id')

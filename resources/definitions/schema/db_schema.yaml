@@ -1085,16 +1085,14 @@ loadbalancers:
     - { Field: id, Type: 'bigint unsigned', 'Null': false, Extra: auto_increment }
     - { Field: device_id, Type: 'int unsigned', 'Null': false, Extra: '' }
     - { Field: type, Type: varchar(32), 'Null': false, Extra: '' }
-    - { Field: lb_index, Type: varchar(512), 'Null': false, Extra: '' }
+    - { Field: lb_index, Type: text, 'Null': false, Extra: '' }
     - { Field: name, Type: varchar(255), 'Null': false, Extra: '' }
     - { Field: status, Type: varchar(32), 'Null': false, Extra: '', Default: unknown }
-    - { Field: status_message, Type: varchar(255), 'Null': true, Extra: '' }
+    - { Field: status_message, Type: text, 'Null': true, Extra: '' }
     - { Field: address, Type: varchar(64), 'Null': true, Extra: '' }
     - { Field: port, Type: 'int unsigned', 'Null': true, Extra: '' }
     - { Field: pool, Type: varchar(255), 'Null': true, Extra: '' }
     - { Field: extra, Type: text, 'Null': true, Extra: '' }
-    - { Field: disabled, Type: tinyint, 'Null': false, Extra: '', Default: '0' }
-    - { Field: ignore, Type: tinyint, 'Null': false, Extra: '', Default: '0' }
   Indexes:
     PRIMARY: { Name: PRIMARY, Columns: [id], Unique: true, Type: BTREE }
     loadbalancers_device_id_type_index: { Name: loadbalancers_device_id_type_index, Columns: [device_id, type], Unique: false, Type: BTREE }

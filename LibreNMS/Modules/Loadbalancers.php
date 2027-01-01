@@ -61,16 +61,29 @@ class Loadbalancers implements Module
         }
 
         $device = $os->getDevice();
+        $existing = $device->loadbalancers()->get();
+        $previousStatuses = $existing->pluck('status', 'id');
+
         ModuleModelObserver::observe(Loadbalancer::class, 'Load Balancers');
-        $this->syncModels($device, 'loadbalancers', $discovered, $device->loadbalancers()->get());
+        $synced = $this->syncModels($device, 'loadbalancers', $discovered, $existing);
         ModuleModelObserver::done();
+
+        foreach ($synced as $item) {
+            if (! $item instanceof Loadbalancer) {
+                continue;
+            }
+            $previous = $previousStatuses->get($item->id);
+            if ($previous instanceof LoadBalancerStatus && $item->status !== $previous) {
+                $this->logStatusChange($item);
+            }
+        }
     }
 
     public function shouldPoll(OS $os): bool
     {
         return $os instanceof LoadBalancerPolling
             && $this->hasAvailableMethod($os)
-            && $os->getDevice()->loadbalancers()->where('disabled', false)->exists();
+            && $os->getDevice()->loadbalancers()->exists();
     }
 
     public function poll(OS $os, WriteInterface $datastore): void
@@ -80,7 +93,7 @@ class Loadbalancers implements Module
         }
 
         $device = $os->getDevice();
-        $items = $device->loadbalancers()->where('disabled', false)->get()
+        $items = $device->loadbalancers()->get()
             ->each(fn (Loadbalancer $item) => $item->setRelation('device', $device));
         if ($items->isEmpty()) {
             return;
@@ -89,9 +102,7 @@ class Loadbalancers implements Module
         try {
             $os->pollLoadBalancers($items, $datastore);
         } catch (SnmpConnectionException $snmpConnectionException) {
-            Log::warning('Device did not answer, load balancers were not updated: ' . $snmpConnectionException->getMessage());
-
-            return;
+            Log::warning('Device stopped answering during load balancer polling: ' . $snmpConnectionException->getMessage());
         }
 
         foreach ($items as $item) {
@@ -100,20 +111,26 @@ class Loadbalancers implements Module
             }
 
             if ($item->isDirty('status')) {
-                $state = $item->status === LoadBalancerStatus::Ok
-                    ? 'Ok'
-                    : ($item->status_message ?: $item->status->label());
-                Eventlog::log(
-                    "{$item->type->label()} '$item->name' is now: $state",
-                    $item->device_id,
-                    'loadbalancer',
-                    $item->status->severity(),
-                    $item->id,
-                );
+                $this->logStatusChange($item);
             }
 
             $item->save();
         }
+    }
+
+    private function logStatusChange(Loadbalancer $item): void
+    {
+        $state = $item->status === LoadBalancerStatus::Ok
+            ? 'Ok'
+            : ($item->status_message ?: $item->status->label());
+
+        Eventlog::log(
+            "{$item->type->label()} '$item->name' is now: $state",
+            $item->device_id,
+            'loadbalancer',
+            $item->status->severity(),
+            $item->id,
+        );
     }
 
     public function dataExists(Device $device): bool

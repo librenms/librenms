@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace LibreNMS\Enum;
 
-use App\Http\Controllers\Device\Tabs\LoadBalancer\LoadBalancerSection;
-
 enum LoadBalancerType: string
 {
     case VirtualServer = 'virtual_server';
@@ -33,33 +31,18 @@ enum LoadBalancerType: string
         };
     }
 
-    public function section(): LoadBalancerSection
+    public function pluralLabel(): string
     {
         return match ($this) {
-            self::VirtualServer => LoadBalancerSection::VirtualServers,
-            self::VirtualService => LoadBalancerSection::VirtualServices,
-            self::Pool => LoadBalancerSection::Pools,
-            self::PoolMember => LoadBalancerSection::PoolMembers,
-            self::RealServer => LoadBalancerSection::RealServers,
-            self::BandwidthController => LoadBalancerSection::BandwidthControllers,
-            self::WideIp => LoadBalancerSection::WideIps,
-            self::GslbPool => LoadBalancerSection::GslbPools,
-            self::Certificate => LoadBalancerSection::Certificates,
-        };
-    }
-
-    public static function fromSection(LoadBalancerSection $section): self
-    {
-        return match ($section) {
-            LoadBalancerSection::VirtualServers => self::VirtualServer,
-            LoadBalancerSection::VirtualServices => self::VirtualService,
-            LoadBalancerSection::Pools => self::Pool,
-            LoadBalancerSection::PoolMembers => self::PoolMember,
-            LoadBalancerSection::RealServers => self::RealServer,
-            LoadBalancerSection::BandwidthControllers => self::BandwidthController,
-            LoadBalancerSection::WideIps => self::WideIp,
-            LoadBalancerSection::GslbPools => self::GslbPool,
-            LoadBalancerSection::Certificates => self::Certificate,
+            self::VirtualServer => __('Virtual Servers'),
+            self::VirtualService => __('Virtual Services'),
+            self::Pool => __('Pools'),
+            self::PoolMember => __('Pool Members'),
+            self::RealServer => __('Real Servers'),
+            self::BandwidthController => __('Bandwidth Controllers'),
+            self::WideIp => __('Wide IPs'),
+            self::GslbPool => __('GSLB Pools'),
+            self::Certificate => __('Certificates'),
         };
     }
 }

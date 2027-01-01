@@ -7,6 +7,7 @@ namespace App\Graphs\Device;
 use App\Data\Graphing\DataSeries;
 use App\Data\Graphing\GraphOptions;
 use App\Data\Graphing\SeriesSum;
+use LibreNMS\Enum\LoadBalancerType;
 
 class LoadbalancerConnsGraph extends LoadbalancerGraph
 {
@@ -15,7 +16,16 @@ class LoadbalancerConnsGraph extends LoadbalancerGraph
      */
     public function getSeries(): array
     {
-        return $this->multiMetricSeries($this->loadbalancers(), 'totconns', '/s');
+        return $this->multiMetricSeries(
+            $this->loadbalancers(
+                LoadBalancerType::VirtualServer,
+                LoadBalancerType::VirtualService,
+                LoadBalancerType::PoolMember,
+                LoadBalancerType::RealServer,
+            ),
+            'totconns',
+            '/s',
+        );
     }
 
     protected function options(): GraphOptions

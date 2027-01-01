@@ -32,9 +32,7 @@
                     "address": null,
                     "port": null,
                     "pool": null,
-                    "extra": "{\"group_type\":2,\"lb_algorithm\":0}",
-                    "disabled": 0,
-                    "ignore": 0
+                    "extra": "{\"group_type\":2,\"lb_algorithm\":0}"
                 },
                 {
                     "type": "pool",
@@ -45,9 +43,7 @@
                     "address": null,
                     "port": null,
                     "pool": null,
-                    "extra": "{\"group_type\":2,\"lb_algorithm\":0}",
-                    "disabled": 0,
-                    "ignore": 0
+                    "extra": "{\"group_type\":2,\"lb_algorithm\":0}"
                 },
                 {
                     "type": "pool_member",
@@ -58,9 +54,7 @@
                     "address": null,
                     "port": 3306,
                     "pool": "sg-db",
-                    "extra": "{\"priority\":1}",
-                    "disabled": 0,
-                    "ignore": 0
+                    "extra": "{\"priority\":1}"
                 },
                 {
                     "type": "pool_member",
@@ -71,9 +65,7 @@
                     "address": null,
                     "port": 80,
                     "pool": "sg-web",
-                    "extra": "{\"priority\":1}",
-                    "disabled": 0,
-                    "ignore": 0
+                    "extra": "{\"priority\":1}"
                 },
                 {
                     "type": "pool_member",
@@ -84,9 +76,7 @@
                     "address": null,
                     "port": 80,
                     "pool": "sg-web",
-                    "extra": "{\"priority\":2}",
-                    "disabled": 0,
-                    "ignore": 0
+                    "extra": "{\"priority\":2}"
                 },
                 {
                     "type": "real_server",
@@ -97,9 +87,7 @@
                     "address": "10.1.0.3",
                     "port": null,
                     "pool": null,
-                    "extra": "{\"health_monitor\":\"tcp\",\"enabled\":0}",
-                    "disabled": 0,
-                    "ignore": 0
+                    "extra": "{\"health_monitor\":\"tcp\",\"enabled\":0}"
                 },
                 {
                     "type": "real_server",
@@ -110,9 +98,7 @@
                     "address": "10.1.0.1",
                     "port": null,
                     "pool": null,
-                    "extra": "{\"health_monitor\":\"ping\",\"enabled\":1}",
-                    "disabled": 0,
-                    "ignore": 0
+                    "extra": "{\"health_monitor\":\"ping\",\"enabled\":1}"
                 },
                 {
                     "type": "real_server",
@@ -123,9 +109,7 @@
                     "address": "10.1.0.2",
                     "port": null,
                     "pool": null,
-                    "extra": "{\"health_monitor\":\"ping\",\"enabled\":1}",
-                    "disabled": 0,
-                    "ignore": 0
+                    "extra": "{\"health_monitor\":\"ping\",\"enabled\":1}"
                 },
                 {
                     "type": "virtual_server",
@@ -136,9 +120,7 @@
                     "address": "10.0.0.20",
                     "port": null,
                     "pool": null,
-                    "extra": "{\"display_status\":4}",
-                    "disabled": 0,
-                    "ignore": 0
+                    "extra": "{\"display_status\":4}"
                 },
                 {
                     "type": "virtual_server",
@@ -149,9 +131,7 @@
                     "address": "10.0.0.10",
                     "port": null,
                     "pool": null,
-                    "extra": "{\"display_status\":1}",
-                    "disabled": 0,
-                    "ignore": 0
+                    "extra": "{\"display_status\":1}"
                 },
                 {
                     "type": "virtual_service",
@@ -162,9 +142,7 @@
                     "address": "10.0.0.20",
                     "port": 3306,
                     "pool": "sg-db",
-                    "extra": "{\"vs_name\":\"vs-db\",\"port_type\":2,\"enabled\":1}",
-                    "disabled": 0,
-                    "ignore": 0
+                    "extra": "{\"vs_name\":\"vs-db\",\"port_type\":2,\"enabled\":1}"
                 },
                 {
                     "type": "virtual_service",
@@ -175,9 +153,7 @@
                     "address": "10.0.0.10",
                     "port": 443,
                     "pool": "sg-web",
-                    "extra": "{\"vs_name\":\"vs-web\",\"port_type\":2,\"enabled\":1}",
-                    "disabled": 0,
-                    "ignore": 0
+                    "extra": "{\"vs_name\":\"vs-web\",\"port_type\":2,\"enabled\":1}"
                 },
                 {
                     "type": "virtual_service",
@@ -188,9 +164,7 @@
                     "address": "10.0.0.10",
                     "port": 80,
                     "pool": "sg-web",
-                    "extra": "{\"vs_name\":\"vs-web\",\"port_type\":2,\"enabled\":1}",
-                    "disabled": 0,
-                    "ignore": 0
+                    "extra": "{\"vs_name\":\"vs-web\",\"port_type\":2,\"enabled\":1}"
                 }
             ]
         },

@@ -9,10 +9,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use LibreNMS\Enum\LoadBalancerStatus;
 use LibreNMS\Enum\LoadBalancerType;
 use LibreNMS\Interfaces\Models\HasMetrics;
-use LibreNMS\Interfaces\Models\HasSyncProtectedAttributes;
 use LibreNMS\Interfaces\Models\Keyable;
 
-class Loadbalancer extends DeviceRelatedModel implements HasMetrics, HasSyncProtectedAttributes, Keyable
+class Loadbalancer extends DeviceRelatedModel implements HasMetrics, Keyable
 {
     /** @use HasFactory<\Database\Factories\LoadbalancerFactory> */
     use HasFactory;
@@ -31,8 +30,6 @@ class Loadbalancer extends DeviceRelatedModel implements HasMetrics, HasSyncProt
         'port',
         'pool',
         'extra',
-        'disabled',
-        'ignore',
     ];
 
     /**
@@ -45,22 +42,12 @@ class Loadbalancer extends DeviceRelatedModel implements HasMetrics, HasSyncProt
             'status' => LoadBalancerStatus::class,
             'port' => 'integer',
             'extra' => 'array',
-            'disabled' => 'boolean',
-            'ignore' => 'boolean',
         ];
     }
 
     public function getCompositeKey(): string
     {
         return $this->type->value . '|' . $this->lb_index;
-    }
-
-    /**
-     * @return list<string>
-     */
-    public function getSyncProtectedAttributes(): array
-    {
-        return ['disabled', 'ignore'];
     }
 
     public function hash(): string

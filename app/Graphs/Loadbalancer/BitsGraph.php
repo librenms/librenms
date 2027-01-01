@@ -10,6 +10,7 @@ use App\Data\Graphing\SeriesRole;
 use App\Data\Graphing\SeriesStyle;
 use App\Data\Graphing\SeriesSum;
 use LibreNMS\Enum\LoadBalancerType;
+use LibreNMS\Exceptions\NoGraphData;
 
 class BitsGraph extends LoadbalancerGraph
 {
@@ -18,13 +19,19 @@ class BitsGraph extends LoadbalancerGraph
      */
     public function getSeries(): array
     {
-        $lb = $this->loadbalancer();
+        $lb = $this->requireType(
+            LoadBalancerType::VirtualServer,
+            LoadBalancerType::VirtualService,
+            LoadBalancerType::Pool,
+            LoadBalancerType::PoolMember,
+            LoadBalancerType::RealServer,
+            LoadBalancerType::BandwidthController,
+        );
 
         if ($lb->type === LoadBalancerType::Pool) {
             $members = $this->poolMembers($lb);
-            if ($members->isNotEmpty()) {
-                return $this->multiBitsSeries($members);
-            }
+
+            return $members->isNotEmpty() ? $this->multiBitsSeries($members) : throw new NoGraphData;
         }
 
         $metric = $lb->metricIdentity('loadbalancer');
@@ -45,7 +52,7 @@ class BitsGraph extends LoadbalancerGraph
     {
         $lb = $this->loadbalancer();
 
-        if ($lb->type === LoadBalancerType::Pool && $this->poolMembers($lb)->isNotEmpty()) {
+        if ($lb->type === LoadBalancerType::Pool) {
             return $this->multiBitsOptions();
         }
 

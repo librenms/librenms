@@ -20,6 +20,9 @@ abstract class LoadbalancerGraph extends AbstractSeriesGraph
 
     private ?Loadbalancer $loadbalancer = null;
 
+    /** @var Collection<int, Loadbalancer>|null */
+    private ?Collection $members = null;
+
     protected function isAuthorized(): bool
     {
         $lb = $this->findLoadbalancer();
@@ -60,16 +63,32 @@ abstract class LoadbalancerGraph extends AbstractSeriesGraph
     }
 
     /**
-     * Enabled members belonging to a pool, with the device relation attached.
+     * @throws NoGraphData
+     */
+    protected function requireType(LoadBalancerType ...$allowed): Loadbalancer
+    {
+        $lb = $this->loadbalancer();
+        if (! in_array($lb->type, $allowed, true)) {
+            throw new NoGraphData;
+        }
+
+        return $lb;
+    }
+
+    /**
+     * Members belonging to a pool, cached per graph instance with the device relation attached.
      *
      * @return Collection<int, Loadbalancer>
      */
     protected function poolMembers(Loadbalancer $pool): Collection
     {
+        if ($this->members !== null) {
+            return $this->members;
+        }
+
         $members = Loadbalancer::where('device_id', $pool->device_id)
             ->where('type', LoadBalancerType::PoolMember)
             ->where('pool', $pool->name)
-            ->where('disabled', false)
             ->orderBy('name')
             ->get();
 
@@ -77,7 +96,7 @@ abstract class LoadbalancerGraph extends AbstractSeriesGraph
             $members->each(fn (Loadbalancer $member) => $member->setRelation('device', $pool->device));
         }
 
-        return $members;
+        return $this->members = $members;
     }
 
     private function findLoadbalancer(): ?Loadbalancer

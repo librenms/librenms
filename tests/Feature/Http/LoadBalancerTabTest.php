@@ -63,7 +63,6 @@ final class LoadBalancerTabTest extends TestCase
             'status' => LoadBalancerStatus::Warning,
             'status_message' => 'Degraded',
         ]);
-        $this->createLoadbalancer($device, LoadBalancerType::VirtualServer, 'Disabled VS', ['disabled' => true]);
 
         $response = $this->actingAs($this->admin())
             ->get(route('device.loadbalancer', ['device' => $device]))
@@ -75,8 +74,7 @@ final class LoadBalancerTabTest extends TestCase
             ->assertSee('type=pools&amp;id=' . $pool->id, false)
             ->assertSee('type=device_loadbalancer_conns', false)
             ->assertSee('lb_type=virtual_server', false)
-            ->assertSee('graph=loadbalancer_conns', false)
-            ->assertDontSee('Disabled VS');
+            ->assertSee('graph=loadbalancer_conns', false);
 
         $this->assertLabel('label-danger', 'Offline', (string) $response->getContent());
         $this->assertLabel('label-warning', 'Degraded', (string) $response->getContent());
@@ -376,7 +374,6 @@ final class LoadBalancerTabTest extends TestCase
             'address' => '10.1.0.1',
             'extra' => ['health_monitor' => 'ping'],
         ]);
-        $this->createLoadbalancer($device, LoadBalancerType::VirtualServer, 'Disabled VS', ['disabled' => true]);
 
         $response = $this->actingAs($this->admin())
             ->get(route('device.loadbalancer', ['device' => $device]))
@@ -386,8 +383,7 @@ final class LoadBalancerTabTest extends TestCase
             ->assertSee('10.0.0.10')
             ->assertSee('type=device_loadbalancer_currconns', false)
             ->assertSee('lb_type=virtual_server', false)
-            ->assertSee('graph=loadbalancer_currconns', false)
-            ->assertDontSee('Disabled VS');
+            ->assertSee('graph=loadbalancer_currconns', false);
 
         $this->assertLabel('label-danger', 'Virtual Server is Down', (string) $response->getContent());
 

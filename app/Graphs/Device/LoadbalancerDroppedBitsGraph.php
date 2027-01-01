@@ -8,6 +8,7 @@ use App\Data\Graphing\DataSeries;
 use App\Data\Graphing\GraphOptions;
 use App\Data\Graphing\SeriesRole;
 use App\Data\Graphing\SeriesSum;
+use LibreNMS\Enum\LoadBalancerType;
 
 class LoadbalancerDroppedBitsGraph extends LoadbalancerGraph
 {
@@ -17,7 +18,7 @@ class LoadbalancerDroppedBitsGraph extends LoadbalancerGraph
     public function getSeries(): array
     {
         return $this->multiMetricSeries(
-            $this->loadbalancers(),
+            $this->loadbalancers(LoadBalancerType::BandwidthController),
             'bytesdropped',
             'bps',
             8,

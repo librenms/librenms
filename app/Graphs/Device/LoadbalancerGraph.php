@@ -9,6 +9,7 @@ use App\Models\Loadbalancer;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\Rule;
 use LibreNMS\Enum\LoadBalancerType;
+use LibreNMS\Exceptions\NoGraphData;
 
 /**
  * Aggregate graph across all load balancer objects of a given type on one device.
@@ -27,7 +28,7 @@ abstract class LoadbalancerGraph extends DeviceGraph
 
     public function getTitle(): string
     {
-        return $this->device()->display . '::' . $this->lbType()->section()->title();
+        return $this->device()->display . '::' . $this->lbType()->pluralLabel();
     }
 
     protected function lbType(): LoadBalancerType
@@ -38,9 +39,15 @@ abstract class LoadbalancerGraph extends DeviceGraph
 
     /**
      * @return Collection<int, Loadbalancer>
+     *
+     * @throws NoGraphData
      */
-    protected function loadbalancers(): Collection
+    protected function loadbalancers(LoadBalancerType ...$allowed): Collection
     {
+        if ($allowed !== [] && ! in_array($this->lbType(), $allowed, true)) {
+            throw new NoGraphData;
+        }
+
         if ($this->items instanceof Collection) {
             return $this->items;
         }
@@ -49,7 +56,6 @@ abstract class LoadbalancerGraph extends DeviceGraph
 
         return $this->items = $device->loadbalancers()
             ->where('type', $this->lbType())
-            ->where('disabled', false)
             ->orderBy('name')
             ->get()
             ->each(fn (Loadbalancer $lb) => $lb->setRelation('device', $device));

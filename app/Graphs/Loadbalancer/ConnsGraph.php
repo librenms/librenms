@@ -10,6 +10,7 @@ use App\Data\Graphing\SeriesRole;
 use App\Data\Graphing\SeriesStyle;
 use App\Data\Graphing\SeriesSum;
 use LibreNMS\Enum\LoadBalancerType;
+use LibreNMS\Exceptions\NoGraphData;
 
 class ConnsGraph extends LoadbalancerGraph
 {
@@ -18,13 +19,18 @@ class ConnsGraph extends LoadbalancerGraph
      */
     public function getSeries(): array
     {
-        $lb = $this->loadbalancer();
+        $lb = $this->requireType(
+            LoadBalancerType::VirtualServer,
+            LoadBalancerType::VirtualService,
+            LoadBalancerType::Pool,
+            LoadBalancerType::PoolMember,
+            LoadBalancerType::RealServer,
+        );
 
         if ($lb->type === LoadBalancerType::Pool) {
             $members = $this->poolMembers($lb);
-            if ($members->isNotEmpty()) {
-                return $this->multiMetricSeries($members, 'totconns', '/s');
-            }
+
+            return $members->isNotEmpty() ? $this->multiMetricSeries($members, 'totconns', '/s') : throw new NoGraphData;
         }
 
         return [

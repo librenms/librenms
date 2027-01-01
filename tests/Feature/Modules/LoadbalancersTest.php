@@ -42,7 +42,7 @@ final class LoadbalancersTest extends DBTestCase
         $this->assertSame(0, $module->cleanup($os->getDevice()));
     }
 
-    public function testDiscoverySyncsRowsAndPreservesUserFlags(): void
+    public function testDiscoverySyncsRowsAndLogsStatusChanges(): void
     {
         $os = $this->os('f5');
         $device = $os->getDevice();
@@ -75,6 +75,7 @@ final class LoadbalancersTest extends DBTestCase
 
         $this->assertTrue($module->dataExists($device));
         $this->assertTrue($module->shouldPoll($os));
+        $this->assertSame(0, Eventlog::where('device_id', $device->device_id)->where('type', 'loadbalancer')->count());
 
         $vsA = $device->loadbalancers()->where('name', '/Common/vs-a')->sole();
         $vsB = $device->loadbalancers()->where('name', '/Common/vs-b')->sole();
@@ -89,9 +90,7 @@ final class LoadbalancersTest extends DBTestCase
         $this->assertSame(LoadBalancerStatus::Warning, $vsB->status);
         $this->assertSame('One pool member is down', $vsB->status_message);
 
-        // User disables and ignores vs-a; subsequent discovery must preserve both flags and delete removed vs-b
-        $vsA->update(['disabled' => true, 'ignore' => true]);
-
+        // Subsequent discovery updates vs-a status (logging event) and deletes removed vs-b
         $this->fakeSnmp([
             'ltmVirtualServName' => [
                 'F5-BIGIP-LOCAL-MIB::ltmVirtualServName.1.65' => '/Common/vs-a-renamed',
@@ -112,13 +111,117 @@ final class LoadbalancersTest extends DBTestCase
         $this->assertSame(8443, $vsA->port);
         $this->assertSame(LoadBalancerStatus::Error, $vsA->status);
         $this->assertSame('All pool members are down', $vsA->status_message);
-        $this->assertTrue($vsA->disabled);
-        $this->assertTrue($vsA->ignore);
         $this->assertModelMissing($vsB);
-        $this->assertFalse($module->shouldPoll($os), 'Disabled rows should not trigger polling');
+
+        $event = Eventlog::where('device_id', $device->device_id)
+            ->where('type', 'loadbalancer')
+            ->sole();
+        $this->assertSame("Virtual Server '/Common/vs-a-renamed' is now: All pool members are down", $event->message);
+        $this->assertSame(Severity::Error, $event->severity);
 
         $this->assertSame(1, $module->cleanup($device));
         $this->assertModelExists($otherDeviceLb);
+    }
+
+    public function testPartialSnmpTimeoutDuringPollStillSavesEarlierTypeStatusChanges(): void
+    {
+        $os = $this->os('f5');
+        $device = $os->getDevice();
+        $module = new Loadbalancers;
+
+        $vs = Loadbalancer::factory()->for($device)->create([
+            'type' => LoadBalancerType::VirtualServer,
+            'lb_index' => '1.65',
+            'name' => '/Common/vs-1',
+            'status' => LoadBalancerStatus::Ok,
+        ]);
+        $member = Loadbalancer::factory()->for($device)->create([
+            'type' => LoadBalancerType::PoolMember,
+            'lb_index' => '2.65',
+            'name' => 'node-1',
+            'pool' => '/Common/pool-1',
+            'status' => LoadBalancerStatus::Ok,
+        ]);
+
+        $timeout = new SnmpResponse([], 'Timeout: No Response from udp:192.0.2.1:161', 1);
+        $query = Mockery::mock(SnmpQueryBuilder::class);
+        $query->shouldReceive('numericIndex')->andReturnSelf();
+        $query->shouldReceive('walk')->andReturnUsing(function (array|string $oids) use ($timeout): SnmpResponse {
+            $first = Str::after(Arr::wrap($oids)[0], '::');
+            if ($first === 'ltmVirtualServStatClientPktsIn') {
+                return new SnmpResponse([
+                    'F5-BIGIP-LOCAL-MIB::ltmVirtualServStatClientPktsIn.1.65' => '10',
+                    'F5-BIGIP-LOCAL-MIB::ltmVirtualServStatClientPktsOut.1.65' => '20',
+                    'F5-BIGIP-LOCAL-MIB::ltmVirtualServStatClientBytesIn.1.65' => '100',
+                    'F5-BIGIP-LOCAL-MIB::ltmVirtualServStatClientBytesOut.1.65' => '200',
+                    'F5-BIGIP-LOCAL-MIB::ltmVirtualServStatClientTotConns.1.65' => '5',
+                    'F5-BIGIP-LOCAL-MIB::ltmVirtualServStatClientCurConns.1.65' => '2',
+                    'F5-BIGIP-LOCAL-MIB::ltmVsStatusAvailState.1.65' => '3',
+                    'F5-BIGIP-LOCAL-MIB::ltmVsStatusDetailReason.1.65' => 'Pool offline',
+                ]);
+            }
+
+            return $timeout;
+        });
+        $this->app->instance(SnmpQueryBuilder::class, $query);
+
+        $writes = [];
+        $module->poll($os, $this->collectWrites($writes));
+
+        $this->assertSame(LoadBalancerStatus::Error, $vs->fresh()->status);
+        $this->assertSame('Pool offline', $vs->fresh()->status_message);
+        $this->assertSame(LoadBalancerStatus::Ok, $member->fresh()->status);
+        $this->assertSame(1, Eventlog::where('device_id', $device->device_id)->where('type', 'loadbalancer')->count());
+    }
+
+    public function testF5DisabledPoolMembersReportDisabledStatusAndCorrectPoolActionLabels(): void
+    {
+        $os = $this->os('f5');
+        $module = new Loadbalancers;
+
+        $this->fakeSnmp([
+            'ltmPoolName' => [
+                'F5-BIGIP-LOCAL-MIB::ltmPoolName.1.1' => '/Common/pool-1',
+            ],
+            'ltmPoolLbMode' => [
+                'F5-BIGIP-LOCAL-MIB::ltmPoolLbMode.1.1' => '0',
+                'F5-BIGIP-LOCAL-MIB::ltmPoolMinUpMembers.1.1' => '2',
+                'F5-BIGIP-LOCAL-MIB::ltmPoolMinUpMembersEnable.1.1' => '1',
+                'F5-BIGIP-LOCAL-MIB::ltmPoolMinUpMemberAction.1.1' => '5',
+                'F5-BIGIP-LOCAL-MIB::ltmPoolActiveMemberCnt.1.1' => '1',
+                'F5-BIGIP-LOCAL-MIB::ltmPoolMonitorRule.1.1' => '/Common/http',
+            ],
+            'ltmPoolMemberPoolName' => [
+                'F5-BIGIP-LOCAL-MIB::ltmPoolMemberPoolName.2.1' => '/Common/pool-1',
+                'F5-BIGIP-LOCAL-MIB::ltmPoolMemberPoolName.2.2' => '/Common/pool-1',
+            ],
+            'ltmPoolMemberAddr' => [
+                'F5-BIGIP-LOCAL-MIB::ltmPoolMemberAddr.2.1' => '0A 00 00 01',
+                'F5-BIGIP-LOCAL-MIB::ltmPoolMemberPort.2.1' => '80',
+                'F5-BIGIP-LOCAL-MIB::ltmPoolMemberNodeName.2.1' => 'node-disabled',
+                'F5-BIGIP-LOCAL-MIB::ltmPoolMbrStatusAvailState.2.1' => '1',
+                'F5-BIGIP-LOCAL-MIB::ltmPoolMbrStatusEnabledState.2.1' => '2',
+                'F5-BIGIP-LOCAL-MIB::ltmPoolMbrStatusDetailReason.2.1' => 'Member manually disabled',
+                'F5-BIGIP-LOCAL-MIB::ltmPoolMemberAddr.2.2' => '0A 00 00 02',
+                'F5-BIGIP-LOCAL-MIB::ltmPoolMemberPort.2.2' => '80',
+                'F5-BIGIP-LOCAL-MIB::ltmPoolMemberNodeName.2.2' => 'node-parent-disabled',
+                'F5-BIGIP-LOCAL-MIB::ltmPoolMbrStatusAvailState.2.2' => '3',
+                'F5-BIGIP-LOCAL-MIB::ltmPoolMbrStatusEnabledState.2.2' => '3',
+                'F5-BIGIP-LOCAL-MIB::ltmPoolMbrStatusDetailReason.2.2' => '',
+            ],
+        ]);
+
+        $module->discover($os);
+
+        $pool = $os->getDevice()->loadbalancers()->where('type', LoadBalancerType::Pool)->sole();
+        $this->assertSame('None', $pool->extra('pool_down_action'));
+        $this->assertSame('Minimum Pool Members not met. Action taken: None', $pool->status_message);
+
+        $members = $os->getDevice()->loadbalancers()->where('type', LoadBalancerType::PoolMember)->get()->keyBy('name');
+        $this->assertSame(LoadBalancerStatus::Disabled, $members['node-disabled']->status);
+        $this->assertSame('Member manually disabled', $members['node-disabled']->status_message);
+        $this->assertSame(LoadBalancerStatus::Disabled, $members['node-parent-disabled']->status);
+        $this->assertSame('Pool Member is Disabled', $members['node-parent-disabled']->status_message);
     }
 
     public function testSnmpConnectionErrorPreservesExistingRowsDuringDiscoveryAndPolling(): void

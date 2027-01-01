@@ -17,7 +17,7 @@ class RequestsGraph extends LoadbalancerGraph
      */
     public function getSeries(): array
     {
-        $lb = $this->loadbalancer();
+        $lb = $this->requireType(LoadBalancerType::WideIp, LoadBalancerType::GslbPool);
         $metric = $lb->metricIdentity('loadbalancer');
         $series = [];
 

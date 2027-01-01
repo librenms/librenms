@@ -29,9 +29,15 @@ return new class extends Migration
         1 => 'Reboot',
         2 => 'Restart',
         3 => 'Failover',
-        4 => 'Failover and Restart',
-        5 => 'Go Active',
-        6 => 'None',
+        4 => 'Go Active',
+        5 => 'None',
+        6 => 'Restart All',
+        7 => 'Failover Abort TM',
+        8 => 'Go Offline',
+        9 => 'Go Offline and Restart',
+        10 => 'Go Offline Abort TM',
+        11 => 'Go Offline Downlinks',
+        12 => 'Go Offline Downlinks and Restart',
     ];
 
     public function up(): void
@@ -41,16 +47,14 @@ return new class extends Migration
             $table->unsignedInteger('device_id');
             $table->foreign('device_id')->references('device_id')->on('devices')->cascadeOnDelete();
             $table->string('type', 32);
-            $table->string('lb_index', 512);
+            $table->text('lb_index');
             $table->string('name');
             $table->string('status', 32)->default('unknown');
-            $table->string('status_message')->nullable();
+            $table->text('status_message')->nullable();
             $table->string('address', 64)->nullable();
             $table->unsignedInteger('port')->nullable();
             $table->string('pool')->nullable();
             $table->text('extra')->nullable();
-            $table->boolean('disabled')->default(false);
-            $table->boolean('ignore')->default(false);
 
             $table->index(['device_id', 'type']);
         });
@@ -203,16 +207,14 @@ return new class extends Migration
         return [
             'device_id' => $component->device_id,
             'type' => $type,
-            'lb_index' => substr($uid, 0, 512),
-            'name' => substr($name, 0, 255),
+            'lb_index' => $uid,
+            'name' => mb_substr($name, 0, 255),
             'status' => $status,
-            'status_message' => $error !== null ? substr($error, 0, 255) : null,
-            'address' => $address !== null ? substr($address, 0, 64) : null,
+            'status_message' => $error,
+            'address' => $address !== null ? mb_substr($address, 0, 64) : null,
             'port' => $port,
-            'pool' => $pool !== null ? substr($pool, 0, 255) : null,
+            'pool' => $pool !== null ? mb_substr($pool, 0, 255) : null,
             'extra' => $extra !== [] ? json_encode($extra) : null,
-            'disabled' => (bool) $component->disabled,
-            'ignore' => (bool) $component->ignore,
         ];
     }
 };

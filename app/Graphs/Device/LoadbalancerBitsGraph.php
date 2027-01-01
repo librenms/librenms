@@ -17,7 +17,13 @@ class LoadbalancerBitsGraph extends LoadbalancerGraph
     public function getSeries(): array
     {
         return $this->multiBitsSeries(
-            $this->loadbalancers(),
+            $this->loadbalancers(
+                LoadBalancerType::VirtualServer,
+                LoadBalancerType::VirtualService,
+                LoadBalancerType::PoolMember,
+                LoadBalancerType::RealServer,
+                LoadBalancerType::BandwidthController,
+            ),
             bidirectional: $this->lbType() !== LoadBalancerType::BandwidthController,
         );
     }

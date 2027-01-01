@@ -7,6 +7,7 @@ namespace App\Graphs\Device;
 use App\Data\Graphing\DataSeries;
 use App\Data\Graphing\GraphOptions;
 use App\Data\Graphing\SeriesSum;
+use LibreNMS\Enum\LoadBalancerType;
 
 class LoadbalancerRequestsGraph extends LoadbalancerGraph
 {
@@ -15,7 +16,7 @@ class LoadbalancerRequestsGraph extends LoadbalancerGraph
      */
     public function getSeries(): array
     {
-        return $this->multiMetricSeries($this->loadbalancers(), 'requests', '/s');
+        return $this->multiMetricSeries($this->loadbalancers(LoadBalancerType::WideIp), 'requests', '/s');
     }
 
     protected function options(): GraphOptions

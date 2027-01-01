@@ -40,7 +40,6 @@ use Illuminate\Container\Attributes\Scoped;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\View\View;
-use LibreNMS\Enum\LoadBalancerType;
 use LibreNMS\Interfaces\UI\DeviceTab;
 use WeakMap;
 
@@ -158,7 +157,7 @@ class LoadBalancerController extends Controller implements DeviceTab
                 'link' => $link($section, ['graph' => $graph, 'sort' => $sorting['sort'], 'order' => $sorting['order']]),
             ])->all(),
             'graphs' => $sectionGraphs,
-            'graphVars' => $sectionGraphs === [] ? [] : ['lb_type' => LoadBalancerType::fromSection($section)->value],
+            'graphVars' => $sectionGraphs === [] ? [] : ['lb_type' => $section->loadBalancerType()->value],
         ] + $data);
     }
 

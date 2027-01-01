@@ -8,6 +8,7 @@ use App\Data\Graphing\DataSeries;
 use App\Data\Graphing\GraphOptions;
 use App\Data\Graphing\SeriesRole;
 use App\Data\Graphing\SeriesStyle;
+use LibreNMS\Enum\LoadBalancerType;
 
 class DroppedBitsGraph extends LoadbalancerGraph
 {
@@ -16,7 +17,7 @@ class DroppedBitsGraph extends LoadbalancerGraph
      */
     public function getSeries(): array
     {
-        $metric = $this->loadbalancer()->metricIdentity('loadbalancer');
+        $metric = $this->requireType(LoadBalancerType::BandwidthController)->metricIdentity('loadbalancer');
 
         return [
             'dropped' => new DataSeries(

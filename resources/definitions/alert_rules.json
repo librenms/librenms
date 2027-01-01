@@ -120,6 +120,14 @@
     "builder": {"condition":"AND","rules":[{"id":"vpn_tunnels.tunnel_status","field":"vpn_tunnels.tunnel_status","type":"string","input":"text","operator":"equal","value":"down"},{"id":"macros.device_up","field":"macros.device_up","type":"integer","input":"radio","operator":"equal","value":"1"}],"valid":true}
   },
   {
+    "name": "Load Balancer Down",
+    "builder": {"condition":"AND","rules":[{"id":"loadbalancers.status","field":"loadbalancers.status","type":"string","input":"text","operator":"equal","value":"error"},{"id":"macros.device_up","field":"macros.device_up","type":"integer","input":"radio","operator":"equal","value":"1"}],"valid":true}
+  },
+  {
+    "name": "Load Balancer Warning",
+    "builder": {"condition":"AND","rules":[{"id":"loadbalancers.status","field":"loadbalancers.status","type":"string","input":"text","operator":"equal","value":"warning"},{"id":"macros.device_up","field":"macros.device_up","type":"integer","input":"radio","operator":"equal","value":"1"}],"valid":true}
+  },
+  {
     "name": "Device took too long to poll",
     "builder": {"condition":"AND","rules":[{"id":"devices.last_polled_timetaken","field":"devices.last_polled_timetaken","type":"string","input":"text","operator":"greater_or_equal","value":"290"}],"valid":true}
   },

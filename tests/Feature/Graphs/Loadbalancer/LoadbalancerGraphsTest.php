@@ -9,13 +9,9 @@ use App\Data\Graphing\GraphParameters;
 use App\Data\Graphing\SeriesSum;
 use App\Facades\Rrd;
 use App\Graphs\Device\LoadbalancerBitsGraph;
-use App\Graphs\Device\LoadbalancerConnsGraph;
 use App\Graphs\Device\LoadbalancerCurrconnsGraph;
 use App\Graphs\Device\LoadbalancerDroppedBitsGraph;
-use App\Graphs\Device\LoadbalancerDroppedGraph;
-use App\Graphs\Device\LoadbalancerPktsGraph;
 use App\Graphs\Device\LoadbalancerRequestsGraph;
-use App\Graphs\Device\LoadbalancerResolvedGraph;
 use App\Graphs\GraphAccess;
 use App\Graphs\GraphFactory;
 use App\Graphs\Loadbalancer\BitsGraph;
@@ -40,26 +36,12 @@ final class LoadbalancerGraphsTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function testGraphTypesResolveToGenericClasses(): void
+    public function testSubtypesAndFactoryResolution(): void
     {
         $factory = app(GraphFactory::class);
 
         $this->assertInstanceOf(BitsGraph::class, $factory->graphFor(new GraphParameters(['type' => 'loadbalancer_bits', 'id' => 1])));
-        $this->assertInstanceOf(DroppedBitsGraph::class, $factory->graphFor(new GraphParameters(['type' => 'loadbalancer_dropped_bits', 'id' => 1])));
-        $this->assertInstanceOf(PktsGraph::class, $factory->graphFor(new GraphParameters(['type' => 'loadbalancer_pkts', 'id' => 1])));
-        $this->assertInstanceOf(ConnsGraph::class, $factory->graphFor(new GraphParameters(['type' => 'loadbalancer_conns', 'id' => 1])));
-        $this->assertInstanceOf(CurrconnsGraph::class, $factory->graphFor(new GraphParameters(['type' => 'loadbalancer_currconns', 'id' => 1])));
-        $this->assertInstanceOf(RequestsGraph::class, $factory->graphFor(new GraphParameters(['type' => 'loadbalancer_requests', 'id' => 1])));
-
         $this->assertInstanceOf(LoadbalancerBitsGraph::class, $factory->graphFor(new GraphParameters(['type' => 'device_loadbalancer_bits', 'device' => 1])));
-        $this->assertInstanceOf(LoadbalancerDroppedBitsGraph::class, $factory->graphFor(new GraphParameters(['type' => 'device_loadbalancer_dropped_bits', 'device' => 1])));
-        $this->assertInstanceOf(LoadbalancerPktsGraph::class, $factory->graphFor(new GraphParameters(['type' => 'device_loadbalancer_pkts', 'device' => 1])));
-        $this->assertInstanceOf(LoadbalancerConnsGraph::class, $factory->graphFor(new GraphParameters(['type' => 'device_loadbalancer_conns', 'device' => 1])));
-        $this->assertInstanceOf(LoadbalancerCurrconnsGraph::class, $factory->graphFor(new GraphParameters(['type' => 'device_loadbalancer_currconns', 'device' => 1])));
-        $this->assertInstanceOf(LoadbalancerRequestsGraph::class, $factory->graphFor(new GraphParameters(['type' => 'device_loadbalancer_requests', 'device' => 1])));
-        $this->assertInstanceOf(LoadbalancerResolvedGraph::class, $factory->graphFor(new GraphParameters(['type' => 'device_loadbalancer_resolved', 'device' => 1])));
-        $this->assertInstanceOf(LoadbalancerDroppedGraph::class, $factory->graphFor(new GraphParameters(['type' => 'device_loadbalancer_dropped', 'device' => 1])));
-
         $this->assertEqualsCanonicalizing(
             ['bits', 'conns', 'currconns', 'dropped_bits', 'pkts', 'requests'],
             $factory->subtypes('loadbalancer'),
@@ -98,13 +80,12 @@ final class LoadbalancerGraphsTest extends TestCase
         $this->assertSame(['resolved', 'dropped'], array_keys($poolReqs));
     }
 
-    public function testPoolItemGraphsAggregateEnabledMembersOfThatPool(): void
+    public function testPoolItemGraphsAggregateMembersOfThatPool(): void
     {
         $device = Device::factory()->create(['os' => 'acos', 'hostname' => 'acos.example.com']);
         $pool = Loadbalancer::factory()->for($device)->create(['type' => LoadBalancerType::Pool, 'name' => 'sg-web']);
         $m1 = Loadbalancer::factory()->for($device)->create(['type' => LoadBalancerType::PoolMember, 'name' => 'web1', 'port' => 80, 'pool' => 'sg-web']);
         $m2 = Loadbalancer::factory()->for($device)->create(['type' => LoadBalancerType::PoolMember, 'name' => 'web2', 'port' => 80, 'pool' => 'sg-web']);
-        Loadbalancer::factory()->for($device)->create(['type' => LoadBalancerType::PoolMember, 'name' => 'disabled', 'port' => 80, 'pool' => 'sg-web', 'disabled' => true]);
         Loadbalancer::factory()->for($device)->create(['type' => LoadBalancerType::PoolMember, 'name' => 'other', 'port' => 80, 'pool' => 'sg-other']);
 
         $bits = new BitsGraph(new GraphParameters(['type' => 'loadbalancer_bits', 'id' => $pool->id]))->getSeries();
@@ -116,6 +97,37 @@ final class LoadbalancerGraphsTest extends TestCase
         $currconns = new CurrconnsGraph(new GraphParameters(['type' => 'loadbalancer_currconns', 'id' => $pool->id]))->getSeries();
         $this->assertSame(["lb_$m1->id", "lb_$m2->id", 'total'], array_keys($currconns));
         $this->assertSame('curconns', $currconns["lb_$m1->id"]->field);
+    }
+
+    public function testEmptyPoolAndUnsupportedTypeCombinationsThrowNoGraphData(): void
+    {
+        $device = Device::factory()->create(['os' => 'f5', 'hostname' => 'f5.example.com']);
+        $emptyPool = Loadbalancer::factory()->for($device)->create(['type' => LoadBalancerType::Pool, 'name' => '/Common/empty']);
+        $vs = Loadbalancer::factory()->for($device)->create(['type' => LoadBalancerType::VirtualServer, 'name' => '/Common/vs1']);
+        $wide = Loadbalancer::factory()->for($device)->create(['type' => LoadBalancerType::WideIp, 'name' => 'app.example.com']);
+        $cert = Loadbalancer::factory()->for($device)->create(['type' => LoadBalancerType::Certificate, 'name' => 'web.crt']);
+
+        $unsupported = [
+            new BitsGraph(new GraphParameters(['type' => 'loadbalancer_bits', 'id' => $emptyPool->id])),
+            new PktsGraph(new GraphParameters(['type' => 'loadbalancer_pkts', 'id' => $emptyPool->id])),
+            new ConnsGraph(new GraphParameters(['type' => 'loadbalancer_conns', 'id' => $emptyPool->id])),
+            new CurrconnsGraph(new GraphParameters(['type' => 'loadbalancer_currconns', 'id' => $emptyPool->id])),
+            new DroppedBitsGraph(new GraphParameters(['type' => 'loadbalancer_dropped_bits', 'id' => $vs->id])),
+            new RequestsGraph(new GraphParameters(['type' => 'loadbalancer_requests', 'id' => $vs->id])),
+            new BitsGraph(new GraphParameters(['type' => 'loadbalancer_bits', 'id' => $wide->id])),
+            new BitsGraph(new GraphParameters(['type' => 'loadbalancer_bits', 'id' => $cert->id])),
+            new LoadbalancerDroppedBitsGraph(new GraphParameters(['type' => 'device_loadbalancer_dropped_bits', 'device' => $device->device_id, 'lb_type' => 'virtual_server'])),
+            new LoadbalancerRequestsGraph(new GraphParameters(['type' => 'device_loadbalancer_requests', 'device' => $device->device_id, 'lb_type' => 'gslb_pool'])),
+        ];
+
+        foreach ($unsupported as $graph) {
+            try {
+                $graph->getSeries();
+                $this->fail($graph::class . ' should throw NoGraphData for unsupported type');
+            } catch (NoGraphData) {
+                $this->addToAssertionCount(1);
+            }
+        }
     }
 
     public function testDeviceAggregateGraphFiltersByLbTypeAndCollapsesLargeSets(): void

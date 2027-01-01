@@ -47,15 +47,21 @@ class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPol
     private const int CERT_WARNING_DAYS = 30;
     private const int CERT_CRITICAL_DAYS = 10;
 
-    /** ltmPoolMinUpMemberAction values */
+    /** ltmPoolMinUpMemberAction values (F5-BIGIP-LOCAL-MIB) */
     private const array POOL_ACTIONS = [
         0 => 'Unused',
         1 => 'Reboot',
         2 => 'Restart',
         3 => 'Failover',
-        4 => 'Failover and Restart',
-        5 => 'Go Active',
-        6 => 'None',
+        4 => 'Go Active',
+        5 => 'None',
+        6 => 'Restart All',
+        7 => 'Failover Abort TM',
+        8 => 'Go Offline',
+        9 => 'Go Offline and Restart',
+        10 => 'Go Offline Abort TM',
+        11 => 'Go Offline Downlinks',
+        12 => 'Go Offline Downlinks and Restart',
     ];
 
     public function discoverLoadBalancers(): Collection
@@ -515,7 +521,7 @@ class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPol
                 continue;
             }
 
-            $this->writeMetric($datastore, $item, 'loadbalancer', $rrdDef, [
+            $this->writeMetric($datastore, $item, $rrdDef, [
                 'pktsin' => $row['F5-BIGIP-LOCAL-MIB::ltmBwcPolicyStatPacketsIn'] ?? null,
                 'bytesin' => $row['F5-BIGIP-LOCAL-MIB::ltmBwcPolicyStatBytesIn'] ?? null,
                 'bytesdropped' => $row['F5-BIGIP-LOCAL-MIB::ltmBwcPolicyStatBytesDropped'] ?? null,
@@ -563,7 +569,7 @@ class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPol
                 $item->status_message = $message;
             }
 
-            $this->writeMetric($datastore, $item, 'loadbalancer', $rrdDef, [
+            $this->writeMetric($datastore, $item, $rrdDef, [
                 'pktsin' => $row['F5-BIGIP-LOCAL-MIB::ltmVirtualServStatClientPktsIn'] ?? null,
                 'pktsout' => $row['F5-BIGIP-LOCAL-MIB::ltmVirtualServStatClientPktsOut'] ?? null,
                 'bytesin' => $row['F5-BIGIP-LOCAL-MIB::ltmVirtualServStatClientBytesIn'] ?? null,
@@ -621,7 +627,7 @@ class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPol
                 $item->status_message = $message;
             }
 
-            $this->writeMetric($datastore, $item, 'loadbalancer', $rrdDef, [
+            $this->writeMetric($datastore, $item, $rrdDef, [
                 'minup' => $minUp,
                 'currup' => $currentUp,
             ]);
@@ -669,7 +675,7 @@ class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPol
                 $item->status_message = $message;
             }
 
-            $this->writeMetric($datastore, $item, 'loadbalancer', $rrdDef, [
+            $this->writeMetric($datastore, $item, $rrdDef, [
                 'pktsin' => $row['F5-BIGIP-LOCAL-MIB::ltmPoolMemberStatServerPktsIn'] ?? null,
                 'pktsout' => $row['F5-BIGIP-LOCAL-MIB::ltmPoolMemberStatServerPktsOut'] ?? null,
                 'bytesin' => $row['F5-BIGIP-LOCAL-MIB::ltmPoolMemberStatServerBytesIn'] ?? null,
@@ -713,7 +719,7 @@ class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPol
                 $item->status_message = $message;
             }
 
-            $this->writeMetric($datastore, $item, 'loadbalancer', $rrdDef, [
+            $this->writeMetric($datastore, $item, $rrdDef, [
                 'requests' => $row['F5-BIGIP-GLOBAL-MIB::gtmWideipStatRequests'] ?? null,
                 'resolved' => $row['F5-BIGIP-GLOBAL-MIB::gtmWideipStatResolutions'] ?? null,
                 'dropped' => $row['F5-BIGIP-GLOBAL-MIB::gtmWideipStatDropped'] ?? null,
@@ -741,7 +747,7 @@ class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPol
                 continue;
             }
 
-            $this->writeMetric($datastore, $item, 'loadbalancer', $rrdDef, [
+            $this->writeMetric($datastore, $item, $rrdDef, [
                 'resolved' => $row['F5-BIGIP-GLOBAL-MIB::gtmPoolStatPreferred'] ?? null,
                 'dropped' => $row['F5-BIGIP-GLOBAL-MIB::gtmPoolStatDropped'] ?? null,
             ]);
@@ -754,11 +760,10 @@ class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPol
     private function writeMetric(
         WriteInterface $datastore,
         Loadbalancer $item,
-        string $measurement,
         RrdDefinition $rrdDef,
         array $fields,
     ): void {
-        $metric = $item->metricIdentity($measurement);
+        $metric = $item->metricIdentity('loadbalancer');
 
         $datastore->write($metric->measurement, $fields, $metric->tags, [
             'metric' => $metric,
@@ -816,10 +821,17 @@ class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPol
     }
 
     /**
+     * Map ltmPoolMbrStatusEnabledState (0=none, 1=enabled, 2=disabled, 3=disabledbyparent)
+     * and ltmPoolMbrStatusAvailState (3=red/down) to status and message.
+     *
      * @return array{LoadBalancerStatus, string|null}
      */
     private function poolMemberStatus(int $available, int $state, string $reason): array
     {
+        if ($available === 2 || $available === 3) {
+            return [LoadBalancerStatus::Disabled, $reason !== '' ? $reason : 'Pool Member is Disabled'];
+        }
+
         if ($available === 1 && $state === 3) {
             return [LoadBalancerStatus::Warning, 'Pool Member is Down: ' . $reason];
         }

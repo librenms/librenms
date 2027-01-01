@@ -30,8 +30,6 @@ class LoadbalancerFactory extends Factory
             'port' => $this->faker->randomElement([80, 443, 8080]),
             'pool' => null,
             'extra' => null,
-            'disabled' => false,
-            'ignore' => false,
         ];
     }
 }
