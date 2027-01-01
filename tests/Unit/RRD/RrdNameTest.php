@@ -11,6 +11,7 @@ use App\Models\Eventlog;
 use Illuminate\Support\Facades\File;
 use InvalidArgumentException;
 use LibreNMS\Data\Store\Rrd as RrdStore;
+use LibreNMS\Enum\Severity;
 use LibreNMS\Exceptions\HostRenameException;
 use LibreNMS\Exceptions\RrdNotFoundException;
 use LibreNMS\RRD\Backend\RrdBackendInterface;
@@ -98,7 +99,7 @@ final class RrdNameTest extends TestCase
         $rrd_dir = sys_get_temp_dir() . '/librenms-rrd-test-' . uniqid();
         LibrenmsConfig::set('rrd_dir', $rrd_dir);
 
-        $this->assertTrue(RrdLocalFilesystem::renameDevice(new Device(['hostname' => 'newhost']), 'oldhost', 'newhost'));
+        RrdLocalFilesystem::renameDevice(new Device(['hostname' => 'newhost']), 'oldhost', 'newhost');
         $this->assertDirectoryDoesNotExist($rrd_dir);
     }
 
@@ -111,7 +112,7 @@ final class RrdNameTest extends TestCase
             mkdir("$rrd_dir/oldhost", 0775, true);
             touch("$rrd_dir/oldhost/port-1.rrd");
 
-            $this->assertTrue(RrdLocalFilesystem::renameDevice(new Device(['hostname' => 'newhost']), 'oldhost', 'newhost'));
+            RrdLocalFilesystem::renameDevice(new Device(['hostname' => 'newhost']), 'oldhost', 'newhost');
             $this->assertFileExists("$rrd_dir/newhost/port-1.rrd");
             $this->assertDirectoryDoesNotExist("$rrd_dir/oldhost");
 
@@ -220,6 +221,40 @@ final class RrdNameTest extends TestCase
                 $this->assertSame('oldhost', $device->hostname);
                 $this->assertDirectoryExists("$rrd_dir/oldhost");
                 $this->assertDirectoryExists("$rrd_dir/newhost");
+            }
+        } finally {
+            File::deleteDirectory($rrd_dir);
+        }
+    }
+
+    public function testFilesystemRestoresHostnameWhenDirectoryRenameFails(): void
+    {
+        $rrd_dir = sys_get_temp_dir() . '/librenms-rrd-test-' . uniqid();
+        LibrenmsConfig::set('rrd_dir', $rrd_dir);
+        $device = new Device(['hostname' => 'newhost']);
+        $eventlog = Mockery::mock(Eventlog::class);
+        $eventlog->shouldReceive('_log')->once()->with(
+            'Renaming of oldhost failed because the RRD directory rename failed',
+            $device,
+            'system',
+            Severity::Error,
+            null,
+        );
+        $this->app->instance(Eventlog::class, $eventlog);
+
+        try {
+            mkdir("$rrd_dir/oldhost", 0775, true);
+            touch("$rrd_dir/oldhost/port-1.rrd");
+            touch("$rrd_dir/newhost");
+
+            try {
+                RrdLocalFilesystem::renameDevice($device, 'oldhost', 'newhost');
+                $this->fail('A failed directory rename must throw');
+            } catch (HostRenameException $e) {
+                $this->assertSame('Renaming of oldhost failed', $e->getMessage());
+                $this->assertSame('oldhost', $device->hostname);
+                $this->assertFileExists("$rrd_dir/oldhost/port-1.rrd");
+                $this->assertFileExists("$rrd_dir/newhost");
             }
         } finally {
             File::deleteDirectory($rrd_dir);

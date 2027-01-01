@@ -165,7 +165,7 @@ final readonly class RrdLocalFilesystem
     /**
      * Rename an RRD device directory.
      */
-    public static function renameDevice(Device $device, string $oldName, string $newName): bool
+    public static function renameDevice(Device $device, string $oldName, string $newName): void
     {
         self::validateHostname($oldName);
         self::validateHostname($newName);
@@ -179,7 +179,12 @@ final readonly class RrdLocalFilesystem
             throw new HostRenameException("Renaming of $oldName failed due to existing RRD folder for $newName");
         }
 
-        return ! is_dir($old_rrd_dir) || rename($old_rrd_dir, $new_rrd_dir);
+        if (is_dir($old_rrd_dir) && ! @rename($old_rrd_dir, $new_rrd_dir)) {
+            $device->hostname = $oldName;
+            Eventlog::log("Renaming of $oldName failed because the RRD directory rename failed", $device, 'system', Severity::Error);
+
+            throw new HostRenameException("Renaming of $oldName failed");
+        }
     }
 
     /**
