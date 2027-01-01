@@ -52,6 +52,30 @@ final class OxidizedPageTest extends TestCase
             ->assertViewHas('nodes', fn ($nodes): bool => $nodes->count() === 1 && $nodes[0]['device']->is($visible));
     }
 
+    public function testNodeListRemembersPageSizePerUser(): void
+    {
+        Http::fake(['oxidized.test/nodes*' => Http::response([])]);
+        $user = $this->admin();
+
+        $this->actingAs($user)->get(route('oxidized'))->assertViewHas('perPage', 50);
+
+        $this->actingAs($user)
+            ->postJson(route('preferences.store'), ['pref' => 'oxidized_nodes_per_page', 'value' => 500])
+            ->assertOk();
+        $this->actingAs($user)->get(route('oxidized'))->assertViewHas('perPage', 500);
+
+        $this->actingAs($this->admin())->get(route('oxidized'))->assertViewHas('perPage', 50);
+    }
+
+    #[TestWith([75])]
+    #[TestWith([-1])]
+    public function testNodeListRejectsPageSize(int $perPage): void
+    {
+        $this->actingAs($this->admin())
+            ->postJson(route('preferences.store'), ['pref' => 'oxidized_nodes_per_page', 'value' => $perPage])
+            ->assertJsonValidationErrorFor('value');
+    }
+
     public function testPageShowsUnreachableOxidized(): void
     {
         Http::fake(['oxidized.test/*' => fn (): never => throw new ConnectionException('down')]);

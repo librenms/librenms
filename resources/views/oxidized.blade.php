@@ -126,9 +126,24 @@
         return $('<div>').text(value == null ? '' : String(value)).html().replace(/"/g, '&quot;').replace(/'/g, '&#039;');
     }
 
+    let oxidizedPerPage = @js($perPage);
+    let oxidizedLastSave = Promise.resolve();
 
-    $("#oxidized-nodes").bootgrid({
-        rowCount: [50, 100, 250, -1],
+    $("#oxidized-nodes").on('initialize.rs.jquery.bootgrid', function () {
+        $(this).data('.rs.jquery.bootgrid').rowCount = oxidizedPerPage;
+    }).on('loaded.rs.jquery.bootgrid', function () {
+        const perPage = $(this).bootgrid('getRowCount');
+        if (perPage === -1 || perPage === oxidizedPerPage) {
+            return;
+        }
+
+        oxidizedPerPage = perPage;
+        // one at a time, so the last choice is the one that stays
+        oxidizedLastSave = oxidizedLastSave
+            .then(() => axios.post(@js(route('preferences.store')), {pref: 'oxidized_nodes_per_page', value: perPage}, {timeout: 5000}))
+            .catch(() => {});
+    }).bootgrid({
+        rowCount: [50, 100, 250, 500, -1],
         converters: {
             // rows are parsed from the table as text, escape them again when rendering
             string: {

@@ -112,6 +112,7 @@ class UserPreferencesController extends Controller implements HasMiddleware
         $valid_prefs = [
             'dashboard' => 'required|integer',
             'add_schedule_note_to_device' => 'required|integer',
+            'oxidized_nodes_per_page' => 'required|in:50,100,250,500',
             'locale' => [
                 'required',
                 Rule::in(array_merge(['default'], array_keys($this->getValidLocales()))),
