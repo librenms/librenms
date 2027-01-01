@@ -230,7 +230,7 @@ final readonly class RrdLocalFilesystem
         // Reject null bytes, absolute paths, and Windows drive letters.
         if (str_contains($input, "\0")
             || str_starts_with($path, '/')
-            || preg_match('~^[a-zA-Z]:/~', $path)) {
+            || preg_match('/^[a-zA-Z]:\//', $path)) {
             throw new InvalidArgumentException('Invalid RRD path component');
         }
 
