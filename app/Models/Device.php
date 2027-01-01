@@ -1140,14 +1140,6 @@ class Device extends BaseModel
     }
 
     /**
-     * @return HasMany<NetscalerVserver, $this>
-     */
-    public function netscalerVservers(): HasMany
-    {
-        return $this->hasMany(NetscalerVserver::class, 'device_id');
-    }
-
-    /**
      * @return HasMany<OspfArea, $this>
      */
     public function ospfAreas(): HasMany

@@ -178,7 +178,6 @@ class DeviceObserver
         $device->mplsTunnelArHops()->delete();
         $device->mplsTunnelCHops()->delete();
         $device->muninPlugins()->delete();
-        \DB::table('netscaler_vservers')->where('device_id', $device->device_id)->delete();
         $device->ospfAreas()->delete();
         $device->ospfInstances()->delete();
         $device->ospfNbrs()->delete();

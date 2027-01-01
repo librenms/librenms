@@ -1542,7 +1542,6 @@ return [
             'cisco-qfp' => ['description' => 'Cisco QFP'],
             'cisco-vpdn' => ['description' => 'Cisco VPDN'],
             'nac' => ['description' => 'NAC'],
-            'netscaler-vsvr' => ['description' => 'Netscaler VSVR'],
             'aruba-controller' => ['description' => 'Aruba 컨트롤러'],
             'availability' => ['description' => '가용성'],
             'entity-physical' => ['description' => '엔티티 물리'],

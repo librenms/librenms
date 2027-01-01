@@ -1269,9 +1269,6 @@ return [
             'nac' => [
                 'description' => 'NAC',
             ],
-            'netscaler-vsvr' => [
-                'description' => 'Netscaler VSVR',
-            ],
             'aruba-controller' => [
                 'description' => 'Контроллер Aruba',
             ],

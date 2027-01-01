@@ -6,7 +6,6 @@ namespace LibreNMS\Tests\Feature\Http;
 
 use App\Models\Device;
 use App\Models\Loadbalancer;
-use App\Models\NetscalerVserver;
 use App\Models\User;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\DB;
@@ -177,33 +176,47 @@ final class LoadBalancerTabTest extends TestCase
     public function testNetscalerVirtualServers(): void
     {
         $device = Device::factory()->create(['os' => 'netscaler']);
-        $vsvr = $this->createVserver($device, ['vsvr_name' => 'web <vs>', 'vsvr_state' => 'outOfService', 'vsvr_clients' => 3]);
+        $vsvr = $this->createNetscalerVserver($device, 'web <vs>', [
+            'status' => LoadBalancerStatus::Disabled,
+            'status_message' => 'Out of Service',
+            'extra' => ['protocol' => 'http', 'clients' => 3, 'server_conns' => 2, 'req_rate' => 5, 'bps_in' => 1000, 'bps_out' => 2000],
+        ]);
 
         $response = $this->actingAs($this->admin())
-            ->get(route('device.loadbalancer', ['device' => $device, 'graph' => 'netscalervsvr_conns']))
+            ->get(route('device.loadbalancer', ['device' => $device, 'graph' => 'loadbalancer_conns']))
             ->assertOk()
             ->assertSee('Virtual Servers (1)')
             ->assertSee('web &lt;vs&gt;', false)
             ->assertSee('192.0.2.10:80')
             ->assertSeeInOrder(['Traffic In', 'Traffic Out', '8 kbps', '16 kbps'])
-            ->assertSee('type=netscalervsvr_conns&legend=yes')
-            ->assertDontSee('type=netscalervsvr_bits', false);
+            ->assertSee('type=loadbalancer_conns&legend=yes')
+            ->assertSee('type=device_loadbalancer_bits', false)
+            ->assertDontSee('type=loadbalancer_bits', false);
 
-        $this->assertLabel('label-warning', 'outOfService', (string) $response->getContent());
+        $this->assertLabel('label-warning', 'Out of Service', (string) $response->getContent());
 
         $this->actingAs($this->admin())
-            ->get(route('device.loadbalancer', ['device' => $device, 'id' => $vsvr->vsvr_id]))
+            ->get(route('device.loadbalancer', ['device' => $device, 'id' => $vsvr->id]))
             ->assertOk()
             ->assertSee('Clients')
-            ->assertSee('type=netscalervsvr_bits', false)
-            ->assertSee('type=netscalervsvr_hitmiss', false);
+            ->assertSee('5/s')
+            ->assertSee('type=loadbalancer_bits', false)
+            ->assertSee('type=loadbalancer_currconns', false);
     }
 
     public function testListSortsByAnyColumn(): void
     {
         $device = Device::factory()->create(['os' => 'netscaler']);
-        foreach (['alpha' => [9000, 'up'], 'beta' => [100000, 'down'], 'gamma' => [20, 'outOfService']] as $name => [$bps, $state]) {
-            $this->createVserver($device, ['vsvr_name' => $name, 'vsvr_bps_in' => $bps, 'vsvr_state' => $state]);
+        foreach ([
+            'alpha' => [9000, LoadBalancerStatus::Ok, null],
+            'beta' => [100000, LoadBalancerStatus::Error, 'Down'],
+            'gamma' => [20, LoadBalancerStatus::Disabled, 'Out of Service'],
+        ] as $name => [$bps, $status, $message]) {
+            $this->createNetscalerVserver($device, $name, [
+                'status' => $status,
+                'status_message' => $message,
+                'extra' => ['protocol' => 'http', 'bps_in' => $bps, 'bps_out' => 2000],
+            ]);
         }
         $list = ['device' => $device];
 
@@ -221,10 +234,10 @@ final class LoadBalancerTabTest extends TestCase
             ->assertSeeInOrder(['beta', 'gamma', 'alpha']);
 
         $this->actingAs($this->admin())
-            ->get(route('device.loadbalancer', $list + ['sort' => 'name', 'order' => 'desc', 'graph' => 'netscalervsvr_bits']))
+            ->get(route('device.loadbalancer', $list + ['sort' => 'name', 'order' => 'desc', 'graph' => 'loadbalancer_bits']))
             ->assertOk()
             ->assertSeeInOrder(['gamma', 'beta', 'alpha'])
-            ->assertSee('graph=netscalervsvr_bits&amp;sort=traffic_in&amp;order=asc', false);
+            ->assertSee('graph=loadbalancer_bits&amp;sort=traffic_in&amp;order=asc', false);
 
         // empty values arrive as null (ConvertEmptyStringsToNull) and fall back to the defaults
         $this->actingAs($this->admin())
@@ -245,8 +258,8 @@ final class LoadBalancerTabTest extends TestCase
         // titles without ascii letters used to become empty sort keys and collide
         app('translator')->addLines(['*.Traffic In' => '入站流量', '*.Traffic Out' => '出站流量'], 'zh-CN');
         $device = Device::factory()->create(['os' => 'netscaler']);
-        $this->createVserver($device, ['vsvr_name' => 'alpha', 'vsvr_bps_in' => 10]);
-        $this->createVserver($device, ['vsvr_name' => 'beta', 'vsvr_bps_in' => 30]);
+        $this->createNetscalerVserver($device, 'alpha', ['extra' => ['protocol' => 'http', 'bps_in' => 10, 'bps_out' => 0]]);
+        $this->createNetscalerVserver($device, 'beta', ['extra' => ['protocol' => 'http', 'bps_in' => 30, 'bps_out' => 0]]);
 
         $this->actingAs($this->admin())
             ->withSession(['preferences' => ['locale' => 'zh-CN']])
@@ -490,22 +503,15 @@ final class LoadBalancerTabTest extends TestCase
     }
 
     /**
-     * @param  array<model-property<NetscalerVserver>, mixed>  $attributes
+     * @param  array<string, mixed>  $attributes
      */
-    private function createVserver(Device $device, array $attributes): NetscalerVserver
+    private function createNetscalerVserver(Device $device, string $name, array $attributes = []): Loadbalancer
     {
-        return NetscalerVserver::unguarded(fn () => NetscalerVserver::create($attributes + [
-            'device_id' => $device->device_id,
-            'vsvr_ip' => '192.0.2.10',
-            'vsvr_port' => 80,
-            'vsvr_type' => 'http',
-            'vsvr_state' => 'up',
-            'vsvr_clients' => 0,
-            'vsvr_server' => 0,
-            'vsvr_req_rate' => 0,
-            'vsvr_bps_in' => 1000,
-            'vsvr_bps_out' => 2000,
-        ]));
+        return $this->createLoadbalancer($device, LoadBalancerType::VirtualServer, $name, $attributes + [
+            'address' => '192.0.2.10',
+            'port' => 80,
+            'extra' => ['protocol' => 'http', 'clients' => 0, 'server_conns' => 0, 'req_rate' => 0, 'bps_in' => 1000, 'bps_out' => 2000],
+        ]);
     }
 
     private function assertLabel(string $class, string $text, string $html): void

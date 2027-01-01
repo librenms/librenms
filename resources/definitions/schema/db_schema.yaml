@@ -1410,22 +1410,6 @@ munin_plugins_ds:
     - { Field: ds_line, Type: varchar(64), 'Null': false, Extra: '' }
   Indexes:
     munin_plugins_ds_mplug_id_ds_name_unique: { Name: munin_plugins_ds_mplug_id_ds_name_unique, Columns: [mplug_id, ds_name], Unique: true, Type: BTREE }
-netscaler_vservers:
-  Columns:
-    - { Field: vsvr_id, Type: 'int unsigned', 'Null': false, Extra: auto_increment }
-    - { Field: device_id, Type: 'int unsigned', 'Null': false, Extra: '' }
-    - { Field: vsvr_name, Type: varchar(128), 'Null': false, Extra: '' }
-    - { Field: vsvr_ip, Type: varchar(128), 'Null': false, Extra: '' }
-    - { Field: vsvr_port, Type: int, 'Null': false, Extra: '' }
-    - { Field: vsvr_type, Type: varchar(64), 'Null': false, Extra: '' }
-    - { Field: vsvr_state, Type: varchar(32), 'Null': false, Extra: '' }
-    - { Field: vsvr_clients, Type: int, 'Null': false, Extra: '' }
-    - { Field: vsvr_server, Type: int, 'Null': false, Extra: '' }
-    - { Field: vsvr_req_rate, Type: int, 'Null': false, Extra: '' }
-    - { Field: vsvr_bps_in, Type: int, 'Null': false, Extra: '' }
-    - { Field: vsvr_bps_out, Type: int, 'Null': false, Extra: '' }
-  Indexes:
-    PRIMARY: { Name: PRIMARY, Columns: [vsvr_id], Unique: true, Type: BTREE }
 notifications:
   Columns:
     - { Field: notifications_id, Type: 'int unsigned', 'Null': false, Extra: auto_increment }

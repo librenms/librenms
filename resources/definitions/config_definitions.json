@@ -6217,13 +6217,6 @@
             "default": false,
             "type": "boolean"
         },
-        "poller_modules.netscaler-vsvr": {
-            "order": 290,
-            "group": "poller",
-            "section": "poller_modules",
-            "default": false,
-            "type": "boolean"
-        },
         "poller_modules.aruba-controller": {
             "order": 20,
             "group": "poller",
