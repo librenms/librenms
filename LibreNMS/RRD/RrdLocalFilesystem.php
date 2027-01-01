@@ -7,6 +7,7 @@
  *
  * This class only performs filesystem operations on local RRD files and directories.
  * It does not operate on files stored on a remote rrdcached server.
+ * Path input is checked syntactically; symlinks are not confined to the RRD directory.
  *
  * This program is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
@@ -34,6 +35,7 @@ use App\Facades\Rrd;
 use App\Models\Device;
 use App\Models\Eventlog;
 use File;
+use InvalidArgumentException;
 use LibreNMS\Enum\Severity;
 use LibreNMS\Exceptions\HostRenameException;
 use LibreNMS\RRD\Backend\RrdBackendInterface;
@@ -50,6 +52,8 @@ final readonly class RrdLocalFilesystem
      */
     public static function fileExists(RrdPath $rrdpath): bool
     {
+        self::validateRrdPath($rrdpath);
+
         return is_file($rrdpath->fullPath());
     }
 
@@ -61,7 +65,9 @@ final readonly class RrdLocalFilesystem
      */
     public static function getRrdFiles(string $hostname, string|array $prefix = ''): array
     {
+        self::validateHostname($hostname);
         $prefix = Rrd::safeName(is_array($prefix) ? implode('-', $prefix) : $prefix);
+        self::validatePathInput($prefix);
         $files = glob(RrdPath::make($hostname)->fullPath() . DIRECTORY_SEPARATOR . $prefix . '*.rrd') ?: [];
 
         return array_map(fn (string $file): RrdPath => RrdPath::make($hostname, basename($file)), $files);
@@ -75,6 +81,9 @@ final readonly class RrdLocalFilesystem
      */
     public static function renameFile(Device $device, string|array $oldname, string|array $newname): bool
     {
+        self::validateHostname($device->hostname);
+        self::validatePathInput(is_array($oldname) ? implode('-', $oldname) : $oldname);
+        self::validatePathInput(is_array($newname) ? implode('-', $newname) : $newname);
         $oldpath = Rrd::name($device->hostname, $oldname);
         $newpath = Rrd::name($device->hostname, $newname);
         $oldrrd = $oldpath->fullPath();
@@ -112,6 +121,7 @@ final readonly class RrdLocalFilesystem
             return true;
         }
 
+        self::validateRrdPath($rrdpath);
         $rrd_dir = $rrdpath->fullPath();
         if (is_dir($rrd_dir)) {
             return true;
@@ -145,6 +155,8 @@ final readonly class RrdLocalFilesystem
             return;
         }
 
+        self::validateHostname($hostname);
+        self::validatePathInput($prefix);
         foreach (glob(RrdPath::make($hostname, $prefix)->fullPath() . '*.rrd') as $rrd) {
             unlink($rrd);
         }
@@ -155,6 +167,8 @@ final readonly class RrdLocalFilesystem
      */
     public static function renameDevice(Device $device, string $oldName, string $newName): bool
     {
+        self::validateHostname($oldName);
+        self::validateHostname($newName);
         $new_rrd_dir = RrdPath::make($newName)->fullPath();
         $old_rrd_dir = RrdPath::make($oldName)->fullPath();
 
@@ -173,9 +187,52 @@ final readonly class RrdLocalFilesystem
      */
     public static function purgeDirectory(string $hostname): void
     {
+        self::validateHostname($hostname);
         $host_dir = RrdPath::make($hostname)->fullPath();
         if (! File::deleteDirectory($host_dir) && File::exists($host_dir)) {
             Log::debug("Could not delete RRD files for: $hostname");
+        }
+    }
+
+    /**
+     * Require a non-empty hostname without path separators after removing IPv6 brackets.
+     */
+    private static function validateHostname(string $hostname): void
+    {
+        $hostname = trim($hostname, '[]');
+        self::validatePathInput($hostname);
+
+        if ($hostname === '' || str_contains($hostname, '/') || str_contains($hostname, '\\')) {
+            throw new InvalidArgumentException('Invalid RRD hostname');
+        }
+    }
+
+    /**
+     * Reject absolute paths, traversal and null bytes; an empty prefix is allowed.
+     */
+    private static function validatePathInput(string $input): void
+    {
+        $path = str_replace('\\', '/', $input);
+        if (str_contains($input, "\0")
+            || str_starts_with($path, '/')
+            || preg_match('~^[a-zA-Z]:/~', $path)) {
+            throw new InvalidArgumentException('Invalid RRD path component');
+        }
+
+        foreach (explode('/', $path) as $component) {
+            if ($component === '.' || $component === '..') {
+                throw new InvalidArgumentException('Invalid RRD path component');
+            }
+        }
+    }
+
+    /**
+     * Validate each component of an already-sanitized relative RRD path.
+     */
+    private static function validateRrdPath(RrdPath $path): void
+    {
+        foreach (explode(DIRECTORY_SEPARATOR, $path->relativePath()) as $component) {
+            self::validateHostname($component);
         }
     }
 }

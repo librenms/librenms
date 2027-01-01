@@ -9,6 +9,7 @@ use App\Facades\Rrd;
 use App\Models\Device;
 use App\Models\Eventlog;
 use Illuminate\Support\Facades\File;
+use InvalidArgumentException;
 use LibreNMS\Data\Store\Rrd as RrdStore;
 use LibreNMS\Exceptions\HostRenameException;
 use LibreNMS\Exceptions\RrdNotFoundException;
@@ -18,6 +19,7 @@ use LibreNMS\RRD\RrdPath;
 use LibreNMS\RRD\RrdProcess;
 use LibreNMS\Tests\TestCase;
 use Mockery;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 final class RrdNameTest extends TestCase
 {
@@ -51,6 +53,26 @@ final class RrdNameTest extends TestCase
             $this->assertFileDoesNotExist($path->fullPath());
             $this->assertFileDoesNotExist("$rrd_dir/example/port-1-errors.rrd");
             $this->assertFileExists("$rrd_dir/example/port-2.rrd");
+        } finally {
+            File::deleteDirectory($rrd_dir);
+        }
+    }
+
+    public function testFilesystemListsFilesUsingSanitizedPrefix(): void
+    {
+        $rrd_dir = sys_get_temp_dir() . '/librenms-rrd-test-' . uniqid();
+        LibrenmsConfig::set('rrd_dir', $rrd_dir);
+
+        try {
+            mkdir("$rrd_dir/example", 0775, true);
+            touch("$rrd_dir/example/.._file.rrd");
+            touch("$rrd_dir/example/port-1_extra.rrd");
+
+            $files = RrdLocalFilesystem::getRrdFiles('example', '../file');
+            $this->assertSame(['example/.._file.rrd'], array_map(fn (RrdPath $path) => $path->relativePath(), $files));
+
+            $files = RrdLocalFilesystem::getRrdFiles('example', ['port', '1/extra']);
+            $this->assertSame(['example/port-1_extra.rrd'], array_map(fn (RrdPath $path) => $path->relativePath(), $files));
         } finally {
             File::deleteDirectory($rrd_dir);
         }
@@ -98,6 +120,84 @@ final class RrdNameTest extends TestCase
         } finally {
             File::deleteDirectory($rrd_dir);
         }
+    }
+
+    #[DataProvider('unsafeHostnames')]
+    public function testDirectoryPurgeRejectsUnsafeHostnames(string $hostname): void
+    {
+        $root = sys_get_temp_dir() . '/librenms-rrd-test-' . uniqid();
+        $rrd_dir = "$root/rrds";
+        LibrenmsConfig::set('rrd_dir', $rrd_dir);
+
+        try {
+            mkdir($rrd_dir, 0775, true);
+            touch("$root/keep");
+
+            try {
+                RrdLocalFilesystem::purgeDirectory($hostname);
+                $this->fail('An unsafe hostname must be rejected');
+            } catch (InvalidArgumentException) {
+                $this->assertFileExists("$root/keep");
+                $this->assertDirectoryExists($rrd_dir);
+            }
+        } finally {
+            File::deleteDirectory($root);
+        }
+    }
+
+    /** @return array<string, array{string}> */
+    public static function unsafeHostnames(): array
+    {
+        return [
+            'empty' => [''],
+            'empty after bracket trimming' => ['[]'],
+            'current directory' => ['.'],
+            'parent directory' => ['..'],
+            'relative traversal' => ['../other'],
+            'backslash traversal' => ['..\\other'],
+            'absolute path' => ['/other'],
+            'nested path' => ['host/other'],
+            'null byte' => ["host\0other"],
+        ];
+    }
+
+    #[DataProvider('unsafeLocalOperations')]
+    public function testLocalOperationsRejectUnsafePaths(string $operation): void
+    {
+        LibrenmsConfig::set('rrd_dir', sys_get_temp_dir() . '/librenms-rrd-test-' . uniqid());
+        LibrenmsConfig::set('rrd.enable', true);
+        LibrenmsConfig::set('rrdcached', '');
+        $device = new Device(['hostname' => 'example']);
+
+        $this->expectException(InvalidArgumentException::class);
+
+        match ($operation) {
+            'file exists' => RrdLocalFilesystem::fileExists(RrdPath::make('..', 'file.rrd')),
+            'directory exists' => RrdLocalFilesystem::checkDirExists(RrdPath::make('..')),
+            'list files' => RrdLocalFilesystem::getRrdFiles('example', '..'),
+            'purge files' => RrdLocalFilesystem::purgeFiles('example', '..\\file'),
+            'windows absolute path' => RrdLocalFilesystem::purgeFiles('example', 'C:\\file'),
+            'rename file source' => RrdLocalFilesystem::renameFile($device, '../file', 'new'),
+            'rename file destination' => RrdLocalFilesystem::renameFile($device, 'old', '/file'),
+            'rename device source' => RrdLocalFilesystem::renameDevice($device, '..', 'new'),
+            'rename device destination' => RrdLocalFilesystem::renameDevice($device, 'old', '..'),
+        };
+    }
+
+    /** @return list<array{string}> */
+    public static function unsafeLocalOperations(): array
+    {
+        return array_map(fn (string $operation): array => [$operation], [
+            'file exists',
+            'directory exists',
+            'list files',
+            'purge files',
+            'windows absolute path',
+            'rename file source',
+            'rename file destination',
+            'rename device source',
+            'rename device destination',
+        ]);
     }
 
     public function testFilesystemRejectsRenameToExistingDirectory(): void
