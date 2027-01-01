@@ -70,7 +70,7 @@ if (! function_exists('maybe_read_from_file')) {
      * Reads a value from a file when $filePath is specified, or returns $defaultValue.
      *
      * @param string $filePath The path to the file containing the value.
-     * @param string $defaultValue The value to use when $filePath was not specified, the file doesn't exist or it's not readable.
+     * @param string $defaultValue The value to use when $filePath was not specified.
      * @return string The value read from the file or the default value.
      */
     function maybe_read_from_file(string $filePath, string $defaultValue): string
