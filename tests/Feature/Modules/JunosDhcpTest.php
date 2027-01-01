@@ -83,7 +83,17 @@ final class JunosDhcpTest extends DBTestCase
         $stored = $this->storePoll($os);
 
         $this->assertEqualsCanonicalizing(['junos_dhcpv4_server', 'junos_dhcpv6_server'], $this->graphs($os));
-        $this->assertEquals($this->poll($this->os(), self::MX960), $stored);
+        $this->assertEquals([
+            'junos_dhcpv4_server' => [
+                'discover' => 289, 'request' => 7675, 'inform' => 0, 'decline' => 0, 'release' => 74,
+                'offer' => 211, 'ack' => 7493, 'nak' => 119,
+            ],
+            'junos_dhcpv6_server' => [
+                'solicit' => 350, 'request' => 126, 'confirm' => 14, 'renew' => 6234, 'rebind' => 67,
+                'information_request' => 0, 'decline' => 0, 'release' => 0,
+                'advertise' => 142, 'reply' => 6374, 'reconfigure' => 0,
+            ],
+        ], $stored);
     }
 
     public function testDeviceWithoutDhcpGetsNoGraphs(): void
