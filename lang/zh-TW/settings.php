@@ -13,9 +13,7 @@ return [
         'authorization' => '授權',
         'external' => '外部整合',
         'global' => '全域',
-        'os' => '作業系統',
         'discovery' => '探索',
-        'graphing' => '繪圖',
         'poller' => '輪詢器',
         'system' => '系統',
         'webui' => 'Web UI',
@@ -151,9 +149,6 @@ return [
             'unimus' => [
                 'name' => 'Unimus 整合',
             ],
-            'collectd' => [
-                'name' => 'Collectd 整合',
-            ],
             'nvd' => [
                 'name' => 'NVD CVE 比對整合',
             ],
@@ -264,9 +259,6 @@ return [
             ],
             'menu' => [
                 'name' => '選單設定',
-            ],
-            'scheduled-maintenance' => [
-                'name' => '排程維護',
             ],
             'alert-map' => [
                 'name' => '警報地圖設定',
@@ -383,12 +375,6 @@ return [
             'syscontact' => [
                 'description' => '發送警報給 sysContact',
                 'help' => '發送警報郵件給 SNMP 中的 sysContact',
-            ],
-            'transports' => [
-                'mail' => [
-                    'description' => '啟用郵件警報',
-                    'help' => '啟用以郵件傳輸警報',
-                ],
             ],
             'tolerance_window' => [
                 'description' => 'cron 容錯範圍',
@@ -607,10 +593,6 @@ return [
             'description' => '繫結使用者',
             'help' => '在沒有使用者登入時（警報、API 等）用於查詢 LDAP 伺服器',
         ],
-        'auth_ad_binddn' => [
-            'description' => '繫結 DN (覆寫繫結使用者名稱)',
-            'help' => 'bind 使用者的完整 DN',
-        ],
         'auth_ad_bindpassword' => [
             'description' => '繫結密碼',
             'help' => 'bind 使用者的密碼',
@@ -744,10 +726,6 @@ return [
         'auth_fallback_local' => [
             'description' => '設定的驗證方式找不到使用者時，允許本機使用者登入',
             'help' => '在 LibreNMS 中建立的使用者（驗證類型 mysql），當設定的驗證方式（LDAP、Active Directory、RADIUS 等）找不到該使用者或無法連線時，可使用 LibreNMS 密碼登入。',
-        ],
-        'auth_remember' => [
-            'description' => '記住我的期限',
-            'help' => '登入時勾選「記住我」後，使用者保持登入狀態的天數。',
         ],
         'authlog_purge' => [
             'description' => '驗證記錄項目大於',
@@ -1167,18 +1145,6 @@ return [
             'description' => '離線裝置上限',
             'help' => '首頁離線方塊中要顯示的裝置數量',
         ],
-        'front_page_settings' => [
-            'top' => [
-                'devices' => [
-                    'description' => '前段裝置',
-                    'help' => '首頁要顯示的前段裝置數量',
-                ],
-                'ports' => [
-                    'description' => '前段連接埠',
-                    'help' => '首頁要顯示的前段連接埠數量',
-                ],
-            ],
-        ],
         'fping_options' => [
             'count' => [
                 'description' => 'fping 次數',
@@ -1362,29 +1328,9 @@ return [
             'description' => 'ICMP 檢查',
             'help' => '為新裝置加入 ICMP 輪詢方式，透過 ping 檢查裝置是否上線。現有裝置不受影響；請至各裝置的「輪詢」頁面編輯 ICMP。停用此項可能導致輪詢無法準時完成。',
         ],
-        'ignore_bsd_os_drives' => [
-            'description' => '要忽略的 FreeBSD 磁碟機',
-            'help' => '隱藏 FreeBSD 裝置上描述符合至少一個這些正規表示式的儲存空間',
-        ],
-        'ignore_junos_os_drives' => [
-            'description' => '要忽略的 JunOS 磁碟機',
-            'help' => '隱藏 JunOS 裝置上描述符合至少一個這些正規表示式的儲存空間',
-        ],
         'ignore_mount' => [
             'description' => '忽略掛接點',
             'help' => '不要監控這些掛載點的磁碟使用量',
-        ],
-        'ignore_mount_network' => [
-            'description' => '忽略網路掛接點',
-            'help' => '不要監控網路掛載點的磁碟使用量',
-        ],
-        'ignore_mount_optical' => [
-            'description' => '忽略光碟機',
-            'help' => '不要監控光碟機的磁碟使用量',
-        ],
-        'ignore_mount_removable' => [
-            'description' => '忽略卸除式磁碟機',
-            'help' => '不要監控卸除式裝置的磁碟使用量',
         ],
         'ignore_mount_regexp' => [
             'description' => '以 Regex 設定要忽略的掛接點',
@@ -1707,9 +1653,6 @@ return [
         'mono_font' => [
             'description' => 'Monospaced 字型',
         ],
-        'mtr' => [
-            'description' => 'mtr 路徑',
-        ],
         'mtu_options' => [
             'bytes' => [
                 'description' => 'MTU 測試封包大小',
@@ -1822,12 +1765,6 @@ return [
             'enabled' => [
                 'description' => '啟用 Oxidized 支援',
             ],
-            'features' => [
-                'versioning' => [
-                    'description' => '啟用組態版本存取',
-                    'help' => '啟用 Oxidized 組態版本控制（需要 git 後端）',
-                ],
-            ],
             'group_support' => [
                 'description' => '啟用將群組提供給 Oxidized',
             ],
@@ -1885,37 +1822,6 @@ return [
                     'description' => '啟用使用者存限可取用動態裝置群組',
                 ],
             ],
-        ],
-        'bad_if' => [
-            'description' => '不良介面 ifDescr',
-            'help' => '應忽略的網路介面 IF-MIB:!:ifDescr',
-        ],
-        'bad_if_regexp' => [
-            'description' => '不良介面 ifDescr Regex',
-            'help' => '使用正規表示式應忽略的網路介面 IF-MIB:!:ifDescr',
-        ],
-        'bad_ifalias_regexp' => [
-            'description' => '不良介面 ifAlias Regex',
-            'help' => '使用正規表示式應忽略的網路介面 IF-MIB:!:ifAlias',
-        ],
-        'good_if' => [
-            'description' => '良好介面 ifDescr',
-            'help' => '永不忽略的網路介面 IF-MIB:!:ifDescr，即使符合不良介面設定也一樣',
-        ],
-        'bad_ifname_regexp' => [
-            'description' => '不良介面 ifName Regex',
-            'help' => '使用正規表示式應忽略的網路介面 IF-MIB:!:ifName',
-        ],
-        'bad_ifoperstatus' => [
-            'description' => '不良介面 ifOperStatus 狀態',
-            'help' => '應忽略的網路介面 IF-MIB:!:ifOperStatus',
-        ],
-        'bad_iftype' => [
-            'description' => '捨棄介面',
-            'help' => '應忽略的網路介面 IF-MIB:!:ifType',
-        ],
-        'ping' => [
-            'description' => 'ping 路徑',
         ],
         'poller_modules' => [
             'unix-agent' => [
@@ -2092,17 +1998,8 @@ return [
             'transceivers' => [
                 'description' => '收發器',
             ],
-            'ipSystemStats' => [
-                'description' => 'ipSystemStats',
-            ],
             'mtu' => [
                 'description' => 'MTU',
-            ],
-        ],
-        'polling' => [
-            'selected_ports' => [
-                'description' => '選取的連接埠輪詢',
-                'help' => '啟用選取的連接埠輪詢，僅輪詢已上線且已啟用的連接埠',
             ],
         ],
         'ports_fdb_purge' => [
@@ -2164,9 +2061,6 @@ return [
                 'description' => '密碼',
                 'help' => 'Prometheus Push Gateway 基本驗證的密碼。僅在同時設定使用者名稱時使用。',
             ],
-            'Job' => [
-                'help' => '匯出指標的 Job 標籤',
-            ],
         ],
         'public_status' => [
             'description' => '公開狀態顯示',
@@ -2175,10 +2069,6 @@ return [
         'routes_max_number' => [
             'description' => '允許探索路由的最大路由數',
             'help' => '若路由表大小超過此數字，將不會探索任何路由',
-        ],
-        'default_port_group' => [
-            'description' => '預設連接埠群組',
-            'help' => '新探索到的連接埠將被指派到此連接埠群組。',
         ],
         'nets' => [
             'description' => '自動探索網路',
@@ -2253,22 +2143,10 @@ return [
                 'description' => '發送使用情況報告',
                 'help' => '向 LibreNMS 回報使用情況與版本。若要刪除匿名統計，請造訪 about 頁面。您可於 https://stats.librenms.org 檢視統計',
             ],
-            'dump_errors' => [
-                'description' => '傾印除錯錯誤（將破壞您的安裝）',
-                'help' => '傾印通常隱藏的錯誤，讓您身為開發人員能找出並修正可能的問題。',
-            ],
             'throttle' => [
                 'description' => '例外記錄次數上限',
                 'help' => '每分鐘記錄同一例外類型的次數上限。若未限制，常用程式碼發生錯誤時可能產生大量記錄。設為 0 可停用此限制。',
             ],
-        ],
-        'rewrite_if' => [
-            'description' => '重寫 ifDescr',
-            'help' => '重寫 ifDescr 以移除介面類型與編號，例如 GigabitEthernet0/1 變成 GigabitEthernet',
-        ],
-        'rewrite_if_regexp' => [
-            'description' => '重寫 ifDescr Regex',
-            'help' => '將 ifDescr 中符合這些正規表示式的部分替換為指定文字，比對時不分大小寫。',
         ],
         'route_purge' => [
             'description' => '路由記錄大於',
@@ -2302,10 +2180,6 @@ return [
         'rrdcached' => [
             'description' => '啟用 rrdcached (socket)',
             'help' => '透過設定 rrdcached socket 的位置來啟用 rrdcached。可為 unix 或網路 socket（unix:/run/rrdcached.sock 或 localhost:42217）',
-        ],
-        'rrdtool_tune' => [
-            'description' => '調整所有 rrd 連接埠檔案使用最大值',
-            'help' => '自動調整 rrd 連接埠檔案的最大值',
         ],
         'rrdtool_version' => [
             'description' => '設定您伺服器上 rrdtool 的版本',
@@ -2439,10 +2313,6 @@ return [
         'service_watchdog_enabled' => [
             'description' => '啟用 Watchdog',
             'help' => 'Watchdog 會監控記錄檔，若記錄檔未更新則重新啟動服務。設定所有節點的預設值。',
-        ],
-        'service_watchdog_log' => [
-            'description' => '要監看的記錄檔',
-            'help' => '預設為 LibreNMS 記錄檔。設定所有節點的預設值。',
         ],
         'service_health_file' => [
             'description' => '服務健康檔',
@@ -2683,10 +2553,6 @@ return [
             'help' => '在 Web 介面中啟用滑鼠停留圖表',
         ],
         'webui' => [
-            'scheduled_maintenance_default_behavior' => [
-                'description' => '預設行為',
-                'help' => '管理排程維護時，這會是「行為」選項的預設選項。',
-            ],
             'alert_map_compact' => [
                 'description' => '警報地圖精簡檢視',
                 'help' => '使用小型指示器的警報地圖檢視',
@@ -2761,10 +2627,6 @@ return [
                     'help' => '在全域搜尋結果中找出符合的路由對等端',
                 ],
             ],
-            'graph_stacked' => [
-                'description' => '使用堆疊圖表',
-                'help' => '顯示堆疊圖表而非反轉圖表',
-            ],
             'graph_type' => [
                 'description' => '設定圖表類型',
                 'help' => '設定預設圖表類型',
@@ -2776,10 +2638,6 @@ return [
             'min_graph_height' => [
                 'description' => '設定圖表最小高度',
                 'help' => '圖表最小高度 (預設: 300)',
-            ],
-            'graph_stat_percentile_disable' => [
-                'description' => '全域停用統計圖表的百分位',
-                'help' => '停用顯示百分位值與線條（適用於會顯示這些內容的圖表）',
             ],
         ],
         'device_display_default' => [
@@ -2825,22 +2683,6 @@ return [
                 'description' => 'Smokeping URL 位址',
                 'help' => 'Smokeping GUI 的完整 URL',
             ],
-        ],
-        'collectd_dir' => [
-            'description' => 'Collectd 目錄',
-            'help' => 'Collectd 儲存其 RRD 檔案的目錄。用於在 LibreNMS 中顯示來自 collectd 的資料。',
-        ],
-        'collectd_sock' => [
-            'description' => 'Collectd Socket',
-            'help' => 'Collectd 監聽的 socket。用於在 LibreNMS 中顯示來自 collectd 的資料。',
-        ],
-        'enable_proxmox' => [
-            'description' => '啟用 Proxmox',
-            'help' => '啟用 Proxmox 頁面，顯示裝置的虛擬機器。',
-        ],
-        'rancid_repo_url' => [
-            'description' => 'RANCID 儲存庫 URL',
-            'help' => 'RANCID 儲存庫 URL，用於指向視覺化 bare Git 儲存庫的 GitWeb',
         ],
         'nvd' => [
             'enabled' => [

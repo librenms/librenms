@@ -13,9 +13,7 @@ return [
         'authorization' => 'Authorization',
         'external' => 'External',
         'global' => 'Global',
-        'os' => 'OS',
         'discovery' => 'Discovery',
-        'graphing' => 'Graphing',
         'poller' => 'Poller',
         'system' => 'System',
         'webui' => 'Web UI',
@@ -114,7 +112,6 @@ return [
             'general' => ['name' => 'General Web UI Settings'],
             'front-page' => ['name' => 'Front Page Settings'],
             'menu' => ['name' => 'Menu Settings'],
-            'scheduled-maintenance' => ['name' => 'Scheduled Maintenance'],
             'alert-map' => ['name' => 'Alert Map Settings'],
         ],
     ],
@@ -1192,18 +1189,6 @@ return [
             'description' => 'Mountpoints to be ignored',
             'help' => 'Do not monitor disk usage of these mountpoints',
         ],
-        'ignore_mount_network' => [
-            'description' => 'Ignore Network Mountpoints',
-            'help' => 'Do not monitor disk usage of network mountpoints',
-        ],
-        'ignore_mount_optical' => [
-            'description' => 'Ignore Optical Drives',
-            'help' => 'Do not monitor disk usage of optical drives',
-        ],
-        'ignore_mount_removable' => [
-            'description' => 'Ignore Removable Drives',
-            'help' => 'Do not monitor disk usage of removable devices',
-        ],
         'ignore_mount_regexp' => [
             'description' => 'Mountpoints matching Regex to be ignored',
             'help' => 'Do not monitor disk usage of mountpoints that match at least one of these regular expressions',
@@ -1525,9 +1510,6 @@ return [
         'mono_font' => [
             'description' => 'Monospaced Font',
         ],
-        'mtr' => [
-            'description' => 'Path to mtr',
-        ],
         'mtu_options' => [
             'bytes' => [
                 'description' => 'MTU test packet size',
@@ -1711,9 +1693,6 @@ return [
                     'description' => 'Enable user access via dynamic Device Groups',
                 ],
             ],
-        ],
-        'ping' => [
-            'description' => 'Path to ping',
         ],
         'poller_modules' => [
             'unix-agent' => [
@@ -2121,10 +2100,6 @@ return [
                 'description' => 'Send Usage Reports',
                 'help' => 'Reports usage and versions to LibreNMS. To delete anonymous stats, visit the about page. You can view stats at https://stats.librenms.org',
             ],
-            'dump_errors' => [
-                'description' => 'Dump debug errors (Will break your install)',
-                'help' => 'Dumps errors that are normally hidden, so that a developer can find and fix the problems.',
-            ],
             'throttle' => [
                 'description' => 'Exception Log Limit',
                 'help' => 'Maximum number of times the same exception type is logged per minute. Without this limit, an error in common code can flood the log. Set to 0 to disable the limit.',
@@ -2295,10 +2270,6 @@ return [
         'service_watchdog_enabled' => [
             'description' => 'Watchdog Enabled',
             'help' => 'The watchdog monitors the log file and restarts the service if the log file does not update. Sets the default value for all nodes.',
-        ],
-        'service_watchdog_log' => [
-            'description' => 'Log File to Watch',
-            'help' => 'The default is the LibreNMS log file. Sets the default value for all nodes.',
         ],
         'service_health_file' => [
             'description' => 'Service Health File',
@@ -2543,10 +2514,6 @@ return [
             'help' => 'Enables the mouseover graphs in the web interface',
         ],
         'webui' => [
-            'scheduled_maintenance_default_behavior' => [
-                'description' => 'Default Behaviour',
-                'help' => 'The default option for the Behavior field when you manage scheduled maintenance.',
-            ],
             'alert_map_compact' => [
                 'description' => 'Alert map compact view',
                 'help' => 'Alert map view with small indicators',
