@@ -1499,14 +1499,6 @@ class Device extends BaseModel
     }
 
     /**
-     * @return HasMany<LoadbalancerRserver, $this>
-     */
-    public function rServers(): HasMany
-    {
-        return $this->hasMany(LoadbalancerRserver::class, 'device_id');
-    }
-
-    /**
      * @return HasMany<Qos, $this>
      */
     public function qos(): HasMany
@@ -1603,14 +1595,6 @@ class Device extends BaseModel
     protected function childRouteBindingRelationshipName($childType): string
     {
         return $childType === 'vrf' ? 'vrfs' : parent::childRouteBindingRelationshipName($childType);
-    }
-
-    /**
-     * @return HasMany<LoadbalancerVserver, $this>
-     */
-    public function vServers(): HasMany
-    {
-        return $this->hasMany(LoadbalancerVserver::class, 'device_id');
     }
 
     /**

@@ -41,8 +41,6 @@ ports:
             - cisco886Va
             - cisco2811
 poller_modules:
-    cisco-ace-serverfarms: true
-    cisco-ace-loadbalancer: true
     cisco-cef: true
     cisco-remote-access-monitor: true
     slas: true

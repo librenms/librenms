@@ -1912,12 +1912,6 @@ return [
             'vpn-tunnels' => [
                 'description' => 'VPN Tunnels',
             ],
-            'cisco-ace-loadbalancer' => [
-                'description' => 'Cisco ACE Loadbalancer',
-            ],
-            'cisco-ace-serverfarms' => [
-                'description' => 'Cisco ACE Serverfarms',
-            ],
             'cisco-otv' => [
                 'description' => 'Cisco OTV',
             ],

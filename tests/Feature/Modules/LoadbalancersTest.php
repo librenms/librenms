@@ -25,6 +25,7 @@ use LibreNMS\Interfaces\Data\WriteInterface;
 use LibreNMS\Modules\Loadbalancers;
 use LibreNMS\OS;
 use LibreNMS\Tests\DBTestCase;
+use LibreNMS\Util\Oid;
 use Mockery;
 
 final class LoadbalancersTest extends DBTestCase
@@ -516,6 +517,171 @@ final class LoadbalancersTest extends DBTestCase
             ->sole();
         $this->assertSame("Virtual Server 'vs-web' is now: Virtual Server is Down", $event->message);
         $this->assertSame(Severity::Error, $event->severity);
+    }
+
+    public function testCiscoAceDiscoveryAndPollingCoverVirtualServersPoolsMembersAndRealServers(): void
+    {
+        $os = $this->os('acsw');
+        $device = $os->getDevice();
+        $module = new Loadbalancers;
+
+        $farmWeb = '9.' . Oid::encodeString('farm-web');
+        $farmDown = '9.' . Oid::encodeString('farm-down');
+        $rserver1 = '9.' . Oid::encodeString('web1');
+        $rserver2 = '9.' . Oid::encodeString('web2');
+        $member1 = '9.' . Oid::encodeString('farm-web') . '.' . Oid::encodeString('web1') . '.8080';
+        $member2 = '9.' . Oid::encodeString('farm-web') . '.' . Oid::encodeString('web2') . '.0';
+
+        $this->fakeSnmp([
+            'slbVServerClassMap' => [
+                'CISCO-SLB-MIB::slbVServerClassMap.9.7' => 'class-map-vip-web',
+                'CISCO-SLB-MIB::slbVServerPolicyMap.9.7' => 'policy-prod',
+                'CISCO-SLB-MIB::slbVServerState.9.7' => '2',
+                'CISCO-SLB-MIB::slbVServerStateChangeDescr.9.7' => 'OK',
+                'CISCO-SLB-MIB::slbVServerClassMap.9.8' => 'vip-disabled',
+                'CISCO-SLB-MIB::slbVServerState.9.8' => '1',
+                'CISCO-SLB-MIB::slbVServerStateChangeDescr.9.8' => '',
+            ],
+            'slbVServerIpAddress' => [
+                'CISCO-SLB-MIB::slbVServerIpAddress.9.7.1' => '0A 00 00 0A',
+                'CISCO-SLB-MIB::slbVServerPortLow.9.7.1' => '443',
+                'CISCO-SLB-MIB::slbVServerIpAddress.9.8.1' => '10.0.0.11',
+                'CISCO-SLB-MIB::slbVServerPortLow.9.8.1' => '0',
+            ],
+            'slbServerFarmPredictor' => [
+                "CISCO-SLB-MIB::slbServerFarmPredictor.$farmWeb" => '2',
+                "CISCO-SLB-EXT-MIB::cslbxServerFarmState.$farmWeb" => '1',
+                "CISCO-SLB-EXT-MIB::cslbxServerFarmDescription.$farmWeb" => 'Web tier',
+                "CISCO-SLB-MIB::slbServerFarmPredictor.$farmDown" => '1',
+                "CISCO-SLB-EXT-MIB::cslbxServerFarmState.$farmDown" => '2',
+            ],
+            'cesRserverIpAddress' => [
+                "CISCO-ENHANCED-SLB-MIB::cesRserverIpAddress.$rserver1" => '0A 01 00 01',
+                "CISCO-ENHANCED-SLB-MIB::cesRserverDescription.$rserver1" => 'Primary node',
+                "CISCO-ENHANCED-SLB-MIB::cesRserverAdminWeight.$rserver1" => '10',
+                "CISCO-ENHANCED-SLB-MIB::cesRserverAdminStatus.$rserver1" => '1',
+                "CISCO-ENHANCED-SLB-MIB::cesRserverOperStatus.$rserver1" => '2',
+                "CISCO-ENHANCED-SLB-MIB::cesRserverStatechangeDescr.$rserver1" => 'Server is now operational',
+                "CISCO-ENHANCED-SLB-MIB::cesRserverIpAddress.$rserver2" => '0A 01 00 02',
+                "CISCO-ENHANCED-SLB-MIB::cesRserverAdminStatus.$rserver2" => '2',
+                "CISCO-ENHANCED-SLB-MIB::cesRserverOperStatus.$rserver2" => '9',
+                "CISCO-ENHANCED-SLB-MIB::cesRserverStatechangeDescr.$rserver2" => 'Admin out of service',
+            ],
+            'cesServerFarmRserverOperWeight' => [
+                "CISCO-ENHANCED-SLB-MIB::cesServerFarmRserverOperWeight.$member1" => '8',
+                "CISCO-ENHANCED-SLB-MIB::cesServerFarmRserverAdminStatus.$member1" => '1',
+                "CISCO-ENHANCED-SLB-MIB::cesServerFarmRserverOperStatus.$member1" => '2',
+                "CISCO-ENHANCED-SLB-MIB::cesServerFarmRserverStateDescr.$member1" => 'Server is now operational',
+                "CISCO-ENHANCED-SLB-MIB::cesServerFarmRserverOperWeight.$member2" => '4',
+                "CISCO-ENHANCED-SLB-MIB::cesServerFarmRserverAdminStatus.$member2" => '1',
+                "CISCO-ENHANCED-SLB-MIB::cesServerFarmRserverOperStatus.$member2" => '9',
+                "CISCO-ENHANCED-SLB-MIB::cesServerFarmRserverStateDescr.$member2" => 'Health probe failed',
+                'CISCO-ENHANCED-SLB-MIB::cesServerFarmRserverOperWeight.9.99' => '1',
+            ],
+        ]);
+
+        $this->assertTrue($module->shouldDiscover($os));
+        $module->discover($os);
+        $this->assertTrue($module->shouldPoll($os));
+
+        $vservers = $device->loadbalancers()->where('type', LoadBalancerType::VirtualServer)->get()->keyBy('name');
+        $this->assertSame('10.0.0.10', $vservers['vip-web']->address);
+        $this->assertSame(443, $vservers['vip-web']->port);
+        $this->assertSame('policy-prod', $vservers['vip-web']->extra('policy_map'));
+        $this->assertSame(LoadBalancerStatus::Ok, $vservers['vip-web']->status);
+        $this->assertNull($vservers['vip-web']->status_message);
+
+        $this->assertSame('10.0.0.11', $vservers['vip-disabled']->address);
+        $this->assertNull($vservers['vip-disabled']->port);
+        $this->assertSame(LoadBalancerStatus::Disabled, $vservers['vip-disabled']->status);
+        $this->assertSame('Out of Service', $vservers['vip-disabled']->status_message);
+
+        $pools = $device->loadbalancers()->where('type', LoadBalancerType::Pool)->get()->keyBy('name');
+        $this->assertSame('Least Connections', $pools['farm-web']->extra('predictor'));
+        $this->assertSame('Web tier', $pools['farm-web']->extra('description'));
+        $this->assertSame(LoadBalancerStatus::Ok, $pools['farm-web']->status);
+        $this->assertSame(LoadBalancerStatus::Error, $pools['farm-down']->status);
+        $this->assertSame('Server Farm is Inactive', $pools['farm-down']->status_message);
+
+        $realServers = $device->loadbalancers()->where('type', LoadBalancerType::RealServer)->get()->keyBy('name');
+        $this->assertSame('10.1.0.1', $realServers['web1']->address);
+        $this->assertSame(10, $realServers['web1']->extra('weight'));
+        $this->assertSame('Primary node', $realServers['web1']->extra('description'));
+        $this->assertSame(LoadBalancerStatus::Ok, $realServers['web1']->status);
+        $this->assertSame(LoadBalancerStatus::Disabled, $realServers['web2']->status);
+        $this->assertSame('Admin out of service', $realServers['web2']->status_message);
+
+        $members = $device->loadbalancers()->where('type', LoadBalancerType::PoolMember)->get()->keyBy('name');
+        $this->assertCount(2, $members);
+        $this->assertSame('farm-web', $members['web1']->pool);
+        $this->assertSame('10.1.0.1', $members['web1']->address);
+        $this->assertSame(8080, $members['web1']->port);
+        $this->assertSame(8, $members['web1']->extra('weight'));
+        $this->assertSame(LoadBalancerStatus::Ok, $members['web1']->status);
+        $this->assertNull($members['web2']->port);
+        $this->assertSame('10.1.0.2', $members['web2']->address);
+        $this->assertSame(LoadBalancerStatus::Error, $members['web2']->status);
+        $this->assertSame('Health probe failed', $members['web2']->status_message);
+
+        $this->fakeSnmp([
+            'slbVServerState' => [
+                'CISCO-SLB-MIB::slbVServerState.9.7' => '4',
+                'CISCO-SLB-MIB::slbVServerStateChangeDescr.9.7' => 'Server Farm failed',
+                'CISCO-SLB-MIB::slbVServerNumberOfConnections.9.7' => '15',
+                'CISCO-SLB-MIB::slbVServerTotalConnections.9.7' => '500',
+                'CISCO-SLB-MIB::slbVServerDroppedConnections.9.7' => '3',
+                'CISCO-SLB-MIB::slbVServerClientPacketCounts.9.7' => '100',
+                'CISCO-SLB-MIB::slbVServerPacketCounts.9.7' => '200',
+                'CISCO-SLB-MIB::slbVServerClientByteCounts.9.7' => '1000',
+                'CISCO-SLB-MIB::slbVServerByteCounts.9.7' => '2000',
+            ],
+            'cslbxServerFarmState' => [
+                "CISCO-SLB-EXT-MIB::cslbxServerFarmState.$farmWeb" => '2',
+                "CISCO-SLB-EXT-MIB::cslbxServerFarmTotalConns.$farmWeb" => '400',
+                "CISCO-SLB-EXT-MIB::cslbxServerFarmCurrConns.$farmWeb" => '12',
+                "CISCO-SLB-EXT-MIB::cslbxServerFarmFailedConns.$farmWeb" => '4',
+            ],
+            'cesServerFarmRserverAdminStatus' => [
+                "CISCO-ENHANCED-SLB-MIB::cesServerFarmRserverAdminStatus.$member1" => '1',
+                "CISCO-ENHANCED-SLB-MIB::cesServerFarmRserverOperStatus.$member1" => '16',
+                "CISCO-ENHANCED-SLB-MIB::cesServerFarmRserverStateDescr.$member1" => '',
+                "CISCO-ENHANCED-SLB-MIB::cesServerFarmRserverTotalConns.$member1" => '250',
+                "CISCO-ENHANCED-SLB-MIB::cesServerFarmRserverCurrentConns.$member1" => '7',
+                "CISCO-ENHANCED-SLB-MIB::cesServerFarmRserverFailedConns.$member1" => '2',
+                "CISCO-ENHANCED-SLB-MIB::cesServerFarmRserverDroppedConns.$member1" => '1',
+            ],
+            'cesRserverAdminStatus' => [
+                "CISCO-ENHANCED-SLB-MIB::cesRserverTotalConns.$rserver1" => '300',
+                "CISCO-ENHANCED-SLB-MIB::cesRserverCurrConns.$rserver1" => '9',
+                "CISCO-ENHANCED-SLB-MIB::cesRserverFailedConns.$rserver1" => '1',
+            ],
+        ]);
+
+        $writes = [];
+        $module->poll($os, $this->collectWrites($writes));
+
+        $this->assertSame(LoadBalancerStatus::Error, $vservers['vip-web']->fresh()->status);
+        $this->assertSame('Server Farm failed', $vservers['vip-web']->fresh()->status_message);
+        $this->assertSame(LoadBalancerStatus::Error, $pools['farm-web']->fresh()->status);
+        $this->assertSame(LoadBalancerStatus::Warning, $members['web1']->fresh()->status);
+        $this->assertSame('Standby', $members['web1']->fresh()->status_message);
+        $this->assertSame(LoadBalancerStatus::Ok, $realServers['web1']->fresh()->status, 'Missing status column must keep previous status');
+
+        $byType = collect($writes)->keyBy(fn (array $write): string => $write['tags']['type']);
+        $this->assertSame([
+            'pktsin' => '100',
+            'pktsout' => '200',
+            'bytesin' => '1000',
+            'bytesout' => '2000',
+            'totconns' => '500',
+            'curconns' => '15',
+            'dropped' => '3',
+        ], $byType['virtual_server']['fields']);
+        $this->assertSame(['totconns' => '400', 'curconns' => '12', 'failed' => '4'], $byType['pool']['fields']);
+        $this->assertSame(['totconns' => '250', 'curconns' => '7', 'failed' => '2', 'dropped' => '1'], $byType['pool_member']['fields']);
+        $this->assertSame(['totconns' => '300', 'curconns' => '9', 'failed' => '1'], $byType['real_server']['fields']);
+
+        $this->assertSame(3, Eventlog::where('device_id', $device->device_id)->where('type', 'loadbalancer')->count());
     }
 
     private function os(string $osName): OS

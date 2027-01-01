@@ -6189,20 +6189,6 @@
             "default": true,
             "type": "boolean"
         },
-        "poller_modules.cisco-ace-loadbalancer": {
-            "order": 40,
-            "group": "poller",
-            "section": "poller_modules",
-            "default": false,
-            "type": "boolean"
-        },
-        "poller_modules.cisco-ace-serverfarms": {
-            "order": 50,
-            "group": "poller",
-            "section": "poller_modules",
-            "default": false,
-            "type": "boolean"
-        },
         "poller_modules.cisco-otv": {
             "order": 110,
             "group": "poller",

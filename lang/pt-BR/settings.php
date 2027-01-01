@@ -1410,12 +1410,6 @@ return [
             'vpn-tunnels' => [
                 'description' => 'Túneis VPN',
             ],
-            'cisco-ace-loadbalancer' => [
-                'description' => 'Balanceador de Carga Cisco ACE',
-            ],
-            'cisco-ace-serverfarms' => [
-                'description' => 'Serverfarms Cisco ACE',
-            ],
             'cisco-otv' => [
                 'description' => 'Cisco OTV',
             ],
