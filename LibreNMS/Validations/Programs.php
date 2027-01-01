@@ -34,8 +34,8 @@ use LibreNMS\Validator;
 
 class Programs extends BaseValidation
 {
-    /** older versions have no -4/-6 options, IPv6 needs the separate fping6 binary */
-    public const FPING_MIN_VERSION = '4.0';
+    /** older versions do not reliably support explicit -4/-6 flags across all builds */
+    public const FPING_MIN_VERSION = '4.3';
     /** binaries needed to poll devices */
     private const array REQUIRED_BINARIES = ['fping', 'rrdtool', 'snmpwalk', 'snmpget', 'snmpgetnext', 'snmpbulkwalk'];
 
@@ -84,8 +84,8 @@ class Programs extends BaseValidation
         }
 
         if (version_compare($version, self::FPING_MIN_VERSION, '<')) {
-            $validator->warn(
-                "fping $version is older than " . self::FPING_MIN_VERSION . ' and does not support -4/-6. A future version of LibreNMS will require fping ' . self::FPING_MIN_VERSION . ' or newer.',
+            $validator->fail(
+                "fping $version is older than " . self::FPING_MIN_VERSION . '. LibreNMS requires fping ' . self::FPING_MIN_VERSION . ' or newer.',
                 'Update fping to version ' . self::FPING_MIN_VERSION . ' or newer.'
             );
         }
