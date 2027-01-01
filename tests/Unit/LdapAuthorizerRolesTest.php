@@ -13,7 +13,7 @@ namespace LibreNMS\Authentication {
     {
         $fake = \LibreNMS\Tests\Unit\LdapAuthorizerRolesTest::$search;
 
-        return $fake ? $fake($attributes) : \ldap_search($ldap, $base, $filter, $attributes);
+        return $fake instanceof \Closure ? $fake($attributes) : \ldap_search($ldap, $base, $filter, $attributes);
     }
 
     /**
