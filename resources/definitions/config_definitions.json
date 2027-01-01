@@ -800,12 +800,6 @@
             "order": 6,
             "type": "text"
         },
-        "auth_ad_binddn": {
-            "group": "auth",
-            "section": "ad",
-            "order": 11,
-            "type": "text"
-        },
         "auth_ad_bindpassword": {
             "group": "auth",
             "section": "ad",
@@ -1072,14 +1066,6 @@
             "order": 3,
             "type": "boolean"
         },
-        "auth_remember": {
-            "default": 30,
-            "units": "days",
-            "group": "auth",
-            "section": "general",
-            "order": 4,
-            "type": "integer"
-        },
         "authlog_purge": {
             "default": 30,
             "units": "days",
@@ -1215,9 +1201,6 @@
         },
         "callback_post": {
             "default": "https://stats.librenms.org/log.php",
-            "type": "text"
-        },
-        "callback_proxy": {
             "type": "text"
         },
         "core_descr": {
@@ -1485,18 +1468,6 @@
         },
         "dateformat.long": {
             "default": "r",
-            "type": "text"
-        },
-        "dateformat.mysql.compact": {
-            "default": "%Y-%m-%d %H:%i:%s",
-            "type": "text"
-        },
-        "dateformat.mysql.date": {
-            "default": "%Y-%m-%d",
-            "type": "text"
-        },
-        "dateformat.mysql.time": {
-            "default": "%H:%i:%s",
             "type": "text"
         },
         "dateformat.time": {
@@ -2358,9 +2329,6 @@
             "default": false,
             "type": "boolean"
         },
-        "error_font": {
-            "type": "text"
-        },
         "eventlog_purge": {
             "default": 30,
             "units": "days",
@@ -2419,26 +2387,6 @@
                 "value": "integer"
             },
             "order": 1
-        },
-        "front_page_settings.top.devices": {
-            "default": 10,
-            "group": "webui",
-            "section": "front-page",
-            "type": "integer",
-            "validate": {
-                "value": "integer"
-            },
-            "order": 2
-        },
-        "front_page_settings.top.ports": {
-            "default": 10,
-            "group": "webui",
-            "section": "front-page",
-            "type": "integer",
-            "validate": {
-                "value": "integer"
-            },
-            "order": 3
         },
         "gateone.server": {
             "type": "text"
@@ -4585,14 +4533,6 @@
             "type": "text",
             "default": "librenms"
         },
-        "gui.network-map.style": {
-            "default": "new",
-            "type": "select",
-            "options": {
-                "old": "Old",
-                "new": "New"
-            }
-        },
         "html.device.links": {
             "default": [],
             "type": "array",
@@ -4674,22 +4614,6 @@
             "section": "ping",
             "order": 1,
             "type": "boolean"
-        },
-        "ignore_bsd_os_drives": {
-            "group": "discovery",
-            "section": "storage",
-            "order": 6,
-            "default": [
-            ],
-            "type": "array"
-        },
-        "ignore_junos_os_drives": {
-            "group": "discovery",
-            "section": "storage",
-            "order": 7,
-            "default": [
-            ],
-            "type": "array"
         },
         "ignore_mount": {
             "group": "discovery",
@@ -5660,10 +5584,6 @@
             "order": 2,
             "type": "text"
         },
-        "norrd": {
-            "default": false,
-            "type": "boolean"
-        },
         "notifications.LibreNMS": {
             "default": "https://www.librenms.org/notifications.rss",
             "type": "text"
@@ -5773,13 +5693,6 @@
             "group": "external",
             "section": "oxidized",
             "order": 0,
-            "type": "boolean"
-        },
-        "oxidized.features.versioning": {
-            "default": false,
-            "group": "external",
-            "section": "oxidized",
-            "order": 2,
             "type": "boolean"
         },
         "oxidized.group_support": {
@@ -6641,16 +6554,8 @@
             "section": "processor",
             "order": 1
         },
-        "project_home": {
-            "default": "https://www.librenms.org/",
-            "type": "text"
-        },
         "project_id": {
             "default": "librenms",
-            "type": "text"
-        },
-        "project_issues": {
-            "default": "https://community.librenms.org/c/help",
             "type": "text"
         },
         "project_name": {
@@ -7408,14 +7313,6 @@
             "order": 3,
             "type": "text"
         },
-        "top_devices": {
-            "default": true,
-            "type": "boolean"
-        },
-        "top_ports": {
-            "default": true,
-            "type": "boolean"
-        },
         "transit_descr": {
             "default": ["transit"],
             "type": "array",
@@ -7466,14 +7363,6 @@
             "section": "unimus",
             "order": 3,
             "type": "password"
-        },
-        "unix-agent-connection-time-out": {
-            "default": 10,
-            "type": "integer"
-        },
-        "unix-agent-read-time-out": {
-            "default": 10,
-            "type": "integer"
         },
         "unix-agent.connection-timeout": {
             "default": 10,
