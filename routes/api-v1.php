@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\V1;
 use App\Http\Resources\Api\V1\ArpEntryResource;
+use App\Http\Resources\Api\V1\CustomMapResource;
 use App\Http\Resources\Api\V1\DeviceGroupResource;
 use App\Http\Resources\Api\V1\DeviceResource;
 use App\Http\Resources\Api\V1\FdbEntryResource;
@@ -36,6 +37,8 @@ Route::middleware(['auth:sanctum', 'can:api.access'])->group(function (): void {
     Route::jsonApiResource('ports', V1\PortController::class, PortResource::class);
     Route::jsonApiResource('fdb-entries', V1\FdbEntryController::class, FdbEntryResource::class);
     Route::jsonApiResource('arp-entries', V1\ArpEntryController::class, ArpEntryResource::class);
+
+    Route::jsonApiResource('custom-maps', V1\CustomMapController::class, CustomMapResource::class);
 
     Route::prefix('routing')->group(function (): void {
         Route::jsonApiResource('isis-adjacencies', V1\IsisAdjacencyController::class, IsisAdjacencyResource::class);
