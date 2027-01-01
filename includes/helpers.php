@@ -64,3 +64,32 @@ if (! function_exists('toast')) {
         return $toast;
     }
 }
+
+if (! function_exists('read_from_file_or_env')) {
+    /**
+     * Read a value from a file or environment variable.
+     *
+     * @param string $filePath The path to the file containing the value.
+     * @param string $envName The name of the environment variable.
+     * @param string $defaultValue The default value to use if neither the file nor the environment variable is set.
+     */
+    function read_from_file_or_env(string $filePath, string $envName, string $defaultValue = ''): string
+    {
+        if (strlen($filePath) > 0) {
+            // If file was requested, it must exist and be readable, do not fall back to env.
+            if (! file_exists($filePath)) {
+                // Do not use Log::* because this function is used during bootstrap and Log may not be available yet.
+                error_log("File $filePath does not exist.\n", 4);
+                return '';
+            }
+            if (! is_readable($filePath)) {
+                error_log("File $filePath is not readable.\n", 4);
+                return '';
+            }
+
+            return (string) file_get_contents($filePath);
+        }
+
+        return (string) env($envName, $defaultValue);
+    }
+}
