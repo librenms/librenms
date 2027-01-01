@@ -62,6 +62,16 @@ class AlertSchedule extends Model
         'Su' => 7,
     ];
 
+    protected static function booted(): void
+    {
+        static::deleting(function (AlertSchedule $schedule): void {
+            $schedule->devices()->detach();
+            $schedule->deviceGroups()->detach();
+            $schedule->locations()->detach();
+            $schedule->alertRules()->detach();
+        });
+    }
+
     public function __construct(array $attributes = [])
     {
         parent::__construct($attributes);
@@ -183,6 +193,14 @@ class AlertSchedule extends Model
 
     // ---- Query scopes ----
 
+    /**
+     * Schedules that are not limited to specific alert rules
+     */
+    public function scopeAppliesToAllRules($query)
+    {
+        return $query->whereDoesntHave('alertRules');
+    }
+
     public function scopeIsActive($query)
     {
         return $query->where(function ($query): void {
@@ -243,6 +261,16 @@ class AlertSchedule extends Model
     public function locations(): MorphToMany
     {
         return $this->morphedByMany(Location::class, 'alert_schedulable', 'alert_schedulables', 'schedule_id', 'alert_schedulable_id');
+    }
+
+    /**
+     * Alert rules this schedule is limited to. No rules means the schedule applies to all rules.
+     *
+     * @return MorphToMany<AlertRule, $this>
+     */
+    public function alertRules(): MorphToMany
+    {
+        return $this->morphedByMany(AlertRule::class, 'alert_schedulable', 'alert_schedulables', 'schedule_id', 'alert_schedulable_id');
     }
 
     public function __toString(): string

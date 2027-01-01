@@ -128,6 +128,13 @@
                     <select id="schedule-maps" x-ref="maps" class="form-control" multiple style="width: 100%"></select>
                 </div>
             </div>
+            <div class="form-group">
+                <label for="schedule-rules" class="col-sm-4 control-label">{{ __('Alert Rules') }}</label>
+                <div class="col-sm-8">
+                    <select id="schedule-rules" x-ref="rules" class="form-control" multiple style="width: 100%"></select>
+                    <span class="help-block">{{ __('Only apply to these alert rules. Leave empty to apply to all rules.') }}</span>
+                </div>
+            </div>
         </form>
 
         <x-slot:footer>
@@ -182,7 +189,7 @@
                         recurring_day: [],
                         behavior: defaults.behavior,
                     };
-                    this.open([]);
+                    this.open([], []);
                     return;
                 }
 
@@ -205,11 +212,11 @@
                         behavior: schedule.behavior,
                     };
                     this.id = id;
-                    this.open(schedule.targets);
+                    this.open(schedule.targets, schedule.rules ?? []);
                 }).catch(() => {});
             },
 
-            open(targets) {
+            open(targets, rules) {
                 this.formOpen = true;
                 this.$nextTick(() => {
                     // select2 sizes itself when created, so wait until the dialog is visible
@@ -218,7 +225,8 @@
                         $maps.select2({
                             width: '100%',
                             placeholder: @js(__('Devices, Groups or Locations')),
-                            dropdownParent: $(this.$el),
+                            // keep the dropdown inside the dialog so clicks in it don't close the dialog
+                            dropdownParent: $maps.parent(),
                             ajax: {url: @js(route('ajax.select.devices-groups-locations')), delay: 150},
                         });
                     }
@@ -226,11 +234,25 @@
                     $maps.empty();
                     targets.forEach((target) => $maps.append(new Option(target.text, target.id, true, true)));
                     $maps.trigger('change');
+
+                    const $rules = $(this.$refs.rules);
+                    if (! $rules.hasClass('select2-hidden-accessible')) {
+                        $rules.select2({
+                            width: '100%',
+                            placeholder: @js(__('All alert rules')),
+                            dropdownParent: $rules.parent(),
+                            ajax: {url: @js(route('ajax.select.alert-rule', ['all' => 1])), delay: 150},
+                        });
+                    }
+
+                    $rules.empty();
+                    rules.forEach((rule) => $rules.append(new Option(rule.text, rule.id, true, true)));
+                    $rules.trigger('change');
                 });
             },
 
             save() {
-                const data = {...this.form, maps: $(this.$refs.maps).val()};
+                const data = {...this.form, maps: $(this.$refs.maps).val(), rules: $(this.$refs.rules).val()};
                 if (! data.recurring) {
                     // send the browser's local time with its offset
                     data.start = moment(data.start).format();
