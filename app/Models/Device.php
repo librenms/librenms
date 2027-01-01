@@ -1074,6 +1074,14 @@ class Device extends BaseModel
     }
 
     /**
+     * @return HasMany<Loadbalancer, $this>
+     */
+    public function loadbalancers(): HasMany
+    {
+        return $this->hasMany(Loadbalancer::class, 'device_id');
+    }
+
+    /**
      * @return BelongsTo<Location, $this>
      */
     public function location(): BelongsTo

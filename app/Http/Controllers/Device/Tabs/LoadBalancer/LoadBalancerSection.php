@@ -26,6 +26,8 @@
 
 namespace App\Http\Controllers\Device\Tabs\LoadBalancer;
 
+use LibreNMS\Enum\LoadBalancerType;
+
 enum LoadBalancerSection: string
 {
     case VirtualServers = 'virtual-servers';
@@ -40,16 +42,36 @@ enum LoadBalancerSection: string
 
     public function title(): string
     {
+        return $this->loadBalancerType()->pluralLabel();
+    }
+
+    public function loadBalancerType(): LoadBalancerType
+    {
         return match ($this) {
-            self::VirtualServers => __('Virtual Servers'),
-            self::VirtualServices => __('Virtual Services'),
-            self::Pools => __('Pools'),
-            self::PoolMembers => __('Pool Members'),
-            self::RealServers => __('Real Servers'),
-            self::BandwidthControllers => __('Bandwidth Controllers'),
-            self::WideIps => __('Wide IPs'),
-            self::GslbPools => __('GSLB Pools'),
-            self::Certificates => __('Certificates'),
+            self::VirtualServers => LoadBalancerType::VirtualServer,
+            self::VirtualServices => LoadBalancerType::VirtualService,
+            self::Pools => LoadBalancerType::Pool,
+            self::PoolMembers => LoadBalancerType::PoolMember,
+            self::RealServers => LoadBalancerType::RealServer,
+            self::BandwidthControllers => LoadBalancerType::BandwidthController,
+            self::WideIps => LoadBalancerType::WideIp,
+            self::GslbPools => LoadBalancerType::GslbPool,
+            self::Certificates => LoadBalancerType::Certificate,
+        };
+    }
+
+    public static function fromType(LoadBalancerType $type): self
+    {
+        return match ($type) {
+            LoadBalancerType::VirtualServer => self::VirtualServers,
+            LoadBalancerType::VirtualService => self::VirtualServices,
+            LoadBalancerType::Pool => self::Pools,
+            LoadBalancerType::PoolMember => self::PoolMembers,
+            LoadBalancerType::RealServer => self::RealServers,
+            LoadBalancerType::BandwidthController => self::BandwidthControllers,
+            LoadBalancerType::WideIp => self::WideIps,
+            LoadBalancerType::GslbPool => self::GslbPools,
+            LoadBalancerType::Certificate => self::Certificates,
         };
     }
 }

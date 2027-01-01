@@ -146,6 +146,8 @@ class LoadBalancerController extends Controller implements DeviceTab
             'graph' => $rowGraph,
         ];
 
+        $sectionGraphs = $source->sectionGraphs($section);
+
         return view('device.tabs.loadbalancer', [
             'page' => 'list',
             'table' => $this->table($device, $items, $section, $source->columns($section), $sorting),
@@ -154,7 +156,8 @@ class LoadBalancerController extends Controller implements DeviceTab
                 'text' => __($title),
                 'link' => $link($section, ['graph' => $graph, 'sort' => $sorting['sort'], 'order' => $sorting['order']]),
             ])->all(),
-            'graphs' => $source->sectionGraphs($section),
+            'graphs' => $sectionGraphs,
+            'graphVars' => $sectionGraphs === [] ? [] : ['lb_type' => $section->loadBalancerType()->value],
         ] + $data);
     }
 

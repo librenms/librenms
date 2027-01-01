@@ -1080,6 +1080,24 @@ links:
     links_local_port_id_index: { Name: links_local_port_id_index, Columns: [local_port_id], Unique: false, Type: BTREE }
     links_remote_port_id_index: { Name: links_remote_port_id_index, Columns: [remote_port_id], Unique: false, Type: BTREE }
     local_device_id: { Name: local_device_id, Columns: [local_device_id, remote_device_id], Unique: false, Type: BTREE }
+loadbalancers:
+  Columns:
+    - { Field: id, Type: 'bigint unsigned', 'Null': false, Extra: auto_increment }
+    - { Field: device_id, Type: 'int unsigned', 'Null': false, Extra: '' }
+    - { Field: type, Type: varchar(32), 'Null': false, Extra: '' }
+    - { Field: lb_index, Type: text, 'Null': false, Extra: '' }
+    - { Field: name, Type: text, 'Null': false, Extra: '' }
+    - { Field: status, Type: varchar(32), 'Null': false, Extra: '', Default: unknown }
+    - { Field: status_message, Type: text, 'Null': true, Extra: '' }
+    - { Field: address, Type: varchar(64), 'Null': true, Extra: '' }
+    - { Field: port, Type: 'int unsigned', 'Null': true, Extra: '' }
+    - { Field: pool, Type: text, 'Null': true, Extra: '' }
+    - { Field: extra, Type: text, 'Null': true, Extra: '' }
+  Indexes:
+    PRIMARY: { Name: PRIMARY, Columns: [id], Unique: true, Type: BTREE }
+    loadbalancers_device_id_type_index: { Name: loadbalancers_device_id_type_index, Columns: [device_id, type], Unique: false, Type: BTREE }
+  Constraints:
+    loadbalancers_device_id_foreign: { name: loadbalancers_device_id_foreign, foreign_key: device_id, table: devices, key: device_id, extra: 'ON DELETE CASCADE' }
 loadbalancer_rservers:
   Columns:
     - { Field: rserver_id, Type: 'int unsigned', 'Null': false, Extra: auto_increment }
