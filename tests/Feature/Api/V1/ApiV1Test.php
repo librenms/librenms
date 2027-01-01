@@ -7,6 +7,7 @@ namespace LibreNMS\Tests\Feature\Api\V1;
 use App\Facades\LibrenmsConfig;
 use App\Http\Middleware\EnforceJsonApi;
 use App\Http\Middleware\FormatJsonApiError;
+use App\Models\AlertSchedule;
 use App\Models\Device;
 use App\Models\DeviceGroup;
 use App\Models\IsisAdjacency;
@@ -94,6 +95,9 @@ final class ApiV1Test extends DBTestCase
         $unlocated = Device::factory()->create(['location_id' => null]);
         $group = DeviceGroup::factory()->create();
         $group->devices()->attach($port->device_id);
+        $schedule = AlertSchedule::factory()->create(['start' => now()->subHour(), 'end' => now()->addHour()]);
+        $schedule->devices()->attach($port->device_id);
+        $recurring = AlertSchedule::factory()->recurring()->create(['start' => now()->subDay(), 'end' => '9000-09-09 06:00:00', 'recurring_day' => '1,2']);
         $token = User::factory()->admin()->create()->createToken('openapi')->plainTextToken;
         $headers = ['Authorization' => 'Bearer ' . $token];
 
@@ -114,6 +118,12 @@ final class ApiV1Test extends DBTestCase
             ['/device-groups/{deviceGroup}/devices', $this->getJson("/api/v1/device-groups/$group->id/devices", $headers)->assertOk()],
             ['/locations', $this->getJson('/api/v1/locations', $headers)->assertOk()],
             ['/locations/{location}/devices', $this->getJson("/api/v1/locations/$location->id/devices", $headers)->assertOk()],
+            ['/maintenance-schedules', $this->getJson('/api/v1/maintenance-schedules', $headers)->assertOk()],
+            ['/maintenance-schedules/{maintenanceSchedule}', $this->getJson("/api/v1/maintenance-schedules/$schedule->schedule_id", $headers)->assertOk()],
+            ['/maintenance-schedules/{maintenanceSchedule}', $this->getJson("/api/v1/maintenance-schedules/$recurring->schedule_id", $headers)->assertOk()],
+            ['/maintenance-schedules/{maintenanceSchedule}/devices', $this->getJson("/api/v1/maintenance-schedules/$schedule->schedule_id/devices", $headers)->assertOk()],
+            ['/maintenance-schedules/{maintenanceSchedule}/device-groups', $this->getJson("/api/v1/maintenance-schedules/$schedule->schedule_id/device-groups", $headers)->assertOk()],
+            ['/maintenance-schedules/{maintenanceSchedule}/locations', $this->getJson("/api/v1/maintenance-schedules/$schedule->schedule_id/locations", $headers)->assertOk()],
         ];
 
         foreach ($responses as [$path, $response]) {
