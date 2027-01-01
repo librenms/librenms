@@ -63,7 +63,9 @@ class NetworkMapOptions
                     ],
                 ],
                 'smooth' => [
-                    'enabled' => false,
+                    'enabled' => true,
+                    'type' => 'dynamic',
+                    'roundness' => 0.4,
                 ],
                 'font' => [
                     'size' => 14,
