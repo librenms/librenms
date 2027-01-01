@@ -30,17 +30,14 @@ namespace App\Http\Controllers\Device\Tabs\LoadBalancer;
 
 use App\Models\Loadbalancer;
 use LibreNMS\Enum\LoadBalancerType;
-use LibreNMS\Util\Number;
 
 class NetscalerSource extends TableLoadBalancerSource
 {
     public function columns(LoadBalancerSection $section): array
     {
-        return $section === LoadBalancerSection::VirtualServers ? [
-            'type' => __('Type'),
-            'traffic_in' => __('Traffic In'),
-            'traffic_out' => __('Traffic Out'),
-        ] : [];
+        return $section === LoadBalancerSection::VirtualServers
+            ? ['type' => __('Type')]
+            : [];
     }
 
     /**
@@ -59,25 +56,11 @@ class NetscalerSource extends TableLoadBalancerSource
             return [];
         }
 
-        $bpsIn = (int) $record->extra('bps_in', 0);
-        $bpsOut = (int) $record->extra('bps_out', 0);
+        $protocol = $record->extra('protocol');
 
         return [
             'address' => $this->formatAddress($record->address, $record->port),
-            'columns' => [
-                'type' => (string) $record->extra('protocol', ''),
-                'traffic_in' => Number::formatSi($bpsIn * 8, 2, 0, 'bps'),
-                'traffic_out' => Number::formatSi($bpsOut * 8, 2, 0, 'bps'),
-            ],
-            'sortValues' => [
-                'traffic_in' => $bpsIn,
-                'traffic_out' => $bpsOut,
-            ],
-            'details' => [
-                __('Clients') => (string) $record->extra('clients', 0),
-                __('Server Connections') => (string) $record->extra('server_conns', 0),
-                __('Requests') => ((int) $record->extra('req_rate', 0)) . '/s',
-            ],
+            'columns' => $protocol !== null && $protocol !== '' ? ['type' => (string) $protocol] : [],
         ];
     }
 }

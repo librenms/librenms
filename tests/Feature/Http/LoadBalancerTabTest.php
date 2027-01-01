@@ -179,7 +179,7 @@ final class LoadBalancerTabTest extends TestCase
         $vsvr = $this->createNetscalerVserver($device, 'web <vs>', [
             'status' => LoadBalancerStatus::Disabled,
             'status_message' => 'Out of Service',
-            'extra' => ['protocol' => 'http', 'clients' => 3, 'server_conns' => 2, 'req_rate' => 5, 'bps_in' => 1000, 'bps_out' => 2000],
+            'extra' => ['protocol' => 'http'],
         ]);
 
         $response = $this->actingAs($this->admin())
@@ -188,7 +188,7 @@ final class LoadBalancerTabTest extends TestCase
             ->assertSee('Virtual Servers (1)')
             ->assertSee('web &lt;vs&gt;', false)
             ->assertSee('192.0.2.10:80')
-            ->assertSeeInOrder(['Traffic In', 'Traffic Out', '8 kbps', '16 kbps'])
+            ->assertSee('http')
             ->assertSee('type=loadbalancer_conns&legend=yes')
             ->assertSee('type=device_loadbalancer_bits', false)
             ->assertDontSee('type=loadbalancer_bits', false);
@@ -198,34 +198,33 @@ final class LoadBalancerTabTest extends TestCase
         $this->actingAs($this->admin())
             ->get(route('device.loadbalancer', ['device' => $device, 'id' => $vsvr->id]))
             ->assertOk()
-            ->assertSee('Clients')
-            ->assertSee('5/s')
+            ->assertSee('http')
             ->assertSee('type=loadbalancer_bits', false)
             ->assertSee('type=loadbalancer_currconns', false);
     }
 
     public function testListSortsByAnyColumn(): void
     {
-        $device = Device::factory()->create(['os' => 'netscaler']);
+        $device = Device::factory()->create(['os' => 'f5']);
         foreach ([
-            'alpha' => [9000, LoadBalancerStatus::Ok, null],
-            'beta' => [100000, LoadBalancerStatus::Error, 'Down'],
-            'gamma' => [20, LoadBalancerStatus::Disabled, 'Out of Service'],
-        ] as $name => [$bps, $status, $message]) {
-            $this->createNetscalerVserver($device, $name, [
+            'alpha' => [9, LoadBalancerStatus::Ok, null],
+            'beta' => [100, LoadBalancerStatus::Error, 'Down'],
+            'gamma' => [2, LoadBalancerStatus::Disabled, 'Disabled'],
+        ] as $name => [$active, $status, $message]) {
+            $this->createLoadbalancer($device, LoadBalancerType::Pool, $name, [
                 'status' => $status,
                 'status_message' => $message,
-                'extra' => ['protocol' => 'http', 'bps_in' => $bps, 'bps_out' => 2000],
+                'extra' => ['active_members' => $active, 'minimum_members' => 1],
             ]);
         }
-        $list = ['device' => $device];
+        $list = ['device' => $device, 'type' => 'pools'];
 
-        // traffic sorts by bps, not by its formatted text
+        // numeric columns compare by value (100 > 9 > 2), not lexicographically
         $this->actingAs($this->admin())
-            ->get(route('device.loadbalancer', $list + ['sort' => 'traffic_in', 'order' => 'desc']))
+            ->get(route('device.loadbalancer', $list + ['sort' => 'active_members', 'order' => 'desc']))
             ->assertOk()
             ->assertSeeInOrder(['beta', 'alpha', 'gamma'])
-            ->assertSee('sort=traffic_in&amp;order=asc', false)
+            ->assertSee('sort=active_members&amp;order=asc', false)
             ->assertSee('fa-sort-down', false);
 
         $this->actingAs($this->admin())
@@ -237,11 +236,11 @@ final class LoadBalancerTabTest extends TestCase
             ->get(route('device.loadbalancer', $list + ['sort' => 'name', 'order' => 'desc', 'graph' => 'loadbalancer_bits']))
             ->assertOk()
             ->assertSeeInOrder(['gamma', 'beta', 'alpha'])
-            ->assertSee('graph=loadbalancer_bits&amp;sort=traffic_in&amp;order=asc', false);
+            ->assertSee('graph=loadbalancer_bits&amp;sort=active_members&amp;order=asc', false);
 
         // empty values arrive as null (ConvertEmptyStringsToNull) and fall back to the defaults
         $this->actingAs($this->admin())
-            ->get(route('device.loadbalancer', $list) . '?sort=&order=')
+            ->get(route('device.loadbalancer', $list) . '&sort=&order=')
             ->assertOk()
             ->assertSeeInOrder(['alpha', 'beta', 'gamma'])
             ->assertSee('fa-sort-up', false);
@@ -256,18 +255,18 @@ final class LoadBalancerTabTest extends TestCase
     public function testColumnsKeepTheirKeysWhenTranslated(): void
     {
         // titles without ascii letters used to become empty sort keys and collide
-        app('translator')->addLines(['*.Traffic In' => '入站流量', '*.Traffic Out' => '出站流量'], 'zh-CN');
-        $device = Device::factory()->create(['os' => 'netscaler']);
-        $this->createNetscalerVserver($device, 'alpha', ['extra' => ['protocol' => 'http', 'bps_in' => 10, 'bps_out' => 0]]);
-        $this->createNetscalerVserver($device, 'beta', ['extra' => ['protocol' => 'http', 'bps_in' => 30, 'bps_out' => 0]]);
+        app('translator')->addLines(['*.Active Members' => '活动成员', '*.Minimum Members' => '最小成员'], 'zh-CN');
+        $device = Device::factory()->create(['os' => 'f5']);
+        $this->createLoadbalancer($device, LoadBalancerType::Pool, 'alpha', ['extra' => ['active_members' => 10, 'minimum_members' => 1]]);
+        $this->createLoadbalancer($device, LoadBalancerType::Pool, 'beta', ['extra' => ['active_members' => 30, 'minimum_members' => 1]]);
 
         $this->actingAs($this->admin())
             ->withSession(['preferences' => ['locale' => 'zh-CN']])
-            ->get(route('device.loadbalancer', ['device' => $device, 'sort' => 'traffic_in', 'order' => 'desc']))
+            ->get(route('device.loadbalancer', ['device' => $device, 'type' => 'pools', 'sort' => 'active_members', 'order' => 'desc']))
             ->assertOk()
-            ->assertSeeInOrder(['入站流量', '出站流量', 'beta', 'alpha'])
-            ->assertSee('sort=traffic_in&amp;order=asc', false)
-            ->assertSee('sort=traffic_out&amp;order=asc', false);
+            ->assertSeeInOrder(['活动成员', '最小成员', 'beta', 'alpha'])
+            ->assertSee('sort=active_members&amp;order=asc', false)
+            ->assertSee('sort=minimum_members&amp;order=asc', false);
     }
 
     public function testSectionCountsAreQueriedOnce(): void
@@ -510,7 +509,7 @@ final class LoadBalancerTabTest extends TestCase
         return $this->createLoadbalancer($device, LoadBalancerType::VirtualServer, $name, $attributes + [
             'address' => '192.0.2.10',
             'port' => 80,
-            'extra' => ['protocol' => 'http', 'clients' => 0, 'server_conns' => 0, 'req_rate' => 0, 'bps_in' => 1000, 'bps_out' => 2000],
+            'extra' => ['protocol' => 'http'],
         ]);
     }
 

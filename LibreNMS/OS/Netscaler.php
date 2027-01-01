@@ -110,30 +110,33 @@ class Netscaler extends \LibreNMS\OS implements LoadBalancerDiscovery, LoadBalan
 
     public function discoverLoadBalancers(): Collection
     {
+        $names = SnmpQuery::numericIndex()
+            ->walk('NS-ROOT-MIB::vsvrFullName')
+            ->throwIfConnectionError()
+            ->valuesByIndex();
+
+        if ($names === []) {
+            return new Collection;
+        }
+
         $rows = SnmpQuery::numericIndex()->walk([
-            'NS-ROOT-MIB::vsvrFullName',
-            'NS-ROOT-MIB::vsvrName',
             'NS-ROOT-MIB::vsvrIpAddress',
             'NS-ROOT-MIB::vsvrIp6Address',
             'NS-ROOT-MIB::vsvrPort',
             'NS-ROOT-MIB::vsvrType',
             'NS-ROOT-MIB::vsvrState',
-            'NS-ROOT-MIB::vsvrCurClntConnections',
-            'NS-ROOT-MIB::vsvrCurSrvrConnections',
-            'NS-ROOT-MIB::vsvrRequestRate',
-            'NS-ROOT-MIB::vsvrRxBytesRate',
-            'NS-ROOT-MIB::vsvrTxBytesRate',
         ])->throwIfConnectionError()->valuesByIndex();
 
         $discovered = new Collection;
-        foreach ($rows as $index => $row) {
-            $name = trim((string) ($row['NS-ROOT-MIB::vsvrFullName'] ?? $row['NS-ROOT-MIB::vsvrName'] ?? ''));
+        foreach ($names as $index => $nameRow) {
+            $name = trim((string) ($nameRow['NS-ROOT-MIB::vsvrFullName'] ?? ''));
             if ($name === '') {
                 continue;
             }
 
+            $row = $rows[$index] ?? [];
             $port = isset($row['NS-ROOT-MIB::vsvrPort']) ? (int) $row['NS-ROOT-MIB::vsvrPort'] : 0;
-            $extra = $this->extractVserverExtra($row);
+            $protocol = $this->parseProtocol($row['NS-ROOT-MIB::vsvrType'] ?? null);
             $attributes = [
                 'type' => LoadBalancerType::VirtualServer,
                 'lb_index' => (string) $index,
@@ -143,7 +146,7 @@ class Netscaler extends \LibreNMS\OS implements LoadBalancerDiscovery, LoadBalan
                     $row['NS-ROOT-MIB::vsvrIp6Address'] ?? null,
                 ),
                 'port' => $port > 0 ? $port : null,
-                'extra' => $extra !== [] ? $extra : null,
+                'extra' => $protocol !== null ? ['protocol' => $protocol] : null,
             ];
 
             $status = $this->vserverStatus($row['NS-ROOT-MIB::vsvrState'] ?? null);
@@ -167,22 +170,11 @@ class Netscaler extends \LibreNMS\OS implements LoadBalancerDiscovery, LoadBalan
         $rows = SnmpQuery::numericIndex()->walk([
             'NS-ROOT-MIB::vsvrState',
             'NS-ROOT-MIB::vsvrCurClntConnections',
-            'NS-ROOT-MIB::vsvrCurSrvrConnections',
-            'NS-ROOT-MIB::vsvrSurgeCount',
-            'NS-ROOT-MIB::vsvrTotalRequests',
-            'NS-ROOT-MIB::vsvrTotalRequestBytes',
-            'NS-ROOT-MIB::vsvrTotalResponses',
-            'NS-ROOT-MIB::vsvrTotalResponseBytes',
+            'NS-ROOT-MIB::vsvrTotalClients',
             'NS-ROOT-MIB::vsvrTotalPktsRecvd',
             'NS-ROOT-MIB::vsvrTotalPktsSent',
-            'NS-ROOT-MIB::vsvrTotalSynsRecvd',
-            'NS-ROOT-MIB::vsvrTotMiss',
-            'NS-ROOT-MIB::vsvrTotHits',
-            'NS-ROOT-MIB::vsvrTotSpillOvers',
-            'NS-ROOT-MIB::vsvrTotalClients',
-            'NS-ROOT-MIB::vsvrRequestRate',
-            'NS-ROOT-MIB::vsvrRxBytesRate',
-            'NS-ROOT-MIB::vsvrTxBytesRate',
+            'NS-ROOT-MIB::vsvrTotalRequestBytes',
+            'NS-ROOT-MIB::vsvrTotalResponseBytes',
         ])->throwIfConnectionError()->valuesByIndex();
 
         $rrdDef = RrdDefinition::make()
@@ -191,15 +183,7 @@ class Netscaler extends \LibreNMS\OS implements LoadBalancerDiscovery, LoadBalan
             ->addDataset('bytesin', 'COUNTER', 0)
             ->addDataset('bytesout', 'COUNTER', 0)
             ->addDataset('totconns', 'COUNTER', 0)
-            ->addDataset('curconns', 'GAUGE', 0)
-            ->addDataset('srvrconns', 'GAUGE', 0)
-            ->addDataset('surge', 'GAUGE', 0)
-            ->addDataset('requests', 'COUNTER', 0)
-            ->addDataset('responses', 'COUNTER', 0)
-            ->addDataset('syns', 'COUNTER', 0)
-            ->addDataset('hits', 'COUNTER', 0)
-            ->addDataset('misses', 'COUNTER', 0)
-            ->addDataset('spillovers', 'COUNTER', 0);
+            ->addDataset('curconns', 'GAUGE', 0);
 
         foreach ($vservers as $item) {
             $row = $rows[$item->lb_index] ?? null;
@@ -212,11 +196,6 @@ class Netscaler extends \LibreNMS\OS implements LoadBalancerDiscovery, LoadBalan
                 [$item->status, $item->status_message] = $status;
             }
 
-            $extra = $this->extractVserverExtra($row, $item->extra ?? []);
-            if ($extra !== []) {
-                $item->extra = $extra;
-            }
-
             $metric = $item->metricIdentity('loadbalancer');
             $datastore->write($metric->measurement, [
                 'pktsin' => $row['NS-ROOT-MIB::vsvrTotalPktsRecvd'] ?? null,
@@ -225,14 +204,6 @@ class Netscaler extends \LibreNMS\OS implements LoadBalancerDiscovery, LoadBalan
                 'bytesout' => $row['NS-ROOT-MIB::vsvrTotalResponseBytes'] ?? null,
                 'totconns' => $row['NS-ROOT-MIB::vsvrTotalClients'] ?? null,
                 'curconns' => $row['NS-ROOT-MIB::vsvrCurClntConnections'] ?? null,
-                'srvrconns' => $row['NS-ROOT-MIB::vsvrCurSrvrConnections'] ?? null,
-                'surge' => $row['NS-ROOT-MIB::vsvrSurgeCount'] ?? null,
-                'requests' => $row['NS-ROOT-MIB::vsvrTotalRequests'] ?? null,
-                'responses' => $row['NS-ROOT-MIB::vsvrTotalResponses'] ?? null,
-                'syns' => $row['NS-ROOT-MIB::vsvrTotalSynsRecvd'] ?? null,
-                'hits' => $row['NS-ROOT-MIB::vsvrTotHits'] ?? null,
-                'misses' => $row['NS-ROOT-MIB::vsvrTotMiss'] ?? null,
-                'spillovers' => $row['NS-ROOT-MIB::vsvrTotSpillOvers'] ?? null,
             ], $metric->tags, [
                 'metric' => $metric,
                 'rrd_def' => $rrdDef,
@@ -240,37 +211,15 @@ class Netscaler extends \LibreNMS\OS implements LoadBalancerDiscovery, LoadBalan
         }
     }
 
-    /**
-     * @param  array<string, string>  $row
-     * @param  array<string, mixed>  $existing
-     * @return array<string, mixed>
-     */
-    private function extractVserverExtra(array $row, array $existing = []): array
+    private function parseProtocol(?string $type): ?string
     {
-        $extra = $existing;
-
-        if (isset($row['NS-ROOT-MIB::vsvrType']) && $row['NS-ROOT-MIB::vsvrType'] !== '') {
-            $type = $row['NS-ROOT-MIB::vsvrType'];
-            $extra['protocol'] = is_numeric($type)
-                ? (self::PROTOCOL_TYPES[(int) $type] ?? $type)
-                : $type;
+        if ($type === null || $type === '') {
+            return null;
         }
 
-        $numericFields = [
-            'clients' => 'NS-ROOT-MIB::vsvrCurClntConnections',
-            'server_conns' => 'NS-ROOT-MIB::vsvrCurSrvrConnections',
-            'req_rate' => 'NS-ROOT-MIB::vsvrRequestRate',
-            'bps_in' => 'NS-ROOT-MIB::vsvrRxBytesRate',
-            'bps_out' => 'NS-ROOT-MIB::vsvrTxBytesRate',
-        ];
-
-        foreach ($numericFields as $key => $oid) {
-            if (isset($row[$oid]) && is_numeric($row[$oid])) {
-                $extra[$key] = (int) $row[$oid];
-            }
-        }
-
-        return $extra;
+        return is_numeric($type)
+            ? (self::PROTOCOL_TYPES[(int) $type] ?? $type)
+            : $type;
     }
 
     private function parseVserverAddress(?string $ipv4, ?string $ipv6): ?string

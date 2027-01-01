@@ -693,24 +693,20 @@ final class LoadbalancersTest extends DBTestCase
         $this->fakeSnmp([
             'vsvrFullName' => [
                 'NS-ROOT-MIB::vsvrFullName.3.118.115.49' => 'long-partner-api.example.com-ssl',
-                'NS-ROOT-MIB::vsvrName.3.118.115.49' => 'INhashedname1234567890123456789',
+                'NS-ROOT-MIB::vsvrFullName.3.118.115.50' => 'ipv6-vs',
+                'NS-ROOT-MIB::vsvrFullName.3.118.115.51' => 'non-addressable-vs',
+            ],
+            'vsvrIpAddress' => [
                 'NS-ROOT-MIB::vsvrIpAddress.3.118.115.49' => '198.51.100.10',
                 'NS-ROOT-MIB::vsvrIp6Address.3.118.115.49' => '00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00',
                 'NS-ROOT-MIB::vsvrPort.3.118.115.49' => '443',
                 'NS-ROOT-MIB::vsvrType.3.118.115.49' => '14',
                 'NS-ROOT-MIB::vsvrState.3.118.115.49' => '7',
-                'NS-ROOT-MIB::vsvrCurClntConnections.3.118.115.49' => '18',
-                'NS-ROOT-MIB::vsvrCurSrvrConnections.3.118.115.49' => '4',
-                'NS-ROOT-MIB::vsvrRequestRate.3.118.115.49' => '12',
-                'NS-ROOT-MIB::vsvrRxBytesRate.3.118.115.49' => '248',
-                'NS-ROOT-MIB::vsvrTxBytesRate.3.118.115.49' => '188',
-                'NS-ROOT-MIB::vsvrFullName.3.118.115.50' => 'ipv6-vs',
                 'NS-ROOT-MIB::vsvrIpAddress.3.118.115.50' => '0.0.0.0',
                 'NS-ROOT-MIB::vsvrIp6Address.3.118.115.50' => '20 01 0D B8 00 00 00 00 00 00 00 00 00 00 00 01',
                 'NS-ROOT-MIB::vsvrPort.3.118.115.50' => '0',
                 'NS-ROOT-MIB::vsvrType.3.118.115.50' => '0',
                 'NS-ROOT-MIB::vsvrState.3.118.115.50' => '4',
-                'NS-ROOT-MIB::vsvrFullName.3.118.115.51' => 'non-addressable-vs',
                 'NS-ROOT-MIB::vsvrIpAddress.3.118.115.51' => '0.0.0.0',
                 'NS-ROOT-MIB::vsvrIp6Address.3.118.115.51' => '00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00',
                 'NS-ROOT-MIB::vsvrPort.3.118.115.51' => '0',
@@ -732,8 +728,6 @@ final class LoadbalancersTest extends DBTestCase
         $this->assertSame(LoadBalancerStatus::Ok, $ssl->status);
         $this->assertNull($ssl->status_message);
         $this->assertSame('ssl', $ssl->extra('protocol'));
-        $this->assertSame(18, $ssl->extra('clients'));
-        $this->assertSame(248, $ssl->extra('bps_in'));
 
         $ipv6 = $vservers['ipv6-vs'];
         $this->assertSame('2001:db8::1', $ipv6->address);
@@ -751,22 +745,11 @@ final class LoadbalancersTest extends DBTestCase
             'vsvrState' => [
                 'NS-ROOT-MIB::vsvrState.3.118.115.49' => '3',
                 'NS-ROOT-MIB::vsvrCurClntConnections.3.118.115.49' => '25',
-                'NS-ROOT-MIB::vsvrCurSrvrConnections.3.118.115.49' => '6',
-                'NS-ROOT-MIB::vsvrSurgeCount.3.118.115.49' => '2',
-                'NS-ROOT-MIB::vsvrTotalRequests.3.118.115.49' => '1000',
-                'NS-ROOT-MIB::vsvrTotalRequestBytes.3.118.115.49' => '50000',
-                'NS-ROOT-MIB::vsvrTotalResponses.3.118.115.49' => '995',
-                'NS-ROOT-MIB::vsvrTotalResponseBytes.3.118.115.49' => '200000',
+                'NS-ROOT-MIB::vsvrTotalClients.3.118.115.49' => '110',
                 'NS-ROOT-MIB::vsvrTotalPktsRecvd.3.118.115.49' => '300',
                 'NS-ROOT-MIB::vsvrTotalPktsSent.3.118.115.49' => '450',
-                'NS-ROOT-MIB::vsvrTotalSynsRecvd.3.118.115.49' => '120',
-                'NS-ROOT-MIB::vsvrTotMiss.3.118.115.49' => '5',
-                'NS-ROOT-MIB::vsvrTotHits.3.118.115.49' => '995',
-                'NS-ROOT-MIB::vsvrTotSpillOvers.3.118.115.49' => '1',
-                'NS-ROOT-MIB::vsvrTotalClients.3.118.115.49' => '110',
-                'NS-ROOT-MIB::vsvrRequestRate.3.118.115.49' => '40',
-                'NS-ROOT-MIB::vsvrRxBytesRate.3.118.115.49' => '512',
-                'NS-ROOT-MIB::vsvrTxBytesRate.3.118.115.49' => '1024',
+                'NS-ROOT-MIB::vsvrTotalRequestBytes.3.118.115.49' => '50000',
+                'NS-ROOT-MIB::vsvrTotalResponseBytes.3.118.115.49' => '200000',
             ],
         ]);
 
@@ -777,10 +760,6 @@ final class LoadbalancersTest extends DBTestCase
         $this->assertSame(LoadBalancerStatus::Warning, $ssl->status);
         $this->assertSame('Busy', $ssl->status_message);
         $this->assertSame('ssl', $ssl->extra('protocol'));
-        $this->assertSame(25, $ssl->extra('clients'));
-        $this->assertSame(40, $ssl->extra('req_rate'));
-        $this->assertSame(512, $ssl->extra('bps_in'));
-        $this->assertSame(1024, $ssl->extra('bps_out'));
 
         $this->assertCount(1, $writes);
         $this->assertSame('loadbalancer', $writes[0]['measurement']);
@@ -791,14 +770,6 @@ final class LoadbalancersTest extends DBTestCase
             'bytesout' => '200000',
             'totconns' => '110',
             'curconns' => '25',
-            'srvrconns' => '6',
-            'surge' => '2',
-            'requests' => '1000',
-            'responses' => '995',
-            'syns' => '120',
-            'hits' => '995',
-            'misses' => '5',
-            'spillovers' => '1',
         ], $writes[0]['fields']);
 
         $event = Eventlog::where('device_id', $device->device_id)
