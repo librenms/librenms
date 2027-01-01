@@ -1,0 +1,82 @@
+include:
+    - docs-if-cm
+    - scte-hms-common
+modules:
+    os:
+        version_regex: '/^(?<version>\S+ b\d+)/'
+
+    sensors:
+        voltage:
+            data:
+                -
+                    value: SCTE-HMS-FIBERNODE-MIB::fnLinePowerVoltage1.0
+                    num_oid: '.1.3.6.1.4.1.5591.1.5.14.0'
+                    descr: 'AC Line Feed 1'
+                    index: 1
+                    group: 'Fiber Node Power'
+                    low_limit: "{{ SCTE-HMS-PROPERTY-MIB::analogAlarmLOLO.11.1.3.6.1.4.1.5591.1.5.14.0|default(45) }}"
+                    low_warn_limit: "{{ SCTE-HMS-PROPERTY-MIB::analogAlarmLO.11.1.3.6.1.4.1.5591.1.5.14.0|default(50) }}"
+                    warn_limit: "{{ SCTE-HMS-PROPERTY-MIB::analogAlarmHI.11.1.3.6.1.4.1.5591.1.5.14.0|default(95) }}"
+                    high_limit: "{{ SCTE-HMS-PROPERTY-MIB::analogAlarmHIHI.11.1.3.6.1.4.1.5591.1.5.14.0|default(100) }}"
+                -
+                    value: SCTE-HMS-FIBERNODE-MIB::fnLinePowerVoltage2.0
+                    num_oid: '.1.3.6.1.4.1.5591.1.5.15.0'
+                    descr: 'AC Line Feed 2'
+                    index: 2
+                    group: 'Fiber Node Power'
+                    low_limit: "{{ SCTE-HMS-PROPERTY-MIB::analogAlarmLOLO.11.1.3.6.1.4.1.5591.1.5.15.0|default(45) }}"
+                    low_warn_limit: "{{ SCTE-HMS-PROPERTY-MIB::analogAlarmLO.11.1.3.6.1.4.1.5591.1.5.15.0|default(50) }}"
+                    warn_limit: "{{ SCTE-HMS-PROPERTY-MIB::analogAlarmHI.11.1.3.6.1.4.1.5591.1.5.15.0|default(95) }}"
+                    high_limit: "{{ SCTE-HMS-PROPERTY-MIB::analogAlarmHIHI.11.1.3.6.1.4.1.5591.1.5.15.0|default(100) }}"
+
+        power:
+            data:
+                -
+                    oid: SCTE-HMS-FIBERNODE-MIB::fnOpticalReceiverTable
+                    value: SCTE-HMS-FIBERNODE-MIB::fnOpticalReceiverPower
+                    num_oid: '.1.3.6.1.4.1.5591.1.5.5.1.2.{{ $index }}'
+                    descr: 'Optical Receiver {{ $index }}'
+                    group: 'Fiber Node Optical'
+                    divisor: 10000 # 0.1 mW
+
+        frequency:
+            data:
+                -
+                    oid: DOCS-IF-MIB::docsIfDownstreamChannelTable
+                    value: DOCS-IF-MIB::docsIfDownChannelFrequency
+                    num_oid: '.1.3.6.1.2.1.10.127.1.1.1.1.2.{{ $index }}'
+                    descr: 'DOCSIS Downstream Frequency'
+                    group: 'DOCSIS RF'
+                    low_limit: 47000000 # DOCSIS band
+                    high_limit: 1002000000
+                -
+                    oid: DOCS-IF-MIB::docsIfUpstreamChannelTable
+                    value: DOCS-IF-MIB::docsIfUpChannelFrequency
+                    num_oid: '.1.3.6.1.2.1.10.127.1.1.2.1.2.{{ $index }}'
+                    descr: 'DOCSIS Upstream Frequency'
+                    group: 'DOCSIS RF'
+                    low_limit: 5000000 # DOCSIS band
+                    high_limit: 85000000
+
+        state:
+            data:
+                -
+                    oid: SCTE-HMS-FIBERNODE-MIB::fnOpticalReceiverTable
+                    value: SCTE-HMS-FIBERNODE-MIB::fnOpticalReceiverState
+                    num_oid: '.1.3.6.1.4.1.5591.1.5.5.1.3.{{ $index }}'
+                    descr: 'Optical Receiver {{ $index }} State'
+                    group: 'Fiber Node Optical'
+                    state_name: scteFnOpticalReceiverState
+                    states:
+                        - { value: 1, generic: 0, descr: 'Off' }
+                        - { value: 2, generic: 0, descr: 'On' }
+                -
+                    oid: SCTE-HMS-FIBERNODE-MIB::fnABSwitchTable
+                    value: SCTE-HMS-FIBERNODE-MIB::fnOpticalReceiverABSwitchState
+                    num_oid: '.1.3.6.1.4.1.5591.1.5.13.1.4.{{ $index }}'
+                    descr: 'Optical Receiver A/B Switch {{ $index }}'
+                    group: 'Fiber Node Optical'
+                    state_name: scteFnABSwitchState
+                    states:
+                        - { value: 1, generic: 0, descr: 'Path A' }
+                        - { value: 2, generic: 0, descr: 'Path B' }

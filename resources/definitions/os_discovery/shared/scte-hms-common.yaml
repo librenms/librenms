@@ -1,0 +1,90 @@
+# The device keeps its alarm thresholds in SCTE-HMS-PROPERTY-MIB::propertyTable, indexed by the length of the sensor OID and
+# the OID. The defaults are for devices without them, in the unit of the device.
+modules:
+    os:
+        hardware: SCTE-HMS-COMMON-MIB::commonModelNumber.0
+        serial: SCTE-HMS-COMMON-MIB::commonSerialNumber.0
+        version: SCTE-HMS-COMMON-MIB::commonVendorInfo.0
+
+    sensors:
+        temperature:
+            data:
+                -
+                    value: SCTE-HMS-COMMON-MIB::commonInternalTemperature.0
+                    num_oid: '.1.3.6.1.4.1.5591.1.3.1.13.0'
+                    descr: 'Internal Temperature'
+                    index: 'scteCommonInternalTemperature.0'
+                    group: 'Transponder Status'
+                    low_limit: "{{ SCTE-HMS-PROPERTY-MIB::analogAlarmLOLO.12.1.3.6.1.4.1.5591.1.3.1.13.0|default(-40) }}"
+                    low_warn_limit: SCTE-HMS-PROPERTY-MIB::analogAlarmLO.12.1.3.6.1.4.1.5591.1.3.1.13.0
+                    warn_limit: "{{ SCTE-HMS-PROPERTY-MIB::analogAlarmHI.12.1.3.6.1.4.1.5591.1.3.1.13.0|default(70) }}"
+                    high_limit: "{{ SCTE-HMS-PROPERTY-MIB::analogAlarmHIHI.12.1.3.6.1.4.1.5591.1.3.1.13.0|default(85) }}"
+
+        frequency:
+            data:
+                -
+                    value: SCTE-HMS-COMMON-MIB::commonReturnPathFrequency.0
+                    num_oid: '.1.3.6.1.4.1.5591.1.3.5.1.0'
+                    descr: 'Return Path Frequency'
+                    index: 'scteCommonReturnPathFrequency.0'
+                    group: 'Transponder RF'
+                    low_limit: 5000000 # return band
+                    high_limit: 85000000
+                -
+                    value: SCTE-HMS-COMMON-MIB::commonForwardPathFrequency.0
+                    num_oid: '.1.3.6.1.4.1.5591.1.3.5.2.0'
+                    descr: 'Forward Path Frequency'
+                    index: 'scteCommonForwardPathFrequency.0'
+                    group: 'Transponder RF'
+                    low_limit: 47000000 # forward band
+                    high_limit: 1002000000
+
+        tv_signal:
+            data:
+                -
+                    value: SCTE-HMS-COMMON-MIB::commonForwardPathReceiveLevel.0
+                    num_oid: '.1.3.6.1.4.1.5591.1.3.5.4.0'
+                    descr: 'Forward Path Receive Level'
+                    index: 'scteCommonForwardPathReceiveLevel.0'
+                    group: 'Transponder RF'
+                    divisor: 10
+                    low_limit: "{{ SCTE-HMS-PROPERTY-MIB::analogAlarmLOLO.12.1.3.6.1.4.1.5591.1.3.5.4.0|default(-150) }}"
+                    low_warn_limit: "{{ SCTE-HMS-PROPERTY-MIB::analogAlarmLO.12.1.3.6.1.4.1.5591.1.3.5.4.0|default(-100) }}"
+                    warn_limit: "{{ SCTE-HMS-PROPERTY-MIB::analogAlarmHI.12.1.3.6.1.4.1.5591.1.3.5.4.0|default(100) }}"
+                    high_limit: "{{ SCTE-HMS-PROPERTY-MIB::analogAlarmHIHI.12.1.3.6.1.4.1.5591.1.3.5.4.0|default(150) }}"
+
+        state:
+            data:
+                -
+                    value: SCTE-HMS-COMMON-MIB::commonTamperStatus.0
+                    num_oid: '.1.3.6.1.4.1.5591.1.3.1.12.0'
+                    descr: 'Tamper Status'
+                    index: 'scteCommonTamperStatus.0'
+                    group: 'Transponder Status'
+                    state_name: scteCommonTamperStatus
+                    states:
+                        - { value: 1, generic: 0, descr: 'Intact' }
+                        - { value: 2, generic: 2, descr: 'Compromised' }
+                -
+                    value: SCTE-HMS-COMMON-MIB::commonCraftStatus.0
+                    num_oid: '.1.3.6.1.4.1.5591.1.3.1.17.0'
+                    descr: 'Craft Interface'
+                    index: 'scteCommonCraftStatus.0'
+                    group: 'Transponder Status'
+                    state_name: scteCommonCraftStatus
+                    states:
+                        - { value: 1, generic: 0, descr: 'Disconnected' }
+                        - { value: 2, generic: 0, descr: 'Connected' }
+                -
+                    value: SCTE-HMS-COMMON-MIB::commonResetCause.0
+                    num_oid: '.1.3.6.1.4.1.5591.1.3.1.16.0'
+                    descr: 'Last Reset Cause'
+                    index: 'scteCommonResetCause.0'
+                    group: 'Transponder Status'
+                    state_name: scteCommonResetCause
+                    states:
+                        - { value: 1, generic: 0, descr: 'Other' }
+                        - { value: 2, generic: 0, descr: 'Power Up' }
+                        - { value: 3, generic: 0, descr: 'Command' }
+                        - { value: 4, generic: 0, descr: 'Watchdog' }
+                        - { value: 5, generic: 0, descr: 'Craft' }
