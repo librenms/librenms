@@ -126,7 +126,13 @@ class Graph
         }
 
         if ($graphs = LibrenmsConfig::getOsSetting($device->os, 'over')) {
-            return Arr::wrap($graphs);
+            if (is_array($graphs) && ! array_is_list($graphs) && ! isset($graphs['graph'])) {
+                $graphs = $graphs[$device->type] ?? $graphs['default'] ?? null;
+            }
+
+            if ($graphs) {
+                return Arr::wrap($graphs);
+            }
         }
 
         $os_group = LibrenmsConfig::getOsSetting($device->os, 'group');

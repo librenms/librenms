@@ -10,7 +10,7 @@ modules:
         state:
             data:
                 -
-                    oid: VEL-HOST2-MIB::host2DevLanState
+                    table: VEL-HOST2-MIB::host2DevLanState
                     num_oid: '.1.3.6.1.4.1.27993.5.6.1.4.{{ $index }}'
                     descr: "Lan {{ VEL-HOST2-MIB::host2DevIndex }} State"
                     state_name: host2DevLanState
@@ -20,7 +20,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: VEL-HOST2-MIB::host2DevParTable
+                    table: VEL-HOST2-MIB::host2DevParTable
                     value: VEL-HOST2-MIB::host2DevParValue
                     num_oid: '.1.3.6.1.4.1.27993.5.9.1.3.{{ $index }}'
                     descr: VEL-HOST2-MIB::host2DevParName
@@ -32,7 +32,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: VEL-HOST2-MIB::host2DevParTable
+                    table: VEL-HOST2-MIB::host2DevParTable
                     value: VEL-HOST2-MIB::host2DevParValue
                     num_oid: '.1.3.6.1.4.1.27993.5.9.1.3.{{ $index }}'
                     descr: VEL-HOST2-MIB::host2DevParName
@@ -44,7 +44,7 @@ modules:
         current:
             data:
                 -
-                    oid: VEL-HOST2-MIB::host2DevParTable
+                    table: VEL-HOST2-MIB::host2DevParTable
                     value: VEL-HOST2-MIB::host2DevParValue
                     num_oid: '.1.3.6.1.4.1.27993.5.9.1.3.{{ $index }}'
                     descr: VEL-HOST2-MIB::host2DevParName
@@ -56,7 +56,7 @@ modules:
         power:
             data:
                 -
-                    oid: VEL-HOST2-MIB::host2DevParTable
+                    table: VEL-HOST2-MIB::host2DevParTable
                     value: VEL-HOST2-MIB::host2DevParValue
                     num_oid: '.1.3.6.1.4.1.27993.5.9.1.3.{{ $index }}'
                     descr: VEL-HOST2-MIB::host2DevParName
@@ -66,7 +66,7 @@ modules:
                             op: '!='
                             value: W
                 -
-                    oid: VEL-HOST2-MIB::host2DevParTable
+                    table: VEL-HOST2-MIB::host2DevParTable
                     value: VEL-HOST2-MIB::host2DevParValue
                     num_oid: '.1.3.6.1.4.1.27993.5.9.1.3.{{ $index }}'
                     descr: VEL-HOST2-MIB::host2DevParName

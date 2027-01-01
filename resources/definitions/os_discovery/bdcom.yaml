@@ -27,7 +27,7 @@ modules:
     processors:
         data:
             -
-                oid: NMS-CHASSIS::nmscardCPUUtilization
+                table: NMS-CHASSIS::nmscardCPUUtilization
                 num_oid: '.1.3.6.1.4.1.3320.3.6.10.1.11.{{ $index }}'
     sensors:
         additional_oids:
@@ -38,11 +38,11 @@ modules:
         temperature:
             data:
                 -
-                    oid: NMS-CHASSIS::nmscardTemperature
+                    table: NMS-CHASSIS::nmscardTemperature
                     num_oid: '.1.3.6.1.4.1.3320.3.6.10.1.13.{{ $index }}'
                     descr: 'Temperature {{ $index }}'
                 -
-                    oid: NMS-IF-MIB::ifSfpParameterTable
+                    table: NMS-IF-MIB::ifSfpParameterTable
                     value: NMS-IF-MIB::temperature
                     num_oid: '.1.3.6.1.4.1.3320.9.63.1.7.1.4.{{ $index }}'
                     descr: '{{ IF-MIB::ifName }} temperature'
@@ -59,11 +59,11 @@ modules:
         voltage:
             data:
                 -
-                    oid: NMS-CHASSIS::nmscardVoltage
+                    table: NMS-CHASSIS::nmscardVoltage
                     num_oid: '.1.3.6.1.4.1.3320.3.6.10.1.14.{{ $index }}'
                     descr: 'Voltage {{ $index }}'
                 -
-                    oid: NMS-IF-MIB::ifSfpParameterTable
+                    table: NMS-IF-MIB::ifSfpParameterTable
                     value: NMS-IF-MIB::vlotage
                     num_oid: '.1.3.6.1.4.1.3320.9.63.1.7.1.5.{{ $index }}'
                     descr: '{{ IF-MIB::ifName }} voltage'
@@ -80,7 +80,7 @@ modules:
         current:
             data:
                 -
-                    oid: NMS-IF-MIB::ifSfpParameterTable
+                    table: NMS-IF-MIB::ifSfpParameterTable
                     value: NMS-IF-MIB::curr1
                     num_oid: '.1.3.6.1.4.1.3320.9.63.1.7.1.6.{{ $index }}'
                     descr: '{{ IF-MIB::ifName }} current1'
@@ -95,7 +95,7 @@ modules:
                     warn_limit: NMS-IF-MIB::biasHighWarning
                     high_limit: NMS-IF-MIB::biasHighAlarm
                 -
-                    oid: NMS-IF-MIB::ifSfpParameterTable
+                    table: NMS-IF-MIB::ifSfpParameterTable
                     value: NMS-IF-MIB::curr2
                     num_oid: '.1.3.6.1.4.1.3320.9.63.1.7.1.10.{{ $index }}'
                     descr: '{{ IF-MIB::ifName }} current2'
@@ -110,7 +110,7 @@ modules:
                     warn_limit: NMS-IF-MIB::biasHighWarning
                     high_limit: NMS-IF-MIB::biasHighAlarm
                 -
-                    oid: NMS-IF-MIB::ifSfpParameterTable
+                    table: NMS-IF-MIB::ifSfpParameterTable
                     value: NMS-IF-MIB::curr3
                     num_oid: '.1.3.6.1.4.1.3320.9.63.1.7.1.13.{{ $index }}'
                     descr: '{{ IF-MIB::ifName }} current3'
@@ -125,7 +125,7 @@ modules:
                     warn_limit: NMS-IF-MIB::biasHighWarning
                     high_limit: NMS-IF-MIB::biasHighAlarm
                 -
-                    oid: NMS-IF-MIB::ifSfpParameterTable
+                    table: NMS-IF-MIB::ifSfpParameterTable
                     value: NMS-IF-MIB::curr4
                     num_oid: '.1.3.6.1.4.1.3320.9.63.1.7.1.16.{{ $index }}'
                     descr: '{{ IF-MIB::ifName }} current4'
@@ -142,7 +142,7 @@ modules:
         dbm:
             data:
                 -
-                    oid: NMS-IF-MIB::ifSfpParameterTable
+                    table: NMS-IF-MIB::ifSfpParameterTable
                     value: NMS-IF-MIB::rxPower1
                     num_oid: '.1.3.6.1.4.1.3320.9.63.1.7.1.3.{{ $index }}'
                     descr: '{{ IF-MIB::ifName }} rxPower1'
@@ -157,7 +157,7 @@ modules:
                     warn_limit: NMS-IF-MIB::rxPowerHighWarning
                     high_limit: NMS-IF-MIB::rxPowerHighAlarm
                 -
-                    oid: NMS-IF-MIB::ifSfpParameterTable
+                    table: NMS-IF-MIB::ifSfpParameterTable
                     value: NMS-IF-MIB::rxPower2
                     num_oid: '.1.3.6.1.4.1.3320.9.63.1.7.1.9.{{ $index }}'
                     descr: '{{ IF-MIB::ifName }} rxPower2'
@@ -172,7 +172,7 @@ modules:
                     warn_limit: NMS-IF-MIB::rxPowerHighWarning
                     high_limit: NMS-IF-MIB::rxPowerHighAlarm
                 -
-                    oid: NMS-IF-MIB::ifSfpParameterTable
+                    table: NMS-IF-MIB::ifSfpParameterTable
                     value: NMS-IF-MIB::rxPower3
                     num_oid: '.1.3.6.1.4.1.3320.9.63.1.7.1.12.{{ $index }}'
                     descr: '{{ IF-MIB::ifName }} rxPower3'
@@ -187,7 +187,7 @@ modules:
                     warn_limit: NMS-IF-MIB::rxPowerHighWarning
                     high_limit: NMS-IF-MIB::rxPowerHighAlarm
                 -
-                    oid: NMS-IF-MIB::ifSfpParameterTable
+                    table: NMS-IF-MIB::ifSfpParameterTable
                     value: NMS-IF-MIB::rxPower4
                     num_oid: '.1.3.6.1.4.1.3320.9.63.1.7.1.15.{{ $index }}'
                     descr: '{{ IF-MIB::ifName }} rxPower4'
@@ -202,7 +202,7 @@ modules:
                     warn_limit: NMS-IF-MIB::rxPowerHighWarning
                     high_limit: NMS-IF-MIB::rxPowerHighAlarm
                 -
-                    oid: NMS-IF-MIB::ifSfpParameterTable
+                    table: NMS-IF-MIB::ifSfpParameterTable
                     value: NMS-IF-MIB::txPower1
                     num_oid: '.1.3.6.1.4.1.3320.9.63.1.7.1.2.{{ $index }}'
                     descr: '{{ IF-MIB::ifName }} txPower1'
@@ -217,7 +217,7 @@ modules:
                     warn_limit: NMS-IF-MIB::txPowerHighWarning
                     high_limit: NMS-IF-MIB::txPowerHighAlarm
                 -
-                    oid: NMS-IF-MIB::ifSfpParameterTable
+                    table: NMS-IF-MIB::ifSfpParameterTable
                     value: NMS-IF-MIB::txPower2
                     num_oid: '.1.3.6.1.4.1.3320.9.63.1.7.1.8.{{ $index }}'
                     descr: '{{ IF-MIB::ifName }} txPower2'
@@ -232,7 +232,7 @@ modules:
                     warn_limit: NMS-IF-MIB::txPowerHighWarning
                     high_limit: NMS-IF-MIB::txPowerHighAlarm
                 -
-                    oid: NMS-IF-MIB::ifSfpParameterTable
+                    table: NMS-IF-MIB::ifSfpParameterTable
                     value: NMS-IF-MIB::txPower3
                     num_oid: '.1.3.6.1.4.1.3320.9.63.1.7.1.11.{{ $index }}'
                     descr: '{{ IF-MIB::ifName }} txPower3'
@@ -247,7 +247,7 @@ modules:
                     warn_limit: NMS-IF-MIB::txPowerHighWarning
                     high_limit: NMS-IF-MIB::txPowerHighAlarm
                 -
-                    oid: NMS-IF-MIB::ifSfpParameterTable
+                    table: NMS-IF-MIB::ifSfpParameterTable
                     value: NMS-IF-MIB::txPower4
                     num_oid: '.1.3.6.1.4.1.3320.9.63.1.7.1.14.{{ $index }}'
                     descr: '{{ IF-MIB::ifName }} txPower4'
@@ -264,13 +264,13 @@ modules:
         humidity:
             data:
                 -
-                    oid: NMS-CHASSIS::nmsHumidity
+                    table: NMS-CHASSIS::nmsHumidity
                     num_oid: '.1.3.6.1.4.1.3320.3.6.17.{{ $index }}'
                     descr: 'Humidity {{ $index }}'
         state:
             data:
                 -
-                    oid: NMS-CHASSIS::nmsSysErrorNum
+                    table: NMS-CHASSIS::nmsSysErrorNum
                     value: NMS-CHASSIS::nmsSysErrorNum
                     num_oid: '.1.3.6.1.4.1.3320.3.6.18.{{ $index }}'
                     state_name: nmsSysErrorNum
@@ -288,7 +288,7 @@ modules:
                         - { descr: trap_exception, value: 13, generic: 2 }
                         - { descr: deadlock_software_exception, value: 16, generic: 2 }
                 -
-                    oid: NMS-IF-MIB::ifSfpParameterTable
+                    table: NMS-IF-MIB::ifSfpParameterTable
                     value: NMS-IF-MIB::sfpLostStatus
                     num_oid: '.1.3.6.1.4.1.3320.9.63.1.7.1.21.{{ $index }}'
                     state_name: ifSfpParameterTable
@@ -306,7 +306,7 @@ modules:
                             op: '='
                             value: 2
                 -
-                    oid: NMS-FAN-TRAP::FanStatus
+                    table: NMS-FAN-TRAP::FanStatus
                     value: NMS-FAN-TRAP::FanStatus
                     num_oid: '.1.3.6.1.4.1.3320.9.187.4.1.2.{{ $index }}'
                     descr: 'Fan {{ $index }} status'
@@ -316,7 +316,7 @@ modules:
                         - { descr: Stop, value: 2, generic: 2 }
                         - { descr: Unused, value: 3, generic: 1 }
                 -
-                    oid: NMS-POWER-MIB::powerStatus
+                    table: NMS-POWER-MIB::powerStatus
                     value: NMS-POWER-MIB::powerStatus
                     num_oid: '.1.3.6.1.4.1.3320.9.189.1.{{ $index }}'
                     state_name: powerStatus
@@ -329,7 +329,7 @@ modules:
         count:
             data:
                 -
-                    oid: NMS-GPON-MIB::gponOltPonPortConfigTable
+                    table: NMS-GPON-MIB::gponOltPonPortConfigTable
                     value: NMS-GPON-MIB::gponOltPonPortPortActiveOnuNum
                     num_oid: '.1.3.6.1.4.1.3320.10.2.1.1.4.{{ $index }}'
                     group: "GPON Active Onu Num"
@@ -339,14 +339,14 @@ modules:
                     warn_limit: 120
                     high_limit: 128
                 -
-                    oid: NMS-GPON-MIB::gponOltPonPortConfigTable
+                    table: NMS-GPON-MIB::gponOltPonPortConfigTable
                     value: NMS-GPON-MIB::gponOltPonPortPortInactiveOnuNum
                     num_oid: '.1.3.6.1.4.1.3320.10.2.1.1.5.{{ $index }}'
                     group: "GPON Inactive Onu Num"
                     descr: "{{ NMS-GPON-MIB::gponOltPonPortPortIndex }}"
                     index: "gponOltPonPortPortInactiveOnuNum.{{ $index }}"
                 -
-                    oid: NMS-EPON-OLT-PON::nmsEponOltPonTable
+                    table: NMS-EPON-OLT-PON::nmsEponOltPonTable
                     value: NMS-EPON-OLT-PON::activeOnuNum
                     num_oid: '.1.3.6.1.4.1.3320.101.6.1.1.21.{{ $index }}'
                     group: "EPON Active Onu Num"
@@ -356,7 +356,7 @@ modules:
                     warn_limit: 60
                     high_limit: 64
                 -
-                    oid: NMS-EPON-OLT-PON::nmsEponOltPonTable
+                    table: NMS-EPON-OLT-PON::nmsEponOltPonTable
                     value: NMS-EPON-OLT-PON::inactiveOnuNum
                     num_oid: '.1.3.6.1.4.1.3320.101.6.1.1.22.{{ $index }}'
                     group: "EPON Inactive Onu Num"
@@ -366,7 +366,7 @@ modules:
         fanspeed:
             data:
                 -
-                    oid: NMS-FAN-TRAP::FanSpeed
+                    table: NMS-FAN-TRAP::FanSpeed
                     value: NMS-FAN-TRAP::FanSpeed
                     num_oid: '.1.3.6.1.4.1.3320.9.187.4.1.3.{{ $index }}'
                     descr: 'Fan {{ $index }} speed'

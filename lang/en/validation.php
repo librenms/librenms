@@ -134,13 +134,13 @@ return [
                 'list' => 'Entries',
                 'fix' => 'Replace :script with :command',
             ],
-            'CheckDeprecatedTransports' => [
-                'warn' => 'Alert transports for services that no longer exist are configured. Support for these transports will be removed in the next release.',
+            'CheckLegacyTransports' => [
+                'warn' => 'Local alert transports use the legacy deliverAlert() array interface. Support for it will be removed in a future release.',
                 'list' => 'Transports',
-                'fix' => 'Replace these transports in Alerts > Alert Transports, then delete them:',
+                'fix' => 'Implement LibreNMS\Interfaces\Alert\AlertTransport and replace deliverAlert(array $alert_data) with deliver(AlertData $alert_data). See https://docs.librenms.org/Alerting/Creating-Transport/',
             ],
             'CheckDeprecatedSettings' => [
-                'warn' => 'Deprecated settings are in use. They will stop working in the next release.',
+                'warn' => 'Deprecated settings are configured and no longer have any effect.',
                 'list' => 'Settings',
                 'step_rename' => 'Rename :old to :new:',
                 'step_device_display' => 'Remove :setting. device_display_default (Global Settings > Web UI > Device Settings) has already replaced it:',
@@ -157,6 +157,10 @@ return [
                 'step' => 'Remove :old. :new has already replaced it:',
                 'remove_config_php' => 'Remove :setting from config.php',
             ],
+        ],
+        'scheduler' => [
+            'legacy_timer' => 'Scheduler is using the old librenms-scheduler.timer. Migrate to librenms-scheduler.service so long-running tasks do not block the scheduler or get killed early.',
+            'not_running' => 'Scheduler is not running',
         ],
         'smokeping' => [
             'smokepingdir_absolutepath_rrdcached' => 'Smokeping data directory must sit within the librenms rrd_dir where using rrdcached.  See https://docs.librenms.org/Extensions/Smokeping/#share-rrdcached-with-librenms for instructions on how to fix.',
@@ -270,8 +274,8 @@ return [
             ],
             'CheckRedis' => [
                 'bad_driver' => ':driver is in use for locking. Set CACHE_STORE=redis.',
-                'ok' => 'Redis is functional',
-                'unavailable' => 'Redis is unavailable',
+                'ok' => 'Redis is functional (connection: :connection)',
+                'unavailable' => 'Redis is unavailable (connection: :connection)',
             ],
             'CheckSchedules' => [
                 'dispatcher_poll_fast' => 'Dispatcher service is set to poll faster than the RRD step.  This will cause unnecessary load on the server if you are not saving to other time series databases becuase the RRD fill cannot store data at the granularity of polling.',

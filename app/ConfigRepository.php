@@ -34,7 +34,6 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use LibreNMS\DB\Eloquent;
-use LibreNMS\Util\Binaries;
 use LibreNMS\Util\Debug;
 use Log;
 use Symfony\Component\Yaml\Yaml;
@@ -442,30 +441,7 @@ class ConfigRepository
 //        $this->setDefault('email_from', '"%s" <%s@' . php_uname('n') . '>', ['project_name', 'email_user']);  // FIXME email_from set because alerting config
 
         // deprecated variables
-        $this->deprecatedVariable('rrdgraph_real_95th', 'rrdgraph_real_percentile');
-        $this->deprecatedVariable('fping_options.millisec', 'fping_options.interval');
-        $this->deprecatedVariable('discovery_modules.cisco-vrf', 'discovery_modules.vrf');
-        $this->deprecatedVariable('discovery_modules.toner', 'discovery_modules.printer-supplies');
-        $this->deprecatedVariable('poller_modules.toner', 'poller_modules.printer-supplies');
-        $this->deprecatedVariable('discovery_modules.cisco-sla', 'discovery_modules.slas');
-        $this->deprecatedVariable('poller_modules.cisco-sla', 'poller_modules.slas');
-        $this->deprecatedVariable('discovery_modules.cisco-mac-accounting', 'discovery_modules.mac-accounting');
-        $this->deprecatedVariable('poller_modules.cisco-mac-accounting', 'poller_modules.mac-accounting');
-        $this->deprecatedVariable('poller_modules.ipSystemStats', 'poller_modules.ip-system-stats');
-        $this->deprecatedVariable('oxidized.group', 'oxidized.maps.group');
         $this->deprecatedVariable('webui.graph_stacked', 'graphs.split_axis', invert: true);
-
-        // migrate device display
-        if (! $this->has('device_display_default')) {
-            $display_value = '{{ $hostname }}';
-            if ($this->get('force_hostname_to_sysname')) {
-                $display_value = '{{ $sysName }}';
-            } elseif ($this->get('force_ip_to_sysname')) {
-                $display_value = '{{ $sysName_fallback }}';
-            }
-
-            $this->persistDefault('device_display_default', $display_value);
-        }
 
         // populate legacy DB credentials, just in case something external uses them.  Maybe remove this later
         $this->populateLegacyDbCredentials();
@@ -501,17 +477,6 @@ class ConfigRepository
         }
     }
 
-    private function persistDefault(string $key, mixed $value): void
-    {
-        if ($this->loadUserConfiguration) {
-            $this->persist($key, $value);
-
-            return;
-        }
-
-        $this->set($key, $value);
-    }
-
     /**
      * Copy data from old variables to new ones.
      */
@@ -524,22 +489,6 @@ class ConfigRepository
             $value = $this->get($old);
             $this->set($new, $invert ? ! $value : $value);
         }
-    }
-
-    /**
-     * Locate the actual path of a binary
-     *
-     * @param  string  $binary
-     *
-     * @deprecated use LibreNMS\Util\Binaries
-     */
-    public function locateBinary($binary): mixed
-    {
-        if (Str::contains($binary, '/')) {
-            return $binary;
-        }
-
-        return resolve(Binaries::class)->path($binary);
     }
 
     private function populateTime(): void

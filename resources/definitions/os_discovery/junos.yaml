@@ -2,7 +2,7 @@ modules:
     mempools:
         data:
             -
-                oid: JUNIPER-MIB::jnxOperatingTable
+                table: JUNIPER-MIB::jnxOperatingTable
                 total: JUNIPER-MIB::jnxOperatingMemory
                 percent_used: JUNIPER-MIB::jnxOperatingBuffer
                 descr: '{{ JUNIPER-MIB::jnxOperatingDescr }}'
@@ -17,13 +17,13 @@ modules:
                         op: 'regex'
                         value: '/(fan|sensor)/i'
             -
-                oid: JUNIPER-SRX5000-SPU-MONITORING-MIB::jnxJsSPUMonitoringObjectsEntry
+                table: JUNIPER-SRX5000-SPU-MONITORING-MIB::jnxJsSPUMonitoringObjectsEntry
                 percent_used: JUNIPER-SRX5000-SPU-MONITORING-MIB::jnxJsSPUMonitoringMemoryUsage
                 descr: '{{ JUNIPER-SRX5000-SPU-MONITORING-MIB::jnxJsSPUMonitoringNodeDescr }} SPU {{ JUNIPER-SRX5000-SPU-MONITORING-MIB::jnxJsSPUMonitoringFPCIndex }}/{{ JUNIPER-SRX5000-SPU-MONITORING-MIB::jnxJsSPUMonitoringSPUIndex }}'
     processors:
         data:
             -
-                oid: JUNIPER-MIB::jnxOperatingTable
+                table: JUNIPER-MIB::jnxOperatingTable
                 value: JUNIPER-MIB::jnxOperatingCPU
                 num_oid: '.1.3.6.1.4.1.2636.3.1.13.1.8.{{ $index }}'
                 descr: "{{ JUNIPER-MIB::jnxOperatingDescr }}"
@@ -37,7 +37,7 @@ modules:
                         op: 'regex'
                         value: '/(fan|sensor)/i'
             -
-                oid: JUNIPER-SRX5000-SPU-MONITORING-MIB::jnxJsSPUMonitoringObjectsTable
+                table: JUNIPER-SRX5000-SPU-MONITORING-MIB::jnxJsSPUMonitoringObjectsTable
                 value: JUNIPER-SRX5000-SPU-MONITORING-MIB::jnxJsSPUMonitoringCPUUsage
                 num_oid: '.1.3.6.1.4.1.2636.3.39.1.12.1.1.1.4.{{ $index }}'
                 descr: '{{ JUNIPER-SRX5000-SPU-MONITORING-MIB::jnxJsSPUMonitoringNodeDescr }} SPU {{ JUNIPER-SRX5000-SPU-MONITORING-MIB::jnxJsSPUMonitoringFPCIndex }}/{{ JUNIPER-SRX5000-SPU-MONITORING-MIB::jnxJsSPUMonitoringSPUIndex }}'
@@ -51,7 +51,7 @@ modules:
         ber:
             data:
                 -
-                    oid: JNX-OPT-IF-EXT-MIB::jnxoptIfOTNPMFECCurrentTable
+                    table: JNX-OPT-IF-EXT-MIB::jnxoptIfOTNPMFECCurrentTable
                     value: JNX-OPT-IF-EXT-MIB::jnxoptIfOTNPMCurrentFECBERMantissa
                     num_oid: '.1.3.6.1.4.1.2636.3.73.1.3.3.8.1.5.{{ $index }}'
                     divisor: '1.0E+{{ JNX-OPT-IF-EXT-MIB::jnxoptIfOTNPMCurrentFECBERExponent }}'
@@ -62,7 +62,7 @@ modules:
         chromatic_dispersion:
             data:
                 -
-                    oid: JUNIPER-IFOPTICS-MIB::jnxOpticsPMCurrentTable
+                    table: JUNIPER-IFOPTICS-MIB::jnxOpticsPMCurrentTable
                     value: JUNIPER-IFOPTICS-MIB::jnxPMCurChromaticDispersion
                     num_oid: '.1.3.6.1.4.1.2636.3.71.1.2.1.1.1.{{ $index }}'
                     entPhysicalIndex: '{{ $index }}'
@@ -73,7 +73,7 @@ modules:
         delay:
             data:
                 -
-                    oid: JUNIPER-IFOPTICS-MIB::jnxOpticsPMCurrentTable
+                    table: JUNIPER-IFOPTICS-MIB::jnxOpticsPMCurrentTable
                     value: JUNIPER-IFOPTICS-MIB::jnxPMCurDiffGroupDelay
                     num_oid: '.1.3.6.1.4.1.2636.3.71.1.2.1.1.2.{{ $index }}'
                     entPhysicalIndex: '{{ $index }}'
@@ -85,7 +85,7 @@ modules:
         dbm:
             data:
                 -
-                    oid: JUNIPER-DOM-MIB::jnxDomCurrentTable
+                    table: JUNIPER-DOM-MIB::jnxDomCurrentTable
                     value: JUNIPER-DOM-MIB::jnxDomCurrentRxLaserPower
                     num_oid: '.1.3.6.1.4.1.2636.3.60.1.1.1.1.5.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} Rx Power'
@@ -100,7 +100,7 @@ modules:
                     index: 'rx-{{ $index }}'
                     group: transceiver
                 -
-                    oid: JUNIPER-DOM-MIB::jnxDomCurrentTable
+                    table: JUNIPER-DOM-MIB::jnxDomCurrentTable
                     value: JUNIPER-DOM-MIB::jnxDomCurrentTxLaserOutputPower
                     num_oid: '.1.3.6.1.4.1.2636.3.60.1.1.1.1.7.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} Tx Power'
@@ -115,7 +115,7 @@ modules:
                     index: 'tx-{{ $index }}'
                     group: transceiver
                 -
-                    oid: JUNIPER-DOM-MIB::jnxDomModuleLaneTable
+                    table: JUNIPER-DOM-MIB::jnxDomModuleLaneTable
                     value: JUNIPER-DOM-MIB::jnxDomCurrentLaneRxLaserPower
                     num_oid: '.1.3.6.1.4.1.2636.3.60.1.2.1.1.6.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr:0 }} lane {{ $subindex1 }} Rx Power'
@@ -130,7 +130,7 @@ modules:
                     index: 'rx-{{ $index }}'
                     group: transceiver
                 -
-                    oid: JUNIPER-DOM-MIB::jnxDomModuleLaneTable
+                    table: JUNIPER-DOM-MIB::jnxDomModuleLaneTable
                     value: JUNIPER-DOM-MIB::jnxDomCurrentLaneTxLaserOutputPower
                     num_oid: '.1.3.6.1.4.1.2636.3.60.1.2.1.1.8.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr:0 }} lane {{ $subindex1 }} Tx Power'
@@ -145,7 +145,7 @@ modules:
                     index: 'tx-{{ $index }}'
                     group: transceiver
                 -
-                    oid: JUNIPER-IFOPTICS-MIB::jnxOpticsPMCurrentTable
+                    table: JUNIPER-IFOPTICS-MIB::jnxOpticsPMCurrentTable
                     value: JUNIPER-IFOPTICS-MIB::jnxPMCurRxInputPower
                     num_oid: '.1.3.6.1.4.1.2636.3.71.1.2.1.1.8.{{ $index }}'
                     entPhysicalIndex: '{{ $index }}'
@@ -155,7 +155,7 @@ modules:
                     group: transceiver
                     index: 'jnxPMCurRxInputPower.{{ $index }}'
                 -
-                    oid: JUNIPER-IFOPTICS-MIB::jnxOpticsPMCurrentTable
+                    table: JUNIPER-IFOPTICS-MIB::jnxOpticsPMCurrentTable
                     value: JUNIPER-IFOPTICS-MIB::jnxPMCurTxOutputPower
                     num_oid: '.1.3.6.1.4.1.2636.3.71.1.2.1.1.7.{{ $index }}'
                     entPhysicalIndex: '{{ $index }}'
@@ -167,7 +167,7 @@ modules:
         quality_factor:
             data:
                 -
-                    oid: JUNIPER-IFOPTICS-MIB::jnxOpticsPMCurrentTable
+                    table: JUNIPER-IFOPTICS-MIB::jnxOpticsPMCurrentTable
                     value: JUNIPER-IFOPTICS-MIB::jnxPMCurQ
                     num_oid: '.1.3.6.1.4.1.2636.3.71.1.2.1.1.5.{{ $index }}'
                     entPhysicalIndex: '{{ $index }}'
@@ -179,7 +179,7 @@ modules:
         snr:
             data:
                 -
-                    oid: JUNIPER-IFOPTICS-MIB::jnxOpticsPMCurrentTable
+                    table: JUNIPER-IFOPTICS-MIB::jnxOpticsPMCurrentTable
                     value: JUNIPER-IFOPTICS-MIB::jnxPMCurSNR
                     num_oid: '.1.3.6.1.4.1.2636.3.71.1.2.1.1.6.{{ $index }}'
                     entPhysicalIndex: '{{ $index }}'
@@ -191,7 +191,7 @@ modules:
         frequency:
             data:
                 -
-                    oid: JUNIPER-IFOPTICS-MIB::jnxOpticsPMCurrentTable
+                    table: JUNIPER-IFOPTICS-MIB::jnxOpticsPMCurrentTable
                     value: JUNIPER-IFOPTICS-MIB::jnxPMCurCarFreqOffset
                     num_oid: '.1.3.6.1.4.1.2636.3.71.1.2.1.1.43.{{ $index }}'
                     entPhysicalIndex: '{{ $index }}'
@@ -203,16 +203,16 @@ modules:
         temperature:
             data:
                 -
-                    oid: JUNIPER-MIB::jnxOperatingTable
+                    table: JUNIPER-MIB::jnxOperatingTable
                     value: JUNIPER-MIB::jnxOperatingTemp
                     num_oid: '.1.3.6.1.4.1.2636.3.1.13.1.7.{{ $index }}'
                     descr: JUNIPER-MIB::jnxOperatingDescr
                     skip_values: 0
                 -
-                    oid: JUNIPER-DOM-MIB::jnxDomCurrentTable
+                    table: JUNIPER-DOM-MIB::jnxDomCurrentTable
                     value: JUNIPER-DOM-MIB::jnxDomCurrentModuleTemperature
                     num_oid: '.1.3.6.1.4.1.2636.3.60.1.1.1.1.8.{{ $index }}'
-                    descr: '{{ IF-MIB::ifDescr }} Temperature'
+                    descr: '{{ IF-MIB::ifDescr }} Module Temperature'
                     skip_values: 0
                     low_limit: JUNIPER-DOM-MIB::jnxDomCurrentModuleTemperatureLowAlarmThreshold
                     low_warn_limit: JUNIPER-DOM-MIB::jnxDomCurrentModuleTemperatureLowWarningThreshold
@@ -223,18 +223,18 @@ modules:
                     index: 'rx-{{ $index }}'  # match old php discovery
                     group: transceiver
                 -
-                    oid: JUNIPER-IFOPTICS-MIB::jnxOpticsPMCurrentTable
+                    table: JUNIPER-IFOPTICS-MIB::jnxOpticsPMCurrentTable
                     value: JUNIPER-IFOPTICS-MIB::jnxPMCurTemperature
                     num_oid: '.1.3.6.1.4.1.2636.3.71.1.2.1.1.39.{{ $index }}'
                     entPhysicalIndex: '{{ $index }}'
                     entPhysicalIndex_measured: 'ports'
-                    descr: '{{ IF-MIB::ifDescr }} Temperature'
+                    descr: '{{ IF-MIB::ifDescr }} Laser Temperature'
                     index: 'jnxPMCurTemperature.{{ $index }}'
                     group: transceiver
         current:
             data:
                 -
-                    oid: JUNIPER-DOM-MIB::jnxDomCurrentTable
+                    table: JUNIPER-DOM-MIB::jnxDomCurrentTable
                     value: JUNIPER-DOM-MIB::jnxDomCurrentTxLaserBiasCurrent
                     num_oid: '.1.3.6.1.4.1.2636.3.60.1.1.1.1.6.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} Tx Current'
@@ -249,7 +249,7 @@ modules:
                     index: 'rx-{{ $index }}'
                     group: transceiver
                 -
-                    oid: JUNIPER-IFOPTICS-MIB::jnxOpticsPMCurrentTable
+                    table: JUNIPER-IFOPTICS-MIB::jnxOpticsPMCurrentTable
                     value: JUNIPER-IFOPTICS-MIB::jnxPMCurTxLaserBiasCurrent
                     num_oid: '.1.3.6.1.4.1.2636.3.71.1.2.1.1.35.{{ $index }}'
                     entPhysicalIndex: '{{ $index }}'
@@ -261,7 +261,7 @@ modules:
         loss:
             data:
                 -
-                    oid: JUNIPER-RPM-MIB::jnxRpmResultsSummaryTable
+                    table: JUNIPER-RPM-MIB::jnxRpmResultsSummaryTable
                     value: JUNIPER-RPM-MIB::jnxRpmResSumPercentLost
                     num_oid: '.1.3.6.1.4.1.2636.3.50.1.2.1.{{ $index }}'
                     group: RPM Probes
@@ -275,7 +275,7 @@ modules:
         count:
             data:
                 -
-                    oid: JUNIPER-SRX5000-SPU-MONITORING-MIB::jnxJsSPUMonitoringObjectsTable
+                    table: JUNIPER-SRX5000-SPU-MONITORING-MIB::jnxJsSPUMonitoringObjectsTable
                     value: JUNIPER-SRX5000-SPU-MONITORING-MIB::jnxJsSPUMonitoringCurrentFlowSession
                     num_oid: '.1.3.6.1.4.1.2636.3.39.1.12.1.1.1.6.{{ $index }}'
                     high_limit: JUNIPER-SRX5000-SPU-MONITORING-MIB::jnxJsSPUMonitoringMaxFlowSession
@@ -285,7 +285,7 @@ modules:
                     skip_values:
                         - 0
                 -
-                    oid: JUNIPER-SRX5000-SPU-MONITORING-MIB::jnxJsSPUMonitoringObjectsTable
+                    table: JUNIPER-SRX5000-SPU-MONITORING-MIB::jnxJsSPUMonitoringObjectsTable
                     value: JUNIPER-SRX5000-SPU-MONITORING-MIB::jnxJsSPUMonitoringCurrentCPSession
                     num_oid: '.1.3.6.1.4.1.2636.3.39.1.12.1.1.1.8.{{ $index }}'
                     high_limit: JUNIPER-SRX5000-SPU-MONITORING-MIB::jnxJsSPUMonitoringMaxCPSession
@@ -295,7 +295,7 @@ modules:
                     skip_values:
                         - 0
                 -
-                    oid: VRRP-MIB::vrrpRouterStatsTable
+                    table: VRRP-MIB::vrrpRouterStatsTable
                     value: VRRP-MIB::vrrpStatsBecomeMaster
                     num_oid: '.1.3.6.1.2.1.68.2.4.1.1.{{ $index }}'
                     descr: 'VRRP group {{ $subindex1 }} {{ IF-MIB::ifDescr:0 }} master transitions'
@@ -303,7 +303,7 @@ modules:
                     entPhysicalIndex: '{{ $subindex0 }}'
                     entPhysicalIndex_measured: ports
                 -
-                    oid: VRRPV3-MIB::vrrpv3StatisticsTable
+                    table: VRRPV3-MIB::vrrpv3StatisticsTable
                     snmp_flags: '-OteQUSb'
                     value: VRRPV3-MIB::vrrpv3StatisticsMasterTransitions
                     num_oid: '.1.3.6.1.2.1.207.1.2.5.1.1.{{ $index }}'
@@ -314,7 +314,7 @@ modules:
                     skip_values:
                         - { oid: index, op: not_ends, value: '.1' }
                 -
-                    oid: VRRPV3-MIB::vrrpv3StatisticsTable
+                    table: VRRPV3-MIB::vrrpv3StatisticsTable
                     snmp_flags: '-OteQUSb'
                     value: VRRPV3-MIB::vrrpv3StatisticsMasterTransitions
                     num_oid: '.1.3.6.1.2.1.207.1.2.5.1.1.{{ $index }}'
@@ -327,7 +327,7 @@ modules:
         state:
             data:
                 -
-                    oid: JUNIPER-WIRELESS-WAN-MIB::jnxWirelessWANNetworkInfoTable
+                    table: JUNIPER-WIRELESS-WAN-MIB::jnxWirelessWANNetworkInfoTable
                     value: JUNIPER-WIRELESS-WAN-MIB::jnxWirelessWANNetworkInfoCurrentModemStatus
                     num_oid: '.1.3.6.1.4.1.2636.3.87.1.1.1.1.15.{{ $index }}'
                     descr: "{{ JUNIPER-WIRELESS-WAN-MIB::jnxWirelessWANNetworkInfoNetwork|default('Cellular') }} {{ JUNIPER-WIRELESS-WAN-MIB::jnxWirelessWANNetworkInfoCurrentServiceMode }} Modem status ({{ $index }})"
@@ -342,7 +342,7 @@ modules:
                         - { descr: Calling, value: 2, generic: 1 }
                         - { descr: Connected, value: 3, generic: 0 }
                 -
-                    oid: JUNIPER-WIRELESS-WAN-MIB::jnxWirelessWANNetworkInfoTable
+                    table: JUNIPER-WIRELESS-WAN-MIB::jnxWirelessWANNetworkInfoTable
                     value: JUNIPER-WIRELESS-WAN-MIB::jnxWirelessWANNetworkInfoCurrentServiceStatus
                     num_oid: '.1.3.6.1.4.1.2636.3.87.1.1.1.1.16.{{ $index }}'
                     descr: "{{ JUNIPER-WIRELESS-WAN-MIB::jnxWirelessWANNetworkInfoNetwork|default('Cellular') }} {{ JUNIPER-WIRELESS-WAN-MIB::jnxWirelessWANNetworkInfoCurrentServiceMode }} Service status ({{ $index }})"
@@ -365,7 +365,7 @@ modules:
                         - { descr: Unknown IMSI, value: 10, generic: 2 }
                         - { descr: Authentication Failure, value: 11, generic: 2 }
                 -
-                    oid: JUNIPER-ALARM-MIB::jnxYellowAlarmState
+                    table: JUNIPER-ALARM-MIB::jnxYellowAlarmState
                     value: JUNIPER-ALARM-MIB::jnxYellowAlarmState
                     num_oid: '.1.3.6.1.4.1.2636.3.4.2.2.1.{{ $index }}'
                     descr: 'Yellow Alarm'
@@ -376,7 +376,7 @@ modules:
                         - { value: 2, descr: off, generic: 0 }
                         - { value: 3, descr: on, generic: 2 }
                 -
-                    oid: JUNIPER-ALARM-MIB::jnxRedAlarmState
+                    table: JUNIPER-ALARM-MIB::jnxRedAlarmState
                     value: JUNIPER-ALARM-MIB::jnxRedAlarmState
                     num_oid: '.1.3.6.1.4.1.2636.3.4.2.3.1.{{ $index }}'
                     descr: 'Red Alarm'
@@ -387,7 +387,7 @@ modules:
                         - { value: 2, descr: off, generic: 0 }
                         - { value: 3, descr: on, generic: 2 }
                 -
-                    oid: JUNIPER-MIB::jnxFruTable
+                    table: JUNIPER-MIB::jnxFruTable
                     value: JUNIPER-MIB::jnxFruState
                     num_oid: '.1.3.6.1.4.1.2636.3.1.15.1.8.{{ $index }}'
                     descr: JUNIPER-MIB::jnxFruName
@@ -406,7 +406,7 @@ modules:
                         - { value: 9, descr: diagnostic, generic: 3 }
                         - { value: 10, descr: standby, generic: 3 }
                 -
-                    oid: JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisMemberTable
+                    table: JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisMemberTable
                     value: JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisMemberRole
                     num_oid: '.1.3.6.1.4.1.2636.3.40.1.4.1.1.1.3.{{ $index }}'
                     descr: JUNIPER-VIRTUALCHASSIS-MIB::jnxVirtualChassisMemberSerialnumber
@@ -418,7 +418,7 @@ modules:
                         - { value: 2, generic: 0, descr: backup }
                         - { value: 3, generic: 0, descr: linecard }
                 -
-                    oid: POWER-ETHERNET-MIB::pethMainPseTable
+                    table: POWER-ETHERNET-MIB::pethMainPseTable
                     value: POWER-ETHERNET-MIB::pethMainPseOperStatus
                     num_oid: '.1.3.6.1.2.1.105.1.3.1.1.3.{{ $index }}'
                     descr: 'PoE Controller {{ $index }} Status'
@@ -429,7 +429,7 @@ modules:
                         - { value: 2, generic: 0, descr: off }
                         - { value: 3, generic: 2, descr: fault }
                 -
-                    oid: VRRP-MIB::vrrpOperTable
+                    table: VRRP-MIB::vrrpOperTable
                     value: VRRP-MIB::vrrpOperState
                     num_oid: '.1.3.6.1.2.1.68.1.3.1.3.{{ $index }}'
                     descr: 'VRRP group {{ $subindex1 }} {{ IF-MIB::ifDescr:0 }}'
@@ -442,7 +442,7 @@ modules:
                         - { value: 2, descr: backup, generic: 0 }
                         - { value: 3, descr: master, generic: 0 }
                 -
-                    oid: VRRPV3-MIB::vrrpv3OperationsTable
+                    table: VRRPV3-MIB::vrrpv3OperationsTable
                     snmp_flags: '-OteQUSb'
                     value: VRRPV3-MIB::vrrpv3OperationsStatus
                     num_oid: '.1.3.6.1.2.1.207.1.1.1.1.6.{{ $index }}'
@@ -458,7 +458,7 @@ modules:
                         - { value: 2, descr: backup, generic: 0 }
                         - { value: 3, descr: master, generic: 0 }
                 -
-                    oid: VRRPV3-MIB::vrrpv3OperationsTable
+                    table: VRRPV3-MIB::vrrpv3OperationsTable
                     snmp_flags: '-OteQUSb'
                     value: VRRPV3-MIB::vrrpv3OperationsStatus
                     num_oid: '.1.3.6.1.2.1.207.1.1.1.1.6.{{ $index }}'
@@ -476,7 +476,7 @@ modules:
         power:
             data:
                 -
-                    oid: POWER-ETHERNET-MIB::pethMainPseTable
+                    table: POWER-ETHERNET-MIB::pethMainPseTable
                     value: POWER-ETHERNET-MIB::pethMainPseConsumptionPower
                     num_oid: '.1.3.6.1.2.1.105.1.3.1.1.4.{{ $index }}'
                     descr: 'PoE Controller {{ $index }} Load'

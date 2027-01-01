@@ -126,7 +126,7 @@ discovery:
                 if ($type && $value && $descr) {
                     $discovery[$type] .= "
                 -
-                    oid: $table_name
+                    table: $table_name
                     value: $value
                     num_oid: '{$tmp_table[$value]}.{{ \$index }}'
                     descr: $descr";

@@ -47,10 +47,11 @@ use Carbon\Carbon;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Str;
+use LibreNMS\Data\Source\Snmp\SnmpQueryOptions;
 use LibreNMS\DB\SyncsModels;
 use LibreNMS\Device\WirelessSensor;
 use LibreNMS\Enum\PoeStatus;
+use LibreNMS\Enum\SnmpStringOutput;
 use LibreNMS\Enum\WirelessSensorType;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Discovery\BgpAddressFamilyDiscovery;
@@ -224,31 +225,33 @@ class Vrp extends OS implements
 
     public function discoverMempools(): Collection
     {
-        $mempools = new Collection();
-        $mempools_array = snmpwalk_cache_multi_oid($this->getDeviceArray(), 'hwEntityMemUsage', [], 'HUAWEI-ENTITY-EXTENT-MIB', 'huawei');
-        $mempools_array = snmpwalk_cache_multi_oid($this->getDeviceArray(), 'hwEntityMemSize', $mempools_array, 'HUAWEI-ENTITY-EXTENT-MIB', 'huawei');
-        $mempools_array = snmpwalk_cache_multi_oid($this->getDeviceArray(), 'hwEntityBomEnDesc', $mempools_array, 'HUAWEI-ENTITY-EXTENT-MIB', 'huawei');
-        $mempools_array = snmpwalk_cache_multi_oid($this->getDeviceArray(), 'hwEntityMemSizeMega', $mempools_array, 'HUAWEI-ENTITY-EXTENT-MIB', 'huawei');
-        $mempools_array = snmpwalk_cache_multi_oid($this->getDeviceArray(), 'entPhysicalName', $mempools_array, 'HUAWEI-ENTITY-EXTENT-MIB', 'huawei');
+        return SnmpQuery::walk([
+            'HUAWEI-ENTITY-EXTENT-MIB::hwEntityMemUsage',
+            'HUAWEI-ENTITY-EXTENT-MIB::hwEntityMemSize',
+            'HUAWEI-ENTITY-EXTENT-MIB::hwEntityMemSizeMega',
+            'HUAWEI-ENTITY-EXTENT-MIB::hwEntityBomEnDesc',
+            'ENTITY-MIB::entPhysicalName',
+        ])->throwIfConnectionError()->mapTable(function (array $entry, int|string $index): ?Mempool {
+            $usage = $entry['HUAWEI-ENTITY-EXTENT-MIB::hwEntityMemUsage'] ?? null;
+            $sizeMega = $entry['HUAWEI-ENTITY-EXTENT-MIB::hwEntityMemSizeMega'] ?? null;
+            $size = $sizeMega ?: $entry['HUAWEI-ENTITY-EXTENT-MIB::hwEntityMemSize'] ?? null;
+            $descr = ($entry['ENTITY-MIB::entPhysicalName'] ?? null) ?: $entry['HUAWEI-ENTITY-EXTENT-MIB::hwEntityBomEnDesc'] ?? null;
 
-        foreach (Arr::wrap($mempools_array) as $index => $entry) {
-            $size = empty($entry['hwEntityMemSizeMega']) ? ($entry['hwEntityMemSize'] ?? null) : $entry['hwEntityMemSizeMega'];
-            $descr = empty($entry['entPhysicalName']) ? ($entry['hwEntityBomEnDesc'] ?? null) : $entry['entPhysicalName'];
-
-            if ($size != 0 && $descr && ! Str::contains($descr, 'No') && ! Str::contains($entry['hwEntityMemUsage'], 'No')) {
-                $mempools->push(new Mempool([
-                    'mempool_index' => $index,
-                    'mempool_type' => 'vrp',
-                    'mempool_class' => 'system',
-                    'mempool_precision' => empty($entry['hwEntityMemSizeMega']) ? 1 : 1048576,
-                    'mempool_descr' => substr("$descr Memory", 0, 64),
-                    'mempool_perc_oid' => ".1.3.6.1.4.1.2011.5.25.31.1.1.1.1.7.$index",
-                    'mempool_perc_warn' => 90,
-                ])->fillUsage(null, $size, null, $entry['hwEntityMemUsage']));
+            // some devices (NE40E-M2K) report usage without a size, entities without memory report 0 for both
+            if (! $descr || ! is_numeric($usage) || (! $size && ! $usage)) {
+                return null;
             }
-        }
 
-        return $mempools;
+            return new Mempool([
+                'mempool_index' => $index,
+                'mempool_type' => 'vrp',
+                'mempool_class' => 'system',
+                'mempool_precision' => $sizeMega ? 1048576 : 1,
+                'mempool_descr' => substr("$descr Memory", 0, 64),
+                'mempool_perc_oid' => ".1.3.6.1.4.1.2011.5.25.31.1.1.1.1.7.$index",
+                'mempool_perc_warn' => 90,
+            ])->fillUsage(null, $size ?: null, null, $usage);
+        })->filter()->values();
     }
 
     public function discoverOS(Device $device): void
@@ -260,7 +263,7 @@ class Vrp extends OS implements
         $device->version = isset($matches[1]) ? ($matches[1] . ($device->version ? " ($device->version)" : '')) : null; // version from yaml sysDescr
 
         if ($device->version) {
-            $patch = snmp_getnext($this->getDeviceArray(), 'HUAWEI-SYS-MAN-MIB::hwPatchVersion', '-OQv');
+            $patch = SnmpQuery::enumStrings()->next('HUAWEI-SYS-MAN-MIB::hwPatchVersion')->value();
             if ($patch) {
                 $device->version .= " [$patch]";
             }
@@ -500,20 +503,22 @@ class Vrp extends OS implements
      */
     public function discoverWirelessApCount(): array
     {
-        $sensors = [];
-        $ap_number = snmpwalk_cache_oid($this->getDeviceArray(), 'hwWlanCurJointApNum.0', [], 'HUAWEI-WLAN-GLOBAL-MIB');
+        $apCount = SnmpQuery::get('HUAWEI-WLAN-GLOBAL-MIB::hwWlanCurJointApNum.0')->value();
+        if (! is_numeric($apCount)) {
+            return [];
+        }
 
-        $sensors[] = new WirelessSensor(
-            WirelessSensorType::ApCount,
-            $this->getDeviceId(),
-            '.1.3.6.1.4.1.2011.6.139.12.1.2.1.0',
-            'vrp-ap-count',
-            'ap-count',
-            'AP Count',
-            $ap_number[0]['hwWlanCurJointApNum']
-        );
-
-        return $sensors;
+        return [
+            new WirelessSensor(
+                WirelessSensorType::ApCount,
+                $this->getDeviceId(),
+                '.1.3.6.1.4.1.2011.6.139.12.1.2.1.0',
+                'vrp-ap-count',
+                'ap-count',
+                'AP Count',
+                (int) $apCount
+            ),
+        ];
     }
 
     /**
@@ -677,12 +682,18 @@ class Vrp extends OS implements
 
     public function discoverVlans(): Collection
     {
-        $vlansData = SnmpQuery::enumStrings()->walk([
+        // hwL2VlanDescr is an OCTET STRING (0..80), fetch it as hex so non-ASCII (UTF-8) names and
+        // names that look like hex (ex. "00") are decoded the same way
+        $options = SnmpQueryOptions::quickPrint();
+        $options->allowUnderscores = true;
+        $options->stringFormat = SnmpStringOutput::Hex;
+
+        $vlansData = SnmpQuery::options($options)->enumStrings()->walk([
             'HUAWEI-L2VLAN-MIB::hwL2VlanDescr',
             // 'HUAWEI-L2VLAN-MIB::hwL2VlanRowStatus', // for filtering only active vlans
             'HUAWEI-L2VLAN-MIB::hwL2VlanType',
         ])->mapTable(fn ($vlanArray, $vlanId): Vlan => new Vlan([
-            'vlan_name' => $vlanArray['HUAWEI-L2VLAN-MIB::hwL2VlanDescr'] ?? '',
+            'vlan_name' => $this->decodeVlanName((string) ($vlanArray['HUAWEI-L2VLAN-MIB::hwL2VlanDescr'] ?? '')),
             'vlan_vlan' => $vlanId,
             'vlan_domain' => 1,
             'vlan_type' => $vlanArray['HUAWEI-L2VLAN-MIB::hwL2VlanType'] ?? '',
@@ -693,6 +704,17 @@ class Vrp extends OS implements
         }
 
         return $vlansData;
+    }
+
+    /**
+     * hwL2VlanDescr fetched as hex: decode the bytes (UTF-8, GBK, etc.), cut to vlans.vlan_name (varchar(64))
+     */
+    private function decodeVlanName(string $value): string
+    {
+        $hex = (string) preg_replace('/\s+/', '', $value);
+        $name = StringHelpers::isHex($hex) ? (string) StringHelpers::inferEncoding(rtrim((string) hex2bin($hex), "\0")) : $value;
+
+        return mb_substr($name, 0, 64);
     }
 
     public function discoverVlanPorts(Collection $vlans): Collection
@@ -887,7 +909,7 @@ class Vrp extends OS implements
             }
         }
 
-        return empty($fdb) ? parent::discoverFdbTable() : new Collection($fdb);
+        return $fdb === [] ? parent::discoverFdbTable() : new Collection($fdb);
     }
 
     /**

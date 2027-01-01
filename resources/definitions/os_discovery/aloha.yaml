@@ -8,7 +8,7 @@ modules:
         state:
             data:
                 -
-                    oid: EXCELIANCE-MIB::alFrontendTable
+                    table: EXCELIANCE-MIB::alFrontendTable
                     value: EXCELIANCE-MIB::alFrontendStatus
                     num_oid: '.1.3.6.1.4.1.23263.4.2.1.3.2.1.13.{{ $index }}'
                     index: 'alFrontendStatus.{{ $index }}'
@@ -20,7 +20,7 @@ modules:
                         - { value: 1, generic: 0, descr: OPEN }
 
                 -
-                    oid: EXCELIANCE-MIB::alBackendTable
+                    table: EXCELIANCE-MIB::alBackendTable
                     value: EXCELIANCE-MIB::alBackendStatus
                     num_oid: '.1.3.6.1.4.1.23263.4.2.1.3.3.1.20.{{ $index }}'
                     index: 'alBackendStatus.{{ $index }}'
@@ -32,7 +32,7 @@ modules:
                         - { value: 1, generic: 0, descr: UP }
 
                 -
-                    oid: EXCELIANCE-MIB::alServerTable
+                    table: EXCELIANCE-MIB::alServerTable
                     value: EXCELIANCE-MIB::alServerStatus
                     num_oid: '.1.3.6.1.4.1.23263.4.2.1.3.4.1.19.{{ $index }}'
                     index: 'alServerStatus.{{ $index }}'

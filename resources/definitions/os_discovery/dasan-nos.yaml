@@ -13,5 +13,5 @@ modules:
     processors:
         data:
             -
-                oid: DASAN-SWITCH-MIB::dsCpuLoad5s
+                table: DASAN-SWITCH-MIB::dsCpuLoad5s
                 num_oid: '.1.3.6.1.4.1.6296.9.1.1.1.8.{{ $index }}'

@@ -1,3 +1,13 @@
 modules:
     os:
         sysDescr_regex: '/Version V(?<version>\S+) \S+ (?<hardware>\S+)/'
+    sensors:
+        temperature:
+            data:
+                -
+                    value: '.1.3.6.1.4.1.3902.1004.3.1.2.1.0'
+                    descr: 'System Temperature'
+                    low_limit: -30
+                    low_warn_limit: -20
+                    warn_limit: 60
+                    high_limit: 70

@@ -12,7 +12,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: ENDACE-MODULE-MIB::modoptTable
+                    table: ENDACE-MODULE-MIB::modoptTable
                     num_oid: '.1.3.6.1.4.1.18418.2.1.2.3.1.11.{{ $index }}'
                     value: ENDACE-MODULE-MIB::modoptVolt
                     descr: "{{ ENDACE-MODULE-MIB::modoptName }} Voltage"
@@ -21,14 +21,14 @@ modules:
         dbm:
             data:
                 -
-                    oid: ENDACE-MODULE-MIB::modoptTable
+                    table: ENDACE-MODULE-MIB::modoptTable
                     num_oid: '.1.3.6.1.4.1.18418.2.1.2.3.1.5.{{ $index }}'
                     value: ENDACE-MODULE-MIB::modoptRxPower
                     descr: "{{ ENDACE-MODULE-MIB::modoptName }} RX Power"
                     index: "modoptRxPower.{{ $index }}"
                     group: "DAG Module(s)"
                 -
-                    oid: ENDACE-MODULE-MIB::modoptTable
+                    table: ENDACE-MODULE-MIB::modoptTable
                     num_oid: '.1.3.6.1.4.1.18418.2.1.2.3.1.7.{{ $index }}'
                     value: ENDACE-MODULE-MIB::modoptTxPower
                     descr: "{{ ENDACE-MODULE-MIB::modoptName }} TX Power"
@@ -37,12 +37,12 @@ modules:
         temperature:
             data:
             -
-                    oid: ENDACE-HWMON-MIB::hwmonSystemTemp
+                    table: ENDACE-HWMON-MIB::hwmonSystemTemp
                     num_oid: '.1.3.6.1.4.1.18418.16.1.4.{{ $index }}'
                     descr: "System Temperature (C)"
                     index: 0
             -
-                    oid: ENDACE-MODULE-MIB::modoptTable
+                    table: ENDACE-MODULE-MIB::modoptTable
                     num_oid: '.1.3.6.1.4.1.18418.2.1.2.3.1.9.{{ $index }}'
                     value: ENDACE-MODULE-MIB::modoptTemp
                     descr: "{{ ENDACE-MODULE-MIB::modoptName }} Temperature"
@@ -51,7 +51,7 @@ modules:
         state:
             data:
                 -
-                    oid: ENDACE-HWMON-MIB::hwmonFanRedundancy
+                    table: ENDACE-HWMON-MIB::hwmonFanRedundancy
                     num_oid: '.1.3.6.1.4.1.18418.16.1.1.{{ $index }}'
                     descr: "Fan Redundancy"
                     index: 0
@@ -60,7 +60,7 @@ modules:
                         - { value: 1, generic: 0, descr: 'normal' }
                         - { value: 2, generic: 2, descr: 'fault' }
                 -
-                    oid: ENDACE-HWMON-MIB::hwmonPsuRedundancy
+                    table: ENDACE-HWMON-MIB::hwmonPsuRedundancy
                     num_oid: '.1.3.6.1.4.1.18418.16.1.2.{{ $index }}'
                     descr: "PSU Redundancy"
                     index: 0
@@ -69,7 +69,7 @@ modules:
                         - { value: 1, generic: 0, descr: 'normal' }
                         - { value: 2, generic: 2, descr: 'fault' }
                 -
-                    oid: ENDACE-HWMON-MIB::hwmonIntrusionStatus
+                    table: ENDACE-HWMON-MIB::hwmonIntrusionStatus
                     num_oid: '.1.3.6.1.4.1.18418.16.1.3.{{ $index }}'
                     descr: "Intrusion Status"
                     index: 0
@@ -78,7 +78,7 @@ modules:
                         - { value: 1, generic: 1, descr: 'alarm' }
                         - { value: 2, generic: 0, descr: 'normal' }
                 -
-                    oid: ENDACE-MODULE-MIB::modoptTable
+                    table: ENDACE-MODULE-MIB::modoptTable
                     num_oid: '.1.3.6.1.4.1.18418.2.1.2.3.1.6.{{ $index }}'
                     value: ENDACE-MODULE-MIB::modoptRxPowerOk
                     descr: "{{ ENDACE-MODULE-MIB::modoptName }} RX Power Ok"
@@ -89,7 +89,7 @@ modules:
                         - { value: 1, generic: 0, descr: 'true' }
                         - { value: 2, generic: 2, descr: 'false' }
                 -
-                    oid: ENDACE-MODULE-MIB::modoptTable
+                    table: ENDACE-MODULE-MIB::modoptTable
                     num_oid: '.1.3.6.1.4.1.18418.2.1.2.3.1.8.{{ $index }}'
                     value: ENDACE-MODULE-MIB::modoptTxPowerOk
                     descr: "{{ ENDACE-MODULE-MIB::modoptName }} TX Power Ok"
@@ -100,7 +100,7 @@ modules:
                         - { value: 1, generic: 0, descr: 'true' }
                         - { value: 2, generic: 2, descr: 'false' }
                 -
-                    oid: ENDACE-MODULE-MIB::modoptTable
+                    table: ENDACE-MODULE-MIB::modoptTable
                     num_oid: '.1.3.6.1.4.1.18418.2.1.2.3.1.12.{{ $index }}'
                     value: ENDACE-MODULE-MIB::modoptVoltOk
                     descr: "{{ ENDACE-MODULE-MIB::modoptName }} Voltage Ok"
@@ -111,7 +111,7 @@ modules:
                         - { value: 1, generic: 0, descr: 'true' }
                         - { value: 2, generic: 2, descr: 'false' }
                 -
-                    oid: ENDACE-MODULE-MIB::modoptTable
+                    table: ENDACE-MODULE-MIB::modoptTable
                     num_oid: '.1.3.6.1.4.1.18418.2.1.2.3.1.10.{{ $index }}'
                     value: ENDACE-MODULE-MIB::modoptTempOk
                     descr: "{{ ENDACE-MODULE-MIB::modoptName }} Temperature Ok"

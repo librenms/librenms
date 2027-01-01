@@ -11,7 +11,6 @@ return [
         'auth' => 'Comptes et Utilisateurs',
         'external' => 'Modules Externes',
         'global' => 'Liste Globale',
-        'os' => 'OS',
         'discovery' => 'Découverte',
         'poller' => 'Sondeurs',
         'system' => 'Système',
@@ -41,7 +40,6 @@ return [
             'storage' => ['name' => 'Module: Stockage'],
         ],
         'external' => [
-            'binaries' => ['name' => 'Emplacements des Exécutables'],
             'location' => ['name' => 'Cartes'],
             'graylog' => ['name' => 'Intégration Graylog'],
             'oxidized' => ['name' => 'Intégration Oxidized'],
@@ -87,22 +85,6 @@ return [
             'severity' => [
                 'description' => 'Sévérité',
                 'help' => "Séverité par défault de l'alerte",
-            ],
-            'max_alerts' => [
-                'description' => 'Répétitions',
-                'help' => "Nombre d'Alertes à envoyer",
-            ],
-            'delay' => [
-                'description' => 'Delai avant notification',
-                'help' => "Delai avant de déclencher l'envoi des notifications",
-            ],
-            'interval' => [
-                'description' => 'Intervalle de répétition',
-                'help' => 'Intervalle avant de déclencher à nouveau une alerte',
-            ],
-            'mute_alerts' => [
-                'description' => 'Silence',
-                'help' => "Désactiver l'envoi des notifications et conserver seulement l'affichage GUI",
             ],
             'invert_rule_match' => [
                 'description' => 'Inverser la condition',
@@ -154,12 +136,6 @@ return [
             'syscontact' => [
                 'description' => 'Envoyer les alertes au `sysContact`',
                 'help' => "Envoyer les alertes au `sysContact` recu de l'équipement concerné",
-            ],
-            'transports' => [
-                'mail' => [
-                    'description' => 'Activer les alertes par email',
-                    'help' => "Transport Email, module d'envoi d'alertes par email",
-                ],
             ],
             'tolerance_window' => [
                 'description' => 'Fenêtre de tolérence',
@@ -242,10 +218,6 @@ return [
         'auth_ldap_binduser' => [
             'description' => 'Utilisateur LDAP "bind"',
             'help' => "Utilisé pour questionner l'AD quand aucun autre utilisateur n'est dans le contexte (alerts, API, etc)",
-        ],
-        'auth_ad_binddn' => [
-            'description' => 'DN de AD "bind" (remplace le nom d\'utilisateur "bind")',
-            'help' => 'DN complet de l\'utilisateur "bind"',
         ],
         'auth_ad_bindpassword' => [
             'description' => 'Mot de passe de AD "bind"',
@@ -357,10 +329,6 @@ return [
                 'sso' => 'Single Sign On',
             ],
         ],
-        'auth_remember' => [
-            'description' => 'Durée de "Se souvenir de moi"',
-            'help' => 'Durée de conservation de l\'utilisateur quand la case "Se souvenir de moi" est cochée',
-        ],
         'authlog_purge' => [
             'description' => 'Journaux de connexions plus anciens que',
             'help' => 'Nettoyage effectué par daily.sh',
@@ -392,9 +360,6 @@ return [
             ],
             'cisco-pw' => [
                 'description' => 'Cisco PW',
-            ],
-            'cisco-vrf-lite' => [
-                'description' => 'Cisco VRF Lite',
             ],
             'discovery-arp' => [
                 'description' => 'Découverte ARP',
@@ -530,9 +495,6 @@ return [
             'description' => 'Utiliser les emails HTML',
             'help' => 'Envoyer les emails au format HTML',
         ],
-        'email_sendmail_path' => [
-            'description' => "Chemin vers l'exécutable `sendmail`",
-        ],
         'email_smtp_auth' => [
             'description' => "Activer/Désactiver l'authentification SMTP",
         ],
@@ -570,12 +532,6 @@ return [
         'favicon' => [
             'description' => 'Favicon',
             'help' => 'Remplace la Favicon par défaut.',
-        ],
-        'fping' => [
-            'description' => 'Chemin vers `fping`',
-        ],
-        'fping6' => [
-            'description' => 'Chemin vers `fping6`',
         ],
         'fping_options' => [
             'count' => [
@@ -650,9 +606,6 @@ return [
             'description' => 'HTTP(s) Proxy',
             'help' => "Si les variables d'environnement http_proxy ou https_proxy ne sont pas disponibles.",
         ],
-        'ipmitool' => [
-            'description' => 'Chemin vers `ipmtool`',
-        ],
         'login_message' => [
             'description' => 'Logon Message',
             'help' => 'Displayed on the login page',
@@ -666,15 +619,9 @@ return [
         'mono_font' => [
             'description' => 'Monospaced Font',
         ],
-        'mtr' => [
-            'description' => 'Chemin vers `mtr`',
-        ],
         'mydomain' => [
             'description' => 'Domaine principal',
             'help' => "Ce domaine est utilisé pour la découverte automatique de réseau et d'autres processus. LibreNMS essaie de le concatener aux noms incomplets.",
-        ],
-        'nfdump' => [
-            'description' => 'Chemin vers `nfdump`',
         ],
         'nfsen_enable' => [
             'description' => 'Activer NfSen',
@@ -732,12 +679,6 @@ return [
             'enabled' => [
                 'description' => 'Activer le support Oxidized',
             ],
-            'features' => [
-                'versioning' => [
-                    'description' => "Activer l'accès aux versions de configurations",
-                    'help' => 'Active la conservation des versiones de configurations dans Oxidized (nécessite git)',
-                ],
-            ],
             'group_support' => [
                 'description' => 'Envoyer les groupes à Oxidized',
             ],
@@ -768,9 +709,6 @@ return [
             ],
             'os' => [
                 'description' => 'OS',
-            ],
-            'ipmi' => [
-                'description' => 'IPMI',
             ],
             'sensors' => [
                 'description' => 'Sensors',
@@ -835,8 +773,8 @@ return [
             'mac-accounting' => [
                 'description' => 'MAC Accounting',
             ],
-            'cipsec-tunnels' => [
-                'description' => 'Ipsec Tunnels',
+            'vpn-tunnels' => [
+                'description' => 'VPN Tunnels',
             ],
             'cisco-ace-serverfarms' => [
                 'description' => 'Cisco ACE Serverfarms',
@@ -940,13 +878,6 @@ return [
             'description' => 'Activer rrdcached (socket)',
             'help' => "Activer rrdcached en configurant l'emplacement du rrdcached socket. Socket UNIX ou réseau (unix:/run/rrdcached.sock ou localhost:42217)",
         ],
-        'rrdtool' => [
-            'description' => 'Chemin vers `rrdtool`',
-        ],
-        'rrdtool_tune' => [
-            'description' => "Configurer tous les RRDs d'interfaces pour utiliser la valuer `max`",
-            'help' => 'Auto tune maximum value for rrd port files',
-        ],
         'site_style' => [
             'description' => 'Changer la feuille de style',
             'options' => [
@@ -961,14 +892,6 @@ return [
                 'description' => 'Transport (priorité)',
                 'help' => 'Activer et ordonner les transports à utiliser.',
             ],
-            'version' => [
-                'description' => 'Version (priorité)',
-                'help' => 'Ordonner les versions SNMP à utiliser.',
-            ],
-            'community' => [
-                'description' => 'Communautés (priorité)',
-                'help' => "Entrer les communautés SNMP v1 et v2c dans l'ordre où elles doivent être essayées.",
-            ],
             'max_repeaters' => [
                 'description' => 'Max Repeaters',
                 'help' => 'Configurer les `repeaters` pour les requètes SNMP `bulk`.',
@@ -977,37 +900,6 @@ return [
                 'description' => 'Port',
                 'help' => 'Changer le port tcp/udp pour les connexions SNMP',
             ],
-            'v3' => [
-                'description' => 'SNMP v3 Authentication (priorité)',
-                'help' => "Configurer l'authentification SNMP v3 et ordonner par préférences",
-                'auth' => 'Auth',
-                'crypto' => 'Crypto',
-                'fields' => [
-                    'authalgo' => 'Algorithm',
-                    'authlevel' => 'Level',
-                    'authname' => 'Username',
-                    'authpass' => 'Password',
-                    'cryptoalgo' => 'Algorithm',
-                    'cryptopass' => 'Password',
-                ],
-                'level' => [
-                    'noAuthNoPriv' => 'No Authentication, No Privacy',
-                    'authNoPriv' => 'Authentication, No Privacy',
-                    'authPriv' => 'Authentication and Privacy',
-                ],
-            ],
-        ],
-        'snmpbulkwalk' => [
-            'description' => 'Chemin vers `snmpbulkwalk`',
-        ],
-        'snmpget' => [
-            'description' => 'Chemin vers `snmpget`',
-        ],
-        'snmpgetnext' => [
-            'description' => 'Chemin vers `snmpgetnext`',
-        ],
-        'snmptranslate' => [
-            'description' => 'Chemin vers `snmptranslate`',
         ],
         'snmptraps' => [
             'eventlog' => [
@@ -1019,9 +911,6 @@ return [
                 'help' => 'Ajouter tous les OIDs recus dans le trap',
             ],
         ],
-        'snmpwalk' => [
-            'description' => 'Chemin vers `snmpwalk`',
-        ],
         'syslog_filter' => [
             'description' => 'Filtrer les messages syslog contenant',
         ],
@@ -1032,9 +921,6 @@ return [
         'title_image' => [
             'description' => "Image d'accueil",
             'help' => "Remplace le logo LibreNMS sur la page d'accueil/authentification",
-        ],
-        'traceroute' => [
-            'description' => 'Chemin vers `traceroute`',
         ],
         'unix-agent' => [
             'connection-timeout' => [
@@ -1061,9 +947,6 @@ return [
         'uptime_warning' => [
             'description' => "Warning si l'uptime est inférieur à (seconds)",
             'help' => "Afficher un Warning sur l'équipement si l'uptime est inférieur à la durée indiquée. Default 24h",
-        ],
-        'virsh' => [
-            'description' => 'Chemin vers `virsh`',
         ],
         'webui' => [
             'availability_map_box_size' => [
@@ -1093,10 +976,6 @@ return [
             'global_search_result_limit' => [
                 'description' => 'Nombre maximum de résultats',
                 'help' => 'Nombre maximum de résultats pour la recherche globale',
-            ],
-            'graph_stacked' => [
-                'description' => 'Afficher les graphes empilés',
-                'help' => 'Afficher les graphes empilés au lieu de inversés (upload/download, etc etc)',
             ],
             'graph_type' => [
                 'description' => 'Configurer le type',

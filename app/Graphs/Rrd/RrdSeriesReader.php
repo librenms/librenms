@@ -28,7 +28,8 @@ readonly class RrdSeriesReader
     }
 
     /**
-     * Values are in the units of the series. The lowest and highest of formulas and sums are those of their averages, so they are left out.
+     * Values are in the units of the series. The lowest and highest of formulas and sums are those of their averages, so they are left out,
+     * as are hidden series.
      *
      * @param  array<string, DataSeries|SeriesSum>  $series  sums add up series listed before them
      * @param  int  $from  unix time
@@ -56,8 +57,10 @@ readonly class RrdSeriesReader
                 }
 
                 $ids[$key] = $id;
-                $definition[] = RrdSeriesDefinition::sumDef($id . 'avg', $members);
-                $definition[] = "XPORT:{$id}avg:{$id}avg";
+                $definition[] = RrdSeriesDefinition::sumDef($id . 'avg', $members, $item->average);
+                if (! $item->style->hidden) {
+                    $definition[] = "XPORT:{$id}avg:{$id}avg";
+                }
                 continue;
             }
 
@@ -67,10 +70,12 @@ readonly class RrdSeriesReader
             }
 
             $ids[$key] = $id;
-            $consolidations = $item->field instanceof Formula ? ['avg' => 'AVERAGE'] : self::CONSOLIDATIONS;
+            $consolidations = $item->style->hidden || $item->field instanceof Formula ? ['avg' => 'AVERAGE'] : self::CONSOLIDATIONS;
             foreach ($consolidations as $name => $cf) {
                 array_push($definition, ...RrdSeriesDefinition::valueDefs($id . $name, $filename, $item, $cf));
-                $definition[] = "XPORT:$id$name:$id$name";
+                if (! $item->style->hidden) {
+                    $definition[] = "XPORT:$id$name:$id$name";
+                }
             }
         }
 
@@ -82,6 +87,10 @@ readonly class RrdSeriesReader
 
         $values = [];
         foreach ($ids as $key => $id) {
+            if ($series[$key]->style->hidden) {
+                continue;
+            }
+
             $read = fn (string $name): ?array => isset($export[$id . $name]) ? array_values($export[$id . $name]) : null;
             $avg = $read('avg') ?? [];
             $min = $read('min');

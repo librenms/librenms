@@ -34,6 +34,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Pagination\Paginator as SimplePaginator;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -82,6 +83,10 @@ abstract class TableController extends PaginatedAjaxController
             $limit = $query->count();
             $page = null;
         } elseif (! $this->countTotal) {
+            if (! $query->clone()->reorder()->exists()) {
+                return $this->formatResponse(new SimplePaginator([], $limit, $page));
+            }
+
             return $this->formatResponse($query->simplePaginate($limit, ['*'], 'page', $page));
         }
         $paginator = $query->paginate($limit, ['*'], 'page', $page);

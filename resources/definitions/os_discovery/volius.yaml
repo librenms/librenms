@@ -15,7 +15,7 @@ modules:
                 divisor: 10
             data:
                 -
-                    oid: VOLIUS-OR-MIB::vlsCaseTemperature
+                    table: VOLIUS-OR-MIB::vlsCaseTemperature
                     num_oid: '.1.3.6.1.4.1.34652.2.10.6.{{ $index }}'
                     descr: 'Temperature device'
                     high_limit: 55
@@ -27,7 +27,7 @@ modules:
                 divisor: 1000
             data:
                 -
-                    oid: VOLIUS-OR-MIB::vlsSupplyVoltageTable
+                    table: VOLIUS-OR-MIB::vlsSupplyVoltageTable
                     value: VOLIUS-OR-MIB::vlsSupplyVoltageActual
                     num_oid: '.1.3.6.1.4.1.34652.2.10.7.1.3.{{ $index }}'
                     descr: 'Voltage Sensor {{ $index }}'
@@ -36,7 +36,7 @@ modules:
                 divisor: 10
             data:
                 -
-                    oid: VOLIUS-OR-MIB::vlsReceiverInputTable
+                    table: VOLIUS-OR-MIB::vlsReceiverInputTable
                     value: VOLIUS-OR-MIB::vlsReceiverInputPower
                     num_oid: '.1.3.6.1.4.1.34652.6.1.1.2.{{ $index }}'
                     descr: 'Optical power input {{ $index }}'
@@ -45,7 +45,7 @@ modules:
                     warn_limit: 2
                     high_limit: 5
                 -
-                    oid: VOLIUS-OS-MIB::vlsSwitchInputTable
+                    table: VOLIUS-OS-MIB::vlsSwitchInputTable
                     value: VOLIUS-OS-MIB::vlsSwitchInputPower
                     num_oid: '.1.3.6.1.4.1.34652.4.1.1.2.{{ $index }}'
                     descr: 'Optical power input {{ $index }}'
@@ -54,7 +54,7 @@ modules:
                     warn_limit: 8
                     high_limit: 10
                 -
-                    oid: VOLIUS-OA-MIB::vlsEdfaInputTable
+                    table: VOLIUS-OA-MIB::vlsEdfaInputTable
                     value: VOLIUS-OA-MIB::vlsEdfaInputPower
                     num_oid: '.1.3.6.1.4.1.34652.3.7.1.2.{{ $index }}'
                     descr: 'Optical power input {{ $index }}'
@@ -63,13 +63,13 @@ modules:
                     warn_limit: 8
                     high_limit: 10
                 -
-                    oid: VOLIUS-OA-MIB::vlsEdfaOutputPowerTotal
+                    table: VOLIUS-OA-MIB::vlsEdfaOutputPowerTotal
                     num_oid: '.1.3.6.1.4.1.34652.3.8.{{ $index }}'
                     descr: 'Output Power Total'
         state:
             data:
                 -
-                    oid: VOLIUS-OR-MIB::vlsReceiverSwitchMode
+                    table: VOLIUS-OR-MIB::vlsReceiverSwitchMode
                     num_oid: '.1.3.6.1.4.1.34652.6.4.{{ $index }}'
                     descr: 'SwitchMode'
                     state_name: vlsReceiverSwitchMode
@@ -85,7 +85,7 @@ modules:
                             op: '='
                             value: '1'
                 -
-                    oid: VOLIUS-OS-MIB::vlsSwitchMode
+                    table: VOLIUS-OS-MIB::vlsSwitchMode
                     num_oid: '.1.3.6.1.4.1.34652.4.2.{{ $index }}'
                     descr: 'SwitchMode'
                     state_name: vlsSwitchMode
@@ -97,7 +97,7 @@ modules:
                         - { value:  5, generic: 0, descr: 'vlsAutoLatching' }
                         - { value:  6, generic: 0, descr: 'vlsScript'}
                 -
-                    oid: VOLIUS-OA-MIB::vlsEdfaSwitchMode
+                    table: VOLIUS-OA-MIB::vlsEdfaSwitchMode
                     num_oid: '.1.3.6.1.4.1.34652.3.15.{{ $index }}'
                     descr: 'SwitchMode'
                     state_name: vlsEdfaSwitchMode
@@ -111,7 +111,7 @@ modules:
         count:
             data:
                 -
-                    oid: VOLIUS-OR-MIB::vlsReceiverSelectedInput
+                    table: VOLIUS-OR-MIB::vlsReceiverSelectedInput
                     num_oid: '.1.3.6.1.4.1.34652.6.2.{{ $index }}'
                     descr: 'Current selected opt input'
                     skip_values:
@@ -120,17 +120,17 @@ modules:
                             op: '='
                             value: '1'
                 -
-                    oid: VOLIUS-OS-MIB::vlsSwitchState
+                    table: VOLIUS-OS-MIB::vlsSwitchState
                     num_oid: '.1.3.6.1.4.1.34652.4.3.{{ $index }}'
                     descr: 'Current selected opt input'
                 -
-                    oid:  VOLIUS-OA-MIB::vlsEdfaSwitchState
+                    table:  VOLIUS-OA-MIB::vlsEdfaSwitchState
                     num_oid: '.1.3.6.1.4.1.34652.3.16.{{ $index }}'
                     descr: 'Current selected opt input'
         tv_signal:
             data:
                 -
-                    oid: VOLIUS-OR-MIB::vlsReceiverRfOutputPower
+                    table: VOLIUS-OR-MIB::vlsReceiverRfOutputPower
                     num_oid: '.1.3.6.1.4.1.34652.6.3.{{ $index }}'
                     descr: 'Output TV Signal'
                     low_warn_limit: 113
@@ -139,7 +139,7 @@ modules:
         fanspeed:
             data:
                 -
-                    oid: VOLIUS-OR-MIB::vlsRfFwVer
+                    table: VOLIUS-OR-MIB::vlsRfFwVer
                     num_oid: '.1.3.6.1.4.1.34652.2.10.11.{{ $index }}'
                     descr: 'Fan speed'
                     low_limit: 500

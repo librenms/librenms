@@ -29,13 +29,17 @@ namespace LibreNMS\OS;
 use App\Facades\PortCache;
 use App\Models\PortsNac;
 use App\Models\Processor;
+use App\Models\Sensor;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use LibreNMS\Discovery\DiscoversSensors;
+use LibreNMS\Enum\SensorType;
 use LibreNMS\Interfaces\Discovery\ProcessorDiscovery;
 use LibreNMS\Interfaces\Polling\NacPolling;
 use LibreNMS\Interfaces\Polling\ProcessorPolling;
 use LibreNMS\OS;
 use LibreNMS\OS\Traits\VxworksProcessorUsage;
+use LibreNMS\Util\Number;
 use SnmpQuery;
 
 class Powerconnect extends OS implements ProcessorDiscovery, ProcessorPolling, NacPolling
@@ -47,7 +51,6 @@ class Powerconnect extends OS implements ProcessorDiscovery, ProcessorPolling, N
     }
 
     /**
-     * Discover processors.
      * Returns a Collection of Processor models that have been discovered
      *
      * @return Collection<Processor>
@@ -124,6 +127,40 @@ class Powerconnect extends OS implements ProcessorDiscovery, ProcessorPolling, N
         }
 
         return $processors;
+    }
+
+    /**
+     * Newer firmware indexes boxServicesTempSensorsTable by unit and sensor, with the temperature in a column
+     * that FASTPATH-BOXSERVICES-PRIVATE-MIB does not have. Sensor 1 of each unit is the CPU.
+     *
+     * @return Collection<int, Sensor>
+     */
+    #[DiscoversSensors('cpu-temperature', SensorType::Temperature)]
+    protected function discoverCpuTemperatures(): Collection
+    {
+        $sensors = new Collection;
+
+        foreach (SnmpQuery::numeric()->walk('.1.3.6.1.4.1.674.10895.5000.2.6132.1.1.43.1.8.1.5')->throwIfConnectionError()->values() as $oid => $temperature) {
+            if (! str_ends_with($oid, '.1')) {
+                continue;
+            }
+
+            $unit = Str::afterLast(Str::beforeLast($oid, '.'), '.');
+            $sensors->push(new Sensor([
+                'sensor_class' => SensorType::Temperature->value,
+                'sensor_oid' => $oid,
+                'sensor_index' => $sensors->count() + 1,
+                'sensor_type' => 'dnos',
+                'sensor_descr' => "Unit $unit CPU temperature",
+                'sensor_current' => Number::cast($temperature),
+                'sensor_limit_low' => null,
+                'sensor_limit_low_warn' => null,
+                'sensor_limit_warn' => null,
+                'sensor_limit' => null,
+            ]));
+        }
+
+        return $sensors;
     }
 
     private static function decode_string(string $s): string

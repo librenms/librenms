@@ -30,6 +30,7 @@ use App\Facades\DeviceCache;
 use App\Models\Device;
 use App\Models\DeviceAttrib;
 use LibreNMS\Device\YamlDiscovery;
+use LibreNMS\Discovery\Yaml\YamlSnmpData;
 use LibreNMS\Enum\IntegerType;
 use LibreNMS\Tests\TestCase;
 use LibreNMS\Util\Number;
@@ -50,7 +51,7 @@ final class FunctionsTest extends TestCase
 
     public function testDynamicDiscoveryGetValue(): void
     {
-        $pre_cache = [
+        $pre_cache = YamlSnmpData::fromArray([
             'firstdata' => [
                 0 => ['temp' => 1],
                 1 => ['temp' => 2],
@@ -63,7 +64,6 @@ final class FunctionsTest extends TestCase
                 0 => ['first' => 5, 'second' => 6],
                 1 => ['first' => 7, 'second' => 8],
             ],
-            'single' => ['something' => 9],
             'oneoff' => 10,
             'singletable' => [
                 11 => ['singletable' => 'Pickle'],
@@ -72,23 +72,25 @@ final class FunctionsTest extends TestCase
                 12 => ['doubletable' => 'Mustard'],
                 13 => ['doubletable' => 'BBQ'],
             ],
-        ];
+        ]);
 
-        $data = ['value' => 'temp', 'oid' => 'firstdata'];
+        $data = ['value' => 'temp', 'table' => 'firstdata'];
         $this->assertNull(YamlDiscovery::getValueFromData('missing', 0, $data, $pre_cache));
         $this->assertSame('yar', YamlDiscovery::getValueFromData('default', 0, $data, $pre_cache, 'yar'));
         $this->assertSame(2, YamlDiscovery::getValueFromData('value', 1, $data, $pre_cache));
 
-        $data = ['oid' => 'high'];
+        $data = ['table' => 'high'];
         $this->assertSame(3, YamlDiscovery::getValueFromData('high', 0, $data, $pre_cache));
 
-        $data = ['oid' => 'table'];
+        $data = ['table' => 'table'];
         $this->assertSame(5, YamlDiscovery::getValueFromData('first', 0, $data, $pre_cache));
         $this->assertSame(7, YamlDiscovery::getValueFromData('first', 1, $data, $pre_cache));
         $this->assertSame(6, YamlDiscovery::getValueFromData('second', 0, $data, $pre_cache));
         $this->assertSame(8, YamlDiscovery::getValueFromData('second', 1, $data, $pre_cache));
 
-        $this->assertSame(9, YamlDiscovery::getValueFromData('single', 0, $data, $pre_cache));
+        // legacy oid key fallback
+        $this->assertSame(5, YamlDiscovery::getValueFromData('first', 0, ['oid' => 'table'], $pre_cache));
+
         $this->assertSame(10, YamlDiscovery::getValueFromData('oneoff', 3, $data, $pre_cache));
         $this->assertSame('Pickle', YamlDiscovery::getValueFromData('singletable', 11, $data, $pre_cache));
         $this->assertSame('BBQ', YamlDiscovery::getValueFromData('doubletable', 13, $data, $pre_cache));

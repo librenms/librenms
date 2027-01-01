@@ -8,7 +8,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: IMCO-LSPS-MIB::sdsTempSensValue
+                    table: IMCO-LSPS-MIB::sdsTempSensValue
                     num_oid: '.1.3.6.1.4.1.33283.1.30.5.1.3.{{ $index }}'
                     index: sdsTempSensValue.{{ $index }}
                     descr: Battery Temperature
@@ -22,7 +22,7 @@ modules:
         charge:
             data:
                 -
-                    oid: IMCO-LSPS-MIB::sdsBatteryCapacity
+                    table: IMCO-LSPS-MIB::sdsBatteryCapacity
                     num_oid: '.1.3.6.1.4.1.33283.1.30.7.7.{{ $index }}'
                     index: sdsBatteryCapacity.{{ $index }}
                     descr: 'Battery Charge'
@@ -31,7 +31,7 @@ modules:
         load:
             data:
                 -
-                    oid: IMCO-LSPS-MIB::sdsLoad
+                    table: IMCO-LSPS-MIB::sdsLoad
                     num_oid: '.1.3.6.1.4.1.33283.1.30.7.8.{{ $index }}'
                     index: sdsLoad.{{ $index }}
                     descr: 'Load'
@@ -40,7 +40,7 @@ modules:
         state:
             data:
                 -
-                    oid: IMCO-LSPS-MIB::opto3
+                    table: IMCO-LSPS-MIB::opto3
                     num_oid: '.1.3.6.1.4.1.33283.1.30.2.3.{{ $index }}'
                     state_name: opto3
                     index: opto3.{{ $index }}
@@ -50,7 +50,7 @@ modules:
                         - { descr: Battery, value: 2, generic: 2 }
 
                 -
-                    oid: IMCO-LSPS-MIB::opto1
+                    table: IMCO-LSPS-MIB::opto1
                     num_oid: '.1.3.6.1.4.1.33283.1.30.2.1.{{ $index }}'
                     state_name: opto1
                     index: opto1.{{ $index }}
@@ -61,7 +61,7 @@ modules:
                         - { descr: Absent, value: 1, generic: 0 }
 
                 -
-                    oid: IMCO-LSPS-MIB::opto2
+                    table: IMCO-LSPS-MIB::opto2
                     num_oid: '.1.3.6.1.4.1.33283.1.30.2.2.{{ $index }}'
                     state_name: opto2
                     index: opto2.{{ $index }}
@@ -71,7 +71,7 @@ modules:
                         - { descr: Absent, value: 1, generic: 0 }
 
                 -
-                    oid: IMCO-LSPS-MIB::sdsRE1state
+                    table: IMCO-LSPS-MIB::sdsRE1state
                     num_oid: '.1.3.6.1.4.1.33283.1.30.3.1.1.{{ $index }}'
                     state_name: sdsRE1state
                     index: sdsRE1state.{{ $index }}
@@ -81,7 +81,7 @@ modules:
                         - { descr: Activated, value: 255, generic: 1 }
 
                 -
-                    oid: IMCO-LSPS-MIB::sdsRE2state
+                    table: IMCO-LSPS-MIB::sdsRE2state
                     num_oid: '.1.3.6.1.4.1.33283.1.30.3.2.1.{{ $index }}'
                     state_name: sdsRE2state
                     index: sdsRE2state.{{ $index }}
@@ -91,7 +91,7 @@ modules:
                         - { descr: Activated, value: 255, generic: 1 }
 
                 -
-                    oid: IMCO-LSPS-MIB::sdsRE3state
+                    table: IMCO-LSPS-MIB::sdsRE3state
                     num_oid: '.1.3.6.1.4.1.33283.1.30.3.3.1.{{ $index }}'
                     state_name: sdsRE3state
                     index: sdsRE3state.{{ $index }}
@@ -103,13 +103,13 @@ modules:
         voltage:
             data:
                 -
-                    oid: IMCO-LSPS-MIB::sdsOutputVoltage1
+                    table: IMCO-LSPS-MIB::sdsOutputVoltage1
                     num_oid: '.1.3.6.1.4.1.33283.1.30.7.4.{{ $index }}'
                     index: 'sdsOutputVoltage1.{{ $index }}'
                     descr: 'Output Voltage U1'
                     divisor: 100
                 -
-                    oid: IMCO-LSPS-MIB::sdsOutputVoltage2
+                    table: IMCO-LSPS-MIB::sdsOutputVoltage2
                     num_oid: '.1.3.6.1.4.1.33283.1.30.7.5.{{ $index }}'
                     index: 'sdsOutputVoltage2.{{ $index }}'
                     descr: 'Output Voltage U2'
@@ -119,7 +119,7 @@ modules:
         current:
             data:
                 -
-                    oid: IMCO-LSPS-MIB::sdsOutputCurrent
+                    table: IMCO-LSPS-MIB::sdsOutputCurrent
                     num_oid: '.1.3.6.1.4.1.33283.1.30.7.6.{{ $index }}'
                     index: 'sdsOutputCurrent.{{ $index }}'
                     descr: 'Output Current'

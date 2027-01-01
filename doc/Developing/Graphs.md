@@ -210,6 +210,7 @@ Set these named arguments on `SeriesStyle` to control an individual series:
 | `maxFill: true` | Fills the area below the highest value of each interval, behind the other fills. |
 | `range: true` | Fills the area between the lowest and highest value of each interval, behind the other fills. |
 | `legendOnly: true` | Shows the series in the legend without drawing it. |
+| `hidden: true` | Only reads the series for the sums it is part of, such as the devices behind a global total. |
 
 Inverted stacked series stack separately below the axis. Stacked series may be
 listed in any order, such as the in and out series of each port together.
@@ -255,6 +256,9 @@ zero, and series without stored data are left out:
 ```php
 $series['in'] = new SeriesSum(['in_1', 'in_2'], 'Total In', 'bps', new SeriesStyle(legendOnly: true));
 ```
+
+Set `average: true` to show the average of the series that have a value at a
+time instead of their sum.
 
 Like a formula, the lowest and highest values of a sum are those of its averages.
 
@@ -389,6 +393,10 @@ when the caller vouched for the request (a signed graph URL or an alert
 image). Graph-specific request rules belong in `validation()`, and typed input
 is available through `$this->params->input`. Override `getPageContext()` to
 choose the device, port or subtitle shown in the graph page heading.
+
+Graphs of all devices extend `App\Graphs\Global\GlobalGraph`, which requires
+permission to view all devices. `app/Graphs/Global/PollerPerfGraph.php` adds up
+a hidden series of each device.
 
 A series graph only declares its series and options; `RrdGraphRenderer`
 draws them with rrdtool. Override `renderer()` to draw them with another

@@ -6,25 +6,25 @@ modules:
   sensors:
     voltage:
       data:
-        - oid: ARHANGELSK-GLOBAL-REG::systemvoltage
+        - table: ARHANGELSK-GLOBAL-REG::systemvoltage
           num_oid: '.1.3.6.1.4.1.40865.1.6.{{ $index }}'
           divisor: 1000
           index: 'systemvoltage.{{ $index }}'
           descr: 'System Voltage'
 
-        - oid: ARHANGELSK-GLOBAL-REG::acvoltage
+        - table: ARHANGELSK-GLOBAL-REG::acvoltage
           num_oid: '.1.3.6.1.4.1.40865.1.8.{{ $index }}'
           divisor: 1000
           index: 'acvoltage.{{ $index }}'
           descr: 'AC Input Voltage'
 
-        - oid: ARHANGELSK-GLOBAL-REG::rectoutputvoltage
+        - table: ARHANGELSK-GLOBAL-REG::rectoutputvoltage
           num_oid: '.1.3.6.1.4.1.40865.1.6.{{ $index }}'
           divisor: 1000
           index: 'rectoutputvoltage.{{ $index }}'
           descr: 'Rectifier Output Voltage'
 
-        - oid: ARHANGELSK-GLOBAL-REG::rectinputvoltage
+        - table: ARHANGELSK-GLOBAL-REG::rectinputvoltage
           num_oid: '.1.3.6.1.4.1.40865.1.8.{{ $index }}'
           divisor: 1000
           index: 'rectinputvoltage.{{ $index }}'
@@ -32,18 +32,18 @@ modules:
 
     current:
       data:
-        - oid: ARHANGELSK-GLOBAL-REG::systemcurrent
+        - table: ARHANGELSK-GLOBAL-REG::systemcurrent
           num_oid: '.1.3.6.1.4.1.40865.1.7.{{ $index }}'
           divisor: 1000
           index: 'systemcurrent.{{ $index }}'
           descr: 'System Current'
 
-        - oid: ARHANGELSK-GLOBAL-REG::batterycurrent
+        - table: ARHANGELSK-GLOBAL-REG::batterycurrent
           num_oid: '.1.3.6.1.4.1.40865.1.11.{{ $index }}'
           index: 'batterycurrent.{{ $index }}'
           descr: 'Battery Current'
 
-        - oid: ARHANGELSK-GLOBAL-REG::rectoutputcurrent
+        - table: ARHANGELSK-GLOBAL-REG::rectoutputcurrent
           num_oid: '.1.3.6.1.4.1.40865.1.17.{{ $index }}'
           divisor: 1000
           index: 'rectoutputcurrent.{{ $index }}'
@@ -51,7 +51,7 @@ modules:
 
     state:
       data:
-        - oid: ARHANGELSK-GLOBAL-REG::systemstatus
+        - table: ARHANGELSK-GLOBAL-REG::systemstatus
           num_oid: '.1.3.6.1.4.1.40865.1.5.{{ $index }}'
           descr: 'System Status'
           index: 'systemstatus.{{ $index }}'
@@ -62,7 +62,7 @@ modules:
             - { descr: minor,   value: 2,  generic: 1 }
             - { descr: major,   value: 3,  generic: 2 }
 
-        - oid: ARHANGELSK-GLOBAL-REG::batterymode
+        - table: ARHANGELSK-GLOBAL-REG::batterymode
           num_oid: '.1.3.6.1.4.1.40865.1.13.{{ $index }}'
           descr: 'Battery State'
           index: 'batterymode.{{ $index }}'
@@ -72,7 +72,7 @@ modules:
             - { descr: floatcharge,     value: 1,  generic: 0 }
             - { descr: equalizecharge,  value: 2,  generic: 0 }
 
-        - oid: ARHANGELSK-GLOBAL-REG::rectopenstate
+        - table: ARHANGELSK-GLOBAL-REG::rectopenstate
           num_oid: '.1.3.6.1.4.1.40865.1.5.{{ $index }}'
           descr: 'Rectifier Status'
           index: 'rectopenstate.{{ $index }}'
@@ -81,7 +81,7 @@ modules:
             - { descr: power-on,  value: 1,  generic: 0 }
             - { descr: shutdown,  value: 0,  generic: 2 }
 
-        - oid: ARHANGELSK-GLOBAL-REG::rectpluginnotok
+        - table: ARHANGELSK-GLOBAL-REG::rectpluginnotok
           num_oid: '.1.3.6.1.4.1.40865.1.21.{{ $index }}'
           descr: 'Rectifier Plug-In OK'
           index: 'rectpluginnotok.{{ $index }}'
@@ -90,7 +90,7 @@ modules:
             - { descr: normal,  value: 0,  generic: 0 }
             - { descr: alarm,   value: 1,  generic: 2 }
 
-        - oid: ARHANGELSK-GLOBAL-REG::hvsdflag
+        - table: ARHANGELSK-GLOBAL-REG::hvsdflag
           num_oid: '.1.3.6.1.4.1.40865.1.22.{{ $index }}'
           descr: 'High Voltage Shutdown - Output over voltage'
           index: 'hvsdflag.{{ $index }}'
@@ -99,7 +99,7 @@ modules:
             - { descr: normal,  value: 0,  generic: 0 }
             - { descr: alarm,   value: 1,  generic: 2 }
 
-        - oid: ARHANGELSK-GLOBAL-REG::outputundervol
+        - table: ARHANGELSK-GLOBAL-REG::outputundervol
           num_oid: '.1.3.6.1.4.1.40865.1.23.{{ $index }}'
           descr: 'Low Voltage Shutdown - Output under voltage'
           state_name: ARHANGELSK-GLOBAL-REG::outputundervol
@@ -108,7 +108,7 @@ modules:
             - { descr: normal,  value: 0,  generic: 0 }
             - { descr: alarm,   value: 1,  generic: 2 }
 
-        - oid: ARHANGELSK-GLOBAL-REG::inputundervol
+        - table: ARHANGELSK-GLOBAL-REG::inputundervol
           num_oid: '.1.3.6.1.4.1.40865.1.24.{{ $index }}'
           descr: 'Low Voltage Shutdown - Input under voltage'
           index: 'inputundervol.{{ $index }}'
@@ -117,7 +117,7 @@ modules:
             - { descr: normal,  value: 0,  generic: 0 }
             - { descr: alarm,   value: 1,  generic: 2 }
 
-        - oid: ARHANGELSK-GLOBAL-REG::fanisnotrotate
+        - table: ARHANGELSK-GLOBAL-REG::fanisnotrotate
           num_oid: '.1.3.6.1.4.1.40865.1.26.{{ $index }}'
           descr: 'Fan Status'
           index: 'fanisnotrotate.{{ $index }}'
@@ -126,7 +126,7 @@ modules:
             - { descr: normal,  value: 0,  generic: 0 }
             - { descr: alarm,   value: 1,  generic: 2 }
 
-        - oid: ARHANGELSK-GLOBAL-REG::ambientovertemp
+        - table: ARHANGELSK-GLOBAL-REG::ambientovertemp
           num_oid: '.1.3.6.1.4.1.40865.1.27.{{ $index }}'
           descr: 'Ambient Temperature High'
           index: 'ambientovertemp.{{ $index }}'
@@ -135,7 +135,7 @@ modules:
             - { descr: normal,  value: 0,  generic: 0 }
             - { descr: alarm,   value: 1,  generic: 2 }
 
-        - oid: ARHANGELSK-GLOBAL-REG::ambientundertemp
+        - table: ARHANGELSK-GLOBAL-REG::ambientundertemp
           num_oid: '.1.3.6.1.4.1.40865.1.28.{{ $index }}'
           descr: 'Ambient Temperature Low'
           index: 'ambientundertemp.{{ $index }}'
@@ -144,7 +144,7 @@ modules:
             - { descr: normal,  value: 0,  generic: 0 }
             - { descr: alarm,   value: 1,  generic: 2 }
 
-        - oid: ARHANGELSK-GLOBAL-REG::pfcovertemp
+        - table: ARHANGELSK-GLOBAL-REG::pfcovertemp
           num_oid: '.1.3.6.1.4.1.40865.1.29.{{ $index }}'
           descr: 'PFC Over Temperature'
           index: 'pfcovertemp.{{ $index }}'
@@ -153,7 +153,7 @@ modules:
             - { descr: normal,  value: 0,  generic: 0 }
             - { descr: alarm,   value: 1,  generic: 2 }
 
-        - oid: ARHANGELSK-GLOBAL-REG::pfceepromfault
+        - table: ARHANGELSK-GLOBAL-REG::pfceepromfault
           num_oid: '.1.3.6.1.4.1.40865.1.36.{{ $index }}'
           descr: 'PFC EEPROM Status'
           index: 'pfceepromfault.{{ $index }}'
@@ -162,7 +162,7 @@ modules:
             - { descr: normal,  value: 0,  generic: 0 }
             - { descr: alarm,   value: 1,  generic: 2 }
 
-        - oid: ARHANGELSK-GLOBAL-REG::dcdcovertemp
+        - table: ARHANGELSK-GLOBAL-REG::dcdcovertemp
           num_oid: '.1.3.6.1.4.1.40865.1.30.{{ $index }}'
           descr: 'DC-DC Over Temperature'
           index: 'dcdcovertemp.{{ $index }}'
@@ -171,7 +171,7 @@ modules:
             - { descr: normal,  value: 0,  generic: 0 }
             - { descr: alarm,   value: 1,  generic: 2 }
 
-        - oid: ARHANGELSK-GLOBAL-REG::dcdceepromfault
+        - table: ARHANGELSK-GLOBAL-REG::dcdceepromfault
           num_oid: '.1.3.6.1.4.1.40865.1.32.{{ $index }}'
           descr: 'DC-DC EEPROM Status'
           index: 'dcdceepromfault.{{ $index }}'
@@ -180,7 +180,7 @@ modules:
             - { descr: normal,  value: 0,  generic: 0 }
             - { descr: alarm,   value: 1,  generic: 2 }
 
-        - oid: ARHANGELSK-GLOBAL-REG::powderatedbyacvol
+        - table: ARHANGELSK-GLOBAL-REG::powderatedbyacvol
           num_oid: '.1.3.6.1.4.1.40865.1.33.{{ $index }}'
           descr: 'Output power derate by AC voltage'
           index: 'powderatedbyacvol.{{ $index }}'
@@ -189,7 +189,7 @@ modules:
             - { descr: normal,  value: 0,  generic: 0 }
             - { descr: alarm,   value: 1,  generic: 2 }
 
-        - oid: ARHANGELSK-GLOBAL-REG::powderatedbytemp
+        - table: ARHANGELSK-GLOBAL-REG::powderatedbytemp
           num_oid: '.1.3.6.1.4.1.40865.1.34.{{ $index }}'
           descr: 'Output power derate by Temperature'
           index: 'powderatedbytemp.{{ $index }}'
@@ -198,7 +198,7 @@ modules:
             - { descr: normal,  value: 0,  generic: 0 }
             - { descr: alarm,   value: 1,  generic: 2 }
 
-        - oid: ARHANGELSK-GLOBAL-REG::currentsharenotok
+        - table: ARHANGELSK-GLOBAL-REG::currentsharenotok
           num_oid: '.1.3.6.1.4.1.40865.1.35.{{ $index }}'
           descr: 'Rectifier Current Share Imbalance'
           index: 'currentsharenotok.{{ $index }}'
@@ -207,7 +207,7 @@ modules:
             - { descr: normal,  value: 0,  generic: 0 }
             - { descr: alarm,   value: 1,  generic: 2 }
 
-        - oid: ARHANGELSK-GLOBAL-REG::acstopflag
+        - table: ARHANGELSK-GLOBAL-REG::acstopflag
           num_oid: '.1.3.6.1.4.1.40865.1.38.{{ $index }}'
           descr: 'AC Input Status'
           index: 'acstopflag.{{ $index }}'
@@ -216,7 +216,7 @@ modules:
             - { descr: normal,  value: 0,  generic: 0 }
             - { descr: alarm,   value: 2,  generic: 2 }
 
-        - oid: ARHANGELSK-GLOBAL-REG::dcvoltagealarm
+        - table: ARHANGELSK-GLOBAL-REG::dcvoltagealarm
           num_oid: '.1.3.6.1.4.1.40865.1.39.{{ $index }}'
           descr: 'DC Output Status'
           index: 'dcvoltagealarm.{{ $index }}'
@@ -225,7 +225,7 @@ modules:
             - { descr: normal,  value: 0,  generic: 0 }
             - { descr: alarm,   value: 1,  generic: 2 }
 
-        - oid: ARHANGELSK-GLOBAL-REG::battfusebreak
+        - table: ARHANGELSK-GLOBAL-REG::battfusebreak
           num_oid: '.1.3.6.1.4.1.40865.1.42.{{ $index }}'
           descr: 'Battery Breaker Status'
           index: 'battfusebreak.{{ $index }}'
@@ -234,7 +234,7 @@ modules:
             - { descr: normal,  value: 0,  generic: 0 }
             - { descr: alarm,   value: 1,  generic: 2 }
 
-        - oid: ARHANGELSK-GLOBAL-REG::loadfusebreak
+        - table: ARHANGELSK-GLOBAL-REG::loadfusebreak
           num_oid: '.1.3.6.1.4.1.40865.1.44.{{ $index }}'
           descr: 'Load Breaker Status'
           index: 'loadfusebreak.{{ $index }}'
@@ -243,7 +243,7 @@ modules:
             - { descr: normal,  value: 0,  generic: 0 }
             - { descr: alarm,   value: 1,  generic: 2 }
 
-        - oid: ARHANGELSK-GLOBAL-REG::batteryprotectflag
+        - table: ARHANGELSK-GLOBAL-REG::batteryprotectflag
           num_oid: '.1.3.6.1.4.1.40865.1.45.{{ $index }}'
           descr: 'Battery Low Voltage Disconnect'
           index: 'batteryprotectflag.{{ $index }}'

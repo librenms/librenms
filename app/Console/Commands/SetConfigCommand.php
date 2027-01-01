@@ -143,7 +143,7 @@ class SetConfigCommand extends LnmsCommand
         $parts = explode('.', (string) $setting);
         array_pop($parts); // looking for parent, not this setting
 
-        while (! empty($parts)) {
+        while ($parts !== []) {
             $name = implode('.', $parts);
             if ($definition->isValidSetting($name)) {
                 return $name;

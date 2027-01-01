@@ -728,6 +728,10 @@ return [
             'label' => '刪除憑證',
             'description' => '停止監控 SSL 憑證。',
         ],
+        'viewAll' => [
+            'label' => '檢視所有憑證',
+            'description' => '查看所有受監控的 SSL 憑證。',
+        ],
     ],
     'storage' => [
         'title' => '儲存',
@@ -887,6 +891,7 @@ return [
         'deleted' => '角色 :name 已成功刪除',
         'role_name_regex' => '角色名稱只能包含小寫字母與連字號 (-)。',
         'risky' => '具風險',
+        'required_by_update' => '更新或刪除所需',
     ],
     'permissions' => [
         'user_permissons' => ':name 的權限',
@@ -899,5 +904,12 @@ return [
         'device_group_all' => '所有裝置群組',
         'port_all' => '所有連接埠',
         'none_configured' => '未設定',
+    ],
+    'vulnerability' => [
+        'title' => '漏洞',
+        'view' => [
+            'label' => '檢視漏洞',
+            'description' => '在漏洞頁面以及使用者可存取的裝置上查看已知 CVE。',
+        ],
     ],
 ];

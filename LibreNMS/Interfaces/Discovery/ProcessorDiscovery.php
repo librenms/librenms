@@ -34,7 +34,6 @@ use Illuminate\Support\Collection;
 interface ProcessorDiscovery
 {
     /**
-     * Discover processors.
      * Returns a Collection of Processor models that have been discovered.
      * Processors without a usage value are discarded.
      *

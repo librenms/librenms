@@ -28,14 +28,129 @@ namespace LibreNMS\OS;
 
 use App\Facades\PortCache;
 use App\Models\Ipv4Address;
+use App\Models\Sensor;
+use App\Models\StateTranslation;
+use App\Models\Transceiver;
+use Brick\Math\BigInteger;
+use DateTime;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Log;
+use LibreNMS\Discovery\DiscoversSensors;
+use LibreNMS\Enum\SensorType;
+use LibreNMS\Enum\Severity;
+use LibreNMS\Exceptions\DataSourceUnavailable;
+use LibreNMS\Exceptions\SnmpConnectionException;
+use LibreNMS\Exceptions\SnmpException;
 use LibreNMS\Interfaces\Discovery\Ipv4AddressDiscovery;
-use LibreNMS\OS;
-use LibreNMS\Util\IPv4;
+use LibreNMS\Interfaces\Discovery\TransceiverDiscovery;
+use LibreNMS\Interfaces\OspfContext;
 use SnmpQuery;
 
-class NokiaIsam extends OS implements Ipv4AddressDiscovery
+class NokiaIsam extends Generic implements Ipv4AddressDiscovery, OspfContext, TransceiverDiscovery
 {
+    /**
+     * The NT board serves its ports in the ihub or the shub context, some ISAMs have neither.
+     * Record which one, so polling never waits for a context the device does not have.
+     */
+    public function discoverHubContext(): string
+    {
+        $device = $this->getDevice();
+        $lost = null;
+        foreach (['ihub', 'shub'] as $context) {
+            $response = SnmpQuery::context($context)->next('IF-MIB::ifDescr');
+            if ($response->value('IF-MIB::ifDescr') !== '') {
+                $device->setAttrib('ports_hub_context', $context);
+
+                return $context;
+            }
+            if ($context === $device->getAttrib('ports_hub_context')) {
+                $lost = $response;
+            }
+        }
+
+        // A known hub that times out may be back later, stop here to keep its ports
+        $lost?->throwIfConnectionError();
+        $device->setAttrib('ports_hub_context', '');
+
+        return '';
+    }
+
+    public function hubContext(): string
+    {
+        return $this->getDevice()->getAttrib('ports_hub_context', 'ihub');
+    }
+
+    protected function discoverPortData(): array
+    {
+        $rows = parent::discoverPortData();
+        $hub = $this->discoverHubContext();
+        if ($hub !== '') {
+            $rows = array_replace_recursive($rows, $this->discoverIfMib($hub));
+        }
+
+        return $this->addCustomerAliases($rows);
+    }
+
+    protected function pollPortData(Collection $ports): array
+    {
+        $rows = parent::pollPortData($ports);
+        $hub = $this->hubContext();
+        if ($hub !== '') {
+            try {
+                $rows = array_replace_recursive($rows, $this->pollIfMib($ports, $hub));
+            } catch (DataSourceUnavailable|SnmpException) {
+                // SNMPv3 rejects a missing context, before the first discovery it is unknown if the ISAM has the ihub
+            }
+        }
+
+        return $this->getDevice()->polling()->snmp()->portAssociationMode === 'ifAlias'
+            ? $this->addCustomerAliases($rows)
+            : $rows;
+    }
+
+    protected function cleanPortValues(array $rows): array
+    {
+        foreach ($rows as &$row) {
+            foreach ($row as $field => &$value) {
+                if ((str_starts_with($field, 'IF-MIB::ifHC') || str_starts_with($field, 'ifHC'))
+                    && is_string($value)
+                    && preg_match('/^(?:[0-9a-f]{2} )+[0-9a-f]{2}$/i', $value)
+                ) {
+                    $value = (string) BigInteger::fromBase(str_replace(' ', '', $value), 16);
+                }
+            }
+        }
+
+        return $rows;
+    }
+
+    /**
+     * @param  array<int, array<string, mixed>>  $rows
+     * @return array<int, array<string, mixed>>
+     */
+    private function addCustomerAliases(array $rows): array
+    {
+        foreach (array_intersect_key(SnmpQuery::walk('ITF-MIB-EXT::asamIfExtCustomerId')->throwIfFailed()->pluck(), $rows) as $index => $alias) {
+            $rows[$index]['ifAlias'] = $alias;
+        }
+
+        return $rows;
+    }
+
+    /**
+     * The ihub context has the OSPF-MIB of the default routing instance (like the IP interfaces), but not every NT has it
+     *
+     * @inheritDoc
+     */
+    public function getOspfContexts(): array
+    {
+        $device = $this->getDevice();
+        // recorded by the port discovery, unknown until it ran
+        $hub = $device->getAttrib('ports_hub_context', 'ihub');
+
+        return $hub === 'ihub' && ! $device->vrfs->contains('context_name', 'ihub') ? ['', 'ihub'] : [''];
+    }
+
     /**
      * ISAM keeps its IP interfaces in the ihub context (like its NT ports), the default context only has 127.x
      *
@@ -43,37 +158,292 @@ class NokiaIsam extends OS implements Ipv4AddressDiscovery
      */
     public function discoverIpv4Addresses(): Collection
     {
-        $device = $this->getDevice();
-        $ips = new Collection;
+        $ips = parent::discoverIpv4Addresses();
 
-        foreach (array_unique([...$device->getVrfContexts(), 'ihub']) as $context) {
-            $response = SnmpQuery::context($context)->walk([
-                'IP-MIB::ipAdEntAddr',
-                'IP-MIB::ipAdEntIfIndex',
-                'IP-MIB::ipAdEntNetMask',
-            ]);
-            if ($context === '') {
-                $response->throwIfConnectionError();
+        if (! in_array('ihub', $this->getDevice()->getVrfContexts(), true)) {
+            try {
+                $ips = $ips->merge($this->discoverIpMibIpv4Addresses('ihub'));
+            } catch (SnmpConnectionException $e) {
+                // not every NT has the ihub context
+                Log::debug('SNMP context ihub did not answer: ' . $e->getMessage());
             }
+        }
 
-            $ips = $ips->merge($response->mapTable(function (array $data, int|string $ipAddr = '') use ($context, $device): ?Ipv4Address {
-                $addr = (string) ($data['IP-MIB::ipAdEntAddr'] ?? '');
-                if (! IPv4::isValid($addr)) {
-                    $addr = (string) $ipAddr;
-                }
-                if (! IPv4::isValid($addr)) {
+        foreach ($ips->where('context_name', 'ihub') as $ip) {
+            $ip->context_name = '';
+        }
+
+        return $ips;
+    }
+
+    /**
+     * In PHP because the CLI names of the slots are not in the MIB
+     *
+     * @return Collection<int, Sensor>
+     */
+    #[DiscoversSensors('board-temperature', SensorType::Temperature)]
+    protected function discoverBoardTemperatures(): Collection
+    {
+        return SnmpQuery::walk('ASAM-EQUIP-MIB::eqptBoardThermalSensorTable')->throwIfConnectionError()
+            ->mapTable(fn (array $row, int $slot, int $number): Sensor => new Sensor([
+                'sensor_class' => 'temperature',
+                'sensor_oid' => ".1.3.6.1.4.1.637.61.1.23.10.1.2.$slot.$number",
+                'sensor_index' => "{$this->slotName($slot)}.$number-temp",
+                'sensor_type' => 'nokia-isam',
+                'sensor_descr' => "{$this->slotName($slot)} Sensor $number",
+                'sensor_limit_warn' => $row['ASAM-EQUIP-MIB::eqptBoardThermalSensorTcaThresholdHigh'] ?? null,
+                'sensor_limit' => $row['ASAM-EQUIP-MIB::eqptBoardThermalSensorShutdownThresholdHigh'] ?? null,
+                'sensor_current' => $row['ASAM-EQUIP-MIB::eqptBoardThermalSensorActualTemperature'] ?? null,
+            ]))
+            ->whereNotNull('sensor_current')->values();
+    }
+
+    /**
+     * In PHP because the CLI names of the slots are not in the MIB
+     *
+     * @return Collection<int, Sensor>
+     */
+    #[DiscoversSensors('board-state', SensorType::State)]
+    protected function discoverBoardStates(): Collection
+    {
+        return SnmpQuery::walk('ASAM-EQUIP-MIB::eqptBoardTable')->throwIfConnectionError()
+            ->mapTable(function (array $row, int $slot): ?Sensor {
+                $planned = $row['ASAM-EQUIP-MIB::eqptSlotPlannedType'] ?? '';
+                $actual = $row['ASAM-EQUIP-MIB::eqptSlotActualType'] ?? '';
+                if (empty($row['ASAM-EQUIP-MIB::eqptBoardOperError']) || ($planned === 'NOT_PLANNED' && $actual === 'EMPTY')) {
                     return null;
                 }
 
-                return new Ipv4Address([
-                    'port_id' => PortCache::getIdFromIfIndex($data['IP-MIB::ipAdEntIfIndex'] ?? 0, $device),
-                    'ipv4_address' => $addr,
-                    'ipv4_prefixlen' => $data['IP-MIB::ipAdEntNetMask'] ?? '',
-                    'context_name' => $context === 'ihub' ? '' : $context,
+                return new Sensor([
+                    'sensor_class' => 'state',
+                    'sensor_oid' => ".1.3.6.1.4.1.637.61.1.23.3.1.7.$slot",
+                    'sensor_index' => $slot,
+                    'sensor_type' => 'eqptBoardOperError',
+                    'sensor_descr' => "{$this->slotName($slot)} $actual ($planned)",
+                    'sensor_current' => $row['ASAM-EQUIP-MIB::eqptBoardOperError'],
+                    'group' => $slot >> 12 > 1 ? 'Remote Shelf: ' . ($slot >> 12) : 'Local Shelf', // see slotName()
+                ])->withStates([
+                    StateTranslation::define('no-error', 1, Severity::Ok),
+                    StateTranslation::define('type-mismatch', 2, Severity::Warning),
+                    StateTranslation::define('board-missing', 3, Severity::Error),
+                    StateTranslation::define('board-installation-missing', 4, Severity::Error),
+                    StateTranslation::define('no-planned-board', 5, Severity::Warning),
+                    StateTranslation::define('waiting-for-sw', 6, Severity::Warning),
+                    StateTranslation::define('init-boot-failed', 7, Severity::Error),
+                    StateTranslation::define('init-download-failed', 8, Severity::Error),
+                    StateTranslation::define('init-connection-failed', 9, Severity::Error),
+                    StateTranslation::define('init-configuration-failed', 10, Severity::Error),
+                    StateTranslation::define('board-reset-protection', 11, Severity::Warning),
+                    StateTranslation::define('invalid-parameter', 12, Severity::Error),
+                    StateTranslation::define('temperature-alarm', 13, Severity::Warning),
+                    StateTranslation::define('tempshutdown', 14, Severity::Error),
+                    StateTranslation::define('defense', 15, Severity::Warning),
+                    StateTranslation::define('board-not-licensed', 16, Severity::Warning),
+                    StateTranslation::define('sem-power-fail', 17, Severity::Error),
+                    StateTranslation::define('sem-ups-fail', 18, Severity::Error),
+                    StateTranslation::define('board-in-incompatible-slot', 19, Severity::Error),
+                    StateTranslation::define('download-ongoing', 21, Severity::Warning),
+                    StateTranslation::define('unknown-error', 255, Severity::Error),
                 ]);
-            }));
+            })->filter()->values();
+    }
+
+    /**
+     * In PHP because the power and its thresholds are strings like "-14.91 dBm"
+     *
+     * @return Collection<int, Sensor>
+     */
+    #[DiscoversSensors('sfp-power', SensorType::Dbm)]
+    protected function discoverSfpPowerSensors(): Collection
+    {
+        return SnmpQuery::walk([
+            'SFP-MIB::sfpDiagRxPower',
+            'SFP-MIB::sfpDiagTxPower',
+        ])->throwIfConnectionError()->mapTable(function (array $row, int $slot, int $cage): array {
+            $rxPower = self::parseDbm($row['SFP-MIB::sfpDiagRxPower'] ?? '');
+            $txPower = self::parseDbm($row['SFP-MIB::sfpDiagTxPower'] ?? '');
+            if ($rxPower === null && $txPower === null) {
+                return [];
+            }
+
+            // only set when the cage has an RSSI profile
+            $thresholds = SnmpQuery::get([
+                "SFP-MIB::sfpDiagRSSIRxPowerAlmLow.$slot.$cage",
+                "SFP-MIB::sfpDiagRSSIRxPowerWarnLow.$slot.$cage",
+                "SFP-MIB::sfpDiagRSSIRxPowerWarnHigh.$slot.$cage",
+                "SFP-MIB::sfpDiagRSSIRxPowerAlmHigh.$slot.$cage",
+                "SFP-MIB::sfpDiagRSSITxPowerAlmLow.$slot.$cage",
+                "SFP-MIB::sfpDiagRSSITxPowerWarnLow.$slot.$cage",
+                "SFP-MIB::sfpDiagRSSITxPowerWarnHigh.$slot.$cage",
+                "SFP-MIB::sfpDiagRSSITxPowerAlmHigh.$slot.$cage",
+            ]);
+
+            // existing sensor indexes only name the first four xfp cages
+            $index = $this->slotName($slot) . ($cage >= 257 && $cage <= 260 ? $this->cageName($cage) : $cage);
+            $descr = $this->isPositionBased() ? $this->slotName($slot) . $this->cageName($cage) : $index;
+
+            return [
+                new Sensor([
+                    'sensor_class' => 'dbm',
+                    'sensor_oid' => ".1.3.6.1.4.1.637.61.1.56.5.1.7.$slot.$cage",
+                    'sensor_index' => "$index-rx",
+                    'sensor_type' => 'nokia-isam',
+                    'sensor_descr' => "$descr Rx Power",
+                    'sensor_limit_low' => self::parseDbm($thresholds->value('SFP-MIB::sfpDiagRSSIRxPowerAlmLow')),
+                    'sensor_limit_low_warn' => self::parseDbm($thresholds->value('SFP-MIB::sfpDiagRSSIRxPowerWarnLow')),
+                    'sensor_limit_warn' => self::parseDbm($thresholds->value('SFP-MIB::sfpDiagRSSIRxPowerWarnHigh')),
+                    'sensor_limit' => self::parseDbm($thresholds->value('SFP-MIB::sfpDiagRSSIRxPowerAlmHigh')),
+                    'sensor_current' => $rxPower,
+                    'entPhysicalIndex' => "$slot$cage",
+                    'group' => 'transceiver',
+                ]),
+                new Sensor([
+                    'sensor_class' => 'dbm',
+                    'sensor_oid' => ".1.3.6.1.4.1.637.61.1.56.5.1.6.$slot.$cage",
+                    'sensor_index' => "$index-tx",
+                    'sensor_type' => 'nokia-isam',
+                    'sensor_descr' => "$descr Tx Power",
+                    'sensor_limit_low' => self::parseDbm($thresholds->value('SFP-MIB::sfpDiagRSSITxPowerAlmLow')),
+                    'sensor_limit_low_warn' => self::parseDbm($thresholds->value('SFP-MIB::sfpDiagRSSITxPowerWarnLow')),
+                    'sensor_limit_warn' => self::parseDbm($thresholds->value('SFP-MIB::sfpDiagRSSITxPowerWarnHigh')),
+                    'sensor_limit' => self::parseDbm($thresholds->value('SFP-MIB::sfpDiagRSSITxPowerAlmHigh')),
+                    'sensor_current' => $txPower,
+                    'entPhysicalIndex' => "$slot$cage",
+                    'group' => 'transceiver',
+                ]),
+            ];
+        })->collapse()->whereNotNull('sensor_current')->values();
+    }
+
+    private static function parseDbm(string $power): ?float
+    {
+        return preg_match('/^(-?\d+(?:\.\d+)?) ?dBm$/', $power, $matches) ? (float) $matches[1] : null;
+    }
+
+    /**
+     * @return Collection<int, Transceiver>
+     */
+    public function discoverTransceivers(): Collection
+    {
+        // walking the other columns times out on the ISAM, getting them works
+        $oids = collect(SnmpQuery::enumStrings()->walk('SFP-MIB::sfpInvAvailable')->throwIfConnectionError()->pluck('SFP-MIB::sfpInvAvailable'))
+            ->reject(fn (string $status): bool => $status === 'cageEmpty')
+            ->flatMap(fn (string $status, string $index): array => [
+                "SFP-MIB::sfpInvAvailable.$index",
+                "SFP-MIB::sfpInvFiberType.$index",
+                "SFP-MIB::sfpInvAluPartNumber.$index",
+                "SFP-MIB::sfpInvTxWavelength.$index",
+                "SFP-MIB::sfpInvMfgName.$index",
+                "SFP-MIB::sfpInvMfgOUICode.$index",
+                "SFP-MIB::sfpInvMfgSerialNumber.$index",
+                "SFP-MIB::sfpInvMfgDate.$index",
+                "SFP-MIB::sfpInvSpecificalType.$index",
+            ]);
+        if ($oids->isEmpty()) {
+            return new Collection;
         }
 
-        return $ips->filter();
+        return SnmpQuery::enumStrings()->get($oids->all())->throwIfFailed()->mapTable(function (array $row, int $slot, int $cage): Transceiver {
+            $row = array_diff($row, ['', 'not-available', 'not-applicable', 'sfpUnknown']);
+            $date = DateTime::createFromFormat('!d/m/Y', $row['SFP-MIB::sfpInvMfgDate'] ?? '');
+
+            return new Transceiver([
+                // the ihub names the NT ports like the CLI, e.g. nt-a:xfp:1
+                'port_id' => PortCache::getIdFromIfName($this->slotName($slot) . $this->cageName($cage), $this->getDevice()) ?? 0,
+                'index' => "$slot.$cage",
+                'entity_physical_index' => (int) "$slot$cage", // entPhysicalIndex of the dbm sensors
+                'type' => $row['SFP-MIB::sfpInvSpecificalType'] ?? null,
+                'vendor' => $row['SFP-MIB::sfpInvMfgName'] ?? null,
+                'oui' => $row['SFP-MIB::sfpInvMfgOUICode'] ?? null,
+                'model' => $row['SFP-MIB::sfpInvAluPartNumber'] ?? null,
+                'serial' => $row['SFP-MIB::sfpInvMfgSerialNumber'] ?? null,
+                'date' => $date ? $date->format('Y-m-d') : null,
+                'ddm' => match ($row['SFP-MIB::sfpInvAvailable'] ?? null) {
+                    'noError' => true,
+                    'cageDoesNotSupportA2', 'sfpDoesNotSupportA2' => false,
+                    default => null,
+                },
+                'cable' => match ($row['SFP-MIB::sfpInvFiberType'] ?? null) {
+                    'singleMode' => 'SM',
+                    'multiMode' => 'MM',
+                    default => null,
+                },
+                'wavelength' => ((int) ($row['SFP-MIB::sfpInvTxWavelength'] ?? 0)) ?: null, // "1490 nm"
+            ]);
+        });
+    }
+
+    /**
+     * CLI name of a slot, the MIB has no object for it. Tested on ISAM 7330/56/60/62
+     * A slot id is rack << 12 | shelf << 8 | slot, slots without a known name keep the id
+     */
+    private function slotName(int $slotId): string
+    {
+        $rack = $slotId >> 12;
+        $slot = $slotId & 0xFF;
+
+        if (! $this->isPositionBased()) {
+            return match ($slotId) {
+                4352 => 'acu:1/1/',
+                4353 => 'nt-a:',
+                4354 => 'nt-b:',
+                4355, 4356, 4357, 4358, 4359, 4360, 4361, 4362 => 'lt:1/1/' . ($slot - 2) . '/',
+                default => (string) $slotId,
+            };
+        }
+
+        $shelfType = SnmpQuery::cache()->get('ASAM-EQUIP-MIB::eqptHolderActualType.17')->throwIfConnectionError()->value();
+        if ($rack >= 3 && $rack <= 7 && in_array($shelfType, ['NFXS-B', 'NFXS-F', 'NFXR-A'])) {
+            return match ($slotId & 0xFFF) { // remote shelf
+                0x101 => "ctrl:$rack/1:",
+                0x103, 0x104 => "lt:$rack/1/" . ($slot - 2) . ':',
+                default => (string) $slotId,
+            };
+        }
+
+        return match ($shelfType) {
+            'NFXS-B' => match ($slotId) {
+                4352 => 'ntio-1:',
+                4353 => 'nt-a:',
+                4354 => 'nt-b:',
+                4355, 4356, 4357, 4358, 4359, 4360, 4361, 4362 => 'lt:1/1/' . ($slot + 1) . ':',
+                4417, 4418 => 'vlt:1/1/' . ($slot - 2) . ':',
+                default => (string) $slotId,
+            },
+            'NFXS-F' => match ($slotId) {
+                4352 => 'acu:1/1:',
+                4353 => 'nt-a:',
+                4354 => 'nt-b:',
+                4355, 4356, 4357, 4358, 4359, 4360, 4361, 4362 => 'lt:1/1/' . ($slot + 2) . ':',
+                4417, 4418 => 'vlt:1/1/' . ($slot - 2) . ':',
+                default => (string) $slotId,
+            },
+            'NFXR-A', 'CFXR-A' => match ($slotId) {
+                4353 => 'nt:',
+                4355, 4356 => 'lt:1/1/' . ($slot - 2) . ':',
+                default => (string) $slotId,
+            },
+            default => (string) $slotId,
+        };
+    }
+
+    private function isPositionBased(): bool
+    {
+        return SnmpQuery::cache()->get('ASAM-SYSTEM-MIB::asamPortNumberingMethodSystem.0')->throwIfConnectionError()->value() === '2';
+    }
+
+    /**
+     * CLI name of an SFP cage, SFP-MIB numbers them as cage type << 8 | faceplate number
+     */
+    private function cageName(int $cage): string
+    {
+        $number = $cage & 0xFF;
+
+        return match ($cage >> 8) {
+            0 => "sfp:$number",
+            1 => "xfp:$number",
+            2 => "qsfp:$number",
+            default => (string) $cage,
+        };
     }
 }

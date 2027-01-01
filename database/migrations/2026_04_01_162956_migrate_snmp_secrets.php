@@ -34,7 +34,7 @@ return new class extends Migration
 
                     $deviceIds = array_diff($deviceIds, $existingDeviceIds);
 
-                    if (empty($deviceIds)) {
+                    if ($deviceIds === []) {
                         return;
                     }
 
@@ -111,7 +111,7 @@ return new class extends Migration
                         ];
                     }
 
-                    if (! empty($pollingMethods)) {
+                    if ($pollingMethods !== []) {
                         DB::table('device_polling_methods')->insert($pollingMethods);
                     }
                 });
@@ -163,13 +163,13 @@ return new class extends Migration
             }
         }
 
-        if (empty($defaultSecretIds)) {
+        if ($defaultSecretIds === []) {
             $v2Data = ['version' => 'v2c', 'community' => 'public'];
             $defaultSecretIds[] = $this->getOrCreateSecret($v2Data, $this->defaultDescription('v2c', $defaultSecretIds));
         }
 
         $defaultSecretIds = array_values(array_unique($defaultSecretIds));
-        if (! empty($defaultSecretIds)) {
+        if ($defaultSecretIds !== []) {
             DB::table('config')->updateOrInsert(
                 ['config_name' => 'snmp.default_credentials'],
                 ['config_value' => json_encode($defaultSecretIds)]
@@ -197,7 +197,7 @@ return new class extends Migration
 
         $failed = array_filter(array_map(trim(...), explode(',', (string) $device->status_reason)));
 
-        return ! empty($failed) && ! in_array($source, $failed, true);
+        return $failed !== [] && ! in_array($source, $failed, true);
     }
 
     /**
