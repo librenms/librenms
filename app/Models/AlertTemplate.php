@@ -26,18 +26,52 @@
 
 namespace App\Models;
 
+use App\Models\Traits\Filterable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
 class AlertTemplate extends BaseModel
 {
+    use Filterable;
     use HasFactory;
 
     public $timestamps = false;
     protected $fillable = ['name', 'template', 'title', 'title_rec'];
 
+    /**
+     * The v1 API search filter: name.
+     */
+    public function filterSearch(Builder $query, mixed $value, array $config): void
+    {
+        $this->applyFilterSearch(['name'], $query, $value, $config);
+    }
+
+    // ---- Query scopes ----
+
+    /**
+     * Templates are not tied to devices, the view permission sees every template, see applyAccessRule().
+     *
+     * @param  Builder<AlertTemplate>  $query
+     * @return Builder<AlertTemplate>
+     */
+    protected function scopeHasAccess(Builder $query, User $user): Builder
+    {
+        return $this->applyAccessRule($query, $user, fn (Builder $query): Builder => $query);
+    }
+
     // ---- Define Relationships ----
+
+    /**
+     * @return BelongsToMany<AlertRule, $this>
+     */
+    public function alertRules(): BelongsToMany
+    {
+        return $this->belongsToMany(AlertRule::class, 'alert_template_map', 'alert_templates_id', 'alert_rule_id');
+    }
+
     /**
      * @return HasMany<AlertTemplateMap, $this>
      */
