@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\File;
 use LibreNMS\Authentication\LegacyAuth;
 use LibreNMS\Tests\DBTestCase;
 use LibreNMS\Validations\Configuration\CheckAuthLevels;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 final class AuthLevelsTest extends DBTestCase
 {
@@ -29,37 +30,90 @@ final class AuthLevelsTest extends DBTestCase
     protected function tearDown(): void
     {
         File::deleteDirectory($this->tempDir);
-        LibrenmsConfig::reload();
+        LibrenmsConfig::invalidateCache();
         LegacyAuth::reset();
 
         parent::tearDown();
     }
 
-    public function testSsoFixKeepsAccess(): void
+    /**
+     * @param  array<string, int|string>  $map
+     * @param  list<string>  $commands
+     */
+    #[DataProvider('ssoLevelMapProvider')]
+    public function testSsoFixKeepsAccess(?int $staticLevel, array $map, array $commands): void
     {
-        LibrenmsConfig::set('auth_mechanism', 'sso');
-        LibrenmsConfig::set('sso.mode', 'env');
-        LibrenmsConfig::set('sso.group_strategy', 'map');
-        LibrenmsConfig::set('sso.group_attr', 'member');
-        LibrenmsConfig::set('sso.group_delimiter', ';');
-        LibrenmsConfig::set('sso.static_level', 1);
-        LibrenmsConfig::set('sso.group_level_map', ['admins' => 10, 'unknown' => 7]);
+        $this->ssoLevelMap($staticLevel, $map);
+        LibrenmsConfig::set('sso.static_roles', ['csr']); // not in use before the fix
+        $before = $this->ssoRoles(['admins', 'readers', 'other']);
 
         $result = new CheckAuthLevels()->validate();
-        $this->assertSame([
-            'lnms config:set sso.static_roles \'["user"]\'',
-            'lnms config:set sso.group_role_map \'{"admins":{"roles":["admin"]}}\'',
-        ], $result->getFix());
+        $this->assertSame($commands, $result->getFix());
         $this->assertTrue($result->hasFixer());
-
         $this->assertTrue(new CheckAuthLevels()->fix());
 
         $this->assertFalse(new CheckAuthLevels()->enabled());
-        $_SERVER['member'] = 'admins';
-        $this->assertContains('admin', LegacyAuth::reset()->getRoles(''));
-        $_SERVER['member'] = 'unknown';
-        $this->assertSame(['user'], LegacyAuth::get()->getRoles(''));
-        unset($_SERVER['member']);
+        $this->assertSame($before, $this->ssoRoles(['admins', 'readers', 'other']));
+
+        // later changes to the levels have no effect
+        LibrenmsConfig::set('sso.static_level', 10);
+        $this->assertSame($before, $this->ssoRoles(['admins', 'readers', 'other']));
+    }
+
+    /**
+     * @return array<string, array{?int, array<string, int|string>, list<string>}>
+     */
+    public static function ssoLevelMapProvider(): array
+    {
+        return [
+            'groups only' => [null, ['admins' => 10, 'readers' => 5], [
+                'lnms config:set sso.group_role_map \'{"admins":{"roles":["admin"]},"readers":{"roles":["global-read"]}}\'',
+                "lnms config:set sso.static_roles '[]'",
+            ]],
+            'static level and groups without a level' => [5, ['admins' => 0, 'readers' => '10'], [
+                "lnms config:set sso.group_role_map '[]'",
+                'lnms config:set sso.static_roles \'["global-read"]\'',
+            ]],
+        ];
+    }
+
+    public function testSsoFixAddsStaticRoleToGroupRoles(): void
+    {
+        $this->ssoLevelMap(1, ['admins' => 10]);
+
+        $this->assertTrue(new CheckAuthLevels()->fix());
+
+        $this->assertSame(['admins' => ['user', 'admin'], 'other' => ['user']], $this->ssoRoles(['admins', 'other']));
+    }
+
+    public function testSsoMapWithUnknownLevelIsNotConverted(): void
+    {
+        $this->ssoLevelMap(1, ['admins' => 10, 'blocked' => 7]);
+
+        $result = new CheckAuthLevels()->validate();
+
+        $this->assertSame(['sso.group_level_map: blocked = 7'], $result->getList());
+        $this->assertEmpty($result->getFix());
+        $this->assertFalse($result->hasFixer());
+        $this->assertFalse(new CheckAuthLevels()->fix());
+        $this->assertSame(['blocked' => []], $this->ssoRoles(['blocked']));
+    }
+
+    public function testNewSettingInConfigPhpIsFixedByHand(): void
+    {
+        file_put_contents("$this->tempDir/config.php", "<?php\n\$config['radius']['default_roles'] = [];\n");
+        LibrenmsConfig::set('install_dir', $this->tempDir);
+        LibrenmsConfig::set('auth_mechanism', 'radius');
+        LibrenmsConfig::set('radius.default_level', 10);
+
+        $result = new CheckAuthLevels()->validate();
+
+        $this->assertSame([
+            'Add these lines to the end of config.php:',
+            "  \$config['radius']['default_roles'] = ['admin'];",
+        ], $result->getFix());
+        $this->assertFalse($result->hasFixer());
+        $this->assertFalse(new CheckAuthLevels()->fix());
     }
 
     public function testGroupFixKeepsOtherGroups(): void
@@ -138,5 +192,36 @@ final class AuthLevelsTest extends DBTestCase
         new CheckAuthLevels()->fix();
         CheckAuthLevels::notify();
         $this->assertSame(0, $notifications->count());
+    }
+
+    /**
+     * @param  array<string, int|string>  $map
+     */
+    private function ssoLevelMap(?int $staticLevel, array $map): void
+    {
+        LibrenmsConfig::set('auth_mechanism', 'sso');
+        LibrenmsConfig::set('sso.mode', 'env');
+        LibrenmsConfig::set('sso.group_strategy', 'map');
+        LibrenmsConfig::set('sso.group_attr', 'member');
+        LibrenmsConfig::set('sso.group_delimiter', ';');
+        LibrenmsConfig::set('sso.static_level', $staticLevel);
+        LibrenmsConfig::set('sso.group_level_map', $map);
+        LegacyAuth::reset();
+    }
+
+    /**
+     * @param  list<string>  $groups
+     * @return array<string, string[]|false>
+     */
+    private function ssoRoles(array $groups): array
+    {
+        $roles = [];
+        foreach ($groups as $group) {
+            $_SERVER['member'] = $group;
+            $roles[$group] = LegacyAuth::get()->getRoles('');
+        }
+        unset($_SERVER['member']);
+
+        return $roles;
     }
 }

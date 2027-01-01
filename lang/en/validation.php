@@ -124,6 +124,7 @@ return [
         'configuration' => [
             'CheckAuthLevels' => [
                 'warn' => 'User roles are set with legacy level numbers. They still work, but please switch to roles. Users keep the same access.',
+                'warn_unknown_level' => 'User roles are set with legacy level numbers, but some are not 1, 5 or 10 and can not be switched to roles. Change or remove them, then validate again.',
                 'list' => 'Settings',
                 'fix_config_php' => 'Add these lines to the end of config.php:',
                 'fix_attribute' => 'Set sso.roles_attr to an attribute that contains role names (such as admin) instead of a level number. Your identity provider needs to send it.',

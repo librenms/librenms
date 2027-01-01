@@ -7303,7 +7303,6 @@
             "order": 6
         },
         "sso.group_role_map": {
-            "default": {},
             "type": "group-role-map",
             "group": "auth",
             "section": "sso",
@@ -7359,7 +7358,6 @@
             "order": 16
         },
         "sso.static_roles": {
-            "default": [],
             "type": "array",
             "group": "auth",
             "section": "sso",

@@ -629,7 +629,8 @@ The group strategy sets how users get their [roles](#user-roles).
 The older ___sso\_static\_level___, ___sso\_level\_attr___ and
 ___sso\_group\_level\_map___ settings use numbers instead of roles
 (1 = user, 5 = global-read, 10 = admin). They still work, but the settings
-below have priority over them.
+below have priority over them. An empty ___sso\_static\_roles___ or
+___sso\_group\_role\_map___ gives no roles, it does not bring back the levels.
 
 ##### Static
 

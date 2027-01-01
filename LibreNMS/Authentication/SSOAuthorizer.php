@@ -151,7 +151,7 @@ class SSOAuthorizer extends MysqlAuthorizer
     /**
      * Calculate the privilege level to assign to a user based on the configuration and attributes supplied by the external authenticator.
      * Returns an integer if the permission is found, or raises an AuthenticationException if the configuration is not valid.
-     * Converts the legacy level into a role, the settings for roles have priority over the settings for levels
+     * Converts the legacy level into a role, the settings for roles have priority over the settings for levels, even when empty
      *
      * @throws AuthenticationException
      */
@@ -170,7 +170,7 @@ class SSOAuthorizer extends MysqlAuthorizer
             throw new AuthenticationException("group assignment by attribute requested, but 'sso.level_attr' not set in your config");
         }
         if (LibrenmsConfig::get('sso.group_strategy') === 'map') {
-            if (LibrenmsConfig::get('sso.group_role_map')) {
+            if (LibrenmsConfig::get('sso.group_role_map') !== null) {
                 return $this->rolesFromGroups();
             }
             if (LibrenmsConfig::get('sso.group_level_map') && is_array(LibrenmsConfig::get('sso.group_level_map')) && LibrenmsConfig::get('sso.group_delimiter') && LibrenmsConfig::get('sso.group_attr')) {
@@ -179,7 +179,7 @@ class SSOAuthorizer extends MysqlAuthorizer
             throw new AuthenticationException("group assignment by level map requested, but 'sso.group_level_map', 'sso.group_attr', or 'sso.group_delimiter' are not set in your config");
         }
         if (LibrenmsConfig::get('sso.group_strategy') === 'static') {
-            if (LibrenmsConfig::get('sso.static_roles')) {
+            if (LibrenmsConfig::get('sso.static_roles') !== null) {
                 return LibrenmsConfig::get('sso.static_roles');
             }
             if (LibrenmsConfig::get('sso.static_level')) {
@@ -223,7 +223,7 @@ class SSOAuthorizer extends MysqlAuthorizer
         }
 
         $roles = LibrenmsConfig::get('sso.static_roles')
-            ?: Arr::wrap(LegacyAuthLevel::tryFrom((int) LibrenmsConfig::get('sso.static_level'))?->getName());
+            ?? Arr::wrap(LegacyAuthLevel::tryFrom((int) LibrenmsConfig::get('sso.static_level'))?->getName());
         $group_role_map = LibrenmsConfig::get('sso.group_role_map');
 
         foreach ($this->getGroups() as $group) {

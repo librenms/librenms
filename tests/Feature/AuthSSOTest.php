@@ -506,6 +506,23 @@ final class AuthSSOTest extends DBTestCase
         $this->assertSame(['user', 'csr'], $a->getRoles(''));
     }
 
+    public function testEmptyRolesDoNotRestoreLevels(): void
+    {
+        $this->basicConfig();
+        $this->basicEnvironmentEnv();
+        $a = LegacyAuth::reset();
+        LibrenmsConfig::set('sso.static_level', 10);
+        LibrenmsConfig::set('sso.group_level_map', ['ops' => 10]);
+        LibrenmsConfig::set('sso.static_roles', []);
+        LibrenmsConfig::set('sso.group_role_map', []);
+        $_SERVER['member'] = 'ops';
+
+        foreach (['static', 'map'] as $strategy) {
+            LibrenmsConfig::set('sso.group_strategy', $strategy);
+            $this->assertSame([], $a->getRoles(''), $strategy);
+        }
+    }
+
     public function testUnknownRolesInAttributeAreIgnored(): void
     {
         $this->basicConfig();

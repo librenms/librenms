@@ -27,9 +27,15 @@ class CheckAuthLevels implements Validation, ValidationFixer
      */
     public function validate(): ValidationResult
     {
+        $unknownLevels = $this->unknownSsoLevels();
+        if ($unknownLevels !== []) {
+            return ValidationResult::warn($this->trans('warn_unknown_level'))
+                ->setList($this->trans('list'), $unknownLevels);
+        }
+
         $levels = $this->levels();
-        $database = array_filter($levels, fn (array $level): bool => ! $this->inConfigPhp($level['old']));
-        $configPhp = array_filter($levels, fn (array $level): bool => $this->inConfigPhp($level['old']));
+        $database = array_filter($levels, fn (array $level): bool => ! $this->inConfigPhp($level['old'], $level['new']));
+        $configPhp = array_filter($levels, fn (array $level): bool => $this->inConfigPhp($level['old'], $level['new']));
         $settings = array_column($levels, 'old');
         $fixes = [];
 
@@ -62,7 +68,7 @@ class CheckAuthLevels implements Validation, ValidationFixer
      */
     public function enabled(): bool
     {
-        return $this->levels() !== [] || $this->usesLevelAttribute();
+        return $this->levels() !== [] || $this->unknownSsoLevels() !== [] || $this->usesLevelAttribute();
     }
 
     /**
@@ -70,10 +76,14 @@ class CheckAuthLevels implements Validation, ValidationFixer
      */
     public function fix(): bool
     {
+        if ($this->unknownSsoLevels() !== []) {
+            return false;
+        }
+
         $levels = $this->levels();
 
         // roles in the database would hide later changes to the levels in config.php
-        if (array_any($levels, fn (array $level): bool => $this->inConfigPhp($level['old']))) {
+        if (array_any($levels, fn (array $level): bool => $this->inConfigPhp($level['old'], $level['new']))) {
             return false;
         }
 
@@ -152,22 +162,52 @@ class CheckAuthLevels implements Validation, ValidationFixer
      */
     private function ssoLevels(): array
     {
-        $strategy = LibrenmsConfig::get('sso.group_strategy');
         $levels = [];
 
-        if (in_array($strategy, ['static', 'map']) && ! LibrenmsConfig::get('sso.static_roles')) {
-            $levels = $this->level('sso.static_level', 'sso.static_roles', LibrenmsConfig::get('sso.static_level'));
-        }
-
-        if ($strategy === 'map' && ! LibrenmsConfig::get('sso.group_role_map')) {
-            foreach (LibrenmsConfig::get('sso.group_level_map') ?? [] as $group => $level) {
+        if ($this->usesSsoLevelMap()) {
+            foreach (LibrenmsConfig::get('sso.group_level_map') as $group => $level) {
                 if (is_int($level)) {
                     array_push($levels, ...$this->level('sso.group_level_map', 'sso.group_role_map', $level, (string) $group));
                 }
             }
         }
 
+        // static roles have no effect while the level map is in use
+        if (in_array(LibrenmsConfig::get('sso.group_strategy'), ['static', 'map'])
+            && (LibrenmsConfig::get('sso.static_roles') === null || $this->usesSsoLevelMap())) {
+            array_push($levels, ...$this->level('sso.static_level', 'sso.static_roles', LibrenmsConfig::get('sso.static_level')));
+        }
+
         return $levels;
+    }
+
+    private function usesSsoLevelMap(): bool
+    {
+        return LibrenmsConfig::get('sso.group_strategy') === 'map'
+            && LibrenmsConfig::get('sso.group_role_map') === null
+            && is_array(LibrenmsConfig::get('sso.group_level_map'))
+            && LibrenmsConfig::get('sso.group_level_map') !== [];
+    }
+
+    /**
+     * Only the highest level counts in the level map, so an unknown level can take away the role of another group.
+     * Roles are added together and can not do that.
+     *
+     * @return list<string>
+     */
+    private function unknownSsoLevels(): array
+    {
+        if (LibrenmsConfig::get('auth_mechanism') !== 'sso' || ! $this->usesSsoLevelMap()) {
+            return [];
+        }
+
+        $levels = ['sso.static_level' => (int) LibrenmsConfig::get('sso.static_level')];
+        foreach (LibrenmsConfig::get('sso.group_level_map') as $group => $level) {
+            $levels["sso.group_level_map: $group"] = is_int($level) ? $level : 0;
+        }
+        $unknown = array_filter($levels, fn (int $level): bool => $level > 0 && ! in_array($level, [1, 5, 10]));
+
+        return array_map(fn (string $setting, int $level): string => "$setting = $level", array_keys($unknown), $unknown);
     }
 
     /**
@@ -193,11 +233,22 @@ class CheckAuthLevels implements Validation, ValidationFixer
 
     /**
      * @param  array<Level>  $levels
-     * @return array<string, array<mixed>> setting => value with roles
+     * @return array<string, list<string>|array<string, array{roles?: list<string>, level?: int}>> setting => list of roles or group => data
      */
     private function newSettings(array $levels): array
     {
         $settings = [];
+
+        // Set both, empty settings also replace the levels.
+        // The map is first, the static level still applies if only the map was saved.
+        if ($levels !== [] && $this->usesSsoLevelMap()) {
+            foreach (['sso.group_level_map' => 'sso.group_role_map', 'sso.static_level' => 'sso.static_roles'] as $old => $new) {
+                if (! $this->inConfigPhp($old, $new)) {
+                    $settings[$new] = [];
+                }
+            }
+        }
+
         foreach ($levels as $level) {
             if ($level['group'] === null) {
                 $settings[$level['new']] = [$level['role']];
@@ -224,7 +275,7 @@ class CheckAuthLevels implements Validation, ValidationFixer
         return '$config' . implode('', array_map(fn (string $part): string => '[' . var_export($part, true) . ']', $path)) . " = ['{$level['role']}'];";
     }
 
-    private function inConfigPhp(string $setting): bool
+    private function inConfigPhp(string ...$settings): bool
     {
         if ($this->configPhp === null) {
             $config = [];
@@ -238,7 +289,7 @@ class CheckAuthLevels implements Validation, ValidationFixer
             $this->configPhp = $config;
         }
 
-        return Arr::has($this->configPhp, $setting);
+        return Arr::hasAny($this->configPhp, $settings);
     }
 
     private function trans(string $key): string
