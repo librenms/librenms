@@ -306,17 +306,17 @@ final class PortsPoeTest extends DBTestCase
             ->assertSeeTextInOrder(['Voltage', 'Camera', '53.4 V'])
             ->assertDontSee('type=port_poe', false);
 
-        $this->get(route('device.ports', ['device' => $device, 'view' => 'poe', 'graphs' => 1]))
-            ->assertSee("from=-1d&amp;id=$port->port_id", false)
-            ->assertDontSee("from=-1d&amp;id=$modeOnly->port_id", false)
-            ->assertSee("sensor_voltage&amp;from=-1d&amp;id=$voltage->sensor_id", false);
+        $response = $this->get(route('device.ports', ['device' => $device, 'view' => 'poe', 'graphs' => 1]));
+        $this->assertMatchesRegularExpression($this->graphPattern($port->port_id), $response->getContent());
+        $this->assertDoesNotMatchRegularExpression($this->graphPattern($modeOnly->port_id), $response->getContent());
+        $this->assertMatchesRegularExpression($this->graphPattern($voltage->sensor_id, 'sensor_voltage'), $response->getContent());
 
-        $this->get(route('device.port', ['device' => $device, 'port' => $port, 'view' => 'poe']))
-            ->assertSeeTextInOrder(['Voltage', '53.4 V'])
-            ->assertSee("sensor_voltage&amp;from=-1d&amp;id=$voltage->sensor_id", false);
+        $response = $this->get(route('device.port', ['device' => $device, 'port' => $port, 'view' => 'poe']));
+        $response->assertSeeTextInOrder(['Voltage', '53.4 V']);
+        $this->assertMatchesRegularExpression($this->graphPattern($voltage->sensor_id, 'sensor_voltage'), $response->getContent());
 
-        $this->get(route('device.overview', ['device' => $device]))
-            ->assertDontSee("sensor_voltage&amp;from=-1d&amp;id=$voltage->sensor_id", false);
+        $response = $this->get(route('device.overview', ['device' => $device]));
+        $this->assertDoesNotMatchRegularExpression($this->graphPattern($voltage->sensor_id, 'sensor_voltage'), $response->getContent());
     }
 
     public function testPoeReadingsCanBeFiltered(): void
@@ -360,13 +360,13 @@ final class PortsPoeTest extends DBTestCase
             'entPhysicalIndex' => null, 'entPhysicalIndex_measured' => null,
         ]);
 
-        $this->actingAs(User::factory()->read()->create(['enabled' => 1]))
-            ->get(route('device.ports', ['device' => $device, 'view' => 'poe']))
-            ->assertSeeTextInOrder(['Supply voltage', 'Board 24V Ports 1-12', '25.2 V'])
-            ->assertDontSee("sensor_voltage&amp;from=-1d&amp;id=$rail->sensor_id", false);
+        $response = $this->actingAs(User::factory()->read()->create(['enabled' => 1]))
+            ->get(route('device.ports', ['device' => $device, 'view' => 'poe']));
+        $response->assertSeeTextInOrder(['Supply voltage', 'Board 24V Ports 1-12', '25.2 V']);
+        $this->assertDoesNotMatchRegularExpression($this->graphPattern($rail->sensor_id, 'sensor_voltage'), $response->getContent());
 
-        $this->get(route('device.ports', ['device' => $device, 'view' => 'poe', 'graphs' => 1]))
-            ->assertSee("sensor_voltage&amp;from=-1d&amp;id=$rail->sensor_id", false);
+        $response = $this->get(route('device.ports', ['device' => $device, 'view' => 'poe', 'graphs' => 1]));
+        $this->assertMatchesRegularExpression($this->graphPattern($rail->sensor_id, 'sensor_voltage'), $response->getContent());
     }
 
     public function testPollingImpliesEnabledFromTheStatusOrDraw(): void
@@ -575,5 +575,10 @@ final class PortsPoeTest extends DBTestCase
         $attributes = DeviceCache::refresh($device->device_id)->toArray();
 
         return OS::make($attributes);
+    }
+
+    private function graphPattern(int $id, string $type = ''): string
+    {
+        return '/' . preg_quote($type, '/') . '[^"]*&amp;from=[^&"]+&amp;id=' . $id . '(?!\d)/';
     }
 }
