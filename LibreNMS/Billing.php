@@ -176,12 +176,32 @@ class Billing
         return round(($measurement - $last_measurement) * 8 / $period, 2);
     }
 
+    /**
+     * Octets to bill, 0 if the counter went backwards or exceeds the port speed
+     */
+    public static function calculateDelta(int|float $measurement, int|float $last_measurement, int|float $period, int|float|null $ifSpeed): int|float
+    {
+        if ($measurement < $last_measurement) {
+            return 0;
+        }
+
+        if ($ifSpeed > 0 && self::calculateBitrate($measurement, $last_measurement, $period) > $ifSpeed) {
+            return 0;
+        }
+
+        return $measurement - $last_measurement;
+    }
+
+    /**
+     * The 32-bit counter is only used if the device has no 64-bit counter, mixing them causes false traffic
+     */
     public static function getValue($device_id, $id, $inout): ?int
     {
         $device = DeviceCache::get($device_id);
-        $value = SnmpQuery::device($device)->get('IF-MIB::ifHC' . $inout . 'Octets.' . $id)->value();
+        $response = SnmpQuery::device($device)->get('IF-MIB::ifHC' . $inout . 'Octets.' . $id);
+        $value = $response->value();
 
-        if (! is_numeric($value)) {
+        if ($response->isMissingObject()) {
             $value = SnmpQuery::device($device)->get('IF-MIB::if' . $inout . 'Octets.' . $id)->value();
         }
 
