@@ -4,16 +4,16 @@ declare(strict_types=1);
 
 namespace LibreNMS\OS;
 
+use App\Data\TimeSeries\MetricCollector;
 use App\Models\Loadbalancer;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use LibreNMS\Enum\LoadBalancerStatus;
 use LibreNMS\Enum\LoadBalancerType;
-use LibreNMS\Interfaces\Data\WriteInterface;
 use LibreNMS\Interfaces\Discovery\LoadBalancerDiscovery;
 use LibreNMS\Interfaces\Polling\LoadBalancerPolling;
+use LibreNMS\Modules\Loadbalancers;
 use LibreNMS\OS\Shared\Cisco;
-use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\Util\IP;
 use LibreNMS\Util\Oid;
 use SnmpQuery;
@@ -84,21 +84,21 @@ class Acsw extends Cisco implements LoadBalancerDiscovery, LoadBalancerPolling
             ->values();
     }
 
-    public function pollLoadBalancers(Collection $loadbalancers, WriteInterface $datastore): void
+    public function pollLoadBalancers(Collection $loadbalancers, MetricCollector $metrics): void
     {
         $byType = $loadbalancers->groupBy(fn (Loadbalancer $lb): string => $lb->type->value);
 
         if ($byType->has(LoadBalancerType::VirtualServer->value)) {
-            $this->pollVirtualServers($byType->get(LoadBalancerType::VirtualServer->value), $datastore);
+            $this->pollVirtualServers($byType->get(LoadBalancerType::VirtualServer->value), $metrics);
         }
         if ($byType->has(LoadBalancerType::Pool->value)) {
-            $this->pollServerFarms($byType->get(LoadBalancerType::Pool->value), $datastore);
+            $this->pollServerFarms($byType->get(LoadBalancerType::Pool->value), $metrics);
         }
         if ($byType->has(LoadBalancerType::PoolMember->value)) {
-            $this->pollServerFarmMembers($byType->get(LoadBalancerType::PoolMember->value), $datastore);
+            $this->pollServerFarmMembers($byType->get(LoadBalancerType::PoolMember->value), $metrics);
         }
         if ($byType->has(LoadBalancerType::RealServer->value)) {
-            $this->pollRealServers($byType->get(LoadBalancerType::RealServer->value), $datastore);
+            $this->pollRealServers($byType->get(LoadBalancerType::RealServer->value), $metrics);
         }
     }
 
@@ -147,7 +147,7 @@ class Acsw extends Cisco implements LoadBalancerDiscovery, LoadBalancerPolling
             $port = isset($vip['CISCO-SLB-MIB::slbVServerPortLow']) ? (int) $vip['CISCO-SLB-MIB::slbVServerPortLow'] : 0;
             $policyMap = trim((string) ($row['CISCO-SLB-MIB::slbVServerPolicyMap'] ?? ''));
 
-            $discovered[] = $this->makeLoadbalancer([
+            $discovered[] = Loadbalancers::make([
                 'type' => LoadBalancerType::VirtualServer,
                 'lb_index' => (string) $index,
                 'name' => $name,
@@ -191,7 +191,7 @@ class Acsw extends Cisco implements LoadBalancerDiscovery, LoadBalancerPolling
                 'description' => $description !== '' ? $description : null,
             ], fn (mixed $v): bool => $v !== null);
 
-            $discovered[] = $this->makeLoadbalancer([
+            $discovered[] = Loadbalancers::make([
                 'type' => LoadBalancerType::Pool,
                 'lb_index' => (string) $index,
                 'name' => $name,
@@ -239,7 +239,7 @@ class Acsw extends Cisco implements LoadBalancerDiscovery, LoadBalancerPolling
                 'description' => $description !== '' ? $description : null,
             ], fn (mixed $v): bool => $v !== null);
 
-            $discovered[] = $this->makeLoadbalancer([
+            $discovered[] = Loadbalancers::make([
                 'type' => LoadBalancerType::RealServer,
                 'lb_index' => (string) $index,
                 'name' => $name,
@@ -284,7 +284,7 @@ class Acsw extends Cisco implements LoadBalancerDiscovery, LoadBalancerPolling
                 'description' => $description !== '' ? $description : null,
             ], fn (mixed $v): bool => $v !== null);
 
-            $discovered[] = $this->makeLoadbalancer([
+            $discovered[] = Loadbalancers::make([
                 'type' => LoadBalancerType::PoolMember,
                 'lb_index' => (string) $index,
                 'name' => $parsed['rserver'],
@@ -304,8 +304,9 @@ class Acsw extends Cisco implements LoadBalancerDiscovery, LoadBalancerPolling
 
     /**
      * @param  Collection<int, Loadbalancer>  $items
+     * @param  MetricCollector<Loadbalancer>  $metrics
      */
-    private function pollVirtualServers(Collection $items, WriteInterface $datastore): void
+    private function pollVirtualServers(Collection $items, MetricCollector $metrics): void
     {
         $rows = SnmpQuery::numericIndex()->walk([
             'CISCO-SLB-MIB::slbVServerState',
@@ -319,27 +320,18 @@ class Acsw extends Cisco implements LoadBalancerDiscovery, LoadBalancerPolling
             'CISCO-SLB-MIB::slbVServerByteCounts',
         ])->throwIfConnectionError()->valuesByIndex();
 
-        $rrdDef = RrdDefinition::make()
-            ->addDataset('pktsin', 'COUNTER', 0)
-            ->addDataset('pktsout', 'COUNTER', 0)
-            ->addDataset('bytesin', 'COUNTER', 0)
-            ->addDataset('bytesout', 'COUNTER', 0)
-            ->addDataset('totconns', 'COUNTER', 0)
-            ->addDataset('curconns', 'GAUGE', 0)
-            ->addDataset('dropped', 'COUNTER', 0);
-
         foreach ($items as $item) {
             $row = $rows[$item->lb_index] ?? null;
             if ($row === null) {
                 continue;
             }
 
-            $this->applyStatus($item, $this->virtualServerStatus(
+            Loadbalancers::applyStatus($item, $this->virtualServerStatus(
                 $row['CISCO-SLB-MIB::slbVServerState'] ?? null,
                 $row['CISCO-SLB-MIB::slbVServerStateChangeDescr'] ?? null,
             ));
 
-            $this->writeMetric($datastore, $item, $rrdDef, [
+            $metrics->record($item, 'loadbalancer', [
                 'pktsin' => $row['CISCO-SLB-MIB::slbVServerClientPacketCounts'] ?? null,
                 'pktsout' => $row['CISCO-SLB-MIB::slbVServerPacketCounts'] ?? null,
                 'bytesin' => $row['CISCO-SLB-MIB::slbVServerClientByteCounts'] ?? null,
@@ -353,8 +345,9 @@ class Acsw extends Cisco implements LoadBalancerDiscovery, LoadBalancerPolling
 
     /**
      * @param  Collection<int, Loadbalancer>  $items
+     * @param  MetricCollector<Loadbalancer>  $metrics
      */
-    private function pollServerFarms(Collection $items, WriteInterface $datastore): void
+    private function pollServerFarms(Collection $items, MetricCollector $metrics): void
     {
         $rows = SnmpQuery::numericIndex()->walk([
             'CISCO-SLB-EXT-MIB::cslbxServerFarmState',
@@ -363,22 +356,17 @@ class Acsw extends Cisco implements LoadBalancerDiscovery, LoadBalancerPolling
             'CISCO-SLB-EXT-MIB::cslbxServerFarmFailedConns',
         ])->throwIfConnectionError()->valuesByIndex();
 
-        $rrdDef = RrdDefinition::make()
-            ->addDataset('totconns', 'COUNTER', 0)
-            ->addDataset('curconns', 'GAUGE', 0)
-            ->addDataset('failed', 'COUNTER', 0);
-
         foreach ($items as $item) {
             $row = $rows[$item->lb_index] ?? null;
             if ($row === null) {
                 continue;
             }
 
-            $this->applyStatus($item, $this->serverFarmStatus(
+            Loadbalancers::applyStatus($item, $this->serverFarmStatus(
                 $row['CISCO-SLB-EXT-MIB::cslbxServerFarmState'] ?? null,
             ));
 
-            $this->writeMetric($datastore, $item, $rrdDef, [
+            $metrics->record($item, 'loadbalancer', [
                 'totconns' => $row['CISCO-SLB-EXT-MIB::cslbxServerFarmTotalConns'] ?? null,
                 'curconns' => $row['CISCO-SLB-EXT-MIB::cslbxServerFarmCurrConns'] ?? null,
                 'failed' => $row['CISCO-SLB-EXT-MIB::cslbxServerFarmFailedConns'] ?? null,
@@ -388,8 +376,9 @@ class Acsw extends Cisco implements LoadBalancerDiscovery, LoadBalancerPolling
 
     /**
      * @param  Collection<int, Loadbalancer>  $items
+     * @param  MetricCollector<Loadbalancer>  $metrics
      */
-    private function pollServerFarmMembers(Collection $items, WriteInterface $datastore): void
+    private function pollServerFarmMembers(Collection $items, MetricCollector $metrics): void
     {
         $rows = SnmpQuery::numericIndex()->walk([
             'CISCO-ENHANCED-SLB-MIB::cesServerFarmRserverAdminStatus',
@@ -401,25 +390,19 @@ class Acsw extends Cisco implements LoadBalancerDiscovery, LoadBalancerPolling
             'CISCO-ENHANCED-SLB-MIB::cesServerFarmRserverDroppedConns',
         ])->throwIfConnectionError()->valuesByIndex();
 
-        $rrdDef = RrdDefinition::make()
-            ->addDataset('totconns', 'COUNTER', 0)
-            ->addDataset('curconns', 'GAUGE', 0)
-            ->addDataset('failed', 'COUNTER', 0)
-            ->addDataset('dropped', 'COUNTER', 0);
-
         foreach ($items as $item) {
             $row = $rows[$item->lb_index] ?? null;
             if ($row === null) {
                 continue;
             }
 
-            $this->applyStatus($item, $this->realServerStatus(
+            Loadbalancers::applyStatus($item, $this->realServerStatus(
                 $row['CISCO-ENHANCED-SLB-MIB::cesServerFarmRserverOperStatus'] ?? null,
                 $row['CISCO-ENHANCED-SLB-MIB::cesServerFarmRserverAdminStatus'] ?? null,
                 $row['CISCO-ENHANCED-SLB-MIB::cesServerFarmRserverStateDescr'] ?? null,
             ));
 
-            $this->writeMetric($datastore, $item, $rrdDef, [
+            $metrics->record($item, 'loadbalancer', [
                 'totconns' => $row['CISCO-ENHANCED-SLB-MIB::cesServerFarmRserverTotalConns'] ?? null,
                 'curconns' => $row['CISCO-ENHANCED-SLB-MIB::cesServerFarmRserverCurrentConns'] ?? null,
                 'failed' => $row['CISCO-ENHANCED-SLB-MIB::cesServerFarmRserverFailedConns'] ?? null,
@@ -430,8 +413,9 @@ class Acsw extends Cisco implements LoadBalancerDiscovery, LoadBalancerPolling
 
     /**
      * @param  Collection<int, Loadbalancer>  $items
+     * @param  MetricCollector<Loadbalancer>  $metrics
      */
-    private function pollRealServers(Collection $items, WriteInterface $datastore): void
+    private function pollRealServers(Collection $items, MetricCollector $metrics): void
     {
         $rows = SnmpQuery::numericIndex()->walk([
             'CISCO-ENHANCED-SLB-MIB::cesRserverAdminStatus',
@@ -442,70 +426,24 @@ class Acsw extends Cisco implements LoadBalancerDiscovery, LoadBalancerPolling
             'CISCO-ENHANCED-SLB-MIB::cesRserverFailedConns',
         ])->throwIfConnectionError()->valuesByIndex();
 
-        $rrdDef = RrdDefinition::make()
-            ->addDataset('totconns', 'COUNTER', 0)
-            ->addDataset('curconns', 'GAUGE', 0)
-            ->addDataset('failed', 'COUNTER', 0);
-
         foreach ($items as $item) {
             $row = $rows[$item->lb_index] ?? null;
             if ($row === null) {
                 continue;
             }
 
-            $this->applyStatus($item, $this->realServerStatus(
+            Loadbalancers::applyStatus($item, $this->realServerStatus(
                 $row['CISCO-ENHANCED-SLB-MIB::cesRserverOperStatus'] ?? null,
                 $row['CISCO-ENHANCED-SLB-MIB::cesRserverAdminStatus'] ?? null,
                 $row['CISCO-ENHANCED-SLB-MIB::cesRserverStatechangeDescr'] ?? null,
             ));
 
-            $this->writeMetric($datastore, $item, $rrdDef, [
+            $metrics->record($item, 'loadbalancer', [
                 'totconns' => $row['CISCO-ENHANCED-SLB-MIB::cesRserverTotalConns'] ?? null,
                 'curconns' => $row['CISCO-ENHANCED-SLB-MIB::cesRserverCurrConns'] ?? null,
                 'failed' => $row['CISCO-ENHANCED-SLB-MIB::cesRserverFailedConns'] ?? null,
             ]);
         }
-    }
-
-    /**
-     * @param  array<string, scalar|null>  $fields
-     */
-    private function writeMetric(
-        WriteInterface $datastore,
-        Loadbalancer $item,
-        RrdDefinition $rrdDef,
-        array $fields,
-    ): void {
-        $metric = $item->metricIdentity('loadbalancer');
-        $datastore->write($metric->measurement, $fields, $metric->tags, [
-            'metric' => $metric,
-            'rrd_def' => $rrdDef,
-        ]);
-    }
-
-    /**
-     * @param  array<string, mixed>  $attributes
-     * @param  array{LoadBalancerStatus, string|null}|null  $statusResult
-     */
-    private function makeLoadbalancer(array $attributes, ?array $statusResult): Loadbalancer
-    {
-        if ($statusResult !== null) {
-            [$attributes['status'], $attributes['status_message']] = $statusResult;
-        }
-
-        return new Loadbalancer($attributes);
-    }
-
-    /**
-     * @param  array{LoadBalancerStatus, string|null}|null  $statusResult
-     */
-    private function applyStatus(Loadbalancer $item, ?array $statusResult): void
-    {
-        if ($statusResult === null) {
-            return;
-        }
-
-        [$item->status, $item->status_message] = $statusResult;
     }
 
     /**

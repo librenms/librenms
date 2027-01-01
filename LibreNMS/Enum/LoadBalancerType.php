@@ -45,4 +45,28 @@ enum LoadBalancerType: string
             self::Certificate => __('Certificates'),
         };
     }
+
+    public function slug(): string
+    {
+        return match ($this) {
+            self::VirtualServer => 'virtual-servers',
+            self::VirtualService => 'virtual-services',
+            self::Pool => 'pools',
+            self::PoolMember => 'pool-members',
+            self::RealServer => 'real-servers',
+            self::BandwidthController => 'bandwidth-controllers',
+            self::WideIp => 'wide-ips',
+            self::GslbPool => 'gslb-pools',
+            self::Certificate => 'certificates',
+        };
+    }
+
+    public static function tryFromSlug(?string $slug): ?self
+    {
+        if ($slug === null) {
+            return null;
+        }
+
+        return array_find(self::cases(), fn (self $type): bool => $type->slug() === $slug);
+    }
 }

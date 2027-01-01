@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace LibreNMS\Modules;
 
+use App\Data\TimeSeries\MetricCollector;
 use App\Models\Device;
 use App\Models\Eventlog;
 use App\Models\Loadbalancer;
@@ -18,12 +19,22 @@ use LibreNMS\Interfaces\Discovery\LoadBalancerDiscovery;
 use LibreNMS\Interfaces\Module;
 use LibreNMS\Interfaces\Polling\LoadBalancerPolling;
 use LibreNMS\OS;
+use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\Traits\RequiresPollingMethod;
 
 class Loadbalancers implements Module
 {
     use RequiresPollingMethod;
     use SyncsModels;
+
+    private const array GAUGE_DATASETS = [
+        'curconns',
+        'peakconns',
+        'responsetime',
+        'minup',
+        'currup',
+        'l7currreqs',
+    ];
 
     /**
      * @return string[]
@@ -99,10 +110,25 @@ class Loadbalancers implements Module
             return;
         }
 
+        /** @var MetricCollector<Loadbalancer> $metrics */
+        $metrics = new MetricCollector(['loadbalancer', 'loadbalancer_l7']);
+
         try {
-            $os->pollLoadBalancers($items, $datastore);
+            $os->pollLoadBalancers($items, $metrics);
         } catch (SnmpConnectionException $snmpConnectionException) {
             Log::warning('Device stopped answering during load balancer polling: ' . $snmpConnectionException->getMessage());
+        }
+
+        foreach ($metrics->entries() as $entry) {
+            $rrdDef = RrdDefinition::make();
+            foreach (array_keys($entry->fields) as $name) {
+                $rrdDef->addDataset($name, in_array($name, self::GAUGE_DATASETS, true) ? 'GAUGE' : 'COUNTER', 0);
+            }
+
+            $datastore->write($entry->identity->measurement, $entry->fields, $entry->identity->tags, [
+                'metric' => $entry->identity,
+                'rrd_def' => $rrdDef,
+            ]);
         }
 
         foreach ($items as $item) {
@@ -116,6 +142,35 @@ class Loadbalancers implements Module
 
             $item->save();
         }
+    }
+
+    /**
+     * Build a Loadbalancer model, optionally applying a [status, status_message] tuple.
+     *
+     * @param  array<string, mixed>  $attributes
+     * @param  array{LoadBalancerStatus, string|null}|null  $status
+     */
+    public static function make(array $attributes, ?array $status = null): Loadbalancer
+    {
+        if ($status !== null) {
+            [$attributes['status'], $attributes['status_message']] = $status;
+        }
+
+        return new Loadbalancer($attributes);
+    }
+
+    /**
+     * Apply a [status, status_message] tuple to a Loadbalancer model when present.
+     *
+     * @param  array{LoadBalancerStatus, string|null}|null  $status
+     */
+    public static function applyStatus(Loadbalancer $item, ?array $status): void
+    {
+        if ($status === null) {
+            return;
+        }
+
+        [$item->status, $item->status_message] = $status;
     }
 
     private function logStatusChange(Loadbalancer $item): void

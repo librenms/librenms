@@ -172,6 +172,7 @@ final class LoadbalancersTest extends DBTestCase
         $this->assertSame(LoadBalancerStatus::Error, $vs->fresh()->status);
         $this->assertSame('Pool offline', $vs->fresh()->status_message);
         $this->assertSame(LoadBalancerStatus::Ok, $member->fresh()->status);
+        $this->assertCount(1, $writes);
         $this->assertSame(1, Eventlog::where('device_id', $device->device_id)->where('type', 'loadbalancer')->count());
     }
 
@@ -817,10 +818,16 @@ final class LoadbalancersTest extends DBTestCase
     {
         $store = Mockery::mock(DatastoreContract::class);
         $store->shouldReceive('write')->andReturnUsing(function (string $measurement, array $fields, array $tags, array $meta) use (&$writes): void {
+            $args = $meta['rrd_def']->getArguments();
             $this->assertSame(
                 array_keys($fields),
-                array_map(fn (string $ds): string => explode(':', $ds)[1], $meta['rrd_def']->getArguments()),
+                array_map(fn (string $ds): string => explode(':', $ds)[1], $args),
             );
+            foreach ($args as $ds) {
+                [, $name, $dsType] = explode(':', $ds);
+                $expectedType = in_array($name, ['curconns', 'peakconns', 'responsetime', 'minup', 'currup', 'l7currreqs'], true) ? 'GAUGE' : 'COUNTER';
+                $this->assertSame($expectedType, $dsType, "Unexpected RRD type for dataset $name");
+            }
             $writes[] = [
                 'measurement' => $measurement,
                 'fields' => $fields,
