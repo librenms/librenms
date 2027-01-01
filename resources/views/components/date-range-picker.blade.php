@@ -75,7 +75,7 @@
                     class="tw:px-4 tw:py-1.5 tw:font-medium tw:text-gray-500 tw:dark:text-gray-400 tw:border tw:border-gray-200 tw:dark:border-gray-600 tw:rounded tw:hover:bg-gray-50 tw:dark:hover:bg-gray-800 tw:hover:text-gray-700 tw:dark:hover:text-gray-300 tw:transition-colors tw:duration-150">
                 {{ __('Clear') }}
             </button>
-            <button type="button" x-on:click="applyRange"
+            <button type="button" x-on:click="relativeStartSeconds !== null && ! startDate && ! endDate ? (closeDropdown(), emitChange()) : applyRange()"
                     class="tw:px-4 tw:py-1.5 tw:font-medium tw:text-white tw:bg-blue-500 tw:dark:bg-blue-600 tw:rounded tw:shadow-sm tw:hover:bg-blue-600 tw:dark:hover:bg-blue-700 tw:active:scale-95 tw:transition-all tw:duration-150">
                 {{ __('Apply') }}
             </button>

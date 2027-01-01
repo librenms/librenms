@@ -47,27 +47,35 @@
         from = Math.floor(new Date().setHours(0, 0, 0, 0) / 1000); // the session may not have the timezone of the browser yet
 @endif
         let perPage = @js($perPage);
-        let lastSave = $.when();
-        // one at a time, so the last choice is the one that stays
+        const lastSaves = {};
+        // one at a time for each preference, so the last choice is the one that stays
         const savePreference = function (pref, value) {
             const save = () => $.ajax({url: @js(route('preferences.store')), type: 'POST', data: {pref: pref, value: value}});
 
-            return lastSave = lastSave.then(save, save);
+            return lastSaves[pref] = $.when(lastSaves[pref]).then(save, save);
         };
         // a slow save must not keep the page from opening
-        const saveThenOpen = (pref, value, open) => Promise.race([
-            savePreference(pref, value),
-            new Promise((resolve) => setTimeout(resolve, 5000)),
-        ]).then(open, open);
+        const saveThenOpen = function (pref, value, open) {
+            savePreference(pref, value);
+            Promise.race([
+                Promise.allSettled(Object.values(lastSaves)),
+                new Promise((resolve) => setTimeout(resolve, 5000)),
+            ]).then(open);
+        };
 
         $("#syslog").on('initialize.rs.jquery.bootgrid', function () {
             $(this).data('.rs.jquery.bootgrid').rowCount = perPage;
         }).on('load.rs.jquery.bootgrid', function () {
             const selected = $(this).bootgrid('getRowCount');
+            if (selected === perPage) {
+                return;
+            }
+
+            perPage = selected;
             // all can be too much to load on every visit
-            if (selected !== perPage && selected !== -1) {
-                perPage = selected;
-                savePreference('syslog_per_page', perPage);
+            if (perPage !== -1) {
+                savePreference('syslog_per_page', perPage)
+                    .fail((xhr) => toastr.error(xhr.responseJSON?.message ?? @js(__('Request failed'))));
             }
         });
 

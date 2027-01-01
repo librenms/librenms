@@ -69,6 +69,81 @@ final class SyslogPageTest extends DuskTestCase
         });
     }
 
+    public function testFailedPageSizeSaveShowsAnErrorAndCanBeRetried(): void
+    {
+        $user = $this->browserUser('admin');
+
+        $this->browse(function (Browser $browser) use ($user): void {
+            $browser->driver->manage()->deleteAllCookies();
+            $browser->loginAs($user)
+                ->visitRoute('syslog')
+                ->waitFor('#syslog tbody .no-results');
+
+            $browser->script(<<<'JS'
+                let failed = false;
+                $.ajaxPrefilter((options, original, xhr) => {
+                    if (! failed && original.data?.pref === 'syslog_per_page') {
+                        failed = true;
+                        xhr.abort();
+                    }
+                });
+                document.querySelector('.syslog-actionbar [data-action="500"]').click();
+                JS);
+            $browser->waitFor('.toast-error')->assertSeeIn('.toast-error', 'Request failed');
+
+            foreach ([-1, 500] as $perPage) {
+                $browser->script("document.querySelector('.syslog-actionbar [data-action=\"$perPage\"]').click()");
+                $browser->waitUntil("$('#syslog').bootgrid('getRowCount') === $perPage");
+            }
+            $browser->waitUsing(5, 100, fn (): bool => UserPref::getPref($user->fresh(), 'syslog_per_page') === 500);
+        });
+    }
+
+    public function testDateRangeIsSavedWhileAPageSizeSaveIsStuck(): void
+    {
+        $user = $this->browserUser('admin');
+
+        $this->browse(function (Browser $browser) use ($user): void {
+            $browser->driver->manage()->deleteAllCookies();
+            $browser->loginAs($user)
+                ->visitRoute('syslog')
+                ->waitFor('#syslog tbody .no-results');
+
+            $browser->script(<<<'JS'
+                const request = Object.getPrototypeOf(new XMLHttpRequest()); // pace.js replaces XMLHttpRequest itself
+                const send = request.send;
+                request.send = function (body) {
+                    if (! String(body).includes('pref=syslog_per_page')) {
+                        send.call(this, body);
+                    }
+                };
+                document.querySelector('.syslog-actionbar [data-action="100"]').click();
+                document.querySelector('.syslog-range [x-data]').dateRangePicker.set('24h', 'now');
+                JS);
+            $browser->waitUntil("location.search.includes('from=-1d')", 10);
+
+            $this->assertSame('-1d', UserPref::getPref($user->fresh(), 'syslog_from'));
+        });
+    }
+
+    public function testApplyWithoutEditsKeepsTheSavedPreset(): void
+    {
+        $user = $this->browserUser('admin');
+        UserPref::setPref($user, 'syslog_from', '-1d');
+
+        $this->browse(function (Browser $browser) use ($user): void {
+            $browser->driver->manage()->deleteAllCookies();
+            $browser->loginAs($user)
+                ->visitRoute('syslog')
+                ->waitFor('#syslog tbody .no-results')
+                ->script("[...document.querySelectorAll('.syslog-range button')].find((button) => button.textContent.trim() === 'Apply').click()");
+            $browser->waitUntil("location.search.includes('from=')")
+                ->assertQueryStringHas('from', '-1d');
+
+            $this->assertSame('-1d', UserPref::getPref($user->fresh(), 'syslog_from'));
+        });
+    }
+
     private function assertTodayStartsAtMidnightIn(string $timezone, User $user): void
     {
         UserPref::setPref($user, 'syslog_from', 'today');
