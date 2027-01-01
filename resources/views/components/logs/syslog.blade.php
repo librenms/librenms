@@ -50,10 +50,15 @@
         let lastSave = $.when();
         // one at a time, so the last choice is the one that stays
         const savePreference = function (pref, value) {
-            const save = () => $.ajax({url: @js(route('preferences.store')), type: 'POST', timeout: 5000, data: {pref: pref, value: value}});
+            const save = () => $.ajax({url: @js(route('preferences.store')), type: 'POST', data: {pref: pref, value: value}});
 
             return lastSave = lastSave.then(save, save);
         };
+        // a slow save must not keep the page from opening
+        const saveThenOpen = (pref, value, open) => Promise.race([
+            savePreference(pref, value),
+            new Promise((resolve) => setTimeout(resolve, 5000)),
+        ]).then(open, open);
 
         $("#syslog").on('initialize.rs.jquery.bootgrid', function () {
             $(this).data('.rs.jquery.bootgrid').rowCount = perPage;
@@ -101,7 +106,7 @@
             url.searchParams.set('from', 'today');
             url.searchParams.delete('to');
             const open = () => window.location.href = url.toString();
-            @js($rememberRange) ? savePreference('syslog_from', 'today').always(open) : open();
+            @js($rememberRange) ? saveThenOpen('syslog_from', 'today', open) : open();
         });
 @if($rememberRange)
 
@@ -126,7 +131,7 @@
 
             // only the preset buttons are remembered, clear forgets them
             const enteredByHand = !relativeStartSeconds && (from || to);
-            enteredByHand ? open() : savePreference('syslog_from', from || 'default').always(open);
+            enteredByHand ? open() : saveThenOpen('syslog_from', from || 'default', open);
         }));
 @endif
     })();
