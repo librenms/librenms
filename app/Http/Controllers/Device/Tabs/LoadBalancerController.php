@@ -440,7 +440,7 @@ class LoadBalancerController extends Controller implements DeviceTab
         foreach ($columns as $key => $title) {
             $fields[$key] = [$title, fn (LoadBalancerItem $item) => $item->columns[$key] ?? null];
         }
-        $fields['status'] = [__('Status'), fn (LoadBalancerItem $item) => $item->severity->value];
+        $fields['status'] = [__('Status'), fn (LoadBalancerItem $item): int => $item->severity->value];
 
         $sort = $sorting && isset($fields[$sorting['sort']]) ? $sorting['sort'] : null;
         if ($sort) {

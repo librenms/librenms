@@ -578,7 +578,7 @@ class OS implements
 
         return $this->getDevice()->sensors()->with('translations')
             ->where('poller_type', 'snmp')
-            ->whereIn('sensor_class', array_map(fn (SensorType $type) => $type->value, $types))
+            ->whereIn('sensor_class', array_map(fn (SensorType $type): string => $type->value, $types))
             ->where(fn ($query) => $query->whereIn('sensor_source', [$source, 'legacy'])->orWhereNull('sensor_source'))
             ->get()->toBase();
     }

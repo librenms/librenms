@@ -94,7 +94,7 @@ class Sensors implements Module, RemovesMethodData, SupportsSubmodules
         $device = $os->getDevice();
         $collector = new SensorCollector($device);
         $types = $this->types ?? SensorType::cases();
-        $classes = array_map(fn (SensorType $type) => $type->value, $types);
+        $classes = array_map(fn (SensorType $type): string => $type->value, $types);
 
         foreach ($this->pollingMethods($device) as $method) {
             $source = $os->dataSource($method, SensorsDiscovery::class);
@@ -231,7 +231,7 @@ class Sensors implements Module, RemovesMethodData, SupportsSubmodules
     private function methodSensors(Device $device): HasMany
     {
         return $device->sensors()->whereIn('poller_type', array_map(self::pollerType(...), $this->pollingMethods($device)))
-            ->when($this->types !== null, fn ($query) => $query->whereIn('sensor_class', array_map(fn (SensorType $type) => $type->value, $this->types)));
+            ->when($this->types !== null, fn ($query) => $query->whereIn('sensor_class', array_map(fn (SensorType $type): string => $type->value, $this->types)));
     }
 
     /**
