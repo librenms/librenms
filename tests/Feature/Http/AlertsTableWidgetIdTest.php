@@ -87,6 +87,52 @@ final class AlertsTableWidgetIdTest extends TestCase
         }
     }
 
+    public function testGroupedRowShowsClearedTimeOnlyWhenAllFaultsCleared(): void
+    {
+        $fault = $this->makeFault();
+        $fault->update(['info' => ['condition_cleared_at' => '2026-12-13T10:00:00+00:00']]);
+        $sibling = AlertFault::create([
+            'rule_id' => $fault->rule_id,
+            'device_id' => $fault->device_id,
+            'entity_key' => 'sibling',
+            'state' => AlertState::ACTIVE,
+            'open' => 1,
+        ]);
+        $admin = $this->admin();
+        $ruleCell = fn (): string => $this->actingAs($admin)
+            ->postJson(route('table.alerts'))
+            ->assertOk()
+            ->json('rows.0.rule');
+
+        $this->assertStringNotContainsString('Condition cleared', $ruleCell());
+
+        $sibling->update(['info' => ['condition_cleared_at' => '2026-12-13T11:00:00+00:00']]);
+        $this->assertStringContainsString('Condition cleared', $ruleCell());
+
+        // The clock goes back in between, so the later time has the lower local hour.
+        $fault->update(['info' => ['condition_cleared_at' => '2026-11-01T01:50:00-04:00']]);
+        $sibling->update(['info' => ['condition_cleared_at' => '2026-11-01T01:10:00-05:00']]);
+        $this->assertStringContainsString('Condition cleared 2026-11-01 01:10:00', $ruleCell());
+    }
+
+    public function testRecoveredRowDoesNotShowClearedTime(): void
+    {
+        $fault = $this->makeFault();
+        $fault->rule->update(['notify_per_entity' => true]);
+        $fault->update([
+            'state' => AlertState::RECOVERED,
+            'info' => ['condition_cleared_at' => '2026-12-13T10:00:00+00:00'],
+        ]);
+
+        $rows = $this->actingAs($this->admin())
+            ->postJson(route('table.alerts'), ['state' => AlertState::RECOVERED])
+            ->assertOk()
+            ->json('rows');
+
+        $this->assertCount(1, $rows);
+        $this->assertStringNotContainsString('Condition cleared', $rows[0]['rule']);
+    }
+
     private function makeFault(): AlertFault
     {
         $device = Device::factory()->create();

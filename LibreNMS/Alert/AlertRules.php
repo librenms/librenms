@@ -103,6 +103,7 @@ readonly class AlertRules
         Log::info('Rule %p#' . $rule->id . ' (' . $rule->name . '):%n ', ['color' => true]);
 
         $invert = (bool) ($rule->extra['invert'] ?? false);
+        $sticky = (bool) ($rule->extra['sticky'] ?? false);
 
         $sql = $rule->query ?: QueryBuilderParser::fromJson($rule->builder)->toSql();
 
@@ -173,6 +174,9 @@ readonly class AlertRules
                     $fault->entity_type = $info['type'];
                     $fault->entity_id = $info['id'];
                 }
+                if (isset($fault->info['condition_cleared_at'])) {
+                    $this->storeConditionClearedAt($fault, null);
+                }
                 if ((int) $fault->state === AlertState::RECOVERED) {
                     // Still open waiting for a recovery notification, but the entity is faulting again.
                     $this->recordFaultTransition($fault, AlertState::ACTIVE, $now);
@@ -202,6 +206,10 @@ readonly class AlertRules
             if ((int) $fault->state === AlertState::RECOVERED) {
                 continue;
             }
+            if ($sticky && (int) $fault->state !== AlertState::ACKNOWLEDGED) {
+                $this->latchFault($rule, $fault, $now);
+                continue;
+            }
             $this->recordFaultTransition($fault, AlertState::RECOVERED, $now);
             $removed++;
             Log::info(PHP_EOL . 'Status: %gOK%n', ['color' => true]);
@@ -210,7 +218,7 @@ readonly class AlertRules
         // Independent acknowledgements survive changes to other entities. Keep grouped
         // until-change behaviour when either side of the change exceeds max_entities.
         $perEntity = AlertUtil::shouldNotifyPerEntity($rule, $previousEntityCount)
-            && AlertUtil::shouldNotifyPerEntity($rule, count($faulting));
+            && AlertUtil::shouldNotifyPerEntity($rule, $previousEntityCount + $added - $removed);
         if (($added > 0 || $removed > 0) && ! $perEntity) {
             $acked = AlertFault::query()
                 ->where('rule_id', $rule->id)
@@ -263,6 +271,42 @@ readonly class AlertRules
             'time_logged' => $now,
             'details' => $details,
         ]);
+    }
+
+    /** Keep the fault active and record when its condition first cleared. */
+    private function latchFault(AlertRule $rule, AlertFault $fault, Carbon $now): void
+    {
+        if (! isset($fault->info['condition_cleared_at']) && $this->storeConditionClearedAt($fault, $now)) {
+            Eventlog::log("Alert rule $rule->name: condition cleared, alert stays active until acknowledged", $this->device, 'alert', Severity::Info, $fault->id);
+        }
+
+        Log::info(PHP_EOL . 'Status: %yLATCHED%n', ['color' => true]);
+    }
+
+    /**
+     * Save the fault with a new cleared time, or without one when null. The info is read again
+     * under a row lock, so an acknowledgement saved during this rule run keeps its until_clear,
+     * and the first cleared time wins when rule runs overlap.
+     *
+     * @return bool true if a cleared time was added
+     */
+    private function storeConditionClearedAt(AlertFault $fault, ?Carbon $clearedAt): bool
+    {
+        return DB::transaction(function () use ($fault, $clearedAt): bool {
+            $current = AlertFault::query()->lockForUpdate()->find($fault->id);
+            $info = is_array($current?->info) ? $current->info : [];
+            $added = $clearedAt instanceof Carbon && ! isset($info['condition_cleared_at']);
+            if ($added) {
+                $info['condition_cleared_at'] = $clearedAt->toAtomString();
+            } elseif (! $clearedAt instanceof Carbon) {
+                unset($info['condition_cleared_at']);
+            }
+
+            $fault->info = $info;
+            $fault->save();
+
+            return $added;
+        });
     }
 
     /**

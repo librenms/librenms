@@ -332,6 +332,7 @@ Input (JSON):
 - name: the name of the rule. This field is mandatory.
 - notes: your own notes about this rule
 - proc: Optional. URL of a procedure/runbook for this rule, shown as a link on the alerts page and passed to transports. Must be `http://` or `https://` to be rendered, max 80 characters.
+- sticky: Optional boolean. When `true`, an alert stays active after its condition clears, until someone acknowledges it.
 
 Example:
 
@@ -384,6 +385,7 @@ Input (JSON):
 - name: the name of the rule. This field is mandatory.
 - notes: your own notes about this rule
 - proc: Optional. URL of a procedure/runbook for this rule, shown as a link on the alerts page and passed to transports. Must be `http://` or `https://` to be rendered, max 80 characters.
+- sticky: Optional boolean. When `true`, an alert stays active after its condition clears, until someone acknowledges it. If you leave it out, the rule keeps its current value.
 
 Example:
 

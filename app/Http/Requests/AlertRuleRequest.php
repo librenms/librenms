@@ -81,6 +81,7 @@ class AlertRuleRequest extends FormRequest
             'recovery' => ['sometimes', 'boolean'],
             'mute' => ['sometimes', 'boolean'],
             'acknowledgement' => ['sometimes', 'boolean'],
+            'sticky' => ['sometimes', 'boolean'],
             'invert_map' => ['sometimes', 'boolean'],
             'notify_per_entity' => ['sometimes', 'boolean'],
             'max_entities' => ['sometimes', 'nullable', 'integer', 'min:1'],
@@ -106,7 +107,7 @@ class AlertRuleRequest extends FormRequest
         ]);
 
         // Convert checkbox values ('on' string) to boolean
-        $this->merge(collect(['invert', 'recovery', 'mute', 'acknowledgement', 'invert_map', 'notify_per_entity', 'override_query'])
+        $this->merge(collect(['invert', 'recovery', 'mute', 'acknowledgement', 'sticky', 'invert_map', 'notify_per_entity', 'override_query'])
             ->mapWithKeys(fn ($field): array => [$field => match ($this->input($field)) {
                 'on', '1', 1, true => true,
                 default => false
@@ -152,7 +153,7 @@ class AlertRuleRequest extends FormRequest
         return $this->safe(['severity', 'name', 'proc', 'notes', 'invert_map', 'notify_per_entity', 'max_entities', 'alert_operation_id']) + [
             'builder' => $this->builder,
             'query' => $this->ruleQuery,
-            'extra' => $this->templateExtra + $this->safe(['invert', 'acknowledgement', 'recovery', 'mute']) + [
+            'extra' => $this->templateExtra + $this->safe(['invert', 'acknowledgement', 'recovery', 'mute', 'sticky']) + [
                 'options' => ['override_query' => $this->boolean('override_query')],
             ],
             'alert_operation_id' => null,

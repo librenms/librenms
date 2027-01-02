@@ -115,6 +115,7 @@
                                 'mute' => [__('Mute alerts'), $extra['mute'] ?? false, __('Suppress all notifications for this rule. Alerts still appear in the Web UI.')],
                                 'recovery' => [__('Recovery alerts'), $extra['recovery'] ?? LibrenmsConfig::get('alert_rule.recovery_alerts'), __('Issue recovery alerts.')],
                                 'acknowledgement' => [__('Acknowledgement alerts'), $extra['acknowledgement'] ?? LibrenmsConfig::get('alert_rule.acknowledgement_alerts'), __('Issue acknowledgement alerts.')],
+                                'sticky' => [__('Sticky alerts'), $extra['sticky'] ?? false, __('Keep an alert active after its condition clears, until it is acknowledged.')],
                                 'notify_per_entity' => [__('Notify per matching entity'), $draft['notify_per_entity'] ?? false, __('Send a separate notification per matching entity instead of one grouped notification.')],
                             ];
                         @endphp

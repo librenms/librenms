@@ -1818,6 +1818,9 @@ function add_edit_rule(Request $request): JsonResponse
     if (array_key_exists('acknowledgement', $data)) {
         $extra['acknowledgement'] = filter_var($data['acknowledgement'], FILTER_VALIDATE_BOOLEAN);
     }
+    if (array_key_exists('sticky', $data)) {
+        $extra['sticky'] = filter_var($data['sticky'], FILTER_VALIDATE_BOOLEAN);
+    }
 
     if ($override_query === 'on' || $override_query === true) {
         $query = $adv_query;
@@ -1923,6 +1926,10 @@ function add_edit_rule(Request $request): JsonResponse
         $alertRule = App\Models\AlertRule::find($rule_id);
         if (! $alertRule) {
             return api_error(500, 'Failed to update existing alert rule');
+        }
+
+        if (! array_key_exists('sticky', $data) && isset($alertRule->extra['sticky'])) {
+            $saveData['extra']['sticky'] = $alertRule->extra['sticky'];
         }
 
         $alertRule->fill($saveData);

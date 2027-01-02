@@ -29,6 +29,7 @@ use App\Http\Parsers\AlertLogDetailParser;
 use App\Models\Alert;
 use App\Models\AlertFault;
 use App\Models\AlertLog;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -246,6 +247,10 @@ class AlertsController extends TableController
         if ($entityCount > 1) {
             $ruleName .= ' <span class="label label-default" title="' . $entityCount . ' matching entities grouped into this alert">' . $entityCount . '&times;</span>';
         }
+        $clearedAt = $this->conditionClearedAt($model, $entityCount);
+        if ($clearedAt !== null) {
+            $ruleName .= ' <span class="label label-warning" title="' . e(__('Condition cleared at :time. The alert stays active until it is acknowledged.', ['time' => $clearedAt])) . '">' . e(__('Condition cleared :time', ['time' => $clearedAt])) . '</span>';
+        }
 
         $alertLogId = AlertLog::query()->where('fault_id', $model->id)->max('id');
         $incidentId = $this->incidentId($model->id);
@@ -264,6 +269,33 @@ class AlertsController extends TableController
             'proc' => $this->procButton($model->rule?->proc),
             'notes' => "<button type='button' class='btn btn-$noteClass fa fa-sticky-note-o command-alert-note' aria-label='Notes' id='alert-notes' data-alert_id='$model->id'></button>",
         ];
+    }
+
+    /**
+     * When the condition of a latched fault cleared, or null if it is not latched.
+     * A grouped row is only cleared once all of its faults are, so it shows the latest time.
+     */
+    private function conditionClearedAt(AlertFault $fault, int $entityCount): ?string
+    {
+        if ((int) $fault->state === AlertState::RECOVERED) {
+            return null;
+        }
+
+        $faults = $entityCount > 1
+            ? AlertFault::query()
+                ->where('device_id', $fault->device_id)
+                ->where('rule_id', $fault->rule_id)
+                ->where('open', 1)
+                ->where('state', '!=', AlertState::RECOVERED)
+                ->get(['id', 'info'])
+            : collect([$fault]);
+
+        $clearedTimes = $faults->map(fn (AlertFault $f) => $f->info['condition_cleared_at'] ?? null);
+        if ($clearedTimes->isEmpty() || $clearedTimes->contains(null)) {
+            return null;
+        }
+
+        return Time::format($clearedTimes->map(fn (string $time): Carbon => Carbon::parse($time))->max(), 'compact');
     }
 
     private function entityCount(AlertFault $fault): int
