@@ -152,6 +152,10 @@ trait PrinterMib
     }
 
     /**
+     * net-snmp prints prtInputName as text or as hex depending on its bytes, so a tray named "A4" looks like
+     * the byte 0xA4. Strings are always requested as hex (-Ox), which net-snmp wraps every 16 bytes, and the
+     * name is decoded here: it has no declared charset and some devices send a trailing null byte.
+     *
      * @param  string[]  $contexts
      * @return Collection<int, PrinterSupply>
      */
@@ -161,7 +165,8 @@ trait PrinterMib
 
         $tray_oids = [];
         foreach ($contexts as $context) {
-            $tray_oids = SnmpQuery::hideMib()
+            $tray_oids = SnmpQuery::options('-OQUXx')
+                ->hideMib()
                 ->enumStrings()
                 ->context($context)
                 ->walk([
@@ -182,6 +187,7 @@ trait PrinterMib
 
             $last_index = substr((string) $index, strrpos((string) $index, '.') + 1);
 
+            $name = rtrim((string) hex2bin(str_replace([' ', "\n"], '', $data['prtInputName'])), "\0");
             $capacity = $data['prtInputMaxCapacity'];
             $current = $data['prtInputCurrentLevel'];
 
@@ -203,7 +209,7 @@ trait PrinterMib
                 'supply_capacity_oid' => ".1.3.6.1.2.1.43.8.2.1.9.$index",
                 'supply_index' => $last_index,
                 'supply_type' => 'input',
-                'supply_descr' => $data['prtInputName'],
+                'supply_descr' => StringHelpers::inferEncoding($name, multiline: false),
                 'supply_capacity' => $capacity,
                 'supply_current' => $current,
             ]));
