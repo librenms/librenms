@@ -2,7 +2,6 @@
 
 declare(strict_types=1);
 
-use Rector\CodeQuality\Rector\Catch_\ThrowWithPreviousExceptionRector;
 use Rector\CodeQuality\Rector\ClassMethod\ExplicitReturnNullRector;
 use Rector\CodeQuality\Rector\ClassMethod\LocallyCalledStaticMethodToNonStaticRector;
 use Rector\CodeQuality\Rector\FuncCall\ChangeArrayPushToArrayAssignRector;
@@ -146,10 +145,6 @@ return RectorConfig::configure()
         RemoveUnreachableStatementRector::class, // legacy includes set variables the analysis cannot see
         UnwrapFutureCompatibleIfPhpVersionRector::class, // the PHP version check must run on old PHP
         SimplifyMirrorAssignRector::class, // assigning a cast value back is what the test checks
-        ThrowWithPreviousExceptionRector::class => [
-            __DIR__ . '/LibreNMS/Data/Store/Rrd.php', // passes previous as a named argument already
-            __DIR__ . '/database/migrations/2026_10_20_000000_split_snmp_secrets.php', // passes previous as a named argument already
-        ],
 
         // not applied yet, to be enabled one by one
         AddArrayAnyAllClosureParamTypeRector::class,
