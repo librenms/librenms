@@ -667,6 +667,7 @@ Route::middleware(['auth'])->group(function (): void {
             Route::post('syslog', Widgets\SyslogController::class)->name('syslog');
             Route::post('top-devices', Widgets\TopDevicesController::class)->name('top-devices');
             Route::post('top-interfaces', Widgets\TopInterfacesController::class)->name('top-interfaces');
+            Route::post('transceiver-table', Widgets\TransceiverTableController::class)->name('transceiver-table');
             Route::post('top-errors', Widgets\TopErrorsController::class)->name('top-errors');
             Route::post('worldmap', Widgets\WorldMapController::class)->name('worldmap');
         });
