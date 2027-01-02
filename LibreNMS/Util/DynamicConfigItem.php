@@ -139,7 +139,7 @@ class DynamicConfigItem implements \ArrayAccess
 
     public function getOptions(): mixed
     {
-        return array_reduce($this->options, function (array $result, $option) {
+        return array_reduce($this->options, function (array $result, $option): array {
             $key = $this->optionTranslationKey($option);
             $trans = __($key);
             $result[$option] = ($trans === $key ? $option : $trans);
