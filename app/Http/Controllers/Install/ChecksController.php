@@ -81,7 +81,7 @@ class ChecksController extends InstallationController implements InstallerStep
             return true;
         }
 
-        return array_all($this->versionResults(), fn ($result): bool => $result['ok']);
+        return array_all($this->versionResults(), fn (array $result): bool => $result['ok']);
     }
 
     public function enabled(): bool

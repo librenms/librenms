@@ -82,6 +82,6 @@ final readonly class Formula
      */
     public function fields(): array
     {
-        return array_values(array_unique(array_filter($this->tokens, fn ($token): bool => is_string($token) && ! in_array($token, self::OPERATORS, true))));
+        return array_values(array_unique(array_filter($this->tokens, fn (string|int|float $token): bool => is_string($token) && ! in_array($token, self::OPERATORS, true))));
     }
 }

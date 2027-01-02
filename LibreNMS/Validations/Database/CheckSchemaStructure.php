@@ -100,7 +100,7 @@ class CheckSchemaStructure implements Validation, ValidationFixer
                 $this->descriptions[] = "Database: missing table ($table)";
                 $this->schema_update[] = $this->addTableSql($table, $data);
             } else {
-                $current_columns = array_reduce($current_schema[$table]['Columns'], function ($array, $item) {
+                $current_columns = array_reduce($current_schema[$table]['Columns'], function (array $array, $item) {
                     $array[$item['Field']] = $item;
 
                     return $array;
