@@ -7,6 +7,7 @@ namespace LibreNMS\Tests\Feature;
 use App\Models\Alert;
 use App\Models\AlertFault;
 use App\Models\AlertLog;
+use App\Models\AlertOperation;
 use App\Models\AlertRule;
 use App\Models\Device;
 use App\Models\Mempool;
@@ -762,6 +763,64 @@ final class AlertRulesTest extends TestCase
         $this->assertNotNull($log, 'A rule-level worse alert_log entry should be created');
         $this->assertNull($log->fault_id, 'Rule-level history entries are not tied to a single fault');
         $this->assertCount(2, $log->details['rule'] ?? [], 'Worse entry should snapshot all open fault rows');
+    }
+
+    public function testSyncAlertStateDoesNotCarryTimerPastSentLog(): void
+    {
+        $device = Device::factory()->create(['status' => 0]);
+        $operation = AlertOperation::create(['name' => 'op']);
+        $rule = AlertRule::factory()->create([
+            'query' => 'SELECT * FROM devices WHERE device_id = ? AND status = 0',
+            'alert_operation_id' => $operation->id,
+        ]);
+
+        Alert::create([
+            'device_id' => $device->device_id,
+            'rule_id' => $rule->id,
+            'state' => AlertState::ACTIVE,
+            'open' => 1,
+            'alerted' => AlertState::ACTIVE,
+            'info' => ['open_fault_count' => 1],
+        ]);
+
+        foreach (['a', 'b'] as $i => $key) {
+            AlertFault::create([
+                'rule_id' => $rule->id,
+                'device_id' => $device->device_id,
+                'entity_key' => 'entity|' . $key,
+                'state' => AlertState::ACTIVE,
+                'open' => 1,
+                'alerted' => 0,
+                'details' => ['rule' => [['id' => $i + 1, 'entity' => $key]]],
+            ]);
+        }
+
+        AlertLog::create([
+            'rule_id' => $rule->id,
+            'device_id' => $device->device_id,
+            'fault_id' => null,
+            'state' => AlertState::ACTIVE,
+            'details' => ['rule' => [], 'contacts' => [], 'op_anchor' => 111, 'op_sent' => 1],
+        ]);
+        AlertLog::create([
+            'rule_id' => $rule->id,
+            'device_id' => $device->device_id,
+            'fault_id' => null,
+            'state' => AlertState::BETTER,
+            'details' => ['rule' => [], 'contacts' => [], 'op_anchor' => 222, 'op_seg' => ['1' => ['fires' => 0, 'last' => 0]]],
+        ]);
+
+        new AlertRules($device)->syncAlertState($rule, logStateChange: true);
+
+        $log = AlertLog::query()
+            ->where('device_id', $device->device_id)
+            ->where('rule_id', $rule->id)
+            ->where('state', AlertState::WORSE)
+            ->latest('id')
+            ->firstOrFail();
+
+        $this->assertArrayNotHasKey('op_anchor', $log->details, 'A sent notification must stop timer carryover for this incident');
+        $this->assertArrayNotHasKey('op_seg', $log->details);
     }
 
     public function testSyncAlertStateDoesNotLogWorseTransitionByDefault(): void

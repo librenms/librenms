@@ -372,6 +372,11 @@ class AlertUtil
         return AlertRule::find($ruleId)?->alert_operation_id !== null;
     }
 
+    public static function operationLockKey(int $ruleId, int $deviceId): string
+    {
+        return "alert-operation:{$ruleId}:{$deviceId}";
+    }
+
     public static function operationNotificationsSuppressed(int $ruleId): bool
     {
         $rule = AlertRule::query()

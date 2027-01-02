@@ -40,6 +40,7 @@ use App\Models\AlertRule;
 use App\Models\Device;
 use App\Models\Eventlog;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\Alerting\QueryBuilderParser;
@@ -399,39 +400,50 @@ readonly class AlertRules
             }
         }
 
-        $details = ['rule' => $rows, 'contacts' => AlertUtil::getContacts($rows)];
+        $baseDetails = ['rule' => $rows, 'contacts' => AlertUtil::getContacts($rows)];
+        $deviceId = (int) $this->device->device_id;
+        $createLog = function (array $operationDetails) use ($rule, $state, $baseDetails, $deviceId): void {
+            AlertLog::create([
+                'rule_id' => $rule->id,
+                'device_id' => $deviceId,
+                'fault_id' => null,
+                'state' => $state,
+                'time_logged' => Carbon::now(),
+                'details' => array_merge($baseDetails, $operationDetails),
+            ]);
+        };
 
-        // Keep the pending operation timer when a fault-set change creates a new log row.
-        if ($rule->alert_operation_id !== null) {
+        if ($rule->alert_operation_id === null) {
+            $createLog([]);
+
+            return;
+        }
+
+        // Keep the pending operation timer when a fault-set change creates a new log row,
+        // unless a notification for this incident has already been sent.
+        Cache::lock(AlertUtil::operationLockKey($rule->id, $deviceId), 10)->block(5, function () use ($rule, $deviceId, $recoveredLogId, $createLog): void {
             $logs = AlertLog::query()
                 ->where('rule_id', $rule->id)
-                ->where('device_id', $this->device->device_id)
+                ->where('device_id', $deviceId)
                 ->orderByDesc('id');
             if ($recoveredLogId !== null) {
                 $logs->where('id', '>', $recoveredLogId);
             }
 
+            $operationDetails = [];
             foreach ($logs->cursor() as $log) {
                 $logDetails = is_array($log->details) ? $log->details : [];
                 if (! empty($logDetails['op_sent'])) {
+                    $operationDetails = [];
                     break;
                 }
 
-                $operationDetails = array_intersect_key($logDetails, array_flip(['op_anchor', 'op_seg', 'op_missed']));
-                if ($operationDetails !== []) {
-                    $details = array_merge($details, $operationDetails);
-                    break;
+                if ($operationDetails === []) {
+                    $operationDetails = array_intersect_key($logDetails, array_flip(['op_anchor', 'op_seg', 'op_missed']));
                 }
             }
-        }
 
-        AlertLog::create([
-            'rule_id' => $rule->id,
-            'device_id' => $this->device->device_id,
-            'fault_id' => null,
-            'state' => $state,
-            'time_logged' => Carbon::now(),
-            'details' => $details,
-        ]);
+            $createLog($operationDetails);
+        });
     }
 }

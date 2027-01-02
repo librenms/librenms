@@ -39,6 +39,7 @@ use App\Models\AlertRule;
 use App\Models\AlertTransport;
 use App\Models\ApplicationMetric;
 use App\Models\Eventlog;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\Enum\AlertRuleOperationPhase;
@@ -691,7 +692,9 @@ class RunAlerts
             }
 
             if ($updet) {
-                dbUpdate(['details' => gzcompress(json_encode($alert['details']), 9)], 'alert_log', 'id = ?', [$alert['id']]);
+                Cache::lock(AlertUtil::operationLockKey((int) $alert['rule_id'], (int) $alert['device_id']), 10)->block(5, function () use ($alert): void {
+                    dbUpdate(['details' => gzcompress(json_encode($alert['details']), 9)], 'alert_log', 'id = ?', [$alert['id']]);
+                });
             }
 
             if (! empty($rextra['mute'])) {
@@ -771,7 +774,12 @@ class RunAlerts
     }
 
     /**
-     * @return array<string, mixed>
+     * @return array{
+     *     parent_down_logged?: int,
+     *     recovered_log_id?: int,
+     *     open_fault_count?: int,
+     *     ...<string, mixed>
+     * }
      */
     private function setParentDownLogged(int $ruleId, int $deviceId, bool $logged): array
     {
