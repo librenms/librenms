@@ -796,6 +796,14 @@ final class AlertRulesTest extends TestCase
             ]);
         }
 
+        AlertLog::create([
+            'rule_id' => $rule->id,
+            'device_id' => $device->device_id,
+            'fault_id' => null,
+            'state' => AlertState::ACTIVE,
+            'details' => ['rule' => [], 'contacts' => [], 'op_anchor' => 111],
+        ]);
+
         $lock = Cache::lock(AlertUtil::operationLockKey($rule->id, $device->device_id), 10);
         $this->assertTrue($lock->get());
 
@@ -814,6 +822,25 @@ final class AlertRulesTest extends TestCase
 
         $this->assertNotNull($log, 'The transition log row must still be recorded after a lock timeout');
         $this->assertArrayNotHasKey('op_anchor', $log->details);
+
+        AlertFault::create([
+            'rule_id' => $rule->id,
+            'device_id' => $device->device_id,
+            'entity_key' => 'entity|c',
+            'state' => AlertState::ACTIVE,
+            'open' => 1,
+            'alerted' => 0,
+            'details' => ['rule' => [['id' => 3, 'entity' => 'c']]],
+        ]);
+        new AlertRules($device)->syncAlertState($rule, logStateChange: true);
+
+        $unlocked = AlertLog::query()
+            ->where('device_id', $device->device_id)
+            ->where('rule_id', $rule->id)
+            ->where('state', AlertState::WORSE)
+            ->latest('id')
+            ->firstOrFail();
+        $this->assertSame(111, $unlocked->details['op_anchor'] ?? null);
     }
 
     public function testSyncAlertStateDoesNotCarryTimerPastSentLog(): void
