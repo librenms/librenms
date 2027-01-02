@@ -342,6 +342,75 @@ final class AlertOperationRunAlertsTest extends TestCase
         $this->assertCount(1, $captured, 'The transition after a sent notification must still be delivered');
     }
 
+    public function testStaleDispatcherPassDoesNotPromotePostNotificationTimerIntoNextTransition(): void
+    {
+        $context = $this->makeActiveAlert([
+            ['type' => 'api', 'to' => 1, 'start' => 0, 'dur' => 3600],
+        ]);
+
+        $this->assertCount(1, $this->runAlertsCapturing(), 'The initial notification is sent');
+
+        AlertLog::create([
+            'rule_id' => $context['rule']->id,
+            'device_id' => $context['device']->device_id,
+            'fault_id' => null,
+            'state' => AlertState::WORSE,
+            'details' => ['rule' => [], 'contacts' => []],
+        ]);
+        Alert::query()
+            ->where('rule_id', $context['rule']->id)
+            ->where('device_id', $context['device']->device_id)
+            ->update([
+                'state' => AlertState::WORSE,
+                'alerted' => 0,
+                'open' => 1,
+            ]);
+
+        $captured = [];
+        $betterLog = null;
+        $created = false;
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
+        $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
+        $runAlerts->shouldReceive('isParentDown')->andReturnUsing(function () use ($context, &$created, &$betterLog): bool {
+            if (! $created) {
+                $created = true;
+                $betterLog = AlertLog::create([
+                    'rule_id' => $context['rule']->id,
+                    'device_id' => $context['device']->device_id,
+                    'fault_id' => null,
+                    'state' => AlertState::BETTER,
+                    'details' => ['rule' => [], 'contacts' => []],
+                ]);
+                Alert::query()
+                    ->where('rule_id', $context['rule']->id)
+                    ->where('device_id', $context['device']->device_id)
+                    ->update([
+                        'state' => AlertState::BETTER,
+                        'alerted' => 0,
+                        'open' => 1,
+                    ]);
+            }
+
+            return false;
+        });
+        $runAlerts->shouldReceive('issueAlert')->andReturnUsing(function ($alert, $transports = null) use (&$captured): bool {
+            $captured[] = $transports ?? [];
+
+            return true;
+        });
+
+        $runAlerts->runAlerts();
+        $this->assertCount(1, $captured, 'The WORSE transition is notified');
+        $this->assertNotNull($betterLog);
+        $betterDetails = $betterLog->fresh()->details;
+        $this->assertArrayNotHasKey('op_anchor', $betterDetails);
+        $this->assertArrayNotHasKey('op_seg', $betterDetails);
+        $this->assertArrayNotHasKey('op_sent', $betterDetails);
+
+        $runAlerts->runAlerts();
+        $this->assertCount(2, $captured, 'The BETTER transition after a sent notification must still notify');
+    }
+
     public function testOperationLockTimeoutSkipsOnlyAffectedAlert(): void
     {
         $blocked = $this->makeActiveAlert([

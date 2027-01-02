@@ -546,7 +546,6 @@ class RunAlerts
             $rextra = json_decode((string) $alert['extra'], true);
 
             $alert['details']['count'] ??= 0;
-            $initialNotificationPending = empty($alert['details']['op_sent']);
 
             $status_check = DB::table('devices')
                 ->where('device_id', $alert['device_id'])
@@ -693,7 +692,7 @@ class RunAlerts
                 }
             }
 
-            if ($updet && ! $this->persistAlertDetails($alert, $initialNotificationPending)) {
+            if ($updet && ! $this->persistAlertDetails($alert)) {
                 continue;
             }
 
@@ -776,11 +775,11 @@ class RunAlerts
     /**
      * @param  array<string, mixed>  $alert
      */
-    private function persistAlertDetails(array &$alert, bool $initialNotificationPending): bool
+    private function persistAlertDetails(array &$alert): bool
     {
         try {
             return Cache::lock(AlertUtil::operationLockKey((int) $alert['rule_id'], (int) $alert['device_id']), 10)
-                ->block(5, function () use (&$alert, $initialNotificationPending): bool {
+                ->block(5, function () use (&$alert): bool {
                     $currentAlert = \App\Models\Alert::query()
                         ->where('rule_id', $alert['rule_id'])
                         ->where('device_id', $alert['device_id'])
@@ -796,26 +795,44 @@ class RunAlerts
                         ->where('device_id', $alert['device_id'])
                         ->max('id');
 
-                    if ($initialNotificationPending && $latestId !== null && (int) $latestId !== (int) $alert['id']) {
-                        $latest = AlertLog::query()->find($latestId);
-                        if ($latest !== null) {
-                            $details = is_array($latest->details) ? $latest->details : [];
-                            foreach (['op_anchor', 'op_seg', 'op_sent'] as $key) {
-                                if (array_key_exists($key, $alert['details'])) {
-                                    $details[$key] = $alert['details'][$key];
-                                }
-                            }
-                            if (array_key_exists('op_missed', $alert['details'])) {
-                                $details['op_missed'] = $alert['details']['op_missed'];
-                            } else {
-                                unset($details['op_missed']);
-                            }
-                            $latest->details = $details;
-                            $latest->save();
-                            $alert['id'] = (int) $latestId;
-                            $alert['details'] = $details;
+                    if ($latestId !== null && (int) $latestId !== (int) $alert['id']) {
+                        $incidentLogs = AlertLog::query()
+                            ->where('rule_id', $alert['rule_id'])
+                            ->where('device_id', $alert['device_id']);
+                        if ($recoveredLogId !== null) {
+                            $incidentLogs->where('id', '>', $recoveredLogId);
+                        }
 
-                            return true;
+                        $notificationPending = true;
+                        foreach ($incidentLogs->cursor() as $incidentLog) {
+                            $incidentDetails = is_array($incidentLog->details) ? $incidentLog->details : [];
+                            if (! empty($incidentDetails['op_sent'])) {
+                                $notificationPending = false;
+                                break;
+                            }
+                        }
+
+                        if ($notificationPending) {
+                            $latest = AlertLog::query()->find($latestId);
+                            if ($latest !== null) {
+                                $details = is_array($latest->details) ? $latest->details : [];
+                                foreach (['op_anchor', 'op_seg', 'op_sent'] as $key) {
+                                    if (array_key_exists($key, $alert['details'])) {
+                                        $details[$key] = $alert['details'][$key];
+                                    }
+                                }
+                                if (array_key_exists('op_missed', $alert['details'])) {
+                                    $details['op_missed'] = $alert['details']['op_missed'];
+                                } else {
+                                    unset($details['op_missed']);
+                                }
+                                $latest->details = $details;
+                                $latest->save();
+                                $alert['id'] = (int) $latestId;
+                                $alert['details'] = $details;
+
+                                return true;
+                            }
                         }
                     }
 
