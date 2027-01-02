@@ -309,6 +309,16 @@ readonly class AlertRules
             || $activeCount !== $prevCount
             || $entitiesReplaced;
 
+        if ($stateChanged && $newState === AlertState::RECOVERED) {
+            $recoveredLogId = AlertLog::query()
+                ->where('rule_id', $rule->id)
+                ->where('device_id', $this->device->device_id)
+                ->max('id');
+            if ($recoveredLogId !== null) {
+                $info['recovered_log_id'] = (int) $recoveredLogId;
+            }
+        }
+
         if ($alertRow) {
             $alertRow->state = $newState;
             $info['open_fault_count'] = $activeCount;
@@ -349,7 +359,7 @@ readonly class AlertRules
             $alertRow->rule_id = $rule->id;
             $alertRow->open = $activeCount > 0 ? 1 : 0;
             $alertRow->alerted = 0;
-            $alertRow->info = ['open_fault_count' => $activeCount];
+            $alertRow->info = array_merge($info, ['open_fault_count' => $activeCount]);
             $alertRow->save();
         }
 
@@ -358,7 +368,8 @@ readonly class AlertRules
         // worse/better/changed as distinct entries.
         if ($logStateChange && $stateChanged
             && in_array($newState, [AlertState::WORSE, AlertState::BETTER, AlertState::CHANGED], true)) {
-            $this->logRuleStateChange($rule, $newState);
+            $recoveredLogId = isset($info['recovered_log_id']) ? (int) $info['recovered_log_id'] : null;
+            $this->logRuleStateChange($rule, $newState, $recoveredLogId);
         }
     }
 
@@ -366,7 +377,7 @@ readonly class AlertRules
      * Append a rule-level alert_log entry (not tied to a single fault) capturing the current set
      * of open faults for the rule/device at the moment of an escalation transition.
      */
-    private function logRuleStateChange(AlertRule $rule, int $state): void
+    private function logRuleStateChange(AlertRule $rule, int $state, ?int $recoveredLogId = null): void
     {
         $rows = [];
         foreach (AlertFault::query()
@@ -390,6 +401,10 @@ readonly class AlertRules
                 ->where('device_id', $this->device->device_id)
                 ->orderByDesc('id')
                 ->cursor() as $log) {
+                if ($recoveredLogId !== null && $log->id <= $recoveredLogId) {
+                    break;
+                }
+
                 $logDetails = is_array($log->details) ? $log->details : [];
                 if (! empty($logDetails['op_sent'])) {
                     break;

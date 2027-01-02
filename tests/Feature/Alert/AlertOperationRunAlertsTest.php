@@ -1423,6 +1423,56 @@ final class AlertOperationRunAlertsTest extends TestCase
         $this->assertSame(['api'], array_map(static fn (array $t): mixed => $t['transport_type'], $captured[0]));
     }
 
+    public function testNewIncidentDoesNotInheritPreviousOperationAnchorAfterFullRecovery(): void
+    {
+        $context = $this->makeActiveAlert([
+            ['type' => 'api', 'start' => 1200, 'dur' => 3600],
+        ], seedAlert: false);
+        $context['rule']->update([
+            'query' => 'SELECT * FROM processors WHERE device_id = ? AND processor_usage >= 90',
+        ]);
+
+        $first = Processor::factory()->for($context['device'])->create([
+            'processor_index' => '1',
+            'processor_type' => 'hr',
+            'processor_usage' => 95,
+        ]);
+
+        $alertRules = new AlertRules($context['device']);
+        $alertRules->run();
+        $this->assertCount(0, $this->runAlertsCapturing(), 'The first incident has not notified yet');
+
+        $oldAnchor = time() - 1300;
+        $log = AlertLog::query()->where('rule_id', $context['rule']->id)->orderByDesc('id')->firstOrFail();
+        $details = $log->details;
+        $details['op_anchor'] = $oldAnchor;
+        $log->details = $details;
+        $log->save();
+
+        $first->processor_usage = 10;
+        $first->save();
+        $alertRules->run();
+
+        Processor::factory()->for($context['device'])->create([
+            'processor_index' => '2',
+            'processor_type' => 'hr',
+            'processor_usage' => 95,
+        ]);
+        $alertRules->run();
+
+        Processor::factory()->for($context['device'])->create([
+            'processor_index' => '3',
+            'processor_type' => 'hr',
+            'processor_usage' => 96,
+        ]);
+        $alertRules->run();
+
+        $newIncidentLog = AlertLog::query()->where('rule_id', $context['rule']->id)->orderByDesc('id')->firstOrFail();
+        $this->assertDatabaseHas('alert_log', ['id' => $newIncidentLog->id, 'state' => AlertState::WORSE]);
+        $this->assertArrayNotHasKey('op_anchor', $newIncidentLog->details, 'A new incident must not inherit the previous incident timer');
+        $this->assertCount(0, $this->runAlertsCapturing(), 'The new incident must wait for its own initial delay');
+    }
+
     public function testGroupedRuleSendsRecoveryWhenFaultRecoversBeforeDispatcherReachesAlert(): void
     {
         $context = $this->makeActiveAlert([
