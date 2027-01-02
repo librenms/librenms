@@ -29,6 +29,7 @@ declare(strict_types=1);
 namespace LibreNMS\Tests\Feature;
 
 use App\Facades\LibrenmsConfig;
+use App\Models\AlertOperation;
 use App\Models\AlertRule;
 use App\Models\Device;
 use App\Models\DeviceGroup;
@@ -929,6 +930,55 @@ final class BasicApiTest extends DBTestCase
             ->assertJsonPath('message', "Renaming of {$device->hostname} failed because there is already a device with the hostname {$existing->hostname}");
 
         $this->assertSame($device->hostname, $device->fresh()->hostname);
+    }
+
+    public function testAddRuleSavesNothingWhenOperationsAreRejected(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->admin()->create();
+        $token = $user->createToken('test');
+        $operations = AlertOperation::query()->count();
+
+        $this->json('POST', '/api/v0/rules', [
+            'devices' => ['-1'],
+            'name' => 'rejected rule',
+            'severity' => 'critical',
+            'builder' => self::alertRuleBuilder(),
+            'operations' => [['transports' => []]],
+        ], ['X-Auth-Token' => $token->plainTextToken])->assertStatus(400);
+
+        $this->assertDatabaseMissing('alert_rules', ['name' => 'rejected rule']);
+        $this->assertSame($operations, AlertOperation::query()->count());
+    }
+
+    public function testEditRuleChangesNothingWhenOperationsAreRejected(): void
+    {
+        /** @var User $user */
+        $user = User::factory()->admin()->create();
+        $token = $user->createToken('test');
+        $rule = AlertRule::factory()->create(['name' => 'original name', 'severity' => 'warning']);
+        $device = Device::factory()->create();
+        $group = DeviceGroup::factory()->create();
+        $location = Location::factory()->create();
+        $rule->devices()->sync([$device->device_id]);
+        $rule->groups()->sync([$group->id]);
+        $rule->locations()->sync([$location->id]);
+
+        $this->json('PUT', '/api/v0/rules', [
+            'rule_id' => $rule->id,
+            'devices' => ['-1'],
+            'name' => 'changed name',
+            'severity' => 'critical',
+            'builder' => self::alertRuleBuilder(),
+            'operations' => [['transports' => []]],
+        ], ['X-Auth-Token' => $token->plainTextToken])->assertStatus(400);
+
+        $rule = $rule->fresh();
+        $this->assertSame('original name', $rule->name);
+        $this->assertSame('warning', $rule->severity);
+        $this->assertSame([$device->device_id], $rule->devices->pluck('device_id')->all());
+        $this->assertSame([$group->id], $rule->groups->pluck('id')->all());
+        $this->assertSame([$location->id], $rule->locations->pluck('id')->all());
     }
 
     /**

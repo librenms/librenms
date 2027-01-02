@@ -1924,38 +1924,35 @@ function add_edit_rule(Request $request): JsonResponse
         if (! $alertRule) {
             return api_error(500, 'Failed to update existing alert rule');
         }
-
-        $alertRule->fill($saveData);
-        if (! $alertRule->save()) {
-            return api_error(500, 'Failed to update existing alert rule');
-        }
     } else {
-        $alertRule = App\Models\AlertRule::create($saveData);
-        if (! $alertRule?->id) {
-            return api_error(500, 'Failed to create new alert rule');
-        }
-        $rule_id = $alertRule->id;
+        $alertRule = new App\Models\AlertRule;
     }
 
-    $alertRule->devices()->sync($devices);
-    $alertRule->groups()->sync($groups);
-    $alertRule->locations()->sync($locations);
+    try {
+        DB::transaction(function () use ($alertRule, $saveData, $devices, $groups, $locations, $data, $operations, $name, $defaultOperationStepDuration, $operationNotificationsSuppressed): void {
+            $alertRule->fill($saveData)->save();
 
-    if (array_key_exists('default_operation_step_duration', $data) && $alertRule->alert_operation_id) {
-        $opSec = $defaultOperationStepDuration !== null ? max(0, $defaultOperationStepDuration) : null;
-        App\Models\AlertOperation::query()->whereKey($alertRule->alert_operation_id)->update([
-            'default_operation_step_duration_seconds' => $opSec,
-        ]);
-    }
+            $alertRule->devices()->sync($devices);
+            $alertRule->groups()->sync($groups);
+            $alertRule->locations()->sync($locations);
 
-    if (! array_key_exists('alert_operation_id', $data) && is_array($operations)) {
-        try {
-            api_assign_rule_alert_operation_from_legacy_api((int) $rule_id, $operations, $name, $defaultOperationStepDuration, $operationNotificationsSuppressed);
-        } catch (InvalidArgumentException $e) {
-            return api_error(400, $e->getMessage());
-        } catch (Throwable) {
-            return api_error(500, 'Failed to save alert rule operations');
-        }
+            if (array_key_exists('default_operation_step_duration', $data) && $alertRule->alert_operation_id) {
+                $opSec = $defaultOperationStepDuration !== null ? max(0, $defaultOperationStepDuration) : null;
+                App\Models\AlertOperation::query()->whereKey($alertRule->alert_operation_id)->update([
+                    'default_operation_step_duration_seconds' => $opSec,
+                ]);
+            }
+
+            if (! array_key_exists('alert_operation_id', $data) && is_array($operations)) {
+                api_assign_rule_alert_operation_from_legacy_api($alertRule->id, $operations, $name, $defaultOperationStepDuration, $operationNotificationsSuppressed);
+            }
+        });
+    } catch (InvalidArgumentException $e) {
+        return api_error(400, $e->getMessage());
+    } catch (Throwable $e) {
+        report($e);
+
+        return api_error(500, 'Failed to save alert rule');
     }
 
     return api_success_noresult(200);
