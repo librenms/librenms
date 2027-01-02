@@ -40,7 +40,9 @@ Add `./lnms dev:check` to your `.git/hooks/pre-commit`:
 
 #### Code Formatting
 
-LibreNMS uses Laravel Pint to format PHP code.
+LibreNMS uses [Laravel Pint](https://laravel.com/docs/pint) to format PHP
+code. The formatting rules are in
+[pint.json](https://github.com/librenms/librenms/blob/master/pint.json).
 
 To test the code format:
 
