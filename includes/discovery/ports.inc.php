@@ -105,6 +105,11 @@ if ($os instanceof InfineraGroove) {
     $port_stats = $os->addClientPorts($port_stats);
 }
 
+// Get Sonus SBC ports
+if ($device['os'] == 'sonus-sbc') {
+    require base_path('includes/discovery/ports/sonus-sbc.inc.php');
+}
+
 // End Building SNMP Cache Array
 d_echo($port_stats);
 
