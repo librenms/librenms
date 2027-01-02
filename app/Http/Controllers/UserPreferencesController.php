@@ -131,6 +131,8 @@ class UserPreferencesController extends Controller implements HasMiddleware
             'graph_renderer' => 'required|in:default,js',
             // default forgets them
             'graph_options' => $request->value === 'default' ? 'required' : 'required|array:' . implode(',', GraphViewOptions::PREFERENCES),
+            'syslog_per_page' => 'required|integer|in:50,100,250,500',
+            'syslog_from' => ['required', 'regex:/^(default|today|-\d+(h|d|w|mo|y))$/'],
         ];
 
         $this->validate($request, [

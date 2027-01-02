@@ -5,9 +5,11 @@ namespace App\Http\Controllers;
 use App\Models\Device;
 use App\Models\Eventlog;
 use App\Models\Syslog;
+use App\Models\UserPref;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use LibreNMS\Util\Time;
 
 class LogController extends Controller
 {
@@ -41,16 +43,24 @@ class LogController extends Controller
         $this->authorizeLogPage(Syslog::class, $device);
 
         $request->validate([
-            'from' => 'nullable|date_or_relative',
+            'from' => 'exclude_if:from,today|nullable|date_or_relative',
             'to' => 'nullable|date_or_relative',
             ...Syslog::filterValidationRules(),
         ]);
 
+        // a range in the url replaces the saved preset, '?from=&to=' explicitly clears it
+        $from = $device instanceof Device || $request->hasAny(['from', 'to'])
+            ? $request->string('from')->value()
+            : (string) UserPref::getPref($request->user(), 'syslog_from');
+        $today = $from === 'today';
+
         return view($device instanceof Device ? 'device.tabs.logs.syslog' : 'logs.syslog', [
             'device' => $device,
+            'perPage' => max(50, (int) UserPref::getPref($request->user(), 'syslog_per_page')),
             'filter' => $request->array('filter'),
             'filterFields' => Syslog::filterFieldDefinitions(withDevice: ! $device instanceof Device),
-            'from' => $request->string('from')->value(),
+            'from' => $today ? (string) Time::now()->startOfDay()->timestamp : $from,
+            'today' => $today,
             'to' => $request->string('to')->value(),
         ]);
     }

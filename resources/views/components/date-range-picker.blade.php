@@ -3,6 +3,7 @@
     'end' => '',
     'presets' => true,
     'reload' => false,
+    'today' => null, // true or false adds a button for today, true when it is selected
     'placeholder' => __('Select date range...'),
     'class' => 'tw:w-full tw:px-3 tw:py-2 tw:border tw:border-gray-300 tw:rounded-md'
 ])
@@ -16,7 +17,7 @@
      data-presets=" {{ is_array($presets) ? implode(',', $presets) : (string) $presets }}"
      data-placeholder="{{ $placeholder }}">
     <div
-        x-text="displayText"
+        x-text="{{ $today ? Js::from(__('Today')) : 'displayText' }}"
         class="{{ $class }} tw:border tw:border-gray-300 tw:dark:border-gray-600 tw:rounded tw:px-3 tw:py-2 tw:cursor-pointer tw:bg-white tw:dark:text-gray-800"
         :class="{'tw:text-gray-500 tw:dark:text-gray-400': !hasValue}"
         x-on:click="toggleDropdown"
@@ -38,6 +39,13 @@
         @if($presets)
             <div class="tw:grid tw:gap-2 tw:justify-center tw:mb-3 tw:dark:text-white"
                  :style="isCompact ? 'grid-template-columns: repeat(auto-fit, minmax(40px, max-content))' : 'grid-template-columns: repeat(auto-fit, minmax(70px, max-content))'">
+                @if($today !== null)
+                    <button type="button"
+                            class="preset-btn tw:px-2.5 tw:py-1.5 tw:text-sm tw:whitespace-nowrap tw:hover:bg-gray-200 tw:dark:hover:bg-gray-600 tw:rounded-md tw:transition-colors tw:dark:text-gray-400 {{ $today ? 'tw:bg-blue-500 tw:text-white tw:dark:text-white' : 'tw:bg-gray-100 tw:dark:bg-gray-700' }}"
+                            title="{{ __('Today') }}"
+                            x-on:click="closeDropdown(); $dispatch('date-range-today')"
+                    >{{ __('day') }}</button>
+                @endif
                 <template x-for="(preset, idx) in presets">
                     <button type="button"
                             class="preset-btn tw:px-2.5 tw:py-1.5 tw:text-sm tw:whitespace-nowrap tw:hover:bg-gray-200 tw:dark:hover:bg-gray-600 tw:rounded-md tw:transition-colors tw:dark:text-gray-400"
@@ -67,7 +75,7 @@
                     class="tw:px-4 tw:py-1.5 tw:font-medium tw:text-gray-500 tw:dark:text-gray-400 tw:border tw:border-gray-200 tw:dark:border-gray-600 tw:rounded tw:hover:bg-gray-50 tw:dark:hover:bg-gray-800 tw:hover:text-gray-700 tw:dark:hover:text-gray-300 tw:transition-colors tw:duration-150">
                 {{ __('Clear') }}
             </button>
-            <button type="button" x-on:click="applyRange"
+            <button type="button" x-on:click="relativeStartSeconds !== null && ! startDate && ! endDate ? (closeDropdown(), emitChange()) : applyRange()"
                     class="tw:px-4 tw:py-1.5 tw:font-medium tw:text-white tw:bg-blue-500 tw:dark:bg-blue-600 tw:rounded tw:shadow-sm tw:hover:bg-blue-600 tw:dark:hover:bg-blue-700 tw:active:scale-95 tw:transition-all tw:duration-150">
                 {{ __('Apply') }}
             </button>
