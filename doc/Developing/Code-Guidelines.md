@@ -56,6 +56,8 @@ without agreement may be closed.
   `__()` translations, escaped output.
 - Never add entries to `phpstan-baseline*.neon`; fix the code instead.
 - Keep comments few and short. Do not narrate the code or the change.
+- Laravel Pint checks the code format. See
+  [Code Formatting](Validating-Code.md#code-formatting).
 
 ## Tests
 
