@@ -18,7 +18,6 @@
 
 use App\Events\SnmpQueryExecuted;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 use LibreNMS\Data\Source\Snmp\NetSnmpOptions;
 use LibreNMS\Data\Source\Snmp\SnmpBackendInterface;
@@ -192,33 +191,6 @@ function snmp_get($device, $oid, $options = null, $mib = null, $mibdir = null): 
 }//end snmp_get()
 
 /**
- * Calls snmpgetnext.  Getnext returns the next oid after the specified oid.
- * For example instead of get sysName.0, you can getnext sysName to get the .0 value.
- *
- * @param  array  $device  Target device
- * @param  array|string  $oid  The oid to getnext
- * @param  array|string  $options  Options to pass to snmpgetnext (-Oqv for example)
- * @param  string  $mib  The MIB to use
- * @param  string  $mibdir  Optional mib directory to search
- * @return string|false the output or false if the data could not be fetched
- *
- * @deprecated Please use SnmpQuery instead
- */
-function snmp_getnext($device, $oid, $options = null, $mib = null, $mibdir = null): false|string
-{
-    $data = trim(snmp_exec('snmpgetnext', $oid, $options, $device, $mib, $mibdir), "\" \n\r");
-
-    if (preg_match('/(No Such Instance|No Such Object|No more variables left|Authentication failure)/i', $data)) {
-        return false;
-    }
-    if ($data || $data === '0') {
-        return $data;
-    }
-
-    return false;
-}
-
-/**
  * @deprecated Please use SnmpQuery instead
  */
 function snmp_walk($device, $oid, $options = null, $mib = null, $mibdir = null): string|array|false|null
@@ -283,46 +255,6 @@ function snmpwalk_cache_oid($device, $oid, $array = [], $mib = null, $mibdir = n
 
     return $array;
 }//end snmpwalk_cache_oid()
-
-/**
- * @deprecated Please use SnmpQuery instead
- */
-function snmpwalk_cache_multi_oid($device, $oid, $array = [], $mib = null, $mibdir = null, $snmpflags = '-OQUs')
-{
-    $cache_key = 'snmpwalk_cache_multi_oid:' . $device['device_id'] . ':' . $oid;
-
-    return Cache::driver('device')->rememberForever($cache_key, function () use ($device, $oid, $array, $mib, $mibdir, $snmpflags) {
-        $data = snmp_walk($device, $oid, $snmpflags, $mib, $mibdir);
-
-        if (! empty($data)) {
-            foreach (explode("\n", (string) $data) as $entry) {
-                if (! Str::contains($entry, ' =')) {
-                    if (! empty($entry) && isset($index, $r_oid)) {
-                        $array[$index][$r_oid] .= "\n$entry"; // multi-line value, append to previous entry
-                    }
-
-                    continue;
-                }
-
-                [$r_oid,$value] = explode('=', $entry, 2);
-                $r_oid = trim($r_oid);
-                $value = trim($value);
-                $oid_parts = explode('.', $r_oid);
-                $r_oid = array_shift($oid_parts);
-                $index = array_shift($oid_parts);
-                foreach ($oid_parts as $tmp_oid) {
-                    $index .= '.' . $tmp_oid;
-                }
-
-                if (! strstr($value, 'at this OID') && isset($r_oid) && isset($index)) {
-                    $array[$index][$r_oid] = $value;
-                }
-            }//end foreach
-        }
-
-        return $array;
-    });
-}//end snmpwalk_cache_multi_oid()
 
 /**
  * Walk an snmp mib oid and group items together based on the index.

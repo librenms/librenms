@@ -1,7 +1,0 @@
-#!/bin/sh
-# Deprecated: use lnms patch:apply
-
-LIBRENMS_DIR=$(dirname "$(readlink -f "$0/..")")
-
-echo "Note: github-apply is replaced by: lnms patch:apply <pr>" >&2
-exec "$LIBRENMS_DIR/lnms" patch:apply "$@"

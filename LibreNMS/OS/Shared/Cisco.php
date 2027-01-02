@@ -67,13 +67,16 @@ use LibreNMS\Interfaces\Discovery\StpInstanceDiscovery;
 use LibreNMS\Interfaces\Discovery\TransceiverDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanDiscovery;
 use LibreNMS\Interfaces\Discovery\VlanPortDiscovery;
+use LibreNMS\Interfaces\Discovery\VpnTunnelDiscovery;
 use LibreNMS\Interfaces\Polling\MacAccountingPolling;
 use LibreNMS\Interfaces\Polling\NacPolling;
 use LibreNMS\Interfaces\Polling\QosPolling;
 use LibreNMS\Interfaces\Polling\SlaPolling;
+use LibreNMS\Interfaces\Polling\VpnTunnelPolling;
 use LibreNMS\OS;
 use LibreNMS\OS\Traits\CiscoCdpMib;
 use LibreNMS\OS\Traits\CiscoEntitySensorMib;
+use LibreNMS\OS\Traits\CiscoVpnTunnels;
 use LibreNMS\OS\Traits\YamlOSDiscovery;
 use LibreNMS\Ports\IfMibParser;
 use LibreNMS\RRD\RrdDefinition;
@@ -100,10 +103,13 @@ class Cisco extends OS implements
     StorageDiscovery,
     TransceiverDiscovery,
     VlanDiscovery,
-    VlanPortDiscovery
+    VlanPortDiscovery,
+    VpnTunnelDiscovery,
+    VpnTunnelPolling
 {
     use CiscoCdpMib;
     use CiscoEntitySensorMib;
+    use CiscoVpnTunnels;
     use YamlOSDiscovery {
         YamlOSDiscovery::discoverOS as discoverYamlOS;
     }
@@ -198,13 +204,13 @@ class Cisco extends OS implements
 
         /** @var Collection<Mempool> $mempools */
         $mempools = new Collection();
-        $cemp = snmpwalk_cache_multi_oid($this->getDeviceArray(), 'cempMemPoolTable', [], 'CISCO-ENHANCED-MEMPOOL-MIB');
+        $cemp = SnmpQuery::walk('CISCO-ENHANCED-MEMPOOL-MIB::cempMemPoolTable')->valuesByIndex();
         $entPhysicalName = SnmpQuery::cache()->walk('ENTITY-MIB::entPhysicalName')->pluck();
 
-        foreach (Arr::wrap($cemp) as $index => $entry) {
-            if (is_numeric($entry['cempMemPoolUsed']) && $entry['cempMemPoolValid'] == 'true') {
+        foreach ($cemp as $index => $entry) {
+            if (is_numeric($entry['CISCO-ENHANCED-MEMPOOL-MIB::cempMemPoolUsed'] ?? null) && ($entry['CISCO-ENHANCED-MEMPOOL-MIB::cempMemPoolValid'] ?? null) == 1) {
                 [$entPhysicalIndex] = explode('.', (string) $index);
-                $descr = ucwords((isset($entPhysicalName[$entPhysicalIndex]) ? "{$entPhysicalName[$entPhysicalIndex]} - " : '') . $entry['cempMemPoolName']);
+                $descr = ucwords((isset($entPhysicalName[$entPhysicalIndex]) ? "{$entPhysicalName[$entPhysicalIndex]} - " : '') . ($entry['CISCO-ENHANCED-MEMPOOL-MIB::cempMemPoolName'] ?? ''));
                 $descr = trim(str_replace(['Cisco ', 'Network Processing Engine'], '', $descr), ' -');
 
                 $mempools->push(new Mempool([
@@ -214,12 +220,12 @@ class Cisco extends OS implements
                     'mempool_class' => 'system',
                     'mempool_precision' => 1,
                     'mempool_descr' => $descr,
-                    'mempool_used_oid' => isset($entry['cempMemPoolHCUsed']) ? ".1.3.6.1.4.1.9.9.221.1.1.1.1.18.$index" : ".1.3.6.1.4.1.9.9.221.1.1.1.1.7.$index",
-                    'mempool_free_oid' => isset($entry['cempMemPoolHCFree']) ? ".1.3.6.1.4.1.9.9.221.1.1.1.1.20.$index" : ".1.3.6.1.4.1.9.9.221.1.1.1.1.8.$index",
+                    'mempool_used_oid' => isset($entry['CISCO-ENHANCED-MEMPOOL-MIB::cempMemPoolHCUsed']) ? ".1.3.6.1.4.1.9.9.221.1.1.1.1.18.$index" : ".1.3.6.1.4.1.9.9.221.1.1.1.1.7.$index",
+                    'mempool_free_oid' => isset($entry['CISCO-ENHANCED-MEMPOOL-MIB::cempMemPoolHCFree']) ? ".1.3.6.1.4.1.9.9.221.1.1.1.1.20.$index" : ".1.3.6.1.4.1.9.9.221.1.1.1.1.8.$index",
                     'mempool_perc_warn' => 90,
-                    'mempool_largestfree' => $entry['cempMemPoolHCLargestFree'] ?? $entry['cempMemPoolLargestFree'] ?? null,
-                    'mempool_lowestfree' => $entry['cempMemPoolHCLowestFree'] ?? $entry['cempMemPoolLowestFree'] ?? null,
-                ])->fillUsage($entry['cempMemPoolHCUsed'] ?? $entry['cempMemPoolUsed'], null, $entry['cempMemPoolHCFree'] ?? $entry['cempMemPoolFree']));
+                    'mempool_largestfree' => $entry['CISCO-ENHANCED-MEMPOOL-MIB::cempMemPoolHCLargestFree'] ?? $entry['CISCO-ENHANCED-MEMPOOL-MIB::cempMemPoolLargestFree'] ?? null,
+                    'mempool_lowestfree' => $entry['CISCO-ENHANCED-MEMPOOL-MIB::cempMemPoolHCLowestFree'] ?? $entry['CISCO-ENHANCED-MEMPOOL-MIB::cempMemPoolLowestFree'] ?? null,
+                ])->fillUsage($entry['CISCO-ENHANCED-MEMPOOL-MIB::cempMemPoolHCUsed'] ?? $entry['CISCO-ENHANCED-MEMPOOL-MIB::cempMemPoolUsed'], null, $entry['CISCO-ENHANCED-MEMPOOL-MIB::cempMemPoolHCFree'] ?? $entry['CISCO-ENHANCED-MEMPOOL-MIB::cempMemPoolFree']));
             }
         }
 
@@ -778,7 +784,7 @@ class Cisco extends OS implements
             }
         } else {
             // fetch data via snmp
-            $snmpData = SnmpQuery::cache()->hideMib()->mibs(['CISCO-ENTITY-VENDORTYPE-OID-MIB'])->walk('ENTITY-MIB::entPhysicalTable')->table(1);
+            $snmpData = SnmpQuery::hideMib()->mibs(['CISCO-ENTITY-VENDORTYPE-OID-MIB'])->walk('ENTITY-MIB::entPhysicalTable')->table(1);
             if (empty($snmpData)) {
                 return new Collection;
             }
@@ -1117,8 +1123,8 @@ class Cisco extends OS implements
 
         foreach (SnmpQuery::walk('CISCO-VTP-MIB::vtpVlanState')->table(2) as $vtpVlans) {
             foreach ($vtpVlans as $vlan => $data) {
-                // only operational VLANs, 1002-1005 are reserved for fddi and token ring
-                if (($data['CISCO-VTP-MIB::vtpVlanState'] ?? null) != 1 || ($vlan >= 1002 && $vlan <= 1005) || in_array($vlan, $ignore_vlans)) {
+                // only operational VLANs, reserved VLANs are set per OS in ignore_vlans
+                if (($data['CISCO-VTP-MIB::vtpVlanState'] ?? null) != 1 || in_array($vlan, $ignore_vlans)) {
                     continue;
                 }
 
@@ -1334,7 +1340,7 @@ class Cisco extends OS implements
                 'bgpPeerOutUpdates' => 'cbgpPeer2OutUpdates',
                 'bgpPeerInTotalMessages' => 'cbgpPeer2InTotalMessages',
                 'bgpPeerOutTotalMessages' => 'cbgpPeer2OutTotalMessages',
-            ]))->map(function (array $row, int|string $index) use ($context, $vrfId): ?BgpPeer {
+            ], 'CISCO-BGP4-MIB::cbgpPeer2Table'))->map(function (array $row, int|string $index) use ($context, $vrfId): ?BgpPeer {
                 $parts = explode('.', (string) $index);
                 $address = Bgp::shiftInetAddress($parts, 0, $zone);
 
@@ -1462,7 +1468,7 @@ class Cisco extends OS implements
             'AdvertisedPrefixes' => "{$table}AdvertisedPrefixes",
             'SuppressedPrefixes' => "{$table}SuppressedPrefixes",
             'WithdrawnPrefixes' => "{$table}WithdrawnPrefixes",
-        ]);
+        ], $typedAddress ? 'CISCO-BGP4-MIB::cbgpPeer2AddrFamilyPrefixTable' : 'CISCO-BGP4-MIB::cbgpPeerAddrFamilyPrefixTable');
 
         $families = new Collection;
         foreach ($rows as $index => $counters) {

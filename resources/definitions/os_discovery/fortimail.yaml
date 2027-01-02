@@ -11,14 +11,14 @@ modules:
     processors:
         data:
             -
-                oid: FORTINET-FORTIMAIL-MIB::fmlSysCpuUsage
+                table: FORTINET-FORTIMAIL-MIB::fmlSysCpuUsage
                 num_oid: '.1.3.6.1.4.1.12356.105.1.6.{{ $index }}'
                 type: fortimail
     sensors:
         count:
             data:
                 -
-                    oid: FORTINET-FORTIMAIL-MIB::fmlMailQueueEntry
+                    table: FORTINET-FORTIMAIL-MIB::fmlMailQueueEntry
                     value: FORTINET-FORTIMAIL-MIB::fmlMailQueueMailCount
                     num_oid: '.1.3.6.1.4.1.12356.105.1.103.2.1.3.{{ $index }}'
                     index: 'fmlMailQueueIndex.{{ $index }}'

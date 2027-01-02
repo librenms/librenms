@@ -26,16 +26,73 @@
 
 namespace LibreNMS\OS;
 
-use Illuminate\Database\Eloquent\Collection;
+use App\Models\Sensor;
+use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Support\Collection;
+use LibreNMS\Discovery\DiscoversSensors;
+use LibreNMS\Enum\SensorType;
 use LibreNMS\OS;
 use SnmpQuery;
 
 class Dxmos extends OS
 {
     /**
+     * In PHP because the value is calculated from a mantissa and an exponent.
+     *
+     * @return Collection<int, Sensor>
+     */
+    #[DiscoversSensors('host-side-ber', SensorType::Ber)]
+    protected function discoverBerSensors(): Collection
+    {
+        $sensors = new Collection;
+
+        foreach (SnmpQuery::walk('XKL-MIB::xklWaveHostSideRxBERTable')->throwIfConnectionError()->valuesByIndex() as $index => $row) {
+            // status 2 is not present
+            if (($row['XKL-MIB::xklWaveHostSideRxBERWaveStatus'] ?? 2) == 2 || empty($row['XKL-MIB::xklWaveHostSideRxBERPreFECCurrentMantissa']) || ! isset($row['XKL-MIB::xklWaveHostSideRxBERPreFECCurrentExponent'])) {
+                continue;
+            }
+
+            $sensors->push(new Sensor([
+                'sensor_class' => SensorType::Ber->value,
+                'sensor_oid' => ".1.3.6.1.4.1.21150.1.1.39.1.7.$index",
+                'sensor_index' => "xklWaveHostSideRxBERPreFECCurrentMantissa.$index",
+                'sensor_type' => 'xkl',
+                'sensor_descr' => "{$row['XKL-MIB::xklWaveHostSideRxBERWaveDescr']} RX Pre-FEC BER",
+                'sensor_current' => $row['XKL-MIB::xklWaveHostSideRxBERPreFECCurrentMantissa'] / 100 * 10 ** (int) $row['XKL-MIB::xklWaveHostSideRxBERPreFECCurrentExponent'],
+                'sensor_limit_low' => null,
+                'sensor_limit_low_warn' => null,
+                'sensor_limit_warn' => null,
+                'sensor_limit' => null,
+            ]));
+        }
+
+        foreach (SnmpQuery::walk('XKL-MIB::xklWaveHostSideTxBERTable')->throwIfConnectionError()->valuesByIndex() as $index => $row) {
+            // status 2 is not present
+            if (($row['XKL-MIB::xklWaveHostSideTxBERWaveStatus'] ?? 2) == 2 || empty($row['XKL-MIB::xklWaveHostSideTxBERPreFECCurrentMantissa']) || ! isset($row['XKL-MIB::xklWaveHostSideTxBERPreFECCurrentExponent'])) {
+                continue;
+            }
+
+            $sensors->push(new Sensor([
+                'sensor_class' => SensorType::Ber->value,
+                'sensor_oid' => ".1.3.6.1.4.1.21150.1.1.43.1.8.$index",
+                'sensor_index' => "xklWaveHostSideTxBERPreFECCurrentMantissa.$index",
+                'sensor_type' => 'xkl',
+                'sensor_descr' => "{$row['XKL-MIB::xklWaveHostSideTxBERWaveDescr']} Tx Pre-FEC BER",
+                'sensor_current' => $row['XKL-MIB::xklWaveHostSideTxBERPreFECCurrentMantissa'] / 100 * 10 ** (int) $row['XKL-MIB::xklWaveHostSideTxBERPreFECCurrentExponent'],
+                'sensor_limit_low' => null,
+                'sensor_limit_low_warn' => null,
+                'sensor_limit_warn' => null,
+                'sensor_limit' => null,
+            ]));
+        }
+
+        return $sensors;
+    }
+
+    /**
      * BER is a mantissa (times 100) and an exponent, read both from the table of the sensor
      */
-    public function pollSensors(Collection $sensors): array
+    public function pollSensors(EloquentCollection $sensors): array
     {
         $values = parent::pollSensors($sensors);
         $ber = $sensors->where('sensor_class', 'ber');

@@ -58,6 +58,12 @@ final class MetricNamesTest extends TestCase
         $this->assertSame('poe', $legacy?->measurement);
         $this->assertSame(['port', 'id12', 'poe'], $legacy->rrdNameOf($poe));
 
+        $tunnel = new MetricIdentity('vpn_tunnel', ['hostname' => 'localhost', 'index' => '192.0.2.1']);
+        $legacy = new MetricNames()->storedAs($tunnel);
+        $this->assertSame('ipsectunnel', $legacy?->measurement);
+        $this->assertSame(['address' => '192.0.2.1'], $legacy->tagsOf($tunnel));
+        $this->assertSame(['ipsectunnel', '192.0.2.1'], $legacy->rrdNameOf($tunnel));
+
         $ping = new MetricIdentity('ping', ['hostname' => 'localhost']);
         $legacy = new MetricNames()->storedAs($ping);
         $this->assertSame('icmp-perf', $legacy?->measurement);

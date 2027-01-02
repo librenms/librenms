@@ -139,12 +139,13 @@ final class ApiUpdateDeviceSnmpTest extends DBTestCase
         $device = $this->deviceWithSecret($secret);
 
         $this->json('PATCH', "/api/v0/devices/$device->device_id", [
-            'field' => ['snmpver', 'purpose'],
-            'data' => ['v3', 'changed'],
+            'field' => ['snmpver', 'purpose', 'location'],
+            'data' => ['v3', 'changed', 'Invalid SNMP location'],
         ], $this->adminHeaders())->assertStatus(422)->assertJsonPath('status', 'error');
 
         $this->assertSame($secret->id, $this->snmpMethod($device)->secret_id);
         $this->assertNotSame('changed', $device->purpose);
+        $this->assertDatabaseMissing('locations', ['location' => 'Invalid SNMP location']);
     }
 
     public function testRequiresSecretPermission(): void

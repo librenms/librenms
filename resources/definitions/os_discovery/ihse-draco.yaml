@@ -7,7 +7,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: TERACPU-MIB::teraTemperature
+                    table: TERACPU-MIB::teraTemperature
                     num_oid: '.1.3.6.1.4.1.38034.1.4.2.{{ $index }}'
                     index: 'teraTemperature.{{ $index }}'
                     descr: 'Matrix chip'
@@ -16,7 +16,7 @@ modules:
         percent:
             data:
                 -
-                    oid: TERACPU-MIB::teraFan1Speed
+                    table: TERACPU-MIB::teraFan1Speed
                     num_oid: '.1.3.6.1.4.1.38034.1.4.41.{{ $index }}'
                     index: 'teraFan1Speed.{{ $index }}'
                     descr: 'Fan tray 1 control level'
@@ -26,7 +26,7 @@ modules:
                     low_limit: 0
                     high_limit: 100
                 -
-                    oid: TERACPU-MIB::teraFan2Speed
+                    table: TERACPU-MIB::teraFan2Speed
                     num_oid: '.1.3.6.1.4.1.38034.1.4.43.{{ $index }}'
                     index: 'teraFan2Speed.{{ $index }}'
                     descr: 'Fan tray 2 control level'
@@ -38,7 +38,7 @@ modules:
         delay:
             data:
                 -
-                    oid: TERACPU-MIB::teraTaskTable
+                    table: TERACPU-MIB::teraTaskTable
                     value: TERACPU-MIB::teraTaskCycle
                     num_oid: '.1.3.6.1.4.1.38034.1.3.1.1.5.{{ $index }}'
                     index: 'teraTaskCycle.{{ $index }}'
@@ -50,7 +50,7 @@ modules:
         state:
             data:
                 -
-                    oid: TERACPU-MIB::teraStatus
+                    table: TERACPU-MIB::teraStatus
                     num_oid: '.1.3.6.1.4.1.38034.1.4.1.{{ $index }}'
                     index: 'teraStatus.{{ $index }}'
                     descr: 'Matrix chip status'
@@ -60,7 +60,7 @@ modules:
                         - { value: 1, descr: active, generic: 0 }
                         - { value: 2, descr: disabled, generic: 2 }
                 -
-                    oid: TERACPU-MIB::teraFan1Status
+                    table: TERACPU-MIB::teraFan1Status
                     num_oid: '.1.3.6.1.4.1.38034.1.4.40.{{ $index }}'
                     index: 'teraFan1Status.{{ $index }}'
                     descr: 'Fan tray 1 status'
@@ -71,7 +71,7 @@ modules:
                         - { value: 1, descr: okay, generic: 0 }
                         - { value: 2, descr: faulty, generic: 2 }
                 -
-                    oid: TERACPU-MIB::teraFan2Status
+                    table: TERACPU-MIB::teraFan2Status
                     num_oid: '.1.3.6.1.4.1.38034.1.4.42.{{ $index }}'
                     index: 'teraFan2Status.{{ $index }}'
                     descr: 'Fan tray 2 status'
@@ -82,7 +82,7 @@ modules:
                         - { value: 1, descr: okay, generic: 0 }
                         - { value: 2, descr: faulty, generic: 2 }
                 -
-                    oid: TERACPU-MIB::teraPower1Status
+                    table: TERACPU-MIB::teraPower1Status
                     num_oid: '.1.3.6.1.4.1.38034.1.4.50.{{ $index }}'
                     index: 'teraPower1Status.{{ $index }}'
                     descr: 'Power supply 1'
@@ -94,7 +94,7 @@ modules:
                         - { value: 3, descr: power, generic: 0 }
                         - { value: 4, descr: faulty, generic: 2 }
                 -
-                    oid: TERACPU-MIB::teraPower2Status
+                    table: TERACPU-MIB::teraPower2Status
                     num_oid: '.1.3.6.1.4.1.38034.1.4.51.{{ $index }}'
                     index: 'teraPower2Status.{{ $index }}'
                     descr: 'Power supply 2'
@@ -106,7 +106,7 @@ modules:
                         - { value: 3, descr: power, generic: 0 }
                         - { value: 4, descr: faulty, generic: 2 }
                 -
-                    oid: TERACPU-MIB::teraPower3Status
+                    table: TERACPU-MIB::teraPower3Status
                     num_oid: '.1.3.6.1.4.1.38034.1.4.52.{{ $index }}'
                     index: 'teraPower3Status.{{ $index }}'
                     descr: 'Power supply 3'
@@ -118,7 +118,7 @@ modules:
                         - { value: 3, descr: power, generic: 0 }
                         - { value: 4, descr: faulty, generic: 2 }
                 -
-                    oid: TERACPU-MIB::teraPower4Status
+                    table: TERACPU-MIB::teraPower4Status
                     num_oid: '.1.3.6.1.4.1.38034.1.4.53.{{ $index }}'
                     index: 'teraPower4Status.{{ $index }}'
                     descr: 'Power supply 4'
@@ -130,7 +130,7 @@ modules:
                         - { value: 3, descr: power, generic: 0 }
                         - { value: 4, descr: faulty, generic: 2 }
                 -
-                    oid: TERACPU-MIB::teraTaskTable
+                    table: TERACPU-MIB::teraTaskTable
                     value: TERACPU-MIB::teraTaskStatus
                     num_oid: '.1.3.6.1.4.1.38034.1.3.1.1.3.{{ $index }}'
                     index: 'teraTaskStatus.{{ $index }}'
@@ -148,7 +148,7 @@ modules:
                         - { value: 5, descr: stopped, generic: 0 }
                         - { value: 6, descr: error, generic: 2 }
                 -
-                    oid: TERACPU-MIB::teraSlotTable
+                    table: TERACPU-MIB::teraSlotTable
                     value: TERACPU-MIB::teraSlotStatus
                     num_oid: '.1.3.6.1.4.1.38034.1.3.2.1.2.{{ $index }}'
                     index: 'teraSlotStatus.{{ $index }}'
@@ -167,7 +167,7 @@ modules:
                         - { value: 5, descr: invalid, generic: 2 }
                         - { value: 6, descr: unknown, generic: 3 }
                 -
-                    oid: TERACPU-MIB::teraPortTable
+                    table: TERACPU-MIB::teraPortTable
                     value: TERACPU-MIB::teraPortStatus
                     num_oid: '.1.3.6.1.4.1.38034.1.3.3.1.2.{{ $index }}'
                     index: 'teraPortStatus.{{ $index }}'

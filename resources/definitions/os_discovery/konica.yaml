@@ -3,3 +3,54 @@ modules:
         hardware: .1.3.6.1.4.1.18334.1.1.1.1.6.2.1.0
         hardware_regex: '/(KONICA MINOLTA )?(?<hardware>.*)/i'
         version: .1.3.6.1.4.1.18334.1.1.1.1.6.1.0
+    sensors:
+        count:
+            data:
+                -
+                    value: '.1.3.6.1.4.1.18334.1.1.1.5.7.2.1.3.0'
+                    index: TotalPrintDuplex.3.0
+                    descr: 'Total print duplex'
+                    group: 'Konica MIB'
+                    skip_value_lt: 1
+                -
+                    value: '.1.3.6.1.4.1.18334.1.1.1.5.7.2.1.5.0'
+                    index: TotalScans.5.0
+                    descr: 'Total scans'
+                    group: 'Konica MIB'
+                    skip_value_lt: 1
+                -
+                    value: '.1.3.6.1.4.1.18334.1.1.1.5.7.2.2.1.5.1.1'
+                    index: TotalCopyBlack.1.1
+                    descr: 'Total copy black'
+                    group: 'Konica MIB'
+                    skip_value_lt: 1
+                -
+                    value: '.1.3.6.1.4.1.18334.1.1.1.5.7.2.2.1.5.2.1'
+                    index: TotalCopyColor.2.1
+                    descr: 'Total copy color'
+                    group: 'Konica MIB'
+                    skip_value_lt: 1
+                -
+                    value: '.1.3.6.1.4.1.18334.1.1.1.5.7.2.3.1.7.1'
+                    index: TotalPrintBlack.7.1
+                    descr: 'Total print black'
+                    group: 'Konica MIB'
+                    skip_value_lt: 1
+                -
+                    value: '.1.3.6.1.4.1.18334.1.1.1.5.7.2.2.1.5.1.2'
+                    index: TotalPrintBlack.1.2
+                    descr: 'Total print black'
+                    group: 'Konica MIB'
+                    skip_value_lt: 1
+                -
+                    value: '.1.3.6.1.4.1.18334.1.1.1.5.7.2.3.1.11.1'
+                    index: TotalPrintColor.11.1
+                    descr: 'Total print color'
+                    group: 'Konica MIB'
+                    skip_value_lt: 1
+                -
+                    value: '.1.3.6.1.4.1.18334.1.1.1.5.7.2.2.1.5.2.2'
+                    index: TotalPrintColor.2.2
+                    descr: 'Total print color'
+                    group: 'Konica MIB'
+                    skip_value_lt: 1

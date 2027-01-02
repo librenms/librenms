@@ -179,7 +179,7 @@ class Processor
         }
 
         // multipart message
-        $timestamp_prefix = '([*.]?[A-Z][a-z]{2} \d\d? \d\d:\d\d:\d\d(.\d\d\d)?( [A-Z]{3})?: )?';
+        $timestamp_prefix = '([*.]?[A-Z][a-z]{2} {1,2}\d\d?( \d{4})? \d\d:\d\d:\d\d(.\d\d\d)?( [A-Z]{3,7})?: )?';
         $program_match = '(?<program>%?[A-Za-z\d\-_]+(:[A-Z]* %[A-Z\d\-_]+)?)';
         $message_match = '(?<msg>.*)';
 

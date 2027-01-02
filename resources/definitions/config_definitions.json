@@ -304,13 +304,6 @@
             "order": 5,
             "type": "boolean"
         },
-        "alert.transports.mail": {
-            "default": false,
-            "group": "alerting",
-            "section": "email",
-            "order": 0,
-            "type": "boolean"
-        },
         "alert.tolerance_window": {
             "default": 5,
             "group": "alerting",
@@ -340,13 +333,6 @@
         },
         "alerts.bgp.whitelist": {
             "type": "array"
-        },
-        "alerts.email.default_only": {
-            "type": "boolean"
-        },
-        "alerts.email.enable": {
-            "default": false,
-            "type": "boolean"
         },
         "alert_rule.severity": {
             "default": "warning",
@@ -814,12 +800,6 @@
             "order": 6,
             "type": "text"
         },
-        "auth_ad_binddn": {
-            "group": "auth",
-            "section": "ad",
-            "order": 11,
-            "type": "text"
-        },
         "auth_ad_bindpassword": {
             "group": "auth",
             "section": "ad",
@@ -1086,14 +1066,6 @@
             "order": 3,
             "type": "boolean"
         },
-        "auth_remember": {
-            "default": 30,
-            "units": "days",
-            "group": "auth",
-            "section": "general",
-            "order": 4,
-            "type": "integer"
-        },
         "authlog_purge": {
             "default": 30,
             "units": "days",
@@ -1229,9 +1201,6 @@
         },
         "callback_post": {
             "default": "https://stats.librenms.org/log.php",
-            "type": "text"
-        },
-        "callback_proxy": {
             "type": "text"
         },
         "core_descr": {
@@ -1501,18 +1470,6 @@
             "default": "r",
             "type": "text"
         },
-        "dateformat.mysql.compact": {
-            "default": "%Y-%m-%d %H:%i:%s",
-            "type": "text"
-        },
-        "dateformat.mysql.date": {
-            "default": "%Y-%m-%d",
-            "type": "text"
-        },
-        "dateformat.mysql.time": {
-            "default": "%H:%i:%s",
-            "type": "text"
-        },
         "dateformat.time": {
             "default": "H:i:s",
             "type": "text"
@@ -1554,6 +1511,7 @@
             }
         },
         "device_display_default": {
+            "default": "{{ $hostname }}",
             "group": "webui",
             "section": "device",
             "order": 1,
@@ -1800,6 +1758,13 @@
             "group": "discovery",
             "section": "discovery_modules",
             "default": false,
+            "type": "boolean"
+        },
+        "discovery_modules.vpn-tunnels": {
+            "order": 355,
+            "group": "discovery",
+            "section": "discovery_modules",
+            "default": true,
             "type": "boolean"
         },
         "discovery_modules.vrf": {
@@ -2364,9 +2329,6 @@
             "default": false,
             "type": "boolean"
         },
-        "error_font": {
-            "type": "text"
-        },
         "eventlog_purge": {
             "default": 30,
             "units": "days",
@@ -2425,26 +2387,6 @@
                 "value": "integer"
             },
             "order": 1
-        },
-        "front_page_settings.top.devices": {
-            "default": 10,
-            "group": "webui",
-            "section": "front-page",
-            "type": "integer",
-            "validate": {
-                "value": "integer"
-            },
-            "order": 2
-        },
-        "front_page_settings.top.ports": {
-            "default": 10,
-            "group": "webui",
-            "section": "front-page",
-            "type": "integer",
-            "validate": {
-                "value": "integer"
-            },
-            "order": 3
         },
         "gateone.server": {
             "type": "text"
@@ -4591,14 +4533,6 @@
             "type": "text",
             "default": "librenms"
         },
-        "gui.network-map.style": {
-            "default": "new",
-            "type": "select",
-            "options": {
-                "old": "Old",
-                "new": "New"
-            }
-        },
         "html.device.links": {
             "default": [],
             "type": "array",
@@ -4680,22 +4614,6 @@
             "section": "ping",
             "order": 1,
             "type": "boolean"
-        },
-        "ignore_bsd_os_drives": {
-            "group": "discovery",
-            "section": "storage",
-            "order": 6,
-            "default": [
-            ],
-            "type": "array"
-        },
-        "ignore_junos_os_drives": {
-            "group": "discovery",
-            "section": "storage",
-            "order": 7,
-            "default": [
-            ],
-            "type": "array"
         },
         "ignore_mount": {
             "group": "discovery",
@@ -5666,10 +5584,6 @@
             "order": 2,
             "type": "text"
         },
-        "norrd": {
-            "default": false,
-            "type": "boolean"
-        },
         "notifications.LibreNMS": {
             "default": "https://www.librenms.org/notifications.rss",
             "type": "text"
@@ -5779,13 +5693,6 @@
             "group": "external",
             "section": "oxidized",
             "order": 0,
-            "type": "boolean"
-        },
-        "oxidized.features.versioning": {
-            "default": false,
-            "group": "external",
-            "section": "oxidized",
-            "order": 2,
             "type": "boolean"
         },
         "oxidized.group_support": {
@@ -6198,6 +6105,13 @@
             "default": false,
             "type": "boolean"
         },
+        "poller_modules.vpn-tunnels": {
+            "order": 415,
+            "group": "poller",
+            "section": "poller_modules",
+            "default": true,
+            "type": "boolean"
+        },
         "poller_modules.vrf": {
             "order": 420,
             "group": "poller",
@@ -6275,27 +6189,6 @@
             "default": true,
             "type": "boolean"
         },
-        "poller_modules.cipsec-tunnels": {
-            "order": 30,
-            "group": "poller",
-            "section": "poller_modules",
-            "default": false,
-            "type": "boolean"
-        },
-        "poller_modules.cisco-ace-loadbalancer": {
-            "order": 40,
-            "group": "poller",
-            "section": "poller_modules",
-            "default": false,
-            "type": "boolean"
-        },
-        "poller_modules.cisco-ace-serverfarms": {
-            "order": 50,
-            "group": "poller",
-            "section": "poller_modules",
-            "default": false,
-            "type": "boolean"
-        },
         "poller_modules.cisco-otv": {
             "order": 110,
             "group": "poller",
@@ -6319,13 +6212,6 @@
         },
         "poller_modules.nac": {
             "order": 280,
-            "group": "poller",
-            "section": "poller_modules",
-            "default": false,
-            "type": "boolean"
-        },
-        "poller_modules.netscaler-vsvr": {
-            "order": 290,
             "group": "poller",
             "section": "poller_modules",
             "default": false,
@@ -6647,16 +6533,8 @@
             "section": "processor",
             "order": 1
         },
-        "project_home": {
-            "default": "https://www.librenms.org/",
-            "type": "text"
-        },
         "project_id": {
             "default": "librenms",
-            "type": "text"
-        },
-        "project_issues": {
-            "default": "https://community.librenms.org/c/help",
             "type": "text"
         },
         "project_name": {
@@ -7302,6 +7180,21 @@
             },
             "order": 6
         },
+        "sso.group_role_map": {
+            "type": "group-role-map",
+            "group": "auth",
+            "section": "sso",
+            "options": {
+                "groupPlaceholder": "Group Name"
+            },
+            "validate": {
+                "value": "array",
+                "value.*": "array",
+                "value.*.roles": "array|required",
+                "value.*.roles.*": "string"
+            },
+            "order": 15
+        },
         "sso.group_strategy": {
             "type": "select",
             "options": {
@@ -7335,6 +7228,22 @@
             "group": "auth",
             "section": "sso",
             "order": 10
+        },
+        "sso.roles_attr": {
+            "type": "text",
+            "group": "auth",
+            "section": "sso",
+            "order": 16
+        },
+        "sso.static_roles": {
+            "type": "array",
+            "group": "auth",
+            "section": "sso",
+            "validate": {
+                "value": "array",
+                "value.*": "string"
+            },
+            "order": 17
         },
         "sso.static_level":{
             "type": "integer",
@@ -7414,14 +7323,6 @@
             "order": 3,
             "type": "text"
         },
-        "top_devices": {
-            "default": true,
-            "type": "boolean"
-        },
-        "top_ports": {
-            "default": true,
-            "type": "boolean"
-        },
         "transit_descr": {
             "default": ["transit"],
             "type": "array",
@@ -7472,14 +7373,6 @@
             "section": "unimus",
             "order": 3,
             "type": "password"
-        },
-        "unix-agent-connection-time-out": {
-            "default": 10,
-            "type": "integer"
-        },
-        "unix-agent-read-time-out": {
-            "default": 10,
-            "type": "integer"
         },
         "unix-agent.connection-timeout": {
             "default": 10,
@@ -7569,6 +7462,14 @@
         "warn_colour_alt": {
             "default": "#ffcccc",
             "type": "color"
+        },
+        "vpn_tunnels_purge": {
+            "default": 30,
+            "units": "days",
+            "group": "system",
+            "section": "cleanup",
+            "order": 7,
+            "type": "integer"
         },
         "web_mouseover": {
             "default": true,

@@ -67,6 +67,18 @@ final class SearchPageTest extends SearchTestCase
         $this->actingAs($admin)->get(route('search'))->assertViewHas('macFormat', 'dot');
     }
 
+    public function testRemembersPerPage(): void
+    {
+        $admin = $this->admin();
+        $this->actingAs($admin)->get(route('search'))->assertViewHas('perPage', 25);
+
+        $this->actingAs($admin)->postJson(route('preferences.store'), ['pref' => 'network_search_per_page', 'value' => 500])->assertOk();
+        $this->actingAs($admin)->get(route('search'))->assertViewHas('perPage', 500);
+
+        $this->actingAs($admin)->postJson(route('preferences.store'), ['pref' => 'network_search_per_page', 'value' => 5000])->assertJsonValidationErrors('value');
+        $this->results(['q' => 'nothing', 'per_page' => 500]);
+    }
+
     public function testGlobalSearchGroupsLinkToAllResults(): void
     {
         $device = Device::factory()->create(['hostname' => 'viewall-test.example.com']);

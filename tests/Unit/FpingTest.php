@@ -32,7 +32,10 @@ use App\Facades\LibrenmsConfig;
 use LibreNMS\Data\Source\Icmp\Fping;
 use LibreNMS\Data\Source\Icmp\FpingOutputBuffer;
 use LibreNMS\Data\Source\Icmp\FpingResponse;
+use LibreNMS\Enum\AddressFamily;
 use LibreNMS\Tests\TestCase;
+use LibreNMS\Util\Binaries;
+use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Process\Process;
 
 final class FpingTest extends TestCase
@@ -169,9 +172,23 @@ OUT;
         $this->assertSame(count($expected), $calls);
     }
 
-    public function testPingCommandWithAddressFamilies(): void
+    /**
+     * @return array<string, array{string, ?string, string}>
+     */
+    public static function executableLayouts(): array
     {
-        config(['librenms.binaries.fping6' => '/nonexistent']);
+        return [
+            'single dual-stack binary' => ['/usr/bin/fping', null, '/usr/bin/fping'],
+            'separate fping and fping6 binaries' => ['/usr/bin/fping', '/usr/bin/fping6', '/usr/bin/fping6'],
+        ];
+    }
+
+    #[DataProvider('executableLayouts')]
+    public function testPingCommandWithAddressFamilies(string $fpingBin, ?string $fping6Bin, string $expectedIpv6Bin): void
+    {
+        $binaries = \Mockery::mock(Binaries::class);
+        $binaries->shouldReceive('path')->with('fping')->andReturn($fpingBin);
+        $binaries->shouldReceive('find')->with('fping6')->andReturn($fping6Bin);
 
         $capturedCommands = [];
         $this->app->bind(Process::class, function ($app, $params) use (&$capturedCommands) {
@@ -184,18 +201,23 @@ OUT;
             return $process;
         });
 
-        // Default (null address family) -> no -4 or -6
-        app()->make(Fping::class)->ping('192.168.1.3');
+        $fping = new Fping($binaries);
+
+        // Default (null address family) -> fping without -4 or -6
+        $fping->ping('192.168.1.3');
+        $this->assertSame($fpingBin, $capturedCommands[0][0]);
         $this->assertNotContains('-4', $capturedCommands[0]);
         $this->assertNotContains('-6', $capturedCommands[0]);
 
-        // IPv4 -> includes -4
-        app()->make(Fping::class)->ping('192.168.1.3', \LibreNMS\Enum\AddressFamily::IPv4);
+        // IPv4 -> fping with explicit -4
+        $fping->ping('192.168.1.3', AddressFamily::IPv4);
+        $this->assertSame($fpingBin, $capturedCommands[1][0]);
         $this->assertContains('-4', $capturedCommands[1]);
         $this->assertNotContains('-6', $capturedCommands[1]);
 
-        // IPv6 -> includes -6
-        app()->make(Fping::class)->ping('2001:db8::1', \LibreNMS\Enum\AddressFamily::IPv6);
+        // IPv6 -> fping6 (or fping fallback) with explicit -6
+        $fping->ping('2001:db8::1', AddressFamily::IPv6);
+        $this->assertSame($expectedIpv6Bin, $capturedCommands[2][0]);
         $this->assertContains('-6', $capturedCommands[2]);
         $this->assertNotContains('-4', $capturedCommands[2]);
     }

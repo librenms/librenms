@@ -1913,54 +1913,39 @@
     },
     "loadbalancers": {
         "discovery": {
-            "component": [
+            "loadbalancers": [
                 {
-                    "UID": "18.47.67.111.109.109.111.110.47.112.111.111.108.45.116.101.115.116.101",
-                    "hash": "bfcaab9f",
-                    "mode": "2",
-                    "minup": "0",
-                    "minupstatus": "0",
-                    "currentup": "1",
-                    "minupaction": "3",
-                    "monitor": "/Common/http",
-                    "type": "f5-ltm-pool",
-                    "label": "/Common/pool-teste",
-                    "status": 0,
-                    "ignore": 0,
-                    "disabled": 0,
-                    "error": ""
+                    "type": "pool",
+                    "lb_index": "18.47.67.111.109.109.111.110.47.112.111.111.108.45.116.101.115.116.101",
+                    "name": "/Common/pool-teste",
+                    "status": "ok",
+                    "status_message": null,
+                    "address": null,
+                    "port": null,
+                    "pool": null,
+                    "extra": "{\"monitor\":\"\\/Common\\/http\",\"active_members\":1,\"minimum_members\":0,\"min_up_enabled\":0,\"pool_down_action\":\"Failover\",\"lb_mode\":2}"
                 },
                 {
-                    "UID": "18.47.67.111.109.109.111.110.47.112.111.111.108.45.116.101.115.116.101.20.47.67.111.109.109.111.110.47.49.48.46.49.48.46.49.52.46.49.48.49.80",
-                    "hash": "4299898f",
-                    "IP": "10.10.14.101",
-                    "port": "80",
-                    "ratio": "1",
-                    "weight": "0",
-                    "priority": "0",
-                    "state": "1",
-                    "available": "1",
-                    "nodename": "/Common/10.10.14.101",
-                    "type": "f5-ltm-poolmember",
-                    "label": "/Common/pool-teste",
-                    "status": 0,
-                    "ignore": 0,
-                    "disabled": 0,
-                    "error": ""
-                },
-                {
-                    "UID": "16.47.67.111.109.109.111.110.47.118.115.45.116.101.115.116.101",
-                    "hash": "02c70dc7",
-                    "IP": "10.10.14.100",
-                    "port": "80",
+                    "type": "pool_member",
+                    "lb_index": "18.47.67.111.109.109.111.110.47.112.111.111.108.45.116.101.115.116.101.20.47.67.111.109.109.111.110.47.49.48.46.49.48.46.49.52.46.49.48.49.80",
+                    "name": "/Common/10.10.14.101",
+                    "status": "ok",
+                    "status_message": null,
+                    "address": "10.10.14.101",
+                    "port": 80,
                     "pool": "/Common/pool-teste",
-                    "state": "1",
-                    "type": "f5-ltm-vs",
-                    "label": "/Common/vs-teste",
-                    "status": 0,
-                    "ignore": 0,
-                    "disabled": 0,
-                    "error": ""
+                    "extra": "{\"ratio\":1,\"weight\":0,\"priority\":0}"
+                },
+                {
+                    "type": "virtual_server",
+                    "lb_index": "16.47.67.111.109.109.111.110.47.118.115.45.116.101.115.116.101",
+                    "name": "/Common/vs-teste",
+                    "status": "ok",
+                    "status_message": null,
+                    "address": "10.10.14.100",
+                    "port": 80,
+                    "pool": "/Common/pool-teste",
+                    "extra": null
                 }
             ]
         },

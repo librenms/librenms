@@ -11,7 +11,7 @@ modules:
         state:
             data:
                 -
-                    oid: ORION-BASE-MIB::dcMeterPanelEventTable
+                    table: ORION-BASE-MIB::dcMeterPanelEventTable
                     value: ORION-BASE-MIB::dcMeterPanelEventValue
                     num_oid: '.1.3.6.1.4.1.20246.2.3.1.1.1.2.10.1.1.3.{{ $index }}'
                     state_name: dcMeterPanelEventTable
@@ -33,7 +33,7 @@ modules:
                   value: [0, 2147483647]
             data:
                 -
-                  oid: ORION-BASE-MIB::dcMeasurementTable
+                  table: ORION-BASE-MIB::dcMeasurementTable
                   value: ORION-BASE-MIB::dcMeasurementValue
                   num_oid: '.1.3.6.1.4.1.20246.2.3.1.1.1.2.9.1.1.3.{{ $index }}'
                   descr: '{{ ORION-BASE-MIB::dcMeasurementName }}'
@@ -53,7 +53,7 @@ modules:
                   value: [0, 2147483647]
             data:
                 -
-                  oid: ORION-BASE-MIB::dcMeasurementTable
+                  table: ORION-BASE-MIB::dcMeasurementTable
                   value: ORION-BASE-MIB::dcMeasurementValue
                   num_oid: '.1.3.6.1.4.1.20246.2.3.1.1.1.2.9.1.1.3.{{ $index }}'
                   descr: '{{ ORION-BASE-MIB::dcMeasurementName }}'
@@ -73,7 +73,7 @@ modules:
                   value: [0, 2147483647]
             data:
                 -
-                  oid: ORION-BASE-MIB::dcMeasurementTable
+                  table: ORION-BASE-MIB::dcMeasurementTable
                   value: ORION-BASE-MIB::dcMeasurementValue
                   num_oid: '.1.3.6.1.4.1.20246.2.3.1.1.1.2.9.1.1.3.{{ $index }}'
                   descr: '{{ ORION-BASE-MIB::dcMeasurementName }}'
@@ -87,7 +87,7 @@ modules:
         charge:
             data:
                 -
-                  oid: ORION-BASE-MIB::dcMeasurementTable
+                  table: ORION-BASE-MIB::dcMeasurementTable
                   value: ORION-BASE-MIB::dcMeasurementValue
                   num_oid: '.1.3.6.1.4.1.20246.2.3.1.1.1.2.9.1.1.3.{{ $index }}'
                   descr: '{{ ORION-BASE-MIB::dcMeasurementName }}'
@@ -111,7 +111,7 @@ modules:
         percent:
             data:
                 -
-                  oid: ORION-BASE-MIB::dcMeasurementTable
+                  table: ORION-BASE-MIB::dcMeasurementTable
                   value: ORION-BASE-MIB::dcMeasurementValue
                   num_oid: '.1.3.6.1.4.1.20246.2.3.1.1.1.2.9.1.1.3.{{ $index }}'
                   descr: '{{ ORION-BASE-MIB::dcMeasurementName }}'

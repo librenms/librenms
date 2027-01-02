@@ -20,7 +20,7 @@ modules:
         state:
             data:
                 -
-                    oid: CPQPOWER-MIB::pdu2OutletControlStatus
+                    table: CPQPOWER-MIB::pdu2OutletControlStatus
                     value: CPQPOWER-MIB::pdu2OutletControlStatus
                     index: '{{ $index }}'
                     num_oid: '.1.3.6.1.4.1.232.165.7.5.2.1.1.{{ $index }}'
@@ -33,7 +33,7 @@ modules:
                         - { value: 3, generic: 1, descr: pendingOff,  }
                         - { value: 4, generic: 2, descr: pendingOn,  }
                 -
-                    oid: CPQPOWER-MIB::pdu2InputType
+                    table: CPQPOWER-MIB::pdu2InputType
                     value: CPQPOWER-MIB::pdu2InputType
                     num_oid: '.1.3.6.1.4.1.232.165.7.2.1.1.1.{{ $index }}'
                     state_name: pdu2InputType
@@ -44,7 +44,7 @@ modules:
                         - { value: 3, generic: 2, descr: threePhaseDelta,  }
                         - { value: 4, generic: 3, descr: threePhaseWye,  }
                 -
-                    oid: CPQPOWER-MIB::pdu3OutletControlStatus
+                    table: CPQPOWER-MIB::pdu3OutletControlStatus
                     value: CPQPOWER-MIB::pdu3OutletControlStatus
                     state_name: pdu3OutletControlStatus
                     index: 'pdu3OutletControlStatus.{{ $index }}'
@@ -62,7 +62,7 @@ modules:
                         op: '=='
                         value: '........'
                 -
-                    oid: CPQPOWER-MIB::pdu3InputType
+                    table: CPQPOWER-MIB::pdu3InputType
                     value: CPQPOWER-MIB::pdu3InputType
                     state_name: pdu3InputType
                     index: 'pdu3InputType.{{ $index }}'
@@ -76,14 +76,14 @@ modules:
         frequency:
             data:
                 -
-                    oid: CPQPOWER-MIB::pdu2InputFrequency
+                    table: CPQPOWER-MIB::pdu2InputFrequency
                     value: CPQPOWER-MIB::pdu2InputFrequency
                     index: 'pdu2InputFrequency.{{ $index }}'
                     num_oid: '.1.3.6.1.4.1.232.165.7.2.1.1.2.{{ $index }}'
                     descr: 'Input Frequency'
                     divisor: 10
                 -
-                    oid: CPQPOWER-MIB::pdu3InputFrequency
+                    table: CPQPOWER-MIB::pdu3InputFrequency
                     value: CPQPOWER-MIB::pdu3InputFrequency
                     index: 'pdu3InputFrequency.{{ $index }}'
                     num_oid: '.1.3.6.1.4.1.232.165.11.2.1.1.2.{{ $index }}'
@@ -92,7 +92,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: CPQPOWER-MIB::pdu2InputPhaseVoltage
+                    table: CPQPOWER-MIB::pdu2InputPhaseVoltage
                     value: CPQPOWER-MIB::pdu2InputPhaseVoltage
                     index: 'pdu2InputPhaseIndex.{{ $index }}'
                     num_oid: '.1.3.6.1.4.1.232.165.7.2.2.1.3.{{ $index }}'
@@ -103,7 +103,7 @@ modules:
                     warn_limit: CPQPOWER-MIB::pdu2InputPhaseVoltageThUpperWarning
                     high_limit: CPQPOWER-MIB::pdu2InputPhaseVoltageThUpperCritical
                 -
-                    oid: CPQPOWER-MIB::pdu3InputPhaseVoltage
+                    table: CPQPOWER-MIB::pdu3InputPhaseVoltage
                     value: CPQPOWER-MIB::pdu3InputPhaseVoltage
                     index: 'pdu3InputPhaseIndex.{{ $index }}'
                     num_oid: '.1.3.6.1.4.1.232.165.11.2.2.1.3.{{ $index }}'
@@ -117,7 +117,7 @@ modules:
         current:
             data:
                 -
-                    oid: CPQPOWER-MIB::pdu2InputPhaseCurrent
+                    table: CPQPOWER-MIB::pdu2InputPhaseCurrent
                     value: CPQPOWER-MIB::pdu2InputPhaseCurrent
                     index: 'pdu2InputPhaseCurrent.{{ $index }}'
                     num_oid: '.1.3.6.1.4.1.232.165.7.2.2.1.11.{{ $index }}'
@@ -125,7 +125,7 @@ modules:
                     skip_values: -1
                     divisor: 1000
                 -
-                    oid: CPQPOWER-MIB::pdu2OutletCurrent
+                    table: CPQPOWER-MIB::pdu2OutletCurrent
                     value: CPQPOWER-MIB::pdu2OutletCurrent
                     num_oid: '.1.3.6.1.4.1.232.165.7.5.1.1.5.{{ $index }}'
                     index: 'pdu2OutletCurrent.{{ $index }}'
@@ -138,7 +138,7 @@ modules:
                         op: '=='
                         value: '1'
                 -
-                    oid: CPQPOWER-MIB::pdu3InputPhaseCurrent
+                    table: CPQPOWER-MIB::pdu3InputPhaseCurrent
                     value: CPQPOWER-MIB::pdu3InputPhaseCurrent
                     index: 'pdu3InputPhaseCurrent.{{ $index }}'
                     num_oid: '.1.3.6.1.4.1.232.165.11.2.2.1.11.{{ $index }}'
@@ -150,7 +150,7 @@ modules:
                         op: '=='
                         value: '0'
                 -
-                    oid: CPQPOWER-MIB::pdu3OutletCurrent
+                    table: CPQPOWER-MIB::pdu3OutletCurrent
                     value: CPQPOWER-MIB::pdu3OutletCurrent
                     num_oid: '.1.3.6.1.4.1.232.165.11.5.1.1.5.{{ $index }}'
                     index: 'pdu3OutletCurrent.{{ $index }}'
@@ -170,14 +170,14 @@ modules:
         power:
             data:
                 -
-                    oid: CPQPOWER-MIB::pdu2InputPowerWatts
+                    table: CPQPOWER-MIB::pdu2InputPowerWatts
                     value: CPQPOWER-MIB::pdu2InputPowerWatts
                     num_oid: '.1.3.6.1.4.1.232.165.7.2.1.1.5.{{ $index }}'
                     index: 'Pdu2InputEntry.{{ $index }}'
                     descr: 'Total Input Power'
                     skip_values: -1
                 -
-                    oid: CPQPOWER-MIB::pdu2InputPhasePowerWatts
+                    table: CPQPOWER-MIB::pdu2InputPhasePowerWatts
                     value: CPQPOWER-MIB::pdu2InputPhasePowerWatts
                     num_oid: '.1.3.6.1.4.1.232.165.7.2.2.1.21.{{ $index }}'
                     index: 'Pdu2InputEntry.{{ $index }}'
@@ -188,7 +188,7 @@ modules:
                         op: '!='
                         value: '1'
                 -
-                    oid: CPQPOWER-MIB::pdu2OutletWatts
+                    table: CPQPOWER-MIB::pdu2OutletWatts
                     value: CPQPOWER-MIB::pdu2OutletWatts
                     index: 'Pdu2OutletIndex.{{ $index }}'
                     num_oid: '.1.3.6.1.4.1.232.165.7.5.1.1.14.{{ $index }}'
@@ -200,14 +200,14 @@ modules:
                         op: '=='
                         value: '1'
                 -
-                    oid: CPQPOWER-MIB::pdu3InputPowerWatts
+                    table: CPQPOWER-MIB::pdu3InputPowerWatts
                     value: CPQPOWER-MIB::pdu3InputPowerWatts
                     num_oid: '.1.3.6.1.4.1.232.165.11.2.1.1.5.{{ $index }}'
                     index: 'Pdu3InputEntry.{{ $index }}'
                     descr: 'Total Input Power'
                     skip_values: 0
                 -
-                    oid: CPQPOWER-MIB::pdu3InputPhasePowerWatts
+                    table: CPQPOWER-MIB::pdu3InputPhasePowerWatts
                     value: CPQPOWER-MIB::pdu3InputPhasePowerWatts
                     num_oid: '.1.3.6.1.4.1.232.165.11.2.2.1.20.{{ $index }}'
                     index: 'Pdu3InputEntry.{{ $index }}'
@@ -218,7 +218,7 @@ modules:
                         op: '!='
                         value: '1'
                 -
-                    oid: CPQPOWER-MIB::pdu3OutletWatts
+                    table: CPQPOWER-MIB::pdu3OutletWatts
                     value: CPQPOWER-MIB::pdu3OutletWatts
                     index: 'Pdu3OutletIndex.{{ $index }}'
                     num_oid: '.1.3.6.1.4.1.232.165.11.5.1.1.13.{{ $index }}'
@@ -237,7 +237,7 @@ modules:
         power_factor:
             data:
                 -
-                    oid: CPQPOWER-MIB::pdu2InputPhasePowerFactor
+                    table: CPQPOWER-MIB::pdu2InputPhasePowerFactor
                     value: CPQPOWER-MIB::pdu2InputPhasePowerFactor
                     index: 'Pdu2InputIndex.{{ $index }}'
                     num_oid: '.1.3.6.1.4.1.232.165.7.2.1.1.8.{{ $index }}'
@@ -253,7 +253,7 @@ modules:
                         op: '=='
                         value: '-1'
                 -
-                    oid: CPQPOWER-MIB::pdu2InputPowerFactor
+                    table: CPQPOWER-MIB::pdu2InputPowerFactor
                     value: CPQPOWER-MIB::pdu2InputPowerFactor
                     index: 'Pdu2InputIndex.{{ $index }}'
                     num_oid: '.1.3.6.1.4.1.232.165.7.2.1.1.8.{{ $index }}'
@@ -261,7 +261,7 @@ modules:
                     skip_values: -1
                     divisor: 1000
                 -
-                    oid: CPQPOWER-MIB::pdu2OutletPowerFactor
+                    table: CPQPOWER-MIB::pdu2OutletPowerFactor
                     value: CPQPOWER-MIB::pdu2OutletPowerFactor
                     index: 'pdu2OutletIndex.{{ $index }}'
                     num_oid: '.1.3.6.1.4.1.232.165.7.5.1.1.17.{{ $index }}'
@@ -274,7 +274,7 @@ modules:
                         op: '=='
                         value: '1'
                 -
-                    oid: CPQPOWER-MIB::pdu3InputPowerFactor
+                    table: CPQPOWER-MIB::pdu3InputPowerFactor
                     value: CPQPOWER-MIB::pdu3InputPowerFactor
                     index: 'Pdu3InputIndex.{{ $index }}'
                     num_oid: '.1.3.6.1.4.1.232.165.11.2.1.1.9.{{ $index }}'
@@ -282,7 +282,7 @@ modules:
                     skip_values: -1
                     divisor: 100
                 -
-                    oid: CPQPOWER-MIB::pdu3OutletPowerFactor
+                    table: CPQPOWER-MIB::pdu3OutletPowerFactor
                     value: CPQPOWER-MIB::pdu3OutletPowerFactor
                     index: 'pdu3OutletIndex.{{ $index }}'
                     num_oid: '.1.3.6.1.4.1.232.165.11.5.1.1.16.{{ $index }}'
@@ -302,7 +302,7 @@ modules:
         load:
             data:
                 -
-                    oid: CPQPOWER-MIB::pdu2OutletCurrentPercentLoad
+                    table: CPQPOWER-MIB::pdu2OutletCurrentPercentLoad
                     value: CPQPOWER-MIB::pdu2OutletCurrentPercentLoad
                     index: 'pdu2OutletIndex.{{ $index }}'
                     num_oid: '.1.3.6.1.4.1.232.165.7.5.1.1.12.{{ $index }}'
@@ -315,14 +315,14 @@ modules:
                         op: '=='
                         value: '1'
                 -
-                    oid: CPQPOWER-MIB::pdu2InputPhaseCurrentPercentLoad
+                    table: CPQPOWER-MIB::pdu2InputPhaseCurrentPercentLoad
                     value: CPQPOWER-MIB::pdu2InputPhaseCurrentPercentLoad
                     index: 'pdu2InputPhaseIndex.{{ $index }}'
                     num_oid: '.1.3.6.1.4.1.232.165.7.2.2.1.18.{{ $index }}'
                     descr: 'Input Phase {{ CPQPOWER-MIB::pdu2InputPhaseIndex }} Load'
                     skip_value_lt: 0
                 -
-                    oid: CPQPOWER-MIB::pdu3OutletCurrentPercentLoad
+                    table: CPQPOWER-MIB::pdu3OutletCurrentPercentLoad
                     value: CPQPOWER-MIB::pdu3OutletCurrentPercentLoad
                     index: 'pdu3OutletIndex.{{ $index }}'
                     num_oid: '.1.3.6.1.4.1.232.165.11.5.1.1.11.{{ $index }}'
@@ -340,7 +340,7 @@ modules:
                         op: '=='
                         value: '........'
                 -
-                    oid: CPQPOWER-MIB::pdu3InputPhaseCurrentPercentLoad
+                    table: CPQPOWER-MIB::pdu3InputPhaseCurrentPercentLoad
                     value: CPQPOWER-MIB::pdu3InputPhaseCurrentPercentLoad
                     index: 'pdu3InputPhaseIndex.{{ $index }}'
                     num_oid: '.1.3.6.1.4.1.232.165.11.2.2.1.17.{{ $index }}'
@@ -354,7 +354,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: CPQPOWER-MIB::pdu2TemperatureTable
+                    table: CPQPOWER-MIB::pdu2TemperatureTable
                     value: CPQPOWER-MIB::pdu2TemperatureValue
                     index: 'pdu2TemperatureIndex.{{ $index }}'
                     num_oid: '.1.3.6.1.4.1.232.165.7.4.2.1.4.{{ $index }}'
@@ -370,7 +370,7 @@ modules:
                         op: '=='
                         value: '1'
                 -
-                    oid: CPQPOWER-MIB::pdu3TemperatureTable
+                    table: CPQPOWER-MIB::pdu3TemperatureTable
                     value: CPQPOWER-MIB::pdu3TemperatureValue
                     index: 'pdu3TemperatureIndex.{{ $index }}'
                     num_oid: '.1.3.6.1.4.1.232.165.11.4.2.1.4.{{ $index }}'
@@ -388,7 +388,7 @@ modules:
         humidity:
             data:
                 -
-                    oid: CPQPOWER-MIB::pdu2HumidityTable
+                    table: CPQPOWER-MIB::pdu2HumidityTable
                     value: CPQPOWER-MIB::pdu2HumidityValue
                     index: 'pdu2HumidityIndex.{{ $index }}'
                     num_oid: '.1.3.6.1.4.1.232.165.7.4.3.1.4.{{ $index }}'
@@ -404,7 +404,7 @@ modules:
                         op: '=='
                         value: '1'
                 -
-                    oid: CPQPOWER-MIB::pdu3HumidityTable
+                    table: CPQPOWER-MIB::pdu3HumidityTable
                     value: CPQPOWER-MIB::pdu3HumidityValue
                     index: 'pdu3HumidityIndex.{{ $index }}'
                     num_oid: '.1.3.6.1.4.1.232.165.11.4.3.1.4.{{ $index }}'

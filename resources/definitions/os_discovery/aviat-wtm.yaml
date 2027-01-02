@@ -14,7 +14,7 @@ modules:
         state:
             data:
                 -
-                    oid: AVIAT-MODEM-MIB::aviatModemCurModulationRx
+                    table: AVIAT-MODEM-MIB::aviatModemCurModulationRx
                     num_oid: '.1.3.6.1.4.1.2509.9.3.2.1.1.14.{{ $index }}'
                     descr: 'RX Modulation ({{ ENTITY-MIB::entPhysicalName }})'
                     index: '{{ $index }}'
@@ -40,7 +40,7 @@ modules:
                         - { value: 16, generic: 2, descr: 'Half-QPSK' }
 
                 -
-                    oid: AVIAT-MODEM-MIB::aviatModemCurModulationTx
+                    table: AVIAT-MODEM-MIB::aviatModemCurModulationTx
                     num_oid: '.1.3.6.1.4.1.2509.9.3.2.1.1.13.{{ $index }}'
                     descr: 'TX Modulation ({{ ENTITY-MIB::entPhysicalName }})'
                     index: 'aviatModemCurModulationTx.{{ $index }}'
@@ -66,7 +66,7 @@ modules:
                         - { value: 16, generic: 2, descr: 'Half-QPSK' }
 
                 -
-                    oid: AVIAT-MODEM-MIB::aviatModemStatusOper
+                    table: AVIAT-MODEM-MIB::aviatModemStatusOper
                     num_oid: '.1.3.6.1.4.1.2509.9.3.2.4.1.3.{{ $index }}'
                     descr: 'Radio Link ({{ ENTITY-MIB::entPhysicalName }})'
                     index: 'aviatModemStatusOper.{{ $index }}'
@@ -83,28 +83,28 @@ modules:
         count:
             data:
                 -
-                    oid: AVIAT-G826-MIB::aviatG826ErroredSeconds
+                    table: AVIAT-G826-MIB::aviatG826ErroredSeconds
                     num_oid: '.1.3.6.1.4.1.2509.9.14.2.2.1.4.{{ $index }}'
                     descr: 'ES cumulative ({{ ENTITY-MIB::entPhysicalName }})'
                     index: 'aviatG826ErroredSeconds.{{ $index }}'
                 -
-                    oid: AVIAT-G826-MIB::aviatG826SeverelyErroredSeconds
+                    table: AVIAT-G826-MIB::aviatG826SeverelyErroredSeconds
                     num_oid: '.1.3.6.1.4.1.2509.9.14.2.2.1.6.{{ $index }}'
                     descr: 'SES cumulative ({{ ENTITY-MIB::entPhysicalName }})'
                     index: 'aviatG826SeverelyErroredSeconds.{{ $index }}'
                 -
-                    oid: AVIAT-G826-MIB::aviatG826BackgroundBlockErrors
+                    table: AVIAT-G826-MIB::aviatG826BackgroundBlockErrors
                     num_oid: '.1.3.6.1.4.1.2509.9.14.2.2.1.8.{{ $index }}'
                     descr: 'BBE cumulative ({{ ENTITY-MIB::entPhysicalName }})'
                     index: 'aviatG826BackgroundBlockErrors.{{ $index }}'
                 -
-                    oid: AVIAT-G826-MIB::aviatG826UnavailableSeconds
+                    table: AVIAT-G826-MIB::aviatG826UnavailableSeconds
                     num_oid: '.1.3.6.1.4.1.2509.9.14.2.2.1.11.{{ $index }}'
                     descr: 'UAS cumulative ({{ ENTITY-MIB::entPhysicalName }})'
                     index: 'aviatG826UnavailableSeconds.{{ $index }}'
 
                 -
-                    oid: AVIAT-IETF-ALARMS-MIB::aviatIetfAlarmSummaryTable
+                    table: AVIAT-IETF-ALARMS-MIB::aviatIetfAlarmSummaryTable
                     value: AVIAT-IETF-ALARMS-MIB::aviatIetfAlarmSummaryTotalAlarms
                     num_oid: '.1.3.6.1.4.1.2509.9.49.2.1.3.2.1.2.{{ $index }}'
                     descr: 'Alarms Critical - total'
@@ -112,7 +112,7 @@ modules:
                     skip_values:
                         - { oid: index, op: '!=', value: 3 }
                 -
-                    oid: AVIAT-IETF-ALARMS-MIB::aviatIetfAlarmSummaryTable
+                    table: AVIAT-IETF-ALARMS-MIB::aviatIetfAlarmSummaryTable
                     value: AVIAT-IETF-ALARMS-MIB::aviatIetfAlarmSummaryClearedAlarms
                     num_oid: '.1.3.6.1.4.1.2509.9.49.2.1.3.2.1.3.{{ $index }}'
                     descr: 'Alarms Critical - cleared'
@@ -120,7 +120,7 @@ modules:
                     skip_values:
                         - { oid: index, op: '!=', value: 3 }
                 -
-                    oid: AVIAT-IETF-ALARMS-MIB::aviatIetfAlarmSummaryTable
+                    table: AVIAT-IETF-ALARMS-MIB::aviatIetfAlarmSummaryTable
                     value: AVIAT-IETF-ALARMS-MIB::aviatIetfAlarmSummaryTotalAlarms
                     num_oid: '.1.3.6.1.4.1.2509.9.49.2.1.3.2.1.2.{{ $index }}'
                     descr: 'Alarms Major - total'
@@ -128,7 +128,7 @@ modules:
                     skip_values:
                         - { oid: index, op: '!=', value: 4 }
                 -
-                    oid: AVIAT-IETF-ALARMS-MIB::aviatIetfAlarmSummaryTable
+                    table: AVIAT-IETF-ALARMS-MIB::aviatIetfAlarmSummaryTable
                     value: AVIAT-IETF-ALARMS-MIB::aviatIetfAlarmSummaryClearedAlarms
                     num_oid: '.1.3.6.1.4.1.2509.9.49.2.1.3.2.1.3.{{ $index }}'
                     descr: 'Alarms Major - cleared'
@@ -136,7 +136,7 @@ modules:
                     skip_values:
                         - { oid: index, op: '!=', value: 4 }
                 -
-                    oid: AVIAT-IETF-ALARMS-MIB::aviatIetfAlarmSummaryTable
+                    table: AVIAT-IETF-ALARMS-MIB::aviatIetfAlarmSummaryTable
                     value: AVIAT-IETF-ALARMS-MIB::aviatIetfAlarmSummaryTotalAlarms
                     num_oid: '.1.3.6.1.4.1.2509.9.49.2.1.3.2.1.2.{{ $index }}'
                     descr: 'Alarms Minor - total'
@@ -144,7 +144,7 @@ modules:
                     skip_values:
                         - { oid: index, op: '!=', value: 5 }
                 -
-                    oid: AVIAT-IETF-ALARMS-MIB::aviatIetfAlarmSummaryTable
+                    table: AVIAT-IETF-ALARMS-MIB::aviatIetfAlarmSummaryTable
                     value: AVIAT-IETF-ALARMS-MIB::aviatIetfAlarmSummaryClearedAlarms
                     num_oid: '.1.3.6.1.4.1.2509.9.49.2.1.3.2.1.3.{{ $index }}'
                     descr: 'Alarms Minor - cleared'

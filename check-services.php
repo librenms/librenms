@@ -48,14 +48,6 @@ if (isset($options['h'])) {
             $query->where('devices.hostname', $options['h']);
         }
     }
-} else {
-    $scheduler = LibrenmsConfig::get('schedule_type.services');
-    if ($scheduler != 'legacy' && $scheduler != 'cron') {
-        if (Debug::isEnabled()) {
-            echo "Services are not enabled for cron scheduling\n";
-        }
-        exit(0);
-    }
 }
 
 $services = $query->get();
@@ -72,7 +64,7 @@ foreach ($services as $service) {
         if (! $service['service_disabled']) {
             d_echo("\nService check - " . $service['service_id'] . "\nSkipping service check because device "
                 . $service['hostname'] . " is down due to icmp.\n");
-            \App\Models\Eventlog::log(
+            App\Models\Eventlog::log(
                 "Service check - {$service['service_desc']} ({$service['service_id']}) -
                 Skipping service check because device {$service['hostname']} is down due to icmp",
                 $service['device_id'],
@@ -91,7 +83,7 @@ $poller_end = microtime(true);
 $poller_run = ($poller_end - $poller_start);
 $poller_time = substr($poller_run, 0, 5);
 
-$string = $argv[0] . ' ' . date(\App\Facades\LibrenmsConfig::get('dateformat.compact'))
+$string = $argv[0] . ' ' . date(LibrenmsConfig::get('dateformat.compact'))
     . " - $polled_services services polled in $poller_time secs";
 d_echo("$string\n");
 

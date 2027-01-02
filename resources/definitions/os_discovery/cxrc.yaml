@@ -6,7 +6,7 @@ modules:
         charge:
             data:
                 -
-                    oid: Argus-MIB::dcPwrSysCntrlrIpTable
+                    table: Argus-MIB::dcPwrSysCntrlrIpTable
                     value: Argus-MIB::dcPwrSysCntrlrIpIntegerValue
                     num_oid: '.1.3.6.1.4.1.7309.4.1.6.2.2.1.3.{{ $index }}'
                     divisor: 100
@@ -20,7 +20,7 @@ modules:
         count:
             data:
                 -
-                    oid: Argus-MIB::dcPwrSysRectIpTable
+                    table: Argus-MIB::dcPwrSysRectIpTable
                     value: Argus-MIB::dcPwrSysRectIpIntegerValue
                     num_oid: '.1.3.6.1.4.1.7309.4.1.6.3.2.1.3.{{ $index }}'
                     descr: '{{ Argus-MIB::dcPwrSysRectIpStringValue }}'
@@ -33,7 +33,7 @@ modules:
         current:
             data:
                 -
-                    oid: Argus-MIB::dcPwrSysCntrlrIpTable
+                    table: Argus-MIB::dcPwrSysCntrlrIpTable
                     value: Argus-MIB::dcPwrSysCntrlrIpIntegerValue
                     num_oid: '.1.3.6.1.4.1.7309.4.1.6.2.2.1.3.{{ $index }}'
                     divisor: 100
@@ -45,7 +45,7 @@ modules:
                             op: 'not_in_array'
                             value: [2,4]
                 -
-                    oid: Argus-MIB::dcPwrSysRectIpTable
+                    table: Argus-MIB::dcPwrSysRectIpTable
                     value: Argus-MIB::dcPwrSysRectIpIntegerValue
                     num_oid: '.1.3.6.1.4.1.7309.4.1.6.3.2.1.3.{{ $index }}'
                     divisor: 100
@@ -59,7 +59,7 @@ modules:
         runtime:
             data:
                 -
-                    oid: Argus-MIB::dcPwrSysCntrlrIpTable
+                    table: Argus-MIB::dcPwrSysCntrlrIpTable
                     value: Argus-MIB::dcPwrSysCntrlrIpIntegerValue
                     num_oid: '.1.3.6.1.4.1.7309.4.1.6.2.2.1.3.{{ $index }}'
                     divisor: 100
@@ -73,7 +73,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: Argus-MIB::dcPwrSysCntrlrIpTable
+                    table: Argus-MIB::dcPwrSysCntrlrIpTable
                     value: Argus-MIB::dcPwrSysCntrlrIpIntegerValue
                     num_oid: '.1.3.6.1.4.1.7309.4.1.6.2.2.1.3.{{ $index }}'
                     divisor: 100
@@ -87,7 +87,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: Argus-MIB::dcPwrSysCntrlrIpTable
+                    table: Argus-MIB::dcPwrSysCntrlrIpTable
                     value: Argus-MIB::dcPwrSysCntrlrIpIntegerValue
                     num_oid: '.1.3.6.1.4.1.7309.4.1.6.2.2.1.3.{{ $index }}'
                     divisor: 100
@@ -99,7 +99,7 @@ modules:
                             op: 'not_in_array'
                             value: [1, 3, 5, 11]
                 -
-                    oid: Argus-MIB::dcPwrSysRectIpTable
+                    table: Argus-MIB::dcPwrSysRectIpTable
                     value: Argus-MIB::dcPwrSysRectIpIntegerValue
                     num_oid: '.1.3.6.1.4.1.7309.4.1.6.3.2.1.3.{{ $index }}'
                     divisor: 100

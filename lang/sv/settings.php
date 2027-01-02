@@ -13,9 +13,7 @@ return [
         'authorization' => 'Auktorisering',
         'external' => 'Externt',
         'global' => 'Globalt',
-        'os' => 'OS',
         'discovery' => 'Upptäckt',
-        'graphing' => 'Grafer',
         'poller' => 'Poller',
         'system' => 'System',
         'webui' => 'Webbgränssnitt',
@@ -262,9 +260,6 @@ return [
             'menu' => [
                 'name' => 'Menyinställningar',
             ],
-            'scheduled-maintenance' => [
-                'name' => 'Schemalagt underhåll',
-            ],
             'alert-map' => [
                 'name' => 'Inställningar för larmkarta',
             ],
@@ -380,12 +375,6 @@ return [
             'syscontact' => [
                 'description' => 'Skicka larm till sysContact (utfasad)',
                 'help' => 'Påverkar inte e-postlarmtransporter. Använd en e-postlarmtransport med kontakttypen "Enhetens sysContact" i stället.',
-            ],
-            'transports' => [
-                'mail' => [
-                    'description' => 'Aktivera e-postlarm (utfasad)',
-                    'help' => 'Påverkar inte e-postlarmtransporter. Skickar ett extra e-postmeddelande till de utfasade kontakterna i Allmänna larminställningar. Använd e-postlarmtransporter och välj mottagare med kontakttyp i stället.',
-                ],
             ],
             'tolerance_window' => [
                 'description' => 'Toleransfönster för cron',
@@ -604,10 +593,6 @@ return [
             'description' => 'Bind-användarnamn',
             'help' => 'Används för att fråga LDAP-servern när ingen användare är inloggad (larm, API m.m.)',
         ],
-        'auth_ad_binddn' => [
-            'description' => 'Bind-DN (åsidosätter bind-användarnamn)',
-            'help' => 'Fullständigt DN för bind-användare',
-        ],
         'auth_ad_bindpassword' => [
             'description' => 'Bind-lösenord',
             'help' => 'Lösenord för bind-användare',
@@ -741,10 +726,6 @@ return [
         'auth_fallback_local' => [
             'description' => 'Tillåt lokala användare att logga in om den konfigurerade autentiseringen inte känner till dem',
             'help' => 'Användare skapade i LibreNMS (autentiseringstyp mysql) kan logga in med sitt LibreNMS-lösenord när den konfigurerade autentiseringen (LDAP, Active Directory, RADIUS, ...) inte känner till dem eller inte går att nå.',
-        ],
-        'auth_remember' => [
-            'description' => 'Varaktighet för Kom ihåg mig',
-            'help' => 'Antal dagar som en användare hålls inloggad när kryssrutan Kom ihåg mig markeras.',
         ],
         'authlog_purge' => [
             'description' => 'Autentiseringsloggposter äldre än',
@@ -1164,18 +1145,6 @@ return [
             'description' => 'Gräns för nere-enheter',
             'help' => 'Antal enheter att visa i rutan för nere-enheter på startsidan',
         ],
-        'front_page_settings' => [
-            'top' => [
-                'devices' => [
-                    'description' => 'Toppenheter',
-                    'help' => 'Antal toppenheter att visa på startsidan',
-                ],
-                'ports' => [
-                    'description' => 'Topp-portar',
-                    'help' => 'Antal topp-portar att visa på startsidan',
-                ],
-            ],
-        ],
         'fping_options' => [
             'count' => [
                 'description' => 'fping-antal',
@@ -1358,29 +1327,9 @@ return [
             'description' => 'ICMP-kontroll',
             'help' => 'Lägg till pollingsmetoden ICMP på nya enheter. Enheter pingas för att kontrollera om de är uppe eller nere. Befintliga enheter ändras inte – redigera ICMP på respektive enhets pollingssida. Om du inaktiverar detta kan polling misslyckas med att slutföras i tid.',
         ],
-        'ignore_bsd_os_drives' => [
-            'description' => 'FreeBSD-enheter att ignorera',
-            'help' => 'Dölj lagring på FreeBSD-enheter vars beskrivning matchar minst ett av dessa reguljära uttryck',
-        ],
-        'ignore_junos_os_drives' => [
-            'description' => 'JunOS-enheter att ignorera',
-            'help' => 'Dölj lagring på JunOS-enheter vars beskrivning matchar minst ett av dessa reguljära uttryck',
-        ],
         'ignore_mount' => [
             'description' => 'Monteringspunkter att ignorera',
             'help' => 'Övervaka inte diskanvändning för dessa monteringspunkter',
-        ],
-        'ignore_mount_network' => [
-            'description' => 'Ignorera nätverksmonteringspunkter',
-            'help' => 'Övervaka inte diskanvändning för nätverksmonteringspunkter',
-        ],
-        'ignore_mount_optical' => [
-            'description' => 'Ignorera optiska enheter',
-            'help' => 'Övervaka inte diskanvändning för optiska enheter',
-        ],
-        'ignore_mount_removable' => [
-            'description' => 'Ignorera flyttbara enheter',
-            'help' => 'Övervaka inte diskanvändning för flyttbara enheter',
         ],
         'ignore_mount_regexp' => [
             'description' => 'Monteringspunkter som matchar regex att ignorera',
@@ -1703,9 +1652,6 @@ return [
         'mono_font' => [
             'description' => 'Teckensnitt med fast breddsteg',
         ],
-        'mtr' => [
-            'description' => 'Sökväg till mtr',
-        ],
         'mtu_options' => [
             'bytes' => [
                 'description' => 'Paketstorlek för MTU-test',
@@ -1832,12 +1778,6 @@ return [
             'enabled' => [
                 'description' => 'Aktivera stöd för Oxidized',
             ],
-            'features' => [
-                'versioning' => [
-                    'description' => 'Aktivera åtkomst till konfigurationsversionering',
-                    'help' => 'Aktivera konfigurationsversionering i Oxidized (kräver git-backend)',
-                ],
-            ],
             'group_support' => [
                 'description' => 'Aktivera returnering av grupper till Oxidized',
             ],
@@ -1895,9 +1835,6 @@ return [
                     'description' => 'Aktivera användaråtkomst via dynamiska enhetsgrupper',
                 ],
             ],
-        ],
-        'ping' => [
-            'description' => 'Sökväg till ping',
         ],
         'poller_modules' => [
             'unix-agent' => [
@@ -1985,14 +1922,8 @@ return [
             'mac-accounting' => [
                 'description' => 'Cisco MAC-redovisning',
             ],
-            'cipsec-tunnels' => [
-                'description' => 'CIPSec-tunnlar',
-            ],
-            'cisco-ace-loadbalancer' => [
-                'description' => 'Cisco ACE Loadbalancer',
-            ],
-            'cisco-ace-serverfarms' => [
-                'description' => 'Cisco ACE Serverfarms',
+            'vpn-tunnels' => [
+                'description' => 'VPN-tunnlar',
             ],
             'cisco-otv' => [
                 'description' => 'Cisco OTV',
@@ -2005,9 +1936,6 @@ return [
             ],
             'nac' => [
                 'description' => 'NAC',
-            ],
-            'netscaler-vsvr' => [
-                'description' => 'Netscaler VSVR',
             ],
             'aruba-controller' => [
                 'description' => 'Aruba Controller',
@@ -2307,10 +2235,6 @@ return [
                 'description' => 'Skicka användningsrapporter',
                 'help' => 'Rapporterar användning och versioner till LibreNMS. Öppna sidan Om för att ta bort anonym statistik. Du kan se statistik på https://stats.librenms.org',
             ],
-            'dump_errors' => [
-                'description' => 'Dumpa felsökningsfel (kommer att förstöra din installation)',
-                'help' => 'Dumpar fel som normalt är dolda så att en utvecklare kan hitta och åtgärda problemen.',
-            ],
             'throttle' => [
                 'description' => 'Gräns för undantagsloggning',
                 'help' => 'Maximalt antal gånger samma undantagstyp loggas per minut. Utan den här gränsen kan ett fel i vanlig kod översvämma loggen. Ange 0 för att inaktivera gränsen.',
@@ -2481,10 +2405,6 @@ return [
         'service_watchdog_enabled' => [
             'description' => 'Watchdog aktiverad',
             'help' => 'Watchdog övervakar loggfilen och startar om tjänsten om loggfilen inte uppdateras. Angivet värde blir standard för alla noder.',
-        ],
-        'service_watchdog_log' => [
-            'description' => 'Loggfil att övervaka',
-            'help' => 'Standard är loggfilen för LibreNMS. Angivet värde blir standard för alla noder.',
         ],
         'service_health_file' => [
             'description' => 'Hälsofil för tjänst',
@@ -2725,10 +2645,6 @@ return [
             'help' => 'Aktiverar förhandsgranskningsgrafer vid muspekning i webbgränssnittet',
         ],
         'webui' => [
-            'scheduled_maintenance_default_behavior' => [
-                'description' => 'Standardbeteende',
-                'help' => 'Standardalternativet för fältet Beteende vid hantering av schemalagt underhåll.',
-            ],
             'alert_map_compact' => [
                 'description' => 'Kompakt vy för larmkarta',
                 'help' => 'Vy för larmkarta med små indikatorer',

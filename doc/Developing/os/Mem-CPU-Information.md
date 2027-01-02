@@ -37,7 +37,7 @@ health sensors, such as `{{ }}` parsing, `skip_values`, and precache.
 
 Valid data entry keys:
 
-- `oid` the OID of the walk for the processor data
+- `table` the OID of the table to walk for the memory data
 - `total` an OID or an integer with the total memory size in bytes, or
   in the precision unit
 - `used` an OID with the used memory in bytes, or in the precision unit
@@ -110,7 +110,7 @@ modules:
     processors:
         data:
             -
-                oid: PULSESECURE-PSG-MIB::iveCpuUtil
+                table: PULSESECURE-PSG-MIB::iveCpuUtil
                 num_oid: '.1.3.6.1.4.1.12532.10.{{ $index }}'
                 type: pulse
 ```
@@ -119,7 +119,7 @@ Available yaml data keys:
 
 Key | Default | Description
 ----- | --- | -----
-oid | required | The textual OID of the data. It is a table or a single value
+table | required | The textual OID of the data. It is a table or a single value
 num_oid | optional | The numeric OID of the polling data. It usually ends with {{ $index }}. Without this key, the discovery process calculates it
 value | optional | The OID of the data. It applies mainly to a table
 precision | 1 | The divisor of the data. With a negative value, LibreNMS divides the data and then subtracts the result from 100 (for idle values)

@@ -160,12 +160,12 @@ class DeviceObserver
         $device->eventlogs()->delete();
         $device->hostResources()->delete();
         $device->hostResourceValues()->delete();
-        $device->ipsecTunnels()->delete();
         $device->ipv4()->delete();
         $device->ipv6()->delete();
         $device->isisAdjacencies()->delete();
         $device->links()->delete();
         $device->remoteLinks()->delete();
+        $device->loadbalancers()->delete();
         $device->macs()->delete();
         $device->mefInfo()->delete();
         $device->mempools()->delete();
@@ -178,7 +178,6 @@ class DeviceObserver
         $device->mplsTunnelArHops()->delete();
         $device->mplsTunnelCHops()->delete();
         $device->muninPlugins()->delete();
-        \DB::table('netscaler_vservers')->where('device_id', $device->device_id)->delete();
         $device->ospfAreas()->delete();
         $device->ospfInstances()->delete();
         $device->ospfNbrs()->delete();
@@ -200,7 +199,6 @@ class DeviceObserver
         $device->processors()->delete();
         $device->pseudowires()->delete();
         $device->routes()->delete();
-        $device->rServers()->delete();
         $device->sensors()->delete();  // delete sensor state indexes first?
         $device->services()->delete();
         \DB::table('service_templates_device')->where('device_id', $device->device_id)->delete();
@@ -210,8 +208,8 @@ class DeviceObserver
         $device->tnmsNeInfo()->delete();
         $device->vlans()->delete();
         $device->vminfo()->delete();
+        $device->vpnTunnels()->forceDelete();
         $device->vrfs()->delete();
-        $device->vServers()->delete();
         $device->wirelessSensors()->delete();
 
         $device->ports()

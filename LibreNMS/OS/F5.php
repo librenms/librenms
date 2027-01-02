@@ -26,15 +26,83 @@
 
 namespace LibreNMS\OS;
 
+use App\Data\TimeSeries\MetricCollector;
+use App\Models\Loadbalancer;
+use Carbon\Carbon;
+use Illuminate\Support\Collection;
+use LibreNMS\Enum\LoadBalancerStatus;
+use LibreNMS\Enum\LoadBalancerType;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
+use LibreNMS\Interfaces\Discovery\LoadBalancerDiscovery;
+use LibreNMS\Interfaces\Polling\LoadBalancerPolling;
 use LibreNMS\Interfaces\Polling\OSPolling;
+use LibreNMS\Modules\Loadbalancers;
 use LibreNMS\OS;
 use LibreNMS\Ports\IfMibParser;
 use LibreNMS\RRD\RrdDefinition;
+use LibreNMS\Util\IP;
 use SnmpQuery;
 
-class F5 extends OS implements OSPolling
+class F5 extends OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPolling
 {
+    private const int CERT_WARNING_DAYS = 30;
+    private const int CERT_CRITICAL_DAYS = 10;
+
+    /** ltmPoolMinUpMemberAction values (F5-BIGIP-LOCAL-MIB) */
+    private const array POOL_ACTIONS = [
+        0 => 'Unused',
+        1 => 'Reboot',
+        2 => 'Restart',
+        3 => 'Failover',
+        4 => 'Go Active',
+        5 => 'None',
+        6 => 'Restart All',
+        7 => 'Failover Abort TM',
+        8 => 'Go Offline',
+        9 => 'Go Offline and Restart',
+        10 => 'Go Offline Abort TM',
+        11 => 'Go Offline Downlinks',
+        12 => 'Go Offline Downlinks and Restart',
+    ];
+
+    public function discoverLoadBalancers(): Collection
+    {
+        return collect()
+            ->concat($this->discoverCertificates())
+            ->concat($this->discoverVirtualServers())
+            ->concat($this->discoverBandwidthControllers())
+            ->concat($this->discoverPoolsAndMembers())
+            ->concat($this->discoverGtm())
+            ->values();
+    }
+
+    public function pollLoadBalancers(Collection $loadbalancers, MetricCollector $metrics): void
+    {
+        $byType = $loadbalancers->groupBy(fn (Loadbalancer $lb): string => $lb->type->value);
+
+        if ($byType->has(LoadBalancerType::Certificate->value)) {
+            $this->pollCertificates($byType->get(LoadBalancerType::Certificate->value));
+        }
+        if ($byType->has(LoadBalancerType::BandwidthController->value)) {
+            $this->pollBandwidthControllers($byType->get(LoadBalancerType::BandwidthController->value), $metrics);
+        }
+        if ($byType->has(LoadBalancerType::VirtualServer->value)) {
+            $this->pollVirtualServers($byType->get(LoadBalancerType::VirtualServer->value), $metrics);
+        }
+        if ($byType->has(LoadBalancerType::Pool->value)) {
+            $this->pollPools($byType->get(LoadBalancerType::Pool->value), $metrics);
+        }
+        if ($byType->has(LoadBalancerType::PoolMember->value)) {
+            $this->pollPoolMembers($byType->get(LoadBalancerType::PoolMember->value), $metrics);
+        }
+        if ($byType->has(LoadBalancerType::WideIp->value)) {
+            $this->pollGtmWideIps($byType->get(LoadBalancerType::WideIp->value), $metrics);
+        }
+        if ($byType->has(LoadBalancerType::GslbPool->value)) {
+            $this->pollGtmPools($byType->get(LoadBalancerType::GslbPool->value), $metrics);
+        }
+    }
+
     public function pollOS(DataStorageInterface $datastore): void
     {
         $metadata = [
@@ -126,5 +194,599 @@ class F5 extends OS implements OSPolling
         }
 
         return $ports;
+    }
+
+    /**
+     * @return list<Loadbalancer>
+     */
+    private function discoverCertificates(): array
+    {
+        $certs = SnmpQuery::walk('F5-BIGIP-SYSTEM-MIB::sysCertificateFileObjectExpirationDate')
+            ->throwIfConnectionError()
+            ->table(1);
+
+        $discovered = [];
+        foreach ($certs as $name => $row) {
+            if (! is_array($row) || ! isset($row['F5-BIGIP-SYSTEM-MIB::sysCertificateFileObjectExpirationDate'])) {
+                continue;
+            }
+
+            $expiresAt = (int) $row['F5-BIGIP-SYSTEM-MIB::sysCertificateFileObjectExpirationDate'];
+            $daysLeft = $this->certificateDaysLeft($expiresAt);
+
+            $discovered[] = Loadbalancers::make([
+                'type' => LoadBalancerType::Certificate,
+                'lb_index' => (string) $name,
+                'name' => (string) $name,
+                'extra' => [
+                    'expires_at' => $expiresAt,
+                    'days_left' => $daysLeft,
+                ],
+            ], $this->certificateStatus($daysLeft));
+        }
+
+        return $discovered;
+    }
+
+    /**
+     * @return list<Loadbalancer>
+     */
+    private function discoverVirtualServers(): array
+    {
+        $rows = SnmpQuery::numericIndex()
+            ->walk('F5-BIGIP-LOCAL-MIB::ltmVirtualServName')
+            ->throwIfConnectionError()
+            ->valuesByIndex();
+
+        if ($rows === []) {
+            return [];
+        }
+
+        SnmpQuery::numericIndex()->walk([
+            'F5-BIGIP-LOCAL-MIB::ltmVirtualServAddr',
+            'F5-BIGIP-LOCAL-MIB::ltmVirtualServPort',
+            'F5-BIGIP-LOCAL-MIB::ltmVirtualServDefaultPool',
+            'F5-BIGIP-LOCAL-MIB::ltmVsStatusAvailState',
+            'F5-BIGIP-LOCAL-MIB::ltmVsStatusDetailReason',
+        ])->throwIfConnectionError()->valuesByIndex($rows);
+
+        $discovered = [];
+        foreach ($rows as $index => $row) {
+            if (! isset($row['F5-BIGIP-LOCAL-MIB::ltmVirtualServName'])) {
+                continue;
+            }
+
+            $state = (string) ($row['F5-BIGIP-LOCAL-MIB::ltmVsStatusAvailState'] ?? '');
+            $pool = (string) ($row['F5-BIGIP-LOCAL-MIB::ltmVirtualServDefaultPool'] ?? '');
+            $port = $row['F5-BIGIP-LOCAL-MIB::ltmVirtualServPort'] ?? null;
+
+            $discovered[] = Loadbalancers::make([
+                'type' => LoadBalancerType::VirtualServer,
+                'lb_index' => (string) $index,
+                'name' => (string) $row['F5-BIGIP-LOCAL-MIB::ltmVirtualServName'],
+                'address' => $this->parseIp($row['F5-BIGIP-LOCAL-MIB::ltmVirtualServAddr'] ?? null),
+                'port' => $port !== null && $port !== '' ? (int) $port : null,
+                'pool' => $pool !== '' ? $pool : null,
+            ], $this->availabilityStatus($state, (string) ($row['F5-BIGIP-LOCAL-MIB::ltmVsStatusDetailReason'] ?? '')));
+        }
+
+        return $discovered;
+    }
+
+    /**
+     * @return list<Loadbalancer>
+     */
+    private function discoverBandwidthControllers(): array
+    {
+        $rows = SnmpQuery::numericIndex()
+            ->walk('F5-BIGIP-LOCAL-MIB::ltmBwcPolicyStatName')
+            ->throwIfConnectionError()
+            ->valuesByIndex();
+
+        $discovered = [];
+        foreach ($rows as $index => $row) {
+            if (! isset($row['F5-BIGIP-LOCAL-MIB::ltmBwcPolicyStatName'])) {
+                continue;
+            }
+
+            $discovered[] = new Loadbalancer([
+                'type' => LoadBalancerType::BandwidthController,
+                'lb_index' => (string) $index,
+                'name' => (string) $row['F5-BIGIP-LOCAL-MIB::ltmBwcPolicyStatName'],
+                'status' => LoadBalancerStatus::Ok,
+            ]);
+        }
+
+        return $discovered;
+    }
+
+    /**
+     * @return list<Loadbalancer>
+     */
+    private function discoverPoolsAndMembers(): array
+    {
+        $pools = SnmpQuery::numericIndex()
+            ->walk('F5-BIGIP-LOCAL-MIB::ltmPoolName')
+            ->throwIfConnectionError()
+            ->valuesByIndex();
+
+        if ($pools === []) {
+            return [];
+        }
+
+        SnmpQuery::numericIndex()->walk([
+            'F5-BIGIP-LOCAL-MIB::ltmPoolLbMode',
+            'F5-BIGIP-LOCAL-MIB::ltmPoolMinUpMembers',
+            'F5-BIGIP-LOCAL-MIB::ltmPoolMinUpMembersEnable',
+            'F5-BIGIP-LOCAL-MIB::ltmPoolMinUpMemberAction',
+            'F5-BIGIP-LOCAL-MIB::ltmPoolActiveMemberCnt',
+            'F5-BIGIP-LOCAL-MIB::ltmPoolMonitorRule',
+        ])->throwIfConnectionError()->valuesByIndex($pools);
+
+        $discovered = [];
+        foreach ($pools as $index => $row) {
+            if (! isset($row['F5-BIGIP-LOCAL-MIB::ltmPoolName'])) {
+                continue;
+            }
+
+            $minUp = (int) ($row['F5-BIGIP-LOCAL-MIB::ltmPoolMinUpMembers'] ?? 0);
+            $currentUp = (int) ($row['F5-BIGIP-LOCAL-MIB::ltmPoolActiveMemberCnt'] ?? 0);
+            $minUpAction = (int) ($row['F5-BIGIP-LOCAL-MIB::ltmPoolMinUpMemberAction'] ?? 0);
+
+            $extra = [
+                'monitor' => (string) ($row['F5-BIGIP-LOCAL-MIB::ltmPoolMonitorRule'] ?? ''),
+                'active_members' => $currentUp,
+                'minimum_members' => $minUp,
+                'min_up_enabled' => (int) ($row['F5-BIGIP-LOCAL-MIB::ltmPoolMinUpMembersEnable'] ?? 0),
+                'pool_down_action' => self::POOL_ACTIONS[$minUpAction] ?? '',
+                'lb_mode' => (int) ($row['F5-BIGIP-LOCAL-MIB::ltmPoolLbMode'] ?? 0),
+            ];
+
+            $discovered[] = Loadbalancers::make([
+                'type' => LoadBalancerType::Pool,
+                'lb_index' => (string) $index,
+                'name' => (string) $row['F5-BIGIP-LOCAL-MIB::ltmPoolName'],
+                'extra' => $extra,
+            ], $this->poolStatus($currentUp, $minUp, $minUpAction));
+        }
+
+        $members = SnmpQuery::numericIndex()
+            ->walk('F5-BIGIP-LOCAL-MIB::ltmPoolMemberPoolName')
+            ->throwIfConnectionError()
+            ->valuesByIndex();
+
+        if ($members !== []) {
+            SnmpQuery::numericIndex()->walk([
+                'F5-BIGIP-LOCAL-MIB::ltmPoolMemberAddr',
+                'F5-BIGIP-LOCAL-MIB::ltmPoolMemberPort',
+                'F5-BIGIP-LOCAL-MIB::ltmPoolMemberRatio',
+                'F5-BIGIP-LOCAL-MIB::ltmPoolMemberWeight',
+                'F5-BIGIP-LOCAL-MIB::ltmPoolMemberPriority',
+                'F5-BIGIP-LOCAL-MIB::ltmPoolMemberNodeName',
+                'F5-BIGIP-LOCAL-MIB::ltmPoolMbrStatusAvailState',
+                'F5-BIGIP-LOCAL-MIB::ltmPoolMbrStatusEnabledState',
+                'F5-BIGIP-LOCAL-MIB::ltmPoolMbrStatusDetailReason',
+            ])->throwIfConnectionError()->valuesByIndex($members);
+
+            foreach ($members as $index => $row) {
+                if (! isset($row['F5-BIGIP-LOCAL-MIB::ltmPoolMemberPoolName'])) {
+                    continue;
+                }
+
+                $poolName = (string) $row['F5-BIGIP-LOCAL-MIB::ltmPoolMemberPoolName'];
+                $nodeName = (string) ($row['F5-BIGIP-LOCAL-MIB::ltmPoolMemberNodeName'] ?? '');
+                $state = (int) ($row['F5-BIGIP-LOCAL-MIB::ltmPoolMbrStatusAvailState'] ?? 0);
+                $available = (int) ($row['F5-BIGIP-LOCAL-MIB::ltmPoolMbrStatusEnabledState'] ?? 0);
+                $port = $row['F5-BIGIP-LOCAL-MIB::ltmPoolMemberPort'] ?? null;
+
+                $discovered[] = Loadbalancers::make([
+                    'type' => LoadBalancerType::PoolMember,
+                    'lb_index' => (string) $index,
+                    'name' => $nodeName !== '' ? $nodeName : $poolName,
+                    'address' => $this->parseIp($row['F5-BIGIP-LOCAL-MIB::ltmPoolMemberAddr'] ?? null),
+                    'port' => $port !== null && $port !== '' ? (int) $port : null,
+                    'pool' => $poolName,
+                    'extra' => [
+                        'ratio' => (int) ($row['F5-BIGIP-LOCAL-MIB::ltmPoolMemberRatio'] ?? 0),
+                        'weight' => (int) ($row['F5-BIGIP-LOCAL-MIB::ltmPoolMemberWeight'] ?? 0),
+                        'priority' => (int) ($row['F5-BIGIP-LOCAL-MIB::ltmPoolMemberPriority'] ?? 0),
+                    ],
+                ], $this->poolMemberStatus($available, $state, (string) ($row['F5-BIGIP-LOCAL-MIB::ltmPoolMbrStatusDetailReason'] ?? '')));
+            }
+        }
+
+        return $discovered;
+    }
+
+    /**
+     * @return list<Loadbalancer>
+     */
+    private function discoverGtm(): array
+    {
+        $provisionLevel = SnmpQuery::get('F5-BIGIP-SYSTEM-MIB::sysModuleAllocationProvisionLevel.3.103.116.109')
+            ->throwIfConnectionError()
+            ->value();
+
+        // 1 = none (not provisioned)
+        if ((int) $provisionLevel <= 1) {
+            return [];
+        }
+
+        $discovered = [];
+
+        $wideIps = SnmpQuery::numericIndex()->walk([
+            'F5-BIGIP-GLOBAL-MIB::gtmWideipStatusName',
+            'F5-BIGIP-GLOBAL-MIB::gtmWideipStatusAvailState',
+            'F5-BIGIP-GLOBAL-MIB::gtmWideipStatusDetailReason',
+        ])->throwIfConnectionError()->valuesByIndex();
+
+        foreach ($wideIps as $index => $row) {
+            if (! isset($row['F5-BIGIP-GLOBAL-MIB::gtmWideipStatusName'])) {
+                continue;
+            }
+
+            $state = (string) ($row['F5-BIGIP-GLOBAL-MIB::gtmWideipStatusAvailState'] ?? '');
+
+            $discovered[] = Loadbalancers::make([
+                'type' => LoadBalancerType::WideIp,
+                'lb_index' => (string) $index,
+                'name' => (string) $row['F5-BIGIP-GLOBAL-MIB::gtmWideipStatusName'],
+            ], $this->availabilityStatus($state, (string) ($row['F5-BIGIP-GLOBAL-MIB::gtmWideipStatusDetailReason'] ?? '')));
+        }
+
+        $gtmPools = SnmpQuery::numericIndex()
+            ->walk('F5-BIGIP-GLOBAL-MIB::gtmPoolStatName')
+            ->throwIfConnectionError()
+            ->valuesByIndex();
+
+        foreach ($gtmPools as $index => $row) {
+            if (! isset($row['F5-BIGIP-GLOBAL-MIB::gtmPoolStatName'])) {
+                continue;
+            }
+
+            $discovered[] = new Loadbalancer([
+                'type' => LoadBalancerType::GslbPool,
+                'lb_index' => (string) $index,
+                'name' => (string) $row['F5-BIGIP-GLOBAL-MIB::gtmPoolStatName'],
+                'status' => LoadBalancerStatus::Ok,
+            ]);
+        }
+
+        return $discovered;
+    }
+
+    /**
+     * @param  Collection<int, Loadbalancer>  $items
+     */
+    private function pollCertificates(Collection $items): void
+    {
+        $certs = SnmpQuery::walk('F5-BIGIP-SYSTEM-MIB::sysCertificateFileObjectExpirationDate')
+            ->throwIfConnectionError()
+            ->table(1);
+
+        foreach ($items as $item) {
+            $raw = $certs[$item->lb_index]['F5-BIGIP-SYSTEM-MIB::sysCertificateFileObjectExpirationDate'] ?? null;
+            if ($raw === null) {
+                continue;
+            }
+
+            $expiresAt = (int) $raw;
+            $daysLeft = $this->certificateDaysLeft($expiresAt);
+
+            Loadbalancers::applyStatus($item, $this->certificateStatus($daysLeft));
+            $item->extra = [
+                'expires_at' => $expiresAt,
+                'days_left' => $daysLeft,
+            ];
+        }
+    }
+
+    /**
+     * @param  Collection<int, Loadbalancer>  $items
+     * @param  MetricCollector<Loadbalancer>  $metrics
+     */
+    private function pollBandwidthControllers(Collection $items, MetricCollector $metrics): void
+    {
+        $rows = SnmpQuery::numericIndex()->walk([
+            'F5-BIGIP-LOCAL-MIB::ltmBwcPolicyStatPacketsIn',
+            'F5-BIGIP-LOCAL-MIB::ltmBwcPolicyStatBytesIn',
+            'F5-BIGIP-LOCAL-MIB::ltmBwcPolicyStatBytesDropped',
+            'F5-BIGIP-LOCAL-MIB::ltmBwcPolicyStatBytesPassed',
+        ])->throwIfConnectionError()->valuesByIndex();
+
+        foreach ($items as $item) {
+            $row = $rows[$item->lb_index] ?? null;
+            if ($row === null) {
+                continue;
+            }
+
+            $metrics->record($item, 'loadbalancer', [
+                'pktsin' => $row['F5-BIGIP-LOCAL-MIB::ltmBwcPolicyStatPacketsIn'] ?? null,
+                'bytesin' => $row['F5-BIGIP-LOCAL-MIB::ltmBwcPolicyStatBytesIn'] ?? null,
+                'bytesdropped' => $row['F5-BIGIP-LOCAL-MIB::ltmBwcPolicyStatBytesDropped'] ?? null,
+                'bytespassed' => $row['F5-BIGIP-LOCAL-MIB::ltmBwcPolicyStatBytesPassed'] ?? null,
+            ]);
+        }
+    }
+
+    /**
+     * @param  Collection<int, Loadbalancer>  $items
+     * @param  MetricCollector<Loadbalancer>  $metrics
+     */
+    private function pollVirtualServers(Collection $items, MetricCollector $metrics): void
+    {
+        $rows = SnmpQuery::numericIndex()->walk([
+            'F5-BIGIP-LOCAL-MIB::ltmVirtualServStatClientPktsIn',
+            'F5-BIGIP-LOCAL-MIB::ltmVirtualServStatClientPktsOut',
+            'F5-BIGIP-LOCAL-MIB::ltmVirtualServStatClientBytesIn',
+            'F5-BIGIP-LOCAL-MIB::ltmVirtualServStatClientBytesOut',
+            'F5-BIGIP-LOCAL-MIB::ltmVirtualServStatClientTotConns',
+            'F5-BIGIP-LOCAL-MIB::ltmVirtualServStatClientCurConns',
+            'F5-BIGIP-LOCAL-MIB::ltmVsStatusAvailState',
+            'F5-BIGIP-LOCAL-MIB::ltmVsStatusDetailReason',
+        ])->throwIfConnectionError()->valuesByIndex();
+
+        foreach ($items as $item) {
+            $row = $rows[$item->lb_index] ?? null;
+            if ($row === null) {
+                continue;
+            }
+
+            if (isset($row['F5-BIGIP-LOCAL-MIB::ltmVsStatusAvailState'])) {
+                Loadbalancers::applyStatus($item, $this->availabilityStatus(
+                    (string) $row['F5-BIGIP-LOCAL-MIB::ltmVsStatusAvailState'],
+                    (string) ($row['F5-BIGIP-LOCAL-MIB::ltmVsStatusDetailReason'] ?? ''),
+                ));
+            }
+
+            $metrics->record($item, 'loadbalancer', [
+                'pktsin' => $row['F5-BIGIP-LOCAL-MIB::ltmVirtualServStatClientPktsIn'] ?? null,
+                'pktsout' => $row['F5-BIGIP-LOCAL-MIB::ltmVirtualServStatClientPktsOut'] ?? null,
+                'bytesin' => $row['F5-BIGIP-LOCAL-MIB::ltmVirtualServStatClientBytesIn'] ?? null,
+                'bytesout' => $row['F5-BIGIP-LOCAL-MIB::ltmVirtualServStatClientBytesOut'] ?? null,
+                'totconns' => $row['F5-BIGIP-LOCAL-MIB::ltmVirtualServStatClientTotConns'] ?? null,
+                'curconns' => $row['F5-BIGIP-LOCAL-MIB::ltmVirtualServStatClientCurConns'] ?? null,
+            ]);
+        }
+    }
+
+    /**
+     * @param  Collection<int, Loadbalancer>  $items
+     * @param  MetricCollector<Loadbalancer>  $metrics
+     */
+    private function pollPools(Collection $items, MetricCollector $metrics): void
+    {
+        $rows = SnmpQuery::numericIndex()->walk([
+            'F5-BIGIP-LOCAL-MIB::ltmPoolMinUpMembers',
+            'F5-BIGIP-LOCAL-MIB::ltmPoolMinUpMembersEnable',
+            'F5-BIGIP-LOCAL-MIB::ltmPoolMinUpMemberAction',
+            'F5-BIGIP-LOCAL-MIB::ltmPoolActiveMemberCnt',
+        ])->throwIfConnectionError()->valuesByIndex();
+
+        foreach ($items as $item) {
+            $row = $rows[$item->lb_index] ?? null;
+            if ($row === null) {
+                continue;
+            }
+
+            $minUp = $row['F5-BIGIP-LOCAL-MIB::ltmPoolMinUpMembers'] ?? null;
+            $currentUp = $row['F5-BIGIP-LOCAL-MIB::ltmPoolActiveMemberCnt'] ?? null;
+            $minUpAction = $row['F5-BIGIP-LOCAL-MIB::ltmPoolMinUpMemberAction'] ?? null;
+
+            $extra = $item->extra ?? [];
+            if ($currentUp !== null) {
+                $extra['active_members'] = (int) $currentUp;
+            }
+            if ($minUp !== null) {
+                $extra['minimum_members'] = (int) $minUp;
+            }
+            if (isset($row['F5-BIGIP-LOCAL-MIB::ltmPoolMinUpMembersEnable'])) {
+                $extra['min_up_enabled'] = (int) $row['F5-BIGIP-LOCAL-MIB::ltmPoolMinUpMembersEnable'];
+            }
+            if ($minUpAction !== null) {
+                $extra['pool_down_action'] = self::POOL_ACTIONS[(int) $minUpAction] ?? '';
+            }
+            $item->extra = $extra;
+
+            if ($minUp !== null && $currentUp !== null) {
+                Loadbalancers::applyStatus($item, $this->poolStatus((int) $currentUp, (int) $minUp, (int) ($minUpAction ?? 0)));
+            }
+
+            $metrics->record($item, 'loadbalancer', [
+                'minup' => $minUp,
+                'currup' => $currentUp,
+            ]);
+        }
+    }
+
+    /**
+     * @param  Collection<int, Loadbalancer>  $items
+     * @param  MetricCollector<Loadbalancer>  $metrics
+     */
+    private function pollPoolMembers(Collection $items, MetricCollector $metrics): void
+    {
+        $rows = SnmpQuery::numericIndex()->walk([
+            'F5-BIGIP-LOCAL-MIB::ltmPoolMemberStatServerPktsIn',
+            'F5-BIGIP-LOCAL-MIB::ltmPoolMemberStatServerPktsOut',
+            'F5-BIGIP-LOCAL-MIB::ltmPoolMemberStatServerBytesIn',
+            'F5-BIGIP-LOCAL-MIB::ltmPoolMemberStatServerBytesOut',
+            'F5-BIGIP-LOCAL-MIB::ltmPoolMemberStatServerTotConns',
+            'F5-BIGIP-LOCAL-MIB::ltmPoolMemberStatServerCurConns',
+            'F5-BIGIP-LOCAL-MIB::ltmPoolMbrStatusAvailState',
+            'F5-BIGIP-LOCAL-MIB::ltmPoolMbrStatusEnabledState',
+            'F5-BIGIP-LOCAL-MIB::ltmPoolMbrStatusDetailReason',
+        ])->throwIfConnectionError()->valuesByIndex();
+
+        foreach ($items as $item) {
+            $row = $rows[$item->lb_index] ?? null;
+            if ($row === null) {
+                continue;
+            }
+
+            if (isset($row['F5-BIGIP-LOCAL-MIB::ltmPoolMbrStatusAvailState'], $row['F5-BIGIP-LOCAL-MIB::ltmPoolMbrStatusEnabledState'])) {
+                Loadbalancers::applyStatus($item, $this->poolMemberStatus(
+                    (int) $row['F5-BIGIP-LOCAL-MIB::ltmPoolMbrStatusEnabledState'],
+                    (int) $row['F5-BIGIP-LOCAL-MIB::ltmPoolMbrStatusAvailState'],
+                    (string) ($row['F5-BIGIP-LOCAL-MIB::ltmPoolMbrStatusDetailReason'] ?? ''),
+                ));
+            }
+
+            $metrics->record($item, 'loadbalancer', [
+                'pktsin' => $row['F5-BIGIP-LOCAL-MIB::ltmPoolMemberStatServerPktsIn'] ?? null,
+                'pktsout' => $row['F5-BIGIP-LOCAL-MIB::ltmPoolMemberStatServerPktsOut'] ?? null,
+                'bytesin' => $row['F5-BIGIP-LOCAL-MIB::ltmPoolMemberStatServerBytesIn'] ?? null,
+                'bytesout' => $row['F5-BIGIP-LOCAL-MIB::ltmPoolMemberStatServerBytesOut'] ?? null,
+                'totconns' => $row['F5-BIGIP-LOCAL-MIB::ltmPoolMemberStatServerTotConns'] ?? null,
+                'curconns' => $row['F5-BIGIP-LOCAL-MIB::ltmPoolMemberStatServerCurConns'] ?? null,
+            ]);
+        }
+    }
+
+    /**
+     * @param  Collection<int, Loadbalancer>  $items
+     * @param  MetricCollector<Loadbalancer>  $metrics
+     */
+    private function pollGtmWideIps(Collection $items, MetricCollector $metrics): void
+    {
+        $rows = SnmpQuery::numericIndex()->walk([
+            'F5-BIGIP-GLOBAL-MIB::gtmWideipStatRequests',
+            'F5-BIGIP-GLOBAL-MIB::gtmWideipStatResolutions',
+            'F5-BIGIP-GLOBAL-MIB::gtmWideipStatDropped',
+            'F5-BIGIP-GLOBAL-MIB::gtmWideipStatusAvailState',
+            'F5-BIGIP-GLOBAL-MIB::gtmWideipStatusDetailReason',
+        ])->throwIfConnectionError()->valuesByIndex();
+
+        foreach ($items as $item) {
+            $row = $rows[$item->lb_index] ?? null;
+            if ($row === null) {
+                continue;
+            }
+
+            if (isset($row['F5-BIGIP-GLOBAL-MIB::gtmWideipStatusAvailState'])) {
+                Loadbalancers::applyStatus($item, $this->availabilityStatus(
+                    (string) $row['F5-BIGIP-GLOBAL-MIB::gtmWideipStatusAvailState'],
+                    (string) ($row['F5-BIGIP-GLOBAL-MIB::gtmWideipStatusDetailReason'] ?? ''),
+                ));
+            }
+
+            $metrics->record($item, 'loadbalancer', [
+                'requests' => $row['F5-BIGIP-GLOBAL-MIB::gtmWideipStatRequests'] ?? null,
+                'resolved' => $row['F5-BIGIP-GLOBAL-MIB::gtmWideipStatResolutions'] ?? null,
+                'dropped' => $row['F5-BIGIP-GLOBAL-MIB::gtmWideipStatDropped'] ?? null,
+            ]);
+        }
+    }
+
+    /**
+     * @param  Collection<int, Loadbalancer>  $items
+     * @param  MetricCollector<Loadbalancer>  $metrics
+     */
+    private function pollGtmPools(Collection $items, MetricCollector $metrics): void
+    {
+        $rows = SnmpQuery::numericIndex()->walk([
+            'F5-BIGIP-GLOBAL-MIB::gtmPoolStatPreferred',
+            'F5-BIGIP-GLOBAL-MIB::gtmPoolStatDropped',
+        ])->throwIfConnectionError()->valuesByIndex();
+
+        foreach ($items as $item) {
+            $row = $rows[$item->lb_index] ?? null;
+            if ($row === null) {
+                continue;
+            }
+
+            $metrics->record($item, 'loadbalancer', [
+                'resolved' => $row['F5-BIGIP-GLOBAL-MIB::gtmPoolStatPreferred'] ?? null,
+                'dropped' => $row['F5-BIGIP-GLOBAL-MIB::gtmPoolStatDropped'] ?? null,
+            ]);
+        }
+    }
+
+    private function certificateDaysLeft(int $expirationTimestamp): int
+    {
+        return intdiv($expirationTimestamp - Carbon::now()->getTimestamp(), 86400);
+    }
+
+    /**
+     * @return array{LoadBalancerStatus, string|null}
+     */
+    private function certificateStatus(int $daysLeft): array
+    {
+        if ($daysLeft <= 0) {
+            return [LoadBalancerStatus::Error, 'CRITICAL: Certificate is expired!'];
+        }
+        if ($daysLeft <= self::CERT_CRITICAL_DAYS) {
+            return [LoadBalancerStatus::Error, "CRITICAL: Certificate is about to expire in $daysLeft days!"];
+        }
+        if ($daysLeft <= self::CERT_WARNING_DAYS) {
+            return [LoadBalancerStatus::Warning, "WARNING: Certificate is about to expire in $daysLeft days!"];
+        }
+
+        return [LoadBalancerStatus::Ok, null];
+    }
+
+    /**
+     * Map F5 availability state (0=None, 1=Green, 2=Yellow, 3=Red, 4=Blue) to status and message.
+     *
+     * @return array{LoadBalancerStatus, string|null}
+     */
+    private function availabilityStatus(string $state, string $reason): array
+    {
+        return match ((int) $state) {
+            2 => [LoadBalancerStatus::Warning, $reason !== '' ? $reason : null],
+            3 => [LoadBalancerStatus::Error, $reason !== '' ? $reason : null],
+            default => [LoadBalancerStatus::Ok, null],
+        };
+    }
+
+    /**
+     * @return array{LoadBalancerStatus, string|null}
+     */
+    private function poolStatus(int $currentUp, int $minUp, int $minUpAction): array
+    {
+        if ($currentUp < $minUp) {
+            return [LoadBalancerStatus::Error, 'Minimum Pool Members not met. Action taken: ' . (self::POOL_ACTIONS[$minUpAction] ?? '')];
+        }
+
+        return [LoadBalancerStatus::Ok, null];
+    }
+
+    /**
+     * Map ltmPoolMbrStatusEnabledState (0=none, 1=enabled, 2=disabled, 3=disabledbyparent)
+     * and ltmPoolMbrStatusAvailState (3=red/down) to status and message.
+     *
+     * @return array{LoadBalancerStatus, string|null}
+     */
+    private function poolMemberStatus(int $available, int $state, string $reason): array
+    {
+        if ($available === 2 || $available === 3) {
+            return [LoadBalancerStatus::Disabled, $reason !== '' ? $reason : 'Pool Member is Disabled'];
+        }
+
+        if ($available === 1 && $state === 3) {
+            return [LoadBalancerStatus::Warning, 'Pool Member is Down: ' . $reason];
+        }
+
+        return [LoadBalancerStatus::Ok, null];
+    }
+
+    /**
+     * Strip 4-byte F5 route-domain suffix from IPv4z/IPv6z hex addresses before parsing.
+     */
+    private function parseIp(?string $raw): ?string
+    {
+        if ($raw === null || $raw === '') {
+            return null;
+        }
+
+        $hex = str_replace([' ', ':', '"'], '', $raw);
+        if (ctype_xdigit($hex) && in_array(strlen($hex), [16, 40], true)) {
+            $raw = substr($hex, 0, strlen($hex) - 8);
+        } elseif (strlen($raw) === 8 && preg_match('/[^0-9a-fA-F.: ]/', $raw)) {
+            $raw = substr($raw, 0, 4);
+        }
+
+        $ip = IP::fromHexString($raw, true);
+
+        return $ip !== null ? (string) $ip : null;
     }
 }

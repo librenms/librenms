@@ -3,7 +3,7 @@ modules:
         state:
             data:
                 -
-                    oid: MWRM-UNIT-MIB::genEquipUnitInfoNtpStatusLockState
+                    table: MWRM-UNIT-MIB::genEquipUnitInfoNtpStatusLockState
                     value: MWRM-UNIT-MIB::genEquipUnitInfoNtpStatusLockState
                     num_oid: .1.3.6.1.4.1.2281.10.1.1.11.6.6.1.4.{{ $index }}
                     descr: NTP Client Lock Status
@@ -13,7 +13,7 @@ modules:
                         - { value: 1, generic: 0, descr: Local }
                         - { value: 2, generic: 0, descr: Locked }
                 -
-                    oid: MWRM-RADIO-MIB::genEquipRfuStatusTxMute
+                    table: MWRM-RADIO-MIB::genEquipRfuStatusTxMute
                     value: MWRM-RADIO-MIB::genEquipRfuStatusTxMute
                     num_oid: .1.3.6.1.4.1.2281.10.5.1.1.25.{{ $index }}
                     descr: TX Mute Status
@@ -22,7 +22,7 @@ modules:
                         - { value: 0, generic: 0, descr: Disabled }
                         - { value: 1, generic: 0, descr: Enabled }
                 -
-                    oid: MWRM-RADIO-MIB::genEquipRadioCfgRadioOperationalStatus
+                    table: MWRM-RADIO-MIB::genEquipRadioCfgRadioOperationalStatus
                     value: MWRM-RADIO-MIB::genEquipRadioCfgRadioOperationalStatus
                     num_oid: .1.3.6.1.4.1.2281.10.7.2.1.9.{{ $index }}
                     descr: Radio Operational Status
@@ -31,7 +31,7 @@ modules:
                         - { value: 0, generic: 0, descr: Inactive }
                         - { value: 1, generic: 0, descr: Active }
                 -
-                    oid: MWRM-RADIO-MIB::genEquipRemoteRadioRemoteCommunication
+                    table: MWRM-RADIO-MIB::genEquipRemoteRadioRemoteCommunication
                     value: MWRM-RADIO-MIB::genEquipRemoteRadioRemoteCommunication
                     num_oid: .1.3.6.1.4.1.2281.10.7.3.1.1.2.{{ $index }}
                     descr: Remote Radio Operational Status
@@ -42,19 +42,19 @@ modules:
         temperature:
             data:
                 -
-                    oid: MWRM-UNIT-MIB::genEquipUnitIduTemperature
+                    table: MWRM-UNIT-MIB::genEquipUnitIduTemperature
                     value: MWRM-UNIT-MIB::genEquipUnitIduTemperature
                     num_oid: .1.3.6.1.4.1.2281.10.1.1.9.{{ $index }}
                     descr: 'IDU Temperature'
                 -
-                    oid: MWRM-RADIO-MIB::genEquipRfuStatusPATemp
+                    table: MWRM-RADIO-MIB::genEquipRfuStatusPATemp
                     value: MWRM-RADIO-MIB::genEquipRfuStatusPATemp
                     num_oid: .1.3.6.1.4.1.2281.10.5.1.1.24.{{ $index }}
                     descr: Power Amplifier Temperature
         voltage:
             data:
                 -
-                    oid: MWRM-UNIT-MIB::genEquipUnitIduVoltageInput
+                    table: MWRM-UNIT-MIB::genEquipUnitIduVoltageInput
                     num_oid: .1.3.6.1.4.1.2281.10.1.1.10.{{ $index }}
                     index:  .1.3.6.1.4.1.2281.10.1.1.10.{{ $index }}
                     descr: System voltage

@@ -1,6 +1,6 @@
 name: PR Guard
 
-# Warnings only: points contributors at the things reviewers ask for most, it never fails the PR.
+# Points contributors at the things reviewers ask for most, and blocks removed legacy patterns.
 on:
   pull_request:
     branches: [master]
@@ -27,7 +27,9 @@ jobs:
       - name: Check changes
         run: |
           # HEAD is the PR merge commit, HEAD~1 is the base branch tip
+          failed=0
           warn() { echo "::warning file=$1::$2"; }
+          error() { echo "::error file=$1::$2"; failed=1; }
           # more matching lines added than removed, so moved code does not warn
           grew() {
             local diff
@@ -39,7 +41,9 @@ jobs:
 
           while IFS=$'\t' read -r status file; do
             case "$status:$file" in
-              A:includes/discovery/sensors/*|A:includes/discovery/*.inc.php|A:includes/polling/*.inc.php)
+              A:includes/discovery/sensors/*|A:includes/polling/sensors/*)
+                error "$file" "Legacy PHP sensor includes are no longer accepted. Use os_discovery YAML or a #[DiscoversSensors] method / pollSensors() in the OS class instead (doc/Developing/os/Health-Information.md)." ;;
+              A:includes/discovery/*.inc.php|A:includes/polling/*.inc.php)
                 warn "$file" "New legacy include. Use os_discovery YAML or the OS class, and say in the PR description why YAML cannot do this." ;;
               M:tests/snmpsim/*.snmprec)
                 if grep -qE '^-[^-]' <<< "$(git diff HEAD~1 HEAD -- "$file")"; then
@@ -60,3 +64,5 @@ jobs:
           if [ "$count" -ge 25 ]; then
             echo "::notice::$count files changed (not counting test data and MIBs). Large PRs take much longer to review; split them by concern."
           fi
+
+          exit "$failed"

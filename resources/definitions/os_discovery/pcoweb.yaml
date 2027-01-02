@@ -6,7 +6,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: CAREL-ug40cdz-MIB::roomTemp
+                    table: CAREL-ug40cdz-MIB::roomTemp
                     num_oid: '.1.3.6.1.4.1.9839.2.1.2.1.{{ $index }}'
                     index: '2.1.2.1.0'
                     descr: 'Room Temperature'
@@ -18,7 +18,7 @@ modules:
                             op: '='
                             value: '2'
                 -
-                    oid: CAREL-ug40cdz-MIB::outdoorTemp
+                    table: CAREL-ug40cdz-MIB::outdoorTemp
                     num_oid: '.1.3.6.1.4.1.9839.2.1.2.2.{{ $index }}'
                     index: '2.1.2.2.0'
                     descr: 'Ambient Temperature'
@@ -30,7 +30,7 @@ modules:
                             op: '='
                             value: '2'
                 -
-                    oid: CAREL-ug40cdz-MIB::deliveryTemp
+                    table: CAREL-ug40cdz-MIB::deliveryTemp
                     num_oid: '.1.3.6.1.4.1.9839.2.1.2.3.{{ $index }}'
                     index: '2.1.2.3.0'
                     descr: 'Delivery Air Temperature'
@@ -42,7 +42,7 @@ modules:
                             op: '='
                             value: '2'
                 -
-                    oid: CAREL-ug40cdz-MIB::cwTemp
+                    table: CAREL-ug40cdz-MIB::cwTemp
                     num_oid: '.1.3.6.1.4.1.9839.2.1.2.4.{{ $index }}'
                     index: '2.1.2.4.0'
                     descr: 'Chilled Water Temperature'
@@ -54,7 +54,7 @@ modules:
                             op: '='
                             value: '2'
                 -
-                    oid: CAREL-ug40cdz-MIB::hwTemp
+                    table: CAREL-ug40cdz-MIB::hwTemp
                     num_oid: '.1.3.6.1.4.1.9839.2.1.2.5.{{ $index }}'
                     index: '2.1.2.5.0'
                     descr: 'Hot Water Temperature'
@@ -66,7 +66,7 @@ modules:
                             op: '='
                             value: '2'
                 -
-                    oid: CAREL-ug40cdz-MIB::cwoTemp
+                    table: CAREL-ug40cdz-MIB::cwoTemp
                     num_oid: '.1.3.6.1.4.1.9839.2.1.2.7.{{ $index }}'
                     index: '2.1.2.7.0'
                     descr: 'Chilled Water Outlet Temperature'
@@ -78,7 +78,7 @@ modules:
                             op: '='
                             value: '2'
                 -
-                    oid: CAREL-ug40cdz-MIB::suctTemp1
+                    table: CAREL-ug40cdz-MIB::suctTemp1
                     num_oid: '.1.3.6.1.4.1.9839.2.1.2.10.{{ $index }}'
                     index: '2.1.2.10.0'
                     descr: 'Circuit 1 Suction Temperature'
@@ -90,7 +90,7 @@ modules:
                             op: '='
                             value: '2'
                 -
-                    oid: CAREL-ug40cdz-MIB::suctTemp2
+                    table: CAREL-ug40cdz-MIB::suctTemp2
                     num_oid: '.1.3.6.1.4.1.9839.2.1.2.11.{{ $index }}'
                     index: '2.1.2.11.0'
                     descr: 'Circuit 2 Suction Temperature'
@@ -102,7 +102,7 @@ modules:
                             op: '='
                             value: '2'
                 -
-                    oid: CAREL-ug40cdz-MIB::evapTemp1
+                    table: CAREL-ug40cdz-MIB::evapTemp1
                     num_oid: '.1.3.6.1.4.1.9839.2.1.2.12.{{ $index }}'
                     index: '2.1.2.12.0'
                     descr: 'Circuit 1 Evap. Temperature'
@@ -114,7 +114,7 @@ modules:
                             op: '='
                             value: '2'
                 -
-                    oid: CAREL-ug40cdz-MIB::evapTemp2
+                    table: CAREL-ug40cdz-MIB::evapTemp2
                     num_oid: '.1.3.6.1.4.1.9839.2.1.2.13.{{ $index }}'
                     index: '2.1.2.13.0'
                     descr: 'Circuit 2 Evap. Temperature'
@@ -126,7 +126,7 @@ modules:
                             op: '='
                             value: '2'
                 -
-                    oid: CAREL-ug40cdz-MIB::ssh1
+                    table: CAREL-ug40cdz-MIB::ssh1
                     num_oid: '.1.3.6.1.4.1.9839.2.1.2.14.{{ $index }}'
                     index: '2.1.2.14.0'
                     descr: 'Circuit 1 Superheat'
@@ -138,7 +138,7 @@ modules:
                             op: '='
                             value: '2'
                 -
-                    oid: CAREL-ug40cdz-MIB::ssh2
+                    table: CAREL-ug40cdz-MIB::ssh2
                     num_oid: '.1.3.6.1.4.1.9839.2.1.2.15.{{ $index }}'
                     index: '2.1.2.15.0'
                     descr: 'Circuit 2 Superheat'
@@ -150,7 +150,7 @@ modules:
                             op: '='
                             value: '2'
                 -
-                    oid: CAREL-ug40cdz-MIB::coolSetP
+                    table: CAREL-ug40cdz-MIB::coolSetP
                     num_oid: '.1.3.6.1.4.1.9839.2.1.2.20.{{ $index }}'
                     index: '2.1.2.20.0'
                     descr: 'Cooling Set Point'
@@ -162,7 +162,7 @@ modules:
                             op: '='
                             value: '2'
                 -
-                    oid: CAREL-ug40cdz-MIB::coolDiff
+                    table: CAREL-ug40cdz-MIB::coolDiff
                     num_oid: '.1.3.6.1.4.1.9839.2.1.2.21.{{ $index }}'
                     index: '2.1.2.21.0'
                     descr: 'Cooling Prop. Band'
@@ -174,7 +174,7 @@ modules:
                             op: '='
                             value: '2'
                 -
-                    oid: CAREL-ug40cdz-MIB::cool2SetP
+                    table: CAREL-ug40cdz-MIB::cool2SetP
                     num_oid: '.1.3.6.1.4.1.9839.2.1.2.22.{{ $index }}'
                     index: '2.1.2.22.0'
                     descr: 'Cooling 2nd Set Point'
@@ -186,7 +186,7 @@ modules:
                             op: '='
                             value: '2'
                 -
-                    oid: CAREL-ug40cdz-MIB::heatSetP
+                    table: CAREL-ug40cdz-MIB::heatSetP
                     num_oid: '.1.3.6.1.4.1.9839.2.1.2.23.{{ $index }}'
                     index: '2.1.2.23.0'
                     descr: 'Heating Set Point'
@@ -198,7 +198,7 @@ modules:
                             op: '='
                             value: '2'
                 -
-                    oid: CAREL-ug40cdz-MIB::heat2SetP
+                    table: CAREL-ug40cdz-MIB::heat2SetP
                     num_oid: '.1.3.6.1.4.1.9839.2.1.2.24.{{ $index }}'
                     index: '2.1.2.24.0'
                     descr: 'Heating 2nd Set Point'
@@ -210,7 +210,7 @@ modules:
                             op: '='
                             value: '2'
                 -
-                    oid: CAREL-ug40cdz-MIB::heatDiff
+                    table: CAREL-ug40cdz-MIB::heatDiff
                     num_oid: '.1.3.6.1.4.1.9839.2.1.2.25.{{ $index }}'
                     index: '2.1.2.25.0'
                     descr: 'Heating Prop. Band'
@@ -222,7 +222,7 @@ modules:
                             op: '='
                             value: '2'
                 -
-                    oid: CAREL-vak-cx-bms-snmp-1-MIB::rettemp
+                    table: CAREL-vak-cx-bms-snmp-1-MIB::rettemp
                     num_oid: '.1.3.6.1.4.1.9839.2.1.2.12.{{ $index }}'
                     index: 'rettemp.{{ $index }}'
                     descr: 'Return Temperature'
@@ -233,7 +233,7 @@ modules:
                             op: '!='
                             value: '2'
                 -
-                    oid: CAREL-vak-cx-bms-snmp-1-MIB::condsrcoiltemp
+                    table: CAREL-vak-cx-bms-snmp-1-MIB::condsrcoiltemp
                     num_oid: '.1.3.6.1.4.1.9839.2.1.2.8.{{ $index }}'
                     index: 'condsrcoiltemp.{{ $index }}'
                     descr: 'Condenser Coil Temperature'
@@ -244,7 +244,7 @@ modules:
                             op: '!='
                             value: '2'
                 -
-                    oid: CAREL-vak-cx-bms-snmp-1-MIB::comptemp-val
+                    table: CAREL-vak-cx-bms-snmp-1-MIB::comptemp-val
                     num_oid: '.1.3.6.1.4.1.9839.2.1.2.14.{{ $index }}'
                     index: 'comptemp-val.{{ $index }}'
                     descr: 'Compressor Temperature'
@@ -256,7 +256,7 @@ modules:
                             op: '!='
                             value: '2'
                 -
-                    oid: CAREL-vak-cx-bms-snmp-1-MIB::coolsetp
+                    table: CAREL-vak-cx-bms-snmp-1-MIB::coolsetp
                     num_oid: '.1.3.6.1.4.1.9839.2.1.2.4.{{ $index }}'
                     index: 'coolsetp.{{ $index }}'
                     descr: 'Cooling Setpoint'
@@ -267,7 +267,7 @@ modules:
                             op: '!='
                             value: '2'
                 -
-                    oid: CAREL-vak-cx-bms-snmp-1-MIB::heatsetp
+                    table: CAREL-vak-cx-bms-snmp-1-MIB::heatsetp
                     num_oid: '.1.3.6.1.4.1.9839.2.1.2.3.{{ $index }}'
                     index: 'heatsetp.{{ $index }}'
                     descr: 'Heating Setpoint'
@@ -278,7 +278,7 @@ modules:
                             op: '!='
                             value: '2'
                 -
-                    oid: CAREL-vak-cx-bms-snmp-1-MIB::offs-coolsetp
+                    table: CAREL-vak-cx-bms-snmp-1-MIB::offs-coolsetp
                     num_oid: '.1.3.6.1.4.1.9839.2.1.2.1.{{ $index }}'
                     index: 'offs-coolsetp.{{ $index }}'
                     descr: 'Cooling Setpoint Offset'
@@ -289,7 +289,7 @@ modules:
                             op: '!='
                             value: '2'
                 -
-                    oid: CAREL-vak-cx-bms-snmp-1-MIB::offs-heatsetp
+                    table: CAREL-vak-cx-bms-snmp-1-MIB::offs-heatsetp
                     num_oid: '.1.3.6.1.4.1.9839.2.1.2.2.{{ $index }}'
                     index: 'offs-heatsetp.{{ $index }}'
                     descr: 'Heating Setpoint Offset'
@@ -300,7 +300,7 @@ modules:
                             op: '!='
                             value: '2'
                 -
-                    oid: CAREL-vak-cx-bms-snmp-1-MIB::condsrcoiltemp-val
+                    table: CAREL-vak-cx-bms-snmp-1-MIB::condsrcoiltemp-val
                     num_oid: '.1.3.6.1.4.1.9839.2.1.2.13.{{ $index }}'
                     index: 'condsrcoiltemp-val.{{ $index }}'
                     descr: 'Condenser Coil Temperature Input'
@@ -312,7 +312,7 @@ modules:
                             op: '!='
                             value: '2'
                 -
-                    oid: CAREL-vak-cx-bms-snmp-1-MIB::ambtemp-val
+                    table: CAREL-vak-cx-bms-snmp-1-MIB::ambtemp-val
                     num_oid: '.1.3.6.1.4.1.9839.2.1.2.15.{{ $index }}'
                     index: 'ambtemp-val.{{ $index }}'
                     descr: 'Ambient Temperature Input'
@@ -324,7 +324,7 @@ modules:
                             op: '!='
                             value: '2'
                 -
-                    oid: CAREL-vak-cx-bms-snmp-1-MIB::rettemp-val
+                    table: CAREL-vak-cx-bms-snmp-1-MIB::rettemp-val
                     num_oid: '.1.3.6.1.4.1.9839.2.1.2.7.{{ $index }}'
                     index: 'rettemp-val.{{ $index }}'
                     descr: 'Return Temperature Input'
@@ -338,7 +338,7 @@ modules:
         humidity:
             data:
                 -
-                    oid: CAREL-ug40cdz-MIB::roomRH
+                    table: CAREL-ug40cdz-MIB::roomRH
                     num_oid: '.1.3.6.1.4.1.9839.2.1.2.6.{{ $index }}'
                     index: '2.1.2.6.0'
                     descr: 'Room Relative Humidity'
@@ -350,7 +350,7 @@ modules:
                             op: '='
                             value: '2'
                 -
-                    oid: CAREL-ug40cdz-MIB::dehumPband
+                    table: CAREL-ug40cdz-MIB::dehumPband
                     num_oid: '.1.3.6.1.4.1.9839.2.1.3.12.{{ $index }}'
                     index: '2.1.3.12.0'
                     descr: 'Dehumidification Prop. Band'
@@ -361,7 +361,7 @@ modules:
                             op: '='
                             value: '2'
                 -
-                    oid: CAREL-ug40cdz-MIB::humidPband
+                    table: CAREL-ug40cdz-MIB::humidPband
                     num_oid: '.1.3.6.1.4.1.9839.2.1.3.13.{{ $index }}'
                     index: '2.1.3.13.0'
                     descr: 'Humidification Prop. Band'
@@ -372,7 +372,7 @@ modules:
                             op: '='
                             value: '2'
                 -
-                    oid: CAREL-ug40cdz-MIB::dehumSetp
+                    table: CAREL-ug40cdz-MIB::dehumSetp
                     num_oid: '.1.3.6.1.4.1.9839.2.1.3.16.{{ $index }}'
                     index: '2.1.3.16.0'
                     descr: 'Dehumidification Set Point'
@@ -383,7 +383,7 @@ modules:
                             op: '='
                             value: '2'
                 -
-                    oid: CAREL-ug40cdz-MIB::humidSetp
+                    table: CAREL-ug40cdz-MIB::humidSetp
                     num_oid: '.1.3.6.1.4.1.9839.2.1.3.18.{{ $index }}'
                     index: '2.1.3.18.0'
                     descr: 'Humidification Set Point'
@@ -396,7 +396,7 @@ modules:
         state:
             data:
                 -
-                    oid: CAREL-ug40cdz-MIB::compressore1
+                    table: CAREL-ug40cdz-MIB::compressore1
                     num_oid: '.1.3.6.1.4.1.9839.2.1.1.2.{{ $index }}'
                     index: 'comp_1'
                     descr: 'Compressor 1'
@@ -410,7 +410,7 @@ modules:
                         - { value: 0, descr: 'off', generic: 0 }
                         - { value: 1, descr: 'on', generic: 0 }
                 -
-                    oid: CAREL-ug40cdz-MIB::compressore2
+                    table: CAREL-ug40cdz-MIB::compressore2
                     num_oid: '.1.3.6.1.4.1.9839.2.1.1.3.{{ $index }}'
                     index: 'comp_2'
                     descr: 'Compressor 2'
@@ -424,7 +424,7 @@ modules:
                         - { value: 0, descr: 'off', generic: 0 }
                         - { value: 1, descr: 'on', generic: 0 }
                 -
-                    oid: CAREL-ug40cdz-MIB::compressore3
+                    table: CAREL-ug40cdz-MIB::compressore3
                     num_oid: '.1.3.6.1.4.1.9839.2.1.1.4.{{ $index }}'
                     index: 'comp_3'
                     descr: 'Compressor 3'
@@ -438,7 +438,7 @@ modules:
                         - { value: 0, descr: 'off', generic: 0 }
                         - { value: 1, descr: 'on', generic: 0 }
                 -
-                    oid: CAREL-ug40cdz-MIB::compressore4
+                    table: CAREL-ug40cdz-MIB::compressore4
                     num_oid: '.1.3.6.1.4.1.9839.2.1.1.5.{{ $index }}'
                     index: 'comp_4'
                     descr: 'Compressor 4'
@@ -452,7 +452,7 @@ modules:
                         - { value: 0, descr: 'off', generic: 0 }
                         - { value: 1, descr: 'on', generic: 0 }
                 -
-                    oid: CAREL-vak-cx-bms-snmp-1-MIB::pCOId1-Status
+                    table: CAREL-vak-cx-bms-snmp-1-MIB::pCOId1-Status
                     num_oid: '.1.3.6.1.4.1.9839.2.0.10.1.{{ $index }}'
                     index: 'pCOId1-Status.{{ $index }}'
                     descr: 'pCO Controller Status'
@@ -467,7 +467,7 @@ modules:
                         - { value: 1, descr: 'init', generic: 1 }
                         - { value: 2, descr: 'online', generic: 0 }
                 -
-                    oid: CAREL-vak-cx-bms-snmp-1-MIB::comp-on
+                    table: CAREL-vak-cx-bms-snmp-1-MIB::comp-on
                     num_oid: '.1.3.6.1.4.1.9839.2.1.1.19.{{ $index }}'
                     index: 'comp-on.{{ $index }}'
                     descr: 'Compressor'
@@ -481,7 +481,7 @@ modules:
                         - { value: 0, descr: 'off', generic: 0 }
                         - { value: 1, descr: 'on', generic: 0 }
                 -
-                    oid: CAREL-vak-cx-bms-snmp-1-MIB::al-hirettemp-active
+                    table: CAREL-vak-cx-bms-snmp-1-MIB::al-hirettemp-active
                     num_oid: '.1.3.6.1.4.1.9839.2.1.1.7.{{ $index }}'
                     index: 'al-hirettemp-active.{{ $index }}'
                     descr: 'High Return Temperature Alarm'
@@ -495,7 +495,7 @@ modules:
                         - { value: 0, descr: 'normal', generic: 0 }
                         - { value: 1, descr: 'alarm', generic: 2 }
                 -
-                    oid: CAREL-vak-cx-bms-snmp-1-MIB::al-compdriboard-offline-active
+                    table: CAREL-vak-cx-bms-snmp-1-MIB::al-compdriboard-offline-active
                     num_oid: '.1.3.6.1.4.1.9839.2.1.1.8.{{ $index }}'
                     index: 'al-compdriboard-offline-active.{{ $index }}'
                     descr: 'Compressor Drive Board Offline Alarm'
@@ -509,7 +509,7 @@ modules:
                         - { value: 0, descr: 'normal', generic: 0 }
                         - { value: 1, descr: 'alarm', generic: 2 }
                 -
-                    oid: CAREL-vak-cx-bms-snmp-1-MIB::keybonoff
+                    table: CAREL-vak-cx-bms-snmp-1-MIB::keybonoff
                     num_oid: '.1.3.6.1.4.1.9839.2.1.1.1.{{ $index }}'
                     index: 'keybonoff.{{ $index }}'
                     descr: 'Keyboard'
@@ -523,7 +523,7 @@ modules:
                         - { value: 0, descr: 'off', generic: 0 }
                         - { value: 1, descr: 'on', generic: 0 }
                 -
-                    oid: CAREL-vak-cx-bms-snmp-1-MIB::glbalrm-doutval
+                    table: CAREL-vak-cx-bms-snmp-1-MIB::glbalrm-doutval
                     num_oid: '.1.3.6.1.4.1.9839.2.1.1.3.{{ $index }}'
                     index: 'glbalrm-doutval.{{ $index }}'
                     descr: 'Global Alarm Output'
@@ -537,7 +537,7 @@ modules:
                         - { value: 0, descr: 'normal', generic: 0 }
                         - { value: 1, descr: 'alarm', generic: 2 }
                 -
-                    oid: CAREL-vak-cx-bms-snmp-1-MIB::lowp-pstat-din
+                    table: CAREL-vak-cx-bms-snmp-1-MIB::lowp-pstat-din
                     num_oid: '.1.3.6.1.4.1.9839.2.1.1.4.{{ $index }}'
                     index: 'lowp-pstat-din.{{ $index }}'
                     descr: 'Low Pressure Switch'
@@ -551,7 +551,7 @@ modules:
                         - { value: 0, descr: 'normal', generic: 0 }
                         - { value: 1, descr: 'alarm', generic: 2 }
                 -
-                    oid: CAREL-vak-cx-bms-snmp-1-MIB::hip-pstat-din
+                    table: CAREL-vak-cx-bms-snmp-1-MIB::hip-pstat-din
                     num_oid: '.1.3.6.1.4.1.9839.2.1.1.5.{{ $index }}'
                     index: 'hip-pstat-din.{{ $index }}'
                     descr: 'High Pressure Switch'
@@ -565,7 +565,7 @@ modules:
                         - { value: 0, descr: 'normal', generic: 0 }
                         - { value: 1, descr: 'alarm', generic: 2 }
                 -
-                    oid: CAREL-vak-cx-bms-snmp-1-MIB::hip-pstat
+                    table: CAREL-vak-cx-bms-snmp-1-MIB::hip-pstat
                     num_oid: '.1.3.6.1.4.1.9839.2.1.1.15.{{ $index }}'
                     index: 'hip-pstat.{{ $index }}'
                     descr: 'High Pressure Status'
@@ -579,7 +579,7 @@ modules:
                         - { value: 0, descr: 'normal', generic: 0 }
                         - { value: 1, descr: 'alarm', generic: 2 }
                 -
-                    oid: CAREL-vak-cx-bms-snmp-1-MIB::heater-on
+                    table: CAREL-vak-cx-bms-snmp-1-MIB::heater-on
                     num_oid: '.1.3.6.1.4.1.9839.2.1.1.16.{{ $index }}'
                     index: 'heater-on.{{ $index }}'
                     descr: 'Heater'
@@ -593,7 +593,7 @@ modules:
                         - { value: 0, descr: 'off', generic: 0 }
                         - { value: 1, descr: 'on', generic: 0 }
                 -
-                    oid: CAREL-vak-cx-bms-snmp-1-MIB::evapfan-on
+                    table: CAREL-vak-cx-bms-snmp-1-MIB::evapfan-on
                     num_oid: '.1.3.6.1.4.1.9839.2.1.1.17.{{ $index }}'
                     index: 'evapfan-on.{{ $index }}'
                     descr: 'Evaporator Fan'
@@ -607,7 +607,7 @@ modules:
                         - { value: 0, descr: 'off', generic: 0 }
                         - { value: 1, descr: 'on', generic: 0 }
                 -
-                    oid: CAREL-vak-cx-bms-snmp-1-MIB::dinonoff-din
+                    table: CAREL-vak-cx-bms-snmp-1-MIB::dinonoff-din
                     num_oid: '.1.3.6.1.4.1.9839.2.1.1.18.{{ $index }}'
                     index: 'dinonoff-din.{{ $index }}'
                     descr: 'System On/Off Input'
@@ -621,7 +621,7 @@ modules:
                         - { value: 0, descr: 'on', generic: 0 }
                         - { value: 1, descr: 'off', generic: 0 }
                 -
-                    oid: CAREL-vak-cx-bms-snmp-1-MIB::condwatersw-din
+                    table: CAREL-vak-cx-bms-snmp-1-MIB::condwatersw-din
                     num_oid: '.1.3.6.1.4.1.9839.2.1.1.13.{{ $index }}'
                     index: 'condwatersw-din.{{ $index }}'
                     descr: 'Condenser Water Switch'
@@ -635,7 +635,7 @@ modules:
                         - { value: 0, descr: 'normal', generic: 0 }
                         - { value: 1, descr: 'alarm', generic: 2 }
                 -
-                    oid: CAREL-vak-cx-bms-snmp-1-MIB::heater-doutval
+                    table: CAREL-vak-cx-bms-snmp-1-MIB::heater-doutval
                     num_oid: '.1.3.6.1.4.1.9839.2.1.1.2.{{ $index }}'
                     index: 'heater-doutval.{{ $index }}'
                     descr: 'Heater Output'
@@ -649,7 +649,7 @@ modules:
                         - { value: 0, descr: 'off', generic: 0 }
                         - { value: 1, descr: 'on', generic: 0 }
                 -
-                    oid: CAREL-vak-cx-bms-snmp-1-MIB::condheater-doutval
+                    table: CAREL-vak-cx-bms-snmp-1-MIB::condheater-doutval
                     num_oid: '.1.3.6.1.4.1.9839.2.1.1.9.{{ $index }}'
                     index: 'condheater-doutval.{{ $index }}'
                     descr: 'Condenser Heater Output'
@@ -663,7 +663,7 @@ modules:
                         - { value: 0, descr: 'off', generic: 0 }
                         - { value: 1, descr: 'on', generic: 0 }
                 -
-                    oid: CAREL-vak-cx-bms-snmp-1-MIB::condfan-doutval
+                    table: CAREL-vak-cx-bms-snmp-1-MIB::condfan-doutval
                     num_oid: '.1.3.6.1.4.1.9839.2.1.1.10.{{ $index }}'
                     index: 'condfan-doutval.{{ $index }}'
                     descr: 'Condenser Fan Output'
@@ -677,7 +677,7 @@ modules:
                         - { value: 0, descr: 'off', generic: 0 }
                         - { value: 1, descr: 'on', generic: 0 }
                 -
-                    oid: CAREL-vak-cx-bms-snmp-1-MIB::comp-doutval
+                    table: CAREL-vak-cx-bms-snmp-1-MIB::comp-doutval
                     num_oid: '.1.3.6.1.4.1.9839.2.1.1.11.{{ $index }}'
                     index: 'comp-doutval.{{ $index }}'
                     descr: 'Compressor Output'
@@ -691,7 +691,7 @@ modules:
                         - { value: 0, descr: 'off', generic: 0 }
                         - { value: 1, descr: 'on', generic: 0 }
                 -
-                    oid: CAREL-vak-cx-bms-snmp-1-MIB::evapfan-doutval
+                    table: CAREL-vak-cx-bms-snmp-1-MIB::evapfan-doutval
                     num_oid: '.1.3.6.1.4.1.9839.2.1.1.12.{{ $index }}'
                     index: 'evapfan-doutval.{{ $index }}'
                     descr: 'Evaporator Fan Output'
@@ -705,7 +705,7 @@ modules:
                         - { value: 0, descr: 'off', generic: 0 }
                         - { value: 1, descr: 'on', generic: 0 }
                 -
-                    oid: CAREL-vak-cx-bms-snmp-1-MIB::lowp-pstat
+                    table: CAREL-vak-cx-bms-snmp-1-MIB::lowp-pstat
                     num_oid: '.1.3.6.1.4.1.9839.2.1.1.14.{{ $index }}'
                     index: 'lowp-pstat.{{ $index }}'
                     descr: 'Low Pressure Status'
@@ -719,7 +719,7 @@ modules:
                         - { value: 0, descr: 'normal', generic: 0 }
                         - { value: 1, descr: 'alarm', generic: 2 }
                 -
-                    oid: CAREL-vak-cx-bms-snmp-1-MIB::al-lowrettemp-active
+                    table: CAREL-vak-cx-bms-snmp-1-MIB::al-lowrettemp-active
                     num_oid: '.1.3.6.1.4.1.9839.2.1.1.6.{{ $index }}'
                     index: 'al-lowrettemp-active.{{ $index }}'
                     descr: 'Low Return Temperature Alarm'
@@ -733,7 +733,7 @@ modules:
                         - { value: 0, descr: 'normal', generic: 0 }
                         - { value: 1, descr: 'alarm', generic: 2 }
                 -
-                    oid: CAREL-vak-cx-bms-snmp-1-MIB::al-lowunitvol-active
+                    table: CAREL-vak-cx-bms-snmp-1-MIB::al-lowunitvol-active
                     num_oid: '.1.3.6.1.4.1.9839.2.1.1.20.{{ $index }}'
                     index: 'al-lowunitvol-active.{{ $index }}'
                     descr: 'Low Unit Voltage Alarm'
@@ -747,7 +747,7 @@ modules:
                         - { value: 0, descr: 'normal', generic: 0 }
                         - { value: 1, descr: 'alarm', generic: 2 }
                 -
-                    oid: CAREL-vak-cx-bms-snmp-1-MIB::al-comprecedataerr-active
+                    table: CAREL-vak-cx-bms-snmp-1-MIB::al-comprecedataerr-active
                     num_oid: '.1.3.6.1.4.1.9839.2.1.1.21.{{ $index }}'
                     index: 'al-comprecedataerr-active.{{ $index }}'
                     descr: 'Drive Board Receive Data Error Alarm'
@@ -761,7 +761,7 @@ modules:
                         - { value: 0, descr: 'normal', generic: 0 }
                         - { value: 1, descr: 'alarm', generic: 2 }
                 -
-                    oid: CAREL-vak-cx-bms-snmp-1-MIB::al-compmodcomerr-active
+                    table: CAREL-vak-cx-bms-snmp-1-MIB::al-compmodcomerr-active
                     num_oid: '.1.3.6.1.4.1.9839.2.1.1.22.{{ $index }}'
                     index: 'al-compmodcomerr-active.{{ $index }}'
                     descr: 'Compressor Modbus Comms Error Alarm'
@@ -777,7 +777,7 @@ modules:
         count:
             data:
                 -
-                    oid: CAREL-vak-cx-bms-snmp-1-MIB::pCOId1-ErrorsNumber
+                    table: CAREL-vak-cx-bms-snmp-1-MIB::pCOId1-ErrorsNumber
                     num_oid: '.1.3.6.1.4.1.9839.2.0.11.1.{{ $index }}'
                     index: 'pCOId1-ErrorsNumber.{{ $index }}'
                     descr: 'pCO Communication Errors'

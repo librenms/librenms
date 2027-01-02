@@ -9,3 +9,41 @@ modules:
                 total: FOUNDRY-SN-AGENT-MIB::snAgGblDynMemTotal
                 free: FOUNDRY-SN-AGENT-MIB::snAgGblDynMemFree
                 descr: 'Dynamic Memory'
+    sensors:
+        temperature:
+            data:
+                -
+                    value: FOUNDRY-SN-AGENT-MIB::snChasActualTemperature.0
+                    num_oid: '.1.3.6.1.4.1.1991.1.1.1.1.18.0'
+                    index: 1
+                    sensor_type: serveriron-temp
+                    descr: 'Chassis Temperature'
+                    divisor: 2
+                    warn_limit: FOUNDRY-SN-AGENT-MIB::snChasWarningTemperature.0
+                    high_limit: FOUNDRY-SN-AGENT-MIB::snChasShutdownTemperature.0
+        state:
+            data:
+                -
+                    table: FOUNDRY-SN-AGENT-MIB::snChasPwrSupplyTable
+                    value: FOUNDRY-SN-AGENT-MIB::snChasPwrSupplyOperStatus
+                    num_oid: '.1.3.6.1.4.1.1991.1.1.1.2.1.1.3.{{ $index }}'
+                    index: 'powerstatus{{ $index }}'
+                    descr: 'Power Supply {{ $index }} Status'
+                    skip_values: 0
+                    state_name: snmp
+                    states:
+                        - { value: 1, descr: other, generic: 3 }
+                        - { value: 2, descr: normal, generic: 0 }
+                        - { value: 3, descr: failure, generic: 2 }
+                -
+                    table: FOUNDRY-SN-AGENT-MIB::snChasFanTable
+                    value: FOUNDRY-SN-AGENT-MIB::snChasFanOperStatus
+                    num_oid: '.1.3.6.1.4.1.1991.1.1.1.3.1.1.3.{{ $index }}'
+                    index: 'fanstatus{{ $index }}'
+                    descr: 'Fan {{ $index }} Status'
+                    skip_values: 0
+                    state_name: snmp
+                    states:
+                        - { value: 1, descr: other, generic: 3 }
+                        - { value: 2, descr: normal, generic: 0 }
+                        - { value: 3, descr: failure, generic: 2 }

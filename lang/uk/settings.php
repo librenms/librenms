@@ -12,9 +12,7 @@ return [
         'authorization' => 'Авторизація',
         'external' => 'Зовнішні',
         'global' => 'Глобальні',
-        'os' => 'ОС',
         'discovery' => 'Віднайдення',
-        'graphing' => 'Графіки',
         'poller' => 'Опитувач',
         'system' => 'Системні',
         'webui' => 'Веб-інтерфейс',
@@ -42,10 +40,8 @@ return [
             'route' => ['name' => 'Модуль віднайдення маршрутів'],
             'discovery_modules' => ['name' => 'Модулі віднайдення'],
             'storage' => ['name' => 'Модуль збереження даних'],
-            'networks' => ['name' => 'Мережі'],
         ],
         'external' => [
-            'binaries' => ['name' => 'Розміщення виконуваних файлів'],
             'location' => ['name' => 'Налаштування розміщення'],
             'graylog' => ['name' => 'Інтеграція з Graylog'],
             'oxidized' => ['name' => 'Інтеграція з Oxidized'],
@@ -102,22 +98,6 @@ return [
                 'description' => 'Тяжкість',
                 'help' => 'Тяжкість сповіщення',
             ],
-            'max_alerts' => [
-                'description' => 'Максимум сповіщень',
-                'help' => 'Кількість сповіщень які будуть надіслані',
-            ],
-            'delay' => [
-                'description' => 'Затримка',
-                'help' => 'Затримка перед надсиланням сповіщення',
-            ],
-            'interval' => [
-                'description' => 'Інтервал',
-                'help' => 'Інтервал для перевірки для цього сповіщення',
-            ],
-            'mute_alerts' => [
-                'description' => 'Заглушити сповіщення',
-                'help' => 'Сповіщення будуть показані лише у веб-інтерфейсі',
-            ],
             'invert_rule_match' => [
                 'description' => 'Інвертувати правило',
                 'help' => 'Сповіщувати лише якщо правило не спрацьовує',
@@ -171,12 +151,6 @@ return [
             'syscontact' => [
                 'description' => 'Надсилати сповіщення до sysContact',
                 'help' => 'Надсилати сповіщення на поштову адресу у SNMP sysContact',
-            ],
-            'transports' => [
-                'mail' => [
-                    'description' => 'Увімкнути сповіщення по електронній пошті',
-                    'help' => 'Транспорт сповіщення по електронній пошті',
-                ],
             ],
             'tolerance_window' => [
                 'description' => 'Вікно відхилення для cron',
@@ -318,10 +292,6 @@ return [
             'description' => "Ім'я користувача для bind",
             'help' => 'Використовується для запитів до сервера LDAP коли користувач не увійшов (сповіщення, API, ін)',
         ],
-        'auth_ad_binddn' => [
-            'description' => "Bind DN (має вищий пріоритет за ім'я користувача для bind)",
-            'help' => 'Повний DN користувача для bind',
-        ],
         'auth_ad_bindpassword' => [
             'description' => 'Пароль bind',
             'help' => 'Пароль користувача для bind',
@@ -427,10 +397,6 @@ return [
                 'sso' => 'Single Sign On',
             ],
         ],
-        'auth_remember' => [
-            'description' => "Тривалість пам'яті для користувача",
-            'help' => "Кількість днів протягом яких користувач буде зберігати сесію при використанні запам'ятати мене.",
-        ],
         'authlog_purge' => [
             'description' => 'Лог автентифікації старший за',
             'help' => 'Очистка проводиться daily.sh',
@@ -482,9 +448,6 @@ return [
             ],
             'cisco-pw' => [
                 'description' => 'Cisco PW',
-            ],
-            'cisco-vrf-lite' => [
-                'description' => 'Cisco VRF Lite',
             ],
             'discovery-arp' => [
                 'description' => 'Discovery ARP',
@@ -562,9 +525,6 @@ return [
             'stp' => [
                 'description' => 'STP',
             ],
-            'toner' => [
-                'description' => 'Toner',
-            ],
             'ucd-diskio' => [
                 'description' => 'UCD DiskIO',
             ],
@@ -618,9 +578,6 @@ return [
             'description' => 'Використовувати HTML листи',
             'help' => 'Надсилати листи з HTML',
         ],
-        'email_sendmail_path' => [
-            'description' => 'Шлях до виконуваного файлу sendmail',
-        ],
         'email_smtp_auth' => [
             'description' => 'Автентифікація SMTP',
             'help' => 'Увімкніть якщо ваш сервер SMTP потребує автентифікації',
@@ -660,12 +617,6 @@ return [
         'favicon' => [
             'description' => 'Favicon',
             'help' => 'Перезаписує favicon за замовчуванням.',
-        ],
-        'fping' => [
-            'description' => 'Шлях до fping',
-        ],
-        'fping6' => [
-            'description' => 'Шлях до fping6',
         ],
         'fping_options' => [
             'count' => [
@@ -794,18 +745,6 @@ return [
             'description' => 'Проігноровані точки монтування',
             'help' => 'Не моніторити використання дискового простору даних точок монтування',
         ],
-        'ignore_mount_network' => [
-            'description' => 'Ігнорувати мережеві точки монтування',
-            'help' => 'Не моніторити використання дискового простору мережевих точок монтування',
-        ],
-        'ignore_mount_optical' => [
-            'description' => 'Ігнорувати оптичні приводи',
-            'help' => 'Не моніторити використання дискового простору оптичних приводів',
-        ],
-        'ignore_mount_removable' => [
-            'description' => "Ігнорувати з'ємні диски",
-            'help' => "Не моніторити використання дискового простору з'ємних дисків",
-        ],
         'ignore_mount_regexp' => [
             'description' => 'Ігнорувати точки монтування по регулярному виразу',
             'help' => 'Не моніторити використання дискового простору точок монтування або дискових пристроїв що відповідають хоча б одному зі вказаних регулярних виразів',
@@ -869,9 +808,6 @@ return [
                 'help' => 'To enable or disable verbose output to CLI',
             ],
         ],
-        'ipmitool' => [
-            'description' => 'Шлях до ipmitool',
-        ],
         'login_message' => [
             'description' => 'Повідомлення при вході',
             'help' => 'Відображається на сторінці входу',
@@ -884,9 +820,6 @@ return [
         ],
         'mono_font' => [
             'description' => 'Моноширинний шрифт',
-        ],
-        'mtr' => [
-            'description' => 'Шлях до mtr',
         ],
         'mydomain' => [
             'description' => 'Головний домен',
@@ -970,12 +903,6 @@ return [
             'enabled' => [
                 'description' => 'Увімкнути підтримку Oxidized',
             ],
-            'features' => [
-                'versioning' => [
-                    'description' => 'Увімкнути версіонування конфігурації',
-                    'help' => 'Увімкнути збереження різних версій конфігурації (потребує git бекенду)',
-                ],
-            ],
             'group_support' => [
                 'description' => 'Увімкнути підримку відправки груп до Oxidized',
             ],
@@ -1018,22 +945,12 @@ return [
                 ],
             ],
         ],
-        'bad_iftype' => [
-            'description' => 'Погані інтерфейси',
-            'help' => 'Типи мережевих інтерфейсів щр мають бути проігноровані',
-        ],
-        'ping' => [
-            'description' => 'Шлях до ping',
-        ],
         'poller_modules' => [
             'unix-agent' => [
                 'description' => 'Unix Agent',
             ],
             'os' => [
                 'description' => 'OS',
-            ],
-            'ipmi' => [
-                'description' => 'IPMI',
             ],
             'sensors' => [
                 'description' => 'Сенсори',
@@ -1068,9 +985,6 @@ return [
             'junose-atm-vp' => [
                 'description' => 'JunOS ATM VP',
             ],
-            'toner' => [
-                'description' => 'Toner',
-            ],
             'ucd-diskio' => [
                 'description' => 'UCD DiskIO',
             ],
@@ -1101,14 +1015,8 @@ return [
             'mac-accounting' => [
                 'description' => 'MAC Accounting',
             ],
-            'cipsec-tunnels' => [
-                'description' => 'Тунелі Cipsec',
-            ],
-            'cisco-ace-loadbalancer' => [
-                'description' => 'Cisco ACE Loadbalancer',
-            ],
-            'cisco-ace-serverfarms' => [
-                'description' => 'Cisco ACE Serverfarms',
+            'vpn-tunnels' => [
+                'description' => 'Тунелі VPN',
             ],
             'cisco-otv' => [
                 'description' => 'Cisco OTV',
@@ -1121,9 +1029,6 @@ return [
             ],
             'nac' => [
                 'description' => 'NAC',
-            ],
-            'netscaler-vsvr' => [
-                'description' => 'Netscaler VSVR',
             ],
             'aruba-controller' => [
                 'description' => 'Aruba Controller',
@@ -1197,10 +1102,6 @@ return [
             'description' => 'Максимальна кількість маршрутів дозволена для віднайдення',
             'help' => 'Маршрути не будуть віднайдені якщо розмір таблиці маршрутів перевищує це значення',
         ],
-        'default_port_group' => [
-            'description' => 'Група портів за замовчуванням',
-            'help' => 'Нововіднайдені порти будуть призначені до цієї групи портів.',
-        ],
         'nets' => [
             'description' => 'Підмережі для автовіднайдення',
             'help' => 'Підмережі пристрої з яких будуть віднайдені автоматично.',
@@ -1238,13 +1139,6 @@ return [
         'rrdcached' => [
             'description' => 'Увімкнути rrdcached (socket)',
             'help' => 'Вмикає rrdcached та визначає адресу сокета. Може бути мережевим або UNIX сокетом (unix:/run/rrdcached.sock або localhost:42217)',
-        ],
-        'rrdtool' => [
-            'description' => 'Шлях до rrdtool',
-        ],
-        'rrdtool_tune' => [
-            'description' => 'Підлаштувати всі RRD файли портів на використання максимальних значень',
-            'help' => 'Автоматично підлаштувати максимальні значення для RRD файлів портів',
         ],
         'rrdtool_version' => [
             'description' => 'Визначає версію rrdtool на вашому сервері',
@@ -1306,10 +1200,6 @@ return [
             'description' => 'Watchdog увімкнено',
             'help' => 'Watchdog спостерігає за лог файлом та перезапускає сервіс у разі тривалої відсутності оновлень. Визначає значення за замовчуванням для всіх вузлів.',
         ],
-        'service_watchdog_log' => [
-            'description' => 'Спостережуваний лог файл',
-            'help' => 'За замовчуванням лог файл LibreNMS. Визначає значення за замовчуванням для всіх вузлів.',
-        ],
         'shorthost_target_length' => [
             'description' => 'Максимальний розмір скороченого імені хоста',
             'help' => "Скорочує ім'я хоста до вказаної довжини, при цьому зберігаючи піддомен",
@@ -1327,14 +1217,6 @@ return [
             'transports' => [
                 'description' => 'Транспорт (пріоритет)',
                 'help' => 'Оберіть увімкнені транспорти у порядку в якому необхідно їх використовувати.',
-            ],
-            'version' => [
-                'description' => 'Версія (пріоритет)',
-                'help' => 'Оберіть увімкнені версії у порядку в якому необхідно їх використовувати.',
-            ],
-            'community' => [
-                'description' => 'Community (пріоритет)',
-                'help' => 'Оберіть community для v1 та v2c у порядку в якому необхідно їх використовувати',
             ],
             'max_repeaters' => [
                 'description' => 'Максимальна кількість repeater',
@@ -1358,37 +1240,6 @@ return [
                 'description' => 'Повторні спроби',
                 'help' => 'Кількість повторних спроб на запит',
             ],
-            'v3' => [
-                'description' => 'Автентифікація SNMP v3 (пріоритет)',
-                'help' => 'Налаштувати змінні автентифікації SNMPv3 у порядку в якому необхідно їх використовувати.',
-                'auth' => 'Автентифікація',
-                'crypto' => 'Крипто',
-                'fields' => [
-                    'authalgo' => 'Алгоритм',
-                    'authlevel' => 'Рівень',
-                    'authname' => "Ім'я користувача",
-                    'authpass' => 'Пароль',
-                    'cryptoalgo' => 'Алгоритм',
-                    'cryptopass' => 'Пароль',
-                ],
-                'level' => [
-                    'noAuthNoPriv' => 'Без автентифікації, без шифрування',
-                    'authNoPriv' => 'Автентифікація, без шифрування',
-                    'authPriv' => 'Автентифікація, шифрування',
-                ],
-            ],
-        ],
-        'snmpbulkwalk' => [
-            'description' => 'Шлях до snmpbulkwalk',
-        ],
-        'snmpget' => [
-            'description' => 'Шлях до snmpget',
-        ],
-        'snmpgetnext' => [
-            'description' => 'Шлях до snmpgetnext',
-        ],
-        'snmptranslate' => [
-            'description' => 'Шлях до snmptranslate',
         ],
         'snmptraps' => [
             'eventlog' => [
@@ -1400,9 +1251,6 @@ return [
                 'help' => 'Додавати всі отримані OID з трапами до логу подій',
             ],
         ],
-        'snmpwalk' => [
-            'description' => 'Шлях до snmpwalk',
-        ],
         'syslog_filter' => [
             'description' => 'Фільтрувати повідомлення системного журналу що містять',
         ],
@@ -1413,9 +1261,6 @@ return [
         'title_image' => [
             'description' => 'Титульне зображення',
             'help' => 'Перезаписує титульне зображення за замовчуванням.',
-        ],
-        'traceroute' => [
-            'description' => 'Шлях до traceroute',
         ],
         'twofactor' => [
             'description' => 'Двохфакторна автентифікація',
@@ -1451,9 +1296,6 @@ return [
             'description' => 'Показувати warning якщо час роботи (uptime) менше ніж (у секундах)',
             'help' => 'Показувати warning на пристрої якщо його час роботи (uptime) менше ніж це значення. За замовчуванням 24h',
         ],
-        'virsh' => [
-            'description' => 'Шлях до virsh',
-        ],
         'webui' => [
             'availability_map_box_size' => [
                 'description' => 'Ширина елементу доступності',
@@ -1482,10 +1324,6 @@ return [
             'global_search_result_limit' => [
                 'description' => 'Задає ліміт результатів пошуку',
                 'help' => 'Глобальний ліміт результатів пошуку',
-            ],
-            'graph_stacked' => [
-                'description' => 'Використовувати складені (stacked) графіки',
-                'help' => 'Використовувати stacked графіки замість інвертованих',
             ],
             'graph_type' => [
                 'description' => 'Визначити тип графіків',

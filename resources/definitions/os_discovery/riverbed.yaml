@@ -6,7 +6,7 @@ modules:
     processors:
         data:
             -
-                oid: STEELHEAD-MIB::cpuUtil1
+                table: STEELHEAD-MIB::cpuUtil1
                 num_oid: '.1.3.6.1.4.1.17163.1.1.5.1.4.{{ $index }}'
                 precision: 1
                 type: riverbed-cpu
@@ -15,7 +15,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: STEELHEAD-MIB::systemTemperature
+                    table: STEELHEAD-MIB::systemTemperature
                     value: STEELHEAD-MIB::systemTemperature
                     num_oid: '.1.3.6.1.4.1.17163.1.1.2.9.{{ $index }}'
                     snmp_flags: '-OQUs'
@@ -25,7 +25,7 @@ modules:
         state:
             data:
                 -
-                    oid: STEELHEAD-MIB::systemHealth
+                    table: STEELHEAD-MIB::systemHealth
                     value: STEELHEAD-MIB::systemHealth
                     num_oid: '.1.3.6.1.4.1.17163.1.1.2.7.{{ $index }}'
                     descr: 'System Health'
@@ -37,7 +37,7 @@ modules:
                         - { descr: admissionControl, value: 31000, generic: 1 }
                         - { descr: critical, value: 50000, generic: 2 }
                 -
-                    oid: STEELHEAD-MIB::optServiceStatus
+                    table: STEELHEAD-MIB::optServiceStatus
                     value: STEELHEAD-MIB::optServiceStatus
                     num_oid: '.1.3.6.1.4.1.17163.1.1.2.8.{{ $index }}'
                     descr: 'Optimization Service Status'

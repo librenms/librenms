@@ -9,7 +9,7 @@ modules:
         state:
             data:
                 -
-                    oid: UBNT-UFIBER-MIB::ubntSfpsTable
+                    table: UBNT-UFIBER-MIB::ubntSfpsTable
                     value: UBNT-UFIBER-MIB::ubntSfpUp
                     num_oid: '.1.3.6.1.4.1.41112.1.5.7.2.1.3.{{ $index }}'
                     state_name: ubntSfpsTable
@@ -19,7 +19,7 @@ modules:
                         - { descr: Up, value: 1, generic: 0 }
                         - { descr: Down, value: 2, generic: 2 }
                 -
-                    oid: UBNT-UFIBER-MIB::ubntOnusTable
+                    table: UBNT-UFIBER-MIB::ubntOnusTable
                     value: UBNT-UFIBER-MIB::ubntOnuOnline
                     state_name: ubntOnusTable
                     num_oid: '.1.3.6.1.4.1.41112.1.5.6.2.1.3.{{ $index }}'
@@ -31,14 +31,14 @@ modules:
         count:
             data:
                 -
-                    oid: UBNT-UFIBER-MIB::ubntOnusCount
+                    table: UBNT-UFIBER-MIB::ubntOnusCount
                     num_oid: '.1.3.6.1.4.1.41112.1.5.6.1.{{ $index }}'
                     index: 'ubntOnusCount.{{ $index }}'
                     descr: "Number of ONU's"
         temperature:
             data:
                 -
-                    oid: UBNT-UFIBER-MIB::ubntThermsTable
+                    table: UBNT-UFIBER-MIB::ubntThermsTable
                     value: UBNT-UFIBER-MIB::ubntThermTemperature
                     divisor: 1000
                     num_oid: '.1.3.6.1.4.1.41112.1.5.4.2.1.3.{{ $index }}'
@@ -47,7 +47,7 @@ modules:
         fanspeed:
             data:
                 -
-                    oid: UBNT-UFIBER-MIB::ubntFansTable
+                    table: UBNT-UFIBER-MIB::ubntFansTable
                     value: UBNT-UFIBER-MIB::ubntFanRpm
                     num_oid: '.1.3.6.1.4.1.41112.1.5.5.2.1.3.{{ $index }}'
                     index: 'ubntFanRpm.{{ $index }}'
@@ -55,7 +55,7 @@ modules:
         dbm:
             data:
                 -
-                    oid: UBNT-UFIBER-MIB::ubntOnusTable
+                    table: UBNT-UFIBER-MIB::ubntOnusTable
                     value: UBNT-UFIBER-MIB::ubntOnuRxPower
                     num_oid: '.1.3.6.1.4.1.41112.1.5.6.2.1.9.{{ $index }}'
                     descr: "ONU {{ UBNT-UFIBER-MIB::ubntOnuName }} RX Power"
@@ -63,7 +63,7 @@ modules:
                     index: 'rx-{{ $index }}'
                     divisor: 100
                 -
-                    oid: UBNT-UFIBER-MIB::ubntOnusTable
+                    table: UBNT-UFIBER-MIB::ubntOnusTable
                     value: UBNT-UFIBER-MIB::ubntOnuTxPower
                     num_oid: '.1.3.6.1.4.1.41112.1.5.6.2.1.8.{{ $index }}'
                     descr: "ONU {{ UBNT-UFIBER-MIB::ubntOnuName }} TX Power"

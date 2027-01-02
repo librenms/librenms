@@ -10,7 +10,6 @@ return [
         'auth' => 'Authentifizierung',
         'external' => 'Extern',
         'global' => 'Global',
-        'os' => 'OS',
         'discovery' => 'Discovery',
         'poller' => 'Poller',
         'system' => 'System',
@@ -32,7 +31,6 @@ return [
             'general' => ['name' => 'Generelle Discovery Einstellungen'],
         ],
         'external' => [
-            'binaries' => ['name' => 'Programmpfade'],
             'location' => ['name' => 'Standorteinstellungen'],
             'graylog' => ['name' => 'Graylog Integration'],
             'oxidized' => ['name' => 'Oxidized Integration'],
@@ -111,12 +109,6 @@ return [
             'syscontact' => [
                 'description' => 'Benachrichtige sysContact über Alarme',
                 'help' => 'Sende AlarmierungsE-Mail an den SNMP sysContact',
-            ],
-            'transports' => [
-                'mail' => [
-                    'description' => 'Aktiviere Benachrichtigungen per E-Mail',
-                    'help' => 'Benachrichtige via E-Mail',
-                ],
             ],
             'tolerance_window' => [
                 'description' => 'Toleranzfenster für cron',
@@ -199,10 +191,6 @@ return [
         'auth_ldap_binduser' => [
             'description' => 'LDAP Benutzername',
             'help' => 'Benutzt zum durchsuchen des LDAP Servers wenn kein Nutzer eingeloggt ist in (alerts, API, etc)',
-        ],
-        'auth_ad_binddn' => [
-            'description' => 'Bind DN (überschreibt Benutzername)',
-            'help' => 'Voller DN des Benutzernamen',
         ],
         'auth_ad_bindpassword' => [
             'description' => 'Active Directory Passwort',
@@ -314,10 +302,6 @@ return [
                 'sso' => 'Single Sign On',
             ],
         ],
-        'auth_remember' => [
-            'description' => 'Sessiongültigkeit',
-            'help' => 'Anzahl an Tagen welche ein Benutzer eingeloggt bleibt wenn er die Checkbox zum eingeloggt bleiben nutzt',
-        ],
         'authlog_purge' => [
             'description' => 'Entferne Auth log Einträge welche älter sind als',
             'help' => 'Wird durch daily.sh erledigt',
@@ -366,9 +350,6 @@ return [
             'description' => 'Nutze HTML E-Mails',
             'help' => 'Sende HTML E-Mails',
         ],
-        'email_sendmail_path' => [
-            'description' => 'Pfad zu sendmail wenn genutzt',
-        ],
         'email_smtp_auth' => [
             'description' => 'Aktiviere / Deaktiviere SMTP Authentifizierung',
         ],
@@ -406,12 +387,6 @@ return [
         'favicon' => [
             'description' => 'Favicon',
             'help' => 'Überschreibt das Standard favicon.',
-        ],
-        'fping' => [
-            'description' => 'Pfad zu fping',
-        ],
-        'fping6' => [
-            'description' => 'Pfad zu fping6',
         ],
         'fping_options' => [
             'count' => [
@@ -486,18 +461,12 @@ return [
             'description' => 'HTTP(S) Proxy',
             'help' => 'Konfigurieren Sie dies als Fallback wenn http_proxy oder https_proxy Umgebungsvariablen nicht verfügbar sind.',
         ],
-        'ipmitool' => [
-            'description' => 'Pfad zum ipmitool',
-        ],
         'login_message' => [
             'description' => 'Begrüssungsmeldung',
             'help' => 'Wird auf der Anmeldeseit angezeigt',
         ],
         'mono_font' => [
             'description' => 'Monospaced Font',
-        ],
-        'mtr' => [
-            'description' => 'Pfad zu mtr',
         ],
         'mydomain' => [
             'description' => 'Primäre Domain',
@@ -559,12 +528,6 @@ return [
             'enabled' => [
                 'description' => 'Aktiviert Oxidized Support',
             ],
-            'features' => [
-                'versioning' => [
-                    'description' => 'Aktiviere config Versionierungszugriff',
-                    'help' => 'Aktiviere Oxidized config Versionierung (benötigt ein GIT Backend)',
-                ],
-            ],
             'group_support' => [
                 'description' => 'Aktiviere die Übergabe von Gruppen an Oxidized',
             ],
@@ -624,13 +587,6 @@ return [
             'description' => 'Aktiviere rrdcached (socket)',
             'help' => 'Aktiviert rrdcached mit Angabe des rrdcaced Sockets. Dies kann ein Unix oder ein Netzwerksocket sein (unix:/run/rrdcached.sock oder localhost:42217)',
         ],
-        'rrdtool' => [
-            'description' => 'Pfad zu rrdtool',
-        ],
-        'rrdtool_tune' => [
-            'description' => 'Tune alle RRD port Dateien zur Nutzung maximaler Werte',
-            'help' => 'Automatisches Tuning auf maximale Werte für RRD port Dateien',
-        ],
         'shorthost_target_length' => [
             'description' => 'Verkürzt einen Hostnamen auf diese maximale Länge',
             'help' => 'Kürzt einen Hostnamen auf diese maximale Länge, aber beinhaltet immer die maximal mögliche Subdomain',
@@ -649,14 +605,6 @@ return [
                 'description' => 'Transport (Priorität)',
                 'help' => 'Sortiere aktivierte Transports nach der gewünschten Priorität.',
             ],
-            'version' => [
-                'description' => 'Version (Prioriät)',
-                'help' => 'Sortiere aktivierte Versionen nach der gewünschten Priorität.',
-            ],
-            'community' => [
-                'description' => 'Communities (Priorität)',
-                'help' => 'Gebe Community Strings für v1 und v2c and und sortiere sie nach der gewünschten Priorität',
-            ],
             'max_repeaters' => [
                 'description' => 'Max Repeaters',
                 'help' => 'Definiere repeaters für SNMP bulk requests',
@@ -665,40 +613,6 @@ return [
                 'description' => 'Port',
                 'help' => 'Definiere den TCP/UDP Port für SNMP',
             ],
-            'v3' => [
-                'description' => 'SNMP v3 Authentifizierung (Priorität)',
-                'help' => 'Definiere v3 Authentifizierungsvariablen und sortiere sie nach der gewünschten Priorität',
-                'auth' => 'Auth',
-                'crypto' => 'Crypto',
-                'fields' => [
-                    'authalgo' => 'Algorithm',
-                    'authlevel' => 'Level',
-                    'authname' => 'Username',
-                    'authpass' => 'Password',
-                    'cryptoalgo' => 'Algorithm',
-                    'cryptopass' => 'Password',
-                ],
-                'level' => [
-                    'noAuthNoPriv' => 'No Authentication, No Privacy',
-                    'authNoPriv' => 'Authentication, No Privacy',
-                    'authPriv' => 'Authentication and Privacy',
-                ],
-            ],
-        ],
-        'snmpbulkwalk' => [
-            'description' => 'Pfad zu snmpbulkwalk',
-        ],
-        'snmpget' => [
-            'description' => 'Pfad zu snmpget',
-        ],
-        'snmpgetnext' => [
-            'description' => 'Pfad zu snmpgetnext',
-        ],
-        'snmptranslate' => [
-            'description' => 'Pfad zu snmptranslate',
-        ],
-        'snmpwalk' => [
-            'description' => 'Pfad zu snmpwalk',
         ],
         'syslog_filter' => [
             'description' => 'Filtere Syslog Meldungen beinhaltend',
@@ -710,9 +624,6 @@ return [
         'title_image' => [
             'description' => 'Titelbild',
             'help' => 'Überschreibt das Standardtitelbild.',
-        ],
-        'traceroute' => [
-            'description' => 'Pfad zu traceroute',
         ],
         'unix-agent' => [
             'connection-timeout' => [
@@ -735,9 +646,6 @@ return [
                 'master' => 'Daily',
                 'release' => 'Monthly',
             ],
-        ],
-        'virsh' => [
-            'description' => 'Pfad zu virsh',
         ],
         'webui' => [
             'availability_map_box_size' => [
@@ -767,10 +675,6 @@ return [
             'global_search_result_limit' => [
                 'description' => 'Definiert das maximale Sucherergebnis',
                 'help' => 'Definiert das globale maximale Suchergebnis',
-            ],
-            'graph_stacked' => [
-                'description' => 'Nutze gestapelte Graphen',
-                'help' => 'Zeige gestapelte anstelle von invertierten Graphen',
             ],
             'graph_type' => [
                 'description' => 'Definiere den Graph Typ',

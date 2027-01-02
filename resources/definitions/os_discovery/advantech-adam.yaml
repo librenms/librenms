@@ -6,7 +6,7 @@ modules:
         state:
             data:
                 -
-                    oid: ADVANTECH-IO-COMMON-MIB::diTable
+                    table: ADVANTECH-IO-COMMON-MIB::diTable
                     value: ADVANTECH-IO-COMMON-MIB::diValue
                     num_oid: '.1.3.6.1.4.1.10297.101.1.5.1.1.11.{{ $index }}'
                     descr: 'DI{{ ADVANTECH-IO-COMMON-MIB::diChannelIndex }}'
@@ -21,7 +21,7 @@ modules:
                             op: 'in_array'
                             value: [2, 5]
                 -
-                    oid: ADVANTECH-IO-COMMON-MIB::doTable
+                    table: ADVANTECH-IO-COMMON-MIB::doTable
                     value: ADVANTECH-IO-COMMON-MIB::doValue
                     num_oid: '.1.3.6.1.4.1.10297.101.1.6.1.1.11.{{ $index }}'
                     descr: 'DO{{ ADVANTECH-IO-COMMON-MIB::doChannelIndex }}'

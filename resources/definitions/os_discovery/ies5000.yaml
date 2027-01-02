@@ -2,7 +2,7 @@ modules:
     mempools:
         data:
             -
-                oid: ZYXEL-IES5000-MIB::memoryUsageTable
+                table: ZYXEL-IES5000-MIB::memoryUsageTable
                 percent_used: ZYXEL-IES5000-MIB::memoryCurValue
                 descr: ZYXEL-IES5000-MIB::memoryDescr
                 warn_percent: ZYXEL-IES5000-MIB::memoryHighThresh
@@ -15,7 +15,7 @@ modules:
     processors:
         data:
             -
-                oid: ZYXEL-IES5000-MIB::cpuUtilizationTable
+                table: ZYXEL-IES5000-MIB::cpuUtilizationTable
                 value: ZYXEL-IES5000-MIB::cpuCurValue
                 num_oid: '.1.3.6.1.4.1.890.1.5.13.5.11.3.4.1.2.{{ $index }}'
                 descr: '{{ $index }} {{ ZYXEL-IES5000-MIB::cpuDescr }}'
@@ -24,7 +24,7 @@ modules:
         fanspeed:
             data:
                 -
-                    oid: ZYXEL-IES5000-MIB::fanRpmTable
+                    table: ZYXEL-IES5000-MIB::fanRpmTable
                     value: ZYXEL-IES5000-MIB::fanRpmCurValue
                     num_oid: '.1.3.6.1.4.1.890.1.5.13.5.11.3.1.1.2.{{ $index }}'
                     descr: '{{ ZYXEL-IES5000-MIB::fanRpmDescr }} Speed'
@@ -33,7 +33,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: ZYXEL-IES5000-MIB::voltageTable
+                    table: ZYXEL-IES5000-MIB::voltageTable
                     value: ZYXEL-IES5000-MIB::voltageCurValue
                     num_oid: '.1.3.6.1.4.1.890.1.5.13.5.11.3.2.1.2.{{ $index }}'
                     descr: '{{ ZYXEL-IES5000-MIB::voltageDescr }} {{ ZYXEL-IES5000-MIB::voltageNominalValue }}mA'
@@ -43,7 +43,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: ZYXEL-IES5000-MIB::temperatureTable
+                    table: ZYXEL-IES5000-MIB::temperatureTable
                     value: ZYXEL-IES5000-MIB::temperatureCurValue
                     num_oid: '.1.3.6.1.4.1.890.1.5.13.5.11.3.3.1.2.{{ $index }}'
                     descr: '{{ ZYXEL-IES5000-MIB::temperatureDescr }}'
@@ -52,7 +52,7 @@ modules:
         state:
             data:
                 -
-                    oid: ZYXEL-IES5000-MIB::chassisTable
+                    table: ZYXEL-IES5000-MIB::chassisTable
                     value: ZYXEL-IES5000-MIB::chassisStatus
                     num_oid: '.1.3.6.1.4.1.890.1.5.13.5.6.2.1.5.{{ $index }}'
                     descr: 'Chassis {{ ZYXEL-IES5000-MIB::chassisNumber }} Status'
@@ -63,7 +63,7 @@ modules:
                         - { descr: down, value: 3, generic: 2 }
                         - { descr: testing, value: 4, generic: 1 }
                 -
-                    oid: ZYXEL-IES5000-MIB::slotTable
+                    table: ZYXEL-IES5000-MIB::slotTable
                     value: ZYXEL-IES5000-MIB::slotModuleStatus
                     num_oid: '.1.3.6.1.4.1.890.1.5.13.5.6.3.1.7.{{ $index }}'
                     descr: '{{ $index }} {{ ZYXEL-IES5000-MIB::slotModuleDescr }} {{ ZYXEL-IES5000-MIB::slotModuleFWVersion }} Status'
@@ -76,7 +76,7 @@ modules:
                         - { descr: testing, value: 4, generic: 1 }
                         - { descr: standby, value: 5, generic: 3 }
                 -
-                    oid: ZYXEL-IES5000-MIB::systemStatus
+                    table: ZYXEL-IES5000-MIB::systemStatus
                     value: ZYXEL-IES5000-MIB::systemStatus
                     num_oid: '.1.3.6.1.4.1.890.1.5.13.5.11.1.1.{{ $index }}'
                     descr: 'System Status'
@@ -99,7 +99,7 @@ modules:
                         - { value: 16384, generic: 2, descr: memoryUsageHigh }
 #                        - { value: 32768, generic: 2, descr: packetBufferUsageHigh }  # state value larger than smallint 32767
                 -
-                    oid: ZYXEL-IES5000-MIB::ledAlarmStatus
+                    table: ZYXEL-IES5000-MIB::ledAlarmStatus
                     value: ZYXEL-IES5000-MIB::ledAlarmStatus
                     num_oid: '.1.3.6.1.4.1.890.1.5.13.5.11.1.2.1.{{ $index }}'
                     descr: 'Alarm LED Status'

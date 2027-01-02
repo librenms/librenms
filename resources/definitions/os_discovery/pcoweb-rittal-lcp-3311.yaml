@@ -3,7 +3,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: CAREL-RITTAL-LCP-3311-MIB::lcpSetpoint
+                    table: CAREL-RITTAL-LCP-3311-MIB::lcpSetpoint
                     value: CAREL-RITTAL-LCP-3311-MIB::lcpSetpoint
                     divisor: 10
                     num_oid: '.1.3.6.1.4.1.9839.2606.2.1.2.48.{{ $index }}'
@@ -12,7 +12,7 @@ modules:
                     low_limit: 150
                     high_limit: 280
                 -
-                    oid: CAREL-RITTAL-LCP-3311-MIB::inputTemperatureAverage
+                    table: CAREL-RITTAL-LCP-3311-MIB::inputTemperatureAverage
                     value: CAREL-RITTAL-LCP-3311-MIB::inputTemperatureAverage
                     divisor: 10
                     group: Input
@@ -25,7 +25,7 @@ modules:
                     high_limit: 440
                 -
                     # Temps according to ASHRAE standards
-                    oid: CAREL-RITTAL-LCP-3311-MIB::outputTemperatureAverage
+                    table: CAREL-RITTAL-LCP-3311-MIB::outputTemperatureAverage
                     value: CAREL-RITTAL-LCP-3311-MIB::outputTemperatureAverage
                     divisor: 10
                     group: Output
@@ -37,7 +37,7 @@ modules:
                     warn_limit: 280
                     high_limit: 300
                 -
-                    oid: CAREL-RITTAL-LCP-3311-MIB::inputTemperatureTopSensor
+                    table: CAREL-RITTAL-LCP-3311-MIB::inputTemperatureTopSensor
                     value: CAREL-RITTAL-LCP-3311-MIB::inputTemperatureTopSensor
                     divisor: 10
                     group: Input
@@ -49,7 +49,7 @@ modules:
                     warn_limit: 400
                     high_limit: 440
                 -
-                    oid: CAREL-RITTAL-LCP-3311-MIB::inputTemperatureMidSensor
+                    table: CAREL-RITTAL-LCP-3311-MIB::inputTemperatureMidSensor
                     value: CAREL-RITTAL-LCP-3311-MIB::inputTemperatureMidSensor
                     divisor: 10
                     group: Input
@@ -61,7 +61,7 @@ modules:
                     warn_limit: 400
                     high_limit: 440
                 -
-                    oid: CAREL-RITTAL-LCP-3311-MIB::inputTemperatureBottomSensor
+                    table: CAREL-RITTAL-LCP-3311-MIB::inputTemperatureBottomSensor
                     value: CAREL-RITTAL-LCP-3311-MIB::inputTemperatureBottomSensor
                     divisor: 10
                     group: Input
@@ -73,7 +73,7 @@ modules:
                     warn_limit: 400
                     high_limit: 440
                 -
-                    oid: CAREL-RITTAL-LCP-3311-MIB::outputTemperatureTopSensor
+                    table: CAREL-RITTAL-LCP-3311-MIB::outputTemperatureTopSensor
                     value: CAREL-RITTAL-LCP-3311-MIB::outputTemperatureTopSensor
                     divisor: 10
                     group: Output
@@ -85,7 +85,7 @@ modules:
                     warn_limit: 280
                     high_limit: 300
                 -
-                    oid: CAREL-RITTAL-LCP-3311-MIB::outputTemperatureMidSensor
+                    table: CAREL-RITTAL-LCP-3311-MIB::outputTemperatureMidSensor
                     value: CAREL-RITTAL-LCP-3311-MIB::outputTemperatureMidSensor
                     divisor: 10
                     group: Output
@@ -97,7 +97,7 @@ modules:
                     warn_limit: 280
                     high_limit: 300
                 -
-                    oid: CAREL-RITTAL-LCP-3311-MIB::outputTemperatureBottomSensor
+                    table: CAREL-RITTAL-LCP-3311-MIB::outputTemperatureBottomSensor
                     value: CAREL-RITTAL-LCP-3311-MIB::outputTemperatureBottomSensor
                     divisor: 10
                     group: Output
@@ -109,7 +109,7 @@ modules:
                     warn_limit: 280
                     high_limit: 300
                 -
-                    oid: CAREL-RITTAL-LCP-3311-MIB::driverTemperature
+                    table: CAREL-RITTAL-LCP-3311-MIB::driverTemperature
                     value: CAREL-RITTAL-LCP-3311-MIB::driverTemperature
                     divisor: 10
                     group: Unit
@@ -121,7 +121,7 @@ modules:
                     warn_limit: 100
                     high_limit: 120
                 -
-                    oid: CAREL-RITTAL-LCP-3311-MIB::compressorDischargeTemperature
+                    table: CAREL-RITTAL-LCP-3311-MIB::compressorDischargeTemperature
                     value: CAREL-RITTAL-LCP-3311-MIB::compressorDischargeTemperature
                     divisor: 10
                     group: Unit
@@ -133,7 +133,7 @@ modules:
                     warn_limit: 880
                     high_limit: 900
                 -
-                    oid: CAREL-RITTAL-LCP-3311-MIB::compressorSuctionTemperature
+                    table: CAREL-RITTAL-LCP-3311-MIB::compressorSuctionTemperature
                     value: CAREL-RITTAL-LCP-3311-MIB::compressorSuctionTemperature
                     divisor: 10
                     group: Unit
@@ -145,7 +145,7 @@ modules:
                     warn_limit: 880
                     high_limit: 900
                 -
-                    oid: CAREL-RITTAL-LCP-3311-MIB::evaporatorTemperature
+                    table: CAREL-RITTAL-LCP-3311-MIB::evaporatorTemperature
                     value: CAREL-RITTAL-LCP-3311-MIB::evaporatorTemperature
                     divisor: 10
                     group: Unit
@@ -157,7 +157,7 @@ modules:
                     warn_limit: 150
                     high_limit: 200
                 -
-                    oid: CAREL-RITTAL-LCP-3311-MIB::condensingTemperature
+                    table: CAREL-RITTAL-LCP-3311-MIB::condensingTemperature
                     value: CAREL-RITTAL-LCP-3311-MIB::condensingTemperature
                     divisor: 10
                     group: Unit
@@ -172,7 +172,7 @@ modules:
         pressure:
             data:
                 -
-                    oid: CAREL-RITTAL-LCP-3311-MIB::compressorDischargePressure
+                    table: CAREL-RITTAL-LCP-3311-MIB::compressorDischargePressure
                     value: CAREL-RITTAL-LCP-3311-MIB::compressorDischargePressure
                     multiplier: 10
                     num_oid: '.1.3.6.1.4.1.9839.2606.2.1.2.11.{{ $index }}'
@@ -181,7 +181,7 @@ modules:
                     warn_limit: 2800
                     high_limit: 2900
                 -
-                    oid: CAREL-RITTAL-LCP-3311-MIB::compressorSuctionPressure
+                    table: CAREL-RITTAL-LCP-3311-MIB::compressorSuctionPressure
                     value: CAREL-RITTAL-LCP-3311-MIB::compressorSuctionPressure
                     multiplier: 10
                     num_oid: '.1.3.6.1.4.1.9839.2606.2.1.2.12.{{ $index }}'
@@ -193,7 +193,7 @@ modules:
         # LCP DX has a max cooling capacity of 12Kw. Measurement is done in %
             data:
                 -
-                    oid: CAREL-RITTAL-LCP-3311-MIB::coolingCapacity
+                    table: CAREL-RITTAL-LCP-3311-MIB::coolingCapacity
                     value: CAREL-RITTAL-LCP-3311-MIB::coolingCapacity
                     multiplier: 120
                     num_oid: '.1.3.6.1.4.1.9839.2606.2.1.3.16.{{ $index }}'
@@ -204,7 +204,7 @@ modules:
         fanspeed:
             data:
                 -
-                    oid: CAREL-RITTAL-LCP-3311-MIB::fanSpeedRpm
+                    table: CAREL-RITTAL-LCP-3311-MIB::fanSpeedRpm
                     value: CAREL-RITTAL-LCP-3311-MIB::fanSpeedRpm
                     num_oid: '.1.3.6.1.4.1.9839.2606.2.1.3.29.{{ $index }}'
                     descr: Fan speed
@@ -213,7 +213,7 @@ modules:
                     high_limit: 3600
                 -
                     # See documentation pg 47
-                    oid: CAREL-RITTAL-LCP-3311-MIB::compressorRotorSpeedHz
+                    table: CAREL-RITTAL-LCP-3311-MIB::compressorRotorSpeedHz
                     value: CAREL-RITTAL-LCP-3311-MIB::compressorRotorSpeedHz
                     num_oid: '.1.3.6.1.4.1.9839.2606.2.1.3.1.{{ $index }}'
                     descr: Compressor rotor speed
@@ -225,7 +225,7 @@ modules:
         current:
             data:
                 -
-                    oid: CAREL-RITTAL-LCP-3311-MIB::compressorMotorCurrent
+                    table: CAREL-RITTAL-LCP-3311-MIB::compressorMotorCurrent
                     value: CAREL-RITTAL-LCP-3311-MIB::compressorMotorCurrent
                     divisor: 10
                     num_oid: '.1.3.6.1.4.1.9839.2606.2.1.2.46.{{ $index }}'
@@ -234,7 +234,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: CAREL-RITTAL-LCP-3311-MIB::dcBusVoltage
+                    table: CAREL-RITTAL-LCP-3311-MIB::dcBusVoltage
                     value: CAREL-RITTAL-LCP-3311-MIB::dcBusVoltage
                     divisor: 10
                     num_oid: '.1.3.6.1.4.1.9839.2606.2.1.3.5.{{ $index }}'
@@ -245,7 +245,7 @@ modules:
                     warn_limit: 565
                     high_limit: 570
                 -
-                    oid: CAREL-RITTAL-LCP-3311-MIB::motorVoltage
+                    table: CAREL-RITTAL-LCP-3311-MIB::motorVoltage
                     value: CAREL-RITTAL-LCP-3311-MIB::motorVoltage
                     divisor: 10
                     num_oid: '.1.3.6.1.4.1.9839.2606.2.1.3.6.{{ $index }}'
@@ -258,7 +258,7 @@ modules:
         state:
             data:
                 -
-                    oid: CAREL-RITTAL-LCP-3311-MIB::unitOnOff
+                    table: CAREL-RITTAL-LCP-3311-MIB::unitOnOff
                     group: Power
                     num_oid: '.1.3.6.1.4.1.9839.2606.2.1.3.13.{{ $index }}'
                     descr: Unit
@@ -270,7 +270,7 @@ modules:
                         - { value: 2, generic: 0, descr: 'energy-save' }
                         - { value: 3, generic: 0, descr: 'auto' }
                 -
-                    oid: CAREL-RITTAL-LCP-3311-MIB::driverPowerStatus
+                    table: CAREL-RITTAL-LCP-3311-MIB::driverPowerStatus
                     group: Power
                     num_oid: '.1.3.6.1.4.1.9839.2606.2.1.3.13.{{ $index }}'
                     descr: Power+ drive status
@@ -281,7 +281,7 @@ modules:
                         - { value: 2, generic: 0, descr: 'run' }
                         - { value: 3, generic: 2, descr: 'alarm' }
                 -
-                    oid: CAREL-RITTAL-LCP-3311-MIB::inverterOnOff
+                    table: CAREL-RITTAL-LCP-3311-MIB::inverterOnOff
                     group: Power
                     num_oid: '.1.3.6.1.4.1.9839.2606.2.1.1.17.{{ $index }}'
                     descr: Inverter
@@ -291,7 +291,7 @@ modules:
                         - { value: 0, generic: 0, descr: 'off' }
                         - { value: 1, generic: 0, descr: 'on' }
                 -
-                    oid: CAREL-RITTAL-LCP-3311-MIB::envelopeZone
+                    table: CAREL-RITTAL-LCP-3311-MIB::envelopeZone
                     group: Operating envelop
                     num_oid: '.1.3.6.1.4.1.9839.2606.2.1.3.14.{{ $index }}'
                     descr: Cooling envelope zone
@@ -308,7 +308,7 @@ modules:
                         - { value: 7, generic: 0, descr: 'minimum discharge power' }
                         - { value: 8, generic: 0, descr: 'minimum suction power' }
                 -
-                    oid: CAREL-RITTAL-LCP-3311-MIB::compressorOverloadAlarm
+                    table: CAREL-RITTAL-LCP-3311-MIB::compressorOverloadAlarm
                     group: Component alarms
                     num_oid: '.1.3.6.1.4.1.9839.2606.2.1.1.2.{{ $index }}'
                     descr: Compressor overload
@@ -318,7 +318,7 @@ modules:
                         - { value: 0, generic: 0, descr: 'ok' }
                         - { value: 1, generic: 2, descr: 'alarm' }
                 -
-                    oid: CAREL-RITTAL-LCP-3311-MIB::highPressureAlarm
+                    table: CAREL-RITTAL-LCP-3311-MIB::highPressureAlarm
                     group: Component alarms
                     num_oid: '.1.3.6.1.4.1.9839.2606.2.1.1.3.{{ $index }}'
                     descr: High pressure
@@ -328,7 +328,7 @@ modules:
                         - { value: 0, generic: 0, descr: 'ok' }
                         - { value: 1, generic: 2, descr: 'alarm' }
                 -
-                    oid: CAREL-RITTAL-LCP-3311-MIB::inverterAlarm
+                    table: CAREL-RITTAL-LCP-3311-MIB::inverterAlarm
                     group: Component alarms
                     num_oid: '.1.3.6.1.4.1.9839.2606.2.1.1.11.{{ $index }}'
                     descr: Inverter
@@ -338,7 +338,7 @@ modules:
                         - { value: 0, generic: 0, descr: 'ok' }
                         - { value: 1, generic: 2, descr: 'alarm' }
                 -
-                    oid: CAREL-RITTAL-LCP-3311-MIB::driveAlarm
+                    table: CAREL-RITTAL-LCP-3311-MIB::driveAlarm
                     group: Component alarms
                     num_oid: '.1.3.6.1.4.1.9839.2606.2.1.1.12.{{ $index }}'
                     descr: Power+ drive
@@ -348,7 +348,7 @@ modules:
                         - { value: 0, generic: 0, descr: 'ok' }
                         - { value: 1, generic: 2, descr: 'alarm' }
                 -
-                    oid: CAREL-RITTAL-LCP-3311-MIB::generalAlarm
+                    table: CAREL-RITTAL-LCP-3311-MIB::generalAlarm
                     group: Alarms
                     num_oid: '.1.3.6.1.4.1.9839.2606.2.1.1.23.{{ $index }}'
                     descr: General alarm
@@ -358,7 +358,7 @@ modules:
                         - { value: 0, generic: 2, descr: 'alarm' }
                         - { value: 1, generic: 0, descr: 'ok' }
                 -
-                    oid: CAREL-RITTAL-LCP-3311-MIB::currentErrorCode
+                    table: CAREL-RITTAL-LCP-3311-MIB::currentErrorCode
                     group: Alarms
                     num_oid: '.1.3.6.1.4.1.9839.2606.2.1.3.3.{{ $index }}'
                     descr: Current Error code
@@ -399,7 +399,7 @@ modules:
                         - { value: 32, generic: 2, descr: 'ALL99 - Unexpected inverter stop' }
                         - { value: 33, generic: 2, descr: 'ALW04 - Max temperature (warning)' }
                 -
-                    oid: CAREL-RITTAL-LCP-3311-MIB::compressorEnvelopeAlarm
+                    table: CAREL-RITTAL-LCP-3311-MIB::compressorEnvelopeAlarm
                     group: Component alarms
                     num_oid: '.1.3.6.1.4.1.9839.2606.2.1.1.30.{{ $index }}'
                     descr: Compressor envelope
@@ -409,7 +409,7 @@ modules:
                         - { value: 0, generic: 0, descr: 'ok' }
                         - { value: 1, generic: 2, descr: 'alarm' }
                 -
-                    oid: CAREL-RITTAL-LCP-3311-MIB::compressorStartupFailureAlarm
+                    table: CAREL-RITTAL-LCP-3311-MIB::compressorStartupFailureAlarm
                     group: Component alarms
                     num_oid: '.1.3.6.1.4.1.9839.2606.2.1.1.31.{{ $index }}'
                     descr: Compressor startup (max retries)
@@ -419,7 +419,7 @@ modules:
                         - { value: 0, generic: 0, descr: 'ok' }
                         - { value: 1, generic: 2, descr: 'alarm' }
                 -
-                    oid: CAREL-RITTAL-LCP-3311-MIB::maxDischargeTemperatureAlarm
+                    table: CAREL-RITTAL-LCP-3311-MIB::maxDischargeTemperatureAlarm
                     group: Component alarms
                     num_oid: '.1.3.6.1.4.1.9839.2606.2.1.1.33.{{ $index }}'
                     descr: Maximum discharge temperature
@@ -429,7 +429,7 @@ modules:
                         - { value: 0, generic: 0, descr: 'ok' }
                         - { value: 1, generic: 2, descr: 'alarm' }
                 -
-                    oid: CAREL-RITTAL-LCP-3311-MIB::compressorDeltaPressureAlarm
+                    table: CAREL-RITTAL-LCP-3311-MIB::compressorDeltaPressureAlarm
                     group: Component alarms
                     num_oid: '.1.3.6.1.4.1.9839.2606.2.1.1.35.{{ $index }}'
                     descr: Compressor delta pressure
@@ -439,7 +439,7 @@ modules:
                         - { value: 0, generic: 0, descr: 'ok' }
                         - { value: 1, generic: 2, descr: 'alarm' }
                 -
-                    oid: CAREL-RITTAL-LCP-3311-MIB::oilReturnAlarm
+                    table: CAREL-RITTAL-LCP-3311-MIB::oilReturnAlarm
                     group: Component alarms
                     num_oid: '.1.3.6.1.4.1.9839.2606.2.1.1.36.{{ $index }}'
                     descr: Oil return (lubrication issue)
@@ -449,7 +449,7 @@ modules:
                         - { value: 0, generic: 0, descr: 'ok' }
                         - { value: 1, generic: 2, descr: 'alarm' }
                 -
-                    oid: CAREL-RITTAL-LCP-3311-MIB::outputTemperatureTopProbeAlarm
+                    table: CAREL-RITTAL-LCP-3311-MIB::outputTemperatureTopProbeAlarm
                     group: Probe alarms
                     num_oid: '.1.3.6.1.4.1.9839.2606.2.1.1.38.{{ $index }}'
                     descr: Output top probe
@@ -459,7 +459,7 @@ modules:
                         - { value: 0, generic: 0, descr: 'ok' }
                         - { value: 1, generic: 2, descr: 'alarm' }
                 -
-                    oid: CAREL-RITTAL-LCP-3311-MIB::outputTemperatureMidProbeAlarm
+                    table: CAREL-RITTAL-LCP-3311-MIB::outputTemperatureMidProbeAlarm
                     group: Probe alarms
                     num_oid: '.1.3.6.1.4.1.9839.2606.2.1.1.39.{{ $index }}'
                     descr: Output mid probe
@@ -469,7 +469,7 @@ modules:
                         - { value: 0, generic: 0, descr: 'ok' }
                         - { value: 1, generic: 2, descr: 'alarm' }
                 -
-                    oid: CAREL-RITTAL-LCP-3311-MIB::outputTemperatureBottomProbeAlarm
+                    table: CAREL-RITTAL-LCP-3311-MIB::outputTemperatureBottomProbeAlarm
                     group: Probe alarms
                     num_oid: '.1.3.6.1.4.1.9839.2606.2.1.1.40.{{ $index }}'
                     descr: Output bottom probe
@@ -479,7 +479,7 @@ modules:
                         - { value: 0, generic: 0, descr: 'ok' }
                         - { value: 1, generic: 2, descr: 'alarm' }
                 -
-                    oid: CAREL-RITTAL-LCP-3311-MIB::inputTemperatureTopProbeAlarm
+                    table: CAREL-RITTAL-LCP-3311-MIB::inputTemperatureTopProbeAlarm
                     group: Probe alarms
                     num_oid: '.1.3.6.1.4.1.9839.2606.2.1.1.42.{{ $index }}'
                     descr: Input top probe
@@ -489,7 +489,7 @@ modules:
                         - { value: 0, generic: 0, descr: 'ok' }
                         - { value: 1, generic: 2, descr: 'alarm' }
                 -
-                    oid: CAREL-RITTAL-LCP-3311-MIB::inputTemperatureMidProbeAlarm
+                    table: CAREL-RITTAL-LCP-3311-MIB::inputTemperatureMidProbeAlarm
                     group: Probe alarms
                     num_oid: '.1.3.6.1.4.1.9839.2606.2.1.1.43.{{ $index }}'
                     descr: Input mid probe
@@ -499,7 +499,7 @@ modules:
                         - { value: 0, generic: 0, descr: 'ok' }
                         - { value: 1, generic: 2, descr: 'alarm' }
                 -
-                    oid: CAREL-RITTAL-LCP-3311-MIB::inputTemperatureBottomProbeAlarm
+                    table: CAREL-RITTAL-LCP-3311-MIB::inputTemperatureBottomProbeAlarm
                     group: Probe alarms
                     num_oid: '.1.3.6.1.4.1.9839.2606.2.1.1.44.{{ $index }}'
                     descr: Input bottom probe
@@ -509,7 +509,7 @@ modules:
                         - { value: 0, generic: 0, descr: 'ok' }
                         - { value: 1, generic: 2, descr: 'alarm' }
                 -
-                    oid: CAREL-RITTAL-LCP-3311-MIB::compressorDischargeTemperatureProbeAlarm
+                    table: CAREL-RITTAL-LCP-3311-MIB::compressorDischargeTemperatureProbeAlarm
                     group: Probe alarms
                     num_oid: '.1.3.6.1.4.1.9839.2606.2.1.1.45.{{ $index }}'
                     descr: Compressor discharge temperature probe
@@ -519,7 +519,7 @@ modules:
                         - { value: 0, generic: 0, descr: 'ok' }
                         - { value: 1, generic: 2, descr: 'alarm' }
                 -
-                    oid: CAREL-RITTAL-LCP-3311-MIB::compressorSuctionTemperatureProbeAlarm
+                    table: CAREL-RITTAL-LCP-3311-MIB::compressorSuctionTemperatureProbeAlarm
                     group: Probe alarms
                     num_oid: '.1.3.6.1.4.1.9839.2606.2.1.1.46.{{ $index }}'
                     descr: Compressor suction temperature probe
@@ -529,7 +529,7 @@ modules:
                         - { value: 0, generic: 0, descr: 'ok' }
                         - { value: 1, generic: 2, descr: 'alarm' }
                 -
-                    oid: CAREL-RITTAL-LCP-3311-MIB::compressorDischargePressureProbeAlarm
+                    table: CAREL-RITTAL-LCP-3311-MIB::compressorDischargePressureProbeAlarm
                     group: Probe alarms
                     num_oid: '.1.3.6.1.4.1.9839.2606.2.1.1.47.{{ $index }}'
                     descr: Compressor discharge pressure probe
@@ -539,7 +539,7 @@ modules:
                         - { value: 0, generic: 0, descr: 'ok' }
                         - { value: 1, generic: 2, descr: 'alarm' }
                 -
-                    oid: CAREL-RITTAL-LCP-3311-MIB::compressorSuctionPressureProbeAlarm
+                    table: CAREL-RITTAL-LCP-3311-MIB::compressorSuctionPressureProbeAlarm
                     group: Probe alarms
                     num_oid: '.1.3.6.1.4.1.9839.2606.2.1.1.48.{{ $index }}'
                     descr: Compressor suction pressure probe

@@ -9,7 +9,7 @@ modules:
     processors:
         data:
             -
-                oid: SL-MAIN-MIB::hwEntityStateEntry
+                table: SL-MAIN-MIB::hwEntityStateEntry
                 value: SL-MAIN-MIB::hwEntityCpuUsage
                 num_oid: '.1.3.6.1.4.1.2011.5.25.31.1.1.1.1.5.{{ $index }}'
                 descr: '{{ SL-MAIN-MIB::entPhysicalName }} Processor'
@@ -31,14 +31,14 @@ modules:
         temperature:
             data:
                 -
-                    oid: SL-MAIN-MIB::slmSysTemperature
+                    table: SL-MAIN-MIB::slmSysTemperature
                     value: SL-MAIN-MIB::slmSysTemperature
                     num_oid: '.1.3.6.1.4.1.4515.1.3.1.43.{{ $index }}'
                     descr: 'Temperature'
                     index: 'sys-temp-{{ $index }}'
                     group: 'System'
                 -
-                    oid: SL-SFP-MIB::sfpDiagTable
+                    table: SL-SFP-MIB::sfpDiagTable
                     value: SL-SFP-MIB::sfpDiagModuleTemperature
                     num_oid: '.1.3.6.1.4.1.4515.1.10.2.1.1.34.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} {{ IF-MIB::ifAlias }} Temperature'
@@ -64,7 +64,7 @@ modules:
         count:
             data:
                 -
-                    oid: SL-EDFA-MIB::edfaConfigTable
+                    table: SL-EDFA-MIB::edfaConfigTable
                     value: SL-EDFA-MIB::edfaOscChannel
                     num_oid: '.1.3.6.1.4.1.4515.1.9.1.1.1.31.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} WaveLength'
@@ -74,7 +74,7 @@ modules:
         dbm:
             data:
                 -
-                    oid: SL-EDFA-MIB::edfaConfigTable
+                    table: SL-EDFA-MIB::edfaConfigTable
                     value: SL-EDFA-MIB::edfaRxPower
                     num_oid: '.1.3.6.1.4.1.4515.1.9.1.1.1.3.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} Rx Power'
@@ -83,7 +83,7 @@ modules:
                     divisor: 10
                     group: '{{ SL-EDFA-MIB::edfaFreeDescription }}'
                 -
-                    oid: SL-EDFA-MIB::edfaConfigTable
+                    table: SL-EDFA-MIB::edfaConfigTable
                     value: SL-EDFA-MIB::edfaAdminOutputPower
                     num_oid: '.1.3.6.1.4.1.4515.1.9.1.1.1.13.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} Admin Output Power'
@@ -93,7 +93,7 @@ modules:
                     divisor: 10
                     group: '{{ SL-EDFA-MIB::edfaFreeDescription }}'
                 -
-                    oid: SL-EDFA-MIB::edfaConfigTable
+                    table: SL-EDFA-MIB::edfaConfigTable
                     value: SL-EDFA-MIB::edfaOperOutputPower
                     num_oid: '.1.3.6.1.4.1.4515.1.9.1.1.1.14.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} Oper Output Power'
@@ -103,7 +103,7 @@ modules:
                     index: 'edfaOperOutputPower-{{ $index }}'
                     group: '{{ SL-EDFA-MIB::edfaFreeDescription }}'
                 -
-                    oid: SL-SFP-MIB::sfpDiagTable
+                    table: SL-SFP-MIB::sfpDiagTable
                     value: SL-SFP-MIB::sfpDiagTxOutputPower
                     num_oid: '.1.3.6.1.4.1.4515.1.10.2.1.1.37.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} Tx'
@@ -124,7 +124,7 @@ modules:
                             op: '='
                             value: 0
                 -
-                    oid: SL-SFP-MIB::sfpDiagTable
+                    table: SL-SFP-MIB::sfpDiagTable
                     value: SL-SFP-MIB::sfpDiagRxInputPower
                     num_oid: '.1.3.6.1.4.1.4515.1.10.2.1.1.38.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} Rx'
@@ -147,7 +147,7 @@ modules:
         quality_factor:
             data:
                 -
-                    oid: SL-EDFA-MIB::edfaConfigTable
+                    table: SL-EDFA-MIB::edfaConfigTable
                     value: SL-EDFA-MIB::edfaAdminGain
                     num_oid: '.1.3.6.1.4.1.4515.1.9.1.1.1.11.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} Admin Gain (dB)'
@@ -157,7 +157,7 @@ modules:
                     index: 'edfaAdmGain-{{ $index }}'
                     group: '{{ SL-EDFA-MIB::edfaFreeDescription }}'
                 -
-                    oid: SL-EDFA-MIB::edfaConfigTable
+                    table: SL-EDFA-MIB::edfaConfigTable
                     value: SL-EDFA-MIB::edfaOperGain
                     num_oid: '.1.3.6.1.4.1.4515.1.9.1.1.1.12.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} Oper Gain (dB)'
@@ -169,7 +169,7 @@ modules:
         state:
             data:
                 -
-                    oid: SL-EDFA-MIB::edfaConfigTable
+                    table: SL-EDFA-MIB::edfaConfigTable
                     value: SL-EDFA-MIB::edfaRedBlueType
                     num_oid: '.1.3.6.1.4.1.4515.1.9.1.1.1.32.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} Red Blue Type'
@@ -180,7 +180,7 @@ modules:
                         - { descr: Blue, value: 2, generic: 0 }
                         - { descr: None, value: 3, generic: 0 }
                 -
-                    oid: SL-EDFA-MIB::edfaConfigTable
+                    table: SL-EDFA-MIB::edfaConfigTable
                     value: SL-EDFA-MIB::edfaRole
                     num_oid: '.1.3.6.1.4.1.4515.1.9.1.1.1.33.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} Role'

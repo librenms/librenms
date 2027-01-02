@@ -10,6 +10,41 @@ modules:
     processors:
         data:
             -
-                oid: SW-MIB::swCpuUsage
+                table: SW-MIB::swCpuUsage
                 num_oid: '.1.3.6.1.4.1.1588.2.1.1.1.26.1.{{ $index }}'
                 descr: CPU
+    sensors:
+        temperature:
+            data:
+                -
+                    table: SW-MIB::swSensorTable
+                    value: SW-MIB::swSensorValue
+                    num_oid: '.1.3.6.1.4.1.1588.2.1.1.1.1.22.1.4.{{ $index }}'
+                    descr: '{{ SW-MIB::swSensorInfo }}'
+                    warn_limit: 80
+                    high_limit: 100
+                    skip_values:
+                        -
+                            oid: SW-MIB::swSensorType
+                            op: '!='
+                            value: 1
+                        -
+                            oid: SW-MIB::swSensorValue
+                            op: '='
+                            value: -2147483648
+        fanspeed:
+            data:
+                -
+                    table: SW-MIB::swSensorTable
+                    value: SW-MIB::swSensorValue
+                    num_oid: '.1.3.6.1.4.1.1588.2.1.1.1.1.22.1.4.{{ $index }}'
+                    descr: '{{ SW-MIB::swSensorInfo }}'
+                    skip_values:
+                        -
+                            oid: SW-MIB::swSensorType
+                            op: '!='
+                            value: 2
+                        -
+                            oid: SW-MIB::swSensorValue
+                            op: '='
+                            value: -2147483648
