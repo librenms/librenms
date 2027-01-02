@@ -673,20 +673,10 @@ class RunAlerts
                         Eventlog::log('Skipped alerts because all parent devices are down', $deviceId, 'alert', Severity::Ok);
                         $parentDownLogged[$deviceId] = true;
                     }
-                    $info['parent_down_logged'] = 1;
-                    $alert['info'] = $info;
-                    \App\Models\Alert::query()
-                        ->where('rule_id', $alert['rule_id'])
-                        ->where('device_id', $alert['device_id'])
-                        ->update(['info' => $info]);
+                    $alert['info'] = $this->setParentDownLogged((int) $alert['rule_id'], (int) $alert['device_id'], true);
                 }
             } elseif (! empty($info['parent_down_logged'])) {
-                unset($info['parent_down_logged']);
-                $alert['info'] = $info;
-                \App\Models\Alert::query()
-                    ->where('rule_id', $alert['rule_id'])
-                    ->where('device_id', $alert['device_id'])
-                    ->update(['info' => $info]);
+                $alert['info'] = $this->setParentDownLogged((int) $alert['rule_id'], (int) $alert['device_id'], false);
             }
 
             if ($dueTransports !== [] && empty($alert['details']['op_sent'])) {
@@ -778,6 +768,28 @@ class RunAlerts
             ->where('open', 1)
             ->where('state', AlertState::RECOVERED)
             ->update(['open' => 0]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function setParentDownLogged(int $ruleId, int $deviceId, bool $logged): array
+    {
+        $alert = \App\Models\Alert::query()
+            ->where('rule_id', $ruleId)
+            ->where('device_id', $deviceId)
+            ->first();
+
+        $info = is_array($alert?->info) ? $alert->info : [];
+        if ($logged) {
+            $info['parent_down_logged'] = 1;
+        } else {
+            unset($info['parent_down_logged']);
+        }
+
+        $alert?->update(['info' => $info]);
+
+        return $info;
     }
 
     private function deviceCanNotify(int $deviceId): bool

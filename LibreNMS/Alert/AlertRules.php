@@ -77,6 +77,13 @@ readonly class AlertRules
             foreach ($this->device->alerts as $alert) {
                 $info = is_array($alert->info) ? $alert->info : [];
                 unset($info['open_fault_count']);
+                $recoveredLogId = AlertLog::query()
+                    ->where('rule_id', $alert->rule_id)
+                    ->where('device_id', $this->device->device_id)
+                    ->max('id');
+                if ($recoveredLogId !== null) {
+                    $info['recovered_log_id'] = (int) $recoveredLogId;
+                }
                 $alert->info = $info;
                 $alert->update([
                     'state' => AlertState::CLEAR,
@@ -396,15 +403,15 @@ readonly class AlertRules
 
         // Keep the pending operation timer when a fault-set change creates a new log row.
         if ($rule->alert_operation_id !== null) {
-            foreach (AlertLog::query()
+            $logs = AlertLog::query()
                 ->where('rule_id', $rule->id)
                 ->where('device_id', $this->device->device_id)
-                ->orderByDesc('id')
-                ->cursor() as $log) {
-                if ($recoveredLogId !== null && $log->id <= $recoveredLogId) {
-                    break;
-                }
+                ->orderByDesc('id');
+            if ($recoveredLogId !== null) {
+                $logs->where('id', '>', $recoveredLogId);
+            }
 
+            foreach ($logs->cursor() as $log) {
                 $logDetails = is_array($log->details) ? $log->details : [];
                 if (! empty($logDetails['op_sent'])) {
                     break;

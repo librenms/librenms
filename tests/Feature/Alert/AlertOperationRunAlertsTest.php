@@ -1160,6 +1160,60 @@ final class AlertOperationRunAlertsTest extends TestCase
         $this->assertEquals(AlertState::ACTIVE, $alerted, 'alerts.alerted must be advanced after the notification fires');
     }
 
+    public function testParentDownPreservesConcurrentRecoveryBoundary(): void
+    {
+        $parent = Device::factory()->create(['status' => 0, 'ignore' => 0, 'disabled' => 0]);
+        $context = $this->makeActiveAlert([
+            ['type' => 'api', 'start' => 0, 'dur' => 3600],
+        ]);
+        DB::table('device_relationships')->insert([
+            'parent_device_id' => $parent->device_id,
+            'child_device_id' => $context['device']->device_id,
+        ]);
+
+        $calls = 0;
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
+        $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
+        $runAlerts->shouldReceive('isParentDown')->andReturnUsing(function () use ($context, &$calls): bool {
+            $calls++;
+            $info = ['open_fault_count' => 1, 'recovered_log_id' => $calls === 1 ? 111 : 222];
+            if ($calls === 2) {
+                $info['parent_down_logged'] = 1;
+            }
+            Alert::query()
+                ->where('rule_id', $context['rule']->id)
+                ->where('device_id', $context['device']->device_id)
+                ->update(['info' => $info]);
+
+            return $calls === 1;
+        });
+        $runAlerts->shouldReceive('issueAlert')->andReturn(true);
+
+        $runAlerts->runAlerts();
+
+        $info = Alert::query()
+            ->where('rule_id', $context['rule']->id)
+            ->where('device_id', $context['device']->device_id)
+            ->firstOrFail()
+            ->info;
+        $this->assertSame(111, $info['recovered_log_id'] ?? null, 'Parent-down info writes must not erase a concurrent recovery boundary');
+        $this->assertSame(1, $info['parent_down_logged'] ?? null);
+
+        DB::table('devices')
+            ->where('device_id', $parent->device_id)
+            ->update(['status' => 1]);
+
+        $runAlerts->runAlerts();
+
+        $info = Alert::query()
+            ->where('rule_id', $context['rule']->id)
+            ->where('device_id', $context['device']->device_id)
+            ->firstOrFail()
+            ->info;
+        $this->assertSame(222, $info['recovered_log_id'] ?? null, 'Clearing parent-down state must preserve the latest recovery boundary');
+        $this->assertArrayNotHasKey('parent_down_logged', $info);
+    }
+
     public function testParentDownClosesRecoveriesWithoutRetry(): void
     {
         $parent = Device::factory()->create(['status' => 0, 'ignore' => 0, 'disabled' => 0]);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace LibreNMS\Tests\Feature\Http;
 
 use App\Models\Alert;
+use App\Models\AlertLog;
 use App\Models\AlertOperation;
 use App\Models\AlertRule;
 use App\Models\AlertTransport;
@@ -331,6 +332,39 @@ final class AlertRulesPageTest extends TestCase
         $this->assertNotSame('Updated rule', $rule->refresh()->name);
         $this->assertSame([$device->device_id], $rule->devices()->pluck('devices.device_id')->all());
         $this->assertFalse($rule->locations()->exists());
+    }
+
+    public function testDisablingRuleRecordsRecoveryBoundary(): void
+    {
+        $rule = AlertRule::factory()->create();
+        $device = Device::factory()->create();
+        Alert::create([
+            'device_id' => $device->device_id,
+            'rule_id' => $rule->id,
+            'state' => AlertState::ACTIVE,
+            'open' => 1,
+            'alerted' => 0,
+            'info' => ['open_fault_count' => 1],
+        ]);
+        $log = AlertLog::create([
+            'device_id' => $device->device_id,
+            'rule_id' => $rule->id,
+            'fault_id' => null,
+            'state' => AlertState::ACTIVE,
+            'details' => ['rule' => [], 'contacts' => [], 'op_anchor' => 123],
+        ]);
+
+        $this->actingAs($this->admin())
+            ->putJson(route('alert-rule.toggle', $rule), ['state' => false])
+            ->assertOk()
+            ->assertJsonPath('status', 200);
+
+        $alert = Alert::query()->where('device_id', $device->device_id)->where('rule_id', $rule->id)->firstOrFail();
+        $this->assertSame(1, (int) $rule->fresh()->disabled);
+        $this->assertSame($log->id, $alert->info['recovered_log_id'] ?? null);
+        $this->assertArrayNotHasKey('open_fault_count', $alert->info);
+        $this->assertSame(AlertState::CLEAR, (int) $alert->state);
+        $this->assertSame(0, (int) $alert->open);
     }
 
     public function testCreatingDefaultsRequiresPermission(): void

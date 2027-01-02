@@ -66,7 +66,15 @@ final class AlertRulesTest extends TestCase
             'state' => AlertState::ACTIVE,
             'open' => 1,
             'alerted' => 0,
-            'info' => [],
+            'info' => ['open_fault_count' => 1],
+        ]);
+
+        $log = AlertLog::create([
+            'device_id' => $device->device_id,
+            'rule_id' => $rule->id,
+            'fault_id' => null,
+            'state' => AlertState::ACTIVE,
+            'details' => ['rule' => [], 'contacts' => [], 'op_anchor' => 123],
         ]);
 
         $alertRules = new AlertRules($device);
@@ -79,6 +87,10 @@ final class AlertRulesTest extends TestCase
             'state' => AlertState::CLEAR,
             'open' => 0,
         ]);
+
+        $alert = Alert::query()->where('device_id', $device->device_id)->where('rule_id', $rule->id)->firstOrFail();
+        $this->assertSame($log->id, $alert->info['recovered_log_id'] ?? null);
+        $this->assertArrayNotHasKey('open_fault_count', $alert->info);
     }
 
     public function testRunRulesTriggersAlert(): void
