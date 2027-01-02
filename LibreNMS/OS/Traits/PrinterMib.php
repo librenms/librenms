@@ -187,9 +187,7 @@ trait PrinterMib
 
             $last_index = substr((string) $index, strrpos((string) $index, '.') + 1);
 
-            $name = (string) preg_replace('/\s+/', '', $data['prtInputName']);
-            $descr = StringHelpers::isHex($name) ? (string) StringHelpers::inferEncoding(rtrim((string) hex2bin($name), "\0"), multiline: false) : $data['prtInputName'];
-
+            $name = rtrim((string) hex2bin(str_replace([' ', "\n"], '', $data['prtInputName'])), "\0");
             $capacity = $data['prtInputMaxCapacity'];
             $current = $data['prtInputCurrentLevel'];
 
@@ -211,7 +209,7 @@ trait PrinterMib
                 'supply_capacity_oid' => ".1.3.6.1.2.1.43.8.2.1.9.$index",
                 'supply_index' => $last_index,
                 'supply_type' => 'input',
-                'supply_descr' => $descr,
+                'supply_descr' => StringHelpers::inferEncoding($name, multiline: false),
                 'supply_capacity' => $capacity,
                 'supply_current' => $current,
             ]));
