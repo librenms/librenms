@@ -373,7 +373,7 @@ HOST-RESOURCES-MIB::hrStorageUsed.36 = 127044934
         // NULL return
         $response = new RawSnmpResponse("hrDeviceTable = NULL\n", '', 0);
         $this->assertTrue($response->isValid());
-        $response->mapTable(function (): void {
+        $response->mapTable(function (): never {
             $this->fail('There should be no data in the array.');
         });
 
