@@ -3331,6 +3331,38 @@
             },
             "type": "graph"
         },
+        "graph_types.device.junos_dhcpv4_relay": {
+            "default": {
+                "section": "dhcp",
+                "order": 0,
+                "descr": "DHCPv4 Relay Messages"
+            },
+            "type": "graph"
+        },
+        "graph_types.device.junos_dhcpv4_server": {
+            "default": {
+                "section": "dhcp",
+                "order": 0,
+                "descr": "DHCPv4 Server Messages"
+            },
+            "type": "graph"
+        },
+        "graph_types.device.junos_dhcpv6_relay": {
+            "default": {
+                "section": "dhcp",
+                "order": 0,
+                "descr": "DHCPv6 Relay Messages"
+            },
+            "type": "graph"
+        },
+        "graph_types.device.junos_dhcpv6_server": {
+            "default": {
+                "section": "dhcp",
+                "order": 0,
+                "descr": "DHCPv6 Server Messages"
+            },
+            "type": "graph"
+        },
         "graph_types.device.junos_jsrx_spu_flows": {
             "default": {
                 "section": "network",

@@ -73,6 +73,73 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
         EntityMib::discoverEntityPhysical as discoverBaseEntityPhysical;
     }
 
+    /** Received messages that show the DHCP service is in use, by graph. They fit in one request of 10 OIDs. */
+    private const array DHCP_ACTIVITY_OIDS = [
+        'junos_dhcpv4_server' => ['JUNIPER-JDHCP-MIB::jnxJdhcpLocalServerBootRequestReceived.0'],
+        'junos_dhcpv4_relay' => ['JUNIPER-JDHCP-MIB::jnxJdhcpRelayBootRequestReceived.0'],
+        'junos_dhcpv6_server' => [
+            'JUNIPER-JDHCPV6-MIB::jnxJdhcpv6LocalServerSolicitReceived.0',
+            'JUNIPER-JDHCPV6-MIB::jnxJdhcpv6LocalServerRenewReceived.0',
+            'JUNIPER-JDHCPV6-MIB::jnxJdhcpv6LocalServerRebindReceived.0',
+            'JUNIPER-JDHCPV6-MIB::jnxJdhcpv6LocalServerInformationRequestReceived.0',
+        ],
+        'junos_dhcpv6_relay' => [
+            'JUNIPER-JDHCPV6-MIB::jnxJdhcpv6RelaySolicitReceived.0',
+            'JUNIPER-JDHCPV6-MIB::jnxJdhcpv6RelayRenewReceived.0',
+            'JUNIPER-JDHCPV6-MIB::jnxJdhcpv6RelayRebindReceived.0',
+            'JUNIPER-JDHCPV6-MIB::jnxJdhcpv6RelayInformationRequestReceived.0',
+        ],
+    ];
+
+    private const array DHCP_MESSAGE_OIDS = [
+        'junos_dhcpv4_server' => [
+            'discover' => 'JUNIPER-JDHCP-MIB::jnxJdhcpLocalServerDhcpDiscoverReceived.0',
+            'request' => 'JUNIPER-JDHCP-MIB::jnxJdhcpLocalServerDhcpRequestReceived.0',
+            'inform' => 'JUNIPER-JDHCP-MIB::jnxJdhcpLocalServerDhcpInformReceived.0',
+            'decline' => 'JUNIPER-JDHCP-MIB::jnxJdhcpLocalServerDhcpDeclineReceived.0',
+            'release' => 'JUNIPER-JDHCP-MIB::jnxJdhcpLocalServerDhcpReleaseReceived.0',
+            'offer' => 'JUNIPER-JDHCP-MIB::jnxJdhcpLocalServerDhcpOfferSent.0',
+            'ack' => 'JUNIPER-JDHCP-MIB::jnxJdhcpLocalServerDhcpAckSent.0',
+            'nak' => 'JUNIPER-JDHCP-MIB::jnxJdhcpLocalServerDhcpNakSent.0',
+        ],
+        'junos_dhcpv4_relay' => [
+            'discover' => 'JUNIPER-JDHCP-MIB::jnxJdhcpRelayDhcpDiscoverReceived.0',
+            'request' => 'JUNIPER-JDHCP-MIB::jnxJdhcpRelayDhcpRequestReceived.0',
+            'inform' => 'JUNIPER-JDHCP-MIB::jnxJdhcpRelayDhcpInformReceived.0',
+            'decline' => 'JUNIPER-JDHCP-MIB::jnxJdhcpRelayDhcpDeclineReceived.0',
+            'release' => 'JUNIPER-JDHCP-MIB::jnxJdhcpRelayDhcpReleaseReceived.0',
+            'offer' => 'JUNIPER-JDHCP-MIB::jnxJdhcpRelayDhcpOfferSent.0',
+            'ack' => 'JUNIPER-JDHCP-MIB::jnxJdhcpRelayDhcpAckSent.0',
+            'nak' => 'JUNIPER-JDHCP-MIB::jnxJdhcpRelayDhcpNakSent.0',
+        ],
+        'junos_dhcpv6_server' => [
+            'solicit' => 'JUNIPER-JDHCPV6-MIB::jnxJdhcpv6LocalServerSolicitReceived.0',
+            'request' => 'JUNIPER-JDHCPV6-MIB::jnxJdhcpv6LocalServerRequestReceived.0',
+            'confirm' => 'JUNIPER-JDHCPV6-MIB::jnxJdhcpv6LocalServerConfirmReceived.0',
+            'renew' => 'JUNIPER-JDHCPV6-MIB::jnxJdhcpv6LocalServerRenewReceived.0',
+            'rebind' => 'JUNIPER-JDHCPV6-MIB::jnxJdhcpv6LocalServerRebindReceived.0',
+            'information_request' => 'JUNIPER-JDHCPV6-MIB::jnxJdhcpv6LocalServerInformationRequestReceived.0',
+            'decline' => 'JUNIPER-JDHCPV6-MIB::jnxJdhcpv6LocalServerDeclineReceived.0',
+            'release' => 'JUNIPER-JDHCPV6-MIB::jnxJdhcpv6LocalServerReleaseReceived.0',
+            'advertise' => 'JUNIPER-JDHCPV6-MIB::jnxJdhcpv6LocalServerAdvertiseSent.0',
+            'reply' => 'JUNIPER-JDHCPV6-MIB::jnxJdhcpv6LocalServerReplySent.0',
+            'reconfigure' => 'JUNIPER-JDHCPV6-MIB::jnxJdhcpv6LocalServerReconfigureSent.0',
+        ],
+        'junos_dhcpv6_relay' => [
+            'solicit' => 'JUNIPER-JDHCPV6-MIB::jnxJdhcpv6RelaySolicitReceived.0',
+            'request' => 'JUNIPER-JDHCPV6-MIB::jnxJdhcpv6RelayRequestReceived.0',
+            'confirm' => 'JUNIPER-JDHCPV6-MIB::jnxJdhcpv6RelayConfirmReceived.0',
+            'renew' => 'JUNIPER-JDHCPV6-MIB::jnxJdhcpv6RelayRenewReceived.0',
+            'rebind' => 'JUNIPER-JDHCPV6-MIB::jnxJdhcpv6RelayRebindReceived.0',
+            'information_request' => 'JUNIPER-JDHCPV6-MIB::jnxJdhcpv6RelayInformationRequestReceived.0',
+            'decline' => 'JUNIPER-JDHCPV6-MIB::jnxJdhcpv6RelayDeclineReceived.0',
+            'release' => 'JUNIPER-JDHCPV6-MIB::jnxJdhcpv6RelayReleaseReceived.0',
+            'advertise' => 'JUNIPER-JDHCPV6-MIB::jnxJdhcpv6RelayAdvertiseSent.0',
+            'reply' => 'JUNIPER-JDHCPV6-MIB::jnxJdhcpv6RelayReplySent.0',
+            'reconfigure' => 'JUNIPER-JDHCPV6-MIB::jnxJdhcpv6RelayReconfigureSent.0',
+        ],
+    ];
+
     /** @return WirelessSensor[] */
     public function discoverWirelessSnr(): array
     {
@@ -242,6 +309,44 @@ class Junos extends \LibreNMS\OS implements BgpAddressFamilyDiscovery, SlaDiscov
             ]);
 
             $this->enableGraph('junos_jsrx_spu_sessions');
+        }
+
+        $this->pollDhcp($datastore);
+    }
+
+    private function pollDhcp(DataStorageInterface $datastore): void
+    {
+        $activity = SnmpQuery::get(array_merge(...array_values(self::DHCP_ACTIVITY_OIDS)));
+        $enabledGraphs = $this->getDevice()->graphs->pluck('graph');
+
+        foreach (self::DHCP_ACTIVITY_OIDS as $graph => $activityOids) {
+            $received = array_filter(array_map(fn (string $oid): string => $activity->value($oid), $activityOids), is_numeric(...));
+
+            if ($received === []) {
+                // keep an existing graph when the device did not answer
+                if ($activity->hasConnectionError() && $enabledGraphs->contains($graph)) {
+                    $this->enableGraph($graph);
+                }
+
+                continue;
+            }
+
+            // keep an existing graph when the counters were cleared, so an outage is recorded
+            if (array_sum($received) == 0 && ! $enabledGraphs->contains($graph)) {
+                continue;
+            }
+
+            $response = SnmpQuery::get(array_values(self::DHCP_MESSAGE_OIDS[$graph]));
+            $rrdDefinition = RrdDefinition::make();
+            $fields = [];
+            foreach (self::DHCP_MESSAGE_OIDS[$graph] as $message => $oid) {
+                $count = $response->value($oid);
+                $rrdDefinition->addDataset($message, 'DERIVE', 0);
+                $fields[$message] = is_numeric($count) ? $count : null;
+            }
+
+            $datastore->put($this->getDeviceArray(), $graph, ['rrd_def' => $rrdDefinition], $fields);
+            $this->enableGraph($graph);
         }
     }
 
