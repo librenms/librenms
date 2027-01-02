@@ -6,7 +6,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: SITEBOSS-530-STD-MIB::esPointTable
+                    table: SITEBOSS-530-STD-MIB::esPointTable
                     value: SITEBOSS-530-STD-MIB::esPointValueStr
                     num_oid: '.1.3.6.1.4.1.3052.12.1.1.1.1.7.{{ $index }}'
                     descr: SITEBOSS-530-STD-MIB::esPointName
@@ -18,7 +18,7 @@ modules:
         state:
             data:
                 -
-                    oid: SITEBOSS-530-STD-MIB::esPointTable
+                    table: SITEBOSS-530-STD-MIB::esPointTable
                     value: SITEBOSS-530-STD-MIB::esPointInEventState
                     num_oid: '.1.3.6.1.4.1.3052.12.1.1.1.1.5.{{ $index }}'
                     descr: SITEBOSS-530-STD-MIB::esPointName
@@ -37,7 +37,7 @@ modules:
                             op: '='
                             value: unnamed
                 -
-                    oid: SITEBOSS-530-STD-MIB::esPointTable
+                    table: SITEBOSS-530-STD-MIB::esPointTable
                     value: SITEBOSS-530-STD-MIB::esPointValueInt
                     num_oid: '.1.3.6.1.4.1.3052.12.1.1.1.1.6.{{ $index }}'
                     descr: SITEBOSS-530-STD-MIB::esPointName
@@ -60,7 +60,7 @@ modules:
                             op: '='
                             value: unnamed
                 -
-                    oid: SITEBOSS-530-STD-MIB::esPointTable
+                    table: SITEBOSS-530-STD-MIB::esPointTable
                     value: SITEBOSS-530-STD-MIB::esPointValueStr
                     num_oid: '.1.3.6.1.4.1.3052.12.1.1.1.1.6.{{ $index }}'
                     descr: SITEBOSS-530-STD-MIB::esPointName
@@ -85,7 +85,7 @@ modules:
         humidity:
             data:
                 -
-                    oid: SITEBOSS-530-STD-MIB::esPointTable
+                    table: SITEBOSS-530-STD-MIB::esPointTable
                     value: SITEBOSS-530-STD-MIB::esPointValueInt
                     num_oid: '.1.3.6.1.4.1.3052.12.1.1.1.1.6.{{ $index }}'
                     descr: SITEBOSS-530-STD-MIB::esPointName
@@ -97,7 +97,7 @@ modules:
         count:
             data:
                 -
-                    oid: SITEBOSS-530-STD-MIB::esPointTable
+                    table: SITEBOSS-530-STD-MIB::esPointTable
                     value: SITEBOSS-530-STD-MIB::esPointValueStr
                     num_oid: '.1.3.6.1.4.1.3052.12.1.1.1.1.7.{{ $index }}'
                     descr: SITEBOSS-530-STD-MIB::esPointName
@@ -113,7 +113,7 @@ modules:
         percent:
             data:
                 -
-                    oid: SITEBOSS-530-STD-MIB::fsStatusTable
+                    table: SITEBOSS-530-STD-MIB::fsStatusTable
                     value: SITEBOSS-530-STD-MIB::fsStatusVolumePercentLevel
                     num_oid: '.1.3.6.1.4.1.3052.12.1.6.1.1.7.{{ $index }}'
                     descr: SITEBOSS-530-STD-MIB::fsStatusName

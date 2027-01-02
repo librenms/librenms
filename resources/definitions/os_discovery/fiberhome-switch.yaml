@@ -2,7 +2,7 @@ modules:
     mempools:
         data:
             -
-                oid: WRI-MEMORY-MIB::memoryPoolTable
+                table: WRI-MEMORY-MIB::memoryPoolTable
                 total: WRI-MEMORY-MIB::memoryPoolTotalBytes
                 used: WRI-MEMORY-MIB::memoryPoolAllocBytesNum
                 descr: WRI-MEMORY-MIB::memoryPoolIndexDescr
@@ -13,7 +13,7 @@ modules:
     processors:
         data:
             -
-                oid: WRI-CPU-MIB::cpuTable
+                table: WRI-CPU-MIB::cpuTable
                 value: WRI-CPU-MIB::cpuUsage
                 num_oid: '.1.3.6.1.4.1.3807.1.8012.1.4.1.1.2.{{ $index }}'
                 descr: WRI-CPU-MIB::cpuIndexDescr
@@ -22,7 +22,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: WRI-TEMPERATURE-MIB::temperatureTable
+                    table: WRI-TEMPERATURE-MIB::temperatureTable
                     value: WRI-TEMPERATURE-MIB::temperatureValue
                     num_oid: '.1.3.6.1.4.1.3807.1.8012.1.6.2.1.5.{{ $index }}'
                     descr: WRI-TEMPERATURE-MIB::temperatureIndexDescr
@@ -32,7 +32,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: WRI-VOLTAGE-MIB::voltageTable
+                    table: WRI-VOLTAGE-MIB::voltageTable
                     value: WRI-VOLTAGE-MIB::voltageValue
                     num_oid: '.1.3.6.1.4.1.3807.1.8012.1.7.2.1.5.{{ $index }}'
                     descr: 'Int. {{ WRI-VOLTAGE-MIB::voltageIndexDescr }}'
@@ -42,7 +42,7 @@ modules:
         fanspeed:
             data:
                 -
-                    oid: FAN-MIB::fanCtrlTable
+                    table: FAN-MIB::fanCtrlTable
                     value: FAN-MIB::fanCtrlSpeed
                     num_oid: '.1.3.6.1.4.1.3807.1.8012.1.11.4.1.2.{{ $index }}'
                     descr: FAN-MIB::fanCtrlIndexDescr
@@ -50,7 +50,7 @@ modules:
         state:
             data:
                 -
-                    oid: WRI-POWER-MIB::powerTable
+                    table: WRI-POWER-MIB::powerTable
                     num_oid: '.1.3.6.1.4.1.3807.1.8012.1.2.1.1.3.{{ $index }}'
                     value: WRI-POWER-MIB::powerState
                     descr: 'Supply {{ WRI-POWER-MIB::powerIndexDescr }}'
@@ -60,7 +60,7 @@ modules:
                         - { value:  1, generic: 2, descr: Insufficient }
                         - { value:  2, generic: 2, descr: Overload }
                 -
-                    oid: WRI-CPU-MIB::cpuTable
+                    table: WRI-CPU-MIB::cpuTable
                     value: WRI-CPU-MIB::cpuStatus
                     num_oid: '.1.3.6.1.4.1.3807.1.8012.1.4.1.1.7.{{ $index }}'
                     descr: CPU Status

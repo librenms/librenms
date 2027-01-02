@@ -59,13 +59,13 @@ class HostExportController extends Controller
         return response()->streamDownload(function () use ($rows, $query, $lookup, $macFormat, $validated): void {
             $output = fopen('php://output', 'w');
             fprintf($output, chr(0xEF) . chr(0xBB) . chr(0xBF));
-            fputcsv($output, $this->headers(), ',', '"', '\\');
+            fputcsv($output, $this->headers(), ',', '"', '');
 
             $write = function (Enumerable $page) use ($output, $query, $lookup, $macFormat): void {
                 $hosts = $lookup->find($page->map(fn (object $row): HostKey => $query->hostKey((array) $row))->values()->all());
                 foreach ($hosts as $host) {
                     foreach ($this->rows($host, $macFormat) as $row) {
-                        fputcsv($output, array_map(StringHelpers::neutralizeCsvFormula(...), $row), ',', '"', '\\');
+                        fputcsv($output, array_map(StringHelpers::neutralizeCsvFormula(...), $row), ',', '"', '');
                     }
                 }
             };

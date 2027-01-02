@@ -52,13 +52,26 @@ Entity | Description
 `bgpPeers.bgpPeerAdminStatus` | The administrative state of the BGP session
 `bgpPeers.bgpLocalAddr` | The local address of the BGP session.
 
-## IPSec Tunnels
+## VPN Tunnels
 
 Entity | Description
 ---|---
-`ipsec_tunnels.peer_addr` | The remote VPN peer address
-`ipsec_tunnels.local_addr` | The local VPN address
-`ipsec_tunnels.tunnel_status` | The VPN tunnels operational status.
+`vpn_tunnels.tunnel_name` | The name of the tunnel
+`vpn_tunnels.peer_addr` | The remote VPN peer address
+`vpn_tunnels.local_addr` | The local VPN address
+`vpn_tunnels.tunnel_status` | The operational status of the tunnel: active, idle, negotiating, down, disabled or unknown. Tunnels the device no longer has do not have a status.
+
+## Load Balancers
+
+Entity | Description
+---|---
+`loadbalancers.type` | Object type: `virtual_server`, `virtual_service`, `pool`, `pool_member`, `real_server`, `bandwidth_controller`, `wide_ip`, `gslb_pool`, or `certificate`
+`loadbalancers.name` | Name of the load balancer object
+`loadbalancers.status` | Operational status: `ok`, `warning`, `error`, `disabled`, or `unknown`
+`loadbalancers.status_message` | Status detail when not `ok`
+`loadbalancers.address` | IP address of the object
+`loadbalancers.port` | Port number of the object
+`loadbalancers.pool` | Pool name associated with the object
 
 ## Memory pools
 

@@ -3,7 +3,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: PACKETFLUX-SENSORS-MIB::voltageSensorTable
+                    table: PACKETFLUX-SENSORS-MIB::voltageSensorTable
                     value: PACKETFLUX-SENSORS-MIB::voltageSensorValue
                     descr: PACKETFLUX-SENSORS-MIB::voltageSensorFunction
                     index: 'voltageSensorFunction.{{ $index }}'
@@ -12,7 +12,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: PACKETFLUX-SENSORS-MIB::temperatureSensorTable
+                    table: PACKETFLUX-SENSORS-MIB::temperatureSensorTable
                     value: PACKETFLUX-SENSORS-MIB::temperatureSensorValue
                     descr: PACKETFLUX-SENSORS-MIB::temperatureSensorFunction
                     index: 'temperatureSensorFunction.{{ $index }}'

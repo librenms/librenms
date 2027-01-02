@@ -86,6 +86,7 @@ the web interface at Device -> Settings -> Modules.
     lnms config:set discovery_modules.mempools true
     lnms config:set discovery_modules.mac-accounting true
     lnms config:set discovery_modules.cisco-pw false
+    lnms config:set discovery_modules.vpn-tunnels true
     lnms config:set discovery_modules.vrf true
     lnms config:set discovery_modules.cisco-cef false
     lnms config:set discovery_modules.slas false
@@ -189,6 +190,8 @@ with history data.
 
 `cisco-pw`: pseudowire detection and support.
 
+`vpn-tunnels`: VPN tunnel detection for Check Point, Cisco, Firebrick, FortiGate and Junos devices.
+
 `vrf`: VRF detection, the interfaces in each VRF and the SNMP contexts that expose them.
 Contexts come from the device (CISCO-CONTEXT-MAPPING-MIB) or are added under Device -> Edit -> Routing.
 Each discovery checks that a context answers. The routing modules walk the default context and every
@@ -205,6 +208,8 @@ context that answered, unless it is disabled under Device -> Edit -> Routing.
 `ucd-diskio`: disk I/O support.
 
 `services`: support for *nix services.
+
+`loadbalancers`: load balancer discovery for A10 ACOS, Cisco ACE, Citrix NetScaler, and F5 BIG-IP devices.
 
 ## Running
 

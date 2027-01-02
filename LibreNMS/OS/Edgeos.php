@@ -30,6 +30,7 @@ use App\Models\Device;
 use App\Models\EntPhysical;
 use LibreNMS\OS\Traits\EntityMib;
 use LibreNMS\Util\StringHelpers;
+use SnmpQuery;
 
 class Edgeos extends \LibreNMS\OS
 {
@@ -58,5 +59,22 @@ class Edgeos extends \LibreNMS\OS
             $entity->entPhysicalName = StringHelpers::trimHexGarbage($entity->entPhysicalName);
             $entity->entPhysicalVendorType = StringHelpers::trimHexGarbage($entity->entPhysicalVendorType);
         });
+    }
+
+    /**
+     * EdgeOS 2.0.9 can repeat the same ifAlias forever. Keep what was read, a port without ifAlias keeps its stored description.
+     */
+    protected function walkPortColumns(array $columns, string $context = ''): array
+    {
+        $rows = [];
+        foreach ($columns as $column) {
+            $response = SnmpQuery::context($context)->enumStrings()->walk($column);
+            if (! str_contains($response->stderr, 'OID not increasing: IF-MIB::ifAlias')) {
+                $response->throwIfFailed();
+            }
+            $response->valuesByIndex($rows);
+        }
+
+        return $rows;
     }
 }

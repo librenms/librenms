@@ -3,7 +3,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: MNI-PROTEUS-AMT-MIB::mnPrPerfBaseTable
+                    table: MNI-PROTEUS-AMT-MIB::mnPrPerfBaseTable
                     value: MNI-PROTEUS-AMT-MIB::mnPrPerfBaseRFUTemp
                     num_oid: '.1.3.6.1.4.1.3323.13.1.4.1.1.20.{{ $index }}'
                     descr: 'RFU Temp {{ $index }}'
@@ -13,7 +13,7 @@ modules:
         state:
             data:
                 -
-                    oid: MNI-PROTEUS-AMT-MIB::mnPrLinkStatLinkUp
+                    table: MNI-PROTEUS-AMT-MIB::mnPrLinkStatLinkUp
                     num_oid: '.1.3.6.1.4.1.3323.13.1.1.1.1.{{ $index }}'
                     descr: 'Link Up {{ $index }}'
                     index: '0'
@@ -22,7 +22,7 @@ modules:
                         - { value: 0, generic: 2, descr: Down }
                         - { value: 1, generic: 0, descr: Up }
                 -
-                    oid: MNI-PROTEUS-AMT-MIB::mnPrRadStatControlOn
+                    table: MNI-PROTEUS-AMT-MIB::mnPrRadStatControlOn
                     num_oid: '.1.3.6.1.4.1.3323.13.1.1.2.1.5.{{ $index }}'
                     descr: 'Link Control {{ $index }}'
                     index: 'StatControlOn{{ $index }}'
@@ -32,7 +32,7 @@ modules:
                         - { value: 1, generic: 0, descr: On }
 
                 -
-                    oid: MNI-PROTEUS-AMT-MIB::mnPrRadStatCurSeverity
+                    table: MNI-PROTEUS-AMT-MIB::mnPrRadStatCurSeverity
                     num_oid: '.1.3.6.1.4.1.3323.13.1.1.2.1.2.{{ $index }}'
                     descr: 'Current Alarm Severity {{ $index }}'
                     index: 'CurSeverity{{ $index }}'
@@ -46,7 +46,7 @@ modules:
                         - { value: 6, generic: 1, descr: Warning }
 
                 -
-                    oid: MNI-PROTEUS-AMT-MIB::mnPrRadStatLatchSeverity
+                    table: MNI-PROTEUS-AMT-MIB::mnPrRadStatLatchSeverity
                     num_oid: '.1.3.6.1.4.1.3323.13.1.1.2.1.3.{{ $index }}'
                     descr: 'Current Latched Alarm Severity {{ $index }}'
                     index: 'LatchSeverity{{ $index }}'
@@ -60,7 +60,7 @@ modules:
                         - { value: 6, generic: 1, descr: Warning }
 
                 -
-                    oid: MNI-PROTEUS-AMT-MIB::mnPrRadStatProtManualMode
+                    table: MNI-PROTEUS-AMT-MIB::mnPrRadStatProtManualMode
                     num_oid: '.1.3.6.1.4.1.3323.13.1.1.2.1.26.{{ $index }}'
                     descr: 'Manual Protection Mode{{ $index }} '
                     index: 'ManualMode{{ $index }}'
@@ -70,7 +70,7 @@ modules:
                         - { value: 1, generic: 1, descr: On }
 
                 -
-                    oid: MNI-PROTEUS-AMT-MIB::mnPrRadStatModulation
+                    table: MNI-PROTEUS-AMT-MIB::mnPrRadStatModulation
                     num_oid: '.1.3.6.1.4.1.3323.13.1.1.2.1.36.{{ $index }}'
                     descr: 'Current Modulation {{ $index }}'
                     index: 'Modulation{{ $index }}'
@@ -98,7 +98,7 @@ modules:
         signal:
              data:
                  -
-                    oid: MNI-PROTEUS-AMT-MIB::mnPrPerfBaseFadeMargin
+                    table: MNI-PROTEUS-AMT-MIB::mnPrPerfBaseFadeMargin
                     num_oid: '.1.3.6.1.4.1.3323.13.1.4.1.1.4.{{ $index }}'
                     descr: 'Fade Margin {{ $index }}'
                     index: 'FadeMargin{{ $index }}'

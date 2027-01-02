@@ -1,6 +1,3 @@
-import _ from 'lodash';
-window._ = _;
-
 /**
  * We'll load the axios HTTP library which allows us to easily issue requests
  * to our Laravel back-end. This library automatically handles sending the
@@ -42,7 +39,3 @@ if (token) {
 //     cluster: import.meta.env.VITE_PUSHER_APP_CLUSTER,
 //     encrypted: true
 // });
-
-// Polyfills
-
-import 'es6-object-assign/auto';

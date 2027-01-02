@@ -5,7 +5,7 @@ modules:
     storage:
         data:
             -
-                oid: DATA-DOMAIN-MIB::fileSystemSpaceTable
+                table: DATA-DOMAIN-MIB::fileSystemSpaceTable
                 descr: DATA-DOMAIN-MIB::fileSystemResourceName
                 type: DATA-DOMAIN-MIB::fileSystemResourceTier
                 size: DATA-DOMAIN-MIB::fileSystemSpaceSize

@@ -9,7 +9,7 @@ modules:
         state:
             data:
                 -
-                    oid: CONTROLLER-MIB::highAvailabilityStatus
+                    table: CONTROLLER-MIB::highAvailabilityStatus
                     value: CONTROLLER-MIB::highAvailabilityStatus
                     num_oid: '.1.3.6.1.4.1.31218.3.7.{{ $index }}'
                     descr: 'High Availability Status'
@@ -22,7 +22,7 @@ modules:
                         - { descr: Passive, value: 3, generic: 0 }
                         - { descr: Fault, value: 4, generic: 2 }
                 -
-                    oid: CONTROLLER-MIB::debugValue
+                    table: CONTROLLER-MIB::debugValue
                     value: CONTROLLER-MIB::debugValue
                     num_oid: '.1.3.6.1.4.1.31218.3.2.{{ $index }}'
                     descr: 'Debug Value'
@@ -38,7 +38,7 @@ modules:
                         - { descr: Informational, value: 6, generic: 0 }
                         - { descr: Debug, value: 7, generic: 0 }
                 -
-                    oid: CONTROLLER-MIB::webServerService
+                    table: CONTROLLER-MIB::webServerService
                     value: CONTROLLER-MIB::webServerService
                     num_oid: '.1.3.6.1.4.1.31218.4.1.{{ $index }}'
                     descr: 'Web Server Status'
@@ -49,7 +49,7 @@ modules:
                         - { descr: Stopped, value: 2, generic: 2 }
                         - { descr: Disabled, value: 3, generic: 0 }
                 -
-                    oid: CONTROLLER-MIB::sqlServerService
+                    table: CONTROLLER-MIB::sqlServerService
                     value: CONTROLLER-MIB::sqlServerService
                     num_oid: '.1.3.6.1.4.1.31218.4.2.{{ $index }}'
                     descr: 'SQL Server Status'
@@ -60,7 +60,7 @@ modules:
                         - { descr: Stopped, value: 2, generic: 2 }
                         - { descr: Disabled, value: 3, generic: 0 }
                 -
-                    oid: CONTROLLER-MIB::urlSnifferService
+                    table: CONTROLLER-MIB::urlSnifferService
                     value: CONTROLLER-MIB::urlSnifferService
                     num_oid: '.1.3.6.1.4.1.31218.4.3.{{ $index }}'
                     descr: 'URL Sniffer Status'
@@ -71,7 +71,7 @@ modules:
                         - { descr: Stopped, value: 2, generic: 2 }
                         - { descr: Disabled, value: 3, generic: 0 }
                 -
-                    oid: CONTROLLER-MIB::portalService
+                    table: CONTROLLER-MIB::portalService
                     value: CONTROLLER-MIB::portalService
                     num_oid: '.1.3.6.1.4.1.31218.4.4.{{ $index }}'
                     descr: 'Portal Status'
@@ -82,7 +82,7 @@ modules:
                         - { descr: Stopped, value: 2, generic: 2 }
                         - { descr: Disabled, value: 3, generic: 0 }
                 -
-                    oid: CONTROLLER-MIB::webProxyService
+                    table: CONTROLLER-MIB::webProxyService
                     value: CONTROLLER-MIB::webProxyService
                     num_oid: '.1.3.6.1.4.1.31218.4.5.{{ $index }}'
                     descr: 'Web Proxy Status'
@@ -93,7 +93,7 @@ modules:
                         - { descr: Stopped, value: 2, generic: 2 }
                         - { descr: Disabled, value: 3, generic: 0 }
                 -
-                    oid: CONTROLLER-MIB::autodisconnectService
+                    table: CONTROLLER-MIB::autodisconnectService
                     value: CONTROLLER-MIB::autodisconnectService
                     num_oid: '.1.3.6.1.4.1.31218.4.6.{{ $index }}'
                     descr: 'Auto Disconnect Status'
@@ -104,7 +104,7 @@ modules:
                         - { descr: Stopped, value: 2, generic: 2 }
                         - { descr: Disabled, value: 3, generic: 0 }
                 -
-                    oid: CONTROLLER-MIB::printingServerService
+                    table: CONTROLLER-MIB::printingServerService
                     value: CONTROLLER-MIB::printingServerService
                     num_oid: '.1.3.6.1.4.1.31218.4.7.{{ $index }}'
                     descr: 'Printing Server Status'
@@ -115,7 +115,7 @@ modules:
                         - { descr: Stopped, value: 2, generic: 2 }
                         - { descr: Disabled, value: 3, generic: 0 }
                 -
-                    oid: CONTROLLER-MIB::dhcpServerService
+                    table: CONTROLLER-MIB::dhcpServerService
                     value: CONTROLLER-MIB::dhcpServerService
                     num_oid: '.1.3.6.1.4.1.31218.4.8.{{ $index }}'
                     descr: 'DHCP Server Status'
@@ -126,7 +126,7 @@ modules:
                         - { descr: Stopped, value: 2, generic: 2 }
                         - { descr: Disabled, value: 3, generic: 0 }
                 -
-                    oid: CONTROLLER-MIB::dnsServerService
+                    table: CONTROLLER-MIB::dnsServerService
                     value: CONTROLLER-MIB::dnsServerService
                     num_oid: '.1.3.6.1.4.1.31218.4.9.{{ $index }}'
                     descr: 'DNS Server Status'
@@ -137,7 +137,7 @@ modules:
                         - { descr: Stopped, value: 2, generic: 2 }
                         - { descr: Disabled, value: 3, generic: 0 }
                 -
-                    oid: CONTROLLER-MIB::staticIpManagerService
+                    table: CONTROLLER-MIB::staticIpManagerService
                     value: CONTROLLER-MIB::staticIpManagerService
                     num_oid: '.1.3.6.1.4.1.31218.4.10.{{ $index }}'
                     descr: 'Static IP Manager Status'
@@ -148,7 +148,7 @@ modules:
                         - { descr: Stopped, value: 2, generic: 2 }
                         - { descr: Disabled, value: 3, generic: 0 }
                 -
-                    oid: CONTROLLER-MIB::highAvailabilityService
+                    table: CONTROLLER-MIB::highAvailabilityService
                     value: CONTROLLER-MIB::highAvailabilityService
                     num_oid: '.1.3.6.1.4.1.31218.4.11.{{ $index }}'
                     descr: 'High Availability Service Status'
@@ -159,7 +159,7 @@ modules:
                         - { descr: Stopped, value: 2, generic: 2 }
                         - { descr: Disabled, value: 3, generic: 0 }
                 -
-                    oid: CONTROLLER-MIB::ldapDirectoryService
+                    table: CONTROLLER-MIB::ldapDirectoryService
                     value: CONTROLLER-MIB::ldapDirectoryService
                     num_oid: '.1.3.6.1.4.1.31218.4.12.{{ $index }}'
                     descr: 'LDAP Directory Status'
@@ -170,7 +170,7 @@ modules:
                         - { descr: Stopped, value: 2, generic: 2 }
                         - { descr: Disabled, value: 3, generic: 0 }
                 -
-                    oid: CONTROLLER-MIB::ldapReplicationManagerService
+                    table: CONTROLLER-MIB::ldapReplicationManagerService
                     value: CONTROLLER-MIB::ldapReplicationManagerService
                     num_oid: '.1.3.6.1.4.1.31218.4.13.{{ $index }}'
                     descr: 'LDAP Replication Manager Status'
@@ -181,7 +181,7 @@ modules:
                         - { descr: Stopped, value: 2, generic: 2 }
                         - { descr: Disabled, value: 3, generic: 0 }
                 -
-                    oid: CONTROLLER-MIB::timeServerService
+                    table: CONTROLLER-MIB::timeServerService
                     value: CONTROLLER-MIB::timeServerService
                     num_oid: '.1.3.6.1.4.1.31218.4.14.{{ $index }}'
                     descr: 'NTP Status'
@@ -192,7 +192,7 @@ modules:
                         - { descr: Stopped, value: 2, generic: 2 }
                         - { descr: Disabled, value: 3, generic: 0 }
                 -
-                    oid: CONTROLLER-MIB::radiusServerService
+                    table: CONTROLLER-MIB::radiusServerService
                     value: CONTROLLER-MIB::radiusServerService
                     num_oid: '.1.3.6.1.4.1.31218.4.15.{{ $index }}'
                     descr: 'RADIUS Status'
@@ -203,7 +203,7 @@ modules:
                         - { descr: Stopped, value: 2, generic: 2 }
                         - { descr: Disabled, value: 3, generic: 0 }
                 -
-                    oid: CONTROLLER-MIB::sambaService
+                    table: CONTROLLER-MIB::sambaService
                     value: CONTROLLER-MIB::sambaService
                     num_oid: '.1.3.6.1.4.1.31218.4.16.{{ $index }}'
                     descr: 'SAMBA Status'
@@ -214,7 +214,7 @@ modules:
                         - { descr: Stopped, value: 2, generic: 2 }
                         - { descr: Disabled, value: 3, generic: 0 }
                 -
-                    oid: CONTROLLER-MIB::sshService
+                    table: CONTROLLER-MIB::sshService
                     value: CONTROLLER-MIB::sshService
                     num_oid: '.1.3.6.1.4.1.31218.4.17.{{ $index }}'
                     descr: 'SSH Status'
@@ -225,7 +225,7 @@ modules:
                         - { descr: Stopped, value: 2, generic: 2 }
                         - { descr: Disabled, value: 3, generic: 0 }
                 -
-                    oid: CONTROLLER-MIB::syslogService
+                    table: CONTROLLER-MIB::syslogService
                     value: CONTROLLER-MIB::syslogService
                     num_oid: '.1.3.6.1.4.1.31218.4.18.{{ $index }}'
                     descr: 'Syslog Status'
@@ -236,7 +236,7 @@ modules:
                         - { descr: Stopped, value: 2, generic: 2 }
                         - { descr: Disabled, value: 3, generic: 0 }
                 -
-                    oid: CONTROLLER-MIB::syslogService
+                    table: CONTROLLER-MIB::syslogService
                     value: CONTROLLER-MIB::usersLogService
                     num_oid: '.1.3.6.1.4.1.31218.4.19.{{ $index }}'
                     descr: 'Users Log Status'
@@ -247,7 +247,7 @@ modules:
                         - { descr: Stopped, value: 2, generic: 2 }
                         - { descr: Disabled, value: 3, generic: 0 }
                 -
-                    oid: CONTROLLER-MIB::pmsClientService
+                    table: CONTROLLER-MIB::pmsClientService
                     value: CONTROLLER-MIB::pmsClientService
                     num_oid: '.1.3.6.1.4.1.31218.4.20.{{ $index }}'
                     descr: 'PMSClient Status'
@@ -260,7 +260,7 @@ modules:
         count:
             data:
                 -
-                    oid: CONTROLLER-MIB::totalConnectedUsers
+                    table: CONTROLLER-MIB::totalConnectedUsers
                     num_oid: '.1.3.6.1.4.1.31218.3.1.{{ $index }}'
                     index: 'totalConnectedUsers.{{ $index }}'
                     descr: Connected Users
@@ -269,7 +269,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: CONTROLLER-MIB::cpuTemperature
+                    table: CONTROLLER-MIB::cpuTemperature
                     num_oid: '.1.3.6.1.4.1.31218.3.3.{{ $index }}'
                     index: 'cpuTemperature.{{ $index }}'
                     descr: CPU Temperature
@@ -279,7 +279,7 @@ modules:
                             op: '='
                             value: ''
                 -
-                    oid: CONTROLLER-MIB::diskTemperature
+                    table: CONTROLLER-MIB::diskTemperature
                     num_oid: '.1.3.6.1.4.1.31218.3.4.{{ $index }}'
                     index: 'diskTemperature.{{ $index }}'
                     descr: Disk Temperature

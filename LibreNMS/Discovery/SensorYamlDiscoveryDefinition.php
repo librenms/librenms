@@ -27,18 +27,20 @@
 namespace LibreNMS\Discovery;
 
 use App\Models\Sensor;
+use Illuminate\Support\Arr;
 use LibreNMS\Device\YamlDiscovery;
 use LibreNMS\Discovery\Yaml\LiteralField;
 use LibreNMS\Discovery\Yaml\SensorValueField;
 use LibreNMS\Discovery\Yaml\TemplateField;
 use LibreNMS\Discovery\Yaml\YamlDiscoveryField;
+use LibreNMS\Discovery\Yaml\YamlSnmpData;
 use LibreNMS\Enum\SensorCategory;
 use LibreNMS\Enum\SensorType;
 use LibreNMS\Util\Number;
 use LibreNMS\Util\UserFuncHelper;
 
 /**
- * Yaml items always read from walked data: rows of the item oid, the value defaults to the oid.
+ * Yaml items read from walked table data (when table is set, value defaults to table) or batched scalar gets (when only value is set).
  * Limits from templates are scaled like the value, unless skip_limits_calc is set.
  */
 class SensorYamlDiscoveryDefinition extends YamlDiscoveryDefinition
@@ -52,14 +54,18 @@ class SensorYamlDiscoveryDefinition extends YamlDiscoveryDefinition
 
     private readonly SensorValueField $valueField;
 
+    /** @var list<int|float> */
+    private readonly array $skipLimitValues;
+
     /**
-     * @param  array{divisor?: int|string, multiplier?: int|string}  $options  options of the sensor class
+     * @param  array{divisor?: int|string, multiplier?: int|string, skip_limit_values?: int|float|list<int|float>}  $options  options of the sensor class
      */
     public function __construct(private readonly SensorType $type, array $options = [])
     {
         parent::__construct(Sensor::class);
 
         $this->valueField = new SensorValueField($type);
+        $this->skipLimitValues = Arr::wrap($options['skip_limit_values'] ?? []);
 
         $this->addField(new TemplateField('index', 'sensor_index'))
             ->addField(new YamlDiscoveryField('descr', 'sensor_descr', '', fn ($value): string => trim((string) $value)))
@@ -83,14 +89,13 @@ class SensorYamlDiscoveryDefinition extends YamlDiscoveryDefinition
     /**
      * Skip rules are checked against the converted value, values without a number are skipped.
      *
-     * @param  array<string, mixed>|string  $row
+     * @param  array<string, mixed>  $row
      * @param  array<string, mixed>  $yamlItem
      * @param  array<string, mixed>  $yaml
-     * @param  array<int|string, mixed>  $fetchedData
      */
-    protected function canSkipItem(array|string $row, int|string $index, array $yamlItem, array $yaml, array $fetchedData): bool
+    protected function canSkipItem(array $row, int|string $index, array $yamlItem, array $yaml, YamlSnmpData $fetchedData): bool
     {
-        [$value] = SensorValueField::parse(SensorValueField::raw($yamlItem, $row), $this->type, $yamlItem);
+        [$value] = SensorValueField::parse($fetchedData->valueFor($yamlItem, $index), $this->type, $yamlItem);
 
         return $value === null || YamlDiscovery::canSkipItem($value, $index, $yamlItem, $yaml['options'] ?? [], $fetchedData);
     }
@@ -103,13 +108,15 @@ class SensorYamlDiscoveryDefinition extends YamlDiscoveryDefinition
         $sensor->sensor_index ??= $index;
         $sensor->user_func = $this->valueField->userFunc ?? $sensor->user_func;
 
+        $skipLimitValues = array_merge($this->skipLimitValues, Arr::wrap($yaml['skip_limit_values'] ?? []));
+
         foreach (self::LIMITS as $key => $column) {
-            $sensor->$column = $this->limit($sensor, $sensor->$column, ! is_numeric($yaml[$key] ?? null), empty($yaml['skip_limits_calc']));
+            $sensor->{$column} = $this->limit($sensor, $sensor->{$column}, ! is_numeric($yaml[$key] ?? null), empty($yaml['skip_limits_calc']), $skipLimitValues);
         }
 
         $value = $sensor->sensor_current;
         if ($this->type === SensorType::State) {
-            $sensor->sensor_type = $yaml['state_name'] ?? $yaml['oid'];
+            $sensor->sensor_type = $yaml['state_name'] ?? $yaml['table'] ?? $yaml['oid'] ?? $yaml['value'];
             $sensor->withStates($yaml['states'] ?? []);
         } else {
             $sensor->sensor_type = $yaml['sensor_type'] ?? $sensor->sensor_type;
@@ -125,14 +132,22 @@ class SensorYamlDiscoveryDefinition extends YamlDiscoveryDefinition
 
     /**
      * Limits given as numbers are used as is, limits from data are converted like the value.
+     *
+     * @param  list<int|float>  $skipLimitValues
      */
-    private function limit(Sensor $sensor, mixed $limit, bool $fromData, bool $scale): int|float|string|null
+    private function limit(Sensor $sensor, mixed $limit, bool $fromData, bool $scale, array $skipLimitValues = []): int|float|string|null
     {
         if (! is_numeric($limit)) {
             return null;
         }
 
         if ($fromData) {
+            foreach ($skipLimitValues as $skipValue) {
+                if (is_numeric($skipValue) && (float) $limit === (float) $skipValue) {
+                    return null;
+                }
+            }
+
             if ($scale) {
                 $limit = $limit / $sensor->sensor_divisor * $sensor->sensor_multiplier;
             }

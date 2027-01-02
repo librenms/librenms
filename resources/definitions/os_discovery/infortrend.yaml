@@ -13,7 +13,7 @@ modules:
 
         # luDevStatus is a per-device-class BITMASK, not a plain 1-5 enum
         -
-          oid: IFT-SNMP-MIB::luDevTable
+          table: IFT-SNMP-MIB::luDevTable
           value: IFT-SNMP-MIB::luDevStatus
           num_oid: '.1.3.6.1.4.1.1714.1.1.9.1.13.{{ $index }}'
           descr: IFT-SNMP-MIB::luDevDescription
@@ -37,7 +37,7 @@ modules:
 
        
         -
-          oid: IFT-SNMP-MIB::luDevTable
+          table: IFT-SNMP-MIB::luDevTable
           value: IFT-SNMP-MIB::luDevStatus
           num_oid: '.1.3.6.1.4.1.1714.1.1.9.1.13.{{ $index }}'
           descr: IFT-SNMP-MIB::luDevDescription
@@ -60,7 +60,7 @@ modules:
               value: [33]
 
         -
-          oid: IFT-SNMP-MIB::luDevTable
+          table: IFT-SNMP-MIB::luDevTable
           value: IFT-SNMP-MIB::luDevStatus
           num_oid: '.1.3.6.1.4.1.1714.1.1.9.1.13.{{ $index }}'
           descr: 'Temperature Out-of-Range Flag {{ $index }}'
@@ -77,7 +77,7 @@ modules:
               value: 8
 
         -
-          oid: IFT-SNMP-MIB::luDevTable
+          table: IFT-SNMP-MIB::luDevTable
           value: IFT-SNMP-MIB::luDevStatus
           num_oid: '.1.3.6.1.4.1.1714.1.1.9.1.13.{{ $index }}'
           descr: IFT-SNMP-MIB::luDevDescription
@@ -108,7 +108,7 @@ modules:
               value: 9
 
         -
-          oid: IFT-SNMP-MIB::luDevTable
+          table: IFT-SNMP-MIB::luDevTable
           value: IFT-SNMP-MIB::luDevStatus
           num_oid: '.1.3.6.1.4.1.1714.1.1.9.1.13.{{ $index }}'
           descr: IFT-SNMP-MIB::luDevDescription
@@ -156,7 +156,7 @@ modules:
 
         # Logical Drive Status.
         -
-          oid: IFT-SNMP-MIB::ldTable
+          table: IFT-SNMP-MIB::ldTable
           value: IFT-SNMP-MIB::ldStatus
           num_oid: '.1.3.6.1.4.1.1714.1.1.2.1.6.{{ $index }}'
           descr: 'Logical Drive {{ IFT-SNMP-MIB::ldID }}'
@@ -198,7 +198,7 @@ modules:
 
         # Physical Hard Drive Status.
         -
-          oid: IFT-SNMP-MIB::hddTable
+          table: IFT-SNMP-MIB::hddTable
           value: IFT-SNMP-MIB::hddStatus
           num_oid: '.1.3.6.1.4.1.1714.1.1.6.1.11.{{ $index }}'
           descr: 'Drive Slot {{ IFT-SNMP-MIB::hddSlotNum }} {{ IFT-SNMP-MIB::hddModelStr }}'
@@ -229,7 +229,7 @@ modules:
 
         # Dual-controller
         -
-          oid: IFT-SNMP-MIB::redCtlrStatus
+          table: IFT-SNMP-MIB::redCtlrStatus
           value: IFT-SNMP-MIB::redCtlrStatus
           num_oid: '.1.3.6.1.4.1.1714.1.1.1.6.4.{{ $index }}'
           descr: 'Redundant Controller Status'
@@ -265,7 +265,7 @@ modules:
     temperature:
       data:
         -
-          oid: IFT-SNMP-MIB::luDevTable
+          table: IFT-SNMP-MIB::luDevTable
           value: IFT-SNMP-MIB::luDevValue
           num_oid: '.1.3.6.1.4.1.1714.1.1.9.1.9.{{ $index }}'
           descr: IFT-SNMP-MIB::luDevDescription
@@ -284,7 +284,7 @@ modules:
     voltage:
       data:
         -
-          oid: IFT-SNMP-MIB::luDevTable
+          table: IFT-SNMP-MIB::luDevTable
           value: IFT-SNMP-MIB::luDevValue
           num_oid: '.1.3.6.1.4.1.1714.1.1.9.1.9.{{ $index }}'
           descr: IFT-SNMP-MIB::luDevDescription
@@ -303,7 +303,7 @@ modules:
     current:
       data:
         -
-          oid: IFT-SNMP-MIB::luDevTable
+          table: IFT-SNMP-MIB::luDevTable
           value: IFT-SNMP-MIB::luDevValue
           num_oid: '.1.3.6.1.4.1.1714.1.1.9.1.9.{{ $index }}'
           descr: IFT-SNMP-MIB::luDevDescription
@@ -322,7 +322,7 @@ modules:
     fanspeed:
       data:
         -
-          oid: IFT-SNMP-MIB::luDevTable
+          table: IFT-SNMP-MIB::luDevTable
           value: IFT-SNMP-MIB::luDevValue
           num_oid: '.1.3.6.1.4.1.1714.1.1.9.1.9.{{ $index }}'
           descr: IFT-SNMP-MIB::luDevDescription
@@ -340,7 +340,7 @@ modules:
     percent:
       data:
         -
-          oid: IFT-SNMP-MIB::hddTable
+          table: IFT-SNMP-MIB::hddTable
           value: IFT-SNMP-MIB::hddWearLife
           num_oid: '.1.3.6.1.4.1.1714.1.1.6.1.50.{{ $index }}'
           descr: 'SSD {{ IFT-SNMP-MIB::hddSlotNum }} Wear Life'
@@ -358,7 +358,7 @@ modules:
       data:
 
         -
-          oid: IFT-SNMP-MIB::lvTable
+          table: IFT-SNMP-MIB::lvTable
           value: IFT-SNMP-MIB::lvSize
           num_oid: '.1.3.6.1.4.1.1714.1.1.3.1.3.{{ $index }}'
           descr: 'LUN {{ IFT-SNMP-MIB::lvID }} (TB)'
@@ -368,7 +368,7 @@ modules:
           group: LUN Capacity
 
         -
-          oid: IFT-SNMP-MIB::hddTable
+          table: IFT-SNMP-MIB::hddTable
           value: IFT-SNMP-MIB::hddSize
           num_oid: '.1.3.6.1.4.1.1714.1.1.6.1.7.{{ $index }}'
           descr: 'Drive Slot {{ IFT-SNMP-MIB::hddSlotNum }} {{ IFT-SNMP-MIB::hddModelStr }} (TB)'
@@ -383,42 +383,42 @@ modules:
               value: 0
 
         -
-          oid: IFT-SNMP-MIB::cacheTotal
+          table: IFT-SNMP-MIB::cacheTotal
           value: IFT-SNMP-MIB::cacheTotal
           num_oid: '.1.3.6.1.4.1.1714.1.1.1.2.3.{{ $index }}'
           descr: 'Cache Total Blocks'
           index: 'cacheTotal'
 
         -
-          oid: IFT-SNMP-MIB::cacheDirty
+          table: IFT-SNMP-MIB::cacheDirty
           value: IFT-SNMP-MIB::cacheDirty
           num_oid: '.1.3.6.1.4.1.1714.1.1.1.2.4.{{ $index }}'
           descr: 'Cache Dirty Blocks'
           index: 'cacheDirty'
 
         -
-          oid: IFT-SNMP-MIB::ldTable
+          table: IFT-SNMP-MIB::ldTable
           value: IFT-SNMP-MIB::ldTotalDrvCnt
           num_oid: '.1.3.6.1.4.1.1714.1.1.2.1.8.{{ $index }}'
           descr: 'LD {{ $index }} Total Drives'
           index: 'ldTotalDrvCnt.{{ $index }}'
 
         -
-          oid: IFT-SNMP-MIB::ldTable
+          table: IFT-SNMP-MIB::ldTable
           value: IFT-SNMP-MIB::ldOnlineDrvCnt
           num_oid: '.1.3.6.1.4.1.1714.1.1.2.1.9.{{ $index }}'
           descr: 'LD {{ $index }} Online Drives'
           index: 'ldOnlineDrvCnt.{{ $index }}'
 
         -
-          oid: IFT-SNMP-MIB::ldTable
+          table: IFT-SNMP-MIB::ldTable
           value: IFT-SNMP-MIB::ldSpareDrvCnt
           num_oid: '.1.3.6.1.4.1.1714.1.1.2.1.10.{{ $index }}'
           descr: 'LD {{ $index }} Spare Drives'
           index: 'ldSpareDrvCnt.{{ $index }}'
 
         -
-          oid: IFT-SNMP-MIB::ldTable
+          table: IFT-SNMP-MIB::ldTable
           value: IFT-SNMP-MIB::ldFailedDrvCnt
           num_oid: '.1.3.6.1.4.1.1714.1.1.2.1.11.{{ $index }}'
           descr: 'LD {{ $index }} Failed Drives'

@@ -32,12 +32,6 @@ if (isset($argv[1]) && is_numeric($argv[1])) {
 Debug::set(isset($options['d']));
 Datastore::init();
 
-$scheduler = LibrenmsConfig::get('schedule_type.billing');
-if (! isset($options['f']) && $scheduler != 'legacy' && $scheduler != 'cron') {
-    Log::debug('Billing is not enabled for cron scheduling. Add the -f command argument if you want to force this command to run.');
-    exit(0);
-}
-
 $poller_start = microtime(true);
 Log::info("Starting Bill Polling Session ... \n");
 
@@ -64,7 +58,7 @@ foreach ($query->get(['bill_id', 'bill_name']) as $bill) {
     foreach ($bill->ports as $port) {
         $device = DeviceCache::get($port->device_id);
 
-        if ($device->disabled || ! $device->status || ($poller_group && !in_array($device->poller_group,$poller_group))) {
+        if ($device->disabled || ! $device->status || ($poller_group && ! in_array($device->poller_group, $poller_group))) {
             continue;
         }
 
@@ -125,7 +119,7 @@ foreach ($query->get(['bill_id', 'bill_name']) as $bill) {
         $out_delta += $port_out_delta;
     }//end foreach
 
-    if (! empty($counterUpdates)) {
+    if ($counterUpdates !== []) {
         BillPortCounter::upsert(
             $counterUpdates,
             ['port_id', 'bill_id'],

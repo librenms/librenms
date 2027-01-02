@@ -28,7 +28,10 @@ namespace LibreNMS\OS;
 
 use App\Models\Device;
 use App\Models\EntPhysical;
+use App\Models\Sensor;
 use Illuminate\Support\Collection;
+use LibreNMS\Discovery\DiscoversSensors;
+use LibreNMS\Enum\SensorType;
 use SnmpQuery;
 
 class Schleifenbauer extends \LibreNMS\OS
@@ -52,6 +55,103 @@ class Schleifenbauer extends \LibreNMS\OS
         if (! empty($data[$oids['build']])) {
             $device->version = trim("$device->version ({$data[$oids['build']]})");
         }
+    }
+
+    /**
+     * The metered outlets of the first unit, the inputs are in the yaml.
+     * In PHP because the yaml would walk the outlets of all units, that can crash the discovery of a large databus ring.
+     *
+     * @return Collection<int, Sensor>
+     */
+    #[DiscoversSensors('metered-outlets', SensorType::Current, SensorType::Power, SensorType::PowerConsumed, SensorType::PowerFactor, SensorType::Voltage)]
+    protected function discoverMeteredOutletSensors(): Collection
+    {
+        $sensors = new Collection;
+        $unit = SnmpQuery::walk('SCHLEIFENBAUER-DATABUS-MIB::sdbMgmtCtrlDevUnitAddress')->throwIfConnectionError()->value();
+        if (! is_numeric($unit)) {
+            return $sensors;
+        }
+
+        // numeric, the MIB rejects the unit address 0 that some devices have
+        $voltages = SnmpQuery::numeric()->walk(".1.3.6.1.4.1.31034.12.1.1.2.7.2.1.7.$unit")->throwIfConnectionError()->pluck();
+        if ($voltages === []) {
+            return $sensors;
+        }
+
+        $currents = SnmpQuery::numeric()->walk(".1.3.6.1.4.1.31034.12.1.1.2.7.2.1.5.$unit")->throwIfConnectionError()->pluck();
+        $powers = SnmpQuery::numeric()->walk(".1.3.6.1.4.1.31034.12.1.1.2.7.2.1.10.$unit")->throwIfConnectionError()->pluck();
+        $energies = SnmpQuery::numeric()->walk(".1.3.6.1.4.1.31034.12.1.1.2.7.2.1.2.$unit")->throwIfConnectionError()->pluck();
+        $powerFactors = SnmpQuery::numeric()->walk(".1.3.6.1.4.1.31034.12.1.1.2.7.2.1.4.$unit")->throwIfConnectionError()->pluck();
+        $serial = SnmpQuery::numeric()->get(".1.3.6.1.4.1.31034.12.1.1.2.1.1.1.6.$unit")->throwIfConnectionError()->value();
+        $names = SnmpQuery::numeric()->walk(".1.3.6.1.4.1.31034.12.1.1.2.7.1.1.2.$unit")->pluck();
+        $maxAmps = SnmpQuery::numeric()->walk(".1.3.6.1.4.1.31034.12.1.1.2.7.2.1.8.$unit")->pluck();
+        $maximumLoad = SnmpQuery::numeric()->get(".1.3.6.1.4.1.31034.12.1.1.2.2.1.1.6.$unit")->value();
+
+        foreach ($voltages as $outlet => $voltage) {
+            $name = $names[$outlet] ?? '';
+            $entPhysicalIndex = $unit * 1000000 + 200000 + $outlet * 1000; // the outlet in discoverEntityPhysical()
+
+            $sensors->push(new Sensor([
+                'sensor_class' => 'voltage',
+                'sensor_oid' => ".1.3.6.1.4.1.31034.12.1.1.2.7.2.1.7.$unit.$outlet",
+                'sensor_index' => "$serial Outlet $outlet",
+                'sensor_type' => 'schleifenbauer',
+                'sensor_descr' => $name ?: "$serial Outlet $outlet Voltage",
+                'sensor_divisor' => 100,
+                'sensor_current' => $voltage / 100,
+                'entPhysicalIndex' => $entPhysicalIndex + 110,
+            ]));
+
+            $sensors->push(new Sensor([
+                'sensor_class' => 'current',
+                'sensor_oid' => ".1.3.6.1.4.1.31034.12.1.1.2.7.2.1.5.$unit.$outlet",
+                'sensor_index' => "$serial Outlet $outlet",
+                'sensor_type' => 'schleifenbauer',
+                'sensor_descr' => $name ?: "$serial Outlet $outlet RMS Current",
+                'sensor_divisor' => 100,
+                'sensor_limit_warn' => isset($maxAmps[$outlet]) ? $maxAmps[$outlet] / 100 : null,
+                'sensor_limit' => is_numeric($maximumLoad) ? $maximumLoad : null,
+                'sensor_current' => $currents[$outlet] / 100,
+                'entPhysicalIndex' => $entPhysicalIndex + 120,
+            ]));
+
+            $sensors->push(new Sensor([
+                'sensor_class' => 'power',
+                'sensor_oid' => ".1.3.6.1.4.1.31034.12.1.1.2.7.2.1.10.$unit.$outlet",
+                'sensor_index' => "$serial Outlet $outlet",
+                'sensor_type' => 'schleifenbauer',
+                'sensor_descr' => $name ?: "$serial Outlet $outlet Apparent Power",
+                'sensor_current' => $powers[$outlet],
+                'entPhysicalIndex' => $entPhysicalIndex + 130,
+            ]));
+
+            $sensors->push(new Sensor([
+                'sensor_class' => 'power_consumed',
+                'sensor_oid' => ".1.3.6.1.4.1.31034.12.1.1.2.7.2.1.2.$unit.$outlet",
+                'sensor_index' => "$serial Outlet $outlet",
+                'sensor_type' => 'schleifenbauer',
+                'sensor_descr' => $name ?: "$serial Outlet $outlet Lifetime kWh Total",
+                'sensor_limit_low' => 0,
+                'sensor_limit' => 16777215,
+                'sensor_current' => $energies[$outlet],
+                'entPhysicalIndex' => $entPhysicalIndex + 140,
+            ]));
+
+            $sensors->push(new Sensor([
+                'sensor_class' => 'power_factor',
+                'sensor_oid' => ".1.3.6.1.4.1.31034.12.1.1.2.7.2.1.4.$unit.$outlet",
+                'sensor_index' => "$serial Outlet $outlet",
+                'sensor_type' => 'schleifenbauer',
+                'sensor_descr' => $name ?: "$serial Outlet $outlet Power Factor",
+                'sensor_divisor' => 10000,
+                'sensor_limit_low' => 0,
+                'sensor_limit' => 1,
+                'sensor_current' => $powerFactors[$outlet] / 10000,
+                'entPhysicalIndex' => $entPhysicalIndex + 150,
+            ]));
+        }
+
+        return $sensors;
     }
 
     public function discoverEntityPhysical(): Collection

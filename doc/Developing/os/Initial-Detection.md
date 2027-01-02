@@ -222,6 +222,50 @@ modules:
         version_regex: '/V(?<version>.*)/'
 ```
 
+##### Shared discovery fragments
+
+Multiple OS discovery files can reuse common YAML definitions via top-level
+`include:` entries referencing fragments under
+`resources/definitions/os_discovery/shared/` (subdirectories are allowed, for
+example `cisco/hsrp` resolves to
+`resources/definitions/os_discovery/shared/cisco/hsrp.yaml`):
+
+```yaml
+include:
+    - power-ethernet-mib
+    - cisco/hsrp
+modules:
+    sensors:
+        temperature:
+            data:
+                -
+                    table: ACME-SYSTEM-MIB::acmeTempTable
+                    value: ACME-SYSTEM-MIB::acmeTempValue
+                    num_oid: '.1.3.6.1.4.1.99999.1.1.{{ $index }}'
+                    descr: '{{ ACME-SYSTEM-MIB::acmeTempDescr }}'
+```
+
+Rules for shared fragments:
+
+- Only fragments in `resources/definitions/os_discovery/shared/` can be
+  included—other OS definitions cannot be included directly.
+- Includes are flat: fragments cannot contain `include:` entries.
+- Fragments are merged in listed order, followed by the OS file itself:
+  - `modules.os` keys merge key-by-key, with later fragments and the OS file
+    taking precedence.
+  - `data` lists (`sensors`, `processors`, `mempools`, `storage`, and
+    `sensors.additional_oids`) are concatenated (included first, OS-local
+    appended) with exact duplicates removed, and `additional_oids.oids` lists
+    are merged and deduplicated.
+  - Per-section sensor `options` apply only to items in the file where they are
+    defined and do not carry over to other files.
+  - Merging is additive only (no item-level patching or deletion). If an OS
+    only needs part of a fragment, split the fragment finer or keep that
+    section in the OS file.
+- An OS discovery file may omit `modules:` when `include:` provides all of its
+  YAML discovery. Set `mib_dir` in `resources/definitions/os_detection/<os>.yaml`
+  if any included fragment relies on vendor MIBs outside `mibs/`.
+
 ##### PHP based OS discovery
 
 ```php

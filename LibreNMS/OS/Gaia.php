@@ -2,15 +2,20 @@
 
 namespace LibreNMS\OS;
 
+use App\Data\TimeSeries\MetricCollector;
 use App\Facades\PortCache;
 use App\Models\Ipv4Address;
+use App\Models\VpnTunnel;
 use Illuminate\Support\Collection;
+use LibreNMS\Enum\VpnTunnelStatus;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
+use LibreNMS\Interfaces\Discovery\VpnTunnelDiscovery;
 use LibreNMS\Interfaces\Polling\OSPolling;
+use LibreNMS\Interfaces\Polling\VpnTunnelPolling;
 use LibreNMS\RRD\RrdDefinition;
 use SnmpQuery;
 
-class Gaia extends \LibreNMS\OS implements OSPolling
+class Gaia extends \LibreNMS\OS implements OSPolling, VpnTunnelDiscovery, VpnTunnelPolling
 {
     public function pollOS(DataStorageInterface $datastore): void
     {
@@ -106,5 +111,48 @@ class Gaia extends \LibreNMS\OS implements OSPolling
 
         return $ips->reject(fn (Ipv4Address $ip): bool => $ip->context_name === '' && $clusterIps->contains('port_id', $ip->port_id))
             ->merge($clusterIps);
+    }
+
+    /**
+     * @return Collection<int, VpnTunnel>
+     */
+    public function discoverVpnTunnels(): Collection
+    {
+        $tunnels = SnmpQuery::hideMib()->numericIndex()->walk([
+            'CHECKPOINT-MIB::tunnelPeerIpAddr',
+            'CHECKPOINT-MIB::tunnelPeerObjName',
+            'CHECKPOINT-MIB::tunnelState',
+            'CHECKPOINT-MIB::tunnelSourceIpAddr',
+        ])->throwIfConnectionError()->valuesByIndex();
+
+        return collect($tunnels)->map(fn (array $tunnel, string $index): VpnTunnel => new VpnTunnel([
+            'tunnel_index' => $index,
+            'tunnel_name' => $tunnel['tunnelPeerObjName'] ?? null,
+            'tunnel_status' => $this->vpnTunnelStatus($tunnel['tunnelState'] ?? null),
+            'local_addr' => $tunnel['tunnelSourceIpAddr'] ?? null,
+            'peer_addr' => $tunnel['tunnelPeerIpAddr'] ?? null,
+        ]))->values();
+    }
+
+    /**
+     * @param  Collection<string, VpnTunnel>  $tunnels
+     * @param  MetricCollector<VpnTunnel>  $metrics
+     * @return Collection<string, VpnTunnelStatus>
+     */
+    public function pollVpnTunnels(Collection $tunnels, MetricCollector $metrics): Collection
+    {
+        return collect(SnmpQuery::hideMib()->numericIndex()->walk('CHECKPOINT-MIB::tunnelState')->throwIfConnectionError()->pluck('tunnelState'))
+            ->map($this->vpnTunnelStatus(...));
+    }
+
+    private function vpnTunnelStatus(?string $state): VpnTunnelStatus
+    {
+        return match ($state) {
+            '3' => VpnTunnelStatus::Active,
+            '4', '131' => VpnTunnelStatus::Down, // destroy, down
+            '129' => VpnTunnelStatus::Idle,
+            '130', '132' => VpnTunnelStatus::Negotiating, // phase1, init
+            default => VpnTunnelStatus::Unknown,
+        };
     }
 }

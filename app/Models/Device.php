@@ -521,7 +521,7 @@ class Device extends BaseModel
         // set coordinates
         if ($this->location && ! $this->location->fixed_coordinates) {
             $this->location->fill($coord);
-            if ($doLookup && empty($coord)) { // only if requested and coordinates not passed explicitly
+            if ($doLookup && $coord === []) { // only if requested and coordinates not passed explicitly
                 $this->location->lookupCoordinates($this->hostname);
             }
         }
@@ -1018,14 +1018,6 @@ class Device extends BaseModel
     }
 
     /**
-     * @return HasMany<IpsecTunnel, $this>
-     */
-    public function ipsecTunnels(): HasMany
-    {
-        return $this->hasMany(IpsecTunnel::class, 'device_id');
-    }
-
-    /**
      * @return HasManyThrough<Ipv4Address, Port, $this>
      */
     public function ipv4(): HasManyThrough
@@ -1079,6 +1071,14 @@ class Device extends BaseModel
     public function allLinks(): Collection
     {
         return $this->links->merge($this->remoteLinks);
+    }
+
+    /**
+     * @return HasMany<Loadbalancer, $this>
+     */
+    public function loadbalancers(): HasMany
+    {
+        return $this->hasMany(Loadbalancer::class, 'device_id');
     }
 
     /**
@@ -1137,14 +1137,6 @@ class Device extends BaseModel
     public function nd(): HasMany
     {
         return $this->hasMany(Ipv6Nd::class, 'device_id');
-    }
-
-    /**
-     * @return HasMany<NetscalerVserver, $this>
-     */
-    public function netscalerVservers(): HasMany
-    {
-        return $this->hasMany(NetscalerVserver::class, 'device_id');
     }
 
     /**
@@ -1499,14 +1491,6 @@ class Device extends BaseModel
     }
 
     /**
-     * @return HasMany<LoadbalancerRserver, $this>
-     */
-    public function rServers(): HasMany
-    {
-        return $this->hasMany(LoadbalancerRserver::class, 'device_id');
-    }
-
-    /**
      * @return HasMany<Qos, $this>
      */
     public function qos(): HasMany
@@ -1580,6 +1564,14 @@ class Device extends BaseModel
     }
 
     /**
+     * @return HasMany<VpnTunnel, $this>
+     */
+    public function vpnTunnels(): HasMany
+    {
+        return $this->hasMany(VpnTunnel::class, 'device_id');
+    }
+
+    /**
      * @return HasMany<Vrf, $this>
      */
     public function vrfs(): HasMany
@@ -1595,14 +1587,6 @@ class Device extends BaseModel
     protected function childRouteBindingRelationshipName($childType): string
     {
         return $childType === 'vrf' ? 'vrfs' : parent::childRouteBindingRelationshipName($childType);
-    }
-
-    /**
-     * @return HasMany<LoadbalancerVserver, $this>
-     */
-    public function vServers(): HasMany
-    {
-        return $this->hasMany(LoadbalancerVserver::class, 'device_id');
     }
 
     /**

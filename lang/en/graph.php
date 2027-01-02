@@ -285,6 +285,15 @@ return [
         'device_avg' => 'Device Avg',
         'poller_module' => 'Poller Time :: :module',
     ],
+    'loadbalancer' => [
+        'subtitle' => ' :: :type :: :name',
+        'connections' => 'Connections',
+        'current_connections' => 'Current Connections',
+        'current_conns' => 'Current Conns',
+        'requests' => 'Requests',
+        'resolved' => 'Resolved',
+        'dropped' => 'Dropped',
+    ],
     'mempool' => [
         'subtitle' => ' :: Memory Pool :: :descr',
     ],
@@ -328,5 +337,8 @@ return [
         'used_memory' => 'Used Memory',
         'total_memory' => 'Total Memory',
         'ops' => 'Ops/sec',
+    ],
+    'vpntunnel' => [
+        'subtitle' => ' :: VPN Tunnel :: :name',
     ],
 ];

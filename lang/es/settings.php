@@ -13,9 +13,7 @@ return [
         'authorization' => 'Autorización',
         'external' => 'Externo',
         'global' => 'Global',
-        'os' => 'SO',
         'discovery' => 'Descubrimiento',
-        'graphing' => 'Gráficas',
         'poller' => 'Poller',
         'system' => 'Sistema',
         'webui' => 'Interfaz Web',
@@ -115,9 +113,6 @@ return [
             ],
         ],
         'external' => [
-            'binaries' => [
-                'name' => 'Ubicaciones de Binarios',
-            ],
             'location' => [
                 'name' => 'Configuración de Ubicación',
             ],
@@ -256,9 +251,6 @@ return [
             'menu' => [
                 'name' => 'Configuración de Menú',
             ],
-            'scheduled-maintenance' => [
-                'name' => 'Mantenimiento Programado',
-            ],
             'alert-map' => [
                 'name' => 'Configuración de Mapa de Alertas',
             ],
@@ -370,12 +362,6 @@ return [
             'syscontact' => [
                 'description' => 'Issue alerts to sysContact (deprecated)',
                 'help' => 'Deprecated, use the mail alert transport instead.',
-            ],
-            'transports' => [
-                'mail' => [
-                    'description' => 'Avisos por correo electrónico',
-                    'help' => 'Transporte de alertas por correo',
-                ],
             ],
             'tolerance_window' => [
                 'description' => 'Ventana de tolerancia para cron',
@@ -588,10 +574,6 @@ return [
             'description' => 'Bind username',
             'help' => 'Used to query the LDAP server when no user is logged in (alerts, API, etc)',
         ],
-        'auth_ad_binddn' => [
-            'description' => 'Bind DN (overrides bind username)',
-            'help' => 'Full DN of bind user',
-        ],
         'auth_ad_bindpassword' => [
             'description' => 'Bind password',
             'help' => 'Password for bind user',
@@ -722,23 +704,9 @@ return [
                 'sso' => 'Single Sign On',
             ],
         ],
-        'auth_remember' => [
-            'description' => 'Remember me duration',
-            'help' => 'Number of days to keep a user logged in when checking the remember me checkbox at log in.',
-        ],
         'authlog_purge' => [
             'description' => 'Auth log entries older than',
             'help' => 'Cleanup done by daily.sh',
-        ],
-        'availability' => [
-            'threshold_ok' => [
-                'description' => 'Availability Ok Threshold',
-                'help' => 'Threshold for green color',
-            ],
-            'threshold_warning' => [
-                'description' => 'Availability Warning Threshold',
-                'help' => 'Threshold for orange color',
-            ],
         ],
         'bad_entity_sensor_regex' => [
             'description' => 'Bad Entity Sensor Regex',
@@ -902,9 +870,6 @@ return [
             'cisco-pw' => [
                 'description' => 'Cisco PW',
             ],
-            'cisco-vrf-lite' => [
-                'description' => 'Cisco VRF Lite',
-            ],
             'discovery-arp' => [
                 'description' => 'Discovery ARP',
             ],
@@ -1022,9 +987,6 @@ return [
             'description' => 'Memcached port',
             'help' => 'The port for the memcached server. Default is 11211',
         ],
-        'enable_ports_etherlike' => [
-            'description' => 'Enable etherlike graphs for ports',
-        ],
         'email_auto_tls' => [
             'description' => 'Auto TLS support',
             'help' => 'Tries to use TLS before falling back to un-encrypted',
@@ -1057,9 +1019,6 @@ return [
         'email_html' => [
             'description' => 'Use HTML emails',
             'help' => 'Send HTML emails',
-        ],
-        'email_sendmail_path' => [
-            'description' => 'Path to sendmail binary',
         ],
         'email_smtp_auth' => [
             'description' => 'SMTP authentication',
@@ -1097,10 +1056,6 @@ return [
             'description' => 'Enable Clear Discovery',
             'help' => 'Enables the ability to clear discovery date and time for a device. This will force a rediscovery of the device.',
         ],
-        'enable_footer' => [
-            'description' => 'Enable Footer',
-            'help' => 'Enables the footer on all pages.',
-        ],
         'enable_inventory' => [
             'description' => 'Enable Inventory',
             'help' => 'Enables the inventory page, which shows the hardware inventory of devices.',
@@ -1136,24 +1091,6 @@ return [
         'front_page_down_box_limit' => [
             'description' => 'Down Devices Limit',
             'help' => 'Number of devices to show in the down box on the front page',
-        ],
-        'front_page_settings' => [
-            'top' => [
-                'devices' => [
-                    'description' => 'Top Devices',
-                    'help' => 'Number of top devices to show on the front page',
-                ],
-                'ports' => [
-                    'description' => 'Top Ports',
-                    'help' => 'Number of top ports to show on the front page',
-                ],
-            ],
-        ],
-        'fping' => [
-            'description' => 'Path to fping',
-        ],
-        'fping6' => [
-            'description' => 'Path to fping6',
         ],
         'fping_options' => [
             'count' => [
@@ -1313,18 +1250,6 @@ return [
         'ignore_mount' => [
             'description' => 'Mountpoints to be ignored',
             'help' => "Don't monitor Disc Usage of this Mountpoints",
-        ],
-        'ignore_mount_network' => [
-            'description' => 'Ignore Network Mountpoints',
-            'help' => "Don't monitor Disc Usage of Network Mountpoints",
-        ],
-        'ignore_mount_optical' => [
-            'description' => 'Ignore Optical Drives',
-            'help' => "Don't monitor Disc Usage of optical Drives",
-        ],
-        'ignore_mount_removable' => [
-            'description' => 'Ignore Removable Drives',
-            'help' => "Don't monitor Disc Usage of removable Devices",
         ],
         'ignore_mount_regexp' => [
             'description' => 'Mountpoints matching Regex to be ignored',
@@ -1591,9 +1516,6 @@ return [
             'description' => 'Enable L2TP Ports menu',
             'help' => 'Enable L2TP ports menu in the web interface',
         ],
-        'ipmitool' => [
-            'description' => 'Path to ipmtool',
-        ],
         'ipmi' => [
             'type' => [
                 'description' => 'IPMI Type',
@@ -1636,9 +1558,6 @@ return [
         ],
         'mono_font' => [
             'description' => 'Monospaced Font',
-        ],
-        'mtr' => [
-            'description' => 'Path to mtr',
         ],
         'mtu_options' => [
             'bytes' => [
@@ -1748,12 +1667,6 @@ return [
             'enabled' => [
                 'description' => 'Enable Oxidized support',
             ],
-            'features' => [
-                'versioning' => [
-                    'description' => 'Enable config versioning access',
-                    'help' => 'Enable Oxidized config versioning (requires git backend)',
-                ],
-            ],
             'group_support' => [
                 'description' => 'Enable the return of groups to Oxidized',
             ],
@@ -1808,43 +1721,12 @@ return [
                 ],
             ],
         ],
-        'bad_if' => [
-            'description' => 'Bad Interface ifDescr',
-            'help' => 'Network interface IF-MIB:!:ifDescr which should be ignored',
-        ],
-        'bad_if_regexp' => [
-            'description' => 'Bad Interface ifDescr Regex',
-            'help' => 'Network interface IF-MIB:!:ifDescr which should be ignored using regular expressions',
-        ],
-        'bad_ifalias_regexp' => [
-            'description' => 'Bad Interface ifAlias Regex',
-            'help' => 'Network interface IF-MIB:!:ifAlias which should be ignored using regular expressions',
-        ],
-        'bad_ifname_regexp' => [
-            'description' => 'Bad Interface ifName Regex',
-            'help' => 'Network interface IF-MIB:!:ifName which should be ignored using regular expressions',
-        ],
-        'bad_ifoperstatus' => [
-            'description' => 'Bad Interface ifOperStatus Status',
-            'help' => 'Network interface IF-MIB:!:ifOperStatus which should be ignored',
-        ],
-        'bad_iftype' => [
-            'description' => 'Bad Interface ifType',
-            'help' => 'Network interface IF-MIB:!:ifType which should be ignored',
-        ],
-        'ping_rrd_step' => [
-            'description' => 'Ping Frequency',
-            'help' => 'How often to check. Sets the default value for all nodes. Warning! If you change this you must make additional changes.  Check the Fast Ping docs.',
-        ],
         'poller_modules' => [
             'unix-agent' => [
                 'description' => 'Unix Agent',
             ],
             'os' => [
                 'description' => 'OS',
-            ],
-            'ipmi' => [
-                'description' => 'IPMI',
             ],
             'qos' => [
                 'description' => 'QoS',
@@ -1915,14 +1797,8 @@ return [
             'mac-accounting' => [
                 'description' => 'Cisco MAC Accounting',
             ],
-            'cipsec-tunnels' => [
-                'description' => 'Cipsec Tunnels',
-            ],
-            'cisco-ace-loadbalancer' => [
-                'description' => 'Cisco ACE Loadbalancer',
-            ],
-            'cisco-ace-serverfarms' => [
-                'description' => 'Cisco ACE Serverfarms',
+            'vpn-tunnels' => [
+                'description' => 'VPN Tunnels',
             ],
             'cisco-otv' => [
                 'description' => 'Cisco OTV',
@@ -1935,9 +1811,6 @@ return [
             ],
             'nac' => [
                 'description' => 'NAC',
-            ],
-            'netscaler-vsvr' => [
-                'description' => 'Netscaler VSVR',
             ],
             'aruba-controller' => [
                 'description' => 'Aruba Controller',
@@ -1980,12 +1853,6 @@ return [
             ],
             'port-security' => [
                 'description' => 'Port Security',
-            ],
-        ],
-        'polling' => [
-            'selected_ports' => [
-                'description' => 'Selected Port Polling',
-                'help' => 'Enable selected port polling to only poll ports that are up and enabled',
             ],
         ],
         'ports_fdb_purge' => [
@@ -2043,10 +1910,6 @@ return [
         'routes_max_number' => [
             'description' => 'Max number of routes allowed for discovery',
             'help' => 'No route will be discovered if the size of the routing table is bigger than this number',
-        ],
-        'default_port_group' => [
-            'description' => 'Default Port Group',
-            'help' => 'New discovered Ports will be assigned to this port Group.',
         ],
         'nets' => [
             'description' => 'Autodiscovery Networks',
@@ -2117,14 +1980,6 @@ return [
                 'description' => 'Send Usage Reports',
                 'help' => 'Reports usage and versions to LibreNMS. To delete anonymous stats, visit the about page. You can view stats at https://stats.librenms.org',
             ],
-            'dump_errors' => [
-                'description' => 'Dump debug errors (Will break your install)',
-                'help' => 'Dump out errors that are normally hidden so you as a developer can find and fix the possible issues.',
-            ],
-        ],
-        'rewrite_if' => [
-            'description' => 'Rewrite ifDescr',
-            'help' => 'Rewrite ifDescr to remove the interface type and number, e.g. GigabitEthernet0/1 becomes GigabitEthernet',
         ],
         'route_purge' => [
             'description' => 'Route entries older than',
@@ -2153,13 +2008,6 @@ return [
         'rrdcached' => [
             'description' => 'Enable rrdcached (socket)',
             'help' => 'Enables rrdcached by setting the location of the rrdcached socket. Can be unix or network socket (unix:/run/rrdcached.sock or localhost:42217)',
-        ],
-        'rrdtool' => [
-            'description' => 'Path to rrdtool',
-        ],
-        'rrdtool_tune' => [
-            'description' => 'Tune all rrd port files to use max values',
-            'help' => 'Auto tune maximum value for rrd port files',
         ],
         'rrdtool_version' => [
             'description' => 'Sets the version of rrdtool on your server',
@@ -2288,10 +2136,6 @@ return [
             'description' => 'Watchdog Enabled',
             'help' => 'Watchdog monitors the log file and restarts the service if it has not been updated. Sets the default value for all nodes.',
         ],
-        'service_watchdog_log' => [
-            'description' => 'Log File to Watch',
-            'help' => 'Default is the LibreNMS log file. Sets the default value for all nodes.',
-        ],
         'service_health_file' => [
             'description' => 'Service Health File',
             'help' => 'Path to health file to ensure the dispatcher service is running',
@@ -2327,14 +2171,6 @@ return [
                 'description' => 'Transport (priority)',
                 'help' => 'Select enabled transports and order them as you want them to be tried.',
             ],
-            'version' => [
-                'description' => 'Version (priority)',
-                'help' => 'Select enabled versions and order them as you want them to be tried.',
-            ],
-            'community' => [
-                'description' => 'Communities (priority)',
-                'help' => 'Enter community strings for v1 and v2c and order them as you want them to be tried',
-            ],
             'max_oid' => [
                 'description' => 'Max OIDs',
                 'help' => 'Maximum OIDs per query.  Can be overriden at OS and device levels.',
@@ -2365,37 +2201,6 @@ return [
                 'description' => 'Retries',
                 'help' => 'how many times to retry the query',
             ],
-            'v3' => [
-                'description' => 'SNMP v3 Authentication (priority)',
-                'help' => 'Set up v3 authentication variables and order them as you want them to be tried',
-                'auth' => 'Auth',
-                'crypto' => 'Crypto',
-                'fields' => [
-                    'authalgo' => 'Algorithm',
-                    'authlevel' => 'Level',
-                    'authname' => 'Username',
-                    'authpass' => 'Password',
-                    'cryptoalgo' => 'Algorithm',
-                    'cryptopass' => 'Password',
-                ],
-                'level' => [
-                    'noAuthNoPriv' => 'No Authentication, No Privacy',
-                    'authNoPriv' => 'Authentication, No Privacy',
-                    'authPriv' => 'Authentication and Privacy',
-                ],
-            ],
-        ],
-        'snmpbulkwalk' => [
-            'description' => 'Path to snmpbulkwalk',
-        ],
-        'snmpget' => [
-            'description' => 'Path to snmpget',
-        ],
-        'snmpgetnext' => [
-            'description' => 'Path to snmpgetnext',
-        ],
-        'snmptranslate' => [
-            'description' => 'Path to snmptranslate',
         ],
         'snmptraps' => [
             'eventlog' => [
@@ -2406,9 +2211,6 @@ return [
                 'description' => 'Enable detailed logs',
                 'help' => 'Add all OIDs received with the trap in the eventlog',
             ],
-        ],
-        'snmpwalk' => [
-            'description' => 'Path to snmpwalk',
         ],
         'ssl_certificates' => [
             'auto_discover' => [
@@ -2505,9 +2307,6 @@ return [
             'description' => 'Title Image',
             'help' => 'Overrides the default Title Image. SVG from the same server will be include and can use currentColor to match the current theme dynamically.',
         ],
-        'traceroute' => [
-            'description' => 'Path to traceroute',
-        ],
         'twofactor' => [
             'description' => 'Two-Factor',
             'help' => 'Allow users to activate and use Timebased (TOTP) or Counterbased (HOTP) One-Time Passwords (OTP)',
@@ -2542,18 +2341,11 @@ return [
             'description' => 'Show Device as warning if Uptime below (seconds)',
             'help' => 'Shows Device as warning if Uptime is below this value. Custom maps status will reflect this setting. 0 disables warning. Default 24h',
         ],
-        'virsh' => [
-            'description' => 'Path to virsh',
-        ],
         'web_mouseover' => [
             'description' => 'Enable mouseover',
             'help' => 'Enables the mouseover graphs in the web interface',
         ],
         'webui' => [
-            'scheduled_maintenance_default_behavior' => [
-                'description' => 'Default Behaviour',
-                'help' => 'When managing scheduled maintenances, this will be the default option for the Behavior option.',
-            ],
             'alert_map_compact' => [
                 'description' => 'Alert map compact view',
                 'help' => 'Alert map view with small indicators',
@@ -2601,10 +2393,6 @@ return [
             'global_search_result_limit' => [
                 'description' => 'Set the max search result limit',
                 'help' => 'Global search results limit',
-            ],
-            'graph_stacked' => [
-                'description' => 'Use stacked graphs',
-                'help' => 'Display stacked graphs instead of inverted graphs',
             ],
             'graph_type' => [
                 'description' => 'Set the graph type',

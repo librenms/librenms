@@ -15,7 +15,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: TELTONIKA-RUTX-MIB::mTemperature
+                    table: TELTONIKA-RUTX-MIB::mTemperature
                     num_oid: ".1.3.6.1.4.1.48690.2.2.1.17.{{ $index }}"
                     descr: Modem Module Temp
                     group: Modem
@@ -26,7 +26,7 @@ modules:
         state:
             data:
                 -
-                    oid: TELTONIKA-RUTX-MIB::ioInput
+                    table: TELTONIKA-RUTX-MIB::ioInput
                     num_oid: ".1.3.6.1.4.1.48690.6.2.1.7.{{ $index }}"
                     descr:  I/O {{ $index }} Type
                     group: Inputs/Outputs
@@ -35,7 +35,7 @@ modules:
                         - { descr: Digital Output, value: 0, generic: 0 }
                         - { descr: Digital Input, value: 1, generic: 0 }
                 -
-                    oid: TELTONIKA-RUTX-MIB::ioState
+                    table: TELTONIKA-RUTX-MIB::ioState
                     num_oid: ".1.3.6.1.4.1.48690.6.2.1.6.{{ $index }}"
                     descr:  I/O {{ $index }} State ({{ TELTONIKA-RUTX-MIB::ioSystemName }})
                     group: Inputs/Outputs
@@ -44,7 +44,7 @@ modules:
                         - { descr: Low, value: 0, generic: 0 }
                         - { descr: High, value: 1, generic: 2 }
                 -
-                    oid: TELTONIKA-RUTX-MIB::mSimState
+                    table: TELTONIKA-RUTX-MIB::mSimState
                     num_oid: ".1.3.6.1.4.1.48690.2.2.1.9.{{ $index }}"
                     descr: SIM State
                     group: Mobile
@@ -54,7 +54,7 @@ modules:
                         - { descr: not inserted, value: 1, generic: 2 }
                         - { descr: unknown, value: 2, generic: 3 }
                 -
-                    oid: TELTONIKA-RUTX-MIB::mPinState
+                    table: TELTONIKA-RUTX-MIB::mPinState
                     num_oid: ".1.3.6.1.4.1.48690.2.2.1.10.{{ $index }}"
                     descr: SIM PIN State
                     group: Mobile
@@ -76,7 +76,7 @@ modules:
                         - { descr: SIM busy, value: 13, generic: 1 }
                         - { descr: PUK, value: 14, generic: 1 }
                 -
-                    oid: TELTONIKA-RUTX-MIB::mNetState
+                    table: TELTONIKA-RUTX-MIB::mNetState
                     num_oid: ".1.3.6.1.4.1.48690.2.2.1.11.{{ $index }}"
                     descr: Mobile Net State
                     group: Mobile
@@ -93,7 +93,7 @@ modules:
                         - { descr: Not supported, value: 8, generic: 2 }
                         - { descr: 'Registered, emergency services only', value: 9, generic: 2 }
                 -
-                    oid:  TELTONIKA-RUTX-MIB::mConnectionState
+                    table:  TELTONIKA-RUTX-MIB::mConnectionState
                     num_oid: ".1.3.6.1.4.1.48690.2.2.1.15.{{ $index }}"
                     descr: "Connection State ({{ TELTONIKA-RUTX-MIB::mOperator }})"
                     group: Mobile
@@ -104,7 +104,7 @@ modules:
                         - { descr: Not connected, value: 1, generic: 2 }
                         - { descr: Disconnected, value: 2, generic: 2 }
                 -
-                    oid: TELTONIKA-RUTX-MIB::mConnectionType
+                    table: TELTONIKA-RUTX-MIB::mConnectionType
                     num_oid: ".1.3.6.1.4.1.48690.2.2.1.16.{{ $index }}"
                     descr: "Connection Type"
                     group: Mobile
@@ -152,61 +152,61 @@ modules:
         count:
             data:
                 -
-                    oid: TELTONIKA-RUTX-MIB::mReceivedToday
+                    table: TELTONIKA-RUTX-MIB::mReceivedToday
                     num_oid: ".1.3.6.1.4.1.48690.2.2.1.26.{{ $index }}"
                     descr: "Mobile bytes received today"
                     group: Mobile
                     index: "mReceivedToday.{{ $index }}"
                 -
-                    oid: TELTONIKA-RUTX-MIB::mSentToday
+                    table: TELTONIKA-RUTX-MIB::mSentToday
                     num_oid: ".1.3.6.1.4.1.48690.2.2.1.25.{{ $index }}"
                     descr: "Mobile bytes sent today"
                     group: Mobile
                     index: "mSentToday.{{ $index }}"
                 -
-                    oid: TELTONIKA-RUTX-MIB::mReceived
+                    table: TELTONIKA-RUTX-MIB::mReceived
                     num_oid: ".1.3.6.1.4.1.48690.2.2.1.23.{{ $index }}"
                     descr: "Mobile total bytes received"
                     group: Mobile
                     index: "mReceived.{{ $index }}"
                 -
-                    oid: TELTONIKA-RUTX-MIB::mSent
+                    table: TELTONIKA-RUTX-MIB::mSent
                     num_oid: ".1.3.6.1.4.1.48690.2.2.1.22.{{ $index }}"
                     descr: "Mobile total bytes sent"
                     group: Mobile
                     index: "mSent.{{ $index }}"
                 -
-                    oid: TELTONIKA-RUTX-MIB::numSatellites
+                    table: TELTONIKA-RUTX-MIB::numSatellites
                     num_oid: ".1.3.6.1.4.1.48690.3.5.{{ $index }}"
                     descr: "Number of GPS Satellites"
                     group: GPS
                     index: "numSatellites.{{ $index }}"
                 -
-                    oid: TELTONIKA-RUTX-MIB::latitude
+                    table: TELTONIKA-RUTX-MIB::latitude
                     num_oid: ".1.3.6.1.4.1.48690.3.1.{{ $index }}"
                     descr: "GPS Latitude"
                     group: GPS
                     index: "latitude.{{ $index }}"
                 -
-                    oid: TELTONIKA-RUTX-MIB::longtitude
+                    table: TELTONIKA-RUTX-MIB::longtitude
                     num_oid: ".1.3.6.1.4.1.48690.3.2.{{ $index }}"
                     descr: "GPS Longitude"
                     group: GPS
                     index: "longtitude.{{ $index }}"
                 -
-                    oid: TELTONIKA-RUTX-MIB::mCellID
+                    table: TELTONIKA-RUTX-MIB::mCellID
                     num_oid: ".1.3.6.1.4.1.48690.2.2.1.18.{{ $index }}"
                     descr: "Cell ID"
                     group: Mobile
                     index: "mCellID.{{ $index }}"
                 -
-                    oid: TELTONIKA-RUTX-MIB::mImei
+                    table: TELTONIKA-RUTX-MIB::mImei
                     num_oid: ".1.3.6.1.4.1.48690.2.2.1.3.{{ $index }}"
                     descr: "IMEI"
                     group: Mobile
                     index: "mImei.{{ $index }}"
                 -
-                    oid: TELTONIKA-RUTX-MIB::mIMSI
+                    table: TELTONIKA-RUTX-MIB::mIMSI
                     num_oid: ".1.3.6.1.4.1.48690.2.2.1.8.{{ $index }}"
                     descr: "IMSI"
                     group: Mobile
@@ -214,7 +214,7 @@ modules:
         signal:
             data:
                 -
-                    oid: TELTONIKA-RUTX-MIB::mSignal
+                    table: TELTONIKA-RUTX-MIB::mSignal
                     num_oid: ".1.3.6.1.4.1.48690.2.2.1.12.{{ $index }}"
                     entPhysicalIndex: "{{ $index }}"
                     descr: "Signal Level - RSSI"
@@ -224,7 +224,7 @@ modules:
                     low_limit: -85
                     high_limit: 0
                 -
-                    oid: TELTONIKA-RUTX-MIB::mRSRP
+                    table: TELTONIKA-RUTX-MIB::mRSRP
                     num_oid: ".1.3.6.1.4.1.48690.2.2.1.20.{{ $index }}"
                     entPhysicalIndex: "{{ $index }}"
                     descr: "Signal Level - RSRP"
@@ -234,7 +234,7 @@ modules:
                     low_limit: -100
                     high_limit: 0
                 -
-                    oid: TELTONIKA-RUTX-MIB::mRSRQ
+                    table: TELTONIKA-RUTX-MIB::mRSRQ
                     num_oid: ".1.3.6.1.4.1.48690.2.2.1.21.{{ $index }}"
                     entPhysicalIndex: "{{ $index }}"
                     descr: "Signal Level - RSRQ"
@@ -246,7 +246,7 @@ modules:
         snr:
             data:
                 -
-                    oid: TELTONIKA-RUTX-MIB::mSINR
+                    table: TELTONIKA-RUTX-MIB::mSINR
                     num_oid: ".1.3.6.1.4.1.48690.2.2.1.19.{{ $index }}"
                     entPhysicalIndex: "{{ $index }}"
                     descr: "Signal Level - SINR"
@@ -258,7 +258,7 @@ modules:
         runtime:
             data:
                 -
-                    oid: TELTONIKA-RUTX-MIB::connectionUptime
+                    table: TELTONIKA-RUTX-MIB::connectionUptime
                     num_oid: ".1.3.6.1.4.1.48690.2.3.{{ $index }}"
                     descr: "Connection Uptime "
                     group: Mobile

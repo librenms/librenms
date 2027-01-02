@@ -26,18 +26,29 @@
 
 namespace LibreNMS\OS;
 
+use App\Data\TimeSeries\MetricCollector;
 use App\Models\Device;
 use App\Models\Location;
+use App\Models\Sensor;
+use App\Models\VpnTunnel;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use LibreNMS\Device\WirelessSensor;
+use LibreNMS\Discovery\DiscoversSensors;
+use LibreNMS\Enum\SensorType;
+use LibreNMS\Enum\VpnTunnelStatus;
 use LibreNMS\Enum\WirelessSensorType;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessApCountDiscovery;
 use LibreNMS\Interfaces\Discovery\Sensors\WirelessClientsDiscovery;
+use LibreNMS\Interfaces\Discovery\VpnTunnelDiscovery;
 use LibreNMS\Interfaces\Polling\OSPolling;
 use LibreNMS\Interfaces\Polling\Sensors\WirelessApCountPolling;
 use LibreNMS\Interfaces\Polling\Sensors\WirelessClientsPolling;
+use LibreNMS\Interfaces\Polling\VpnTunnelPolling;
 use LibreNMS\OS;
 use LibreNMS\RRD\RrdDefinition;
 use LibreNMS\Util\Bgp;
@@ -46,6 +57,8 @@ use SnmpQuery;
 
 class Fortigate extends OS implements
     OSPolling,
+    VpnTunnelDiscovery,
+    VpnTunnelPolling,
     WirelessApCountDiscovery,
     WirelessApCountPolling,
     WirelessClientsDiscovery,
@@ -176,7 +189,7 @@ class Fortigate extends OS implements
             ? $this->wtpStationCounts()
             : array_filter($states, fn ($state): bool => $state !== 'offLine');
 
-        if (empty($states) && empty($sessions)) {
+        if (empty($states) && $sessions === []) {
             return $scalar;
         }
 
@@ -249,20 +262,143 @@ class Fortigate extends OS implements
     }
 
     /**
-     * License expiration dates are converted to days left, the cluster state is the number of cluster members
+     * The number of members of an HA cluster
+     *
+     * @return Collection<int, Sensor>
+     */
+    #[DiscoversSensors('ha-cluster', SensorType::Count)]
+    protected function discoverClusterMembers(): Collection
+    {
+        if (! in_array(SnmpQuery::enumStrings()->get('FORTINET-FORTIGATE-MIB::fgHaSystemMode.0')->throwIfConnectionError()->value(), ['activeActive', 'activePassive'])) {
+            return new Collection;
+        }
+
+        return new Collection([
+            new Sensor([
+                'sensor_class' => 'count',
+                'sensor_oid' => '.1.3.6.1.4.1.12356.101.13.2.1.1.1',
+                'sensor_index' => 'fgHaStatsIndex',
+                'sensor_type' => 'clusterState',
+                'sensor_descr' => 'Cluster State',
+                'sensor_limit_low' => null,
+                'sensor_limit_low_warn' => null,
+                'sensor_limit_warn' => null,
+                'sensor_limit' => null,
+                'sensor_current' => count(SnmpQuery::walk('FORTINET-FORTIGATE-MIB::fgHaStatsIndex')->table(1)),
+            ]),
+        ]);
+    }
+
+    /**
+     * The cluster state is the number of cluster members
      */
     public function pollSensors(EloquentCollection $sensors): array
     {
         $values = parent::pollSensors($sensors);
 
-        foreach ($sensors->where('sensor_class', 'count') as $sensor) {
-            if (preg_match('/fgLicContractExpiry\.\d+/', (string) $sensor->sensor_index) && isset($values[$sensor->sensor_id])) {
-                $values[$sensor->sensor_id] = round((strtotime((string) $values[$sensor->sensor_id]) - time()) / 86400);
-            } elseif ($sensor->sensor_type === 'clusterState') {
-                $values[$sensor->sensor_id] = count(SnmpQuery::walk('FORTINET-FORTIGATE-MIB::fgHaStatsIndex')->table(1));
-            }
+        foreach ($sensors->where('sensor_type', 'clusterState') as $sensor) {
+            $values[$sensor->sensor_id] = count(SnmpQuery::walk('FORTINET-FORTIGATE-MIB::fgHaStatsIndex')->table(1));
         }
 
         return $values;
+    }
+
+    /**
+     * @return Collection<int, VpnTunnel>
+     */
+    public function discoverVpnTunnels(): Collection
+    {
+        return collect($this->ipsecTunnels())->map(fn (array $rows, string $index): VpnTunnel => new VpnTunnel([
+            'tunnel_index' => $index,
+            'tunnel_name' => implode(' / ', array_unique(array_filter([$rows[0]['Phase1Name'], $rows[0]['Phase2Name'] ?? '']))),
+            'tunnel_status' => $this->ipsecTunnelStatus($rows),
+            'local_addr' => IP::fromHexString($rows[0]['LocGwyIp'] ?? '', true)?->compressed(),
+            'local_port' => ($rows[0]['LocGwyPort'] ?? null) ?: null,
+            'peer_addr' => IP::fromHexString($rows[0]['RemGwyIp'] ?? '', true)?->compressed(),
+            'peer_port' => ($rows[0]['RemGwyPort'] ?? null) ?: null,
+        ]))->values();
+    }
+
+    /**
+     * @param  Collection<string, VpnTunnel>  $tunnels
+     * @param  MetricCollector<VpnTunnel>  $metrics
+     * @return Collection<string, VpnTunnelStatus>
+     */
+    public function pollVpnTunnels(Collection $tunnels, MetricCollector $metrics): Collection
+    {
+        $polled = collect($this->ipsecTunnels());
+
+        foreach ($polled->intersectByKeys($tunnels) as $index => $rows) {
+            $metrics->record($tunnels[$index], 'vpn_tunnel', [
+                'TunInOctets' => (int) array_sum(array_column($rows, 'InOctets')),
+                'TunOutOctets' => (int) array_sum(array_column($rows, 'OutOctets')),
+            ]);
+        }
+
+        return $polled->map($this->ipsecTunnelStatus(...));
+    }
+
+    /**
+     * Phase 2 tunnels by vdom and names, their snmp indexes change with the configuration.
+     * Rows with the same names are one tunnel. Older firmware only has the IPv4 table.
+     *
+     * @return array<string, list<array<string, string>>>
+     */
+    private function ipsecTunnels(): array
+    {
+        foreach (['fgVpn2Tun', 'fgVpnTunEnt'] as $prefix) {
+            $rows = SnmpQuery::hideMib()->walk(array_map(fn (string $column): string => "FORTINET-FORTIGATE-MIB::$prefix$column", [
+                'Phase1Name',
+                'Phase2Name',
+                'RemGwyIp',
+                'RemGwyPort',
+                'LocGwyIp',
+                'LocGwyPort',
+                'InOctets',
+                'OutOctets',
+                'Status',
+                'Vdom',
+            ]))->throwIfConnectionError()->valuesByIndex();
+
+            $tunnels = [];
+            foreach ($rows as $row) {
+                $row = Arr::mapWithKeys($row, fn (string $value, string $column): array => [Str::after($column, $prefix) => $value]);
+
+                if (isset($row['Phase1Name'])) {
+                    $index = implode('.', [$row['Vdom'] ?? '', $row['Phase1Name'], $row['Phase2Name'] ?? '']);
+                    $tunnels[$index][] = $row;
+                }
+            }
+
+            if ($tunnels) {
+                return $tunnels;
+            }
+        }
+
+        return [];
+    }
+
+    /**
+     * @param  list<array<string, string>>  $rows
+     */
+    private function ipsecTunnelStatus(array $rows): VpnTunnelStatus
+    {
+        $states = array_column($rows, 'Status');
+
+        if (in_array('2', $states, true)) {
+            return VpnTunnelStatus::Active;
+        }
+
+        return in_array('1', $states, true) ? VpnTunnelStatus::Down : VpnTunnelStatus::Unknown;
+    }
+
+    /**
+     * Days until a date like "Sat Jul 26 01:00:00 2025" (for yaml user_func)
+     */
+    public static function daysUntil(int|float $value, ?string $date): ?float
+    {
+        $timestamp = strtotime((string) $date);
+
+        return $timestamp === false ? null : round(($timestamp - time()) / 86400);
     }
 }

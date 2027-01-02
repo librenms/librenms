@@ -10,6 +10,8 @@
             filters: @js((object) $filter),
             resultsUrl: @js($resultsUrl),
             macFormat: @js($macFormat),
+            perPage: @js($perPage),
+            perPageOptions: @js($perPageOptions),
             preferencesUrl: @js(route('preferences.store')),
         })">
         <x-panel>
@@ -72,16 +74,16 @@
                 <span class="tw:flex-1" x-show="result.mode === 'list'"></span>
                 <div class="tw:flex tw:items-center tw:gap-2" x-show="result.mode === 'list'">
                     <label for="per-page" class="tw:mb-0 tw:font-normal tw:text-gray-500 tw:dark:text-dark-white-400">{{ __('search.per_page') }}</label>
-                    <select id="per-page" x-model.number="listPerPage" @change="showFirstPage()" class="form-control input-sm tw:w-auto!">
-                        <option value="10">10</option>
-                        <option value="25">25</option>
-                        <option value="50">50</option>
-                        <option value="100">100</option>
+                    <select id="per-page" x-model.number="listPerPage" @change="setPerPage()" class="form-control input-sm tw:w-auto!">
+                        @foreach($perPageOptions as $option)
+                            <option value="{{ $option }}">{{ $option }}</option>
+                        @endforeach
                     </select>
                 </div>
                 {{-- the button has its own page and perPage, the list's are named so they can be read here --}}
                 <x-table-export :export-route="route('search.export')" :filter="$filter" filter-name="network-search" class="tw:shrink-0"
                                 x-show="result.mode === 'list'" x-cloak
+                                x-bind:inert="loading" x-bind:class="loading && 'tw:opacity-50'"
                                 x-effect="filter = filters; page = listPage; perPage = listPerPage; params = {q: query, sort: sort.key, dir: sort.dir}" />
             </x-slot:heading>
         </x-panel>
@@ -97,7 +99,6 @@
         document.addEventListener('alpine:init', () => {
             const RECENT_KEY = 'network-search-recent';
             const RECENT_LIMIT = 5;
-            const DEFAULT_PER_PAGE = 25;
             const MAC_FORMATS = ['colon', 'dash', 'dot', 'bare'];
             const jsonHeaders = {'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest'};
 
@@ -168,7 +169,8 @@
                 loading: false,
                 error: false,
                 listPage: 1,
-                listPerPage: DEFAULT_PER_PAGE,
+                listPerPage: options.perPage,
+                preferenceSave: Promise.resolve(),
                 sort: {key: null, dir: 'asc'},
                 macFormat: options.macFormat,
                 recent: [],
@@ -188,6 +190,9 @@
                     this.readListOptions();
                     if (options.hasQuery || this.hasFilters()) {
                         this.submit(false);
+                    } else {
+                        // the URL has no page size until there is a search
+                        history.replaceState({perPage: this.listPerPage}, '');
                     }
                 },
                 hasFilters() {
@@ -220,6 +225,7 @@
                     const url = new URL(window.location);
                     url.searchParams.delete('view');
                     url.searchParams.delete('page');
+                    setParam(url, 'per_page', this.listPerPage);
                     history.replaceState({}, '', url);
                     if (this.searched || this.hasFilters()) {
                         this.listPage = 1;
@@ -229,6 +235,11 @@
                 },
                 setSort(key) {
                     this.sort = {key: key, dir: this.result.sort === key && this.result.dir === 'asc' ? 'desc' : 'asc'};
+                    this.showFirstPage();
+                },
+                // remembered for the next visit
+                setPerPage() {
+                    this.savePreference('network_search_per_page', this.listPerPage);
                     this.showFirstPage();
                 },
                 // after the sort or page size changes
@@ -251,7 +262,8 @@
                 readListOptions() {
                     const params = new URLSearchParams(window.location.search);
                     this.listPage = parseInt(params.get('page')) || 1;
-                    this.listPerPage = parseInt(params.get('per_page')) || DEFAULT_PER_PAGE;
+                    const perPage = parseInt(params.get('per_page') ?? history.state?.perPage);
+                    this.listPerPage = options.perPageOptions.includes(perPage) ? perPage : options.perPage;
                     this.sort = {key: params.get('sort'), dir: params.get('dir') || 'asc'};
                 },
                 fetchResults() {
@@ -280,7 +292,7 @@
                     url.searchParams.set('q', this.query);
                     setParam(url, 'view', this.view);
                     setParam(url, 'page', this.listPage, this.listPage > 1);
-                    setParam(url, 'per_page', this.listPerPage, this.listPerPage !== DEFAULT_PER_PAGE);
+                    setParam(url, 'per_page', this.listPerPage);
                     setParam(url, 'sort', this.sort.key);
                     setParam(url, 'dir', this.sort.dir, Boolean(this.sort.key));
                     push ? history.pushState({}, '', url) : history.replaceState({}, '', url);
@@ -417,8 +429,9 @@
                     this.macFormat = MAC_FORMATS[index];
                     this.savePreference('network_search_mac_format', this.macFormat);
                 },
+                // one at a time, so the last choice is the one that stays
                 savePreference(pref, value) {
-                    fetch(options.preferencesUrl, {
+                    this.preferenceSave = this.preferenceSave.then(() => fetch(options.preferencesUrl, {
                         method: 'POST',
                         headers: {
                             ...jsonHeaders,
@@ -426,7 +439,8 @@
                             'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
                         },
                         body: JSON.stringify({pref: pref, value: value}),
-                    });
+                        signal: AbortSignal.timeout(10000), // a stuck save would hold up the next ones
+                    })).catch(() => {});
                 },
             }));
         });

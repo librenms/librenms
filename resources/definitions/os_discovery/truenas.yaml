@@ -4,7 +4,7 @@ modules:
     storage:
         data:
             -
-                oid: FREENAS-MIB::zpoolTable
+                table: FREENAS-MIB::zpoolTable
                 poller_type: freenas-zpool
                 type: zpool
                 descr: FREENAS-MIB::zpoolDescr
@@ -13,7 +13,7 @@ modules:
                 used: FREENAS-MIB::zpoolUsed
                 used_num_oid: '.1.3.6.1.4.1.50536.1.1.1.1.5.{{ $index }}'
             -
-                oid: FREENAS-MIB::datasetTable
+                table: FREENAS-MIB::datasetTable
                 poller_type: freenas-dataset
                 type: dataset
                 descr: FREENAS-MIB::datasetDescr
@@ -25,115 +25,115 @@ modules:
         count:
             data:
                 -
-                    oid: FREENAS-MIB::zfsArcSize
+                    table: FREENAS-MIB::zfsArcSize
                     value: FREENAS-MIB::zfsArcSize
                     num_oid: .1.3.6.1.4.1.50536.1.4.1.{{ $index }}
                     descr: 'ARC Size'
                     index: zfsArcSize.{{ $index }}
                 -
-                    oid: FREENAS-MIB::zfsArcMeta
+                    table: FREENAS-MIB::zfsArcMeta
                     value: FREENAS-MIB::zfsArcMeta
                     num_oid: .1.3.6.1.4.1.50536.1.4.2.{{ $index }}
                     descr: 'ARC Metadata'
                     index: zfsArcMeta.{{ $index }}
                 -
-                    oid: FREENAS-MIB::zfsArcData
+                    table: FREENAS-MIB::zfsArcData
                     value: FREENAS-MIB::zfsArcData
                     num_oid: .1.3.6.1.4.1.50536.1.4.3.{{ $index }}
                     descr: 'ARC Data'
                     index: zfsArcData.{{ $index }}
                 -
-                    oid: FREENAS-MIB::zfsArcHits
+                    table: FREENAS-MIB::zfsArcHits
                     value: FREENAS-MIB::zfsArcHits
                     num_oid: .1.3.6.1.4.1.50536.1.4.4.{{ $index }}
                     descr: 'ARC Hits'
                     index: zfsArcHits_rate.{{ $index }}
                     rrd_type: COUNTER
                 -
-                    oid: FREENAS-MIB::zfsArcMisses
+                    table: FREENAS-MIB::zfsArcMisses
                     value: FREENAS-MIB::zfsArcMisses
                     num_oid: .1.3.6.1.4.1.50536.1.4.5.{{ $index }}
                     descr: 'ARC Misses'
                     index: zfsArcMisses_rate.{{ $index }}
                     rrd_type: COUNTER
                 -
-                    oid: FREENAS-MIB::zfsArcC
+                    table: FREENAS-MIB::zfsArcC
                     value: FREENAS-MIB::zfsArcC
                     num_oid: .1.3.6.1.4.1.50536.1.4.6.{{ $index }}
                     descr: 'ARC Target Size (C)'
                     index: zfsArcC.{{ $index }}
                 -
-                    oid: FREENAS-MIB::zfsArcP
+                    table: FREENAS-MIB::zfsArcP
                     value: FREENAS-MIB::zfsArcP
                     num_oid: .1.3.6.1.4.1.50536.1.4.7.{{ $index }}
                     descr: 'ARC MRU Target Size (P)'
                     index: zfsArcP.{{ $index }}
                 -
-                    oid: FREENAS-MIB::zfsArcMissPercent
+                    table: FREENAS-MIB::zfsArcMissPercent
                     value: FREENAS-MIB::zfsArcMissPercent
                     num_oid: .1.3.6.1.4.1.50536.1.4.8.{{ $index }}
                     descr: 'ARC Miss Percent'
                     index: zfsArcMissPercent.{{ $index }}
                 -
-                    oid: FREENAS-MIB::zfsArcCacheHitRatio
+                    table: FREENAS-MIB::zfsArcCacheHitRatio
                     value: FREENAS-MIB::zfsArcCacheHitRatio
                     num_oid: .1.3.6.1.4.1.50536.1.4.9.{{ $index }}
                     descr: 'ARC Hit Ratio'
                     index: zfsArcCacheHitRatio.{{ $index }}
                 -
-                    oid: FREENAS-MIB::zfsArcMissRatio
+                    table: FREENAS-MIB::zfsArcMissRatio
                     value: FREENAS-MIB::zfsArcMissRatio
                     num_oid: .1.3.6.1.4.1.50536.1.4.10.{{ $index }}
                     descr: 'ARC Miss Ratio'
                     index: zfsArcMissRatio.{{ $index }}
                 -
-                    oid: FREENAS-MIB::zfsL2ArcHits
+                    table: FREENAS-MIB::zfsL2ArcHits
                     value: FREENAS-MIB::zfsL2ArcHits
                     num_oid: .1.3.6.1.4.1.50536.1.5.1.{{ $index }}
                     descr: 'L2ARC Hits'
                     index: zfsL2ArcHits_rate.{{ $index }}
                     rrd_type: COUNTER
                 -
-                    oid: FREENAS-MIB::zfsL2ArcMisses
+                    table: FREENAS-MIB::zfsL2ArcMisses
                     value: FREENAS-MIB::zfsL2ArcMisses
                     num_oid: .1.3.6.1.4.1.50536.1.5.2.{{ $index }}
                     descr: 'L2ARC Misses'
                     index: zfsL2ArcMisses_rate.{{ $index }}
                     rrd_type: COUNTER
                 -
-                    oid: FREENAS-MIB::zfsL2ArcRead
+                    table: FREENAS-MIB::zfsL2ArcRead
                     value: FREENAS-MIB::zfsL2ArcRead
                     num_oid: .1.3.6.1.4.1.50536.1.5.3.{{ $index }}
                     descr: 'L2ARC Reads'
                     index: zfsL2ArcRead_rate.{{ $index }}
                     rrd_type: COUNTER
                 -
-                    oid: FREENAS-MIB::zfsL2ArcWrite
+                    table: FREENAS-MIB::zfsL2ArcWrite
                     value: FREENAS-MIB::zfsL2ArcWrite
                     num_oid: .1.3.6.1.4.1.50536.1.5.4.{{ $index }}
                     descr: 'L2ARC Writes'
                     index: zfsL2ArcWrite_rate.{{ $index }}
                     rrd_type: COUNTER
                 -
-                    oid: FREENAS-MIB::zfsL2ArcSize
+                    table: FREENAS-MIB::zfsL2ArcSize
                     value: FREENAS-MIB::zfsL2ArcSize
                     num_oid: .1.3.6.1.4.1.50536.1.5.5.{{ $index }}
                     descr: 'L2ARC Size'
                     index: zfsL2ArcSize.{{ $index }}
                 -
-                    oid: FREENAS-MIB::zfsZilstatOps1sec
+                    table: FREENAS-MIB::zfsZilstatOps1sec
                     value: FREENAS-MIB::zfsZilstatOps1sec
                     num_oid: .1.3.6.1.4.1.50536.1.6.1.{{ $index }}
                     descr: 'ZIL Operations last second'
                     index: zfsZilstatOps1sec.{{ $index }}
                 -
-                    oid: FREENAS-MIB::zfsZilstatOps5sec
+                    table: FREENAS-MIB::zfsZilstatOps5sec
                     value: FREENAS-MIB::zfsZilstatOps5sec
                     num_oid: .1.3.6.1.4.1.50536.1.6.2.{{ $index }}
                     descr: 'ZIL Operations last 5 seconds'
                     index: zfsZilstatOps5sec.{{ $index }}
                 -
-                    oid: FREENAS-MIB::zfsZilstatOps10sec
+                    table: FREENAS-MIB::zfsZilstatOps10sec
                     value: FREENAS-MIB::zfsZilstatOps10sec
                     num_oid: .1.3.6.1.4.1.50536.1.6.3.{{ $index }}
                     descr: 'ZIL Operations last 10 seconds'
@@ -141,7 +141,7 @@ modules:
         state:
             data:
                 -
-                    oid: FREENAS-MIB::zpoolTable
+                    table: FREENAS-MIB::zpoolTable
                     value: FREENAS-MIB::zpoolHealth
                     num_oid: .1.3.6.1.4.1.50536.1.1.1.1.7.{{ $index }}
                     descr: 'ZPool: {{ FREENAS-MIB::zpoolDescr }}'

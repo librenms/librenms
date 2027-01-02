@@ -7,7 +7,7 @@
     <div class="row">
         <div class="col-md-12">
 
-    <script id="location-graph-template" type="text/x-handlebars-template">
+    <script id="location-graph-template" type="text/template">
         <tr class="bg-fixer-@{{id}}"></tr>
         <tr id="location-graph-@{{id}}" class="location_graphs">
             <td colspan=8>
@@ -180,7 +180,7 @@
                     }
                 });
             });
-            locationsGraphTemplate = Handlebars.compile(document.getElementById("location-graph-template").innerHTML);
+            locationsGraphTemplate = document.getElementById("location-graph-template").innerHTML;
         });
 
         function edit_coordinates(field) {
@@ -255,7 +255,7 @@
                     $existing.show();
                     $('#bg-fix-' + locationId).show();
                 } else {
-                    var html = locationsGraphTemplate({id: locationId});
+                    var html = locationsGraphTemplate.replaceAll('@{{id}}', encodeURIComponent(locationId));
                     $(html).insertAfter($row);
                 }
             }

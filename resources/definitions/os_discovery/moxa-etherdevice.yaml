@@ -109,65 +109,65 @@ modules:
         power:
             data:
                 -
-                    oid: MOXA-IKS6726A-MIB::powerConsumption
+                    table: MOXA-IKS6726A-MIB::powerConsumption
                     num_oid: '.1.3.6.1.4.1.8691.7.116.1.10.8.{{ $index }}'
                     descr: 'Power Consumption'
                     index: 'powerConsumption.{{ $index }}'
                 -
-                    oid: MOXA-EDSG508E-MIB::powerConsumption
+                    table: MOXA-EDSG508E-MIB::powerConsumption
                     num_oid: '.1.3.6.1.4.1.8691.7.69.1.10.8.{{ $index }}'
                     descr: 'Power Consumption'
                     index: 'powerConsumption.{{ $index }}'
                 -
-                    oid: MOXA-EDSP506E-MIB::poePortConsumption
+                    table: MOXA-EDSP506E-MIB::poePortConsumption
                     num_oid: '.1.3.6.1.4.1.8691.7.162.1.40.6.1.2.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} PoE Consumption'
                     index: 'poePortConsumption.{{ $index }}'
                     high_limit: 'powerLimit.{{ $index }}'
                 -
-                    oid: MOXA-EDSP510A8POE-MIB::poePortConsumption
+                    table: MOXA-EDSP510A8POE-MIB::poePortConsumption
                     num_oid: '.1.3.6.1.4.1.8691.7.86.1.40.6.1.2.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} PoE Consumption'
                     index: 'poePortConsumption.{{ $index }}'
                     high_limit: 36.0
                 -
-                    oid: MOXA-EDSG512EPoE-MIB::powerConsumption
+                    table: MOXA-EDSG512EPoE-MIB::powerConsumption
                     num_oid: '.1.3.6.1.4.1.8691.7.108.1.10.8.{{ $index }}'
                     descr: 'Power Consumption'
                     index: 'powerConsumption.{{ $index }}'
                     high_limit: 240.0
                 -
-                    oid: MOXA-EDSG512EPoE-MIB::poePortConsumption
+                    table: MOXA-EDSG512EPoE-MIB::poePortConsumption
                     num_oid: '.1.3.6.1.4.1.8691.7.108.1.40.6.1.2.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} PoE Consumption'
                     index: 'poePortConsumption.{{ $index }}'
                     high_limit: 36.0
                 -
-                    oid: MOXA-IKS6728A-8POE-MIB::powerConsumption
+                    table: MOXA-IKS6728A-8POE-MIB::powerConsumption
                     num_oid: '.1.3.6.1.4.1.8691.7.114.1.10.8.{{ $index }}'
                     descr: 'Power Consumption'
                     index: 'powerConsumption.{{ $index }}'
                     high_limit: 36.0
                 -
-                    oid: MOXA-IKS6728A-8POE-MIB::poePortConsumption
+                    table: MOXA-IKS6728A-8POE-MIB::poePortConsumption
                     num_oid: '.1.3.6.1.4.1.8691.7.114.1.40.6.1.2.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} PoE Consumption'
                     index: 'poePortConsumption.{{ $index }}'
                     high_limit: 36.0
                 -
-                    oid: MOXA-IKS6728A-MIB::powerConsumption
+                    table: MOXA-IKS6728A-MIB::powerConsumption
                     num_oid: '.1.3.6.1.4.1.8691.7.117.1.40.6.1.2.{{ $index }}'
                     descr: 'Power Consumption'
                     index: 'powerConsumption.{{ $index }}'
                     high_limit: 36.0
                 -
-                    oid: MOXA-EDS528E-MIB::powerConsumption
+                    table: MOXA-EDS528E-MIB::powerConsumption
                     num_oid: '.1.3.6.1.4.1.8691.7.142.1.10.8.{{ $index }}'
                     descr: 'Power Consumption'
                     index: 'powerConsumption.{{ $index }}'
                     high_limit: 36.0
                 -
-                    oid: MOXA-EDS510E-MIB::powerConsumption
+                    table: MOXA-EDS510E-MIB::powerConsumption
                     num_oid: '.1.3.6.1.4.1.8691.7.84.1.10.8.{{ $index }}'
                     descr: 'Power Consumption'
                     index: 'powerConsumption.{{ $index }}'
@@ -176,7 +176,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: MOXA-EDSP510A8POE-MIB::monitorSFPTable
+                    table: MOXA-EDSP510A8POE-MIB::monitorSFPTable
                     value: MOXA-EDSP510A8POE-MIB::sfpTemperature
                     num_oid: '.1.3.6.1.4.1.8691.7.86.1.10.7.1.3.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} SFP module temperature'
@@ -184,7 +184,7 @@ modules:
                     low_limit: -40.0
                     high_limit: 85.0
                 -
-                    oid: MOXA-EDSG512EPoE-MIB::monitorFiberCheckTable
+                    table: MOXA-EDSG512EPoE-MIB::monitorFiberCheckTable
                     value: MOXA-EDSG512EPoE-MIB::fiberTemperature
                     num_oid: '.1.3.6.1.4.1.8691.7.108.1.10.11.1.5.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} SFP module temperature'
@@ -192,7 +192,7 @@ modules:
                     low_limit: -40.0
                     high_limit: 85.0
                 -
-                    oid: MOXA-EDSG516E-MIB::monitorFiberCheckTable
+                    table: MOXA-EDSG516E-MIB::monitorFiberCheckTable
                     value: MOXA-EDSG516E-MIB::fiberTemperature
                     num_oid: '.1.3.6.1.4.1.8691.7.71.1.10.11.1.5.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} SFP module temperature'
@@ -200,7 +200,7 @@ modules:
                     low_limit: -40.0
                     high_limit: 85.0
                 -
-                    oid: MOXA-EDSP506E-MIB::monitorFiberCheckTable
+                    table: MOXA-EDSP506E-MIB::monitorFiberCheckTable
                     value: MOXA-EDSP506E-MIB::fiberTemperature
                     num_oid: '.1.3.6.1.4.1.8691.7.162.1.10.11.1.5.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} SFP module temperature'
@@ -208,7 +208,7 @@ modules:
                     low_limit: -40.0
                     high_limit: 85.0
                 -
-                    oid: MOXA-PT7528V2-MIB::monitorFiberCheckTable
+                    table: MOXA-PT7528V2-MIB::monitorFiberCheckTable
                     value: MOXA-PT7528V2-MIB::fiberTemperature
                     num_oid: '.1.3.6.1.4.1.8691.7.85.1.10.11.1.5.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} SFP module temperature'
@@ -216,7 +216,7 @@ modules:
                     low_limit: -40.0
                     high_limit: 85.0
                 -
-                    oid: MOXA-IKS6728A-8POE-MIB::monitorFiberCheckTable
+                    table: MOXA-IKS6728A-8POE-MIB::monitorFiberCheckTable
                     value: MOXA-IKS6728A-8POE-MIB::fiberTemperature
                     num_oid: '.1.3.6.1.4.1.8691.7.114.1.10.11.1.5.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} SFP module temperature'
@@ -224,7 +224,7 @@ modules:
                     low_limit: -40.0
                     high_limit: 85.0
                 -
-                    oid: MOXA-IKS6728A-MIB::monitorFiberCheckTable
+                    table: MOXA-IKS6728A-MIB::monitorFiberCheckTable
                     value: MOXA-IKS6728A-MIB::fiberTemperature
                     num_oid: '.1.3.6.1.4.1.8691.7.117.1.10.11.1.5.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} SFP module temperature'
@@ -232,7 +232,7 @@ modules:
                     low_limit: -40.0
                     high_limit: 85.0
                 -
-                    oid: MOXA-EDSG512E-MIB::monitorFiberCheckTable
+                    table: MOXA-EDSG512E-MIB::monitorFiberCheckTable
                     value: MOXA-EDSG512E-MIB::fiberTemperature
                     num_oid: '.1.3.6.1.4.1.8691.7.70.1.10.11.1.5.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} SFP module temperature'
@@ -240,7 +240,7 @@ modules:
                     low_limit: -40.0
                     high_limit: 85.0
                 -
-                    oid: MOXA-EDS528E-MIB::monitorFiberCheckTable
+                    table: MOXA-EDS528E-MIB::monitorFiberCheckTable
                     value: MOXA-EDS528E-MIB::fiberTemperature
                     num_oid: '.1.3.6.1.4.1.8691.7.142.1.10.11.1.5.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} SFP module temperature'
@@ -248,7 +248,7 @@ modules:
                     low_limit: -40.0
                     high_limit: 85.0
                 -
-                    oid: MOXA-EDS510E-MIB::monitorFiberCheckTable
+                    table: MOXA-EDS510E-MIB::monitorFiberCheckTable
                     value: MOXA-EDS510E-MIB::fiberTemperature
                     num_oid: '.1.3.6.1.4.1.8691.7.84.1.10.11.1.5.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} SFP module temperature'
@@ -259,7 +259,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: MOXA-EDSP510A8POE-MIB::monitorSFPTable
+                    table: MOXA-EDSP510A8POE-MIB::monitorSFPTable
                     value: MOXA-EDSP510A8POE-MIB::sfpVoltage
                     num_oid: '.1.3.6.1.4.1.8691.7.86.1.10.7.1.4.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} SFP module Supply Voltage'
@@ -267,7 +267,7 @@ modules:
                     low_limit: 3.13
                     high_limit: 3.47
                 -
-                    oid: MOXA-EDSG512EPoE-MIB::monitorFiberCheckTable
+                    table: MOXA-EDSG512EPoE-MIB::monitorFiberCheckTable
                     value: MOXA-EDSG512EPoE-MIB::fiberVoltage
                     num_oid: '.1.3.6.1.4.1.8691.7.108.1.10.11.1.4.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} SFP module Supply Voltage'
@@ -275,7 +275,7 @@ modules:
                     low_limit: 3.13
                     high_limit: 3.47
                 -
-                    oid: MOXA-EDSG516E-MIB::monitorFiberCheckTable
+                    table: MOXA-EDSG516E-MIB::monitorFiberCheckTable
                     value: MOXA-EDSG516E-MIB::fiberVoltage
                     num_oid: '.1.3.6.1.4.1.8691.7.71.1.10.11.1.4.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} SFP module Supply Voltage'
@@ -283,7 +283,7 @@ modules:
                     low_limit: 3.13
                     high_limit: 3.47
                 -
-                    oid: MOXA-EDSP506E-MIB::monitorFiberCheckTable
+                    table: MOXA-EDSP506E-MIB::monitorFiberCheckTable
                     value: MOXA-EDSP506E-MIB::fiberVoltage
                     num_oid: '.1.3.6.1.4.1.8691.7.162.1.10.11.1.4.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} SFP module Supply Voltage'
@@ -291,7 +291,7 @@ modules:
                     low_limit: 3.13
                     high_limit: 3.47
                 -
-                    oid: MOXA-PT7528V2-MIB::monitorFiberCheckTable
+                    table: MOXA-PT7528V2-MIB::monitorFiberCheckTable
                     value: MOXA-PT7528V2-MIB::fiberVoltage
                     num_oid: '.1.3.6.1.4.1.8691.7.85.1.10.11.1.4.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} SFP module Supply Voltage'
@@ -299,7 +299,7 @@ modules:
                     low_limit: 3.13
                     high_limit: 3.47
                 -
-                    oid: MOXA-IKS6728A-8POE-MIB::monitorFiberCheckTable
+                    table: MOXA-IKS6728A-8POE-MIB::monitorFiberCheckTable
                     value: MOXA-IKS6728A-8POE-MIB::fiberVoltage
                     num_oid: '.1.3.6.1.4.1.8691.7.114.1.10.11.1.4.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} SFP module Supply Voltage'
@@ -307,7 +307,7 @@ modules:
                     low_limit: 3.13
                     high_limit: 3.47
                 -
-                    oid: MOXA-IKS6728A-MIB::monitorFiberCheckTable
+                    table: MOXA-IKS6728A-MIB::monitorFiberCheckTable
                     value: MOXA-IKS6728A-MIB::fiberVoltage
                     num_oid: '.1.3.6.1.4.1.8691.7.117.1.10.11.1.4.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} SFP module Supply Voltage'
@@ -315,7 +315,7 @@ modules:
                     low_limit: 3.13
                     high_limit: 3.47
                 -
-                    oid: MOXA-EDSG512E-MIB::monitorFiberCheckTable
+                    table: MOXA-EDSG512E-MIB::monitorFiberCheckTable
                     value: MOXA-EDSG512E-MIB::fiberVoltage
                     num_oid: '.1.3.6.1.4.1.8691.7.70.1.10.11.1.4.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} SFP module Supply Voltage'
@@ -323,7 +323,7 @@ modules:
                     low_limit: 3.13
                     high_limit: 3.47
                 -
-                    oid: MOXA-EDS528E-MIB::monitorFiberCheckTable
+                    table: MOXA-EDS528E-MIB::monitorFiberCheckTable
                     value: MOXA-EDS528E-MIB::fiberVoltage
                     num_oid: '.1.3.6.1.4.1.8691.7.142.1.10.11.1.4.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} SFP module Supply Voltage'
@@ -331,7 +331,7 @@ modules:
                     low_limit: 3.13
                     high_limit: 3.47
                 -
-                    oid: MOXA-EDS510E-MIB::monitorFiberCheckTable
+                    table: MOXA-EDS510E-MIB::monitorFiberCheckTable
                     value: MOXA-EDS510E-MIB::fiberVoltage
                     num_oid: '.1.3.6.1.4.1.8691.7.84.1.10.11.1.4.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} SFP module Supply Voltage'
@@ -342,7 +342,7 @@ modules:
         dbm:
             data:
                 -
-                    oid: MOXA-EDSP510A8POE-MIB::monitorSFPTable
+                    table: MOXA-EDSP510A8POE-MIB::monitorSFPTable
                     value: MOXA-EDSP510A8POE-MIB::sfpTxPower
                     num_oid: '.1.3.6.1.4.1.8691.7.86.1.10.7.1.5.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} SFP module Transmit Power'
@@ -350,7 +350,7 @@ modules:
                     low_limit: -9.0
                     high_limit: -3.0
                 -
-                    oid: MOXA-EDSP510A8POE-MIB::monitorSFPTable
+                    table: MOXA-EDSP510A8POE-MIB::monitorSFPTable
                     value: MOXA-EDSP510A8POE-MIB::sfpRXPower
                     num_oid: '.1.3.6.1.4.1.8691.7.86.1.10.7.1.6.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} SFP module Receive Power'
@@ -358,7 +358,7 @@ modules:
                     low_limit: -21.0
                     high_limit: -3.0
                 -
-                    oid: MOXA-EDSG512EPoE-MIB::monitorFiberCheckTable
+                    table: MOXA-EDSG512EPoE-MIB::monitorFiberCheckTable
                     value: MOXA-EDSG512EPoE-MIB::fiberTxPower
                     num_oid: '.1.3.6.1.4.1.8691.7.108.1.10.11.1.7.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} SFP module Transmit Power'
@@ -366,7 +366,7 @@ modules:
                     low_limit: -9.0
                     high_limit: -3.0
                 -
-                    oid: MOXA-EDSG512EPoE-MIB::monitorFiberCheckTable
+                    table: MOXA-EDSG512EPoE-MIB::monitorFiberCheckTable
                     value: MOXA-EDSG512EPoE-MIB::fiberRxPower
                     num_oid: '.1.3.6.1.4.1.8691.7.108.1.10.11.1.9.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} SFP module Receive Power'
@@ -374,7 +374,7 @@ modules:
                     low_limit: -21.0
                     high_limit: -3.0
                 -
-                    oid: MOXA-EDSG516E-MIB::monitorFiberCheckTable
+                    table: MOXA-EDSG516E-MIB::monitorFiberCheckTable
                     value: MOXA-EDSG516E-MIB::fiberTxPower
                     num_oid: '.1.3.6.1.4.1.8691.7.71.1.10.11.1.7.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} SFP module Transmit Power'
@@ -382,7 +382,7 @@ modules:
                     low_limit: -9.0
                     high_limit: -3.0
                 -
-                    oid: MOXA-EDSG516E-MIB::monitorFiberCheckTable
+                    table: MOXA-EDSG516E-MIB::monitorFiberCheckTable
                     value: MOXA-EDSG516E-MIB::fiberRxPower
                     num_oid: '.1.3.6.1.4.1.8691.7.71.1.10.11.1.9.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} SFP module Receive Power'
@@ -390,7 +390,7 @@ modules:
                     low_limit: -21.0
                     high_limit: -3.0
                 -
-                    oid: MOXA-EDSP506E-MIB::monitorFiberCheckTable
+                    table: MOXA-EDSP506E-MIB::monitorFiberCheckTable
                     value: MOXA-EDSP506E-MIB::fiberTxPower
                     num_oid: '.1.3.6.1.4.1.8691.7.162.1.10.11.1.7.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} SFP module Transmit Power'
@@ -398,7 +398,7 @@ modules:
                     low_limit: -9.0
                     high_limit: -3.0
                 -
-                    oid: MOXA-EDSP506E-MIB::monitorFiberCheckTable
+                    table: MOXA-EDSP506E-MIB::monitorFiberCheckTable
                     value: MOXA-EDSP506E-MIB::fiberRxPower
                     num_oid: '.1.3.6.1.4.1.8691.7.162.1.10.11.1.9.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} SFP module Receive Power'
@@ -406,7 +406,7 @@ modules:
                     low_limit: -21.0
                     high_limit: -3.0
                 -
-                    oid: MOXA-PT7528V2-MIB::monitorFiberCheckTable
+                    table: MOXA-PT7528V2-MIB::monitorFiberCheckTable
                     value: MOXA-PT7528V2-MIB::fiberTxPower
                     num_oid: '.1.3.6.1.4.1.8691.7.85.1.10.11.1.7.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} SFP module Transmit Power'
@@ -414,7 +414,7 @@ modules:
                     low_limit: -9.0
                     high_limit: -3.0
                 -
-                    oid: MOXA-PT7528V2-MIB::monitorFiberCheckTable
+                    table: MOXA-PT7528V2-MIB::monitorFiberCheckTable
                     value: MOXA-PT7528V2-MIB::fiberRxPower
                     num_oid: '.1.3.6.1.4.1.8691.7.85.1.10.11.1.9.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} SFP module Receive Power'
@@ -422,7 +422,7 @@ modules:
                     low_limit: -21.0
                     high_limit: -3.0
                 -
-                    oid: MOXA-IKS6728A-8POE-MIB::monitorFiberCheckTable
+                    table: MOXA-IKS6728A-8POE-MIB::monitorFiberCheckTable
                     value: MOXA-IKS6728A-8POE-MIB::fiberTxPower
                     num_oid: '.1.3.6.1.4.1.8691.7.114.1.10.11.1.7.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} SFP module Transmit Power'
@@ -430,7 +430,7 @@ modules:
                     low_limit: -9.0
                     high_limit: -3.0
                 -
-                    oid: MOXA-IKS6728A-8POE-MIB::monitorFiberCheckTable
+                    table: MOXA-IKS6728A-8POE-MIB::monitorFiberCheckTable
                     value: MOXA-IKS6728A-8POE-MIB::fiberRxPower
                     num_oid: '.1.3.6.1.4.1.8691.7.114.1.10.11.1.9.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} SFP module Transmit Power'
@@ -438,7 +438,7 @@ modules:
                     low_limit: -21.0
                     high_limit: -3.0
                 -
-                    oid: MOXA-IKS6728A-MIB::monitorFiberCheckTable
+                    table: MOXA-IKS6728A-MIB::monitorFiberCheckTable
                     value: MOXA-IKS6728A-MIB::fiberRxPower
                     num_oid: '.1.3.6.1.4.1.8691.7.117.1.10.11.1.9.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} SFP module Receive Power'
@@ -446,7 +446,7 @@ modules:
                     low_limit: -21.0
                     high_limit: -3.0
                 -
-                    oid: MOXA-IKS6728A-MIB::monitorFiberCheckTable
+                    table: MOXA-IKS6728A-MIB::monitorFiberCheckTable
                     value: MOXA-IKS6728A-MIB::fiberTxPower
                     num_oid: '.1.3.6.1.4.1.8691.7.117.1.10.11.1.7.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} SFP module Transmit Power'
@@ -454,7 +454,7 @@ modules:
                     low_limit: -9.0
                     high_limit: -3.0
                 -
-                    oid: MOXA-EDSG512E-MIB::monitorFiberCheckTable
+                    table: MOXA-EDSG512E-MIB::monitorFiberCheckTable
                     value: MOXA-EDSG512E-MIB::fiberTxPower
                     num_oid: '.1.3.6.1.4.1.8691.7.70.1.10.11.1.7.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} SFP module Transmit Power'
@@ -462,7 +462,7 @@ modules:
                     low_limit: -9.0
                     high_limit: -3.0
                 -
-                    oid: MOXA-EDSG512E-MIB::monitorFiberCheckTable
+                    table: MOXA-EDSG512E-MIB::monitorFiberCheckTable
                     value: MOXA-EDSG512E-MIB::fiberRxPower
                     num_oid: '.1.3.6.1.4.1.8691.7.70.1.10.11.1.9.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} SFP module Receive Power'
@@ -470,7 +470,7 @@ modules:
                     low_limit: -21.0
                     high_limit: -3.0
                 -
-                    oid: MOXA-EDS528E-MIB::monitorFiberCheckTable
+                    table: MOXA-EDS528E-MIB::monitorFiberCheckTable
                     value: MOXA-EDS528E-MIB::fiberTxPower
                     num_oid: '.1.3.6.1.4.1.8691.7.142.1.10.11.1.7.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} SFP module Transmit Power'
@@ -478,7 +478,7 @@ modules:
                     low_limit: -9.0
                     high_limit: -3.0
                 -
-                    oid: MOXA-EDS528E-MIB::monitorFiberCheckTable
+                    table: MOXA-EDS528E-MIB::monitorFiberCheckTable
                     value: MOXA-EDS528E-MIB::fiberRxPower
                     num_oid: '.1.3.6.1.4.1.8691.7.142.1.10.11.1.9.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} SFP module Receive Power'
@@ -486,7 +486,7 @@ modules:
                     low_limit: -21.0
                     high_limit: -3.0
                 -
-                    oid: MOXA-EDS510E-MIB::monitorFiberCheckTable
+                    table: MOXA-EDS510E-MIB::monitorFiberCheckTable
                     value: MOXA-EDS510E-MIB::fiberTxPower
                     num_oid: '.1.3.6.1.4.1.8691.7.84.1.10.11.1.7.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} SFP module Transmit Power'
@@ -494,7 +494,7 @@ modules:
                     low_limit: -9.0
                     high_limit: -3.0
                 -
-                    oid: MOXA-EDS510E-MIB::monitorFiberCheckTable
+                    table: MOXA-EDS510E-MIB::monitorFiberCheckTable
                     value: MOXA-EDS510E-MIB::fiberRxPower
                     num_oid: '.1.3.6.1.4.1.8691.7.84.1.10.11.1.9.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} SFP module Receive Power'
@@ -505,7 +505,7 @@ modules:
         state:
             data:
                 -
-                    oid: MOXA-EDSP510A8POE-MIB::power1InputStatus
+                    table: MOXA-EDSP510A8POE-MIB::power1InputStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.86.1.10.1.{{ $index }}'
                     descr: 'Power Input 1 Status'
                     index: 'powerInputStatus.1'
@@ -514,7 +514,7 @@ modules:
                         - { value:  0, generic: 2, descr: not present }
                         - { value:  1, generic: 0, descr: present }
                 -
-                    oid: MOXA-EDSP510A8POE-MIB::power2InputStatus
+                    table: MOXA-EDSP510A8POE-MIB::power2InputStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.86.1.10.2.{{ $index }}'
                     descr: 'Power Input 2 Status'
                     index: 'powerInputStatus.2'
@@ -523,7 +523,7 @@ modules:
                         - { value:  0, generic: 2, descr: not present }
                         - { value:  1, generic: 0, descr: present }
                 -
-                    oid: MOXA-EDSP506E-MIB::power1InputStatus
+                    table: MOXA-EDSP506E-MIB::power1InputStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.162.1.10.1.{{ $index }}'
                     descr: 'Power Input 1 Status'
                     index: 'powerInputStatus.1'
@@ -532,7 +532,7 @@ modules:
                         - { value:  0, generic: 2, descr: not present }
                         - { value:  1, generic: 0, descr: present }
                 -
-                    oid: MOXA-EDSP506E-MIB::power2InputStatus
+                    table: MOXA-EDSP506E-MIB::power2InputStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.162.1.10.2.{{ $index }}'
                     descr: 'Power Input 2 Status'
                     index: 'powerInputStatus.2'
@@ -541,7 +541,7 @@ modules:
                         - { value:  0, generic: 2, descr: not present }
                         - { value:  1, generic: 0, descr: present }
                 -
-                    oid: MOXA-EDSG512EPoE-MIB::power1InputStatus
+                    table: MOXA-EDSG512EPoE-MIB::power1InputStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.108.1.10.1.{{ $index }}'
                     descr: 'Power Input 1 Status'
                     index: 'powerInputStatus.1'
@@ -550,7 +550,7 @@ modules:
                         - { value:  0, generic: 2, descr: not present }
                         - { value:  1, generic: 0, descr: present }
                 -
-                    oid: MOXA-EDSG512EPoE-MIB::power2InputStatus
+                    table: MOXA-EDSG512EPoE-MIB::power2InputStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.108.1.10.2.{{ $index }}'
                     descr: 'Power Input 2 Status'
                     index: 'powerInputStatus.2'
@@ -559,7 +559,7 @@ modules:
                         - { value:  0, generic: 2, descr: not present }
                         - { value:  1, generic: 0, descr: present }
                 -
-                    oid: MOXA-EDSG512E-MIB::power1InputStatus
+                    table: MOXA-EDSG512E-MIB::power1InputStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.70.1.10.1.{{ $index }}'
                     descr: 'Power Input 1 Status'
                     index: 'powerInputStatus.1'
@@ -568,7 +568,7 @@ modules:
                         - { value:  0, generic: 2, descr: not present }
                         - { value:  1, generic: 0, descr: present }
                 -
-                    oid: MOXA-EDSG512E-MIB::power2InputStatus
+                    table: MOXA-EDSG512E-MIB::power2InputStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.70.1.10.2.{{ $index }}'
                     descr: 'Power Input 2 Status'
                     index: 'powerInputStatus.2'
@@ -577,7 +577,7 @@ modules:
                         - { value:  0, generic: 2, descr: not present }
                         - { value:  1, generic: 0, descr: present }
                 -
-                    oid: MOXA-EDSG516E-MIB::power1InputStatus
+                    table: MOXA-EDSG516E-MIB::power1InputStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.71.1.10.1.{{ $index }}'
                     descr: 'Power Input 1 Status'
                     index: 'powerInputStatus.1'
@@ -586,7 +586,7 @@ modules:
                         - { value:  0, generic: 2, descr: not present }
                         - { value:  1, generic: 0, descr: present }
                 -
-                    oid: MOXA-EDSG516E-MIB::power2InputStatus
+                    table: MOXA-EDSG516E-MIB::power2InputStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.71.1.10.2.{{ $index }}'
                     descr: 'Power Input 2 Status'
                     index: 'powerInputStatus.2'
@@ -595,7 +595,7 @@ modules:
                         - { value:  0, generic: 2, descr: not present }
                         - { value:  1, generic: 0, descr: present }
                 -
-                    oid: MOXA-PT7528V2-MIB::power1InputStatus
+                    table: MOXA-PT7528V2-MIB::power1InputStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.85.1.10.1.{{ $index }}'
                     descr: 'Power Input 1 Status'
                     index: 'power1InputStatus.{{ $index }}'
@@ -604,7 +604,7 @@ modules:
                         - { value:  0, generic: 2, descr: not present }
                         - { value:  1, generic: 0, descr: present }
                 -
-                    oid: MOXA-PT7528V2-MIB::power2InputStatus
+                    table: MOXA-PT7528V2-MIB::power2InputStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.85.1.10.2.{{ $index }}'
                     descr: 'Power Input 2 Status'
                     index: 'power2InputStatus.{{ $index }}'
@@ -613,7 +613,7 @@ modules:
                         - { value:  0, generic: 2, descr: not present }
                         - { value:  1, generic: 0, descr: present }
                 -
-                    oid: MOXA-IKS6728A-8POE-MIB::power1InputStatus
+                    table: MOXA-IKS6728A-8POE-MIB::power1InputStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.114.1.10.1.{{ $index }}'
                     descr: 'Power Input 1 Status'
                     index: 'power1InputStatus.{{ $index }}'
@@ -622,7 +622,7 @@ modules:
                         - { value:  0, generic: 2, descr: not present }
                         - { value:  1, generic: 0, descr: present }
                 -
-                    oid: MOXA-IKS6728A-8POE-MIB::power2InputStatus
+                    table: MOXA-IKS6728A-8POE-MIB::power2InputStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.114.1.10.2.{{ $index }}'
                     descr: 'Power Input 2 Status'
                     index: 'power2InputStatus.{{ $index }}'
@@ -631,7 +631,7 @@ modules:
                         - { value:  0, generic: 2, descr: not present }
                         - { value:  1, generic: 0, descr: present }
                 -
-                    oid: MOXA-IKS6728A-MIB::power1InputStatus
+                    table: MOXA-IKS6728A-MIB::power1InputStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.117.1.10.1.{{ $index }}'
                     descr: 'Power Input 1 Status'
                     index: 'power1InputStatus.{{ $index }}'
@@ -640,7 +640,7 @@ modules:
                         - { value:  0, generic: 2, descr: not present }
                         - { value:  1, generic: 0, descr: present }
                 -
-                    oid: MOXA-IKS6728A-MIB::power2InputStatus
+                    table: MOXA-IKS6728A-MIB::power2InputStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.117.1.10.2.{{ $index }}'
                     descr: 'Power Input 2 Status'
                     index: 'power2InputStatus.{{ $index }}'
@@ -649,7 +649,7 @@ modules:
                         - { value:  0, generic: 2, descr: not present }
                         - { value:  1, generic: 0, descr: present }
                 -
-                    oid: MOXA-EDS528E-MIB::power1InputStatus
+                    table: MOXA-EDS528E-MIB::power1InputStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.142.1.10.1.{{ $index }}'
                     descr: 'Power Input 1 Status'
                     index: 'power1InputStatus.{{ $index }}'
@@ -658,7 +658,7 @@ modules:
                         - { value:  0, generic: 2, descr: not present }
                         - { value:  1, generic: 0, descr: present }
                 -
-                    oid: MOXA-EDS528E-MIB::power2InputStatus
+                    table: MOXA-EDS528E-MIB::power2InputStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.142.1.10.2.{{ $index }}'
                     descr: 'Power Input 2 Status'
                     index: 'power2InputStatus.{{ $index }}'
@@ -667,7 +667,7 @@ modules:
                         - { value:  0, generic: 2, descr: not present }
                         - { value:  1, generic: 0, descr: present }
                 -
-                    oid: MOXA-EDS510E-MIB::power1InputStatus
+                    table: MOXA-EDS510E-MIB::power1InputStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.84.1.10.1.{{ $index }}'
                     descr: 'Power Input 1 Status'
                     index: 'power1InputStatus.{{ $index }}'
@@ -676,7 +676,7 @@ modules:
                         - { value:  0, generic: 2, descr: not present }
                         - { value:  1, generic: 0, descr: present }
                 -
-                    oid: MOXA-EDS510E-MIB::power2InputStatus
+                    table: MOXA-EDS510E-MIB::power2InputStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.84.1.10.2.{{ $index }}'
                     descr: 'Power Input 2 Status'
                     index: 'power2InputStatus.{{ $index }}'
@@ -685,7 +685,7 @@ modules:
                         - { value:  0, generic: 2, descr: not present }
                         - { value:  1, generic: 0, descr: present }
                 -
-                    oid: MOXA-PT7528V2-MIB::activeProtocolOfRedundancy
+                    table: MOXA-PT7528V2-MIB::activeProtocolOfRedundancy
                     num_oid: '.1.3.6.1.4.1.8691.7.85.1.16.4.{{ $index }}'
                     descr: 'Active Loop Protection'
                     index: 'activeProtocolOfRedundancy.{{ $index }}'
@@ -698,7 +698,7 @@ modules:
                         - { value:  4, generic: 0, descr: TurboChain }
                         - { value:  5, generic: 0, descr: MSTP }
                 -
-                    oid: MOXA-PT7528V2-MIB::turboRingPortTable
+                    table: MOXA-PT7528V2-MIB::turboRingPortTable
                     value: MOXA-PT7528V2-MIB::turboRingPortStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.85.1.16.2.3.1.2.{{ $index }}'
                     descr: 'TurboRing Port {{ MOXA-PT7528V2-MIB::turboRingPortIndex }} Status'
@@ -716,7 +716,7 @@ modules:
                             op: '!='
                             value: 2
                 -
-                    oid: MOXA-PT7528V2-MIB::turboRingBrokenStatus
+                    table: MOXA-PT7528V2-MIB::turboRingBrokenStatus
                     value: MOXA-PT7528V2-MIB::turboRingBrokenStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.85.1.16.2.14.{{ $index }}'
                     descr: 'TurboRing Broken Status'
@@ -732,7 +732,7 @@ modules:
                             op: '!='
                             value: 2
                 -
-                    oid: MOXA-PT7528V2-MIB::ringEnableRing1
+                    table: MOXA-PT7528V2-MIB::ringEnableRing1
                     value: MOXA-PT7528V2-MIB::ringEnableRing1
                     num_oid: '.1.3.6.1.4.1.8691.7.85.1.16.5.1.2.{{ $index }}'
                     descr: 'TurboRingV2 Ring1 Enabled'
@@ -747,7 +747,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-PT7528V2-MIB::rdnt1stPortStatusRing1
+                    table: MOXA-PT7528V2-MIB::rdnt1stPortStatusRing1
                     value: MOXA-PT7528V2-MIB::rdnt1stPortStatusRing1
                     num_oid: '.1.3.6.1.4.1.8691.7.85.1.16.5.1.7.{{ $index }}'
                     descr: 'TurboRingV2 Ring1 Port1 Status'
@@ -766,7 +766,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-PT7528V2-MIB::rdnt2ndPortStatusRing1
+                    table: MOXA-PT7528V2-MIB::rdnt2ndPortStatusRing1
                     value: MOXA-PT7528V2-MIB::rdnt2ndPortStatusRing1
                     num_oid: '.1.3.6.1.4.1.8691.7.85.1.16.5.1.9.{{ $index }}'
                     descr: 'TurboRingV2 Ring1 Port2 Status'
@@ -785,7 +785,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-PT7528V2-MIB::brokenStatusRing1
+                    table: MOXA-PT7528V2-MIB::brokenStatusRing1
                     value: MOXA-PT7528V2-MIB::brokenStatusRing1
                     num_oid: '.1.3.6.1.4.1.8691.7.85.1.16.5.1.10.{{ $index }}'
                     descr: 'TurboRing Broken Status'
@@ -801,7 +801,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-PT7528V2-MIB::ringEnableRing2
+                    table: MOXA-PT7528V2-MIB::ringEnableRing2
                     value: MOXA-PT7528V2-MIB::ringEnableRing2
                     num_oid: '.1.3.6.1.4.1.8691.7.85.1.16.5.2.2.{{ $index }}'
                     descr: 'TurboRingV2 Ring2 Enabled'
@@ -816,7 +816,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-PT7528V2-MIB::rdnt1stPortStatusRing2
+                    table: MOXA-PT7528V2-MIB::rdnt1stPortStatusRing2
                     value: MOXA-PT7528V2-MIB::rdnt1stPortStatusRing2
                     num_oid: '.1.3.6.1.4.1.8691.7.85.1.16.5.2.7.{{ $index }}'
                     descr: 'TurboRingV2 Ring2 Port1 Status'
@@ -835,7 +835,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-PT7528V2-MIB::rdnt2ndPortStatusRing2
+                    table: MOXA-PT7528V2-MIB::rdnt2ndPortStatusRing2
                     value: MOXA-PT7528V2-MIB::rdnt2ndPortStatusRing2
                     num_oid: '.1.3.6.1.4.1.8691.7.85.1.16.5.2.9.{{ $index }}'
                     descr: 'TurboRingV2 Ring2 Port2 Status'
@@ -854,7 +854,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-PT7528V2-MIB::brokenStatusRing2
+                    table: MOXA-PT7528V2-MIB::brokenStatusRing2
                     value: MOXA-PT7528V2-MIB::brokenStatusRing2
                     num_oid: '.1.3.6.1.4.1.8691.7.85.1.16.5.2.10.{{ $index }}'
                     descr: 'TurboRingV2 Broken Status'
@@ -870,7 +870,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-PT7528V2-MIB::couplingMode
+                    table: MOXA-PT7528V2-MIB::couplingMode
                     value: MOXA-PT7528V2-MIB::couplingMode
                     num_oid: '.1.3.6.1.4.1.8691.7.85.1.16.5.3.2.{{ $index }}'
                     descr: 'TurboRingV2 Coupling Mode'
@@ -886,7 +886,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-PT7528V2-MIB::coupling1stPortStatus
+                    table: MOXA-PT7528V2-MIB::coupling1stPortStatus
                     value: MOXA-PT7528V2-MIB::coupling1stPortStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.85.1.16.5.3.4.{{ $index }}'
                     descr: 'TurboRingV2 Coupling Port1 Status'
@@ -905,7 +905,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-PT7528V2-MIB::coupling2ndPortStatus
+                    table: MOXA-PT7528V2-MIB::coupling2ndPortStatus
                     value: MOXA-PT7528V2-MIB::coupling2ndPortStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.85.1.16.5.3.6.{{ $index }}'
                     descr: 'TurboRingV2 Coupling Port2 Status'
@@ -924,7 +924,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-PT7528V2-MIB::turboChainRole
+                    table: MOXA-PT7528V2-MIB::turboChainRole
                     value: MOXA-PT7528V2-MIB::turboChainRole
                     num_oid: '.1.3.6.1.4.1.8691.7.85.1.16.6.1.{{ $index }}'
                     descr: 'TurboChain Port{{ MOXA-PT7528V2-MIB::turboChainPort1 }} Role'
@@ -940,7 +940,7 @@ modules:
                             op: '!='
                             value: 4
                 -
-                    oid: MOXA-PT7528V2-MIB::turboChainPort1Status
+                    table: MOXA-PT7528V2-MIB::turboChainPort1Status
                     value: MOXA-PT7528V2-MIB::turboChainPort1Status
                     num_oid: '.1.3.6.1.4.1.8691.7.85.1.16.6.4.{{ $index }}'
                     descr: 'TurboChain Port{{ MOXA-PT7528V2-MIB::turboChainPort1 }} Status'
@@ -959,7 +959,7 @@ modules:
                             op: '!='
                             value: 4
                 -
-                    oid: MOXA-PT7528V2-MIB::turboChainPort2Status
+                    table: MOXA-PT7528V2-MIB::turboChainPort2Status
                     value: MOXA-PT7528V2-MIB::turboChainPort2Status
                     num_oid: '.1.3.6.1.4.1.8691.7.85.1.16.6.5.{{ $index }}'
                     descr: 'TurboChain Port{{ MOXA-PT7528V2-MIB::turboChainPort2 }} Status'
@@ -978,7 +978,7 @@ modules:
                             op: '!='
                             value: 4
                 -
-                    oid: MOXA-IKS6728A-8POE-MIB::activeProtocolOfRedundancy
+                    table: MOXA-IKS6728A-8POE-MIB::activeProtocolOfRedundancy
                     num_oid: '.1.3.6.1.4.1.8691.7.114.1.16.4.{{ $index }}'
                     descr: 'Active Loop Protection'
                     index: 'activeProtocolOfRedundancy.{{ $index }}'
@@ -991,7 +991,7 @@ modules:
                         - { value:  4, generic: 0, descr: TurboChain }
                         - { value:  5, generic: 0, descr: MSTP }
                 -
-                    oid: MOXA-IKS6728A-8POE-MIB::turboRingPortTable
+                    table: MOXA-IKS6728A-8POE-MIB::turboRingPortTable
                     value: MOXA-IKS6728A-8POE-MIB::turboRingPortStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.114.1.16.2.3.1.2.{{ $index }}'
                     descr: 'TurboRing Port {{ MOXA-IKS6728A-8POE-MIB::turboRingPortIndex }} Status'
@@ -1009,7 +1009,7 @@ modules:
                             op: '!='
                             value: 2
                 -
-                    oid: MOXA-IKS6728A-8POE-MIB::turboRingBrokenStatus
+                    table: MOXA-IKS6728A-8POE-MIB::turboRingBrokenStatus
                     value: MOXA-IKS6728A-8POE-MIB::turboRingBrokenStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.114.1.16.2.14.{{ $index }}'
                     descr: 'TurboRing Broken Status'
@@ -1025,7 +1025,7 @@ modules:
                             op: '!='
                             value: 2
                 -
-                    oid: MOXA-IKS6728A-8POE-MIB::ringEnableRing1
+                    table: MOXA-IKS6728A-8POE-MIB::ringEnableRing1
                     value: MOXA-IKS6728A-8POE-MIB::ringEnableRing1
                     num_oid: '.1.3.6.1.4.1.8691.7.114.1.16.5.1.2.{{ $index }}'
                     descr: 'TurboRingV2 Ring1 Enabled'
@@ -1040,7 +1040,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-IKS6728A-8POE-MIB::rdnt1stPortStatusRing1
+                    table: MOXA-IKS6728A-8POE-MIB::rdnt1stPortStatusRing1
                     value: MOXA-IKS6728A-8POE-MIB::rdnt1stPortStatusRing1
                     num_oid: '.1.3.6.1.4.1.8691.7.114.1.16.5.1.7.{{ $index }}'
                     descr: 'TurboRingV2 Ring1 Port1 Status'
@@ -1059,7 +1059,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-IKS6728A-8POE-MIB::rdnt2ndPortStatusRing1
+                    table: MOXA-IKS6728A-8POE-MIB::rdnt2ndPortStatusRing1
                     value: MOXA-IKS6728A-8POE-MIB::rdnt2ndPortStatusRing1
                     num_oid: '.1.3.6.1.4.1.8691.7.114.1.16.5.1.9.{{ $index }}'
                     descr: 'TurboRingV2 Ring1 Port2 Status'
@@ -1078,7 +1078,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-IKS6728A-8POE-MIB::brokenStatusRing1
+                    table: MOXA-IKS6728A-8POE-MIB::brokenStatusRing1
                     value: MOXA-IKS6728A-8POE-MIB::brokenStatusRing1
                     num_oid: '.1.3.6.1.4.1.8691.7.114.1.16.5.1.10.{{ $index }}'
                     descr: 'TurboRing Broken Status'
@@ -1094,7 +1094,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-IKS6728A-8POE-MIB::ringEnableRing2
+                    table: MOXA-IKS6728A-8POE-MIB::ringEnableRing2
                     value: MOXA-IKS6728A-8POE-MIB::ringEnableRing2
                     num_oid: '.1.3.6.1.4.1.8691.7.114.1.16.5.2.2.{{ $index }}'
                     descr: 'TurboRingV2 Ring2 Enabled'
@@ -1109,7 +1109,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-IKS6728A-8POE-MIB::rdnt1stPortStatusRing2
+                    table: MOXA-IKS6728A-8POE-MIB::rdnt1stPortStatusRing2
                     value: MOXA-IKS6728A-8POE-MIB::rdnt1stPortStatusRing2
                     num_oid: '.1.3.6.1.4.1.8691.7.114.1.16.5.2.7.{{ $index }}'
                     descr: 'TurboRingV2 Ring2 Port1 Status'
@@ -1128,7 +1128,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-IKS6728A-8POE-MIB::rdnt2ndPortStatusRing2
+                    table: MOXA-IKS6728A-8POE-MIB::rdnt2ndPortStatusRing2
                     value: MOXA-IKS6728A-8POE-MIB::rdnt2ndPortStatusRing2
                     num_oid: '.1.3.6.1.4.1.8691.7.114.1.16.5.2.9.{{ $index }}'
                     descr: 'TurboRingV2 Ring2 Port2 Status'
@@ -1147,7 +1147,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-IKS6728A-8POE-MIB::brokenStatusRing2
+                    table: MOXA-IKS6728A-8POE-MIB::brokenStatusRing2
                     value: MOXA-IKS6728A-8POE-MIB::brokenStatusRing2
                     num_oid: '.1.3.6.1.4.1.8691.7.114.1.16.5.2.10.{{ $index }}'
                     descr: 'TurboRingV2 Broken Status'
@@ -1163,7 +1163,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-IKS6728A-8POE-MIB::couplingMode
+                    table: MOXA-IKS6728A-8POE-MIB::couplingMode
                     value: MOXA-IKS6728A-8POE-MIB::couplingMode
                     num_oid: '.1.3.6.1.4.1.8691.7.114.1.16.5.3.2.{{ $index }}'
                     descr: 'TurboRingV2 Coupling Mode'
@@ -1179,7 +1179,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-IKS6728A-8POE-MIB::coupling1stPortStatus
+                    table: MOXA-IKS6728A-8POE-MIB::coupling1stPortStatus
                     value: MOXA-IKS6728A-8POE-MIB::coupling1stPortStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.114.1.16.5.3.4.{{ $index }}'
                     descr: 'TurboRingV2 Coupling Port1 Status'
@@ -1198,7 +1198,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-IKS6728A-8POE-MIB::coupling2ndPortStatus
+                    table: MOXA-IKS6728A-8POE-MIB::coupling2ndPortStatus
                     value: MOXA-IKS6728A-8POE-MIB::coupling2ndPortStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.114.1.16.5.3.6.{{ $index }}'
                     descr: 'TurboRingV2 Coupling Port2 Status'
@@ -1217,7 +1217,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-IKS6728A-8POE-MIB::turboChainRole
+                    table: MOXA-IKS6728A-8POE-MIB::turboChainRole
                     value: MOXA-IKS6728A-8POE-MIB::turboChainRole
                     num_oid: '.1.3.6.1.4.1.8691.7.114.1.16.6.1.{{ $index }}'
                     descr: 'TurboChain Port{{ MOXA-IKS6728A-8POE-MIB::turboChainPort1 }} Role'
@@ -1233,7 +1233,7 @@ modules:
                             op: '!='
                             value: 4
                 -
-                    oid: MOXA-IKS6728A-8POE-MIB::turboChainPort1Status
+                    table: MOXA-IKS6728A-8POE-MIB::turboChainPort1Status
                     value: MOXA-IKS6728A-8POE-MIB::turboChainPort1Status
                     num_oid: '.1.3.6.1.4.1.8691.7.114.1.16.6.4.{{ $index }}'
                     descr: 'TurboChain Port{{ MOXA-IKS6728A-8POE-MIB::turboChainPort1 }} Status'
@@ -1252,7 +1252,7 @@ modules:
                             op: '!='
                             value: 4
                 -
-                    oid: MOXA-IKS6728A-8POE-MIB::turboChainPort2Status
+                    table: MOXA-IKS6728A-8POE-MIB::turboChainPort2Status
                     value: MOXA-IKS6728A-8POE-MIB::turboChainPort2Status
                     num_oid: '.1.3.6.1.4.1.8691.7.114.1.16.6.5.{{ $index }}'
                     descr: 'TurboChain Port{{ MOXA-IKS6728A-8POE-MIB::turboChainPort2 }} Status'
@@ -1271,7 +1271,7 @@ modules:
                             op: '!='
                             value: 4
                 -
-                    oid: MOXA-IKS6728A-MIB::activeProtocolOfRedundancy
+                    table: MOXA-IKS6728A-MIB::activeProtocolOfRedundancy
                     num_oid: '.1.3.6.1.4.1.8691.7.117.1.16.4.{{ $index }}'
                     descr: 'Active Loop Protection'
                     index: 'activeProtocolOfRedundancy.{{ $index }}'
@@ -1284,7 +1284,7 @@ modules:
                         - { value:  4, generic: 0, descr: TurboChain }
                         - { value:  5, generic: 0, descr: MSTP }
                 -
-                    oid: MOXA-IKS6728A-MIB::turboRingPortTable
+                    table: MOXA-IKS6728A-MIB::turboRingPortTable
                     value: MOXA-IKS6728A-MIB::turboRingPortStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.117.1.16.2.3.1.2.{{ $index }}'
                     descr: 'TurboRing Port {{ MOXA-IKS6728A-MIB::turboRingPortIndex }} Status'
@@ -1302,7 +1302,7 @@ modules:
                             op: '!='
                             value: 2
                 -
-                    oid: MOXA-IKS6728A-MIB::turboRingBrokenStatus
+                    table: MOXA-IKS6728A-MIB::turboRingBrokenStatus
                     value: MOXA-IKS6728A-MIB::turboRingBrokenStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.117.1.16.2.14.{{ $index }}'
                     descr: 'TurboRing Broken Status'
@@ -1318,7 +1318,7 @@ modules:
                             op: '!='
                             value: 2
                 -
-                    oid: MOXA-IKS6728A-MIB::ringEnableRing1
+                    table: MOXA-IKS6728A-MIB::ringEnableRing1
                     value: MOXA-IKS6728A-MIB::ringEnableRing1
                     num_oid: '.1.3.6.1.4.1.8691.7.117.1.16.5.1.2.{{ $index }}'
                     descr: 'TurboRingV2 Ring1 Enabled'
@@ -1333,7 +1333,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-IKS6728A-MIB::rdnt1stPortStatusRing1
+                    table: MOXA-IKS6728A-MIB::rdnt1stPortStatusRing1
                     value: MOXA-IKS6728A-MIB::rdnt1stPortStatusRing1
                     num_oid: '.1.3.6.1.4.1.8691.7.117.1.16.5.1.7.{{ $index }}'
                     descr: 'TurboRingV2 Ring1 Port1 Status'
@@ -1352,7 +1352,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-IKS6728A-MIB::rdnt2ndPortStatusRing1
+                    table: MOXA-IKS6728A-MIB::rdnt2ndPortStatusRing1
                     value: MOXA-IKS6728A-MIB::rdnt2ndPortStatusRing1
                     num_oid: '.1.3.6.1.4.1.8691.7.117.1.16.5.1.9.{{ $index }}'
                     descr: 'TurboRingV2 Ring1 Port2 Status'
@@ -1371,7 +1371,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-IKS6728A-MIB::brokenStatusRing1
+                    table: MOXA-IKS6728A-MIB::brokenStatusRing1
                     value: MOXA-IKS6728A-MIB::brokenStatusRing1
                     num_oid: '.1.3.6.1.4.1.8691.7.117.1.16.5.1.10.{{ $index }}'
                     descr: 'TurboRing Broken Status'
@@ -1387,7 +1387,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-IKS6728A-MIB::ringEnableRing2
+                    table: MOXA-IKS6728A-MIB::ringEnableRing2
                     value: MOXA-IKS6728A-MIB::ringEnableRing2
                     num_oid: '.1.3.6.1.4.1.8691.7.117.1.16.5.2.2.{{ $index }}'
                     descr: 'TurboRingV2 Ring2 Enabled'
@@ -1402,7 +1402,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-IKS6728A-MIB::rdnt1stPortStatusRing2
+                    table: MOXA-IKS6728A-MIB::rdnt1stPortStatusRing2
                     value: MOXA-IKS6728A-MIB::rdnt1stPortStatusRing2
                     num_oid: '.1.3.6.1.4.1.8691.7.117.1.16.5.2.7.{{ $index }}'
                     descr: 'TurboRingV2 Ring2 Port1 Status'
@@ -1421,7 +1421,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-IKS6728A-MIB::rdnt2ndPortStatusRing2
+                    table: MOXA-IKS6728A-MIB::rdnt2ndPortStatusRing2
                     value: MOXA-IKS6728A-MIB::rdnt2ndPortStatusRing2
                     num_oid: '.1.3.6.1.4.1.8691.7.117.1.16.5.2.9.{{ $index }}'
                     descr: 'TurboRingV2 Ring2 Port2 Status'
@@ -1440,7 +1440,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-IKS6728A-MIB::brokenStatusRing2
+                    table: MOXA-IKS6728A-MIB::brokenStatusRing2
                     value: MOXA-IKS6728A-MIB::brokenStatusRing2
                     num_oid: '.1.3.6.1.4.1.8691.7.117.1.16.5.2.10.{{ $index }}'
                     descr: 'TurboRingV2 Broken Status'
@@ -1456,7 +1456,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-IKS6728A-MIB::couplingMode
+                    table: MOXA-IKS6728A-MIB::couplingMode
                     value: MOXA-IKS6728A-MIB::couplingMode
                     num_oid: '.1.3.6.1.4.1.8691.7.117.1.16.5.3.2.{{ $index }}'
                     descr: 'TurboRingV2 Coupling Mode'
@@ -1472,7 +1472,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-IKS6728A-MIB::coupling1stPortStatus
+                    table: MOXA-IKS6728A-MIB::coupling1stPortStatus
                     value: MOXA-IKS6728A-MIB::coupling1stPortStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.117.1.16.5.3.4.{{ $index }}'
                     descr: 'TurboRingV2 Coupling Port1 Status'
@@ -1491,7 +1491,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-IKS6728A-MIB::coupling2ndPortStatus
+                    table: MOXA-IKS6728A-MIB::coupling2ndPortStatus
                     value: MOXA-IKS6728A-MIB::coupling2ndPortStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.117.1.16.5.3.6.{{ $index }}'
                     descr: 'TurboRingV2 Coupling Port2 Status'
@@ -1510,7 +1510,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-IKS6728A-MIB::turboChainRole
+                    table: MOXA-IKS6728A-MIB::turboChainRole
                     value: MOXA-IKS6728A-MIB::turboChainRole
                     num_oid: '.1.3.6.1.4.1.8691.7.117.1.16.6.1.{{ $index }}'
                     descr: 'TurboChain Port{{ MOXA-IKS6728A-MIB::turboChainPort1 }} Role'
@@ -1526,7 +1526,7 @@ modules:
                             op: '!='
                             value: 4
                 -
-                    oid: MOXA-IKS6728A-MIB::turboChainPort1Status
+                    table: MOXA-IKS6728A-MIB::turboChainPort1Status
                     value: MOXA-IKS6728A-MIB::turboChainPort1Status
                     num_oid: '.1.3.6.1.4.1.8691.7.117.1.16.6.4.{{ $index }}'
                     descr: 'TurboChain Port{{ MOXA-IKS6728A-MIB::turboChainPort1 }} Status'
@@ -1545,7 +1545,7 @@ modules:
                             op: '!='
                             value: 4
                 -
-                    oid: MOXA-IKS6728A-MIB::turboChainPort2Status
+                    table: MOXA-IKS6728A-MIB::turboChainPort2Status
                     value: MOXA-IKS6728A-MIB::turboChainPort2Status
                     num_oid: '.1.3.6.1.4.1.8691.7.117.1.16.6.5.{{ $index }}'
                     descr: 'TurboChain Port{{ MOXA-IKS6728A-MIB::turboChainPort2 }} Status'
@@ -1564,7 +1564,7 @@ modules:
                             op: '!='
                             value: 4
                 -
-                    oid: MOXA-EDSG512E-MIB::activeProtocolOfRedundancy
+                    table: MOXA-EDSG512E-MIB::activeProtocolOfRedundancy
                     num_oid: '.1.3.6.1.4.1.8691.7.70.1.16.4.{{ $index }}'
                     descr: 'Active Loop Protection'
                     index: 'activeProtocolOfRedundancy.{{ $index }}'
@@ -1577,7 +1577,7 @@ modules:
                         - { value:  4, generic: 0, descr: TurboChain }
                         - { value:  5, generic: 0, descr: MSTP }
                 -
-                    oid: MOXA-EDSG512E-MIB::turboRingPortTable
+                    table: MOXA-EDSG512E-MIB::turboRingPortTable
                     value: MOXA-EDSG512E-MIB::turboRingPortStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.70.1.16.2.3.1.2.{{ $index }}'
                     descr: 'TurboRing Port {{ MOXA-EDSG512E-MIB::turboRingPortIndex }} Status'
@@ -1595,7 +1595,7 @@ modules:
                             op: '!='
                             value: 2
                 -
-                    oid: MOXA-EDSG512E-MIB::turboRingBrokenStatus
+                    table: MOXA-EDSG512E-MIB::turboRingBrokenStatus
                     value: MOXA-EDSG512E-MIB::turboRingBrokenStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.70.1.16.2.14.{{ $index }}'
                     descr: 'TurboRing Broken Status'
@@ -1611,7 +1611,7 @@ modules:
                             op: '!='
                             value: 2
                 -
-                    oid: MOXA-EDSG512E-MIB::ringEnableRing1
+                    table: MOXA-EDSG512E-MIB::ringEnableRing1
                     value: MOXA-EDSG512E-MIB::ringEnableRing1
                     num_oid: '.1.3.6.1.4.1.8691.7.70.1.16.5.1.2.{{ $index }}'
                     descr: 'TurboRingV2 Ring1 Enabled'
@@ -1626,7 +1626,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-EDSG512E-MIB::rdnt1stPortStatusRing1
+                    table: MOXA-EDSG512E-MIB::rdnt1stPortStatusRing1
                     value: MOXA-EDSG512E-MIB::rdnt1stPortStatusRing1
                     num_oid: '.1.3.6.1.4.1.8691.7.70.1.16.5.1.7.{{ $index }}'
                     descr: 'TurboRingV2 Ring1 Port1 Status'
@@ -1645,7 +1645,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-EDSG512E-MIB::rdnt2ndPortStatusRing1
+                    table: MOXA-EDSG512E-MIB::rdnt2ndPortStatusRing1
                     value: MOXA-EDSG512E-MIB::rdnt2ndPortStatusRing1
                     num_oid: '.1.3.6.1.4.1.8691.7.70.1.16.5.1.9.{{ $index }}'
                     descr: 'TurboRingV2 Ring1 Port2 Status'
@@ -1664,7 +1664,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-EDSG512E-MIB::brokenStatusRing1
+                    table: MOXA-EDSG512E-MIB::brokenStatusRing1
                     value: MOXA-EDSG512E-MIB::brokenStatusRing1
                     num_oid: '.1.3.6.1.4.1.8691.7.70.1.16.5.1.10.{{ $index }}'
                     descr: 'TurboRing Broken Status'
@@ -1680,7 +1680,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-EDSG512E-MIB::ringEnableRing2
+                    table: MOXA-EDSG512E-MIB::ringEnableRing2
                     value: MOXA-EDSG512E-MIB::ringEnableRing2
                     num_oid: '.1.3.6.1.4.1.8691.7.70.1.16.5.2.2.{{ $index }}'
                     descr: 'TurboRingV2 Ring2 Enabled'
@@ -1695,7 +1695,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-EDSG512E-MIB::rdnt1stPortStatusRing2
+                    table: MOXA-EDSG512E-MIB::rdnt1stPortStatusRing2
                     value: MOXA-EDSG512E-MIB::rdnt1stPortStatusRing2
                     num_oid: '.1.3.6.1.4.1.8691.7.70.1.16.5.2.7.{{ $index }}'
                     descr: 'TurboRingV2 Ring2 Port1 Status'
@@ -1714,7 +1714,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-EDSG512E-MIB::rdnt2ndPortStatusRing2
+                    table: MOXA-EDSG512E-MIB::rdnt2ndPortStatusRing2
                     value: MOXA-EDSG512E-MIB::rdnt2ndPortStatusRing2
                     num_oid: '.1.3.6.1.4.1.8691.7.70.1.16.5.2.9.{{ $index }}'
                     descr: 'TurboRingV2 Ring2 Port2 Status'
@@ -1733,7 +1733,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-EDSG512E-MIB::brokenStatusRing2
+                    table: MOXA-EDSG512E-MIB::brokenStatusRing2
                     value: MOXA-EDSG512E-MIB::brokenStatusRing2
                     num_oid: '.1.3.6.1.4.1.8691.7.70.1.16.5.2.10.{{ $index }}'
                     descr: 'TurboRingV2 Broken Status'
@@ -1749,7 +1749,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-EDSG512E-MIB::couplingMode
+                    table: MOXA-EDSG512E-MIB::couplingMode
                     value: MOXA-EDSG512E-MIB::couplingMode
                     num_oid: '.1.3.6.1.4.1.8691.7.70.1.16.5.3.2.{{ $index }}'
                     descr: 'TurboRingV2 Coupling Mode'
@@ -1765,7 +1765,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-EDSG512E-MIB::coupling1stPortStatus
+                    table: MOXA-EDSG512E-MIB::coupling1stPortStatus
                     value: MOXA-EDSG512E-MIB::coupling1stPortStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.70.1.16.5.3.4.{{ $index }}'
                     descr: 'TurboRingV2 Coupling Port1 Status'
@@ -1784,7 +1784,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-EDSG512E-MIB::coupling2ndPortStatus
+                    table: MOXA-EDSG512E-MIB::coupling2ndPortStatus
                     value: MOXA-EDSG512E-MIB::coupling2ndPortStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.70.1.16.5.3.6.{{ $index }}'
                     descr: 'TurboRingV2 Coupling Port2 Status'
@@ -1803,7 +1803,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-EDSG512E-MIB::turboChainRole
+                    table: MOXA-EDSG512E-MIB::turboChainRole
                     value: MOXA-EDSG512E-MIB::turboChainRole
                     num_oid: '.1.3.6.1.4.1.8691.7.70.1.16.6.1.{{ $index }}'
                     descr: 'TurboChain Port{{ MOXA-EDSG512E-MIB::turboChainPort1 }} Role'
@@ -1819,7 +1819,7 @@ modules:
                             op: '!='
                             value: 4
                 -
-                    oid: MOXA-EDSG512E-MIB::turboChainPort1Status
+                    table: MOXA-EDSG512E-MIB::turboChainPort1Status
                     value: MOXA-EDSG512E-MIB::turboChainPort1Status
                     num_oid: '.1.3.6.1.4.1.8691.7.70.1.16.6.4.{{ $index }}'
                     descr: 'TurboChain Port{{ MOXA-EDSG512E-MIB::turboChainPort1 }} Status'
@@ -1838,7 +1838,7 @@ modules:
                             op: '!='
                             value: 4
                 -
-                    oid: MOXA-EDSG512E-MIB::turboChainPort2Status
+                    table: MOXA-EDSG512E-MIB::turboChainPort2Status
                     value: MOXA-EDSG512E-MIB::turboChainPort2Status
                     num_oid: '.1.3.6.1.4.1.8691.7.70.1.16.6.5.{{ $index }}'
                     descr: 'TurboChain Port{{ MOXA-EDSG512E-MIB::turboChainPort2 }} Status'
@@ -1857,7 +1857,7 @@ modules:
                             op: '!='
                             value: 4
                 -
-                    oid: MOXA-EDSG512EPoE-MIB::activeProtocolOfRedundancy
+                    table: MOXA-EDSG512EPoE-MIB::activeProtocolOfRedundancy
                     num_oid: '.1.3.6.1.4.1.8691.7.108.1.16.4.{{ $index }}'
                     descr: 'Active Loop Protection'
                     index: 'activeProtocolOfRedundancy.{{ $index }}'
@@ -1870,7 +1870,7 @@ modules:
                         - { value:  4, generic: 0, descr: TurboChain }
                         - { value:  5, generic: 0, descr: MSTP }
                 -
-                    oid: MOXA-EDSG512EPoE-MIB::turboRingPortTable
+                    table: MOXA-EDSG512EPoE-MIB::turboRingPortTable
                     value: MOXA-EDSG512EPoE-MIB::turboRingPortStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.108.1.16.2.3.1.2.{{ $index }}'
                     descr: 'TurboRing Port {{ MOXA-EDSG512EPoE-MIB::turboRingPortIndex }} Status'
@@ -1888,7 +1888,7 @@ modules:
                             op: '!='
                             value: 2
                 -
-                    oid: MOXA-EDSG512EPoE-MIB::turboRingBrokenStatus
+                    table: MOXA-EDSG512EPoE-MIB::turboRingBrokenStatus
                     value: MOXA-EDSG512EPoE-MIB::turboRingBrokenStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.108.1.16.2.14.{{ $index }}'
                     descr: 'TurboRing Broken Status'
@@ -1904,7 +1904,7 @@ modules:
                             op: '!='
                             value: 2
                 -
-                    oid: MOXA-EDSG512EPoE-MIB::ringEnableRing1
+                    table: MOXA-EDSG512EPoE-MIB::ringEnableRing1
                     value: MOXA-EDSG512EPoE-MIB::ringEnableRing1
                     num_oid: '.1.3.6.1.4.1.8691.7.108.1.16.5.1.2.{{ $index }}'
                     descr: 'TurboRingV2 Ring1 Enabled'
@@ -1919,7 +1919,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-EDSG512EPoE-MIB::rdnt1stPortStatusRing1
+                    table: MOXA-EDSG512EPoE-MIB::rdnt1stPortStatusRing1
                     value: MOXA-EDSG512EPoE-MIB::rdnt1stPortStatusRing1
                     num_oid: '.1.3.6.1.4.1.8691.7.108.1.16.5.1.7.{{ $index }}'
                     descr: 'TurboRingV2 Ring1 Port1 Status'
@@ -1938,7 +1938,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-EDSG512EPoE-MIB::rdnt2ndPortStatusRing1
+                    table: MOXA-EDSG512EPoE-MIB::rdnt2ndPortStatusRing1
                     value: MOXA-EDSG512EPoE-MIB::rdnt2ndPortStatusRing1
                     num_oid: '.1.3.6.1.4.1.8691.7.108.1.16.5.1.9.{{ $index }}'
                     descr: 'TurboRingV2 Ring1 Port2 Status'
@@ -1957,7 +1957,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-EDSG512EPoE-MIB::brokenStatusRing1
+                    table: MOXA-EDSG512EPoE-MIB::brokenStatusRing1
                     value: MOXA-EDSG512EPoE-MIB::brokenStatusRing1
                     num_oid: '.1.3.6.1.4.1.8691.7.108.1.16.5.1.10.{{ $index }}'
                     descr: 'TurboRing Broken Status'
@@ -1973,7 +1973,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-EDSG512EPoE-MIB::ringEnableRing2
+                    table: MOXA-EDSG512EPoE-MIB::ringEnableRing2
                     value: MOXA-EDSG512EPoE-MIB::ringEnableRing2
                     num_oid: '.1.3.6.1.4.1.8691.7.108.1.16.5.2.2.{{ $index }}'
                     descr: 'TurboRingV2 Ring2 Enabled'
@@ -1988,7 +1988,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-EDSG512EPoE-MIB::rdnt1stPortStatusRing2
+                    table: MOXA-EDSG512EPoE-MIB::rdnt1stPortStatusRing2
                     value: MOXA-EDSG512EPoE-MIB::rdnt1stPortStatusRing2
                     num_oid: '.1.3.6.1.4.1.8691.7.108.1.16.5.2.7.{{ $index }}'
                     descr: 'TurboRingV2 Ring2 Port1 Status'
@@ -2007,7 +2007,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-EDSG512EPoE-MIB::rdnt2ndPortStatusRing2
+                    table: MOXA-EDSG512EPoE-MIB::rdnt2ndPortStatusRing2
                     value: MOXA-EDSG512EPoE-MIB::rdnt2ndPortStatusRing2
                     num_oid: '.1.3.6.1.4.1.8691.7.108.1.16.5.2.9.{{ $index }}'
                     descr: 'TurboRingV2 Ring2 Port2 Status'
@@ -2026,7 +2026,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-EDSG512EPoE-MIB::brokenStatusRing2
+                    table: MOXA-EDSG512EPoE-MIB::brokenStatusRing2
                     value: MOXA-EDSG512EPoE-MIB::brokenStatusRing2
                     num_oid: '.1.3.6.1.4.1.8691.7.108.1.16.5.2.10.{{ $index }}'
                     descr: 'TurboRingV2 Broken Status'
@@ -2042,7 +2042,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-EDSG512EPoE-MIB::couplingMode
+                    table: MOXA-EDSG512EPoE-MIB::couplingMode
                     value: MOXA-EDSG512EPoE-MIB::couplingMode
                     num_oid: '.1.3.6.1.4.1.8691.7.108.1.16.5.3.2.{{ $index }}'
                     descr: 'TurboRingV2 Coupling Mode'
@@ -2058,7 +2058,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-EDSG512EPoE-MIB::coupling1stPortStatus
+                    table: MOXA-EDSG512EPoE-MIB::coupling1stPortStatus
                     value: MOXA-EDSG512EPoE-MIB::coupling1stPortStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.108.1.16.5.3.4.{{ $index }}'
                     descr: 'TurboRingV2 Coupling Port1 Status'
@@ -2077,7 +2077,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-EDSG512EPoE-MIB::coupling2ndPortStatus
+                    table: MOXA-EDSG512EPoE-MIB::coupling2ndPortStatus
                     value: MOXA-EDSG512EPoE-MIB::coupling2ndPortStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.108.1.16.5.3.6.{{ $index }}'
                     descr: 'TurboRingV2 Coupling Port2 Status'
@@ -2096,7 +2096,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-EDSG512EPoE-MIB::turboChainRole
+                    table: MOXA-EDSG512EPoE-MIB::turboChainRole
                     value: MOXA-EDSG512EPoE-MIB::turboChainRole
                     num_oid: '.1.3.6.1.4.1.8691.7.108.1.16.6.1.{{ $index }}'
                     descr: 'TurboChain Port{{ MOXA-EDSG512EPoE-MIB::turboChainPort1 }} Role'
@@ -2112,7 +2112,7 @@ modules:
                             op: '!='
                             value: 4
                 -
-                    oid: MOXA-EDSG512EPoE-MIB::turboChainPort1Status
+                    table: MOXA-EDSG512EPoE-MIB::turboChainPort1Status
                     value: MOXA-EDSG512EPoE-MIB::turboChainPort1Status
                     num_oid: '.1.3.6.1.4.1.8691.7.108.1.16.6.4.{{ $index }}'
                     descr: 'TurboChain Port{{ MOXA-EDSG512EPoE-MIB::turboChainPort1 }} Status'
@@ -2131,7 +2131,7 @@ modules:
                             op: '!='
                             value: 4
                 -
-                    oid: MOXA-EDSG512EPoE-MIB::turboChainPort2Status
+                    table: MOXA-EDSG512EPoE-MIB::turboChainPort2Status
                     value: MOXA-EDSG512EPoE-MIB::turboChainPort2Status
                     num_oid: '.1.3.6.1.4.1.8691.7.108.1.16.6.5.{{ $index }}'
                     descr: 'TurboChain Port{{ MOXA-EDSG512EPoE-MIB::turboChainPort2 }} Status'
@@ -2150,7 +2150,7 @@ modules:
                             op: '!='
                             value: 4
                 -
-                    oid: MOXA-EDS528E-MIB::activeProtocolOfRedundancy
+                    table: MOXA-EDS528E-MIB::activeProtocolOfRedundancy
                     num_oid: '.1.3.6.1.4.1.8691.7.142.1.16.4.{{ $index }}'
                     descr: 'Active Loop Protection'
                     index: 'activeProtocolOfRedundancy.{{ $index }}'
@@ -2163,7 +2163,7 @@ modules:
                         - { value:  4, generic: 0, descr: TurboChain }
                         - { value:  5, generic: 0, descr: MSTP }
                 -
-                    oid: MOXA-EDS528E-MIB::turboRingPortTable
+                    table: MOXA-EDS528E-MIB::turboRingPortTable
                     value: MOXA-EDS528E-MIB::turboRingPortStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.142.1.16.2.3.1.2.{{ $index }}'
                     descr: 'TurboRing Port {{ MOXA-EDS528E-MIB::turboRingPortIndex }} Status'
@@ -2181,7 +2181,7 @@ modules:
                             op: '!='
                             value: 2
                 -
-                    oid: MOXA-EDS528E-MIB::turboRingBrokenStatus
+                    table: MOXA-EDS528E-MIB::turboRingBrokenStatus
                     value: MOXA-EDS528E-MIB::turboRingBrokenStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.142.1.16.2.14.{{ $index }}'
                     descr: 'TurboRing Broken Status'
@@ -2197,7 +2197,7 @@ modules:
                             op: '!='
                             value: 2
                 -
-                    oid: MOXA-EDS528E-MIB::ringEnableRing1
+                    table: MOXA-EDS528E-MIB::ringEnableRing1
                     value: MOXA-EDS528E-MIB::ringEnableRing1
                     num_oid: '.1.3.6.1.4.1.8691.7.142.1.16.5.1.2.{{ $index }}'
                     descr: 'TurboRingV2 Ring1 Enabled'
@@ -2212,7 +2212,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-EDS528E-MIB::rdnt1stPortStatusRing1
+                    table: MOXA-EDS528E-MIB::rdnt1stPortStatusRing1
                     value: MOXA-EDS528E-MIB::rdnt1stPortStatusRing1
                     num_oid: '.1.3.6.1.4.1.8691.7.142.1.16.5.1.7.{{ $index }}'
                     descr: 'TurboRingV2 Ring1 Port1 Status'
@@ -2231,7 +2231,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-EDS528E-MIB::rdnt2ndPortStatusRing1
+                    table: MOXA-EDS528E-MIB::rdnt2ndPortStatusRing1
                     value: MOXA-EDS528E-MIB::rdnt2ndPortStatusRing1
                     num_oid: '.1.3.6.1.4.1.8691.7.142.1.16.5.1.9.{{ $index }}'
                     descr: 'TurboRingV2 Ring1 Port2 Status'
@@ -2250,7 +2250,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-EDS528E-MIB::brokenStatusRing1
+                    table: MOXA-EDS528E-MIB::brokenStatusRing1
                     value: MOXA-EDS528E-MIB::brokenStatusRing1
                     num_oid: '.1.3.6.1.4.1.8691.7.142.1.16.5.1.10.{{ $index }}'
                     descr: 'TurboRing Broken Status'
@@ -2266,7 +2266,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-EDS528E-MIB::ringEnableRing2
+                    table: MOXA-EDS528E-MIB::ringEnableRing2
                     value: MOXA-EDS528E-MIB::ringEnableRing2
                     num_oid: '.1.3.6.1.4.1.8691.7.142.1.16.5.2.2.{{ $index }}'
                     descr: 'TurboRingV2 Ring2 Enabled'
@@ -2281,7 +2281,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-EDS528E-MIB::rdnt1stPortStatusRing2
+                    table: MOXA-EDS528E-MIB::rdnt1stPortStatusRing2
                     value: MOXA-EDS528E-MIB::rdnt1stPortStatusRing2
                     num_oid: '.1.3.6.1.4.1.8691.7.142.1.16.5.2.7.{{ $index }}'
                     descr: 'TurboRingV2 Ring2 Port1 Status'
@@ -2300,7 +2300,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-EDS528E-MIB::rdnt2ndPortStatusRing2
+                    table: MOXA-EDS528E-MIB::rdnt2ndPortStatusRing2
                     value: MOXA-EDS528E-MIB::rdnt2ndPortStatusRing2
                     num_oid: '.1.3.6.1.4.1.8691.7.142.1.16.5.2.9.{{ $index }}'
                     descr: 'TurboRingV2 Ring2 Port2 Status'
@@ -2319,7 +2319,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-EDS528E-MIB::brokenStatusRing2
+                    table: MOXA-EDS528E-MIB::brokenStatusRing2
                     value: MOXA-EDS528E-MIB::brokenStatusRing2
                     num_oid: '.1.3.6.1.4.1.8691.7.142.1.16.5.2.10.{{ $index }}'
                     descr: 'TurboRingV2 Broken Status'
@@ -2335,7 +2335,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-EDS528E-MIB::couplingMode
+                    table: MOXA-EDS528E-MIB::couplingMode
                     value: MOXA-EDS528E-MIB::couplingMode
                     num_oid: '.1.3.6.1.4.1.8691.7.142.1.16.5.3.2.{{ $index }}'
                     descr: 'TurboRingV2 Coupling Mode'
@@ -2351,7 +2351,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-EDS528E-MIB::coupling1stPortStatus
+                    table: MOXA-EDS528E-MIB::coupling1stPortStatus
                     value: MOXA-EDS528E-MIB::coupling1stPortStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.142.1.16.5.3.4.{{ $index }}'
                     descr: 'TurboRingV2 Coupling Port1 Status'
@@ -2370,7 +2370,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-EDS528E-MIB::coupling2ndPortStatus
+                    table: MOXA-EDS528E-MIB::coupling2ndPortStatus
                     value: MOXA-EDS528E-MIB::coupling2ndPortStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.142.1.16.5.3.6.{{ $index }}'
                     descr: 'TurboRingV2 Coupling Port2 Status'
@@ -2389,7 +2389,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-EDS528E-MIB::turboChainRole
+                    table: MOXA-EDS528E-MIB::turboChainRole
                     value: MOXA-EDS528E-MIB::turboChainRole
                     num_oid: '.1.3.6.1.4.1.8691.7.142.1.16.6.1.{{ $index }}'
                     descr: 'TurboChain Port{{ MOXA-EDS528E-MIB::turboChainPort1 }} Role'
@@ -2405,7 +2405,7 @@ modules:
                             op: '!='
                             value: 4
                 -
-                    oid: MOXA-EDS528E-MIB::turboChainPort1Status
+                    table: MOXA-EDS528E-MIB::turboChainPort1Status
                     value: MOXA-EDS528E-MIB::turboChainPort1Status
                     num_oid: '.1.3.6.1.4.1.8691.7.142.1.16.6.4.{{ $index }}'
                     descr: 'TurboChain Port{{ MOXA-EDS528E-MIB::turboChainPort1 }} Status'
@@ -2424,7 +2424,7 @@ modules:
                             op: '!='
                             value: 4
                 -
-                    oid: MOXA-EDS528E-MIB::turboChainPort2Status
+                    table: MOXA-EDS528E-MIB::turboChainPort2Status
                     value: MOXA-EDS528E-MIB::turboChainPort2Status
                     num_oid: '.1.3.6.1.4.1.8691.7.142.1.16.6.5.{{ $index }}'
                     descr: 'TurboChain Port{{ MOXA-EDS528E-MIB::turboChainPort2 }} Status'
@@ -2443,7 +2443,7 @@ modules:
                             op: '!='
                             value: 4
                 -
-                    oid: MOXA-EDS510E-MIB::activeProtocolOfRedundancy
+                    table: MOXA-EDS510E-MIB::activeProtocolOfRedundancy
                     num_oid: '.1.3.6.1.4.1.8691.7.84.1.16.4.{{ $index }}'
                     descr: 'Active Loop Protection'
                     index: 'activeProtocolOfRedundancy.{{ $index }}'
@@ -2456,7 +2456,7 @@ modules:
                         - { value:  4, generic: 0, descr: TurboChain }
                         - { value:  5, generic: 0, descr: MSTP }
                 -
-                    oid: MOXA-EDS510E-MIB::turboRingPortTable
+                    table: MOXA-EDS510E-MIB::turboRingPortTable
                     value: MOXA-EDS510E-MIB::turboRingPortStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.84.1.16.2.3.1.2.{{ $index }}'
                     descr: 'TurboRing Port {{ MOXA-EDS510E-MIB::turboRingPortIndex }} Status'
@@ -2474,7 +2474,7 @@ modules:
                             op: '!='
                             value: 2
                 -
-                    oid: MOXA-EDS510E-MIB::turboRingBrokenStatus
+                    table: MOXA-EDS510E-MIB::turboRingBrokenStatus
                     value: MOXA-EDS510E-MIB::turboRingBrokenStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.84.1.16.2.14.{{ $index }}'
                     descr: 'TurboRing Broken Status'
@@ -2490,7 +2490,7 @@ modules:
                             op: '!='
                             value: 2
                 -
-                    oid: MOXA-EDS510E-MIB::ringEnableRing1
+                    table: MOXA-EDS510E-MIB::ringEnableRing1
                     value: MOXA-EDS510E-MIB::ringEnableRing1
                     num_oid: '.1.3.6.1.4.1.8691.7.84.1.16.5.1.2.{{ $index }}'
                     descr: 'TurboRingV2 Ring1 Enabled'
@@ -2505,7 +2505,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-EDS510E-MIB::rdnt1stPortStatusRing1
+                    table: MOXA-EDS510E-MIB::rdnt1stPortStatusRing1
                     value: MOXA-EDS510E-MIB::rdnt1stPortStatusRing1
                     num_oid: '.1.3.6.1.4.1.8691.7.84.1.16.5.1.7.{{ $index }}'
                     descr: 'TurboRingV2 Ring1 Port1 Status'
@@ -2524,7 +2524,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-EDS510E-MIB::rdnt2ndPortStatusRing1
+                    table: MOXA-EDS510E-MIB::rdnt2ndPortStatusRing1
                     value: MOXA-EDS510E-MIB::rdnt2ndPortStatusRing1
                     num_oid: '.1.3.6.1.4.1.8691.7.84.1.16.5.1.9.{{ $index }}'
                     descr: 'TurboRingV2 Ring1 Port2 Status'
@@ -2543,7 +2543,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-EDS510E-MIB::brokenStatusRing1
+                    table: MOXA-EDS510E-MIB::brokenStatusRing1
                     value: MOXA-EDS510E-MIB::brokenStatusRing1
                     num_oid: '.1.3.6.1.4.1.8691.7.84.1.16.5.1.10.{{ $index }}'
                     descr: 'TurboRing Broken Status'
@@ -2559,7 +2559,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-EDS510E-MIB::ringEnableRing2
+                    table: MOXA-EDS510E-MIB::ringEnableRing2
                     value: MOXA-EDS510E-MIB::ringEnableRing2
                     num_oid: '.1.3.6.1.4.1.8691.7.84.1.16.5.2.2.{{ $index }}'
                     descr: 'TurboRingV2 Ring2 Enabled'
@@ -2574,7 +2574,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-EDS510E-MIB::rdnt1stPortStatusRing2
+                    table: MOXA-EDS510E-MIB::rdnt1stPortStatusRing2
                     value: MOXA-EDS510E-MIB::rdnt1stPortStatusRing2
                     num_oid: '.1.3.6.1.4.1.8691.7.84.1.16.5.2.7.{{ $index }}'
                     descr: 'TurboRingV2 Ring2 Port1 Status'
@@ -2593,7 +2593,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-EDS510E-MIB::rdnt2ndPortStatusRing2
+                    table: MOXA-EDS510E-MIB::rdnt2ndPortStatusRing2
                     value: MOXA-EDS510E-MIB::rdnt2ndPortStatusRing2
                     num_oid: '.1.3.6.1.4.1.8691.7.84.1.16.5.2.9.{{ $index }}'
                     descr: 'TurboRingV2 Ring2 Port2 Status'
@@ -2612,7 +2612,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-EDS510E-MIB::brokenStatusRing2
+                    table: MOXA-EDS510E-MIB::brokenStatusRing2
                     value: MOXA-EDS510E-MIB::brokenStatusRing2
                     num_oid: '.1.3.6.1.4.1.8691.7.84.1.16.5.2.10.{{ $index }}'
                     descr: 'TurboRingV2 Broken Status'
@@ -2628,7 +2628,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-EDS510E-MIB::couplingMode
+                    table: MOXA-EDS510E-MIB::couplingMode
                     value: MOXA-EDS510E-MIB::couplingMode
                     num_oid: '.1.3.6.1.4.1.8691.7.84.1.16.5.3.2.{{ $index }}'
                     descr: 'TurboRingV2 Coupling Mode'
@@ -2644,7 +2644,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-EDS510E-MIB::coupling1stPortStatus
+                    table: MOXA-EDS510E-MIB::coupling1stPortStatus
                     value: MOXA-EDS510E-MIB::coupling1stPortStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.84.1.16.5.3.4.{{ $index }}'
                     descr: 'TurboRingV2 Coupling Port1 Status'
@@ -2663,7 +2663,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-EDS510E-MIB::coupling2ndPortStatus
+                    table: MOXA-EDS510E-MIB::coupling2ndPortStatus
                     value: MOXA-EDS510E-MIB::coupling2ndPortStatus
                     num_oid: '.1.3.6.1.4.1.8691.7.84.1.16.5.3.6.{{ $index }}'
                     descr: 'TurboRingV2 Coupling Port2 Status'
@@ -2682,7 +2682,7 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MOXA-EDS510E-MIB::turboChainRole
+                    table: MOXA-EDS510E-MIB::turboChainRole
                     value: MOXA-EDS510E-MIB::turboChainRole
                     num_oid: '.1.3.6.1.4.1.8691.7.84.1.16.6.1.{{ $index }}'
                     descr: 'TurboChain Port{{ MOXA-EDS510E-MIB::turboChainPort1 }} Role'
@@ -2698,7 +2698,7 @@ modules:
                             op: '!='
                             value: 4
                 -
-                    oid: MOXA-EDS510E-MIB::turboChainPort1Status
+                    table: MOXA-EDS510E-MIB::turboChainPort1Status
                     value: MOXA-EDS510E-MIB::turboChainPort1Status
                     num_oid: '.1.3.6.1.4.1.8691.7.84.1.16.6.4.{{ $index }}'
                     descr: 'TurboChain Port{{ MOXA-EDS510E-MIB::turboChainPort1 }} Status'
@@ -2717,7 +2717,7 @@ modules:
                             op: '!='
                             value: 4
                 -
-                    oid: MOXA-EDS510E-MIB::turboChainPort2Status
+                    table: MOXA-EDS510E-MIB::turboChainPort2Status
                     value: MOXA-EDS510E-MIB::turboChainPort2Status
                     num_oid: '.1.3.6.1.4.1.8691.7.84.1.16.6.5.{{ $index }}'
                     descr: 'TurboChain Port{{ MOXA-EDS510E-MIB::turboChainPort2 }} Status'

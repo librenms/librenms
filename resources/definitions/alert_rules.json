@@ -116,8 +116,16 @@
     "builder": {"condition":"AND","rules":[{"id":"macros.bill_cdr_over_quota","field":"macros.bill_cdr_over_quota","type":"integer","input":"radio","operator":"greater_or_equal","value":"75"}],"valid":true}
   },
   {
-    "name": "IPSec tunnels down",
-    "builder": {"condition":"AND","rules":[{"id":"ipsec_tunnels.tunnel_status","field":"ipsec_tunnels.tunnel_status","type":"string","input":"text","operator":"not_equal","value":"active"},{"id":"macros.device_up","field":"macros.device_up","type":"integer","input":"radio","operator":"equal","value":"1"}],"valid":true}
+    "name": "VPN tunnels down",
+    "builder": {"condition":"AND","rules":[{"id":"vpn_tunnels.tunnel_status","field":"vpn_tunnels.tunnel_status","type":"string","input":"text","operator":"equal","value":"down"},{"id":"macros.device_up","field":"macros.device_up","type":"integer","input":"radio","operator":"equal","value":"1"}],"valid":true}
+  },
+  {
+    "name": "Load Balancer Down",
+    "builder": {"condition":"AND","rules":[{"id":"loadbalancers.status","field":"loadbalancers.status","type":"string","input":"text","operator":"equal","value":"error"},{"id":"macros.device_up","field":"macros.device_up","type":"integer","input":"radio","operator":"equal","value":"1"}],"valid":true}
+  },
+  {
+    "name": "Load Balancer Warning",
+    "builder": {"condition":"AND","rules":[{"id":"loadbalancers.status","field":"loadbalancers.status","type":"string","input":"text","operator":"equal","value":"warning"},{"id":"macros.device_up","field":"macros.device_up","type":"integer","input":"radio","operator":"equal","value":"1"}],"valid":true}
   },
   {
     "name": "Device took too long to poll",
@@ -719,6 +727,11 @@
     "builder": {"condition":"AND","rules":[{"id":"storage.storage_descr","field":"storage.storage_descr","type":"string","input":"text","operator":"equal","value":"/"},{"id":"storage.storage_perc","field":"storage.storage_perc","type":"string","input":"text","operator":"greater_or_equal","value":"95"}],"valid":true}
   },
   {
+    "name": "Storage Space Warning",
+    "severity": "warning",
+    "builder": {"condition":"AND","rules":[{"id":"storage.storage_perc","field":"storage.storage_perc","type":"string","input":"text","operator":"greater_or_equal","value":"`storage.storage_perc_warn`"},{"id":"macros.device_up","field":"macros.device_up","type":"integer","input":"radio","operator":"equal","value":"1"}],"valid":true}
+  },
+  {
     "name": "Systemd Services Failed > 0",
     "severity": "warning",
     "builder": {"condition":"AND","rules":[{"id":"applications.app_type","field":"applications.app_type","type":"string","input":"text","operator":"equal","value":"systemd"},{"id":"application_metrics.metric","field":"application_metrics.metric","type":"string","input":"text","operator":"equal","value":"sub_service_failed"},{"id":"application_metrics.value","field":"application_metrics.value","type":"string","input":"text","operator":"greater","value":"0"}],"valid":true}
@@ -1107,5 +1120,10 @@
     "name": "Critical and high vulnerabilities found",
     "severity": "critical",
     "builder": {"condition":"AND","rules":[{"condition":"OR","rules":[{"id":"cves.severity","field":"cves.severity","type":"string","input":"text","operator":"equal","value":"critical"},{"id":"cves.severity","field":"cves.severity","type":"string","input":"text","operator":"equal","value":"high"}]},{"id":"macros.device","field":"macros.device","type":"integer","input":"radio","operator":"equal","value":"1"}],"valid":true}
+  },
+  {
+    "name": "LAG member dropped from bundle",
+    "severity": "warning",
+    "builder": {"condition":"AND","rules":[{"id":"ports_stack.ifStackStatus","field":"ports_stack.ifStackStatus","type":"string","input":"text","operator":"equal","value":"notInService"},{"id":"ports.port_id","field":"ports.port_id","type":"string","input":"text","operator":"equal","value":"`ports_stack.high_port_id`"},{"id":"devices_attribs.attrib_type","field":"devices_attribs.attrib_type","type":"string","input":"text","operator":"equal","value":"ports_stack_lag_mib"},{"id":"macros.device_up","field":"macros.device_up","type":"integer","input":"radio","operator":"equal","value":"1"}],"valid":true}
   }
 ]

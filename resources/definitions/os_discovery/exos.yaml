@@ -6,7 +6,7 @@ modules:
         state:
             data:
                 -
-                    oid: FCMGMT-MIB::connUnitState
+                    table: FCMGMT-MIB::connUnitState
                     value: FCMGMT-MIB::connUnitState
                     num_oid: '.1.3.6.1.3.94.1.6.1.5.{{ $index }}'
                     descr: 'Connectivity Unit State'
@@ -17,7 +17,7 @@ modules:
                         - { value: 3, generic: 2, descr: Offline }
                         - { value: 1, generic: 3, descr: none }
                 -
-                    oid: FCMGMT-MIB::connUnitStatus
+                    table: FCMGMT-MIB::connUnitStatus
                     value: FCMGMT-MIB::connUnitStatus
                     num_oid: '.1.3.6.1.3.94.1.6.1.6.{{ $index }}'
                     descr: 'Connectivity Unit Status'
@@ -30,7 +30,7 @@ modules:
                         - { value: 4, generic: 1, descr: Warning }
                         - { value: 5, generic: 2, descr: Failed }
                 -
-                    oid: FCMGMT-MIB::connUnitPrincipal
+                    table: FCMGMT-MIB::connUnitPrincipal
                     value: FCMGMT-MIB::connUnitPrincipal
                     num_oid: '.1.3.6.1.3.94.1.6.1.13.{{ $index }}'
                     descr: 'Principal Unit'
@@ -46,7 +46,7 @@ modules:
                         - { value: 2, generic: 0, descr: No }
                         - { value: 3, generic: 0, descr: Yes }
                 -
-                    oid: FCMGMT-MIB::connUnitSensorTable
+                    table: FCMGMT-MIB::connUnitSensorTable
                     value: FCMGMT-MIB::connUnitSensorStatus
                     num_oid: '.1.3.6.1.3.94.1.8.1.4.{{ $index }}'
                     descr: '{{ FCMGMT-MIB::connUnitSensorName }}'

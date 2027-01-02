@@ -6,7 +6,7 @@ modules:
     processors:
         data:
             -
-                oid: DMswitch-MIB::swCpuUsage
+                table: DMswitch-MIB::swCpuUsage
                 num_oid: '.1.3.6.1.4.1.3709.3.5.201.1.1.10.{{ $index }}'
                 precision: 100
     sensors:
@@ -18,7 +18,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: DMswitch-MIB::switchInfoTable
+                    table: DMswitch-MIB::switchInfoTable
                     value: DMswitch-MIB::swTemperature
                     num_oid: '.1.3.6.1.4.1.3709.3.5.201.1.1.2.1.12.{{ $index }}'
                     descr: 'Temperature {{ $index }}'
@@ -26,7 +26,7 @@ modules:
         dbm:
             data:
                 -
-                    oid: DMswitch-MIB::ddTransceiversTable
+                    table: DMswitch-MIB::ddTransceiversTable
                     value: DMswitch-MIB::ddTransceiversRxPower
                     num_oid: '.1.3.6.1.4.1.3709.3.5.201.1.28.1.1.4.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} Rx Power'
@@ -38,7 +38,7 @@ modules:
                     entPhysicalIndex: '{{ $index }}'
                     entPhysicalIndex_measured: ports
                 -
-                    oid: DMswitch-MIB::ddTransceiversTable
+                    table: DMswitch-MIB::ddTransceiversTable
                     value: DMswitch-MIB::ddTransceiversTxPower
                     num_oid: '.1.3.6.1.4.1.3709.3.5.201.1.28.1.1.5.{{ $index }}'
                     descr: '{{ IF-MIB::ifDescr }} Tx Power'

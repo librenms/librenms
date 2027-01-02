@@ -7,7 +7,9 @@ use App\Models\AlertTransport;
 use App\View\SimpleTemplate;
 use Illuminate\Support\Str;
 use LibreNMS\Enum\AlertState;
+use LibreNMS\Interfaces\Alert\AlertTransport as AlertTransportInterface;
 use LibreNMS\Interfaces\Alert\Transport as TransportInterface;
+use LogicException;
 
 abstract class Transport implements TransportInterface
 {
@@ -43,6 +45,17 @@ abstract class Transport implements TransportInterface
     }
 
     /**
+     * Legacy array entry point, only called for transports that do not implement
+     * AlertTransportInterface. Legacy transports override it.
+     *
+     * @param  array<string, mixed>  $alert_data
+     */
+    public function deliverAlert(array $alert_data): bool
+    {
+        throw new LogicException(static::class . ' must implement ' . AlertTransportInterface::class . ' or deliverAlert()');
+    }
+
+    /**
      * @return string The display name of this transport
      */
     public function name(): string
@@ -67,7 +80,7 @@ abstract class Transport implements TransportInterface
         foreach (preg_split('/\\r\\n|\\r|\\n/', $input, -1, PREG_SPLIT_NO_EMPTY) as $option) {
             if (Str::contains($option, '=')) {
                 [$k, $v] = explode('=', $option, 2);
-                $options[$k] = empty($replacements) ? trim($v) : SimpleTemplate::parse(trim($v), $replacements);
+                $options[$k] = $replacements === [] ? trim($v) : SimpleTemplate::parse(trim($v), $replacements);
             }
         }
 

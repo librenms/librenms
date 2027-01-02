@@ -7,7 +7,7 @@ modules:
         state:
             data:
                 -
-                    oid: CAMBIUM-PTP600-MIB::transmitModulationMode
+                    table: CAMBIUM-PTP600-MIB::transmitModulationMode
                     num_oid: '.1.3.6.1.4.1.17713.6.12.9.{{ $index }}'
                     index: 'transmitModulationMode.{{ $index }}'
                     descr: Transmit Modulation Mode
@@ -39,7 +39,7 @@ modules:
                         - { value: 23, generic: 0, descr: modTransient10 }
                         - { value: 24, generic: 0, descr: mod256qam81percentDual }
                 -
-                    oid: CAMBIUM-PTP600-MIB::receiveModulationMode
+                    table: CAMBIUM-PTP600-MIB::receiveModulationMode
                     num_oid: '.1.3.6.1.4.1.17713.6.12.8.{{ $index }}'
                     index: 'receiveModulationMode.{{ $index }}'
                     descr: Receive Modulation Mode

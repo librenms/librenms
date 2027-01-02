@@ -25,7 +25,7 @@ class MetricCollector
 
     /**
      * @param  TModel  $model
-     * @param  array<string, float|int>  $fields
+     * @param  array<string, scalar|null>  $fields
      */
     public function record(HasMetrics $model, string $measurement, array $fields): void
     {

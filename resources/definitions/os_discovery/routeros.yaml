@@ -1,3 +1,5 @@
+include:
+    - mikrotik/poe
 modules:
     os:
         sysDescr_regex: '/RouterOS (?<hardware>.+?)(?: (?<version>\d+\.\d+\S*) \([^)]+\))?$/'
@@ -15,7 +17,7 @@ modules:
         temperature:
             data:
                 -
-                    oid: MIKROTIK-MIB::mtxrOpticalTable
+                    table: MIKROTIK-MIB::mtxrOpticalTable
                     value: MIKROTIK-MIB::mtxrOpticalTemperature
                     num_oid: '.1.3.6.1.4.1.14988.1.1.19.1.1.6.{{ $index }}'
                     descr: MIKROTIK-MIB::mtxrOpticalName
@@ -31,7 +33,7 @@ modules:
                             op: '<='
                             value: 0
                 -
-                    oid: MIKROTIK-MIB::mtxrGaugeTable
+                    table: MIKROTIK-MIB::mtxrGaugeTable
                     value: MIKROTIK-MIB::mtxrGaugeValue
                     num_oid: '.1.3.6.1.4.1.14988.1.1.3.100.1.3.{{ $index }}'
                     descr: MIKROTIK-MIB::mtxrGaugeName
@@ -44,7 +46,7 @@ modules:
         voltage:
             data:
                 -
-                    oid: MIKROTIK-MIB::mtxrOpticalTable
+                    table: MIKROTIK-MIB::mtxrOpticalTable
                     value: MIKROTIK-MIB::mtxrOpticalSupplyVoltage
                     num_oid: '.1.3.6.1.4.1.14988.1.1.19.1.1.7.{{ $index }}'
                     divisor: 1000
@@ -61,17 +63,7 @@ modules:
                             op: '<='
                             value: 0
                 -
-                    oid: MIKROTIK-MIB::mtxrPOETable
-                    value: MIKROTIK-MIB::mtxrPOEVoltage
-                    num_oid: '.1.3.6.1.4.1.14988.1.1.15.1.1.4.{{ $index }}'
-                    divisor: 10
-                    descr: '{{ MIKROTIK-MIB::mtxrPOEName }} POE'
-                    entPhysicalIndex: '{{ $index }}'
-                    entPhysicalIndex_measured: ports
-                    group: poe
-                    index: 'mtxrPOEVoltage.{{ $index }}'
-                -
-                    oid: MIKROTIK-MIB::mtxrGaugeTable
+                    table: MIKROTIK-MIB::mtxrGaugeTable
                     value: MIKROTIK-MIB::mtxrGaugeValue
                     num_oid: '.1.3.6.1.4.1.14988.1.1.3.100.1.3.{{ $index }}'
                     descr: MIKROTIK-MIB::mtxrGaugeName
@@ -83,14 +75,14 @@ modules:
                             op: '!='
                             value: 3
                 -
-                    oid: MIKROTIK-MIB::mtxrHlVoltage
+                    table: MIKROTIK-MIB::mtxrHlVoltage
                     num_oid: '.1.3.6.1.4.1.14988.1.1.3.8.{{ $index }}'
                     divisor: 10
                     descr: 'Voltage {{ $index }}'
         current:
             data:
                 -
-                    oid: MIKROTIK-MIB::mtxrOpticalTable
+                    table: MIKROTIK-MIB::mtxrOpticalTable
                     value: MIKROTIK-MIB::mtxrOpticalTxBiasCurrent
                     num_oid: '.1.3.6.1.4.1.14988.1.1.19.1.1.8.{{ $index }}'
                     descr: '{{ MIKROTIK-MIB::mtxrOpticalName }} Tx Bias'
@@ -107,17 +99,7 @@ modules:
                             op: '<='
                             value: 0
                 -
-                    oid: MIKROTIK-MIB::mtxrPOETable
-                    value: MIKROTIK-MIB::mtxrPOECurrent
-                    num_oid: '.1.3.6.1.4.1.14988.1.1.15.1.1.5.{{ $index }}'
-                    descr: '{{ MIKROTIK-MIB::mtxrPOEName }} POE'
-                    entPhysicalIndex: '{{ $index }}'
-                    entPhysicalIndex_measured: ports
-                    group: poe
-                    divisor: 1000
-                    index: 'mtxrPOECurrent.{{ $index }}'
-                -
-                    oid: MIKROTIK-MIB::mtxrGaugeTable
+                    table: MIKROTIK-MIB::mtxrGaugeTable
                     value: MIKROTIK-MIB::mtxrGaugeValue
                     num_oid: '.1.3.6.1.4.1.14988.1.1.3.100.1.3.{{ $index }}'
                     descr: MIKROTIK-MIB::mtxrGaugeName
@@ -132,7 +114,7 @@ modules:
         dbm:
             data:
                 -
-                    oid: MIKROTIK-MIB::mtxrOpticalTable
+                    table: MIKROTIK-MIB::mtxrOpticalTable
                     value: MIKROTIK-MIB::mtxrOpticalTxPower
                     num_oid: '.1.3.6.1.4.1.14988.1.1.19.1.1.9.{{ $index }}'
                     descr: '{{ MIKROTIK-MIB::mtxrOpticalName }} Tx'
@@ -149,7 +131,7 @@ modules:
                             op: '<='
                             value: 0
                 -
-                    oid: MIKROTIK-MIB::mtxrOpticalTable
+                    table: MIKROTIK-MIB::mtxrOpticalTable
                     value: MIKROTIK-MIB::mtxrOpticalRxPower
                     num_oid: '.1.3.6.1.4.1.14988.1.1.19.1.1.10.{{ $index }}'
                     descr: '{{ MIKROTIK-MIB::mtxrOpticalName }} Rx'
@@ -168,7 +150,7 @@ modules:
         state:
             data:
                 -
-                    oid: MIKROTIK-MIB::mtxrOpticalTable
+                    table: MIKROTIK-MIB::mtxrOpticalTable
                     value: MIKROTIK-MIB::mtxrOpticalRxLoss
                     num_oid: '.1.3.6.1.4.1.14988.1.1.19.1.1.3.{{ $index }}'
                     descr: '{{ MIKROTIK-MIB::mtxrOpticalName }} Rx'
@@ -187,7 +169,7 @@ modules:
                             op: '=='
                             value: ''
                 -
-                    oid: MIKROTIK-MIB::mtxrOpticalTable
+                    table: MIKROTIK-MIB::mtxrOpticalTable
                     value: MIKROTIK-MIB::mtxrOpticalTxFault
                     num_oid: '.1.3.6.1.4.1.14988.1.1.19.1.1.4.{{ $index }}'
                     descr: '{{ MIKROTIK-MIB::mtxrOpticalName }} Tx'
@@ -206,7 +188,7 @@ modules:
                             op: '=='
                             value: ''
                 -
-                    oid: MIKROTIK-MIB::mtxrGaugeTable
+                    table: MIKROTIK-MIB::mtxrGaugeTable
                     value: MIKROTIK-MIB::mtxrGaugeValue
                     num_oid: '.1.3.6.1.4.1.14988.1.1.3.100.1.3.{{ $index }}'
                     descr: MIKROTIK-MIB::mtxrGaugeName
@@ -220,7 +202,7 @@ modules:
                         - { value: 0, generic: 0, descr: 'ok' }
                         - { value: 1, generic: 2, descr: 'fail' }
                 -
-                    oid: MIKROTIK-MIB::mtxrWl60GConnected
+                    table: MIKROTIK-MIB::mtxrWl60GConnected
                     num_oid: '.1.3.6.1.4.1.14988.1.1.1.8.1.4.{{ $index }}'
                     descr: Station Connected
                     group: Wireless
@@ -230,7 +212,7 @@ modules:
                         - { value: 0, generic: 2, descr: 'disconnected' }
                         - { value: 1, generic: 0, descr: 'connected' }
                 -
-                    oid: MIKROTIK-MIB::mtxrWl60GMode
+                    table: MIKROTIK-MIB::mtxrWl60GMode
                     num_oid: '.1.3.6.1.4.1.14988.1.1.1.8.1.2.{{ $index }}'
                     descr: Mode
                     group: Wireless
@@ -241,10 +223,28 @@ modules:
                         - { value: 1, generic: 0, descr: 'Station Bridge' }
                         - { value: 2, generic: 0, descr: 'Sniff' }
                         - { value: 3, generic: 0, descr: 'Bridge' }
+                # RouterBOARD firmware (RouterBOOT) is not upgraded together with RouterOS, it stays behind until
+                # "/system routerboard upgrade" and a reboot. CHR and x86 have no RouterBOOT.
+                -
+                    value: MIKROTIK-MIB::mtxrFirmwareVersion.0
+                    num_oid: '.1.3.6.1.4.1.14988.1.1.7.4.0'
+                    descr: RouterBOOT firmware
+                    group: System
+                    index: 'mtxrFirmwareUpgrade.0'
+                    state_name: mtxrFirmwareUpgrade
+                    user_func: LibreNMS\OS\Routeros::pollFirmwareState
+                    skip_values:
+                        -   oid: MIKROTIK-MIB::mtxrFirmwareUpgradeVersion.0
+                            op: '='
+                            value: ''
+                    states:
+                        - { value: 0, generic: 0, descr: 'up to date' }
+                        - { value: 1, generic: 0, descr: 'upgrade available' }
+                        - { value: 2, generic: 3, descr: 'unknown' }
         power:
             data:
                 -
-                    oid: MIKROTIK-MIB::mtxrGaugeTable
+                    table: MIKROTIK-MIB::mtxrGaugeTable
                     value: MIKROTIK-MIB::mtxrGaugeValue
                     num_oid: '.1.3.6.1.4.1.14988.1.1.3.100.1.3.{{ $index }}'
                     descr: MIKROTIK-MIB::mtxrGaugeName
@@ -258,7 +258,7 @@ modules:
         fanspeed:
             data:
                 -
-                    oid: MIKROTIK-MIB::mtxrGaugeTable
+                    table: MIKROTIK-MIB::mtxrGaugeTable
                     value: MIKROTIK-MIB::mtxrGaugeValue
                     num_oid: '.1.3.6.1.4.1.14988.1.1.3.100.1.3.{{ $index }}'
                     descr: MIKROTIK-MIB::mtxrGaugeName
@@ -271,7 +271,7 @@ modules:
         runtime:
             data:
                 -
-                    oid: MIKROTIK-MIB::mtxrLTEModemSessionUptime
+                    table: MIKROTIK-MIB::mtxrLTEModemSessionUptime
                     num_oid: '.1.3.6.1.4.1.14988.1.1.16.1.1.16.{{ $index }}'
                     descr: '{{ MIKROTIK-MIB::mtxrInterfaceStatsName }}: Session uptime'
                     divisor: 6000
@@ -280,7 +280,7 @@ modules:
         count:
             data:
                 -
-                    oid: MIKROTIK-MIB::mtxrDHCPLeaseCount
+                    table: MIKROTIK-MIB::mtxrDHCPLeaseCount
                     num_oid: '.1.3.6.1.4.1.14988.1.1.6.1.{{ $index }}'
                     descr: DHCP Lease Count
                     index: mtxrDHCPLeaseCount.{{ $index }}
@@ -288,42 +288,42 @@ modules:
                 # RouterOS >= 7.24 as .22.{1,2,3}.0 (MIB 2026-07-07). Walk each candidate subtree/leaf and
                 # keep the same sensor index for both so upgraded devices keep their sensors and RRDs.
                 -
-                    oid: MIKROTIK-MIB::mtxrCtTotalEntries.1
+                    table: MIKROTIK-MIB::mtxrCtTotalEntries.1
                     value: MIKROTIK-MIB::mtxrCtTotalEntries
                     num_oid: .1.3.6.1.4.1.14988.1.1.22.1.{{ $index }}
                     descr: 'Total number of connections'
                     index: mtxrCtTotalEntries.0
                     group: Firewall
                 -
-                    oid: MIKROTIK-MIB::mtxrCtTotalEntries.2
+                    table: MIKROTIK-MIB::mtxrCtTotalEntries.2
                     value: MIKROTIK-MIB::mtxrCtTotalEntries
                     num_oid: .1.3.6.1.4.1.14988.1.1.22.1.{{ $index }}
                     descr: 'Total number of ipv4 connections'
                     index: mtxrCtIP4Entries.0
                     group: Firewall
                 -
-                    oid: MIKROTIK-MIB::mtxrCtTotalEntries.3
+                    table: MIKROTIK-MIB::mtxrCtTotalEntries.3
                     value: MIKROTIK-MIB::mtxrCtTotalEntries
                     num_oid: .1.3.6.1.4.1.14988.1.1.22.1.{{ $index }}
                     descr: 'Total number of ipv6 connections'
                     index: mtxrCtIP6Entries.0
                     group: Firewall
                 -
-                    oid: MIKROTIK-MIB::mtxrCtTotalEntries.0
+                    table: MIKROTIK-MIB::mtxrCtTotalEntries.0
                     value: MIKROTIK-MIB::mtxrCtTotalEntries
                     num_oid: .1.3.6.1.4.1.14988.1.1.22.1.{{ $index }}
                     descr: 'Total number of connections'
                     index: mtxrCtTotalEntries.0
                     group: Firewall
                 -
-                    oid: MIKROTIK-MIB::mtxrCtIP4Entries.0
+                    table: MIKROTIK-MIB::mtxrCtIP4Entries.0
                     value: MIKROTIK-MIB::mtxrCtIP4Entries
                     num_oid: .1.3.6.1.4.1.14988.1.1.22.2.{{ $index }}
                     descr: 'Total number of ipv4 connections'
                     index: mtxrCtIP4Entries.0
                     group: Firewall
                 -
-                    oid: MIKROTIK-MIB::mtxrCtIP6Entries.0
+                    table: MIKROTIK-MIB::mtxrCtIP6Entries.0
                     value: MIKROTIK-MIB::mtxrCtIP6Entries
                     num_oid: .1.3.6.1.4.1.14988.1.1.22.3.{{ $index }}
                     descr: 'Total number of ipv6 connections'

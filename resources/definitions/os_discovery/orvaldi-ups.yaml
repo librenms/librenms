@@ -1,13 +1,19 @@
 modules:
     os:
-        hardware: companyMIB::upsIdModelName.0
-        serial: companyMIB::upsIdSerialNumber.0
-        version: companyMIB::upsIdFWVersion.0
+        hardware:
+            - companyMIB::upsIdModelName.0
+            - UPS-MIB::upsIdentModel.0
+        serial:
+            - companyMIB::upsIdSerialNumber.0
+            - VOLTRONIC-UPSLINK-MIB::upslinkIdSerialNumber.0
+        version:
+            - companyMIB::upsIdFWVersion.0
+            - UPS-MIB::upsIdentUPSSoftwareVersion.0
     sensors:
         state:
             data:
                 -
-                    oid: companyMIB::upsIdUPSType
+                    table: companyMIB::upsIdUPSType
                     num_oid: '.1.3.6.1.4.1.21111.1.1.1.7.{{ $index }}'
                     descr: 'UPS Type'
                     state_name: upsIdUPSType
@@ -18,14 +24,14 @@ modules:
         count:
             data:
                 -
-                    oid: companyMIB::upsBatNumberInSeries
+                    table: companyMIB::upsBatNumberInSeries
                     num_oid: '.1.3.6.1.4.1.21111.1.1.3.14.{{ $index }}'
                     descr: 'Nb. of Batteries in Series'
                     group: Battery
                     index: 'series-{{ $index }}'
 
                 -
-                    oid: companyMIB::upsBatNumberInParallel
+                    table: companyMIB::upsBatNumberInParallel
                     num_oid: '.1.3.6.1.4.1.21111.1.1.3.15.{{ $index }}'
                     descr: 'Nb. of Batteries in Parallel'
                     group: Battery

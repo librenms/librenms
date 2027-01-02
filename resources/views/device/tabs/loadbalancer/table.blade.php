@@ -24,7 +24,7 @@
                 @if($table['pool'])
                     <td>
                         @if($row->poolId)
-                            <a href="{{ $link(\App\Http\Controllers\Device\Tabs\LoadBalancer\LoadBalancerSection::Pools, ['id' => $row->poolId]) }}">{{ $row->pool }}</a>
+                            <a href="{{ $link(\LibreNMS\Enum\LoadBalancerType::Pool, ['id' => $row->poolId]) }}">{{ $row->pool }}</a>
                         @else
                             {{ $row->pool }}
                         @endif

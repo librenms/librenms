@@ -26,19 +26,222 @@
 
 namespace LibreNMS\OS;
 
+use App\Data\TimeSeries\MetricCollector;
+use App\Models\Loadbalancer;
 use App\Models\Sensor;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\Discovery\DiscoversSensors;
+use LibreNMS\Enum\LoadBalancerStatus;
+use LibreNMS\Enum\LoadBalancerType;
 use LibreNMS\Enum\SensorType;
 use LibreNMS\Interfaces\Data\DataStorageInterface;
+use LibreNMS\Interfaces\Discovery\LoadBalancerDiscovery;
+use LibreNMS\Interfaces\Polling\LoadBalancerPolling;
 use LibreNMS\Interfaces\Polling\OSPolling;
+use LibreNMS\Modules\Loadbalancers;
 use LibreNMS\RRD\RrdDefinition;
+use LibreNMS\Util\IP;
 use LibreNMS\Util\Oid;
 use SnmpQuery;
 
-class Netscaler extends \LibreNMS\OS implements OSPolling
+class Netscaler extends \LibreNMS\OS implements LoadBalancerDiscovery, LoadBalancerPolling, OSPolling
 {
+    /** EntityProtocolType values (NS-ROOT-MIB) */
+    private const array PROTOCOL_TYPES = [
+        0 => 'http',
+        1 => 'ftp',
+        2 => 'tcp',
+        3 => 'udp',
+        4 => 'sslBridge',
+        5 => 'monitor',
+        6 => 'monitorUdp',
+        7 => 'nntp',
+        8 => 'httpserver',
+        9 => 'httpclient',
+        10 => 'rpcserver',
+        11 => 'rpcclient',
+        12 => 'nat',
+        13 => 'any',
+        14 => 'ssl',
+        16 => 'dns',
+        17 => 'adns',
+        18 => 'snmp',
+        19 => 'ha',
+        20 => 'monitorPing',
+        21 => 'sslOtherTcp',
+        22 => 'aaa',
+        23 => 'secureMonitor',
+        24 => 'sslvpnUdp',
+        25 => 'rip',
+        26 => 'dnsClient',
+        27 => 'rpcServer',
+        28 => 'rpcClient',
+        36 => 'dhcrpa',
+        39 => 'sipudp',
+        40 => 'siptcp',
+        41 => 'siptls',
+        48 => 'dnstcp',
+        49 => 'adnstcp',
+        50 => 'rtsp',
+        52 => 'push',
+        53 => 'sslPush',
+        54 => 'dhcpClient',
+        55 => 'radius',
+        61 => 'rdp',
+        62 => 'mysql',
+        63 => 'mssql',
+        73 => 'diameter',
+        74 => 'sslDiameter',
+        75 => 'tftp',
+        90 => 'tftp',
+        91 => 'pptp',
+        92 => 'gre',
+        95 => 'fix',
+        96 => 'sslFix',
+        104 => 'userTcp',
+        105 => 'userSslTcp',
+        113 => 'mongo',
+        114 => 'mongoTls',
+        116 => 'mqtt',
+        117 => 'mqttTls',
+        118 => 'quicBridge',
+        123 => 'serviceUnknown',
+    ];
+
+    public function discoverLoadBalancers(): Collection
+    {
+        $names = SnmpQuery::numericIndex()
+            ->walk('NS-ROOT-MIB::vsvrFullName')
+            ->throwIfConnectionError()
+            ->valuesByIndex();
+
+        if ($names === []) {
+            return new Collection;
+        }
+
+        $rows = SnmpQuery::numericIndex()->walk([
+            'NS-ROOT-MIB::vsvrIpAddress',
+            'NS-ROOT-MIB::vsvrIp6Address',
+            'NS-ROOT-MIB::vsvrPort',
+            'NS-ROOT-MIB::vsvrType',
+            'NS-ROOT-MIB::vsvrState',
+        ])->throwIfConnectionError()->valuesByIndex();
+
+        $discovered = new Collection;
+        foreach ($names as $index => $nameRow) {
+            $name = trim((string) ($nameRow['NS-ROOT-MIB::vsvrFullName'] ?? ''));
+            if ($name === '') {
+                continue;
+            }
+
+            $row = $rows[$index] ?? [];
+            $port = isset($row['NS-ROOT-MIB::vsvrPort']) ? (int) $row['NS-ROOT-MIB::vsvrPort'] : 0;
+            $protocol = $this->parseProtocol($row['NS-ROOT-MIB::vsvrType'] ?? null);
+            $discovered->push(Loadbalancers::make([
+                'type' => LoadBalancerType::VirtualServer,
+                'lb_index' => (string) $index,
+                'name' => $name,
+                'address' => $this->parseVserverAddress(
+                    $row['NS-ROOT-MIB::vsvrIpAddress'] ?? null,
+                    $row['NS-ROOT-MIB::vsvrIp6Address'] ?? null,
+                ),
+                'port' => $port > 0 ? $port : null,
+                'extra' => $protocol !== null ? ['protocol' => $protocol] : null,
+            ], $this->vserverStatus($row['NS-ROOT-MIB::vsvrState'] ?? null)));
+        }
+
+        return $discovered;
+    }
+
+    public function pollLoadBalancers(Collection $loadbalancers, MetricCollector $metrics): void
+    {
+        $vservers = $loadbalancers->filter(fn (Loadbalancer $lb): bool => $lb->type === LoadBalancerType::VirtualServer);
+        if ($vservers->isEmpty()) {
+            return;
+        }
+
+        $rows = SnmpQuery::numericIndex()->walk([
+            'NS-ROOT-MIB::vsvrState',
+            'NS-ROOT-MIB::vsvrCurClntConnections',
+            'NS-ROOT-MIB::vsvrTotalClients',
+            'NS-ROOT-MIB::vsvrTotalPktsRecvd',
+            'NS-ROOT-MIB::vsvrTotalPktsSent',
+            'NS-ROOT-MIB::vsvrTotalRequestBytes',
+            'NS-ROOT-MIB::vsvrTotalResponseBytes',
+        ])->throwIfConnectionError()->valuesByIndex();
+
+        foreach ($vservers as $item) {
+            $row = $rows[$item->lb_index] ?? null;
+            if ($row === null) {
+                continue;
+            }
+
+            Loadbalancers::applyStatus($item, $this->vserverStatus($row['NS-ROOT-MIB::vsvrState'] ?? null));
+
+            $metrics->record($item, 'loadbalancer', [
+                'pktsin' => $row['NS-ROOT-MIB::vsvrTotalPktsRecvd'] ?? null,
+                'pktsout' => $row['NS-ROOT-MIB::vsvrTotalPktsSent'] ?? null,
+                'bytesin' => $row['NS-ROOT-MIB::vsvrTotalRequestBytes'] ?? null,
+                'bytesout' => $row['NS-ROOT-MIB::vsvrTotalResponseBytes'] ?? null,
+                'totconns' => $row['NS-ROOT-MIB::vsvrTotalClients'] ?? null,
+                'curconns' => $row['NS-ROOT-MIB::vsvrCurClntConnections'] ?? null,
+            ]);
+        }
+    }
+
+    private function parseProtocol(?string $type): ?string
+    {
+        if ($type === null || $type === '') {
+            return null;
+        }
+
+        return is_numeric($type)
+            ? (self::PROTOCOL_TYPES[(int) $type] ?? $type)
+            : $type;
+    }
+
+    private function parseVserverAddress(?string $ipv4, ?string $ipv6): ?string
+    {
+        if ($ipv4 !== null && $ipv4 !== '') {
+            $parsed = IP::fromHexString($ipv4, true)?->compressed();
+            if ($parsed !== null && $parsed !== '0.0.0.0') {
+                return $parsed;
+            }
+        }
+
+        if ($ipv6 !== null && $ipv6 !== '') {
+            $parsed = IP::fromHexString($ipv6, true)?->compressed();
+            if ($parsed !== null && $parsed !== '::') {
+                return $parsed;
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * EntityState: 1=down, 2=unknown, 3=busy, 4=outOfService, 5=transitionToOutOfService, 7=up, 8=transitionToOutOfServiceDown.
+     *
+     * @return array{LoadBalancerStatus, string|null}|null
+     */
+    private function vserverStatus(?string $state): ?array
+    {
+        if ($state === null) {
+            return null;
+        }
+
+        return match ((int) $state) {
+            7 => [LoadBalancerStatus::Ok, null],
+            1 => [LoadBalancerStatus::Error, 'Down'],
+            4 => [LoadBalancerStatus::Disabled, 'Out of Service'],
+            3 => [LoadBalancerStatus::Warning, 'Busy'],
+            5 => [LoadBalancerStatus::Warning, 'Transitioning to Out of Service'],
+            8 => [LoadBalancerStatus::Warning, 'Transitioning to Out of Service (Down)'],
+            default => [LoadBalancerStatus::Unknown, null],
+        };
+    }
+
     public function pollOS(DataStorageInterface $datastore): void
     {
         Log::info('IP:');

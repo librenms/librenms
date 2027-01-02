@@ -274,17 +274,3 @@ function dbRawSqlExpression(array $value): ?string
 
     return count($value) === 1 && $expression === 'NOW()' ? $expression : null;
 }
-
-/**
- * Generate a string of placeholders to pass to fill in a list
- * result will look like this: (?, ?, ?, ?)
- *
- * @return string placholder list
- *
- * @deprecated Please use Eloquent instead; https://laravel.com/docs/eloquent
- * @see https://laravel.com/docs/eloquent
- */
-function dbGenPlaceholders($count): string
-{
-    return '(' . implode(',', array_fill(0, $count, '?')) . ')';
-}

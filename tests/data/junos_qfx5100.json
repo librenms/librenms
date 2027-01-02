@@ -10482,7 +10482,7 @@
                     "sensor_index": "rx-513",
                     "sensor_type": "junos",
                     "sensor_source": "yaml",
-                    "sensor_descr": "xe-0/0/0 Temperature",
+                    "sensor_descr": "xe-0/0/0 Module Temperature",
                     "group": "transceiver",
                     "category": null,
                     "sensor_divisor": 1,
@@ -10509,7 +10509,7 @@
                     "sensor_index": "rx-518",
                     "sensor_type": "junos",
                     "sensor_source": "yaml",
-                    "sensor_descr": "xe-0/0/1 Temperature",
+                    "sensor_descr": "xe-0/0/1 Module Temperature",
                     "group": "transceiver",
                     "category": null,
                     "sensor_divisor": 1,
@@ -11382,5 +11382,26 @@
             ]
         },
         "poller": "matches discovery"
+    },
+    "fdb-table": {
+        "discovery": {
+            "ports_fdb": [
+                {
+                    "mac_address": "64f69d37303c",
+                    "vlan": 3856,
+                    "ifIndex": null
+                },
+                {
+                    "mac_address": "00005e000116",
+                    "vlan": 3884,
+                    "ifIndex": 512
+                },
+                {
+                    "mac_address": "64f69d373039",
+                    "vlan": 3884,
+                    "ifIndex": 530
+                }
+            ]
+        }
     }
 }

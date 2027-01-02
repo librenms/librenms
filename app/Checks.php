@@ -35,6 +35,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use LibreNMS\Enum\Severity;
+use LibreNMS\Validations\Configuration\CheckAuthLevels;
 use LibreNMS\Validations\Php;
 
 class Checks
@@ -55,6 +56,8 @@ class Checks
         $user = Auth::user();
 
         if (Gate::allows('notification.update')) { // FIXME correct permission check?
+            CheckAuthLevels::notify();
+
             $notifications = Notification::isUnread($user)->where('severity', '>', Severity::Ok->value)->get();
             foreach ($notifications as $notification) {
                 toast()->warning($notification->title, '<a href="' . route('notifications.index') . '">' . $notification->body . '</a>');

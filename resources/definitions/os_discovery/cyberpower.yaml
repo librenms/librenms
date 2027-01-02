@@ -13,7 +13,7 @@ modules:
         state:
             data:
                 -
-                    oid: CPS-MIB::upsBaseBatteryStatus
+                    table: CPS-MIB::upsBaseBatteryStatus
                     num_oid: '.1.3.6.1.4.1.3808.1.1.1.2.1.1.{{ $index }}'
                     descr: 'Battery Status'
                     index: 'upsBaseBatteryStatus.{{ $index }}'
@@ -22,7 +22,7 @@ modules:
                         - { value: 2, descr: Normal, generic: 0 }
                         - { value: 3, descr: Low, generic: 1 }
                 -
-                    oid: CPS-MIB::upsAdvanceBatteryReplaceIndicator
+                    table: CPS-MIB::upsAdvanceBatteryReplaceIndicator
                     num_oid: '.1.3.6.1.4.1.3808.1.1.1.2.2.5.{{ $index }}'
                     descr: 'Battery Replace Indicator'
                     index: 'upsAdvanceBatteryReplaceIndicator.{{ $index }}'
@@ -30,7 +30,7 @@ modules:
                         - { value: 1, descr: No, generic: 0 }
                         - { value: 2, descr: Replace, generic: 2 }
                 -
-                    oid: CPS-MIB::upsAdvanceInputLineFailCause
+                    table: CPS-MIB::upsAdvanceInputLineFailCause
                     num_oid: '.1.3.6.1.4.1.3808.1.1.1.3.2.5.{{ $index }}'
                     descr: 'Input Line Cause'
                     index: 'upsAdvanceInputLineFailCause.{{ $index }}'
@@ -40,7 +40,7 @@ modules:
                         - { value: 3, descr: 'Brown Out', generic: 2 }
                         - { value: 4, descr: 'Self Test', generic: 1 }
                 -
-                    oid: CPS-MIB::upsAdvanceInputStatus
+                    table: CPS-MIB::upsAdvanceInputStatus
                     num_oid: '.1.3.6.1.4.1.3808.1.1.1.3.2.6.{{ $index }}'
                     descr: 'Input Status'
                     index: 'upsAdvanceInputStatus.{{ $index }}'
@@ -51,7 +51,7 @@ modules:
                         - { value: 4, descr: 'Frequency Failure', generic: 2 }
                         - { value: 5, descr: 'Blackout', generic: 2 }
                 -
-                    oid: CPS-MIB::upsBaseOutputStatus
+                    table: CPS-MIB::upsBaseOutputStatus
                     num_oid: '.1.3.6.1.4.1.3808.1.1.1.4.1.1.{{ $index }}'
                     descr: 'Output Status'
                     index: 'upsBaseOutputStatus.{{ $index }}'
@@ -64,7 +64,7 @@ modules:
                         - { value: 6, descr: 'Off', generic: 2 }
                         - { value: 7, descr: 'Rebooting', generic: 1 }
                 -
-                    oid: CPS-MIB::envirContactTable
+                    table: CPS-MIB::envirContactTable
                     num_oid: '.1.3.6.1.4.1.3808.1.1.4.4.2.1.3.{{ $index }}'
                     value: CPS-MIB::envirContactStatus
                     descr: CPS-MIB::envirContactName
@@ -78,7 +78,7 @@ modules:
                             op: 'regex'
                             value: "/^Contact#[0-9]+/"
                 -
-                    oid: CPS-MIB::envir2ContactTable
+                    table: CPS-MIB::envir2ContactTable
                     num_oid: '.1.3.6.1.4.1.3808.1.1.8.4.2.1.5.{{ $index }}'
                     value: CPS-MIB::envir2ContactStatus
                     descr: CPS-MIB::envir2ContactName
@@ -92,7 +92,7 @@ modules:
                             op: 'regex'
                             value: "/^ENV_Contact#[0-9-]+/"
                 -
-                    oid: CPS-MIB::ePDU2OutletSwitchedStatusTable
+                    table: CPS-MIB::ePDU2OutletSwitchedStatusTable
                     value: CPS-MIB::ePDU2OutletSwitchedStatusState
                     num_oid: '.1.3.6.1.4.1.3808.1.1.6.6.1.4.1.5.{{ $index }}'
                     index: 'ePDU2OutletSwitchedStatusState.{{ $index }}'
@@ -109,26 +109,26 @@ modules:
         charge:
             data:
                 -
-                    oid: CPS-MIB::upsAdvanceBatteryCapacity
+                    table: CPS-MIB::upsAdvanceBatteryCapacity
                     num_oid: '.1.3.6.1.4.1.3808.1.1.1.2.2.1.{{ $index }}'
                     index: 'upsAdvanceBatteryCapacity.{{ $index }}'
                     descr: 'Battery Capacity'
         current:
             data:
                 -
-                    oid: CPS-MIB::upsAdvanceOutputCurrent
+                    table: CPS-MIB::upsAdvanceOutputCurrent
                     num_oid: '.1.3.6.1.4.1.3808.1.1.1.4.2.4.{{ $index }}'
                     index: 'upsAdvanceOutputCurrent.{{ $index }}'
                     descr: 'Output'
                     divisor: 10
                 -
-                    oid: CPS-MIB::ePDULoadStatusLoad
+                    table: CPS-MIB::ePDULoadStatusLoad
                     num_oid: '.1.3.6.1.4.1.3808.1.1.3.2.3.1.1.2.{{ $index }}'
                     index: 'ePDULoadStatusVoltage.{{ $index }}'
                     descr: 'Input'
                     divisor: 10
                 -
-                    oid: CPS-MIB::ePDU2OutletMeteredStatusTable
+                    table: CPS-MIB::ePDU2OutletMeteredStatusTable
                     value: CPS-MIB::ePDU2OutletMeteredStatusLoad
                     num_oid: '.1.3.6.1.4.1.3808.1.1.6.6.2.4.1.6.{{ $index }}'
                     index: 'ePDU2OutletMeteredStatusLoad.{{ $index }}'
@@ -143,25 +143,25 @@ modules:
         voltage:
             data:
                 -
-                    oid: CPS-MIB::upsAdvanceBatteryVoltage
+                    table: CPS-MIB::upsAdvanceBatteryVoltage
                     num_oid: '.1.3.6.1.4.1.3808.1.1.1.2.2.2.{{ $index }}'
                     index: 'upsAdvanceBatteryVoltage.{{ $index }}'
                     descr: 'Battery Voltage'
                     divisor: 10
                 -
-                    oid: CPS-MIB::upsAdvanceInputLineVoltage
+                    table: CPS-MIB::upsAdvanceInputLineVoltage
                     num_oid: '.1.3.6.1.4.1.3808.1.1.1.3.2.1.{{ $index }}'
                     index: 'upsAdvanceInputLineVoltage.{{ $index }}'
                     descr: 'Input Line Voltage'
                     divisor: 10
                 -
-                    oid: CPS-MIB::upsAdvanceOutputVoltage
+                    table: CPS-MIB::upsAdvanceOutputVoltage
                     num_oid: '.1.3.6.1.4.1.3808.1.1.1.4.2.1.{{ $index }}'
                     index: 'upsAdvanceOutputVoltage.{{ $index }}'
                     descr: 'Output Voltage'
                     divisor: 10
                 -
-                    oid: CPS-MIB::ePDULoadStatusVoltage
+                    table: CPS-MIB::ePDULoadStatusVoltage
                     num_oid: '.1.3.6.1.4.1.3808.1.1.3.2.3.1.1.6.{{ $index }}'
                     index: 'ePDULoadStatusVoltage.{{ $index }}'
                     descr: 'Input'
@@ -169,13 +169,13 @@ modules:
         power:
             data:
                 -
-                    oid: CPS-MIB::ePDULoadStatusActivePower
+                    table: CPS-MIB::ePDULoadStatusActivePower
                     num_oid: '.1.3.6.1.4.1.3808.1.1.3.2.3.1.1.7.{{ $index }}'
                     index: 'ePDULoadStatusActivePower.{{ $index }}'
                     descr: 'PDU Active Power {{ $index }}'
                     divisor: 1
                 -
-                    oid: CPS-MIB::ePDU2OutletMeteredStatusTable
+                    table: CPS-MIB::ePDU2OutletMeteredStatusTable
                     value: CPS-MIB::ePDU2OutletMeteredStatusActivePower
                     num_oid: '.1.3.6.1.4.1.3808.1.1.6.6.2.4.1.7.{{ $index }}'
                     index: 'ePDU2OutletMeteredStatusActivePower.{{ $index }}'
@@ -190,7 +190,7 @@ modules:
         power_consumed:
             data:
                 -
-                    oid: CPS-MIB::ePDU2OutletMeteredStatusTable
+                    table: CPS-MIB::ePDU2OutletMeteredStatusTable
                     value: CPS-MIB::ePDU2OutletMeteredStatusEnergy
                     num_oid: '.1.3.6.1.4.1.3808.1.1.6.6.2.4.1.11.{{ $index }}'
                     index: 'ePDU2OutletMeteredStatusEnergy.{{ $index }}'
@@ -205,26 +205,26 @@ modules:
         load:
             data:
                 -
-                    oid: CPS-MIB::upsAdvanceOutputLoad
+                    table: CPS-MIB::upsAdvanceOutputLoad
                     num_oid: '.1.3.6.1.4.1.3808.1.1.1.4.2.3.{{ $index }}'
                     index: 'upsAdvanceOutputLoad.{{ $index }}'
                     descr: 'Load'
         temperature:
             data:
                 -
-                    oid: CPS-MIB::upsAdvanceBatteryTemperature
+                    table: CPS-MIB::upsAdvanceBatteryTemperature
                     num_oid: '.1.3.6.1.4.1.3808.1.1.1.2.2.3.{{ $index }}'
                     index: 'upsAdvanceBatteryTemperature.{{ $index }}'
                     descr: 'Battery Temperature'
                 -
-                    oid: CPS-MIB::envirTemperature
+                    table: CPS-MIB::envirTemperature
                     num_oid: '.1.3.6.1.4.1.3808.1.1.4.2.1.{{ $index }}'
                     index: 'envirTemperature.{{ $index }}'
                     descr: 'Environment Sensor Temperature'
                     user_func: fahrenheit_to_celsius
                     divisor: 10
                 -
-                    oid: CPS-MIB::envir2TempTable
+                    table: CPS-MIB::envir2TempTable
                     value: CPS-MIB::envir2Temperature
                     num_oid: '.1.3.6.1.4.1.3808.1.1.8.2.3.1.3.{{ $index }}'
                     index: 'envir2Temperature.{{ $index }}'
@@ -236,7 +236,7 @@ modules:
         runtime:
             data:
                 -
-                    oid: CPS-MIB::upsAdvanceBatteryRunTimeRemaining
+                    table: CPS-MIB::upsAdvanceBatteryRunTimeRemaining
                     num_oid: '.1.3.6.1.4.1.3808.1.1.1.2.2.4.{{ $index }}'
                     index: 'upsAdvanceBatteryRunTimeRemaining.{{ $index }}'
                     descr: 'Battery Runtime'
@@ -244,13 +244,13 @@ modules:
         frequency:
             data:
                 -
-                    oid: CPS-MIB::upsAdvanceInputFrequency
+                    table: CPS-MIB::upsAdvanceInputFrequency
                     num_oid: '.1.3.6.1.4.1.3808.1.1.1.3.2.4.{{ $index }}'
                     index: 'upsAdvanceInputFrequency.{{ $index }}'
                     descr: 'Input'
                     divisor: 10
                 -
-                    oid: CPS-MIB::upsAdvanceOutputFrequency
+                    table: CPS-MIB::upsAdvanceOutputFrequency
                     num_oid: '.1.3.6.1.4.1.3808.1.1.1.4.2.2.{{ $index }}'
                     index: 'upsAdvanceOutputFrequency.{{ $index }}'
                     descr: 'Output'
@@ -258,12 +258,12 @@ modules:
         humidity:
             data:
                 -
-                    oid: CPS-MIB::envirHumidity
+                    table: CPS-MIB::envirHumidity
                     num_oid:  '.1.3.6.1.4.1.3808.1.1.4.3.1.{{ $index }}'
                     index: 'envirHumidity.{{ $index }}'
                     descr: 'Environment Sensor Humidity'
                 -
-                    oid: CPS-MIB::envir2HumidTable
+                    table: CPS-MIB::envir2HumidTable
                     value: CPS-MIB::envir2Humidity
                     num_oid:  '.1.3.6.1.4.1.3808.1.1.8.3.2.1.3.{{ $index }}'
                     index: 'envir2Humidity.{{ $index }}'

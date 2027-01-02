@@ -18,7 +18,7 @@ modules:
         count:
             data:
                 -
-                    oid: ZMTEL-ODU-MIB::pCID
+                    table: ZMTEL-ODU-MIB::pCID
                     value: ZMTEL-ODU-MIB::pCID
                     num_oid: '.1.3.6.1.4.1.38595.10.3.19.{{ $index }}'
                     descr: Physical Cell ID
@@ -26,19 +26,19 @@ modules:
         snr:
             data:
                 -
-                    oid: ZMTEL-ODU-MIB::sinr
+                    table: ZMTEL-ODU-MIB::sinr
                     value: ZMTEL-ODU-MIB::sinr
                     num_oid: '.1.3.6.1.4.1.38595.10.3.15.{{ $index }}'
                     descr: Signal to Interference
                     index: 'sinr.{{ $index }}'
                 -
-                    oid: ZMTEL-ODU-MIB::cinr0
+                    table: ZMTEL-ODU-MIB::cinr0
                     value: ZMTEL-ODU-MIB::cinr0
                     num_oid: '.1.3.6.1.4.1.38595.10.3.16.{{ $index }}'
                     descr: Carrier to Interference 0
                     index: 'cinr0.{{ $index }}'
                 -
-                    oid: ZMTEL-ODU-MIB::cinr1
+                    table: ZMTEL-ODU-MIB::cinr1
                     value: ZMTEL-ODU-MIB::cinr1
                     num_oid: '.1.3.6.1.4.1.38595.10.3.17.{{ $index }}'
                     descr: Carrier to Interference 1
@@ -46,19 +46,19 @@ modules:
         frequency:
             data:
                 -
-                    oid: ZMTEL-ODU-MIB::dlFrequency
+                    table: ZMTEL-ODU-MIB::dlFrequency
                     value: ZMTEL-ODU-MIB::dlFrequency
                     num_oid: '.1.3.6.1.4.1.38595.10.3.8.{{ $index }}'
                     descr: Download
                     index: 'dlFrequency.{{ $index }}'
                 -
-                    oid: ZMTEL-ODU-MIB::ulFrequency
+                    table: ZMTEL-ODU-MIB::ulFrequency
                     value: ZMTEL-ODU-MIB::ulFrequency
                     num_oid: '.1.3.6.1.4.1.38595.10.3.9.{{ $index }}'
                     descr: Upload
                     index: 'ulFrequency.{{ $index }}'
                 -
-                    oid: ZMTEL-ODU-MIB::bandwidth
+                    table: ZMTEL-ODU-MIB::bandwidth
                     value: ZMTEL-ODU-MIB::bandwidth
                     num_oid: '.1.3.6.1.4.1.38595.10.3.10.{{ $index }}'
                     descr: Bandwidth
@@ -66,33 +66,33 @@ modules:
         dbm:
             data:
                 -
-                    oid: ZMTEL-ODU-MIB::rsrp0
+                    table: ZMTEL-ODU-MIB::rsrp0
                     value: ZMTEL-ODU-MIB::rsrp0
                     num_oid: '.1.3.6.1.4.1.38595.10.3.11.{{ $index }}'
                     descr: RSRP0
                     index: 'rsrp0.{{ $index }}'
                     group: Reference Signal Received Power
                 -
-                    oid: ZMTEL-ODU-MIB::rsrp1
+                    table: ZMTEL-ODU-MIB::rsrp1
                     value: ZMTEL-ODU-MIB::rsrp1
                     num_oid: '.1.3.6.1.4.1.38595.10.3.12.{{ $index }}'
                     descr: RSRP1
                     index: 'rsrp1.{{ $index }}'
                     group: Reference Signal Received Power
                 -
-                    oid: ZMTEL-ODU-MIB::rsrq
+                    table: ZMTEL-ODU-MIB::rsrq
                     value: ZMTEL-ODU-MIB::rsrq
                     num_oid: '.1.3.6.1.4.1.38595.10.3.13.{{ $index }}'
                     descr: Reference Signal Received Quality
                     index: 'rsrq.{{ $index }}'
                 -
-                    oid: ZMTEL-ODU-MIB::rssi
+                    table: ZMTEL-ODU-MIB::rssi
                     value: ZMTEL-ODU-MIB::rssi
                     num_oid: '.1.3.6.1.4.1.38595.10.3.14.{{ $index }}'
                     descr: Received Signal Strength Indicator
                     index: 'rssi.{{ $index }}'
                 -
-                    oid: ZMTEL-ODU-MIB::txPower
+                    table: ZMTEL-ODU-MIB::txPower
                     value: ZMTEL-ODU-MIB::txPower
                     num_oid: '.1.3.6.1.4.1.38595.10.3.18.{{ $index }}'
                     descr: Tx Power
@@ -100,7 +100,7 @@ modules:
         state:
             data:
                 -
-                    oid: ZMTEL-ODU-MIB::wanMode
+                    table: ZMTEL-ODU-MIB::wanMode
                     value: ZMTEL-ODU-MIB::wanMode
                     num_oid: '.1.3.6.1.4.1.38595.10.4.1.{{ $index }}'
                     index: 'wanMode.{{ $index }}'
@@ -111,7 +111,7 @@ modules:
                         - { value: 1, descr: Router, generic: 0 }
                         - { value: 2, descr: Router, generic: 0 }
                 -
-                    oid: ZMTEL-ODU-MIB::wanType
+                    table: ZMTEL-ODU-MIB::wanType
                     value: ZMTEL-ODU-MIB::wanType
                     num_oid: '.1.3.6.1.4.1.38595.10.4.2.{{ $index }}'
                     index: 'wanType.{{ $index }}'
@@ -121,7 +121,7 @@ modules:
                         - { value: 0, descr: DHCP, generic: 0 }
                         - { value: 1, descr: Static, generic: 0 }
                 -
-                    oid: ZMTEL-ODU-MIB::firewall
+                    table: ZMTEL-ODU-MIB::firewall
                     value: ZMTEL-ODU-MIB::firewall
                     num_oid: '.1.3.6.1.4.1.38595.10.2.9.{{ $index }}'
                     index: 'firewall.{{ $index }}'
@@ -131,7 +131,7 @@ modules:
                         - { value: 0, descr: disabled, generic: 2 }
                         - { value: 1, descr: enabled, generic: 0 }
                 -
-                    oid: ZMTEL-ODU-MIB::dlMCS
+                    table: ZMTEL-ODU-MIB::dlMCS
                     value: ZMTEL-ODU-MIB::dlMCS
                     num_oid: '.1.3.6.1.4.1.38595.10.3.6.{{ $index }}'
                     index: 'dlMCS.{{ $index }}'
@@ -170,7 +170,7 @@ modules:
                         - { value: 30, descr: mcs30-16qam-reserved, generic: 0 }
                         - { value: 31, descr: mcs31-64qam-reserved, generic: 0 }
                 -
-                    oid: ZMTEL-ODU-MIB::ulMCS
+                    table: ZMTEL-ODU-MIB::ulMCS
                     value: ZMTEL-ODU-MIB::ulMCS
                     num_oid: '.1.3.6.1.4.1.38595.10.3.7.{{ $index }}'
                     index: 'ulMCS.{{ $index }}'
