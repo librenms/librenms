@@ -3,6 +3,8 @@
 namespace LibreNMS\OS;
 
 use App\Data\TimeSeries\MetricCollector;
+use App\Facades\PortCache;
+use App\Models\Ipv4Address;
 use App\Models\VpnTunnel;
 use Illuminate\Support\Collection;
 use LibreNMS\Enum\VpnTunnelStatus;
@@ -87,6 +89,28 @@ class Gaia extends \LibreNMS\OS implements OSPolling, VpnTunnelDiscovery, VpnTun
             $datastore->put($this->getDeviceArray(), 'gaia_firewall_packets', $tags, $fields);
             $this->enableGraph('gaia_firewall_packets');
         }
+    }
+
+    public function discoverIpv4Addresses(): Collection
+    {
+        $ips = parent::discoverIpv4Addresses();
+
+        // on VSID 0 the cluster IPs are shared VIPs, keep the own addresses of the member
+        if (collect(SnmpQuery::walk('CHECKPOINT-MIB::svnNetIfVsid')->throwIfConnectionError()->values())->min() < 1) {
+            return $ips;
+        }
+
+        $clusterIps = SnmpQuery::walk('CHECKPOINT-MIB::haClusterIpTable')->throwIfConnectionError()
+            ->mapTable(fn (array $data): Ipv4Address => new Ipv4Address([
+                'port_id' => PortCache::getIdFromIfName($data['CHECKPOINT-MIB::haClusterIpIfName'] ?? '', $this->getDevice()),
+                'ipv4_address' => $data['CHECKPOINT-MIB::haClusterIpAddr'] ?? '0.0.0.0',
+                'ipv4_prefixlen' => $data['CHECKPOINT-MIB::haClusterIpNetMask'] ?? '',
+                'context_name' => '',
+            ]))
+            ->filter(fn (Ipv4Address $ip): bool => $ip->port_id && $ip->ipv4_address !== '0.0.0.0');
+
+        return $ips->reject(fn (Ipv4Address $ip): bool => $ip->context_name === '' && $clusterIps->contains('port_id', $ip->port_id))
+            ->merge($clusterIps);
     }
 
     /**
