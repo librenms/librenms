@@ -44,6 +44,7 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use LibreNMS\Alert\AlertData;
@@ -172,6 +173,83 @@ final class AlertOperationRunAlertsTest extends TestCase
         $details = $this->latestAlertLogDetails($context['rule']->id);
         $this->assertArrayHasKey('op_seg', $details);
         $this->assertSame(1, (int) ($details['op_seg'][(string) $segmentId]['fires'] ?? 0));
+    }
+
+    public function testStaleDispatcherPassDoesNotResendInitialNotification(): void
+    {
+        $context = $this->makeActiveAlert([
+            ['type' => 'api', 'start' => 1200, 'dur' => 3600],
+        ]);
+
+        $this->assertCount(0, $this->runAlertsCapturing(), 'The initial delay has not elapsed');
+
+        $log = AlertLog::query()->where('rule_id', $context['rule']->id)->orderByDesc('id')->firstOrFail();
+        $details = $log->details;
+        $details['op_anchor'] = time() - 1300;
+        $log->details = $details;
+        $log->save();
+
+        $captured = [];
+        $created = false;
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
+        $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
+        $runAlerts->shouldReceive('isParentDown')->andReturnUsing(function () use ($context, &$created): bool {
+            if (! $created) {
+                $created = true;
+                $latest = AlertLog::query()->where('rule_id', $context['rule']->id)->orderByDesc('id')->firstOrFail();
+                AlertLog::create([
+                    'rule_id' => $context['rule']->id,
+                    'device_id' => $context['device']->device_id,
+                    'fault_id' => null,
+                    'state' => AlertState::BETTER,
+                    'details' => $latest->details,
+                ]);
+            }
+
+            return false;
+        });
+        $runAlerts->shouldReceive('issueAlert')->andReturnUsing(function ($alert, $transports = null) use (&$captured): bool {
+            $captured[] = $transports ?? [];
+
+            return true;
+        });
+
+        $runAlerts->runAlerts();
+        $this->assertCount(1, $captured);
+
+        $runAlerts->runAlerts();
+        $this->assertCount(1, $captured, 'A stale dispatcher pass must not resend the initial notification');
+    }
+
+    public function testOperationLockTimeoutSkipsOnlyAffectedAlert(): void
+    {
+        $blocked = $this->makeActiveAlert([
+            ['type' => 'api', 'start' => 0, 'dur' => 3600],
+        ]);
+        $other = $this->makeActiveAlert([
+            ['type' => 'mail', 'start' => 0, 'dur' => 3600],
+        ]);
+
+        $lock = Cache::lock(AlertUtil::operationLockKey($blocked['rule']->id, $blocked['device']->device_id), 10);
+        $this->assertTrue($lock->get());
+
+        $captured = [];
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
+        $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
+        $runAlerts->shouldReceive('issueAlert')->andReturnUsing(function ($alert, $transports = null) use (&$captured): bool {
+            $captured[] = $transports ?? [];
+
+            return true;
+        });
+
+        try {
+            $runAlerts->runAlerts();
+        } finally {
+            $lock->release();
+        }
+
+        $this->assertCount(1, $captured, 'Only the unaffected alert should be sent');
+        $this->assertSame(['mail'], array_map(static fn (array $t): mixed => $t['transport_type'], $captured[0]));
     }
 
     public function testOnlyDueSegmentsAreNotified(): void

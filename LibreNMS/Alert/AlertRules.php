@@ -40,6 +40,7 @@ use App\Models\AlertRule;
 use App\Models\Device;
 use App\Models\Eventlog;
 use Carbon\Carbon;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -421,29 +422,33 @@ readonly class AlertRules
 
         // Keep the pending operation timer when a fault-set change creates a new log row,
         // unless a notification for this incident has already been sent.
-        Cache::lock(AlertUtil::operationLockKey($rule->id, $deviceId), 10)->block(5, function () use ($rule, $deviceId, $recoveredLogId, $createLog): void {
-            $logs = AlertLog::query()
-                ->where('rule_id', $rule->id)
-                ->where('device_id', $deviceId)
-                ->orderByDesc('id');
-            if ($recoveredLogId !== null) {
-                $logs->where('id', '>', $recoveredLogId);
-            }
-
-            $operationDetails = [];
-            foreach ($logs->cursor() as $log) {
-                $logDetails = is_array($log->details) ? $log->details : [];
-                if (! empty($logDetails['op_sent'])) {
-                    $operationDetails = [];
-                    break;
+        try {
+            Cache::lock(AlertUtil::operationLockKey($rule->id, $deviceId), 10)->block(5, function () use ($rule, $deviceId, $recoveredLogId, $createLog): void {
+                $logs = AlertLog::query()
+                    ->where('rule_id', $rule->id)
+                    ->where('device_id', $deviceId)
+                    ->orderByDesc('id');
+                if ($recoveredLogId !== null) {
+                    $logs->where('id', '>', $recoveredLogId);
                 }
 
-                if ($operationDetails === []) {
-                    $operationDetails = array_intersect_key($logDetails, array_flip(['op_anchor', 'op_seg', 'op_missed']));
-                }
-            }
+                $operationDetails = [];
+                foreach ($logs->cursor() as $log) {
+                    $logDetails = is_array($log->details) ? $log->details : [];
+                    if (! empty($logDetails['op_sent'])) {
+                        $operationDetails = [];
+                        break;
+                    }
 
-            $createLog($operationDetails);
-        });
+                    if ($operationDetails === []) {
+                        $operationDetails = array_intersect_key($logDetails, array_flip(['op_anchor', 'op_seg', 'op_missed']));
+                    }
+                }
+
+                $createLog($operationDetails);
+            });
+        } catch (LockTimeoutException) {
+            $createLog([]);
+        }
     }
 }

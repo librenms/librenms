@@ -39,6 +39,7 @@ use App\Models\AlertRule;
 use App\Models\AlertTransport;
 use App\Models\ApplicationMetric;
 use App\Models\Eventlog;
+use Illuminate\Contracts\Cache\LockTimeoutException;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -691,10 +692,8 @@ class RunAlerts
                 }
             }
 
-            if ($updet) {
-                Cache::lock(AlertUtil::operationLockKey((int) $alert['rule_id'], (int) $alert['device_id']), 10)->block(5, function () use ($alert): void {
-                    dbUpdate(['details' => gzcompress(json_encode($alert['details']), 9)], 'alert_log', 'id = ?', [$alert['id']]);
-                });
+            if ($updet && ! $this->persistAlertDetails($alert)) {
+                continue;
             }
 
             if (! empty($rextra['mute'])) {
@@ -771,6 +770,53 @@ class RunAlerts
             ->where('open', 1)
             ->where('state', AlertState::RECOVERED)
             ->update(['open' => 0]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $alert
+     */
+    private function persistAlertDetails(array &$alert): bool
+    {
+        try {
+            return Cache::lock(AlertUtil::operationLockKey((int) $alert['rule_id'], (int) $alert['device_id']), 10)
+                ->block(5, function () use (&$alert): bool {
+                    $latestId = AlertLog::query()
+                        ->where('rule_id', $alert['rule_id'])
+                        ->where('device_id', $alert['device_id'])
+                        ->max('id');
+
+                    if ($latestId !== null && (int) $latestId !== (int) $alert['id']) {
+                        $latest = AlertLog::query()->find($latestId);
+                        if ($latest !== null) {
+                            $details = is_array($latest->details) ? $latest->details : [];
+                            foreach (['op_anchor', 'op_seg', 'op_sent'] as $key) {
+                                if (array_key_exists($key, $alert['details'])) {
+                                    $details[$key] = $alert['details'][$key];
+                                }
+                            }
+                            if (array_key_exists('op_missed', $alert['details'])) {
+                                $details['op_missed'] = $alert['details']['op_missed'];
+                            } else {
+                                unset($details['op_missed']);
+                            }
+                            $latest->details = $details;
+                            $latest->save();
+                            $alert['id'] = (int) $latestId;
+                            $alert['details'] = $details;
+
+                            return true;
+                        }
+                    }
+
+                    dbUpdate(['details' => gzcompress(json_encode($alert['details']), 9)], 'alert_log', 'id = ?', [$alert['id']]);
+
+                    return true;
+                });
+        } catch (LockTimeoutException) {
+            Log::warning("Timed out saving alert operation state for rule {$alert['rule_id']} device {$alert['device_id']}");
+
+            return false;
+        }
     }
 
     /**

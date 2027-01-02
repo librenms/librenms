@@ -15,6 +15,7 @@ use App\Models\Port;
 use App\Models\Processor;
 use App\Models\Storage;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use LibreNMS\Alert\AlertRules;
 use LibreNMS\Alert\AlertUtil;
 use LibreNMS\Enum\AlertState;
@@ -763,6 +764,56 @@ final class AlertRulesTest extends TestCase
         $this->assertNotNull($log, 'A rule-level worse alert_log entry should be created');
         $this->assertNull($log->fault_id, 'Rule-level history entries are not tied to a single fault');
         $this->assertCount(2, $log->details['rule'] ?? [], 'Worse entry should snapshot all open fault rows');
+    }
+
+    public function testSyncAlertStateStillLogsWhenOperationLockTimesOut(): void
+    {
+        $device = Device::factory()->create(['status' => 0]);
+        $operation = AlertOperation::create(['name' => 'op']);
+        $rule = AlertRule::factory()->create([
+            'query' => 'SELECT * FROM devices WHERE device_id = ? AND status = 0',
+            'alert_operation_id' => $operation->id,
+        ]);
+
+        Alert::create([
+            'device_id' => $device->device_id,
+            'rule_id' => $rule->id,
+            'state' => AlertState::ACTIVE,
+            'open' => 1,
+            'alerted' => AlertState::ACTIVE,
+            'info' => ['open_fault_count' => 1],
+        ]);
+
+        foreach (['a', 'b'] as $i => $key) {
+            AlertFault::create([
+                'rule_id' => $rule->id,
+                'device_id' => $device->device_id,
+                'entity_key' => 'entity|' . $key,
+                'state' => AlertState::ACTIVE,
+                'open' => 1,
+                'alerted' => 0,
+                'details' => ['rule' => [['id' => $i + 1, 'entity' => $key]]],
+            ]);
+        }
+
+        $lock = Cache::lock(AlertUtil::operationLockKey($rule->id, $device->device_id), 10);
+        $this->assertTrue($lock->get());
+
+        try {
+            new AlertRules($device)->syncAlertState($rule, logStateChange: true);
+        } finally {
+            $lock->release();
+        }
+
+        $log = AlertLog::query()
+            ->where('device_id', $device->device_id)
+            ->where('rule_id', $rule->id)
+            ->where('state', AlertState::WORSE)
+            ->latest('id')
+            ->first();
+
+        $this->assertNotNull($log, 'The transition log row must still be recorded after a lock timeout');
+        $this->assertArrayNotHasKey('op_anchor', $log->details);
     }
 
     public function testSyncAlertStateDoesNotCarryTimerPastSentLog(): void
