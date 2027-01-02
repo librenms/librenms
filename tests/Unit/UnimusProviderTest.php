@@ -171,7 +171,7 @@ final class UnimusProviderTest extends TestCase
 
     public function testUnreachableErrorPassthrough(): void
     {
-        Http::fake(function (): void {
+        Http::fake(function (): never {
             throw new ConnectionException('cURL error 7: Failed to connect');
         });
 

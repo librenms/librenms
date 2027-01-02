@@ -359,7 +359,7 @@ final class OxidizedProviderTest extends TestCase
 
     public function testUnreachableError(): void
     {
-        Http::fake(function (): void {
+        Http::fake(function (): never {
             throw new ConnectionException('cURL error 7: Failed to connect');
         });
 

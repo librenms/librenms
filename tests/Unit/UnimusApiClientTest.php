@@ -88,7 +88,7 @@ final class UnimusApiClientTest extends TestCase
 
     public function testFindDeviceIdReturnsNullOnConnectionException(): void
     {
-        Http::fake(function (): void {
+        Http::fake(function (): never {
             throw new ConnectionException('cURL error 7: Failed to connect');
         });
 

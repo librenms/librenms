@@ -55,7 +55,7 @@ final class DocsTest extends TestCase
         collect(Finder::create()->files()->in(self::basePath('doc'))->name('*.md')->notPath($exclude_paths))
             ->map(fn ($file) => $file->getRelativePathname())
             ->diff(collect($mkdocs['nav'])->flatten()->merge($this->hidden_pages)) // grab defined pages and diff
-            ->each(function ($missing_doc): void {
+            ->each(function ($missing_doc): never {
                 $this->fail("The doc $missing_doc doesn't exist in mkdocs.yml, please add it to the relevant section");
             });
 

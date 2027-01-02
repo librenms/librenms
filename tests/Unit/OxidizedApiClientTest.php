@@ -43,7 +43,7 @@ final class OxidizedApiClientTest extends TestCase
 
     public function testGetContentReturnsEmptyStringOnConnectionException(): void
     {
-        Http::fake(function (): void {
+        Http::fake(function (): never {
             throw new ConnectionException('cURL error 7: Failed to connect');
         });
 
@@ -83,7 +83,7 @@ final class OxidizedApiClientTest extends TestCase
 
     public function testUpdateNodeReturnsFalseOnConnectionException(): void
     {
-        Http::fake(function (): void {
+        Http::fake(function (): never {
             throw new ConnectionException('cURL error 7: Failed to connect');
         });
 
@@ -101,7 +101,7 @@ final class OxidizedApiClientTest extends TestCase
     {
         LibrenmsConfig::set('oxidized.reload_nodes', true);
 
-        Http::fake(function (): void {
+        Http::fake(function (): never {
             throw new ConnectionException('cURL error 7: Failed to connect');
         });
 

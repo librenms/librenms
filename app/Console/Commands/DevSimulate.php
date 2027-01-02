@@ -119,7 +119,7 @@ class DevSimulate extends LnmsCommand
 
         // after the progress bar, it resets the SIGINT handler when finished
         if ($files && ! $this->option('keep') && function_exists('pcntl_signal')) {
-            pcntl_signal(SIGINT, function (): void {
+            pcntl_signal(SIGINT, function (): never {
                 exit; // exit normally on SIGINT, so the removal shutdown function runs
             });
         }

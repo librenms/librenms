@@ -83,7 +83,7 @@ class CheckAuthLevels implements Validation, ValidationFixer
             return false;
         }
 
-        return array_all($this->newSettings($levels), fn ($value, $setting) => LibrenmsConfig::persist($setting, $value));
+        return array_all($this->newSettings($levels), fn (array $value, $setting) => LibrenmsConfig::persist($setting, $value));
     }
 
     /**
