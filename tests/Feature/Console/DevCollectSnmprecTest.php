@@ -6,14 +6,105 @@ namespace LibreNMS\Tests\Feature\Console;
 
 use App\Console\Commands\DevCollectSnmprec;
 use App\Console\DynamicInputOption;
+use App\Events\SnmpQueryExecuted;
 use App\Models\Device;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
+use LibreNMS\Data\Source\Snmp\SnmpQueryBuilder;
+use LibreNMS\Data\Source\Snmp\SnmpQueryOptions;
 use LibreNMS\Data\Source\Snmp\SnmpResponse;
+use LibreNMS\Polling\Method\Config\SnmpConfig;
 use LibreNMS\Tests\TestCase;
+use Mockery;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 final class DevCollectSnmprecTest extends TestCase
 {
     use DatabaseTransactions;
+
+    /**
+     * -OQ output has no types: only the empty sysName of the first response can be converted
+     */
+    public function testUntypedValuesAreUnparsed(): void
+    {
+        $command = $this->app->make(DevCollectSnmprec::class);
+        $hasUnparsedValues = new \ReflectionMethod($command, 'hasUnparsedValues');
+
+        $this->assertTrue($hasUnparsedValues->invoke($command, new SnmpResponse([
+            '.1.3.6.1.2.1.1.2.0' => '.1.3.6.1.4.1.8691.10.1240',
+            '.1.3.6.1.2.1.1.1.0' => 'E1240',
+            '.1.3.6.1.2.1.1.5.0' => '',
+        ])));
+
+        $this->assertFalse($hasUnparsedValues->invoke($command, new SnmpResponse([
+            '.1.3.6.1.2.1.1.1.0' => 'STRING: E1240',
+            '.1.3.6.1.2.1.1.4.0' => 'No Such Object available on this agent at this OID',
+        ])));
+    }
+
+    /**
+     * @param  array<int, array<int, string>>  $expected
+     */
+    #[DataProvider('requeries')]
+    public function testUntypedResponsesAreRequeried(SnmpResponse $requery, array $expected): void
+    {
+        $query = Mockery::mock(SnmpQueryBuilder::class);
+        $query->shouldReceive('device', 'context', 'mibDir')->andReturnSelf();
+        $query->shouldReceive('options')->once()->with(Mockery::contains('-OUneb'))->andReturnSelf();
+        $query->shouldReceive('get')->once()->with('SNMPv2-MIB::system')->andReturn($requery);
+        $this->app->instance(SnmpQueryBuilder::class, $query);
+
+        $response = new SnmpResponse(['.1.3.6.1.2.1.1.1.0' => 'E1240', '.1.3.6.1.2.1.1.5.0' => '']);
+        $config = new \ReflectionClass(SnmpConfig::class)->newInstanceWithoutConstructor();
+        $event = new SnmpQueryExecuted('192.0.2.1', 'snmpget', ['SNMPv2-MIB::system'], 0.1, $response, new SnmpQueryOptions, $config, 'test');
+
+        $command = $this->app->make(DevCollectSnmprec::class);
+        $captureResponse = new \ReflectionMethod($command, 'captureResponse');
+
+        $this->assertSame($expected, iterator_to_array($captureResponse->invoke($command, new Device, $event), false));
+    }
+
+    public function testLinesReadBeforeAFailedRequeryAreKept(): void
+    {
+        $query = Mockery::mock(SnmpQueryBuilder::class);
+        $query->shouldReceive('device', 'options', 'context', 'mibDir')->andReturnSelf();
+        $query->shouldReceive('get')->with('SNMPv2-MIB::sysDescr.0')->andReturn(new SnmpResponse(['.1.3.6.1.2.1.1.1.0' => 'STRING: E1240']));
+        $query->shouldReceive('get')->with('SNMPv2-MIB::sysName.0')->andThrow(new \RuntimeException('timed out'));
+        $this->app->instance(SnmpQueryBuilder::class, $query);
+
+        $response = new SnmpResponse(['.1.3.6.1.2.1.1.1.0' => 'E1240', '.1.3.6.1.2.1.1.5.0' => '']);
+        $config = new \ReflectionClass(SnmpConfig::class)->newInstanceWithoutConstructor();
+        $event = new SnmpQueryExecuted('192.0.2.1', 'snmpget', ['SNMPv2-MIB::sysDescr.0', 'SNMPv2-MIB::sysName.0'], 0.1, $response, new SnmpQueryOptions, $config, 'test');
+
+        $command = $this->app->make(DevCollectSnmprec::class);
+        $lines = [];
+        try {
+            foreach (new \ReflectionMethod($command, 'captureResponse')->invoke($command, new Device, $event) as $parsed) {
+                $lines[] = $parsed;
+            }
+            $this->fail('The exception of the re-query was lost');
+        } catch (\RuntimeException) {
+            $this->assertSame([['1.3.6.1.2.1.1.5.0|4|'], ['1.3.6.1.2.1.1.1.0|4|E1240']], $lines);
+        }
+
+        $this->assertFalse(new \ReflectionProperty($command, 'isRequerying')->getValue($command));
+    }
+
+    /**
+     * @return array<string, array{SnmpResponse, array<int, array<int, string>>}>
+     */
+    public static function requeries(): array
+    {
+        return [
+            'typed values come last, so they win when saving' => [
+                new SnmpResponse(['.1.3.6.1.2.1.1.1.0' => 'STRING: E1240', '.1.3.6.1.2.1.1.5.0' => 'STRING: moxa']),
+                [['1.3.6.1.2.1.1.5.0|4|'], ['1.3.6.1.2.1.1.1.0|4|E1240', '1.3.6.1.2.1.1.5.0|4|moxa']],
+            ],
+            'the first response stays when the re-query fails' => [
+                new SnmpResponse([], 'Timeout: No Response from 192.0.2.1', 1),
+                [['1.3.6.1.2.1.1.5.0|4|']],
+            ],
+        ];
+    }
 
     public function testHelpOutput(): void
     {
