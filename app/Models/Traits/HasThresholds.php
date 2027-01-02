@@ -71,6 +71,9 @@ trait HasThresholds
         return ! $this->hasThresholds();
     }
 
+    /**
+     * A limit relative to a current value of 0 would also be 0 and alert on every later value, so it is not guessed
+     */
     public function guessLimits(bool $high, bool $low): void
     {
         // Get the string value for matching (supports both enum casts and raw strings)
@@ -79,13 +82,13 @@ trait HasThresholds
         if ($high) {
             $this->sensor_limit = match ($class) {
                 'temperature' => $this->sensor_current + 20,
-                'voltage' => $this->sensor_current * 1.15,
+                'voltage' => $this->sensor_current * 1.15 ?: null,
                 'humidity' => 70,
-                'fanspeed' => $this->sensor_current * 1.80,
+                'fanspeed' => $this->sensor_current * 1.80 ?: null,
                 'power_factor' => 1,
                 'signal' => -30,
                 'load' => 80,
-                'airflow', 'snr', 'frequency', 'pressure', 'cooling' => $this->sensor_current * 1.05,
+                'airflow', 'snr', 'frequency', 'pressure', 'cooling' => $this->sensor_current * 1.05 ?: null,
                 default => null,
             };
         }
@@ -93,12 +96,12 @@ trait HasThresholds
         if ($low) {
             $this->sensor_limit_low = match ($class) {
                 'temperature' => $this->sensor_current - 10,
-                'voltage' => $this->sensor_current * 0.85,
+                'voltage' => $this->sensor_current * 0.85 ?: null,
                 'humidity' => 30,
-                'fanspeed' => $this->sensor_current * 0.80,
+                'fanspeed' => $this->sensor_current * 0.80 ?: null,
                 'power_factor' => -1,
                 'signal' => -80,
-                'airflow', 'snr', 'frequency', 'pressure', 'cooling' => $this->sensor_current * 0.95,
+                'airflow', 'snr', 'frequency', 'pressure', 'cooling' => $this->sensor_current * 0.95 ?: null,
                 default => null,
             };
         }
