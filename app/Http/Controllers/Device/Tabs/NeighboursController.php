@@ -96,7 +96,10 @@ class NeighboursController extends Controller implements DeviceTab
             'selection' => $selection,
             'device' => $device,
             'links' => $links,
-            'link_types' => LibrenmsConfig::get('network_map_items', ['xdp', 'mac']),
+            'link_types' => array_values(array_unique(array_merge(
+                (array) LibrenmsConfig::get('network_map_items', ['xdp', 'mac']),
+                ['fdb']
+            ))),
             'visoptions' => \LibreNMS\Util\NetworkMapOptions::networkMap(),
         ]);
     }

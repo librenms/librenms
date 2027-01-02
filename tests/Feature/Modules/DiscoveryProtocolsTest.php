@@ -27,14 +27,18 @@ declare(strict_types=1);
 namespace LibreNMS\Tests\Feature\Modules;
 
 use App\Actions\Device\AutoDiscoverDevice;
+use App\Actions\Device\ValidateDeviceAndCreate;
 use App\Facades\LibrenmsConfig;
 use App\Models\Device;
 use App\Models\Ipv4Address;
+use App\Models\Ipv4Mac;
 use App\Models\Port;
+use App\Models\PortsFdb;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Collection;
 use LibreNMS\Discovery\Neighbors\Neighbor;
 use LibreNMS\Enum\LldpPortIdSubtype;
+use LibreNMS\Enum\PollingMethodType;
 use LibreNMS\Modules\DiscoveryProtocols;
 use LibreNMS\OS;
 use LibreNMS\Tests\DBTestCase;
@@ -56,7 +60,10 @@ final class DiscoveryProtocolsTest extends DBTestCase
         LibrenmsConfig::set('autodiscovery.xdp', false);
         LibrenmsConfig::set('autodiscovery.ospf', false);
         LibrenmsConfig::set('autodiscovery.ospfv3', false);
+        LibrenmsConfig::set('discovery.fdb_neighbors', true);
         LibrenmsConfig::set('discovery_by_ip', false);
+        LibrenmsConfig::set('nets', []);
+        LibrenmsConfig::set('autodiscovery.nets-exclude', []);
         LibrenmsConfig::set('autodiscovery.xdp_exclude.sysname_regexp', []);
         LibrenmsConfig::set('autodiscovery.xdp_exclude.sysdesc_regexp', []);
         LibrenmsConfig::set('autodiscovery.cdp_exclude.platform_regexp', []);
@@ -157,6 +164,251 @@ final class DiscoveryProtocolsTest extends DBTestCase
         $link = $this->device->links()->sole();
         $this->assertSame($remote->device_id, $link->remote_device_id);
         $this->assertSame($remotePort->port_id, $link->remote_port_id);
+    }
+
+    public function testFdbIdentifiesDirectSwitchInsteadOfDownstreamLldpNeighbor(): void
+    {
+        $this->localPort->ifPhysAddress = 'feed00000001';
+        $this->localPort->save();
+
+        $switch = Device::factory()->create([
+            'hostname' => 'intermediate-switch.dp.test',
+            'sysName' => 'intermediate-switch',
+            'type' => 'network',
+        ]);
+        $switchCpu = Port::factory()->create([
+            'device_id' => $switch->device_id,
+            'ifName' => 'CPU',
+            'ifPhysAddress' => 'feed00000002',
+        ]);
+        $switchUplink = Port::factory()->create([
+            'device_id' => $switch->device_id,
+            'ifName' => 'P1',
+            'ifPhysAddress' => 'feed00000003',
+        ]);
+        PortsFdb::forceCreate([
+            'device_id' => $this->device->device_id,
+            'port_id' => $this->localPort->port_id,
+            'mac_address' => $switchCpu->ifPhysAddress,
+            'vlan' => 1,
+        ]);
+        PortsFdb::forceCreate([
+            'device_id' => $switch->device_id,
+            'port_id' => $switchUplink->port_id,
+            'mac_address' => $this->localPort->ifPhysAddress,
+            'vlan' => 1,
+        ]);
+
+        $rockwell = Device::factory()->create([
+            'hostname' => 'rockwell.dp.test',
+            'sysName' => 'rockwell',
+            'type' => 'server',
+        ]);
+        Port::factory()->create(['device_id' => $rockwell->device_id, 'ifName' => 'lo0', 'ifIndex' => 1]);
+
+        (new DiscoveryProtocols)->discover($this->os(lldp: [
+            $this->neighbor(['sysName' => 'rockwell.dp.test', 'portId' => '1']),
+        ]));
+
+        $link = $this->device->links()->sole();
+        $this->assertSame('fdb', $link->protocol);
+        $this->assertSame($switch->device_id, $link->remote_device_id);
+        $this->assertSame($switchUplink->port_id, $link->remote_port_id);
+        $this->assertSame('P1', $link->remote_port);
+    }
+
+    public function testFdbNeighborSettingSupportsGlobalAndDeviceOverrides(): void
+    {
+        $this->localPort->ifPhysAddress = 'feed00000001';
+        $this->localPort->save();
+
+        $switch = Device::factory()->create(['type' => 'network']);
+        $switchCpu = Port::factory()->create([
+            'device_id' => $switch->device_id,
+            'ifPhysAddress' => 'feed00000002',
+        ]);
+        $switchUplink = Port::factory()->create([
+            'device_id' => $switch->device_id,
+            'ifPhysAddress' => 'feed00000003',
+        ]);
+        PortsFdb::forceCreate([
+            'device_id' => $this->device->device_id,
+            'port_id' => $this->localPort->port_id,
+            'mac_address' => $switchCpu->ifPhysAddress,
+            'vlan' => 1,
+        ]);
+        PortsFdb::forceCreate([
+            'device_id' => $switch->device_id,
+            'port_id' => $switchUplink->port_id,
+            'mac_address' => $this->localPort->ifPhysAddress,
+            'vlan' => 1,
+        ]);
+
+        (new DiscoveryProtocols)->discover($this->os());
+        $this->assertSame('fdb', $this->device->links()->sole()->protocol);
+
+        LibrenmsConfig::set('discovery.fdb_neighbors', false);
+        (new DiscoveryProtocols)->discover($this->os());
+        $this->assertFalse($this->device->links()->exists());
+
+        $this->device->setAttrib('override_fdb_neighbors', 'true');
+        (new DiscoveryProtocols)->discover($this->os());
+        $this->assertSame('fdb', $this->device->links()->sole()->protocol);
+
+        $this->device->setAttrib('override_fdb_neighbors', 'false');
+        LibrenmsConfig::set('discovery.fdb_neighbors', true);
+        (new DiscoveryProtocols)->discover($this->os());
+        $this->assertFalse($this->device->links()->exists());
+    }
+
+    public function testSingleFdbMacCreatesPingOnlyDeviceAndInferredLink(): void
+    {
+        LibrenmsConfig::set('nets', ['203.0.113.0/24']);
+        $mac = 'feed00000004';
+        PortsFdb::forceCreate([
+            'device_id' => $this->device->device_id,
+            'port_id' => $this->localPort->port_id,
+            'mac_address' => $mac,
+            'vlan' => 3478,
+        ]);
+        Ipv4Mac::forceCreate([
+            'device_id' => $this->device->device_id,
+            'port_id' => $this->localPort->port_id,
+            'mac_address' => $mac,
+            'ipv4_address' => '203.0.113.12',
+        ]);
+
+        app()->bind(ValidateDeviceAndCreate::class, fn (): object => new class
+        {
+            public function execute(Device $device, Collection $pollingMethods): bool
+            {
+                $device->poller_group = $device->poller_group ?: LibrenmsConfig::get('default_poller_group', 0);
+                $device->status_reason = '';
+
+                if (! $device->save()) {
+                    return false;
+                }
+
+                foreach ($pollingMethods as $pollingMethod) {
+                    $pollingMethod->device_id = $device->device_id;
+                    $pollingMethod->save();
+                }
+
+                return true;
+            }
+        });
+
+        (new DiscoveryProtocols)->discover($this->os());
+
+        $pingOnlyDevice = Device::where('hostname', '203.0.113.12')->sole();
+        $this->assertTrue($pingOnlyDevice->polling()->isEnabled(PollingMethodType::Icmp));
+        $this->assertFalse($pingOnlyDevice->polling()->isEnabled(PollingMethodType::Snmp));
+        $this->assertSame('ping', $pingOnlyDevice->os);
+
+        $link = $this->device->links()->sole();
+        $this->assertSame('fdb', $link->protocol);
+        $this->assertSame($pingOnlyDevice->device_id, $link->remote_device_id);
+        $this->assertSame('203.0.113.12', $link->remote_hostname);
+        $this->assertSame('fe:ed:00:00:00:04', $link->remote_port);
+        $this->assertStringContainsString('may be behind an unmanaged bridge', $link->remote_version);
+    }
+
+    public function testFdbInferencePreservesLinkToUnknownProtocolNeighbor(): void
+    {
+        $this->localPort->ifPhysAddress = 'feed00000001';
+        $this->localPort->save();
+
+        $switch = Device::factory()->create(['type' => 'network']);
+        $switchCpu = Port::factory()->create([
+            'device_id' => $switch->device_id,
+            'ifPhysAddress' => 'feed00000002',
+        ]);
+        $switchUplink = Port::factory()->create([
+            'device_id' => $switch->device_id,
+            'ifPhysAddress' => 'feed00000003',
+        ]);
+        PortsFdb::forceCreate([
+            'device_id' => $this->device->device_id,
+            'port_id' => $this->localPort->port_id,
+            'mac_address' => $switchCpu->ifPhysAddress,
+            'vlan' => 1,
+        ]);
+        PortsFdb::forceCreate([
+            'device_id' => $this->device->device_id,
+            'port_id' => $this->localPort->port_id,
+            'mac_address' => 'feed00000004',
+            'vlan' => 1,
+        ]);
+        PortsFdb::forceCreate([
+            'device_id' => $switch->device_id,
+            'port_id' => $switchUplink->port_id,
+            'mac_address' => $this->localPort->ifPhysAddress,
+            'vlan' => 1,
+        ]);
+
+        (new DiscoveryProtocols)->discover($this->os(lldp: [
+            $this->neighbor(['sysName' => 'unmanaged-switch.dp.test', 'portId' => 'Gi0/2']),
+        ]));
+
+        $link = $this->device->links()->sole();
+        $this->assertSame('lldp', $link->protocol);
+        $this->assertSame('unmanaged-switch.dp.test', $link->remote_hostname);
+        $this->assertSame(0, $link->remote_device_id);
+    }
+
+    public function testFdbEndpointDoesNotCreateDeviceOutsideConfiguredNets(): void
+    {
+        $this->assertFdbEndpointIsNotCreated(['198.51.100.0/24'], []);
+    }
+
+    public function testFdbEndpointDoesNotCreateDeviceInExcludedNets(): void
+    {
+        $this->assertFdbEndpointIsNotCreated(['203.0.113.0/24'], ['203.0.113.0/24']);
+    }
+
+    /**
+     * @param  list<string>  $nets
+     * @param  list<string>  $excludedNets
+     */
+    private function assertFdbEndpointIsNotCreated(array $nets, array $excludedNets): void
+    {
+        LibrenmsConfig::set('nets', $nets);
+        LibrenmsConfig::set('autodiscovery.nets-exclude', $excludedNets);
+        PortsFdb::forceCreate([
+            'device_id' => $this->device->device_id,
+            'port_id' => $this->localPort->port_id,
+            'mac_address' => 'feed00000004',
+            'vlan' => 3478,
+        ]);
+        Ipv4Mac::forceCreate([
+            'device_id' => $this->device->device_id,
+            'port_id' => $this->localPort->port_id,
+            'mac_address' => 'feed00000004',
+            'ipv4_address' => '203.0.113.12',
+        ]);
+
+        (new DiscoveryProtocols)->discover($this->os());
+
+        $this->assertDatabaseMissing('devices', ['hostname' => '203.0.113.12']);
+        $link = $this->device->links()->sole();
+        $this->assertSame(0, $link->remote_device_id);
+        $this->assertSame('203.0.113.12', $link->remote_hostname);
+    }
+
+    public function testMultipleFdbMacsDoNotCreateAnInferredEndpoint(): void
+    {
+        foreach (['feed00000004', 'feed00000005'] as $mac) {
+            PortsFdb::forceCreate([
+                'device_id' => $this->device->device_id,
+                'port_id' => $this->localPort->port_id,
+                'mac_address' => $mac,
+                'vlan' => 3478,
+            ]);
+        }
+
+        (new DiscoveryProtocols)->discover($this->os());
+
+        $this->assertSame(0, $this->device->links()->count());
     }
 
     public function testNeighborsWithoutLocalPortOrNameAreSkipped(): void

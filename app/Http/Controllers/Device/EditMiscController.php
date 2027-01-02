@@ -26,6 +26,7 @@
 
 namespace App\Http\Controllers\Device;
 
+use App\Facades\LibrenmsConfig;
 use App\Http\Requests\UpdateDeviceMiscRequest;
 use App\Models\Device;
 use Illuminate\Contracts\View\View;
@@ -43,6 +44,8 @@ class EditMiscController
         return view('device.edit.misc', [
             'device' => $device,
             'override_Oxidized_disable' => $device->getAttrib('override_Oxidized_disable'),
+            'override_fdb_neighbors' => $device->getAttrib('override_fdb_neighbors'),
+            'global_fdb_neighbors' => (bool) LibrenmsConfig::get('discovery.fdb_neighbors', true),
             'override_device_ssh_port' => $device->getAttrib('override_device_ssh_port'),
             'override_device_telnet_port' => $device->getAttrib('override_device_telnet_port'),
             'override_device_http_port' => $device->getAttrib('override_device_http_port'),
@@ -54,6 +57,12 @@ class EditMiscController
         $this->authorize('update', $device);
 
         $this->updateAttribute($device, 'override_Oxidized_disable', $request->validated('override_Oxidized_disable'));
+        $fdbNeighbors = $request->validated('fdb_neighbors');
+        if ($fdbNeighbors === 'clear') {
+            $device->forgetAttrib('override_fdb_neighbors');
+        } else {
+            $device->setAttrib('override_fdb_neighbors', $fdbNeighbors);
+        }
         $this->updateAttribute($device, 'override_device_ssh_port', $request->validated('override_device_ssh_port'));
         $this->updateAttribute($device, 'override_device_telnet_port', $request->validated('override_device_telnet_port'));
         $this->updateAttribute($device, 'override_device_http_port', $request->validated('override_device_http_port'));

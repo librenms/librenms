@@ -51,7 +51,10 @@ class NetMapController extends Controller
             'group_id' => $group_id,
             'options' => NetworkMapOptions::networkMap(),
             'group_name' => $group_name,
-            'link_types' => LibrenmsConfig::get('network_map_items', ['xdp', 'mac']),
+            'link_types' => array_values(array_unique(array_merge(
+                (array) LibrenmsConfig::get('network_map_items', ['xdp', 'mac']),
+                ['fdb']
+            ))),
             'highlight_style' => [
                 'color' => [
                     'highlight' => [

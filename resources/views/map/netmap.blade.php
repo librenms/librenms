@@ -157,7 +157,7 @@
 
                 // Remove any nodes that have been removed
                 $.each( network_nodes.getIds(), function( dev_idx, device_id ) {
-                    if (!(device_id in data)) {
+                    if (!(device_id in data) && !String(device_id).startsWith('fdb-endpoint-')) {
                         network_nodes.remove(device_id);
                         var option_id = "#highlight-device-" + device_id;
                         $(option_id).remove();
@@ -172,15 +172,35 @@
             data: {disabled: 0, disabled_alerts: null, group: group, link_types: @json($link_types)},
             dataType: 'json',
             success: function (data) {
+                var endpoint_ids = new Set();
                 $.each( data, function( link_id, link ) {
                     var this_edge = link['style'];
                     this_edge['id'] = link_id;
                     this_edge['from'] = link['ldev'];
                     this_edge['to'] = link['rdev'];
                     this_edge['label'] = link['ifnames'];
+                    this_edge['port_id'] = link['port_id'];
 
-                    if (!network_edges.get(link_id)) {
+                    if (network_edges.get(link_id)) {
+                        network_edges.update(this_edge);
+                    } else {
                         network_edges.add([this_edge]);
+                    }
+                    if (link['endpoint']) {
+                        var endpointId = String(link['rdev']);
+                        endpoint_ids.add(endpointId);
+                        var endpointNode = {
+                            id: endpointId,
+                            label: link['endpoint']['label'],
+                            title: link['endpoint']['title'],
+                            shape: 'ellipse',
+                            color: {border: '#8a6d3b', background: '#fff8e5'},
+                        };
+                        if (network_nodes.get(endpointId)) {
+                            network_nodes.update(endpointNode);
+                        } else {
+                            network_nodes.add([endpointNode]);
+                        }
                     }
                     // Unhide any devices we find
                     hide_devices.delete(link['ldev'].toString());
@@ -191,6 +211,12 @@
                 $.each( network_edges.getIds(), function( link_idx, link_id ) {
                     if (!(link_id in data)) {
                         network_edges.remove(link_id);
+                    }
+                });
+
+                $.each(network_nodes.getIds(), function(node_idx, node_id) {
+                    if (String(node_id).startsWith('fdb-endpoint-') && !endpoint_ids.has(String(node_id))) {
+                        network_nodes.remove(node_id);
                     }
                 });
             },
@@ -217,7 +243,10 @@
 
             network.on('click', function (properties) {
                 let cur_highlighted = $('#highlight_node').val();
-                if (properties.nodes > 0) {
+                if (properties.nodes.length > 0) {
+                    if (String(properties.nodes[0]).startsWith('fdb-endpoint-')) {
+                        return;
+                    }
                     if (cur_highlighted == properties.nodes) {
                         $('#highlight_node').val(0).trigger('change');
                     } else {
@@ -229,11 +258,18 @@
                 }
             });
             network.on('doubleClick', function (properties) {
-                if (properties.nodes > 0) {
+                if (properties.nodes.length > 0 && !String(properties.nodes[0]).startsWith('fdb-endpoint-')) {
                     window.location.href = route('device.overview', {device: properties.nodes[0]})
                 }
             });
-            visPopups.attach(network, {ports: true});
+            visPopups.attach(network, {
+                ports: true,
+                portUrl: function(edgeId) {
+                    var edge = network_edges.get(edgeId);
+                    var portId = edge ? edge['port_id'] : String(edgeId).split('.')[0];
+                    return route('port.popup', {port: portId, from: '-1d'});
+                },
+            });
         }
     }
 
