@@ -39,6 +39,8 @@ use App\Models\AlertRule;
 use App\Models\AlertTransport;
 use App\Models\ApplicationMetric;
 use App\Models\Eventlog;
+use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\Enum\AlertRuleOperationPhase;
@@ -673,20 +675,10 @@ class RunAlerts
                         Eventlog::log('Skipped alerts because all parent devices are down', $deviceId, 'alert', Severity::Ok);
                         $parentDownLogged[$deviceId] = true;
                     }
-                    $info['parent_down_logged'] = 1;
-                    $alert['info'] = $info;
-                    \App\Models\Alert::query()
-                        ->where('rule_id', $alert['rule_id'])
-                        ->where('device_id', $alert['device_id'])
-                        ->update(['info' => $info]);
+                    $alert['info'] = $this->setParentDownLogged((int) $alert['rule_id'], (int) $alert['device_id'], true);
                 }
             } elseif (! empty($info['parent_down_logged'])) {
-                unset($info['parent_down_logged']);
-                $alert['info'] = $info;
-                \App\Models\Alert::query()
-                    ->where('rule_id', $alert['rule_id'])
-                    ->where('device_id', $alert['device_id'])
-                    ->update(['info' => $info]);
+                $alert['info'] = $this->setParentDownLogged((int) $alert['rule_id'], (int) $alert['device_id'], false);
             }
 
             if ($dueTransports !== [] && empty($alert['details']['op_sent'])) {
@@ -700,8 +692,8 @@ class RunAlerts
                 }
             }
 
-            if ($updet) {
-                dbUpdate(['details' => gzcompress(json_encode($alert['details']), 9)], 'alert_log', 'id = ?', [$alert['id']]);
+            if ($updet && ! $this->persistAlertDetails($alert)) {
+                continue;
             }
 
             if (! empty($rextra['mute'])) {
@@ -778,6 +770,108 @@ class RunAlerts
             ->where('open', 1)
             ->where('state', AlertState::RECOVERED)
             ->update(['open' => 0]);
+    }
+
+    /**
+     * @param  array<string, mixed>  $alert
+     */
+    private function persistAlertDetails(array &$alert): bool
+    {
+        try {
+            return Cache::lock(AlertUtil::operationLockKey((int) $alert['rule_id'], (int) $alert['device_id']), 10)
+                ->block(5, function () use (&$alert): bool {
+                    $currentAlert = \App\Models\Alert::query()
+                        ->where('rule_id', $alert['rule_id'])
+                        ->where('device_id', $alert['device_id'])
+                        ->first(['info']);
+                    $currentInfo = is_array($currentAlert?->info) ? $currentAlert->info : [];
+                    $recoveredLogId = isset($currentInfo['recovered_log_id']) ? (int) $currentInfo['recovered_log_id'] : null;
+                    if ($recoveredLogId !== null && (int) $alert['id'] <= $recoveredLogId) {
+                        return false;
+                    }
+
+                    $latestId = AlertLog::query()
+                        ->where('rule_id', $alert['rule_id'])
+                        ->where('device_id', $alert['device_id'])
+                        ->max('id');
+
+                    if ($latestId !== null && (int) $latestId !== (int) $alert['id']) {
+                        $incidentLogs = AlertLog::query()
+                            ->where('rule_id', $alert['rule_id'])
+                            ->where('device_id', $alert['device_id']);
+                        if ($recoveredLogId !== null) {
+                            $incidentLogs->where('id', '>', $recoveredLogId);
+                        }
+
+                        $notificationPending = true;
+                        foreach ($incidentLogs->cursor() as $incidentLog) {
+                            $incidentDetails = is_array($incidentLog->details) ? $incidentLog->details : [];
+                            if (! empty($incidentDetails['op_sent'])) {
+                                $notificationPending = false;
+                                break;
+                            }
+                        }
+
+                        if ($notificationPending) {
+                            $latest = AlertLog::query()->find($latestId);
+                            if ($latest !== null) {
+                                $details = is_array($latest->details) ? $latest->details : [];
+                                foreach (['op_anchor', 'op_seg', 'op_sent'] as $key) {
+                                    if (array_key_exists($key, $alert['details'])) {
+                                        $details[$key] = $alert['details'][$key];
+                                    }
+                                }
+                                if (array_key_exists('op_missed', $alert['details'])) {
+                                    $details['op_missed'] = $alert['details']['op_missed'];
+                                } else {
+                                    unset($details['op_missed']);
+                                }
+                                $latest->details = $details;
+                                $latest->save();
+                                $alert['id'] = (int) $latestId;
+                                $alert['details'] = $details;
+
+                                return true;
+                            }
+                        }
+                    }
+
+                    dbUpdate(['details' => gzcompress(json_encode($alert['details']), 9)], 'alert_log', 'id = ?', [$alert['id']]);
+
+                    return true;
+                });
+        } catch (LockTimeoutException) {
+            Log::warning("Timed out saving alert operation state for rule {$alert['rule_id']} device {$alert['device_id']}");
+
+            return false;
+        }
+    }
+
+    /**
+     * @return array{
+     *     parent_down_logged?: int,
+     *     recovered_log_id?: int,
+     *     open_fault_count?: int,
+     *     ...<string, mixed>
+     * }
+     */
+    private function setParentDownLogged(int $ruleId, int $deviceId, bool $logged): array
+    {
+        $alert = \App\Models\Alert::query()
+            ->where('rule_id', $ruleId)
+            ->where('device_id', $deviceId)
+            ->first();
+
+        $info = is_array($alert?->info) ? $alert->info : [];
+        if ($logged) {
+            $info['parent_down_logged'] = 1;
+        } else {
+            unset($info['parent_down_logged']);
+        }
+
+        $alert?->update(['info' => $info]);
+
+        return $info;
     }
 
     private function deviceCanNotify(int $deviceId): bool

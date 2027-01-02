@@ -8,6 +8,7 @@ use App\Http\Requests\AlertRuleRequest;
 use App\Http\Resources\AlertRuleEditor;
 use App\Models\Alert;
 use App\Models\AlertFault;
+use App\Models\AlertLog;
 use App\Models\AlertOperation;
 use App\Models\AlertRule;
 use App\Models\Device;
@@ -267,6 +268,13 @@ class AlertRuleController extends Controller
             Alert::where('rule_id', $alertRule->id)->get()->each(function (Alert $alert): void {
                 $info = is_array($alert->info) ? $alert->info : [];
                 unset($info['open_fault_count']);
+                $recoveredLogId = AlertLog::query()
+                    ->where('rule_id', $alert->rule_id)
+                    ->where('device_id', $alert->device_id)
+                    ->max('id');
+                if ($recoveredLogId !== null) {
+                    $info['recovered_log_id'] = (int) $recoveredLogId;
+                }
                 $alert->info = $info;
                 $alert->update([
                     'state' => AlertState::CLEAR,

@@ -44,6 +44,7 @@ use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use LibreNMS\Alert\AlertData;
@@ -172,6 +173,273 @@ final class AlertOperationRunAlertsTest extends TestCase
         $details = $this->latestAlertLogDetails($context['rule']->id);
         $this->assertArrayHasKey('op_seg', $details);
         $this->assertSame(1, (int) ($details['op_seg'][(string) $segmentId]['fires'] ?? 0));
+    }
+
+    public function testStaleDispatcherPassDoesNotResendInitialNotification(): void
+    {
+        $context = $this->makeActiveAlert([
+            ['type' => 'api', 'start' => 1200, 'dur' => 3600],
+        ]);
+
+        $this->assertCount(0, $this->runAlertsCapturing(), 'The initial delay has not elapsed');
+
+        $log = AlertLog::query()->where('rule_id', $context['rule']->id)->orderByDesc('id')->firstOrFail();
+        $details = $log->details;
+        $details['op_anchor'] = time() - 1300;
+        $log->details = $details;
+        $log->save();
+
+        $captured = [];
+        $created = false;
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
+        $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
+        $runAlerts->shouldReceive('isParentDown')->andReturnUsing(function () use ($context, &$created): bool {
+            if (! $created) {
+                $created = true;
+                $latest = AlertLog::query()->where('rule_id', $context['rule']->id)->orderByDesc('id')->firstOrFail();
+                AlertLog::create([
+                    'rule_id' => $context['rule']->id,
+                    'device_id' => $context['device']->device_id,
+                    'fault_id' => null,
+                    'state' => AlertState::BETTER,
+                    'details' => $latest->details,
+                ]);
+            }
+
+            return false;
+        });
+        $runAlerts->shouldReceive('issueAlert')->andReturnUsing(function ($alert, $transports = null) use (&$captured): bool {
+            $captured[] = $transports ?? [];
+
+            return true;
+        });
+
+        $runAlerts->runAlerts();
+        $this->assertCount(1, $captured);
+
+        $runAlerts->runAlerts();
+        $this->assertCount(1, $captured, 'A stale dispatcher pass must not resend the initial notification');
+    }
+
+    public function testStaleDispatcherPassDoesNotPromoteTimerAcrossRecoveryBoundary(): void
+    {
+        $context = $this->makeActiveAlert([
+            ['type' => 'api', 'start' => 1200, 'dur' => 3600],
+        ]);
+
+        $this->assertCount(0, $this->runAlertsCapturing(), 'The initial delay has not elapsed');
+
+        $log = AlertLog::query()->where('rule_id', $context['rule']->id)->orderByDesc('id')->firstOrFail();
+        $details = $log->details;
+        $details['op_anchor'] = time() - 1300;
+        $log->details = $details;
+        $log->save();
+
+        $captured = [];
+        $newLog = null;
+        $created = false;
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
+        $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
+        $runAlerts->shouldReceive('isParentDown')->andReturnUsing(function () use ($context, &$created, &$newLog): bool {
+            if (! $created) {
+                $created = true;
+                $recovery = AlertLog::create([
+                    'rule_id' => $context['rule']->id,
+                    'device_id' => $context['device']->device_id,
+                    'fault_id' => null,
+                    'state' => AlertState::RECOVERED,
+                    'details' => ['rule' => [], 'contacts' => []],
+                ]);
+                $newLog = AlertLog::create([
+                    'rule_id' => $context['rule']->id,
+                    'device_id' => $context['device']->device_id,
+                    'fault_id' => null,
+                    'state' => AlertState::ACTIVE,
+                    'details' => ['rule' => [], 'contacts' => []],
+                ]);
+                Alert::query()
+                    ->where('rule_id', $context['rule']->id)
+                    ->where('device_id', $context['device']->device_id)
+                    ->update([
+                        'state' => AlertState::ACTIVE,
+                        'alerted' => 0,
+                        'open' => 1,
+                        'info' => ['open_fault_count' => 1, 'recovered_log_id' => $recovery->id],
+                    ]);
+            }
+
+            return false;
+        });
+        $runAlerts->shouldReceive('issueAlert')->andReturnUsing(function ($alert, $transports = null) use (&$captured): bool {
+            $captured[] = $transports ?? [];
+
+            return true;
+        });
+
+        $runAlerts->runAlerts();
+
+        $this->assertCount(0, $captured, 'A stale pass from a recovered incident must be discarded');
+        $this->assertNotNull($newLog);
+        $newDetails = $newLog->fresh()->details;
+        $this->assertArrayNotHasKey('op_anchor', $newDetails);
+        $this->assertArrayNotHasKey('op_seg', $newDetails);
+        $this->assertArrayNotHasKey('op_sent', $newDetails);
+
+        $runAlerts->runAlerts();
+        $this->assertCount(0, $captured, 'The new incident must start its own delay');
+    }
+
+    public function testStaleDispatcherPassDoesNotPromoteSentTimerIntoNewTransition(): void
+    {
+        $context = $this->makeActiveAlert([
+            ['type' => 'api', 'to' => 1, 'start' => 0, 'dur' => 3600],
+        ]);
+
+        $this->assertCount(1, $this->runAlertsCapturing(), 'The initial notification is sent');
+
+        $captured = [];
+        $newLog = null;
+        $created = false;
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
+        $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
+        $runAlerts->shouldReceive('isParentDown')->andReturnUsing(function () use ($context, &$created, &$newLog): bool {
+            if (! $created) {
+                $created = true;
+                $newLog = AlertLog::create([
+                    'rule_id' => $context['rule']->id,
+                    'device_id' => $context['device']->device_id,
+                    'fault_id' => null,
+                    'state' => AlertState::WORSE,
+                    'details' => ['rule' => [], 'contacts' => []],
+                ]);
+                Alert::query()
+                    ->where('rule_id', $context['rule']->id)
+                    ->where('device_id', $context['device']->device_id)
+                    ->update([
+                        'state' => AlertState::WORSE,
+                        'alerted' => 0,
+                        'open' => 1,
+                    ]);
+            }
+
+            return false;
+        });
+        $runAlerts->shouldReceive('issueAlert')->andReturnUsing(function ($alert, $transports = null) use (&$captured): bool {
+            $captured[] = $transports ?? [];
+
+            return true;
+        });
+
+        $runAlerts->runAlerts();
+
+        $this->assertNotNull($newLog);
+        $newDetails = $newLog->fresh()->details;
+        $this->assertArrayNotHasKey('op_anchor', $newDetails);
+        $this->assertArrayNotHasKey('op_seg', $newDetails);
+        $this->assertArrayNotHasKey('op_sent', $newDetails);
+
+        $runAlerts->runAlerts();
+        $this->assertCount(1, $captured, 'The transition after a sent notification must still be delivered');
+    }
+
+    public function testStaleDispatcherPassDoesNotPromotePostNotificationTimerIntoNextTransition(): void
+    {
+        $context = $this->makeActiveAlert([
+            ['type' => 'api', 'to' => 1, 'start' => 0, 'dur' => 3600],
+        ]);
+
+        $this->assertCount(1, $this->runAlertsCapturing(), 'The initial notification is sent');
+
+        AlertLog::create([
+            'rule_id' => $context['rule']->id,
+            'device_id' => $context['device']->device_id,
+            'fault_id' => null,
+            'state' => AlertState::WORSE,
+            'details' => ['rule' => [], 'contacts' => []],
+        ]);
+        Alert::query()
+            ->where('rule_id', $context['rule']->id)
+            ->where('device_id', $context['device']->device_id)
+            ->update([
+                'state' => AlertState::WORSE,
+                'alerted' => 0,
+                'open' => 1,
+            ]);
+
+        $captured = [];
+        $betterLog = null;
+        $created = false;
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
+        $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
+        $runAlerts->shouldReceive('isParentDown')->andReturnUsing(function () use ($context, &$created, &$betterLog): bool {
+            if (! $created) {
+                $created = true;
+                $betterLog = AlertLog::create([
+                    'rule_id' => $context['rule']->id,
+                    'device_id' => $context['device']->device_id,
+                    'fault_id' => null,
+                    'state' => AlertState::BETTER,
+                    'details' => ['rule' => [], 'contacts' => []],
+                ]);
+                Alert::query()
+                    ->where('rule_id', $context['rule']->id)
+                    ->where('device_id', $context['device']->device_id)
+                    ->update([
+                        'state' => AlertState::BETTER,
+                        'alerted' => 0,
+                        'open' => 1,
+                    ]);
+            }
+
+            return false;
+        });
+        $runAlerts->shouldReceive('issueAlert')->andReturnUsing(function ($alert, $transports = null) use (&$captured): bool {
+            $captured[] = $transports ?? [];
+
+            return true;
+        });
+
+        $runAlerts->runAlerts();
+        $this->assertCount(1, $captured, 'The WORSE transition is notified');
+        $this->assertNotNull($betterLog);
+        $betterDetails = $betterLog->fresh()->details;
+        $this->assertArrayNotHasKey('op_anchor', $betterDetails);
+        $this->assertArrayNotHasKey('op_seg', $betterDetails);
+        $this->assertArrayNotHasKey('op_sent', $betterDetails);
+
+        $runAlerts->runAlerts();
+        $this->assertCount(2, $captured, 'The BETTER transition after a sent notification must still notify');
+    }
+
+    public function testOperationLockTimeoutSkipsOnlyAffectedAlert(): void
+    {
+        $blocked = $this->makeActiveAlert([
+            ['type' => 'api', 'start' => 0, 'dur' => 3600],
+        ]);
+        $this->makeActiveAlert([
+            ['type' => 'mail', 'start' => 0, 'dur' => 3600],
+        ]);
+
+        $lock = Cache::lock(AlertUtil::operationLockKey($blocked['rule']->id, $blocked['device']->device_id), 10);
+        $this->assertTrue($lock->get());
+
+        $captured = [];
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
+        $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
+        $runAlerts->shouldReceive('issueAlert')->andReturnUsing(function ($alert, $transports = null) use (&$captured): bool {
+            $captured[] = $transports ?? [];
+
+            return true;
+        });
+
+        try {
+            $runAlerts->runAlerts();
+        } finally {
+            $lock->release();
+        }
+
+        $this->assertCount(1, $captured, 'Only the unaffected alert should be sent');
+        $this->assertSame(['mail'], array_map(static fn (array $t): mixed => $t['transport_type'], $captured[0]));
     }
 
     public function testOnlyDueSegmentsAreNotified(): void
@@ -1160,6 +1428,60 @@ final class AlertOperationRunAlertsTest extends TestCase
         $this->assertEquals(AlertState::ACTIVE, $alerted, 'alerts.alerted must be advanced after the notification fires');
     }
 
+    public function testParentDownPreservesConcurrentRecoveryBoundary(): void
+    {
+        $parent = Device::factory()->create(['status' => 0, 'ignore' => 0, 'disabled' => 0]);
+        $context = $this->makeActiveAlert([
+            ['type' => 'api', 'start' => 0, 'dur' => 3600],
+        ]);
+        DB::table('device_relationships')->insert([
+            'parent_device_id' => $parent->device_id,
+            'child_device_id' => $context['device']->device_id,
+        ]);
+
+        $calls = 0;
+        /** @var RunAlerts&Mockery\MockInterface $runAlerts */
+        $runAlerts = Mockery::mock(RunAlerts::class)->makePartial();
+        $runAlerts->shouldReceive('isParentDown')->andReturnUsing(function () use ($context, &$calls): bool {
+            $calls++;
+            $info = ['open_fault_count' => 1, 'recovered_log_id' => $calls === 1 ? 111 : 222];
+            if ($calls === 2) {
+                $info['parent_down_logged'] = 1;
+            }
+            Alert::query()
+                ->where('rule_id', $context['rule']->id)
+                ->where('device_id', $context['device']->device_id)
+                ->update(['info' => $info]);
+
+            return $calls === 1;
+        });
+        $runAlerts->shouldReceive('issueAlert')->andReturn(true);
+
+        $runAlerts->runAlerts();
+
+        $info = Alert::query()
+            ->where('rule_id', $context['rule']->id)
+            ->where('device_id', $context['device']->device_id)
+            ->firstOrFail()
+            ->info;
+        $this->assertSame(111, $info['recovered_log_id'] ?? null, 'Parent-down info writes must not erase a concurrent recovery boundary');
+        $this->assertSame(1, $info['parent_down_logged'] ?? null);
+
+        DB::table('devices')
+            ->where('device_id', $parent->device_id)
+            ->update(['status' => 1]);
+
+        $runAlerts->runAlerts();
+
+        $info = Alert::query()
+            ->where('rule_id', $context['rule']->id)
+            ->where('device_id', $context['device']->device_id)
+            ->firstOrFail()
+            ->info;
+        $this->assertSame(222, $info['recovered_log_id'] ?? null, 'Clearing parent-down state must preserve the latest recovery boundary');
+        $this->assertArrayNotHasKey('parent_down_logged', $info);
+    }
+
     public function testParentDownClosesRecoveriesWithoutRetry(): void
     {
         $parent = Device::factory()->create(['status' => 0, 'ignore' => 0, 'disabled' => 0]);
@@ -1375,6 +1697,102 @@ final class AlertOperationRunAlertsTest extends TestCase
 
         $captured = $this->runAlertsCapturing(1);
         $this->assertCount(0, $captured, 'The start delay still applies when no step was missed during the window');
+    }
+
+    public function testInitialOperationDelaySurvivesFaultSetChanges(): void
+    {
+        $context = $this->makeActiveAlert([
+            ['type' => 'api', 'start' => 1200, 'dur' => 3600],
+        ], seedAlert: false);
+        $context['rule']->update([
+            'query' => 'SELECT * FROM processors WHERE device_id = ? AND processor_usage >= 90',
+        ]);
+
+        Processor::factory()->for($context['device'])->create([
+            'processor_index' => '1',
+            'processor_type' => 'hr',
+            'processor_usage' => 95,
+        ]);
+        $recover = Processor::factory()->for($context['device'])->create([
+            'processor_index' => '2',
+            'processor_type' => 'hr',
+            'processor_usage' => 96,
+        ]);
+
+        $alertRules = new AlertRules($context['device']);
+        $alertRules->run();
+
+        $this->assertCount(0, $this->runAlertsCapturing(), 'The initial delay has not elapsed');
+
+        $anchor = time() - 1300;
+        $log = AlertLog::query()->where('rule_id', $context['rule']->id)->orderByDesc('id')->firstOrFail();
+        $details = $log->details;
+        $details['op_anchor'] = $anchor;
+        $log->details = $details;
+        $log->save();
+
+        $recover->processor_usage = 10;
+        $recover->save();
+        $alertRules->run();
+
+        $better = AlertLog::query()->where('rule_id', $context['rule']->id)->orderByDesc('id')->firstOrFail();
+        $this->assertNull($better->fault_id);
+        $this->assertDatabaseHas('alert_log', ['id' => $better->id, 'state' => AlertState::BETTER]);
+        $this->assertSame($anchor, $better->details['op_anchor'] ?? null, 'The pending initial notification anchor must survive a BETTER transition');
+
+        $captured = $this->runAlertsCapturing();
+        $this->assertCount(1, $captured, 'The initial notification becomes due at the original anchor, not a reset one');
+        $this->assertSame(['api'], array_map(static fn (array $t): mixed => $t['transport_type'], $captured[0]));
+    }
+
+    public function testNewIncidentDoesNotInheritPreviousOperationAnchorAfterFullRecovery(): void
+    {
+        $context = $this->makeActiveAlert([
+            ['type' => 'api', 'start' => 1200, 'dur' => 3600],
+        ], seedAlert: false);
+        $context['rule']->update([
+            'query' => 'SELECT * FROM processors WHERE device_id = ? AND processor_usage >= 90',
+        ]);
+
+        $first = Processor::factory()->for($context['device'])->create([
+            'processor_index' => '1',
+            'processor_type' => 'hr',
+            'processor_usage' => 95,
+        ]);
+
+        $alertRules = new AlertRules($context['device']);
+        $alertRules->run();
+        $this->assertCount(0, $this->runAlertsCapturing(), 'The first incident has not notified yet');
+
+        $oldAnchor = time() - 1300;
+        $log = AlertLog::query()->where('rule_id', $context['rule']->id)->orderByDesc('id')->firstOrFail();
+        $details = $log->details;
+        $details['op_anchor'] = $oldAnchor;
+        $log->details = $details;
+        $log->save();
+
+        $first->processor_usage = 10;
+        $first->save();
+        $alertRules->run();
+
+        Processor::factory()->for($context['device'])->create([
+            'processor_index' => '2',
+            'processor_type' => 'hr',
+            'processor_usage' => 95,
+        ]);
+        $alertRules->run();
+
+        Processor::factory()->for($context['device'])->create([
+            'processor_index' => '3',
+            'processor_type' => 'hr',
+            'processor_usage' => 96,
+        ]);
+        $alertRules->run();
+
+        $newIncidentLog = AlertLog::query()->where('rule_id', $context['rule']->id)->orderByDesc('id')->firstOrFail();
+        $this->assertDatabaseHas('alert_log', ['id' => $newIncidentLog->id, 'state' => AlertState::WORSE]);
+        $this->assertArrayNotHasKey('op_anchor', $newIncidentLog->details, 'A new incident must not inherit the previous incident timer');
+        $this->assertCount(0, $this->runAlertsCapturing(), 'The new incident must wait for its own initial delay');
     }
 
     public function testGroupedRuleSendsRecoveryWhenFaultRecoversBeforeDispatcherReachesAlert(): void

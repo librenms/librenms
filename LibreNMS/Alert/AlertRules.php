@@ -40,6 +40,8 @@ use App\Models\AlertRule;
 use App\Models\Device;
 use App\Models\Eventlog;
 use Carbon\Carbon;
+use Illuminate\Contracts\Cache\LockTimeoutException;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use LibreNMS\Alerting\QueryBuilderParser;
@@ -77,6 +79,13 @@ readonly class AlertRules
             foreach ($this->device->alerts as $alert) {
                 $info = is_array($alert->info) ? $alert->info : [];
                 unset($info['open_fault_count']);
+                $recoveredLogId = AlertLog::query()
+                    ->where('rule_id', $alert->rule_id)
+                    ->where('device_id', $this->device->device_id)
+                    ->max('id');
+                if ($recoveredLogId !== null) {
+                    $info['recovered_log_id'] = (int) $recoveredLogId;
+                }
                 $alert->info = $info;
                 $alert->update([
                     'state' => AlertState::CLEAR,
@@ -309,6 +318,16 @@ readonly class AlertRules
             || $activeCount !== $prevCount
             || $entitiesReplaced;
 
+        if ($stateChanged && $newState === AlertState::RECOVERED) {
+            $recoveredLogId = AlertLog::query()
+                ->where('rule_id', $rule->id)
+                ->where('device_id', $this->device->device_id)
+                ->max('id');
+            if ($recoveredLogId !== null) {
+                $info['recovered_log_id'] = (int) $recoveredLogId;
+            }
+        }
+
         if ($alertRow) {
             $alertRow->state = $newState;
             $info['open_fault_count'] = $activeCount;
@@ -349,7 +368,7 @@ readonly class AlertRules
             $alertRow->rule_id = $rule->id;
             $alertRow->open = $activeCount > 0 ? 1 : 0;
             $alertRow->alerted = 0;
-            $alertRow->info = ['open_fault_count' => $activeCount];
+            $alertRow->info = array_merge($info, ['open_fault_count' => $activeCount]);
             $alertRow->save();
         }
 
@@ -358,7 +377,8 @@ readonly class AlertRules
         // worse/better/changed as distinct entries.
         if ($logStateChange && $stateChanged
             && in_array($newState, [AlertState::WORSE, AlertState::BETTER, AlertState::CHANGED], true)) {
-            $this->logRuleStateChange($rule, $newState);
+            $recoveredLogId = isset($info['recovered_log_id']) ? (int) $info['recovered_log_id'] : null;
+            $this->logRuleStateChange($rule, $newState, $recoveredLogId);
         }
     }
 
@@ -366,7 +386,7 @@ readonly class AlertRules
      * Append a rule-level alert_log entry (not tied to a single fault) capturing the current set
      * of open faults for the rule/device at the moment of an escalation transition.
      */
-    private function logRuleStateChange(AlertRule $rule, int $state): void
+    private function logRuleStateChange(AlertRule $rule, int $state, ?int $recoveredLogId = null): void
     {
         $rows = [];
         foreach (AlertFault::query()
@@ -381,13 +401,54 @@ readonly class AlertRules
             }
         }
 
-        AlertLog::create([
-            'rule_id' => $rule->id,
-            'device_id' => $this->device->device_id,
-            'fault_id' => null,
-            'state' => $state,
-            'time_logged' => Carbon::now(),
-            'details' => ['rule' => $rows, 'contacts' => AlertUtil::getContacts($rows)],
-        ]);
+        $baseDetails = ['rule' => $rows, 'contacts' => AlertUtil::getContacts($rows)];
+        $deviceId = (int) $this->device->device_id;
+        $createLog = function (array $operationDetails) use ($rule, $state, $baseDetails, $deviceId): void {
+            AlertLog::create([
+                'rule_id' => $rule->id,
+                'device_id' => $deviceId,
+                'fault_id' => null,
+                'state' => $state,
+                'time_logged' => Carbon::now(),
+                'details' => array_merge($baseDetails, $operationDetails),
+            ]);
+        };
+
+        if ($rule->alert_operation_id === null) {
+            $createLog([]);
+
+            return;
+        }
+
+        // Keep the pending operation timer when a fault-set change creates a new log row,
+        // unless a notification for this incident has already been sent.
+        try {
+            Cache::lock(AlertUtil::operationLockKey($rule->id, $deviceId), 10)->block(5, function () use ($rule, $deviceId, $recoveredLogId, $createLog): void {
+                $logs = AlertLog::query()
+                    ->where('rule_id', $rule->id)
+                    ->where('device_id', $deviceId)
+                    ->orderByDesc('id');
+                if ($recoveredLogId !== null) {
+                    $logs->where('id', '>', $recoveredLogId);
+                }
+
+                $operationDetails = [];
+                foreach ($logs->cursor() as $log) {
+                    $logDetails = is_array($log->details) ? $log->details : [];
+                    if (! empty($logDetails['op_sent'])) {
+                        $operationDetails = [];
+                        break;
+                    }
+
+                    if ($operationDetails === []) {
+                        $operationDetails = array_intersect_key($logDetails, array_flip(['op_anchor', 'op_seg', 'op_missed']));
+                    }
+                }
+
+                $createLog($operationDetails);
+            });
+        } catch (LockTimeoutException) {
+            $createLog([]);
+        }
     }
 }
