@@ -9,7 +9,6 @@ use App\Events\PollingDevice;
 use App\Events\PollingModule;
 use App\Exceptions\PollingFailedException;
 use App\Facades\LibrenmsConfig;
-use App\Facades\Rrd;
 use App\Jobs\Concerns\DeviceJob;
 use App\Models\Device;
 use App\Models\Eventlog;
@@ -31,6 +30,7 @@ use LibreNMS\Interfaces\SupportsSubmodules;
 use LibreNMS\OS;
 use LibreNMS\Polling\PerDeviceMethodResults;
 use LibreNMS\RRD\RrdDefinition;
+use LibreNMS\RRD\RrdLocalFilesystem;
 use LibreNMS\RRD\RrdPath;
 use LibreNMS\Util\Module;
 use LibreNMS\Util\ModuleList;
@@ -102,7 +102,7 @@ class PollDevice implements ShouldQueue, ShouldBeUnique
         }
 
         $methodResults = new PerDeviceMethodResults($this->device);
-        $this->initRrdDirectory();
+        RrdLocalFilesystem::checkDirExists(RrdPath::make($this->device->hostname));
         PollingDevice::dispatch($this->device);
         $this->os = OS::make($this->deviceArray);
         $this->os->setMethodResults($methodResults);
@@ -223,13 +223,6 @@ class PollDevice implements ShouldQueue, ShouldBeUnique
                 Log::info("#### Unload poller module $module ####\n");
                 ModulePolled::dispatch($this->device, $module);
             }
-        }
-    }
-
-    private function initRrdDirectory(): void
-    {
-        if (LibrenmsConfig::get('rrd.enable', true)) {
-            Rrd::checkDirExists(RrdPath::make($this->device->hostname));
         }
     }
 

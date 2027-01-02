@@ -38,6 +38,7 @@ use LibreNMS\Exceptions\RrdNotFoundException;
 use LibreNMS\Exceptions\RrdStoreException;
 use LibreNMS\Exceptions\RrdUnknownException;
 use LibreNMS\RRD\Backend\RrdBackendInterface;
+use LibreNMS\RRD\RrdLocalFilesystem;
 use LibreNMS\RRD\RrdPath;
 use LibreNMS\Util\Rewrite;
 use Log;
@@ -87,7 +88,7 @@ class Rrd extends BaseDatastore
         $rrd_name = $meta['rrd_name'] ?? $measurement;
         $metric = $meta['metric'] ?? null;
         if ($metric instanceof MetricIdentity) {
-            self::checkDirExists(RrdPath::make($metric->group())); // not always a device, those are created when polling starts
+            RrdLocalFilesystem::checkDirExists(RrdPath::make($metric->group())); // not always a device, those are created when polling starts
             $rrd = $this->metricName($metric);
         } else {
             $rrd = RrdPath::make($device_model->hostname, self::filenameString($rrd_name) . '.rrd');
@@ -113,7 +114,7 @@ class Rrd extends BaseDatastore
 
         try {
             if (! empty($meta['rrd_oldname'])) {
-                self::renameFile($device_model, $meta['rrd_oldname'], $rrd_name);
+                RrdLocalFilesystem::renameFile($device_model, $meta['rrd_oldname'], $rrd_name);
             }
 
             try {
@@ -243,40 +244,6 @@ class Rrd extends BaseDatastore
     }
 
     /**
-     * rename an rrdfile, can only be done on the LibreNMS server hosting the rrd files
-     *
-     * @param  Device  $device  Device model
-     * @param  string|string[]  $oldname  RRD name array as used with rrd_name()
-     * @param  string|string[]  $newname  RRD name array as used with rrd_name()
-     * @return bool indicating rename success or failure
-     */
-    public function renameFile(Device $device, $oldname, $newname): bool
-    {
-        $oldpath = $this->name($device->hostname, $oldname);
-        $newpath = $this->name($device->hostname, $newname);
-        $oldrrd = $oldpath->fullPath();
-        $newrrd = $newpath->fullPath();
-        if (is_file($oldrrd) && ! is_file($newrrd)) {
-            if (rename($oldrrd, $newrrd)) {
-                Eventlog::log("Renamed $oldrrd to $newrrd", $device, 'poller', Severity::Ok);
-
-                return true;
-            }
-            Eventlog::log("Failed to rename $oldrrd to $newrrd", $device, 'poller', Severity::Error);
-
-            return false;
-        }
-
-        // a remote rrdcached server cannot rename files, notify once (before the new file is created)
-        if (LibrenmsConfig::get('rrdcached') && ! is_file($oldrrd) && ! $this->checkRrdExists($newpath) && $this->checkRrdExists($oldpath)) {
-            Eventlog::log("Unable to rename {$oldpath->relativePath()} to {$newpath->relativePath()} on remote rrdcached server, rename manually to keep history", $device, 'poller', Severity::Warning);
-        }
-
-        // we don't need to rename the file
-        return true;
-    }
-
-    /**
      * Public function to return the RRD filename for a given host and file
      */
     public function name(string $hostname, array|string $filename): RrdPath
@@ -337,8 +304,7 @@ class Rrd extends BaseDatastore
                 $this->recordStatistic($stat->end());
             }
         } else {
-            $files = glob(RrdPath::make($hostname)->fullPath() . DIRECTORY_SEPARATOR . $prefix . '*.rrd') ?: [];
-            $paths = array_map(fn (string $file): RrdPath => RrdPath::make($hostname, basename($file)), $files);
+            $paths = RrdLocalFilesystem::getRrdFiles($hostname, $prefix);
         }
 
         $files = array_map(fn (RrdPath $path): string => $path->relativePath(), $paths);
@@ -393,7 +359,7 @@ class Rrd extends BaseDatastore
     public function checkRrdExists(RrdPath $rrdpath): bool
     {
         if (! $this->backend()->remote()) {
-            return is_file($rrdpath->fullPath());
+            return RrdLocalFilesystem::fileExists($rrdpath);
         }
 
         $stat = Measurement::start('other');
@@ -407,54 +373,6 @@ class Rrd extends BaseDatastore
             throw new RrdUnknownException('RRD existence probe failed: ' . $e->getMessage(), previous: $e);
         } finally {
             $this->recordStatistic($stat->end());
-        }
-    }
-
-    /**
-     * Make sure the rrd directory exists locally.
-     * rrdcached does not create directories, so this is attempted even when rrdcached is in use.
-     * With a remote rrdcached, failure is not an error.
-     */
-    public static function checkDirExists(RrdPath $rrdpath): bool
-    {
-        $rrd_dir = $rrdpath->fullPath();
-        if (is_dir($rrd_dir)) {
-            return true;
-        }
-
-        if (@mkdir($rrd_dir, 0775, true) || is_dir($rrd_dir)) {
-            Log::info("Created directory : $rrd_dir");
-
-            return true;
-        }
-
-        if (LibrenmsConfig::get('rrdcached')) {
-            Log::debug("Could not create local rrd directory: $rrd_dir");
-
-            return true;
-        }
-
-        Log::error("Failed to create rrd directory: $rrd_dir");
-
-        return false;
-    }
-
-    /**
-     * Remove RRD file(s).  Use with care as this permanently deletes rrd data.
-     *
-     * @param  string|null  $hostname  rrd subfolder (hostname)
-     * @param  string  $prefix  start of rrd file name all files matching will be deleted
-     */
-    public function purge(?string $hostname, string $prefix): void
-    {
-        if (empty($hostname)) {
-            Log::error("Could not purge rrd $prefix, empty hostname");
-
-            return;
-        }
-
-        foreach (glob(RrdPath::make($hostname, $prefix)->fullPath() . '*.rrd') as $rrd) {
-            unlink($rrd);
         }
     }
 
